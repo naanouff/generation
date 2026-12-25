@@ -510,3 +510,13 @@ Livré : ombres directionnelles simples sur la vallée, soleil hors zénith pour
 ## État après ces échanges
 
 Étape 1 en cours. Ombres simples et HBAO posés. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Cycle automatique de la skybox
+
+L’auteur garde la bascule jour / nuit, et demande en plus le cycle automatique de la skybox.
+
+Livré : l’heure du ciel avance toute seule, le soleil, les ombres, le feu et le dégradé suivent. Les boutons Jour et Nuit sautent encore aux heures acceptées, 11 h et 22 h. Un jour de maquette dure huit minutes.
+
+## État après ces échanges
+
+Étape 1 en cours. Cycle de skybox posé, bascule jour / nuit conservée. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.

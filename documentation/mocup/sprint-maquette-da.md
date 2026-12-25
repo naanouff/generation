@@ -167,6 +167,7 @@ Pas de test GPU. La lecture visuelle se fait dans le navigateur.
 
 - Un bouton, sans HUD de production.
 - Le basculement change vraiment l’envie de regarder.
+- En plus du bouton, la skybox suit un cycle automatique.
 
 ### MDA-9 — Relecture
 

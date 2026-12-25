@@ -19,7 +19,7 @@ Elevation map posée dans la maquette : [carte](elevation-map-proposee.png), [co
 - Scène w3dts de la vallée néolithique.
 - Camp, feu, quelques personnages stylisés, simplifiés, pas des bonhommes bâton.
 - Vue de gestion 3/4, zoom, orbite limitée.
-- Lumière de jour et de nuit, ombres simples, HBAO.
+- Lumière de jour et de nuit, ombres simples, HBAO, cycle automatique de la skybox.
 - Volumes, terrain et lumière suffisent. Pas d’assets finaux.
 - Look : coloré, simplifié, non réaliste, esprit Nintendo.
 - Cible : [illustrations/](illustrations/README.md). Budget runtime retenu : niveau B lissé, [illustrations/runtime/](illustrations/runtime/README.md).

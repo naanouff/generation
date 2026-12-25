@@ -34,12 +34,23 @@ async function boot(): Promise<void> {
   document.body.dataset.tod = 'day';
   engine.setInputTarget(canvas);
 
+  const syncToggle = (): void => {
+    const time = project.getTimeOfDay();
+    toggle.textContent = time === 'day' ? 'Nuit' : 'Jour';
+    document.body.dataset.tod = time;
+  };
+
   toggle.addEventListener('click', () => {
     const next = project.getTimeOfDay() === 'day' ? 'night' : 'day';
     project.setTimeOfDay(next);
-    toggle.textContent = next === 'day' ? 'Nuit' : 'Jour';
-    document.body.dataset.tod = next;
+    syncToggle();
   });
+
+  const followCycle = (): void => {
+    syncToggle();
+    requestAnimationFrame(followCycle);
+  };
+  followCycle();
 }
 
 void boot().catch((error: unknown) => {

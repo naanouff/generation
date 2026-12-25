@@ -19,7 +19,15 @@ import { buildTreesAndRocks } from './blockout/trees';
 import { attachEntityToScene } from './blockout/spawn';
 import { buildValley } from './blockout/valley';
 import { CAMERA, clampOrbitDistance, clampPolar, orbitEyePosition } from './camera';
-import { lightingFor, sunRotationFor, type TimeOfDay } from './lighting';
+import {
+  advanceSkyHour,
+  lightingFor,
+  dayAmountForHour,
+  lightingForHour,
+  sunRotationForHour,
+  timeOfDayFromHour,
+  type TimeOfDay,
+} from './lighting';
 import { VALLEY_LIT_GRAPH_PATH, VALLEY_SHADOW_VOLUME } from './renderGraph';
 
 export class ValleyProject extends LitAbstractProject {
@@ -27,6 +35,7 @@ export class ValleyProject extends LitAbstractProject {
   public readonly skipDefaultGameCamera = true;
 
   private timeOfDay: TimeOfDay = 'day';
+  private skyHour = lightingFor('day').skyHour;
   private engineRef: Engine | null = null;
   private cameraParams: ProjectLoadParams | null = null;
   private fireLight: PointLightComponent | null = null;
@@ -38,11 +47,12 @@ export class ValleyProject extends LitAbstractProject {
   }
 
   public setTimeOfDay(time: TimeOfDay): void {
+    this.skyHour = lightingFor(time).skyHour;
     this.timeOfDay = time;
     this.applyLighting();
     if (this.engineRef) {
       this.setSkyboxPassSource(this.engineRef, 'procedural');
-      this.updateTime(lightingFor(time).skyHour);
+      this.updateTime(this.skyHour);
     }
   }
 
@@ -50,12 +60,20 @@ export class ValleyProject extends LitAbstractProject {
     return this.timeOfDay;
   }
 
-  public override update(_deltaTime: number, _totalTime: number): void {
+  public override update(deltaTime: number, _totalTime: number): void {
     this.clampCamera();
-    this.applyReadableSun();
+    this.skyHour = advanceSkyHour(this.skyHour, deltaTime);
+    this.timeOfDay = timeOfDayFromHour(this.skyHour);
+    if (this.engineRef) {
+      this.updateTime(this.skyHour);
+    } else {
+      this.applyReadableSun();
+    }
   }
 
   public override updateTime(hour: number): void {
+    this.skyHour = hour;
+    this.timeOfDay = timeOfDayFromHour(hour);
     super.updateTime(hour);
     this.applyReadableSun();
     this.applySkyHour(hour);
@@ -104,11 +122,11 @@ export class ValleyProject extends LitAbstractProject {
   private spawnSun(params: ProjectLoadParams): void {
     const entity = params.world.createEntity();
     const transform = new TransformComponent();
-    const sun = sunRotationFor('day');
+    const sun = sunRotationForHour(this.skyHour);
     quat.fromEuler(transform.rotation, sun.pitchDeg, sun.yawDeg, 0);
     transform.updateLocalTransform();
     const light = new DirectionalLightComponent({
-      intensity: lightingFor('day').sunIntensity,
+      intensity: lightingForHour(this.skyHour).sunIntensity,
       shadowsEnabled: true,
     });
     params.world.addComponent(entity, transform);
@@ -123,7 +141,7 @@ export class ValleyProject extends LitAbstractProject {
     if (!this.engineRef || this.sunEntity === null) return;
     const transform = this.engineRef.ecsWorld.getComponent(this.sunEntity, TransformComponent);
     if (!transform) return;
-    const sun = sunRotationFor(this.timeOfDay);
+    const sun = sunRotationForHour(this.skyHour);
     quat.fromEuler(transform.rotation, sun.pitchDeg, sun.yawDeg, 0);
     transform.updateLocalTransform();
   }
@@ -134,7 +152,7 @@ export class ValleyProject extends LitAbstractProject {
     vec3.set(transform.position, 0, fireY, 0);
     transform.updateLocalTransform();
     const light = new PointLightComponent({
-      intensity: lightingFor('day').fireIntensity,
+      intensity: lightingForHour(this.skyHour).fireIntensity,
       range: 14,
       shadowsEnabled: false,
     });
@@ -174,7 +192,8 @@ export class ValleyProject extends LitAbstractProject {
 
   private applySkyHour(hour: number): void {
     if (!this.engineRef) return;
-    const lighting = lightingFor(this.timeOfDay);
+    const lighting = lightingForHour(hour);
+    const dayWeight = dayAmountForHour(hour);
     for (const graph of [this.engineRef.sceneRenderGraph, this.engineRef.gameRenderGraph]) {
       const sky = graph.getPasses().find((pass) => pass.name === '03_Skybox') as RasterPassConfig | undefined;
       if (!sky?.skyboxParams) continue;
@@ -184,16 +203,16 @@ export class ValleyProject extends LitAbstractProject {
         color: [stop.color[0], stop.color[1], stop.color[2]],
       }));
       sky.skyboxParams.clouds = {
-        density: this.timeOfDay === 'day' ? 0.28 : 0.12,
+        density: 0.12 + dayWeight * 0.16,
         scale: 2.5,
         speed: 0.04,
-        brightness: this.timeOfDay === 'day' ? 1 : 0.25,
+        brightness: 0.25 + dayWeight * 0.75,
       };
     }
   }
 
   private applyLighting(): void {
-    const lighting = lightingFor(this.timeOfDay);
+    const lighting = lightingForHour(this.skyHour);
     if (this.sunLight) {
       this.sunLight.intensity = lighting.sunIntensity;
       vec3.set(this.sunLight.color, lighting.sunColor[0], lighting.sunColor[1], lighting.sunColor[2]);

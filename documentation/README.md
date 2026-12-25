@@ -27,4 +27,4 @@ Cible visuelle de l’étape 1. Détail : [Illustrations DA](mocup/illustrations
 
 ## État actuel
 
-Étape 1 en cours : maquette DA w3dts ouverte dans le navigateur, sol en taches au pixel sur le heightfield, relief de lumière aux transitions gardé, ombres simples et HBAO. Test Meshy homme adulte consigné, hors maquette. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+Étape 1 en cours : maquette DA w3dts ouverte dans le navigateur, sol en taches au pixel sur le heightfield, relief de lumière aux transitions gardé, ombres simples et HBAO, cycle automatique de la skybox. Test Meshy homme adulte consigné, hors maquette. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.

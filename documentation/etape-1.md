@@ -52,6 +52,7 @@ Néolithique coloré : verts francs, terre chaude, ciel clair, feu orange.
 - Jour : soleil lisible, ombres simples, ciel clair.
 - Nuit : le feu devient le point chaud, le reste baisse sans devenir gris.
 - Contact au sol : HBAO.
+- Cycle automatique de la skybox, avec bascule jour / nuit.
 
 Le détail vient des formes et des couleurs, pas des textures. Sur le sol : terre du village, chemins, berges, variation d’herbe. Plan : [mocup/details-sol.md](mocup/details-sol.md).
 

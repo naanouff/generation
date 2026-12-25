@@ -31,6 +31,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Sol en taches : herbe, clairière, usure, comme l’artwork | posé dans la maquette — relecture auteur |
 | P0 | Relief de lumière aux transitions de tache | gardé |
 | P0 | Ombres simples de jour et HBAO sur la maquette | posé — relecture auteur |
+| P0 | Cycle automatique de la skybox, en plus de la bascule jour / nuit | posé — relecture auteur |
 | P0 | Méthode de blockout : terrain moteur + primitives lisses, sans assets finaux | tranché |
 | P1 | Trancher le titre définitif | fait — **Tison**, [identite.md](identite.md) |
 | P1 | Nommer ce qui rend une session amusante pour le joueur unique | en partie tranché : survie et croissance Banished, durée et évolution Civ III-V |

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { lightingFor, sunRotationFor } from '../src/mocup/lighting';
+import {
+  SKY_CYCLE_SECONDS,
+  advanceSkyHour,
+  lightingFor,
+  lightingForHour,
+  sunRotationFor,
+  sunRotationForHour,
+  timeOfDayFromHour,
+} from '../src/mocup/lighting';
 
 describe('day and night lighting', () => {
   it('makes the fire the hot point at night and keeps colors from going gray', () => {
@@ -44,6 +52,34 @@ describe('day and night lighting', () => {
     expect(day.pitchDeg).toBeGreaterThan(-70);
     expect(night.pitchDeg).toBeLessThan(-15);
     expect(night.pitchDeg).toBeGreaterThan(-50);
+  });
+
+  it('advances the sky hour and wraps a full day', () => {
+    expect(advanceSkyHour(11, 0)).toBe(11);
+    const wrapped = advanceSkyHour(23.5, SKY_CYCLE_SECONDS / 24);
+    expect(wrapped).toBeGreaterThanOrEqual(0);
+    expect(wrapped).toBeLessThan(24);
+    expect(wrapped).toBeCloseTo(0.5, 5);
+  });
+
+  it('keeps the accepted day and night looks at the snap hours', () => {
+    expect(lightingForHour(11)).toEqual(lightingFor('day'));
+    expect(lightingForHour(22)).toEqual(lightingFor('night'));
+    expect(timeOfDayFromHour(11)).toBe('day');
+    expect(timeOfDayFromHour(22)).toBe('night');
+  });
+
+  it('moves the sun across the day while keeping it off the zenith', () => {
+    const morning = sunRotationForHour(8);
+    const afternoon = sunRotationForHour(16);
+
+    expect(morning.yawDeg).not.toBeCloseTo(afternoon.yawDeg, 1);
+    expect(morning.pitchDeg).toBeLessThan(-25);
+    expect(morning.pitchDeg).toBeGreaterThan(-70);
+    expect(afternoon.pitchDeg).toBeLessThan(-25);
+    expect(afternoon.pitchDeg).toBeGreaterThan(-70);
+    expect(sunRotationForHour(11)).toEqual(sunRotationFor('day'));
+    expect(sunRotationForHour(22)).toEqual(sunRotationFor('night'));
   });
 });
 
