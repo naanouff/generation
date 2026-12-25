@@ -18,6 +18,13 @@ export async function loadValleyGrassGraph(): Promise<ShaderGraph> {
   );
 }
 
+export async function loadValleyFoliageGraph(): Promise<ShaderGraph> {
+  return loadGraph(
+    '/shader-graphs/ValleyFoliagePBR.json',
+    'Le graphe de feuillage de vallée w3dts est introuvable.'
+  );
+}
+
 export async function loadParticleGraph(): Promise<ShaderGraph> {
   return loadGraph(
     '/shader-graphs/CampFireParticleGraph.json',

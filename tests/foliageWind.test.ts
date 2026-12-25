@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+import type { ShaderGraph } from '@naanouff/w3dts-core';
+import valleyFoliageGraph from '../public/shader-graphs/ValleyFoliagePBR.json';
+import {
+  FOLIAGE_WIND,
+  createFoliageMaterialOptions,
+  foliageWindStrength,
+} from '../src/mocup/blockout/materials';
+import { meadowScatterSways } from '../src/mocup/blockout/meadowScatter';
+
+describe('valley foliage wind', () => {
+  it('bends flowers, bushes and trees with the same traveling wind as the meadow', () => {
+    const graph = valleyFoliageGraph as unknown as ShaderGraph & {
+      nodes: Array<{ type: string; data?: { propertyName?: string } }>;
+      connections: Array<{ toNodeId: string; toSocketId: string }>;
+    };
+
+    expect(graph.id).toBe('ValleyFoliagePBR');
+    expect(graph.nodes.some((node) => node.type === 'VertexMasterNode')).toBe(true);
+    expect(graph.nodes.some((node) => node.type === 'Time')).toBe(true);
+    expect(graph.nodes.some((node) => node.type === 'GetInstancePosition')).toBe(true);
+    expect(graph.nodes.some((node) => node.type === 'Sin')).toBe(true);
+    expect(graph.nodes.some((node) => node.type === 'TextureSample')).toBe(true);
+    expect(
+      graph.nodes.some((node) => node.type === 'Property' && node.data?.propertyName === 'windStrength')
+    ).toBe(true);
+    expect(
+      graph.nodes.some((node) => node.type === 'Property' && node.data?.propertyName === 'foliageMinY')
+    ).toBe(true);
+    expect(
+      graph.nodes.some((node) => node.type === 'Property' && node.data?.propertyName === 'foliageHeight')
+    ).toBe(true);
+    expect(graph.connections.some((edge) => edge.toNodeId === 'v_master' && edge.toSocketId === 'position')).toBe(
+      true
+    );
+  });
+
+  it('sways flowers most, then bushes, then trees, and leaves stones still', () => {
+    expect(foliageWindStrength('flower', true)).toBe(FOLIAGE_WIND.flower);
+    expect(foliageWindStrength('bush', true)).toBe(FOLIAGE_WIND.bush);
+    expect(foliageWindStrength('tree', true)).toBe(FOLIAGE_WIND.tree);
+    expect(FOLIAGE_WIND.flower).toBeGreaterThan(FOLIAGE_WIND.bush);
+    expect(FOLIAGE_WIND.bush).toBeGreaterThan(FOLIAGE_WIND.tree);
+    expect(foliageWindStrength('flower', false)).toBe(0);
+    expect(meadowScatterSways('flower')).toBe(true);
+    expect(meadowScatterSways('bush')).toBe(true);
+    expect(meadowScatterSways('pebble')).toBe(false);
+    expect(meadowScatterSways('stone')).toBe(false);
+  });
+
+  it('binds the foliage texture and wind strength on the animated material', () => {
+    const graph = { id: 'ValleyFoliagePBR', nodes: [], connections: [] } as unknown as ShaderGraph;
+    const texture = { label: 'flower' } as unknown as GPUTexture;
+    const options = createFoliageMaterialOptions(
+      'Flower',
+      texture,
+      true,
+      FOLIAGE_WIND.flower,
+      graph,
+      -0.29,
+      0.59
+    );
+
+    expect(options.shaderGraph).toBe(graph);
+    expect(options.doubleSided).toBe(true);
+    expect(options.properties?.baseColorTexture).toBe(texture);
+    expect(options.properties?.windStrength).toBe(FOLIAGE_WIND.flower);
+    expect(options.properties?.foliageMinY).toBe(-0.29);
+    expect(options.properties?.foliageHeight).toBe(0.59);
+  });
+});

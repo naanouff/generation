@@ -798,3 +798,13 @@ Livré : un semis instancié pose `r8-r2`, `r8-v2`, `r8-l3` et `r8-v4` seulement
 ## État après ces échanges
 
 Étape 1 en cours. Semis de prairie dans la maquette. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Vent sur les fleurs, les buissons et les arbres
+
+L’auteur demande si l’on peut animer les marguerites, les buissons et les arbres, puis dit d’essayer. Les GLB `r8` de végétation n’ont ni squelette ni clip.
+
+Livré : le même vent que l’herbe couche les fleurs, les buissons et le feuillage des arbres. La base reste plantée. Les fleurs bougent le plus, les buissons moins, les arbres surtout en cime. Cailloux, pierres, rochers et huttes restent immobiles. La case Vent de l’atelier coupe aussi ce vent.
+
+## État après ces échanges
+
+Étape 1 en cours. Vent sur les fleurs, les buissons et les arbres. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.

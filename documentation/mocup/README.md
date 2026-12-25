@@ -39,7 +39,7 @@ Elevation map posée dans la maquette : [carte](elevation-map-proposee.png), [co
 
 La maquette s’ouvre avec `pnpm dev`. Paquets : `@naanouff/w3dts-core` `0.0.38`, terrain `0.0.28`, logger `0.0.23`, input `0.0.22`, particles `0.1.5`.
 
-Le sol de la maquette porte la terre du village, les chemins, un liseré de berge et une herbe olive, évalués au pixel sur le heightfield. Herbe, terre et usure se lisent en taches. Les transitions prennent un relief de lumière, gardé par l’auteur. La prairie porte un champ d’herbe dense, de la même couleur que le sol, plus long là où l’herbe peinte est plus sombre. Aucun brin dans la terre. Le vent fait passer des ondes dans le champ. La prairie reste éclairée des deux côtés de la caméra. Le champ est instancié, découpé en cases, avec un LOD au zoom camp. Sur cette même herbe, en plus petite quantité, apparaissent des petits cailloux, des buissons, des pierres et des fleurs.
+Le sol de la maquette porte la terre du village, les chemins, un liseré de berge et une herbe olive, évalués au pixel sur le heightfield. Herbe, terre et usure se lisent en taches. Les transitions prennent un relief de lumière, gardé par l’auteur. La prairie porte un champ d’herbe dense, de la même couleur que le sol, plus long là où l’herbe peinte est plus sombre. Aucun brin dans la terre. Le vent fait passer des ondes dans le champ. La prairie reste éclairée des deux côtés de la caméra. Le champ est instancié, découpé en cases, avec un LOD au zoom camp. Sur cette même herbe, en plus petite quantité, apparaissent des petits cailloux, des buissons, des pierres et des fleurs. Le vent couche les fleurs, les buissons et les arbres.
 
 Panneau d’atelier masquable posé : lumière, herbe, rendu, caméra et FPS. L’auteur tranche `MUI-5`.
 

@@ -74,7 +74,7 @@ Les instances du champ actuel restent en mémoire. La densité éclaircit par ha
 - densité `0` ou herbe masquée vide le champ ;
 - le village, les chemins, les berges et l’eau restent sans brin.
 
-Le vent passe par une propriété `windStrength` du graphe d’herbe : `0.22` quand il souffle, `0` à l’arrêt.
+Le vent passe par une propriété `windStrength` : `0.22` sur l’herbe, `0.34` sur les fleurs, `0.16` sur les buissons, `0.08` sur les arbres, `0` à l’arrêt.
 
 ## Rendu et caméra
 
@@ -91,7 +91,7 @@ Chaque comportement commence par un test rouge, en anglais, sans GPU.
 - Auto avance l’heure ; Jour et Nuit figent 11 h et 22 h ; le curseur pose une heure et met le cycle en pause.
 - Densité 1 garde le champ ; 0.5 garde environ la moitié ; 0 vide le champ. Village, chemins et eau restent vides.
 - Draw distance max : pas de coupe extra. Une distance courte coupe les cases trop loin.
-- Vent off : force 0 ; on : 0.22.
+- Vent off : force 0 ; on : herbe 0.22, fleurs 0.34, buissons 0.16, arbres 0.08.
 - Presets caméra : distances et angles déjà bornés par `CAMERA`.
 - Persist : aller-retour des réglages ; entrée cassée → défauts.
 - FPS : formatage `60 FPS` / `16.7 ms`.

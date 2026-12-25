@@ -77,6 +77,10 @@ const SCATTER: ScatterSpec[] = [
   },
 ];
 
+export function meadowScatterSways(kind: MeadowScatterKind): boolean {
+  return kind === 'flower' || kind === 'bush';
+}
+
 export function meadowScatterModel(kind: MeadowScatterKind): PropModelRef {
   const spec = SCATTER.find((entry) => entry.kind === kind);
   if (!spec) {
@@ -133,7 +137,12 @@ export async function spawnMeadowScatter(
   const placed = collectMeadowScatter(field);
 
   for (const spec of SCATTER) {
-    const loaded = await loadUploadedProp(resourceManager, device, spec.model);
+    const loaded = await loadUploadedProp(
+      resourceManager,
+      device,
+      spec.model,
+      spec.kind === 'flower' || spec.kind === 'bush' ? spec.kind : undefined
+    );
     resourceManager.uploadMesh(loaded.mesh);
     const meshHeight = Math.max(loaded.parsed.max[1] - loaded.parsed.min[1], 1e-5);
     const instances = placed

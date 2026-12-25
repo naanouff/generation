@@ -9,9 +9,19 @@ import { vec3 } from 'gl-matrix';
 import type { Rgb } from '../palette';
 
 const cache = new Map<string, Material>();
+const foliageMaterials: Array<{ material: Material; kind: FoliageKind }> = [];
 let pbrGraph: ShaderGraph | null = null;
 let valleyGroundGraph: ShaderGraph | null = null;
 let valleyGrassGraph: ShaderGraph | null = null;
+let valleyFoliageGraph: ShaderGraph | null = null;
+
+export type FoliageKind = 'flower' | 'bush' | 'tree';
+
+export const FOLIAGE_WIND = {
+  flower: 0.34,
+  bush: 0.16,
+  tree: 0.08,
+} as const;
 
 export type MatteMaterialOptions = {
   doubleSided?: boolean;
@@ -27,6 +37,14 @@ export function setValleyGroundGraph(graph: ShaderGraph): void {
 
 export function setValleyGrassGraph(graph: ShaderGraph): void {
   valleyGrassGraph = graph;
+}
+
+export function setValleyFoliageGraph(graph: ShaderGraph): void {
+  valleyFoliageGraph = graph;
+}
+
+export function foliageWindStrength(kind: FoliageKind, enabled: boolean): number {
+  return enabled ? FOLIAGE_WIND[kind] : 0;
 }
 
 export function createValleyGroundMaterialOptions(graph: ShaderGraph): MaterialOptions {
@@ -112,6 +130,68 @@ export function valleyGrassMaterial(resourceManager: ResourceManager): Material 
   return material;
 }
 
+export function createFoliageMaterialOptions(
+  name: string,
+  texture: GPUTexture,
+  doubleSided: boolean,
+  windStrength: number,
+  graph: ShaderGraph,
+  foliageMinY: number,
+  foliageHeight: number
+): MaterialOptions {
+  const options = createMatteMaterialOptions(name, [1, 1, 1], graph, [0, 0, 0], { doubleSided });
+  return {
+    ...options,
+    diffuseTexture: texture,
+    properties: {
+      ...options.properties,
+      baseColorTexture: texture,
+      windStrength,
+      foliageMinY,
+      foliageHeight,
+    },
+  };
+}
+
+export function foliageMaterial(
+  resourceManager: ResourceManager,
+  name: string,
+  texture: GPUTexture,
+  doubleSided: boolean,
+  kind: FoliageKind,
+  foliageMinY: number,
+  foliageHeight: number
+): Material {
+  const cached = cache.get(name);
+  if (cached) return cached;
+  if (!valleyFoliageGraph) {
+    throw new Error('Le graphe de feuillage de vallée w3dts n’est pas chargé.');
+  }
+
+  const material = new Material(
+    createFoliageMaterialOptions(
+      name,
+      texture,
+      doubleSided,
+      FOLIAGE_WIND[kind],
+      valleyFoliageGraph,
+      foliageMinY,
+      foliageHeight
+    )
+  );
+  resourceManager.uploadMaterial(material);
+  cache.set(name, material);
+  foliageMaterials.push({ material, kind });
+  return material;
+}
+
+export function setFoliageWind(resourceManager: ResourceManager, enabled: boolean): void {
+  for (const entry of foliageMaterials) {
+    entry.material.properties.set('windStrength', foliageWindStrength(entry.kind, enabled));
+    resourceManager.updateMaterialUniforms(entry.material);
+  }
+}
+
 export function propMaterial(
   resourceManager: ResourceManager,
   name: string,
@@ -175,4 +255,5 @@ export function hutMaterial(
 
 export function resetMaterialCache(): void {
   cache.clear();
+  foliageMaterials.length = 0;
 }

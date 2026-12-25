@@ -18,13 +18,16 @@ import { spawnMeadowScatter } from './blockout/meadowScatter';
 import { spawnCampProps } from './blockout/propModels';
 import {
   resetMaterialCache,
+  setFoliageWind,
   setPbrGraph,
+  setValleyFoliageGraph,
   setValleyGrassGraph,
   setValleyGroundGraph,
 } from './blockout/materials';
 import {
   loadParticleGraph,
   loadPbrGraph,
+  loadValleyFoliageGraph,
   loadValleyGrassGraph,
   loadValleyGroundGraph,
 } from './blockout/pbrGraph';
@@ -68,6 +71,7 @@ export class ValleyProject extends LitAbstractProject {
 
   private clock: SkyClock = createSkyClock();
   private engineRef: Engine | null = null;
+  private resourceManager: ProjectLoadParams['resourceManager'] | null = null;
   private cameraParams: ProjectLoadParams | null = null;
   private grassLod: GrassLodHandle | null = null;
   private fireLight: PointLightComponent | null = null;
@@ -148,6 +152,7 @@ export class ValleyProject extends LitAbstractProject {
   public setGrassWind(enabled: boolean): void {
     this.settings = { ...this.settings, grassWind: enabled };
     this.grassLod?.setWind(enabled);
+    if (this.resourceManager) setFoliageWind(this.resourceManager, enabled);
   }
 
   public setShadows(enabled: boolean): void {
@@ -208,10 +213,12 @@ export class ValleyProject extends LitAbstractProject {
     await super.initializeScene(params);
     resetMaterialCache();
     this.engineRef = params.engine as Engine;
+    this.resourceManager = params.resourceManager;
     await registerValleyGroundFunctions(this.engineRef);
     setPbrGraph(await loadPbrGraph());
     setValleyGroundGraph(await loadValleyGroundGraph());
     setValleyGrassGraph(await loadValleyGrassGraph());
+    setValleyFoliageGraph(await loadValleyFoliageGraph());
     const particleGraph = await loadParticleGraph();
     const valley = buildValley(
       params.scene,
@@ -401,6 +408,7 @@ export class ValleyProject extends LitAbstractProject {
     this.grassLod.setDensity(this.settings.grassDensity);
     this.grassLod.setDrawDistance(this.settings.grassDrawDistance);
     this.grassLod.setWind(this.settings.grassWind);
+    if (this.resourceManager) setFoliageWind(this.resourceManager, this.settings.grassWind);
   }
 
   private applyRenderSettings(): void {

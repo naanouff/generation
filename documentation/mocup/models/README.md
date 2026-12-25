@@ -1,6 +1,6 @@
 # Modèles — tests d’aide à la décision
 
-Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking sont dans la maquette. Les six habitants portent les six GLB de corps types. Ils jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. Les buissons, fleurs, cailloux et pierres de rive parsèment l’herbe. Les autres GLB `r8` attendent.
+Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking sont dans la maquette. Les six habitants portent les six GLB de corps types. Ils jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. Les buissons, fleurs, cailloux et pierres de rive parsèment l’herbe. Le vent couche les fleurs, les buissons et les arbres. Les autres GLB `r8` attendent.
 
 ## Blocking `r8` dans la maquette
 

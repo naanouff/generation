@@ -28,7 +28,7 @@ Les props ne sont pas le goulot. Mesure de la maquette : heightfield 131 072 tri
 
 Meshes partagés : une bûche pour `r8-s1` `r8-s2` `r8-s3`, un caillou pour `r8-g3` `r8-r2`, un arbre, un buisson, un bloc.
 
-Ces plafonds servent à lire le coût. L’étape 1 pose les GLB `r8` qui remplacent le blocking. Les buissons, fleurs, cailloux et pierres de rive parsèment l’herbe. Fagot, petit tas, séchoir, aire et pierre de taille attendent.
+Ces plafonds servent à lire le coût. L’étape 1 pose les GLB `r8` qui remplacent le blocking. Les buissons, fleurs, cailloux et pierres de rive parsèment l’herbe. Le vent couche les fleurs, les buissons et les arbres. Fagot, petit tas, séchoir, aire et pierre de taille attendent.
 
 | Id | Prop | Tris | Quads |
 | -- | ---- | ---: | ----: |
