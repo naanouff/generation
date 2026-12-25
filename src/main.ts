@@ -1,5 +1,6 @@
 import { EngineBuilder, GPUManager, type IModelLoaderService } from '@naanouff/w3dts-core';
 import { Logger } from '@naanouff/w3dts-logger';
+import { createParticleSystem } from '@naanouff/w3dts-particles';
 import { ValleyProject } from './mocup/ValleyProject';
 import { mountAtelierPanel } from './mocup/atelierPanel';
 import {
@@ -34,7 +35,11 @@ async function boot(): Promise<void> {
 
   const logger = new Logger();
   await GPUManager.initialize(logger);
-  const engine = await new EngineBuilder(canvas).setLogger(logger).withModelLoader(emptyLoader).build();
+  const engine = await new EngineBuilder(canvas)
+    .setLogger(logger)
+    .withModelLoader(emptyLoader)
+    .addPreComputeSystemFactory((context) => createParticleSystem({ device: context.device }))
+    .build();
   const project = new ValleyProject();
   engine.director.register(project);
   await engine.start('ValleyProject');

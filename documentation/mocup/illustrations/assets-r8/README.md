@@ -73,7 +73,7 @@ Budget : **900 tris / 450 quads**. Même plafond que les autres huttes. La peau 
 
 ![r8-f1 — foyer](r8-f1-foyer.png)
 
-[`r8-f1`](r8-f1-foyer.png) — foyer. Cercle de pierres, bois croisé, sans flammes. Fiche de modelage : le feu et la fumée restent hors mesh.  
+[`r8-f1`](r8-f1-foyer.png) — foyer. Cercle de pierres, bois croisé, sans flammes. Fiche de modelage : le feu et la fumée restent hors mesh. Dans la maquette, ils brûlent en particules w3dts.  
 Budget : **700 tris / 350 quads**. Pierres instanciées, bois. Flammes et fumée hors mesh.
 
 ## Stocks et travail

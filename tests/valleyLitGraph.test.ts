@@ -12,8 +12,21 @@ describe('valley lit graph', () => {
     expect(passNames).toContain('04b_HBAO');
     expect(passNames).toContain('04c_HBAO_Blur');
     expect(passNames).toContain('04d_HBAO_Apply');
-    expect(passNames.indexOf('04b_HBAO')).toBeGreaterThan(passNames.indexOf('04_Transparents'));
-    expect(passNames.indexOf('05_ToneMapping')).toBeGreaterThan(passNames.indexOf('04d_HBAO_Apply'));
+    expect(passNames.indexOf('04b_HBAO')).toBeGreaterThan(passNames.indexOf('03_Skybox'));
+    expect(passNames.indexOf('04_Transparents')).toBeGreaterThan(passNames.indexOf('04d_HBAO_Apply'));
+    expect(passNames.indexOf('05_ToneMapping')).toBeGreaterThan(passNames.indexOf('04_Transparents'));
+  });
+
+  it('keeps campfire billboards from writing the opaque normal buffer used by HBAO', () => {
+    const transparents = valleyLitGraph.passes.find((pass) => pass.name === '04_Transparents');
+    const apply = valleyLitGraph.passes.find((pass) => pass.name === '04d_HBAO_Apply');
+    const refraction = valleyLitGraph.passes.find(
+      (pass) => pass.name === '03b_CopySceneForRefraction'
+    );
+
+    expect(transparents?.outputs).toEqual(['aoSceneColor', 'sceneDepth']);
+    expect(apply?.outputs).toEqual(['aoSceneColor']);
+    expect(refraction?.inputs).toEqual(['aoSceneColor']);
   });
 
   it('fits the shadow volume to the valley so camp casters stay inside the map', () => {

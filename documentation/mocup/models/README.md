@@ -13,7 +13,7 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-v1-arbre.glb](r8-v1-arbre.glb) — arbre, mesh partagé ;
 - [r8-r1-gros-bloc.glb](r8-r1-gros-bloc.glb) — bloc, mesh partagé.
 
-Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et garde la texture. Les huttes s’enfoncent de 8 cm. Copies runtime : `public/models/`. La flamme du foyer reste hors mesh.
+Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et garde la texture. Les huttes s’enfoncent de 8 cm. Copies runtime : `public/models/`. La flamme et la fumée du foyer brûlent en particules, hors mesh.
 
 Cible peinte : [../illustrations/README.md](../illustrations/README.md).  
 Budget runtime : [../illustrations/runtime/README.md](../illustrations/runtime/README.md).  

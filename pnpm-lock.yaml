@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@naanouff/w3dts-core': 0.0.38
+
 importers:
 
   .:
@@ -17,6 +20,9 @@ importers:
       '@naanouff/w3dts-logger':
         specifier: 0.0.23
         version: 0.0.23
+      '@naanouff/w3dts-particles':
+        specifier: 0.1.5
+        version: 0.1.5(@webgpu/types@0.1.74)
       '@naanouff/w3dts-terrain':
         specifier: 0.0.28
         version: 0.0.28(@webgpu/types@0.1.74)
@@ -199,8 +205,14 @@ packages:
   '@naanouff/w3dts-loader-hdr@0.0.19':
     resolution: {integrity: sha512-Fe2Zn9EdzLDELQkxl/FVlyFCrXhc3ivSPW+WxU7jbuQCm+05scJ/dpfpjTJkFi34/t8f9+sAon0iBuAdo9p3nA==}
 
+  '@naanouff/w3dts-logger@0.0.22':
+    resolution: {integrity: sha512-wsPpil+D5ATI4Ig1ssbzA7UUux90Edlfzg6xHad0Pcssmjv2gXhbRze8xHX2FLK/pxz8A3tuTK62dECUOYiq0Q==}
+
   '@naanouff/w3dts-logger@0.0.23':
     resolution: {integrity: sha512-zWzXr3XoHiscxC5JQPT9LbayBKIcv+kuusuFAfdX/wMf31CnhLLTCPJDtSebExTZLCtbXA6U9T/CWfb7STxYNw==}
+
+  '@naanouff/w3dts-particles@0.1.5':
+    resolution: {integrity: sha512-Qk0Nbk/XOzC/hYSgSda/hrGHP9yTAo+niccFTAQMkPLxOS9cHhB3kJf3mm69v5UNq93UjChWjssRceqCWmibwQ==}
 
   '@naanouff/w3dts-terrain@0.0.28':
     resolution: {integrity: sha512-c7FoY6gTWueFQmw3vHmY1APKBU/v7er41arIqIdAZQZJAtHrxRI/7HxB8P4fRL5hDRO5EZlX7ZyCSa30hiOgwg==}
@@ -682,7 +694,16 @@ snapshots:
 
   '@naanouff/w3dts-loader-hdr@0.0.19': {}
 
+  '@naanouff/w3dts-logger@0.0.22': {}
+
   '@naanouff/w3dts-logger@0.0.23': {}
+
+  '@naanouff/w3dts-particles@0.1.5(@webgpu/types@0.1.74)':
+    dependencies:
+      '@naanouff/w3dts-core': 0.0.38(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-logger': 0.0.22
+    transitivePeerDependencies:
+      - '@webgpu/types'
 
   '@naanouff/w3dts-terrain@0.0.28(@webgpu/types@0.1.74)':
     dependencies:

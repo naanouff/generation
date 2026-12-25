@@ -18,6 +18,13 @@ export async function loadValleyGrassGraph(): Promise<ShaderGraph> {
   );
 }
 
+export async function loadParticleGraph(): Promise<ShaderGraph> {
+  return loadGraph(
+    '/shader-graphs/CampFireParticleGraph.json',
+    'Le graphe de particules w3dts est introuvable.'
+  );
+}
+
 async function loadGraph(url: string, missing: string): Promise<ShaderGraph> {
   const response = await fetch(url);
   if (!response.ok) {

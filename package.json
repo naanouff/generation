@@ -15,9 +15,15 @@
     "@naanouff/w3dts-core": "0.0.38",
     "@naanouff/w3dts-input": "0.0.22",
     "@naanouff/w3dts-logger": "0.0.23",
+    "@naanouff/w3dts-particles": "0.1.5",
     "@naanouff/w3dts-terrain": "0.0.28",
     "fastnoise-lite": "^1.1.1",
     "gl-matrix": "^3.4.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "@naanouff/w3dts-core": "0.0.38"
+    }
   },
   "devDependencies": {
     "@webgpu/types": "^0.1.60",

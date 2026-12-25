@@ -53,6 +53,7 @@ Paquets prévus, versions alignées sur les produits w3dts déjà publiés :
 - `@naanouff/w3dts-terrain` `0.0.28`
 - `@naanouff/w3dts-logger` `0.0.23`
 - `@naanouff/w3dts-input` `0.0.22`
+- `@naanouff/w3dts-particles` `0.1.5`
 
 Outils : pnpm, Vite, Vitest. WebGPU requis.
 
@@ -156,11 +157,10 @@ Pas de test GPU. La lecture visuelle se fait dans le navigateur.
 
 ### MDA-6 — Camp
 
-- Feu central : foyer `r8-f1`, flamme hors mesh.
+- Feu central : foyer `r8-f1`, flamme et fumée en particules w3dts, hors mesh.
 - Deux ou trois abris simples. Dans la maquette : modèles `r8-h1`, `r8-h2`, `r8-h3`.
 - Stocks visibles : tas `r8-s2`, paniers `r8-s4`.
 - Lumière ponctuelle du feu, utile surtout la nuit.
-- Particules seulement si le feu ne se lit pas.
 
 ### MDA-7 — Habitants
 

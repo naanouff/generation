@@ -2,8 +2,8 @@
  * @file hbao_apply.frag.wgsl
  * @description Multiplies the blurred HBAO occlusion into the HDR scene color.
  *
- * Placed between transparents and tone mapping so AO affects the full scene
- * in linear HDR space.
+ * Placed after the opaque G-buffer and before transparents so billboard
+ * particles cannot stamp occlusion squares into the scene.
  */
 
 @group(0) @binding(0) var s: sampler;

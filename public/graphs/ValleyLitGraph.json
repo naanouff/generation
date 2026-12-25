@@ -126,22 +126,6 @@
       }
     },
     {
-      "name": "03b_CopySceneForRefraction",
-      "type": "copy-texture",
-      "inputs": ["sceneColor"],
-      "outputs": ["sceneColorRefract"]
-    },
-    {
-      "name": "04_Transparents",
-      "type": "raster",
-      "inputs": ["shadowMap", "sceneColorRefract"],
-      "outputs": ["sceneColor", "sceneDepth", "normalBuffer"],
-      "viewType": "main",
-      "queueTags": ["transparent"],
-      "colorLoadOp": "load",
-      "depthLoadOp": "load"
-    },
-    {
       "name": "04b_HBAO",
       "type": "fullscreen",
       "inputs": ["sceneDepth", "normalBuffer"],
@@ -172,6 +156,22 @@
       "outputs": ["aoSceneColor"],
       "outputFormat": "rgba16float",
       "shaderPath": "/shaders/post-processing/hbao_apply.frag.wgsl"
+    },
+    {
+      "name": "03b_CopySceneForRefraction",
+      "type": "copy-texture",
+      "inputs": ["aoSceneColor"],
+      "outputs": ["sceneColorRefract"]
+    },
+    {
+      "name": "04_Transparents",
+      "type": "raster",
+      "inputs": ["shadowMap", "sceneColorRefract"],
+      "outputs": ["aoSceneColor", "sceneDepth"],
+      "viewType": "main",
+      "queueTags": ["transparent"],
+      "colorLoadOp": "load",
+      "depthLoadOp": "load"
     },
     {
       "name": "05_ToneMapping",

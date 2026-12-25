@@ -684,3 +684,35 @@ Livré : le foyer `r8-f1`, le tas de bûches `r8-s2`, les paniers `r8-s4`, les a
 ## État après ces échanges
 
 Étape 1 en cours. Blocking du camp, des arbres et des rochers remplacé par les GLB `r8`. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Feu de camp en particules
+
+L’auteur demande d’utiliser les particules pour le feu du feu de camp.
+
+Livré : le foyer `r8-f1` garde le cercle de pierres et le bois croisé. La flamme et la fumée viennent de `@naanouff/w3dts-particles` `0.1.5` : deux émetteurs, billboards cylindriques, passe transparente. La lumière ponctuelle du feu reste, surtout utile la nuit.
+
+## État après ces échanges
+
+Étape 1 en cours. Feu de camp en particules w3dts. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Feu cartoon, transparence et tempo
+
+L’auteur voit des problèmes de transparence, un feu trop peu cartoon, et une animation trop rapide pour le feu et la fumée.
+
+Livré : le graphe de particules reprend l’alpha d’instance, un masque plus net et des aplats de couleur. La flamme reste orange, la fumée laisse voir le camp. Le feu et la fumée montent plus lentement.
+
+## État après ces échanges
+
+Étape 1 en cours. Feu de camp en particules, plus cartoon, plus lent, transparence relue. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Carré de transparence du feu
+
+L’auteur voit encore un rectangle sombre autour de la fumée et des flammes.
+
+Cause : le HBAO lisait les normales des billboards transparents, puis assombrissait toute la carte carrée.
+
+Livré : le HBAO se calcule sur le G-buffer opaque. La flamme et la fumée se dessinent ensuite, sans tampon de normales. Le contact au sol du HBAO reste.
+
+## État après ces échanges
+
+Étape 1 en cours. Feu de camp sans carré de transparence. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.

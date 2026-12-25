@@ -9,8 +9,10 @@ import {
   type ProjectLoadParams,
   type RasterPassConfig,
 } from '@naanouff/w3dts-core';
+import { initializeParticleEmitters } from '@naanouff/w3dts-particles';
 import { quat, vec3 } from 'gl-matrix';
 import { buildCamp } from './blockout/camp';
+import { spawnCampFire } from './blockout/campFire';
 import { spawnCampHuts } from './blockout/hutModels';
 import { spawnCampProps } from './blockout/propModels';
 import {
@@ -19,7 +21,12 @@ import {
   setValleyGrassGraph,
   setValleyGroundGraph,
 } from './blockout/materials';
-import { loadPbrGraph, loadValleyGrassGraph, loadValleyGroundGraph } from './blockout/pbrGraph';
+import {
+  loadParticleGraph,
+  loadPbrGraph,
+  loadValleyGrassGraph,
+  loadValleyGroundGraph,
+} from './blockout/pbrGraph';
 import { registerValleyGroundFunctions } from './blockout/valleyGroundFunctions';
 import { buildInhabitants } from './blockout/inhabitants';
 import { buildTreesAndRocks } from './blockout/trees';
@@ -204,6 +211,7 @@ export class ValleyProject extends LitAbstractProject {
     setPbrGraph(await loadPbrGraph());
     setValleyGroundGraph(await loadValleyGroundGraph());
     setValleyGrassGraph(await loadValleyGrassGraph());
+    const particleGraph = await loadParticleGraph();
     const valley = buildValley(
       params.scene,
       params.world,
@@ -219,7 +227,8 @@ export class ValleyProject extends LitAbstractProject {
       params.engine.webGPUContext.device,
       field
     );
-    const camp = buildCamp(params.scene, params.world, params.resourceManager, field);
+    const camp = buildCamp(field);
+    spawnCampFire(params.scene, params.world, params.resourceManager, particleGraph, field);
     await spawnCampHuts(
       params.scene,
       params.world,
@@ -242,6 +251,15 @@ export class ValleyProject extends LitAbstractProject {
     this.configureCamera('management');
     this.syncGrassLod();
     this.applyMockupSettings(this.settings);
+  }
+
+  public async postLoadGpuInit(params: ProjectLoadParams): Promise<void> {
+    await initializeParticleEmitters(
+      params.world,
+      params.engine.webGPUContext,
+      params.resourceManager,
+      params.logger
+    );
   }
 
   private spawnSun(params: ProjectLoadParams): void {
