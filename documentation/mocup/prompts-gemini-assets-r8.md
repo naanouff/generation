@@ -5,7 +5,7 @@
 Inventaire : [illustrations/runtime/r8-inventaire.md](illustrations/runtime/r8-inventaire.md).  
 Planche : [illustrations/runtime/r8-relance-b-lisse.jpg](illustrations/runtime/r8-relance-b-lisse.jpg).  
 Fiches reçues : [illustrations/assets-r8/](illustrations/assets-r8/README.md).  
-Personnages : de côté pour l’instant.  
+Personnages : [prompts-gemini-personnages.md](prompts-gemini-personnages.md).  
 Ciel `r8-c1` et lumière `r8-c2` : fiches encore absentes.
 
 ## Mode d’emploi
@@ -259,6 +259,6 @@ Vingt-trois fiches sont rangées dans [illustrations/assets-r8/](illustrations/a
 
 ## Hors prompts
 
-- Personnages `r8-p1` à `r8-p5` : plus tard.
+- Personnages `r8-p1` à `r8-p5` : métiers plus tard. Corps types : [prompts-gemini-personnages.md](prompts-gemini-personnages.md).
 - Densité d’arbres, d’herbe et de fleurs de `r8` : écartée pour la maquette. Ces prompts isolent un exemplaire, pas la densité de la planche.
 - Ciel `r8-c1` et lumière `r8-c2` : prompts prêts, fiches encore absentes.

@@ -6,7 +6,7 @@ Index de la documentation du projet.
 
 ![Vallée néolithique, cible d’ambiance](mocup/illustrations/01-vallee-jour.jpg)
 
-Cible visuelle de l’étape 1. Détail : [Illustrations DA](mocup/illustrations/README.md). Budget navigateur : [Illustrations runtime 3D](mocup/illustrations/runtime/README.md). Fiches isolées de `r8` : [assets r8](mocup/illustrations/assets-r8/README.md).
+Cible visuelle de l’étape 1. Détail : [Illustrations DA](mocup/illustrations/README.md). Budget navigateur : [Illustrations runtime 3D](mocup/illustrations/runtime/README.md). Fiches isolées de `r8` : [assets r8](mocup/illustrations/assets-r8/README.md). Corps types : [corps types](mocup/illustrations/corps-types/README.md).
 
 - [Identité](identite.md) — titre Tison, logo 04, usages.
 - [Cadrage](cadrage.md) — identité, cap personnel, piliers, boucle, ères, inspirations, direction artistique, contrainte w3dts.
@@ -22,11 +22,13 @@ Cible visuelle de l’étape 1. Détail : [Illustrations DA](mocup/illustrations
 - [Sprint atelier UI](mocup/sprint-atelier-ui.md) — tickets `MUI` du panneau d’atelier.
 - [Prompts Gemini DA](mocup/prompts-gemini-da.md) — illustrations d’aide à la décision.
 - [Prompts Gemini runtime 3D](mocup/prompts-gemini-runtime-3d.md) — niveaux de détail pour le navigateur.
-- [Prompts assets r8](mocup/prompts-gemini-assets-r8.md) — fiches fond blanc, un asset à la fois, personnages de côté.
+- [Prompts assets r8](mocup/prompts-gemini-assets-r8.md) — fiches fond blanc, un asset à la fois.
+- [Prompts personnages](mocup/prompts-gemini-personnages.md) — six corps types, fond blanc, sans vêtement de camp.
 - [Illustrations DA](mocup/illustrations/README.md) — planches générées, cible acceptée.
 - [Illustrations runtime 3D](mocup/illustrations/runtime/README.md) — niveaux de détail web, budget B lissé retenu.
 - [Inventaire r8](mocup/illustrations/runtime/r8-inventaire.md) — personnages et assets visibles sur l’artwork de lissage.
 - [Planches d’assets r8](mocup/illustrations/assets-r8/README.md) — fiches fond blanc, un asset à la fois, budget tri / quad.
+- [Corps types](mocup/illustrations/corps-types/README.md) — six fiches fond blanc, vues face, profil et arrière.
 - [Modèles de test](mocup/models/README.md) — GLB `r8` du blocking, essai Meshy homme adulte hors maquette.
 - [Journal](journal.md) — échanges et décisions.
 - [Idées](idees.md) — backlog priorisé, rangé par étape.
@@ -34,4 +36,4 @@ Cible visuelle de l’étape 1. Détail : [Illustrations DA](mocup/illustrations
 
 ## État actuel
 
-Étape 1 en cours : maquette DA w3dts ouverte dans le navigateur, sol en taches au pixel sur le heightfield, relief de lumière aux transitions gardé, herbe dense instanciée dont la couleur et la longueur suivent la peinture du sol, absente de la terre, animée par le vent, éclairée des deux côtés de la caméra, ombres simples et HBAO, cycle automatique de la skybox. Panneau d’atelier masquable posé, relecture auteur. Le blocking du camp, des arbres et des rochers porte les GLB `r8`. Le feu de camp brûle en particules w3dts. Les habitants restent en capsules. Test Meshy homme adulte consigné, hors maquette. Inventaire `r8` consigné. Prompts fond blanc des assets `r8` prêts, personnages de côté. Vingt-trois fiches fond blanc rangées, avec budget tri / quad. Foyer `r8-f1` sans flammes, pour le modelage. Ciel et lumière encore absents. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+Étape 1 en cours : maquette DA w3dts ouverte dans le navigateur, sol en taches au pixel sur le heightfield, relief de lumière aux transitions gardé, herbe dense instanciée dont la couleur et la longueur suivent la peinture du sol, absente de la terre, animée par le vent, éclairée des deux côtés de la caméra, ombres simples et HBAO, cycle automatique de la skybox. Panneau d’atelier masquable posé, relecture auteur. Le blocking du camp, des arbres et des rochers porte les GLB `r8`. Le feu de camp brûle en particules w3dts. Les six habitants du camp portent les six corps types. Ils jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits, les GLB étant exportés à la même taille. Test Meshy homme adulte consigné, hors maquette. Inventaire `r8` consigné. Prompts fond blanc des assets `r8` prêts. Prompts des six corps types prêts. Six fiches de corps rangées, vues découpées. Vingt-trois fiches fond blanc rangées, avec budget tri / quad. Foyer `r8-f1` sans flammes, pour le modelage. Ciel et lumière encore absents. Proposition ouverte : six corps types sans vêtement, même squelette, vêtements d’ère par-dessus. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.

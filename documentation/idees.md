@@ -55,6 +55,12 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P2 | Ranger et exploiter les fiches fond blanc des assets `r8` | 23 fiches — [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md) ; foyer `r8-f1` sans flammes, pour le modelage ; ciel et lumière encore absents |
 | P2 | Budget tri / quad de chaque prop `r8` | porté sur les fiches — [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md) |
 | P2 | Garder l’isométrie orthographique comme option de lisibilité | ouvert |
+| P0 | Remplacer le blocking de l’homme et de la femme adultes | posé — relecture auteur |
+| P0 | Jouer la respiration présente sur le GLB homme | posé — `Short_Breathe_and_Look_Around` |
+| P0 | Retargeter l’idle homme sur les autres types de personnage | posé — les six corps de la maquette |
+| P0 | Finaliser le remplacement du blocking par les six corps types | posé — relecture auteur |
+| P2 | Six corps types sans vêtement, même squelette humanoïde ; vêtements d’ère par-dessus | proposition ouverte — six corps posés dans la maquette ; vêtements encore absents |
+| P2 | Fiches fond blanc des six corps types | 6 fiches rangées, vues découpées — [mocup/illustrations/corps-types/](mocup/illustrations/corps-types/README.md) |
 
 ## Étape 2 — ensuite
 
@@ -87,7 +93,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
 | P0 | Remplacer le blocking par les assets de la DA validée | plus tard |
-| P1 | Habitants GLB : reprendre la piste Meshy si la DA le demande, plus colorés, métier lisible, budget web | plus tard — test homme adulte reçu, hors maquette, [mocup/models/README.md](mocup/models/README.md) |
+| P1 | Habitants GLB : six corps types skinnés, même squelette, vêtements d’ère par-dessus, métier lisible, budget web | plus tard — proposition ouverte ; test homme adulte reçu, hors maquette, [mocup/models/README.md](mocup/models/README.md) |
 | P1 | UI qui vieillit avec la civilisation | plus tard |
 | P2 | Intention sonore : vent, feu, travail, puis machines | plus tard |
 

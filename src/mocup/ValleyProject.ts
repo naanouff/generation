@@ -243,7 +243,13 @@ export class ValleyProject extends LitAbstractProject {
       params.engine.webGPUContext.device,
       field
     );
-    buildInhabitants(params.scene, params.world, params.resourceManager, field);
+    await buildInhabitants(
+      params.scene,
+      params.world,
+      params.resourceManager,
+      params.engine.webGPUContext.device,
+      field
+    );
 
     this.spawnSun(params);
     this.spawnFireLight(params, camp.fireY);

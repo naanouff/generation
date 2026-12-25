@@ -66,5 +66,6 @@ Nuit, personnages et zoom suivent ce même budget. La maquette w3dts vise B, ave
 Décision d’auteur : **ok** sur la lecture proposée. Budget B conservé. Lissage de `r8` retenu pour la maquette w3dts. Densité de `r8` écartée : trop d’arbres, herbe et fleurs trop peintes.
 
 Inventaire des personnages et des assets visibles sur `r8` : [r8-inventaire.md](r8-inventaire.md).  
-Prompts fond blanc des assets, personnages de côté : [../../prompts-gemini-assets-r8.md](../../prompts-gemini-assets-r8.md).  
+Prompts fond blanc des assets : [../../prompts-gemini-assets-r8.md](../../prompts-gemini-assets-r8.md).  
+Corps types des habitants : [../../prompts-gemini-personnages.md](../../prompts-gemini-personnages.md).  
 Fiches reçues : [../assets-r8/](../assets-r8/README.md), avec budget tri / quad.

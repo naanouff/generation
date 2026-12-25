@@ -1,6 +1,6 @@
 # Modèles — tests d’aide à la décision
 
-Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking sont dans la maquette. Les habitants restent en capsules. Les autres GLB `r8` attendent.
+Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking sont dans la maquette. Les six habitants portent les six GLB de corps types. Ils jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. Les autres GLB `r8` attendent.
 
 ## Blocking `r8` dans la maquette
 
@@ -14,6 +14,17 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-r1-gros-bloc.glb](r8-r1-gros-bloc.glb) — bloc, mesh partagé.
 
 Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et garde la texture. Les huttes s’enfoncent de 8 cm. Copies runtime : `public/models/`. La flamme et la fumée du foyer brûlent en particules, hors mesh.
+
+## Corps types dans la maquette
+
+- [corps-h-adulte.glb](corps-h-adulte.glb) — homme adulte, chasseur ;
+- [corps-f-adulte.glb](corps-f-adulte.glb) — femme adulte, personne au feu ;
+- [corps-h-adolescent.glb](corps-h-adolescent.glb) — homme adolescent, porteur de bois, échelle 0,9 ;
+- [corps-f-adolescente.glb](corps-f-adolescente.glb) — femme adolescente, cueilleuse, échelle 0,9 ;
+- [corps-h-enfant.glb](corps-h-enfant.glb) — garçon enfant, échelle 0,72 ;
+- [corps-f-enfant.glb](corps-f-enfant.glb) — fille enfant, échelle 0,72.
+
+Tous jouent `Short_Breathe_and_Look_Around`. Le clip de l’homme adulte est retargeté sur les cinq autres corps. Les GLB sortent tous vers 1,9 m : l’échelle rattrape l’âge. Copies runtime : `public/models/`.
 
 Cible peinte : [../illustrations/README.md](../illustrations/README.md).  
 Budget runtime : [../illustrations/runtime/README.md](../illustrations/runtime/README.md).  
@@ -42,7 +53,7 @@ Lecture :
 
 Le test montre que Meshy peut sortir une silhouette d’habitant, plus proche de l’esprit Nintendo que les capsules.
 
-Ce fichier reste hors maquette. Les habitants gardent les capsules actuelles. Les assets 3D d’habitants arrivent à l’étape 5.
+Ce fichier reste hors maquette. Les habitants portent maintenant les six corps types. Les assets 3D d’habitants arrivent à l’étape 5.
 
 Raisons :
 

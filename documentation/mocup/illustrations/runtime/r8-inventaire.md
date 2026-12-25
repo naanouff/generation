@@ -7,13 +7,13 @@ Lissage retenu pour la maquette. Densité de cette planche écartée : trop d’
 Fiches fond blanc, un asset à la fois : [../assets-r8/](../assets-r8/README.md).  
 Prompts : [../../prompts-gemini-assets-r8.md](../../prompts-gemini-assets-r8.md).  
 Budget tri / quad de chaque fiche : [../assets-r8/](../assets-r8/README.md).  
-Personnages : de côté.
+Personnages : fiches des métiers encore absentes. Corps types : [../corps-types/](../corps-types/README.md).
 
 ![r8 — lissage retenu, densité écartée](r8-relance-b-lisse.jpg)
 
 ## Personnages
 
-Cinq habitants, tous adultes, lisibles au métier. Pas de fiche isolée pour l’instant.
+Cinq habitants, tous adultes, lisibles au métier. Pas de fiche isolée de métier pour l’instant. Les corps types sont rangés à part : [../corps-types/](../corps-types/README.md).
 
 | Id | Métier lu | Place | Lecture |
 | -- | --------- | ----- | ------- |

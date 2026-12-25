@@ -685,6 +685,38 @@ Livré : le foyer `r8-f1`, le tas de bûches `r8-s2`, les paniers `r8-s4`, les a
 
 Étape 1 en cours. Blocking du camp, des arbres et des rochers remplacé par les GLB `r8`. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
 
+## 2026-12-25 — Six corps types pour les habitants
+
+L’auteur propose d’avancer sur les personnages : six avatars types, sans vêtement — homme et femme, adulte, adolescent, enfant. Les vêtements viendraient par-dessus, adaptés aux ères. Chaque avatar serait un humanoïde skinné, tous avec le même squelette.
+
+Lecture : le découpage corps / vêtement tient pour une colonie qui traverse les ères. Le même squelette sert les animations. Les proportions d’os suivent l’âge et le sexe. En jeu, le métier reste lisible par le vêtement, la coiffure et l’outil, comme dans le [cadrage](cadrage.md). Les corps nus restent une base de modelage. Les planches `03` et `r5` montrent déjà adulte homme, adulte femme et enfant ; l’adolescent est nouveau. `r8` ne montre que des adultes.
+
+Proposition, non encore validée. La maquette garde les capsules. Les GLB d’habitants restent hors maquette jusqu’à l’étape 5, sauf décision contraire. Prochaine piste d’aide à la décision : fiches fond blanc des six corps, puis un essai skinné.
+
+## État après ces échanges
+
+Étape 1 en cours. Proposition de six corps types ouverte. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Fiches des corps types
+
+L’auteur demande une fiche pour travailler les personnages, comme pour les assets.
+
+Livré : [mocup/prompts-gemini-personnages.md](mocup/prompts-gemini-personnages.md) — socle commun, six prompts, un corps à la fois. Fond blanc, T-pose, face profil dos. Short de modelage uni, sans vêtement de camp, sans métier, sans outil. Références : planches `03` et `r5`. Images d’aide à la décision. Pas des assets du jeu. La maquette garde les capsules.
+
+## État après ces échanges
+
+Étape 1 en cours. Prompts des six corps types prêts. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Fiches des corps types reçues
+
+L’auteur envoie les six planches de corps types, puis demande de les ranger et de découper face, profil et arrière.
+
+Livré : [mocup/illustrations/corps-types/](mocup/illustrations/corps-types/README.md) — six fiches, dix-huit vues. Adulte et adolescent restent proches. L’enfant se lit à la tête et aux membres. Les adultes sont plus longs que les planches `03` et `r5`. Images d’aide à la décision. Pas des assets du jeu. La maquette garde les capsules.
+
+## État après ces échanges
+
+Étape 1 en cours. Six fiches de corps types rangées. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
 ## 2026-12-25 — Feu de camp en particules
 
 L’auteur demande d’utiliser les particules pour le feu du feu de camp.
@@ -716,3 +748,43 @@ Livré : le HBAO se calcule sur le G-buffer opaque. La flamme et la fumée se de
 ## État après ces échanges
 
 Étape 1 en cours. Feu de camp sans carré de transparence. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Corps adultes dans la maquette
+
+L’auteur demande de remplacer le blocking de l’homme et de la femme adultes.
+
+Livré : les quatre adultes du camp portent les GLB `corps-h-adulte` et `corps-f-adulte`. Le porteur de bois et le chasseur sont des hommes. La cueilleuse et la personne au feu sont des femmes. L’enfant reste en capsule. Les corps gardent la pose de modelage, bras ouverts. Copies runtime : `public/models/`.
+
+## État après ces échanges
+
+Étape 1 en cours. Adultes de la maquette en corps types. L’enfant reste en capsule. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Respiration de l’homme
+
+L’auteur demande d’utiliser l’animation de respiration normalement présente sur l’homme.
+
+Livré : le porteur de bois et le chasseur jouent en boucle `Short_Breathe_and_Look_Around` du GLB `corps-h-adulte`, avec skinning GPU w3dts. Les femmes restent en pose de modelage : leur GLB n’a pas ce clip. L’enfant reste en capsule.
+
+## État après ces échanges
+
+Étape 1 en cours. Hommes de la maquette en respiration. Femmes encore en pose de modelage. L’enfant reste en capsule. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Idle retargeté sur les femmes
+
+L’auteur demande de retargeter l’idle sur les autres types de personnage.
+
+Livré : la cueilleuse et la personne au feu jouent le même `Short_Breathe_and_Look_Around`, retargeté par nom d’os depuis `corps-h-adulte`. Les rotations suivent l’écart de pose de bind. Les hanches gardent le déplacement relatif. L’enfant reste en capsule.
+
+## État après ces échanges
+
+Étape 1 en cours. Adultes de la maquette en idle retargeté. L’enfant reste en capsule. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Six corps types dans la maquette
+
+L’auteur indique que tous les types de personnage sont disponibles, et demande de finaliser le remplacement du blocking.
+
+Livré : le camp porte les six GLB de corps types, un de chaque. La personne au feu est une femme adulte. Le porteur de bois est un homme adolescent. La cueilleuse est une femme adolescente. Le chasseur est un homme adulte. Les deux enfants portent le garçon et la fille. Plus aucune capsule. Tous jouent `Short_Breathe_and_Look_Around`, retargeté depuis l’homme adulte. Les GLB sortant tous vers 1,9 m, les adolescents sont à 0,9 et les enfants à 0,72. Copies runtime : `public/models/`.
+
+## État après ces échanges
+
+Étape 1 en cours. Six corps types dans la maquette, idle retargeté. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.

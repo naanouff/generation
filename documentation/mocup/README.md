@@ -6,7 +6,7 @@ Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.m
 
 ## Étape 1 — maquette DA
 
-Les illustrations d’aide à la décision se préparent avec [prompts-gemini-da.md](prompts-gemini-da.md). Les planches générées sont dans [illustrations/](illustrations/README.md). Le niveau de détail 3D web se teste avec [prompts-gemini-runtime-3d.md](prompts-gemini-runtime-3d.md). Les planches runtime sont dans [illustrations/runtime/](illustrations/runtime/README.md). Les assets de `r8` s’isolent avec [prompts-gemini-assets-r8.md](prompts-gemini-assets-r8.md). Les fiches reçues sont dans [illustrations/assets-r8/](illustrations/assets-r8/README.md). La maquette de direction artistique vit ici.
+Les illustrations d’aide à la décision se préparent avec [prompts-gemini-da.md](prompts-gemini-da.md). Les planches générées sont dans [illustrations/](illustrations/README.md). Le niveau de détail 3D web se teste avec [prompts-gemini-runtime-3d.md](prompts-gemini-runtime-3d.md). Les planches runtime sont dans [illustrations/runtime/](illustrations/runtime/README.md). Les assets de `r8` s’isolent avec [prompts-gemini-assets-r8.md](prompts-gemini-assets-r8.md). Les fiches reçues sont dans [illustrations/assets-r8/](illustrations/assets-r8/README.md). Les corps types des habitants se préparent avec [prompts-gemini-personnages.md](prompts-gemini-personnages.md). Les fiches reçues sont dans [illustrations/corps-types/](illustrations/corps-types/README.md). La maquette de direction artistique vit ici.
 
 ![Cible : vallée, jour](illustrations/01-vallee-jour.jpg)
 
@@ -30,7 +30,7 @@ Elevation map posée dans la maquette : [carte](elevation-map-proposee.png), [co
 - Look : coloré, simplifié, non réaliste, esprit Nintendo.
 - Cible : [illustrations/](illustrations/README.md). Budget runtime retenu : niveau B lissé, [illustrations/runtime/](illustrations/runtime/README.md).
 - Lissage retenu : [r8](illustrations/runtime/r8-relance-b-lisse.jpg). Densité de cette planche écartée. Inventaire : [r8-inventaire.md](illustrations/runtime/r8-inventaire.md). Fiches isolées : [assets-r8](illustrations/assets-r8/README.md), avec budget tri / quad.
-- Méthode : blockout w3dts, terrain du moteur. Le blocking du camp, des arbres et des rochers porte les GLB `r8`. Les habitants restent en capsules.
+- Méthode : blockout w3dts, terrain du moteur. Le blocking du camp, des arbres et des rochers porte les GLB `r8`. Les six habitants portent les six corps types. Ils jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits.
 - Sprint blockout : [sprint-maquette-da.md](sprint-maquette-da.md).
 - Détails de sol : [details-sol.md](details-sol.md). Sprint : [sprint-details-sol.md](sprint-details-sol.md).
 - Herbe performance : [herbe-perf.md](herbe-perf.md). Sprint : [sprint-herbe-perf.md](sprint-herbe-perf.md).
@@ -43,7 +43,7 @@ Le sol de la maquette porte la terre du village, les chemins, un liseré de berg
 
 Panneau d’atelier masquable posé : lumière, herbe, rendu, caméra et FPS. L’auteur tranche `MUI-5`.
 
-Le foyer, le tas de bûches, les paniers, les arbres et les blocs portent les GLB `r8`. Les huttes restent enfoncées de 8 cm. La flamme et la fumée du foyer brûlent en particules w3dts, hors mesh. Les habitants restent en capsules.
+Le foyer, le tas de bûches, les paniers, les arbres et les blocs portent les GLB `r8`. Les huttes restent enfoncées de 8 cm. La flamme et la fumée du foyer brûlent en particules w3dts, hors mesh. Les six habitants portent les six corps types. Ils jouent l’idle de respiration. Les adolescents et les enfants sont réduits.
 
 Critère : donner envie de poser les yeux sur le lieu et d’y jouer plus tard. L’auteur tranche `MDA-9` et `MDS-3`.
 

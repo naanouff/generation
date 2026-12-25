@@ -12,11 +12,11 @@ Budget runtime : [../runtime/README.md](../runtime/README.md).
 
 Fond blanc, aucun habitant, même famille peinte. Ces fiches isolent un exemplaire. Elles ne portent pas la densité d’arbres, d’herbe et de fleurs de `r8`.
 
-Écart commun avec `r8` : plus peintes, plus texturées. `r8` reste plus lisse et plus jouet. Pour lire un abri, un stock ou une silhouette, les fiches suffisent. Dans la maquette, le blocking du camp, des arbres et des rochers porte les GLB `r8`. Les habitants restent en capsules.
+Écart commun avec `r8` : plus peintes, plus texturées. `r8` reste plus lisse et plus jouet. Pour lire un abri, un stock ou une silhouette, les fiches suffisent. Dans la maquette, le blocking du camp, des arbres et des rochers porte les GLB `r8`. Les six habitants portent les six corps types. Ils jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits.
 
 Les échantillons de lieu — colline, rivière, sols — sont des pastilles ou des tuiles. La forme de vallée reste celle du heightfield.
 
-Personnages `r8-p1` à `r8-p5` : de côté. Ciel `r8-c1` et lumière `r8-c2` : fiches encore absentes.
+Personnages `r8-p1` à `r8-p5` : fiches de métier encore absentes. Corps types : [../corps-types/](../corps-types/README.md). Ciel `r8-c1` et lumière `r8-c2` : fiches encore absentes.
 
 ## Budget tri / quad
 

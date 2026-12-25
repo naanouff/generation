@@ -16,7 +16,7 @@ Budget : B lissé, [illustrations/runtime/](illustrations/runtime/README.md).
 
 ![Lissage r8, densité écartée](illustrations/runtime/r8-relance-b-lisse.jpg)
 
-Fiches isolées de `r8` : [illustrations/assets-r8/](illustrations/assets-r8/README.md). Le blocking du camp, des arbres et des rochers porte les GLB `r8`. Les habitants restent en capsules.
+Fiches isolées de `r8` : [illustrations/assets-r8/](illustrations/assets-r8/README.md). Le blocking du camp, des arbres et des rochers porte les GLB `r8`. Les six habitants portent les six corps types. Ils jouent l’idle de respiration. Les adolescents et les enfants sont réduits.
 
 ![Fiche r8 : hutte](illustrations/assets-r8/r8-h1-hutte-gauche.png)
 
@@ -167,7 +167,8 @@ Pas de test GPU. La lecture visuelle se fait dans le navigateur.
 - Quatre à six silhouettes.
 - Corps, tête, vêtements colorés, un outil.
 - Métiers lisibles de loin : cueilleur, porteur de bois, personne au feu, chasseur.
-- Volumes habitables. Pas de bâtons, pas d’ultra-réalisme, pas de rig.
+- Dans la maquette : les six corps types. Le camp montre un de chaque. Ils jouent `Short_Breathe_and_Look_Around`, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits.
+- Volumes habitables. Pas de bâtons, pas d’ultra-réalisme.
 
 ### MDA-8 — Jour / Nuit
 

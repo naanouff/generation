@@ -40,4 +40,6 @@ Références principales pour la 3D : `01`, `02`, `03`, `05`. `06` reste une not
 
 Pour voir le budget de détail temps réel : [../prompts-gemini-runtime-3d.md](../prompts-gemini-runtime-3d.md).  
 Planches runtime : [runtime/](runtime/README.md).  
-Fiches isolées des assets de `r8` : [assets-r8/](assets-r8/README.md), avec budget tri / quad.
+Fiches isolées des assets de `r8` : [assets-r8/](assets-r8/README.md), avec budget tri / quad.  
+Corps types des habitants : [../prompts-gemini-personnages.md](../prompts-gemini-personnages.md).  
+Fiches reçues : [corps-types/](corps-types/README.md).

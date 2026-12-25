@@ -121,6 +121,32 @@ export function propMaterial(
   return hutMaterial(resourceManager, name, texture, doubleSided);
 }
 
+export function skinnedPropMaterial(
+  resourceManager: ResourceManager,
+  name: string,
+  texture: GPUTexture,
+  doubleSided: boolean,
+  jointPaletteGpuBuffer: GPUBuffer
+): Material {
+  if (!pbrGraph) {
+    throw new Error('Le graphe PBR w3dts n’est pas chargé.');
+  }
+
+  const options = createMatteMaterialOptions(name, [1, 1, 1], pbrGraph, [0, 0, 0], { doubleSided });
+  const material = new Material({
+    ...options,
+    diffuseTexture: texture,
+    properties: {
+      ...options.properties,
+      baseColorTexture: texture,
+      gpuSkinned: true,
+      jointPaletteGpuBuffer,
+    },
+  });
+  resourceManager.uploadMaterial(material);
+  return material;
+}
+
 export function hutMaterial(
   resourceManager: ResourceManager,
   name: string,
