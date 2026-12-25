@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import type { ShaderGraph } from '@naanouff/w3dts-core';
+import valleyGroundGraph from '../public/shader-graphs/ValleyGroundPBR.json';
+import { createValleyGroundMaterialOptions } from '../src/mocup/blockout/materials';
+
+describe('valley ground shader graph', () => {
+  it('evaluates ground masks from world position so edges are not tied to the mesh grid', () => {
+    const graph = valleyGroundGraph as unknown as ShaderGraph & {
+      nodes: Array<{ type: string; data?: { functionName?: string } }>;
+    };
+
+    expect(graph.id).toBe('ValleyGroundPBR');
+    expect(graph.nodes.some((node) => node.type === 'GetWorldPosition')).toBe(true);
+    expect(
+      graph.nodes.some(
+        (node) => node.type === 'CustomFunction' && node.data?.functionName === 'valley_ground_look'
+      )
+    ).toBe(true);
+  });
+
+  it('perturbs the ground normal from the same tache masks so patch edges catch light', () => {
+    const graph = valleyGroundGraph as unknown as ShaderGraph & {
+      nodes: Array<{ id: string; type: string; data?: { functionName?: string } }>;
+      connections: Array<{ fromNodeId: string; toNodeId: string; toSocketId: string }>;
+    };
+    const normalNode = graph.nodes.find(
+      (node) => node.type === 'CustomFunction' && node.data?.functionName === 'valley_ground_normal'
+    );
+
+    expect(graph.nodes.some((node) => node.type === 'GetWorldNormal')).toBe(true);
+    expect(normalNode).toBeDefined();
+    expect(
+      graph.connections.some(
+        (connection) =>
+          connection.fromNodeId === normalNode?.id &&
+          connection.toNodeId === 'master' &&
+          connection.toSocketId === 'normal'
+      )
+    ).toBe(true);
+  });
+
+  it('binds the valley ground graph so the clearing, banks and paths shade per pixel', () => {
+    const graph = { id: 'ValleyGroundPBR', nodes: [], connections: [] } as unknown as ShaderGraph;
+    const options = createValleyGroundMaterialOptions(graph);
+
+    expect(options.shaderGraph).toBe(graph);
+    expect(options.shadingModel).toBe('pbr');
+    expect(options.properties?.baseColor).toEqual([1, 1, 1, 1]);
+  });
+});

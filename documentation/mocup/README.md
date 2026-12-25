@@ -1,0 +1,45 @@
+# Maquettes — Tison
+
+Dossier des maquettes. L’étape en cours fixe ce qu’on a le droit d’y mettre.
+
+Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.md). Spécification d’étape 1 : [../etape-1.md](../etape-1.md).
+
+## Étape 1 — maquette DA
+
+Les illustrations d’aide à la décision se préparent avec [prompts-gemini-da.md](prompts-gemini-da.md). Les planches générées sont dans [illustrations/](illustrations/README.md). Le niveau de détail 3D web se teste avec [prompts-gemini-runtime-3d.md](prompts-gemini-runtime-3d.md). Les planches runtime sont dans [illustrations/runtime/](illustrations/runtime/README.md). La maquette de direction artistique vit ici.
+
+![Cible : vallée, jour](illustrations/01-vallee-jour.jpg)
+
+![Budget B : densité retenue](illustrations/runtime/r2-niveau-b-jour.jpg)
+
+![Lissage r8 retenu, densité écartée](illustrations/runtime/r8-relance-b-lisse.jpg)
+
+Elevation map posée dans la maquette : [carte](elevation-map-proposee.png), [coupe des berges](elevation-map-coupe-berges.png). Village entièrement à plat, relief doux, berges de 20 à 60 cm dans le terrain. Hauteur max 6 m. Le niveau 0 reste sous le plan d’eau. Pas de mesh de terre ni de berge.
+
+- Scène w3dts de la vallée néolithique.
+- Camp, feu, quelques personnages stylisés, simplifiés, pas des bonhommes bâton.
+- Vue de gestion 3/4, zoom, orbite limitée.
+- Lumière de jour et de nuit, ombres simples, HBAO.
+- Volumes, terrain et lumière suffisent. Pas d’assets finaux.
+- Look : coloré, simplifié, non réaliste, esprit Nintendo.
+- Cible : [illustrations/](illustrations/README.md). Budget runtime retenu : niveau B lissé, [illustrations/runtime/](illustrations/runtime/README.md).
+- Lissage retenu : [r8](illustrations/runtime/r8-relance-b-lisse.jpg). Densité de cette planche écartée.
+- Méthode : blockout w3dts, terrain du moteur, primitives lisses. Pas d’assets finaux.
+- Sprint blockout : [sprint-maquette-da.md](sprint-maquette-da.md).
+- Détails de sol : [details-sol.md](details-sol.md). Sprint : [sprint-details-sol.md](sprint-details-sol.md).
+- Test Meshy homme adulte, hors maquette : [models/](models/README.md).
+
+La maquette s’ouvre avec `pnpm dev`. Paquets : `@naanouff/w3dts-core` `0.0.38`, terrain `0.0.28`, logger `0.0.23`, input `0.0.22`.
+
+Le sol de la maquette porte la terre du village, les chemins, un liseré de berge et une herbe olive, évalués au pixel sur le heightfield. Herbe, terre et usure se lisent en taches. Les transitions prennent un relief de lumière, gardé par l’auteur.
+
+Critère : donner envie de poser les yeux sur le lieu et d’y jouer plus tard. L’auteur tranche `MDA-9` et `MDS-3`.
+
+## Plus tard
+
+- Étape 2 : maquette gameplay des fonctions de base et de la boucle.
+- Les assets 3D / 2D finaux n’entrent qu’à l’étape 5.
+
+## Rendu
+
+Tout affichage 3D passe par w3dts. Pas d’autre runtime 3D.

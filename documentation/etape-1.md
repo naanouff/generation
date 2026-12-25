@@ -1,0 +1,94 @@
+# Étape 1 — Spécification
+
+**Statut :** en cours  
+**Cadrage :** [cadrage.md](cadrage.md)  
+**Maquettes :** [mocup/](mocup/README.md)
+
+La définition macro est figée. Cette spécification dit ce que la maquette DA doit montrer, avant toute scène. Les illustrations d’aide à la décision se génèrent avec [mocup/prompts-gemini-da.md](mocup/prompts-gemini-da.md).
+
+![Cible : vallée néolithique, jour](mocup/illustrations/01-vallee-jour.jpg)
+
+## Objectif
+
+Montrer le lieu, la lumière et la caméra du néolithique. La maquette n’est pas jouable.
+
+## Lieu
+
+Une seule vallée, déjà le lieu de toute la partie.
+
+- Relief lisible : fond de vallée, pentes, un point haut pour la vue de gestion.
+- Une rivière ou un cours d’eau.
+- Bois, pierre, clairière où poser le camp.
+- Le hors-champ reste du paysage, pas une carte à conquérir.
+
+## Camp
+
+Quelques volumes suffisent :
+
+- un feu central ;
+- deux ou trois abris simples ;
+- un stock visible (bois, peaux, nourriture) ;
+- quatre à six personnages stylisés, un petit groupe, reconnaissables comme des gens au travail ou près du feu. Corps, vêtements et outil lisibles. Pas des bonhommes bâton, pas d’ultra-réalisme.
+
+Pas de HUD de production. Pas de boucle de jeu.
+
+## Caméra
+
+- Vue de gestion 3/4 au-dessus de la vallée.
+- Zoom du camp entier jusqu’aux abris.
+- Orbite limitée.
+- Pas de première personne.
+
+L’isométrie orthographique reste une option si la vue 3/4 perd en lisibilité.
+
+![Zoom camp, métiers lisibles](mocup/illustrations/05-zoom-camp.jpg)
+
+![Comparaison de caméra : 3/4 et isométrie](mocup/illustrations/04-camera-34-vs-iso.jpg)
+
+## Lumière et palette
+
+Néolithique coloré : verts francs, terre chaude, ciel clair, feu orange.
+
+- Jour : soleil lisible, ombres simples, ciel clair.
+- Nuit : le feu devient le point chaud, le reste baisse sans devenir gris.
+- Contact au sol : HBAO.
+
+Le détail vient des formes et des couleurs, pas des textures. Sur le sol : terre du village, chemins, berges, variation d’herbe. Plan : [mocup/details-sol.md](mocup/details-sol.md).
+
+![Même lieu, nuit](mocup/illustrations/02-vallee-nuit.jpg)
+
+![Habitants stylisés](mocup/illustrations/03-planche-personnages.jpg)
+
+## Rendu
+
+- w3dts uniquement.
+- Look Nintendo : coloré, simplifié, non réaliste.
+- Cible visuelle : [mocup/illustrations/](mocup/illustrations/README.md).
+- La maquette 3D navigateur revoit cette cible à la baisse : volumes lisibles, moins de props, végétation simple, personnages stylisés sans le détail peint des planches.
+- Budget visuel retenu : niveau B lissé des [planches runtime](mocup/illustrations/runtime/README.md). Surfaces douces, sans facettes low-poly. Densité de `r8` écartée.
+
+![Budget B : densité de la maquette](mocup/illustrations/runtime/r2-niveau-b-jour.jpg)
+
+![Lissage r8 retenu pour les surfaces](mocup/illustrations/runtime/r8-relance-b-lisse.jpg)
+
+- Terrain du moteur autorisé pour le blockout, s’il reste lisible et coloré.
+- Arbres de maquette : primitives lisses, tronc et houppier. Le package végétation réaliste attend.
+- Primitives et volumes autorisés pour le camp. Les personnages de maquette restent stylisés : volumes habitables, vêtements, silhouette de métier.
+- Sprint d’implémentation : [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md).
+- Sprint des détails de sol : [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md).
+
+## Critères de validation
+
+La maquette est bonne si :
+
+- on reconnaît une vallée habitée, pas un viewer technique ;
+- le camp se lit en vue de gestion ;
+- on sent un petit groupe qui pourrait grandir, pas une ville déjà faite ;
+- le lieu est coloré et simple, dans l’esprit Nintendo ;
+- on reconnaît la cible des illustrations, au budget B lissé ;
+- le jour et la nuit changent l’envie de regarder ;
+- on a envie d’y poser les yeux et d’y jouer plus tard.
+
+## Hors spécification
+
+Boucle jouable, UI de gestion, lore, ères suivantes, assets finaux, équilibrage.

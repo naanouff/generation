@@ -1,4 +1,4 @@
-# Roadmap — Génération
+# Roadmap — Tison
 
 Cadrage : [cadrage.md](cadrage.md). Idées : [idees.md](idees.md). Journal : [journal.md](journal.md).
 
@@ -15,7 +15,7 @@ flowchart TD
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 1. La définition macro est consignée. Restent la spécification écrite, puis la maquette DA.
+**Maintenant :** étape 1. Maquette DA w3dts implémentée, sol peint, relecture auteur : [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md), [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md).
 
 ## Étape 1 — Définition, spécification, maquette DA
 
@@ -25,8 +25,17 @@ flowchart TD
 
 - Définition macro : [cadrage.md](cadrage.md) — fait.
 - Règles de dépôt, journal et backlog d’idées — fait.
-- Spécification d’étape 1 : DA, caméra, lieu, palette néolithique, critères de maquette.
-- Maquette DA : scène w3dts de la vallée néolithique, camp, feu, quelques silhouettes, vue de gestion, lumière de jour et de nuit.
+- Spécification d’étape 1 : [etape-1.md](etape-1.md) — fait.
+- Dossier des maquettes : [mocup/](mocup/README.md) — fait.
+- Cible DA et budget runtime B lissé : [mocup/illustrations/](mocup/illustrations/README.md) — fait.
+
+![Cible DA : vallée, jour](mocup/illustrations/01-vallee-jour.jpg)
+
+![Budget B : densité retenue](mocup/illustrations/runtime/r2-niveau-b-jour.jpg)
+
+![Lissage r8 retenu, densité écartée](mocup/illustrations/runtime/r8-relance-b-lisse.jpg)
+- Maquette DA : scène w3dts de la vallée néolithique, camp, feu, quelques silhouettes, vue de gestion, lumière de jour et de nuit, au budget B lissé. Sprint : [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md).
+- Détails de sol sur le heightfield : terre, chemins, berges, variation d’herbe. Plan : [mocup/details-sol.md](mocup/details-sol.md). Sprint : [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md).
 
 **Critère de passage :** la maquette donne envie de poser les yeux sur le lieu et d’y jouer plus tard.
 

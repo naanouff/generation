@@ -1,0 +1,20 @@
+import type { ShaderGraph } from '@naanouff/w3dts-core';
+
+export async function loadPbrGraph(): Promise<ShaderGraph> {
+  return loadGraph('/shader-graphs/PBRGraph.json', 'Le graphe PBR w3dts est introuvable.');
+}
+
+export async function loadValleyGroundGraph(): Promise<ShaderGraph> {
+  return loadGraph(
+    '/shader-graphs/ValleyGroundPBR.json',
+    'Le graphe de sol de vallée w3dts est introuvable.'
+  );
+}
+
+async function loadGraph(url: string, missing: string): Promise<ShaderGraph> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(missing);
+  }
+  return (await response.json()) as ShaderGraph;
+}

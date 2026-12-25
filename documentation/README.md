@@ -1,13 +1,30 @@
-# Documentation — Génération
+# Documentation — Tison
+
+![Logo Tison](../public/brand/tison-logo.svg)
 
 Index de la documentation du projet.
 
+![Vallée néolithique, cible d’ambiance](mocup/illustrations/01-vallee-jour.jpg)
+
+Cible visuelle de l’étape 1. Détail : [Illustrations DA](mocup/illustrations/README.md). Budget navigateur : [Illustrations runtime 3D](mocup/illustrations/runtime/README.md).
+
+- [Identité](identite.md) — titre Tison, logo 04, usages.
 - [Cadrage](cadrage.md) — identité, cap personnel, piliers, boucle, ères, inspirations, direction artistique, contrainte w3dts.
 - [Roadmap](roadmap.md) — les six étapes, livrables, critères de passage, état actuel.
+- [Étape 1](etape-1.md) — spécification de la maquette DA.
+- [Maquettes](mocup/README.md) — dossier des maquettes, d’abord la DA néolithique.
+- [Sprint maquette DA](mocup/sprint-maquette-da.md) — tickets d’implémentation du blockout w3dts.
+- [Détails de sol](mocup/details-sol.md) — chemins, berges, terre du village, variation d’herbe.
+- [Sprint détails de sol](mocup/sprint-details-sol.md) — tickets pour peindre le heightfield.
+- [Prompts Gemini DA](mocup/prompts-gemini-da.md) — illustrations d’aide à la décision.
+- [Prompts Gemini runtime 3D](mocup/prompts-gemini-runtime-3d.md) — niveaux de détail pour le navigateur.
+- [Illustrations DA](mocup/illustrations/README.md) — planches générées, cible acceptée.
+- [Illustrations runtime 3D](mocup/illustrations/runtime/README.md) — niveaux de détail web, budget B lissé retenu.
+- [Modèles de test](mocup/models/README.md) — essai Meshy homme adulte, hors maquette.
 - [Journal](journal.md) — échanges et décisions.
 - [Idées](idees.md) — backlog priorisé, rangé par étape.
 - [Contribuer](../CONTRIBUTING.md) — gitflow, TDD, YAGNI, SOLID, DRY, KISS.
 
 ## État actuel
 
-Étape 1 en cours : définition macro consignée. Prochaine production : spécification d’étape 1, puis maquette DA dans w3dts.
+Étape 1 en cours : maquette DA w3dts ouverte dans le navigateur, sol en taches au pixel sur le heightfield, relief de lumière aux transitions gardé, ombres simples et HBAO. Test Meshy homme adulte consigné, hors maquette. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.

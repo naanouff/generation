@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 230 245" role="img" aria-label="Emblème Tison">
+  <defs>
+    <linearGradient id="flameOuterGrad" x1="45%" y1="100%" x2="52%" y2="0%">
+      <stop offset="0%" stop-color="#CC3C14" />
+      <stop offset="28%" stop-color="#E35619" />
+      <stop offset="62%" stop-color="#F17E23" />
+      <stop offset="100%" stop-color="#F6A133" />
+    </linearGradient>
+    <linearGradient id="flameMidGrad" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#F27E22" />
+      <stop offset="50%" stop-color="#F9AB34" />
+      <stop offset="100%" stop-color="#FDCA4E" />
+    </linearGradient>
+    <linearGradient id="stoneDarkGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#65594F" />
+      <stop offset="100%" stop-color="#584C43" />
+    </linearGradient>
+    <linearGradient id="stoneLightGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#92867B" />
+      <stop offset="100%" stop-color="#7D7167" />
+    </linearGradient>
+    <clipPath id="clipStoneLeftLat">
+      <path d="M 59 170 C 71 170, 81 178, 80 187 C 79 194, 63 203, 52 211 C 43 214, 35 201, 37 189 C 39 177, 48 170, 59 170 Z" />
+    </clipPath>
+    <clipPath id="clipStoneLeftFront">
+      <path d="M 86 201 C 95 202, 101 209, 100 218 C 99 227, 95 239, 87 242 C 75 245, 59 238, 55 228 C 51 220, 58 210, 70 204 C 76 201, 81 201, 86 201 Z" />
+    </clipPath>
+    <clipPath id="clipStoneCenter">
+      <path d="M 137 209 C 154 209, 169 218, 169 231 C 169 244, 155 253, 137 253 C 119 253, 105 244, 105 231 C 105 218, 120 209, 137 209 Z" />
+    </clipPath>
+    <clipPath id="clipStoneRightFront">
+      <path d="M 188 201 C 179 202, 173 209, 174 218 C 175 227, 179 239, 187 242 C 199 245, 215 238, 219 228 C 223 220, 216 210, 204 204 C 198 201, 193 201, 188 201 Z" />
+    </clipPath>
+    <clipPath id="clipStoneRightLat">
+      <path d="M 215 170 C 203 170, 193 178, 194 187 C 195 194, 211 203, 222 211 C 231 214, 239 201, 237 189 C 235 177, 226 170, 215 170 Z" />
+    </clipPath>
+    <mask id="flameCoreCutout">
+      <rect x="60" y="20" width="155" height="190" fill="#FFFFFF" />
+      <path d="M 127 206 L 127 199 C 118 193, 111 182, 112 169 C 113 163, 115 159, 118 156 C 118 161, 121 165, 124 166 C 128 167, 130 160, 130 150 C 130 144, 130 139, 129 134 C 138 143, 145 154, 146 164 C 146 167, 148 168, 151 165 C 153 163, 155 159, 156 155 C 159 162, 160 172, 157 182 C 154 190, 150 195, 146 199 L 146 206 Z" fill="#000000" />
+    </mask>
+  </defs>
+  <rect x="20" y="20" width="230" height="245" fill="#FCF9F1" />
+  <g id="campfire">
+    <g id="stones">
+      <path d="M 71 144 C 58 147, 49 156, 46 167 C 58 164, 70 165, 80 169 C 77 160, 74 152, 71 144 Z" fill="url(#stoneDarkGrad)" />
+      <path d="M 203 144 C 216 147, 225 156, 228 167 C 216 164, 204 165, 194 169 C 197 160, 200 152, 203 144 Z" fill="url(#stoneDarkGrad)" />
+      <g clip-path="url(#clipStoneLeftLat)">
+        <rect x="30" y="165" width="55" height="55" fill="url(#stoneDarkGrad)" />
+        <ellipse cx="63" cy="186" rx="19" ry="18" transform="rotate(-12 63 186)" fill="url(#stoneLightGrad)" />
+      </g>
+      <g clip-path="url(#clipStoneLeftFront)">
+        <rect x="48" y="196" width="58" height="52" fill="url(#stoneDarkGrad)" />
+        <ellipse cx="81" cy="216" rx="21" ry="18" transform="rotate(20 81 216)" fill="url(#stoneLightGrad)" />
+      </g>
+      <g clip-path="url(#clipStoneCenter)">
+        <rect x="100" y="204" width="74" height="54" fill="url(#stoneDarkGrad)" />
+        <ellipse cx="137" cy="224" rx="29" ry="18" fill="url(#stoneLightGrad)" />
+      </g>
+      <g clip-path="url(#clipStoneRightFront)">
+        <rect x="168" y="196" width="58" height="52" fill="url(#stoneDarkGrad)" />
+        <ellipse cx="193" cy="216" rx="21" ry="18" transform="rotate(-20 193 216)" fill="url(#stoneLightGrad)" />
+      </g>
+      <g clip-path="url(#clipStoneRightLat)">
+        <rect x="189" y="165" width="55" height="55" fill="url(#stoneDarkGrad)" />
+        <ellipse cx="211" cy="186" rx="19" ry="18" transform="rotate(12 211 186)" fill="url(#stoneLightGrad)" />
+      </g>
+    </g>
+    <g id="flame" mask="url(#flameCoreCutout)">
+      <path d="M 124 199 C 103 192, 82 174, 78 148 C 75 127, 87 109, 94 93 C 97 86, 97 79, 96 73 C 105 79, 111 91, 111 101 C 121 90, 129 73, 131 54 C 132 45, 130 39, 127 33 C 141 42, 154 58, 160 80 C 164 93, 163 107, 161 114 C 169 113, 174 103, 174 92 C 174 89, 173 86, 172 84 C 186 96, 197 119, 196 144 C 195 171, 174 192, 149 199 Z" fill="url(#flameOuterGrad)" />
+      <path d="M 128 199 C 110 191, 98 176, 97 158 C 96 145, 102 136, 107 131 C 108 139, 112 144, 116 146 C 120 128, 129 111, 141 102 C 140 118, 143 128, 145 134 C 155 137, 166 146, 168 158 C 169 175, 161 190, 147 199 Z" fill="url(#flameMidGrad)" />
+    </g>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
-# Idées — Génération
+# Idées — Tison
 
 Backlog priorisé. Une idée n’entre en production que dans son étape. Le détail du jeu est dans le [cadrage](cadrage.md). L’ordre est dans la [roadmap](roadmap.md).
 
@@ -14,11 +14,30 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
-| P0 | Spécification d’étape 1 : DA, caméra, lieu, palette néolithique, critères de maquette | à faire |
-| P0 | Maquette DA w3dts : vallée, camp, feu, silhouettes, vue de gestion, jour et nuit | à faire |
-| P1 | Trancher le titre définitif | ouvert |
-| P1 | Nommer ce qui rend une session amusante pour le joueur unique | ouvert |
+| P0 | Spécification d’étape 1 : DA, caméra, lieu, palette néolithique, critères de maquette | fait — [etape-1.md](etape-1.md) |
+| P0 | Illustrations Gemini d’aide à la décision DA | planches reçues — [mocup/illustrations/](mocup/illustrations/README.md) |
+| P0 | Trancher DA à partir des illustrations : caméra, ton cozy vs survie | cible acceptée ; runtime 3D à revoir à la baisse |
+| P0 | Voir le niveau de détail 3D web à partir de la cible | fait — niveau B retenu, [mocup/illustrations/runtime/](mocup/illustrations/runtime/README.md) |
+| P0 | Tester le niveau B en rendu lissé, sans low-poly | fait — lissage `r8` retenu, densité B conservée |
+| P0 | Maquette DA w3dts : vallée, camp, feu, silhouettes, vue de gestion, jour et nuit | implémentée — relecture auteur, [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md) |
+| P0 | Elevation map de vallée : thalweg descendant, 0 sous le plan d’eau, berges lisibles | posée dans la maquette — relecture auteur |
+| P0 | Plateau du village à plat, relief plafonné à 6 m | posé dans la maquette — relecture auteur |
+| P0 | Relief organique : berges et sol du village dans le heightfield, sans meshes de détail au sol | posé dans la maquette — relecture auteur |
+| P0 | Village entièrement à plat, relief doux, berges de 20 à 60 cm | posé dans la maquette — relecture auteur |
+| P0 | Détails de sol : terre du village, chemins, berges, variation d’herbe | posé dans la maquette — relecture auteur, [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md) |
+| P0 | Finesse du sol : herbe olive en taches, berges étroites, clairière irrégulière, chemins lisibles | posé dans la maquette — relecture auteur |
+| P0 | Bords de sol au pixel : clairière douce, chemins et berges francs, sans escalier de grille | posé dans la maquette — relecture auteur |
+| P0 | Sol organique : lobes d’usage, chemins usés, berge irrégulière, terre marbrée | posé dans la maquette — relecture auteur |
+| P0 | Sol en taches : herbe, clairière, usure, comme l’artwork | posé dans la maquette — relecture auteur |
+| P0 | Relief de lumière aux transitions de tache | gardé |
+| P0 | Ombres simples de jour et HBAO sur la maquette | posé — relecture auteur |
+| P0 | Méthode de blockout : terrain moteur + primitives lisses, sans assets finaux | tranché |
+| P1 | Trancher le titre définitif | fait — **Tison**, [identite.md](identite.md) |
+| P1 | Nommer ce qui rend une session amusante pour le joueur unique | en partie tranché : survie et croissance Banished, durée et évolution Civ III-V |
 | P1 | Trancher le ton des crises : dureté désirable | ouvert |
+| P1 | DA colorée, simplifiée, esprit Nintendo | tranché — [cadrage.md](cadrage.md) |
+| P1 | Personnages stylisés et simplifiés, sans ultra-réalisme ni bonhommes bâton | tranché — [cadrage.md](cadrage.md) |
+| P2 | Test Meshy homme adulte : juger une silhouette 3D hors maquette | consigné — hors maquette, [mocup/models/README.md](mocup/models/README.md) |
 | P2 | Garder l’isométrie orthographique comme option de lisibilité | ouvert |
 
 ## Étape 2 — ensuite
@@ -27,8 +46,10 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | -------- | ---- | ---- |
 | P0 | Spécifier population, besoins, stocks, construction, temps, pause, un événement | plus tard |
 | P0 | Maquette gameplay : affecter, produire, construire, survivre une saison | plus tard |
+| P0 | Faire sentir la croissance : plus d’habitants et plus de capacité, comme Banished | plus tard |
 | P1 | Individus nommés, métiers, liens familiaux simples | plus tard |
-| P1 | Sauvegarde d’une partie | plus tard |
+| P1 | Sauvegarde d’une partie longue | plus tard |
+| P1 | Territoire local à organiser : champs, bois, pierre, implantation | plus tard |
 
 ## Étape 3 — lore
 
@@ -50,6 +71,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
 | P0 | Remplacer le blocking par les assets de la DA validée | plus tard |
+| P1 | Habitants GLB : reprendre la piste Meshy si la DA le demande, plus colorés, métier lisible, budget web | plus tard — test homme adulte reçu, hors maquette, [mocup/models/README.md](mocup/models/README.md) |
 | P1 | UI qui vieillit avec la civilisation | plus tard |
 | P2 | Intention sonore : vent, feu, travail, puis machines | plus tard |
 
@@ -65,5 +87,6 @@ Ces idées restent dans le cadrage. Elles n’entrent pas dans l’étape 1.
 
 - Ères après le néolithique, jusqu’à l’orbite
 - Combat de masse, diplomatie, carte galactique, multijoueur
-- Arbre technologique complet
+- Victoire contre d’autres joueurs comme objectif principal
+- Arbre technologique et culturel complet, dans l’esprit Civilization
 - Assets finaux de toutes les ères
