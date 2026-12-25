@@ -54,7 +54,7 @@ Néolithique coloré : verts francs, terre chaude, ciel clair, feu orange.
 - Contact au sol : HBAO.
 - Cycle automatique de la skybox, avec bascule jour / nuit.
 
-Le détail vient des formes et des couleurs, pas des textures. Sur le sol : terre du village, chemins, berges, variation d’herbe. Plan : [mocup/details-sol.md](mocup/details-sol.md).
+Le détail vient des formes et des couleurs, pas des textures. Sur le sol : terre du village, chemins, berges, variation d’herbe, champ d’herbe en relief. Plan : [mocup/details-sol.md](mocup/details-sol.md).
 
 ![Même lieu, nuit](mocup/illustrations/02-vallee-nuit.jpg)
 

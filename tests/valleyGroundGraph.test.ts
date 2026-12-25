@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { ShaderGraph } from '@naanouff/w3dts-core';
+import valleyGrassGraph from '../public/shader-graphs/ValleyGrassPBR.json';
 import valleyGroundGraph from '../public/shader-graphs/ValleyGroundPBR.json';
-import { createValleyGroundMaterialOptions } from '../src/mocup/blockout/materials';
+import {
+  createValleyGrassMaterialOptions,
+  createValleyGroundMaterialOptions,
+} from '../src/mocup/blockout/materials';
 
 describe('valley ground shader graph', () => {
   it('evaluates ground masks from world position so edges are not tied to the mesh grid', () => {
@@ -46,5 +50,32 @@ describe('valley ground shader graph', () => {
     expect(options.shaderGraph).toBe(graph);
     expect(options.shadingModel).toBe('pbr');
     expect(options.properties?.baseColor).toEqual([1, 1, 1, 1]);
+  });
+
+  it('shades grass blades with the same ground graph so tuft color follows the painted meadow', () => {
+    const graph = { id: 'ValleyGrassPBR', nodes: [], connections: [] } as unknown as ShaderGraph;
+    const options = createValleyGrassMaterialOptions(graph);
+
+    expect(options.shaderGraph).toBe(graph);
+    expect(options.doubleSided).toBe(true);
+    expect(options.properties?.baseColor).toEqual([1, 1, 1, 1]);
+    expect(options.properties?.emissiveColor).toEqual([0, 0, 0, 1]);
+  });
+
+  it('bends grass blades with a traveling wind wave while keeping the painted ground color', () => {
+    const graph = valleyGrassGraph as unknown as ShaderGraph & {
+      nodes: Array<{ type: string; stage?: string; data?: { functionName?: string } }>;
+    };
+
+    expect(graph.id).toBe('ValleyGrassPBR');
+    expect(graph.nodes.some((node) => node.type === 'VertexMasterNode')).toBe(true);
+    expect(graph.nodes.some((node) => node.type === 'Time')).toBe(true);
+    expect(graph.nodes.some((node) => node.type === 'GetInstancePosition')).toBe(true);
+    expect(graph.nodes.some((node) => node.type === 'Sin')).toBe(true);
+    expect(
+      graph.nodes.some(
+        (node) => node.type === 'CustomFunction' && node.data?.functionName === 'valley_ground_look'
+      )
+    ).toBe(true);
   });
 });

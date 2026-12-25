@@ -11,12 +11,18 @@ import {
 } from '@naanouff/w3dts-core';
 import { quat, vec3 } from 'gl-matrix';
 import { buildCamp } from './blockout/camp';
-import { resetMaterialCache, setPbrGraph, setValleyGroundGraph } from './blockout/materials';
-import { loadPbrGraph, loadValleyGroundGraph } from './blockout/pbrGraph';
+import {
+  resetMaterialCache,
+  setPbrGraph,
+  setValleyGrassGraph,
+  setValleyGroundGraph,
+} from './blockout/materials';
+import { loadPbrGraph, loadValleyGrassGraph, loadValleyGroundGraph } from './blockout/pbrGraph';
 import { registerValleyGroundFunctions } from './blockout/valleyGroundFunctions';
 import { buildInhabitants } from './blockout/inhabitants';
 import { buildTreesAndRocks } from './blockout/trees';
 import { attachEntityToScene } from './blockout/spawn';
+import { type GrassLodHandle } from './blockout/grassField';
 import { buildValley } from './blockout/valley';
 import { CAMERA, clampOrbitDistance, clampPolar, orbitEyePosition } from './camera';
 import {
@@ -38,6 +44,7 @@ export class ValleyProject extends LitAbstractProject {
   private skyHour = lightingFor('day').skyHour;
   private engineRef: Engine | null = null;
   private cameraParams: ProjectLoadParams | null = null;
+  private grassLod: GrassLodHandle | null = null;
   private fireLight: PointLightComponent | null = null;
   private sunLight: DirectionalLightComponent | null = null;
   private sunEntity: number | null = null;
@@ -62,6 +69,7 @@ export class ValleyProject extends LitAbstractProject {
 
   public override update(deltaTime: number, _totalTime: number): void {
     this.clampCamera();
+    this.syncGrassLod();
     this.skyHour = advanceSkyHour(this.skyHour, deltaTime);
     this.timeOfDay = timeOfDayFromHour(this.skyHour);
     if (this.engineRef) {
@@ -107,7 +115,15 @@ export class ValleyProject extends LitAbstractProject {
     await registerValleyGroundFunctions(this.engineRef);
     setPbrGraph(await loadPbrGraph());
     setValleyGroundGraph(await loadValleyGroundGraph());
-    const field = buildValley(params.scene, params.world, params.resourceManager);
+    setValleyGrassGraph(await loadValleyGrassGraph());
+    const valley = buildValley(
+      params.scene,
+      params.world,
+      params.resourceManager,
+      params.engine.webGPUContext.device
+    );
+    this.grassLod = valley.grass;
+    const field = valley.field;
     buildTreesAndRocks(params.scene, params.world, params.resourceManager, field);
     const camp = buildCamp(params.scene, params.world, params.resourceManager, field);
     buildInhabitants(params.scene, params.world, params.resourceManager, field);
@@ -116,6 +132,7 @@ export class ValleyProject extends LitAbstractProject {
     this.spawnFireLight(params, camp.fireY);
     this.cameraParams = params;
     this.configureCamera();
+    this.syncGrassLod();
     this.setTimeOfDay(this.timeOfDay);
   }
 
@@ -177,6 +194,15 @@ export class ValleyProject extends LitAbstractProject {
     controller.setOrbitAngles(CAMERA.defaultAzimuth, polar, true);
     const eye = orbitEyePosition(CAMERA.focus, distance, CAMERA.defaultAzimuth, polar);
     controller.setPosition(vec3.fromValues(eye[0], eye[1], eye[2]));
+  }
+
+  private syncGrassLod(): void {
+    const camera = this.engineRef?.getEditorCamera();
+    if (!camera || !this.grassLod) return;
+    const dx = camera.transform.position[0] - CAMERA.focus[0];
+    const dy = camera.transform.position[1] - CAMERA.focus[1];
+    const dz = camera.transform.position[2] - CAMERA.focus[2];
+    this.grassLod.syncLod(Math.hypot(dx, dy, dz));
   }
 
   private clampCamera(): void {

@@ -14,12 +14,16 @@ Cible visuelle de l’étape 1. Détail : [Illustrations DA](mocup/illustrations
 - [Étape 1](etape-1.md) — spécification de la maquette DA.
 - [Maquettes](mocup/README.md) — dossier des maquettes, d’abord la DA néolithique.
 - [Sprint maquette DA](mocup/sprint-maquette-da.md) — tickets d’implémentation du blockout w3dts.
-- [Détails de sol](mocup/details-sol.md) — chemins, berges, terre du village, variation d’herbe.
+- [Détails de sol](mocup/details-sol.md) — chemins, berges, terre du village, variation d’herbe, champ d’herbe en relief.
 - [Sprint détails de sol](mocup/sprint-details-sol.md) — tickets pour peindre le heightfield.
+- [Herbe performance](mocup/herbe-perf.md) — plan pour garder le champ dense et baisser son coût.
+- [Sprint herbe performance](mocup/sprint-herbe-perf.md) — tickets d’instancing, cases et LOD.
 - [Prompts Gemini DA](mocup/prompts-gemini-da.md) — illustrations d’aide à la décision.
 - [Prompts Gemini runtime 3D](mocup/prompts-gemini-runtime-3d.md) — niveaux de détail pour le navigateur.
+- [Prompts assets r8](mocup/prompts-gemini-assets-r8.md) — fiches fond blanc, un asset à la fois, personnages de côté.
 - [Illustrations DA](mocup/illustrations/README.md) — planches générées, cible acceptée.
 - [Illustrations runtime 3D](mocup/illustrations/runtime/README.md) — niveaux de détail web, budget B lissé retenu.
+- [Inventaire r8](mocup/illustrations/runtime/r8-inventaire.md) — personnages et assets visibles sur l’artwork de lissage.
 - [Modèles de test](mocup/models/README.md) — essai Meshy homme adulte, hors maquette.
 - [Journal](journal.md) — échanges et décisions.
 - [Idées](idees.md) — backlog priorisé, rangé par étape.
@@ -27,4 +31,4 @@ Cible visuelle de l’étape 1. Détail : [Illustrations DA](mocup/illustrations
 
 ## État actuel
 
-Étape 1 en cours : maquette DA w3dts ouverte dans le navigateur, sol en taches au pixel sur le heightfield, relief de lumière aux transitions gardé, ombres simples et HBAO, cycle automatique de la skybox. Test Meshy homme adulte consigné, hors maquette. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+Étape 1 en cours : maquette DA w3dts ouverte dans le navigateur, sol en taches au pixel sur le heightfield, relief de lumière aux transitions gardé, herbe dense instanciée dont la couleur et la longueur suivent la peinture du sol, absente de la terre, animée par le vent, éclairée des deux côtés de la caméra, ombres simples et HBAO, cycle automatique de la skybox. Test Meshy homme adulte consigné, hors maquette. Inventaire `r8` consigné. Prompts fond blanc des assets `r8` prêts, personnages de côté. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.

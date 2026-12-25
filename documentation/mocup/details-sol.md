@@ -2,9 +2,10 @@
 
 Le relief de vallée est tenu : village à plat, berges de 20 à 60 cm, hauteur max 6 m. La suite de l’étape 1 porte sur la lecture du sol.
 
-Cible : [r2](illustrations/runtime/r2-niveau-b-jour.jpg) et [r8](illustrations/runtime/r8-relance-b-lisse.jpg). Terre sous le camp, chemins de terre, berges chaudes et étroites, herbe olive en taches claires et sombres.
+Cible : [r2](illustrations/runtime/r2-niveau-b-jour.jpg) et [r8](illustrations/runtime/r8-relance-b-lisse.jpg). Terre sous le camp, chemins de terre, berges chaudes et étroites, herbe olive en taches claires et sombres. L’auteur demande ensuite un champ d’herbe dense en relief, plus haut là où la peinture d’herbe est plus sombre.
 
-Sprint : [sprint-details-sol.md](sprint-details-sol.md).
+Sprint : [sprint-details-sol.md](sprint-details-sol.md).  
+Performance du champ : [herbe-perf.md](herbe-perf.md).
 
 ## Ce que le sol doit montrer
 
@@ -16,17 +17,19 @@ Sprint : [sprint-details-sol.md](sprint-details-sol.md).
 - Chemins en taches d’usure, plus sombres au passage.
 - Terre du camp en taches, plus qu’en aplat.
 
-Hors passe : brins d’herbe, fleurs, densité de `r8`, textures peintes, assets finaux.
+Hors passe : fleurs, densité de `r8`, textures peintes, assets finaux.
 
 ## Méthode
 
-Un seul mesh de vallée, celui du heightfield. Les masques de sol s’évaluent au pixel, depuis la position monde. Le graphe `ValleyGroundPBR` alimente l’albédo PBR et une normale. Les sommets restent blancs.
+Un mesh de vallée, celui du heightfield, porte la peinture du sol. Les masques s’évaluent au pixel, depuis la position monde. Le graphe `ValleyGroundPBR` alimente l’albédo PBR et une normale. Les sommets restent blancs. Un second mesh porte le champ d’herbe.
 
 Le sol se lit en taches, comme l’artwork. L’herbe est faite de plaques seuillées. La clairière n’est plus un aplat : des taches de terre se recouvrent, l’herbe reste en taches dedans, le foyer reste en terre. Les chemins sont un chapelet de taches usées. La berge varie en largeur, l’herbe y mord par endroits. Chemins et berges gardent un bord plus franc.
 
 Chaque transition de tache porte un relief de lumière : les mêmes masques donnent une hauteur de tache, puis une normale par différences finies. Le heightfield ne bouge pas. Le village reste à plat. L’auteur garde ce relief.
 
-`groundColor.ts` reste le contrat CPU des tests. Le shader porte le look live. Les deux suivent la même palette et les mêmes largeurs de fondu.
+Un champ de brins couvre la prairie. Chaque brin prend la couleur de l’herbe peinte sous lui. Plus cette peinture est sombre, plus le brin est long. Pas de brin dans la terre : village, chemins, berges et eau restent nus. Le vent couche les brins en ondes, comme un champ au printemps. Les brins restent éclairés des deux côtés de la caméra : une normale vers le ciel ne se retourne pas vers le sol.
+
+Le shader du sol porte le look live. `valleyGroundLook.ts` en est le jumeau CPU, pour placer, colorer et mesurer les brins. `groundColor.ts` reste le contrat des tests de peinture.
 
 Écarté :
 
@@ -67,4 +70,4 @@ Fondues :
 
 ## Critère
 
-En vue de gestion, jour et nuit : le village se lit en terre chaude, les chemins se suivent, les berges restent un liseré, l’herbe olive se lit en taches. Au zoom camp, le sol a le rendu en taches de l’artwork, sans escalier de grille. Les bords de tache prennent un peu de lumière. La lumière garde le chroma du sol.
+En vue de gestion, jour et nuit : le village se lit en terre chaude, les chemins se suivent, les berges restent un liseré, l’herbe olive se lit en taches. Au zoom camp, le sol a le rendu en taches de l’artwork, sans escalier de grille. Les bords de tache prennent un peu de lumière. La prairie porte un champ d’herbe dense, de la même couleur que le sol, plus long sur les taches sombres. Aucun brin dans la terre. Le vent fait passer des ondes dans le champ. La prairie reste éclairée en tournant autour de la vallée. La lumière garde le chroma du sol.

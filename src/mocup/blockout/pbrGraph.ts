@@ -11,6 +11,13 @@ export async function loadValleyGroundGraph(): Promise<ShaderGraph> {
   );
 }
 
+export async function loadValleyGrassGraph(): Promise<ShaderGraph> {
+  return loadGraph(
+    '/shader-graphs/ValleyGrassPBR.json',
+    'Le graphe d’herbe de vallée w3dts est introuvable.'
+  );
+}
+
 async function loadGraph(url: string, missing: string): Promise<ShaderGraph> {
   const response = await fetch(url);
   if (!response.ok) {

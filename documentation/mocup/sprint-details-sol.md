@@ -1,6 +1,6 @@
 # Sprint — Détails de sol (`MDS`)
 
-**Statut :** relief de tache gardé, relecture auteur  
+**Statut :** herbe dense en relief posée, relecture auteur  
 **Date :** 2026-12-25  
 **Branche :** `feature/etape-1-mocup`  
 **Étape :** 1
@@ -35,7 +35,7 @@ Critère de sortie : en vue de gestion, le camp n’est plus posé sur un aplat 
 - Clairière en lobes d’usage, chemins à largeur variable, berge irrégulière.
 - Sol en taches seuillées : herbe, terre, usure.
 
-Hors méthode : meshes de chemin ou de berge, splat maps, UltraTerrain texturé, brins d’herbe, fleurs, végétation réaliste.
+Hors méthode : meshes de chemin ou de berge, splat maps, UltraTerrain texturé, fleurs, végétation réaliste.
 
 ## Socle
 
@@ -96,7 +96,8 @@ Pas de test GPU.
 | **MDS-5** | Sol organique : lobes d’usage, chemins usés, berge irrégulière | MDS-4 | ✅ |
 | **MDS-6** | Sol en taches : herbe, clairière, usure | MDS-5 | ✅ |
 | **MDS-7** | Relief de lumière aux transitions de tache | MDS-6 | ✅ |
-| **MDS-3** | Relecture navigateur, jour et nuit, vue large puis zoom camp | MDS-7 | auteur |
+| **MDS-8** | Champ d’herbe dense, plus haut sur l’herbe sombre | MDS-7 | ✅ |
+| **MDS-3** | Relecture navigateur, jour et nuit, vue large puis zoom camp | MDS-8 | auteur |
 
 ## Détail
 
@@ -145,6 +146,13 @@ Pas de test GPU.
 - [x] Heightfield inchangé, village toujours à plat.
 - [x] L’auteur garde ce relief.
 
+### MDS-8 — Herbe dense
+
+- [x] Champ de brins sur l’herbe peinte.
+- [x] Plus l’herbe du sol est sombre, plus le brin est haut.
+- [x] Pas de brin sur la terre du village, les chemins, les berges ni l’eau.
+- [x] Heightfield inchangé.
+
 ### MDS-3 — Relecture
 
 Ouvrir la maquette jour puis nuit, vue large puis zoom camp.
@@ -159,7 +167,8 @@ La passe tient si :
 - au zoom camp, les bords n’ont plus d’escalier de grille : clairière douce, chemins et berges plus francs ;
 - au zoom camp, le sol se lit comme un lieu usé, plus comme des coups de pinceau ;
 - au zoom camp, herbe, terre et usure se lisent en taches, comme l’artwork ;
-- au zoom camp, les transitions de tache prennent un peu de relief de lumière.
+- au zoom camp, les transitions de tache prennent un peu de relief de lumière ;
+- la prairie porte un champ d’herbe dense, plus haut là où l’herbe peinte est plus sombre, sans brin sur la terre du village, les chemins ni l’eau.
 
 L’auteur tranche. `MDA-9` reste la relecture d’ensemble de la maquette DA. L’étape 2 attend cette validation.
 

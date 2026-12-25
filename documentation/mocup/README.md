@@ -6,7 +6,7 @@ Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.m
 
 ## Étape 1 — maquette DA
 
-Les illustrations d’aide à la décision se préparent avec [prompts-gemini-da.md](prompts-gemini-da.md). Les planches générées sont dans [illustrations/](illustrations/README.md). Le niveau de détail 3D web se teste avec [prompts-gemini-runtime-3d.md](prompts-gemini-runtime-3d.md). Les planches runtime sont dans [illustrations/runtime/](illustrations/runtime/README.md). La maquette de direction artistique vit ici.
+Les illustrations d’aide à la décision se préparent avec [prompts-gemini-da.md](prompts-gemini-da.md). Les planches générées sont dans [illustrations/](illustrations/README.md). Le niveau de détail 3D web se teste avec [prompts-gemini-runtime-3d.md](prompts-gemini-runtime-3d.md). Les planches runtime sont dans [illustrations/runtime/](illustrations/runtime/README.md). Les assets de `r8` s’isolent avec [prompts-gemini-assets-r8.md](prompts-gemini-assets-r8.md). Les fiches reçues sont dans [illustrations/assets-r8/](illustrations/assets-r8/README.md). La maquette de direction artistique vit ici.
 
 ![Cible : vallée, jour](illustrations/01-vallee-jour.jpg)
 
@@ -23,15 +23,16 @@ Elevation map posée dans la maquette : [carte](elevation-map-proposee.png), [co
 - Volumes, terrain et lumière suffisent. Pas d’assets finaux.
 - Look : coloré, simplifié, non réaliste, esprit Nintendo.
 - Cible : [illustrations/](illustrations/README.md). Budget runtime retenu : niveau B lissé, [illustrations/runtime/](illustrations/runtime/README.md).
-- Lissage retenu : [r8](illustrations/runtime/r8-relance-b-lisse.jpg). Densité de cette planche écartée.
+- Lissage retenu : [r8](illustrations/runtime/r8-relance-b-lisse.jpg). Densité de cette planche écartée. Inventaire : [r8-inventaire.md](illustrations/runtime/r8-inventaire.md).
 - Méthode : blockout w3dts, terrain du moteur, primitives lisses. Pas d’assets finaux.
 - Sprint blockout : [sprint-maquette-da.md](sprint-maquette-da.md).
 - Détails de sol : [details-sol.md](details-sol.md). Sprint : [sprint-details-sol.md](sprint-details-sol.md).
+- Herbe performance : [herbe-perf.md](herbe-perf.md). Sprint : [sprint-herbe-perf.md](sprint-herbe-perf.md).
 - Test Meshy homme adulte, hors maquette : [models/](models/README.md).
 
 La maquette s’ouvre avec `pnpm dev`. Paquets : `@naanouff/w3dts-core` `0.0.38`, terrain `0.0.28`, logger `0.0.23`, input `0.0.22`.
 
-Le sol de la maquette porte la terre du village, les chemins, un liseré de berge et une herbe olive, évalués au pixel sur le heightfield. Herbe, terre et usure se lisent en taches. Les transitions prennent un relief de lumière, gardé par l’auteur.
+Le sol de la maquette porte la terre du village, les chemins, un liseré de berge et une herbe olive, évalués au pixel sur le heightfield. Herbe, terre et usure se lisent en taches. Les transitions prennent un relief de lumière, gardé par l’auteur. La prairie porte un champ d’herbe dense, de la même couleur que le sol, plus long là où l’herbe peinte est plus sombre. Aucun brin dans la terre. Le vent fait passer des ondes dans le champ. La prairie reste éclairée des deux côtés de la caméra. Le champ est instancié, découpé en cases, avec un LOD au zoom camp.
 
 Critère : donner envie de poser les yeux sur le lieu et d’y jouer plus tard. L’auteur tranche `MDA-9` et `MDS-3`.
 

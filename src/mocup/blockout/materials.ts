@@ -11,6 +11,7 @@ import type { Rgb } from '../palette';
 const cache = new Map<string, Material>();
 let pbrGraph: ShaderGraph | null = null;
 let valleyGroundGraph: ShaderGraph | null = null;
+let valleyGrassGraph: ShaderGraph | null = null;
 
 export type MatteMaterialOptions = {
   doubleSided?: boolean;
@@ -24,8 +25,18 @@ export function setValleyGroundGraph(graph: ShaderGraph): void {
   valleyGroundGraph = graph;
 }
 
+export function setValleyGrassGraph(graph: ShaderGraph): void {
+  valleyGrassGraph = graph;
+}
+
 export function createValleyGroundMaterialOptions(graph: ShaderGraph): MaterialOptions {
   return createMatteMaterialOptions('ValleyGround', [1, 1, 1], graph);
+}
+
+export function createValleyGrassMaterialOptions(graph: ShaderGraph): MaterialOptions {
+  return createMatteMaterialOptions('ValleyGrass', [1, 1, 1], graph, [0, 0, 0], {
+    doubleSided: true,
+  });
 }
 
 export function createMatteMaterialOptions(
@@ -84,6 +95,19 @@ export function valleyGroundMaterial(resourceManager: ResourceManager): Material
   const material = new Material(createValleyGroundMaterialOptions(valleyGroundGraph));
   resourceManager.uploadMaterial(material);
   cache.set('ValleyGround', material);
+  return material;
+}
+
+export function valleyGrassMaterial(resourceManager: ResourceManager): Material {
+  const cached = cache.get('ValleyGrass');
+  if (cached) return cached;
+  if (!valleyGrassGraph) {
+    throw new Error('Le graphe d’herbe de vallée w3dts n’est pas chargé.');
+  }
+
+  const material = new Material(createValleyGrassMaterialOptions(valleyGrassGraph));
+  resourceManager.uploadMaterial(material);
+  cache.set('ValleyGrass', material);
   return material;
 }
 

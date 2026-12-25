@@ -49,7 +49,11 @@ let anisotropy = anisotropyStrength * anisoTex.b * smoothstep(0.0, 0.15, anisoDi
 // --- 3. World Vectors & Surface Normal ---
 
 let V = normalize(frame.cameraPosition - input.world_position);
-let N = normalize({{normal}}) * select(-1.0, 1.0, is_front);
+var N = normalize({{normal}});
+// Skyward foliage normals must stay skyward on both faces; flipping them lights the blade as if it faced the ground.
+if (!is_front && N.y <= 0.35) {
+    N = -N;
+}
 let NdotV = max(dot(N, V), 0.001);
 
 

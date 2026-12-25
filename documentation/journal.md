@@ -520,3 +520,85 @@ Livré : l’heure du ciel avance toute seule, le soleil, les ombres, le feu et 
 ## État après ces échanges
 
 Étape 1 en cours. Cycle de skybox posé, bascule jour / nuit conservée. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Herbe dense en relief
+
+L’auteur demande de l’herbe en relief sur la prairie : plus l’herbe du terrain est sombre, plus l’herbe est haute. Il précise ensuite un champ dense, comme une prairie couverte.
+
+Livré : un champ de brins sur l’herbe peinte. La hauteur suit la luminance du sol. Pas de brin sur la terre du village, les chemins, les berges ni l’eau. Le heightfield ne bouge pas. Le relief de tache reste.
+
+## État après ces échanges
+
+Étape 1 en cours. Herbe dense en relief posée. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Plan d’optimisation de l’herbe
+
+L’auteur demande comment un jeu comme Zelda limite le coût de l’herbe, puis un plan d’amélioration.
+
+Constat : le champ actuel est un mesh unique, trop lourd au chargement et en mémoire. La vue de gestion voit toute la vallée : on ne peut pas couper l’herbe lointaine comme dans un jeu à hauteur d’homme.
+
+Plan : touffe instanciée, cases hors-champ, LOD selon le zoom, densité utile seulement si le look le permet. Vent et package végétation restent hors passe. Implémentation non commencée.
+
+## État après ces échanges
+
+Étape 1 en cours. Plan d’optimisation de l’herbe consigné. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Herbe instanciée
+
+L’auteur valide le plan d’optimisation et demande de commencer.
+
+Livré : une touffe unique, répétée par instances w3dts. Hauteur et couleur par instance. La vallée est découpée en cases. Au zoom camp, les cases lointaines passent en couche plus légère. En vue de gestion, le tapis reste dense. En vue de gestion, le p95 de frame revient près de 10 ms.
+
+## État après ces échanges
+
+Étape 1 en cours. Herbe instanciée posée. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Inventaire de l’artwork r8
+
+L’auteur demande la liste de tous les assets et personnages présents dans [mocup/illustrations/runtime/r8-relance-b-lisse.jpg](mocup/illustrations/runtime/r8-relance-b-lisse.jpg).
+
+Livré : [mocup/illustrations/runtime/r8-inventaire.md](mocup/illustrations/runtime/r8-inventaire.md) — cinq habitants, trois huttes, feu, stocks, séchoir, lieu, végétation, rochers, ciel. Planche d’aide à la décision. Pas des assets du jeu. Densité de `r8` toujours écartée.
+
+## État après ces échanges
+
+Étape 1 en cours. Inventaire `r8` consigné. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Prompts fond blanc des assets r8
+
+L’auteur demande un prompt sur fond blanc pour chaque asset de `r8`. Les personnages restent de côté.
+
+Livré : [mocup/prompts-gemini-assets-r8.md](mocup/prompts-gemini-assets-r8.md) — socle commun, un prompt par asset de l’inventaire, hors habitants. Images d’aide à la décision. Pas des assets du jeu.
+
+## État après ces échanges
+
+Étape 1 en cours. Prompts d’assets `r8` prêts. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Couleur et longueur des brins
+
+L’auteur demande que la couleur et la longueur des brins suivent l’herbe peinte du terrain : plus le sol est sombre, plus l’herbe est longue.
+
+Livré : les brins prennent le look live du sol, plus le vert menthe éclairci. La hauteur suit la luminance de cette peinture. Village, chemins, berges et eau restent dégagés.
+
+## État après ces échanges
+
+Étape 1 en cours. Couleur et longueur des brins calées sur le sol. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Terre nue et vent dans l’herbe
+
+L’auteur refuse l’herbe dans la terre, puis demande d’animer le champ avec des ondes de vent, comme un champ de blé au printemps.
+
+Livré : plus aucun brin dans la clairière, les chemins, les berges ni l’eau. Le vertex shader couche les brins en ondes voyageuses. La prairie reste dense hors de la terre.
+
+## État après ces échanges
+
+Étape 1 en cours. Terre du camp nue, herbe animée par le vent. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Lumière de l’herbe des deux côtés
+
+L’auteur constate qu’un côté de la vallée rend la prairie claire et l’autre sombre, puis demande de corriger.
+
+Livré : les normales vers le ciel restent vers le ciel sur les deux faces des brins. La prairie garde la même lecture de jour en tournant la caméra. Le sol, vu d’une seule face, ne change pas.
+
+## État après ces échanges
+
+Étape 1 en cours. Herbe éclairée des deux côtés. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
