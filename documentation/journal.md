@@ -788,3 +788,13 @@ Livré : le camp porte les six GLB de corps types, un de chaque. La personne au 
 ## État après ces échanges
 
 Étape 1 en cours. Six corps types dans la maquette, idle retargeté. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Semis de prairie
+
+L’auteur demande, de la même façon que l’herbe mais en plus petite quantité, de faire apparaître des petits cailloux, des buissons, des pierres et des fleurs dans l’herbe sur le terrain.
+
+Livré : un semis instancié pose `r8-r2`, `r8-v2`, `r8-l3` et `r8-v4` seulement là où l’herbe pousse. La terre du village, les chemins, les berges et l’eau restent nues. La densité reste loin sous celle des brins, et loin sous celle de `r8`. Copies runtime : `public/models/`.
+
+## État après ces échanges
+
+Étape 1 en cours. Semis de prairie dans la maquette. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.

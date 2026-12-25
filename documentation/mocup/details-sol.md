@@ -29,7 +29,7 @@ Performance du champ : [herbe-perf.md](herbe-perf.md).
 - Chemins en taches d’usure, plus sombres au passage.
 - Terre du camp en taches, plus qu’en aplat.
 
-Hors passe : fleurs, densité de `r8`, textures peintes, assets finaux.
+Hors passe : densité de `r8`, textures peintes, assets finaux.
 
 ## Méthode
 
@@ -40,6 +40,8 @@ Le sol se lit en taches, comme l’artwork. L’herbe est faite de plaques seuil
 Chaque transition de tache porte un relief de lumière : les mêmes masques donnent une hauteur de tache, puis une normale par différences finies. Le heightfield ne bouge pas. Le village reste à plat. L’auteur garde ce relief.
 
 Un champ de brins couvre la prairie. Chaque brin prend la couleur de l’herbe peinte sous lui. Plus cette peinture est sombre, plus le brin est long. Pas de brin dans la terre : village, chemins, berges et eau restent nus. Le vent couche les brins en ondes, comme un champ au printemps. Les brins restent éclairés des deux côtés de la caméra : une normale vers le ciel ne se retourne pas vers le sol.
+
+Sur cette même prairie, et seulement là où l’herbe pousse, des petits cailloux, des buissons, des pierres et des fleurs apparaissent en plus petite quantité. Ils sont instanciés comme l’herbe. La terre du village, les chemins, les berges et l’eau restent nues. La densité de `r8` reste écartée.
 
 Le shader du sol porte le look live. `valleyGroundLook.ts` en est le jumeau CPU, pour placer, colorer et mesurer les brins. `groundColor.ts` reste le contrat des tests de peinture.
 
@@ -82,4 +84,4 @@ Fondues :
 
 ## Critère
 
-En vue de gestion, jour et nuit : le village se lit en terre chaude, les chemins se suivent, les berges restent un liseré, l’herbe olive se lit en taches. Au zoom camp, le sol a le rendu en taches de l’artwork, sans escalier de grille. Les bords de tache prennent un peu de lumière. La prairie porte un champ d’herbe dense, de la même couleur que le sol, plus long sur les taches sombres. Aucun brin dans la terre. Le vent fait passer des ondes dans le champ. La prairie reste éclairée en tournant autour de la vallée. La lumière garde le chroma du sol.
+En vue de gestion, jour et nuit : le village se lit en terre chaude, les chemins se suivent, les berges restent un liseré, l’herbe olive se lit en taches. Au zoom camp, le sol a le rendu en taches de l’artwork, sans escalier de grille. Les bords de tache prennent un peu de lumière. La prairie porte un champ d’herbe dense, de la même couleur que le sol, plus long sur les taches sombres. Aucun brin dans la terre. Le vent fait passer des ondes dans le champ. La prairie reste éclairée en tournant autour de la vallée. Des cailloux, buissons, pierres et fleurs ponctuent l’herbe, sans remplir la prairie. La lumière garde le chroma du sol.

@@ -14,6 +14,7 @@ import { quat, vec3 } from 'gl-matrix';
 import { buildCamp } from './blockout/camp';
 import { spawnCampFire } from './blockout/campFire';
 import { spawnCampHuts } from './blockout/hutModels';
+import { spawnMeadowScatter } from './blockout/meadowScatter';
 import { spawnCampProps } from './blockout/propModels';
 import {
   resetMaterialCache,
@@ -221,6 +222,13 @@ export class ValleyProject extends LitAbstractProject {
     this.grassLod = valley.grass;
     const field = valley.field;
     await buildTreesAndRocks(
+      params.scene,
+      params.world,
+      params.resourceManager,
+      params.engine.webGPUContext.device,
+      field
+    );
+    await spawnMeadowScatter(
       params.scene,
       params.world,
       params.resourceManager,

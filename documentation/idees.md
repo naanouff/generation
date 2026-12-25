@@ -43,6 +43,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Feu de camp en particules w3dts : flamme et fumée hors mesh | posé — relecture auteur |
 | P0 | Feu cartoon : transparence, aplats, animation plus lente | posé — relecture auteur |
 | P0 | Feu sans carré sombre : HBAO avant les particules transparentes | posé — relecture auteur |
+| P0 | Semer cailloux, buissons, pierres et fleurs dans l’herbe, en plus petite quantité que les brins | posé — relecture auteur |
 | P1 | Atelier UI masquable : lumière, herbe, rendu, caméra, FPS | posé — relecture auteur, [mocup/sprint-atelier-ui.md](mocup/sprint-atelier-ui.md) |
 | P1 | Trancher le titre définitif | fait — **Tison**, [identite.md](identite.md) |
 | P1 | Nommer ce qui rend une session amusante pour le joueur unique | en partie tranché : survie et croissance Banished, durée et évolution Civ III-V |

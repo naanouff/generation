@@ -137,7 +137,7 @@ La passe tient si :
 
 - vitesse du cycle ;
 - isométrie orthographique ;
-- fleurs, assets finaux ;
+- assets finaux ;
 - HUD de jeu, React ;
 - package `@naanouff/w3dts-vegetation` ;
 - graphe de passes dans le debug ;

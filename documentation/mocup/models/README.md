@@ -1,6 +1,6 @@
 # Modèles — tests d’aide à la décision
 
-Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking sont dans la maquette. Les six habitants portent les six GLB de corps types. Ils jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. Les autres GLB `r8` attendent.
+Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking sont dans la maquette. Les six habitants portent les six GLB de corps types. Ils jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. Les buissons, fleurs, cailloux et pierres de rive parsèment l’herbe. Les autres GLB `r8` attendent.
 
 ## Blocking `r8` dans la maquette
 
@@ -11,7 +11,11 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-s2-tas-buches.glb](r8-s2-tas-buches.glb) — tas de bûches ;
 - [r8-s4-paniers.glb](r8-s4-paniers.glb) — paniers ;
 - [r8-v1-arbre.glb](r8-v1-arbre.glb) — arbre, mesh partagé ;
-- [r8-r1-gros-bloc.glb](r8-r1-gros-bloc.glb) — bloc, mesh partagé.
+- [r8-r1-gros-bloc.glb](r8-r1-gros-bloc.glb) — bloc, mesh partagé ;
+- [r8-r2-cailloux.glb](r8-r2-cailloux.glb) — petits cailloux, semés dans l’herbe ;
+- [r8-l3-rocher-rive.glb](r8-l3-rocher-rive.glb) — pierres, semées dans l’herbe ;
+- [r8-v2-buisson.glb](r8-v2-buisson.glb) — buisson, semé dans l’herbe ;
+- [r8-v4-fleurs.glb](r8-v4-fleurs.glb) — fleurs, semées dans l’herbe.
 
 Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et garde la texture. Les huttes s’enfoncent de 8 cm. Copies runtime : `public/models/`. La flamme et la fumée du foyer brûlent en particules, hors mesh.
 

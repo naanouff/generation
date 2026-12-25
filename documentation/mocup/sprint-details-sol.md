@@ -41,7 +41,7 @@ Critère de sortie : en vue de gestion, le camp n’est plus posé sur un aplat 
 - Clairière en lobes d’usage, chemins à largeur variable, berge irrégulière.
 - Sol en taches seuillées : herbe, terre, usure.
 
-Hors méthode : meshes de chemin ou de berge, splat maps, UltraTerrain texturé, fleurs, végétation réaliste.
+Hors méthode : meshes de chemin ou de berge, splat maps, UltraTerrain texturé, végétation réaliste.
 
 ## Socle
 

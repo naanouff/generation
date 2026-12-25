@@ -180,7 +180,7 @@ async function spawnLoadedProp(
   });
 }
 
-async function loadUploadedProp(
+export async function loadUploadedProp(
   resourceManager: ResourceManager,
   device: GPUDevice,
   model: PropModelRef
