@@ -1,0 +1,16 @@
+---
+description: TDD pour tout nouveau comportement de jeu
+alwaysApply: true
+---
+
+# TDD
+
+Tout comportement nouveau ou corrigé commence par un test.
+
+1. Écrire un test qui échoue et qui nomme le comportement attendu, en anglais.
+2. Écrire le minimum de code pour le faire passer.
+3. Refactorer ensuite, sous DRY, YAGNI, SOLID et KISS, sans casser le test.
+
+Un bugfix commence par un test qui reproduit le bug. Ne pas élargir un test à des cas sans appelant.
+
+Hors TDD : documentation seule, maquette DA sans logique, assets sans comportement.

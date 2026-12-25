@@ -1,0 +1,23 @@
+---
+description: Lint verts avant commit, tests de comportement, pas de god files.
+alwaysApply: true
+---
+
+# Hygiène code (qualité)
+
+## Tests
+
+- Nouveau code : tests qui **assertent le comportement** ; pas de coverage gaming.
+- Ne pas régresser les tests existants.
+- Dès qu’un garde-fou CI de couverture existe, le respecter. Ne pas inventer de script absent.
+
+## Lint / format
+
+- **Interdit** de committer avec des erreurs de lint ou de format, dès que ces outils existent dans le dépôt.
+- Ne pas contourner les hooks (`--no-verify` interdit sauf demande explicite).
+
+## Pas de « god file »
+
+- Un fichier ne concentre pas simulation, rendu, UI et sauvegarde.
+- Signal d’alarme : fichier production au-delà de ~500–800 lignes de logique → splitter avant livraison.
+- Preuve de non-régression = lint + tests, pas une affirmation.

@@ -1,0 +1,36 @@
+---
+description: DRY, YAGNI, SOLID et KISS pour tout le développement
+alwaysApply: true
+---
+
+# DRY, YAGNI, SOLID, KISS
+
+Appliquer ces principes à chaque changement. Ne pas refactorer le code voisin seulement pour les illustrer.
+
+## DRY
+
+Une règle de jeu a une seule source : besoin, stock, ère, affectation, événement.
+
+Deux copies semblables n’imposent pas une abstraction. Extraire à la troisième, ou dès qu’une règle doit rester identique.
+
+## YAGNI
+
+Pas de paramètre, couche, flag, ère ou moteur sans appelant dans l’étape en cours.
+
+Une idée utile plus tard se consigne dans `documentation/idees.md`. Elle ne se code pas.
+
+## SOLID
+
+- **S** — une raison de changer par module. La simulation ne dessine pas. L’UI ne calcule pas la faim.
+- **O** — étendre par un nouvel adaptateur (ère, bâtiment, événement), pas par un switch central.
+- **L** — un substitut honore le contrat, y compris les cas d’échec.
+- **I** — interfaces étroites.
+- **D** — dépendre du contrat de simulation, pas d’un détail w3dts, pour la logique de jeu.
+
+## KISS
+
+La solution la plus simple qui rend la session amusante. Pas de système d’empire à l’étape du camp.
+
+## Arbitrage
+
+YAGNI l’emporte sur une abstraction SOLID sans second cas réel. DRY l’emporte quand la même règle de jeu serait copiée. KISS l’emporte quand une solution simple suffit à l’étape courante.

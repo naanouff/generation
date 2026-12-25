@@ -1,0 +1,8 @@
+---
+description: Commit seulement sur demande, message clair
+alwaysApply: true
+---
+
+# Commit
+
+Ne committer que sur demande explicite. Message centré sur le pourquoi. Préfixe `feat:`, `fix:`, `docs:`, `test:`, `refactor:` ou `chore:`.

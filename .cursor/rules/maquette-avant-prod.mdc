@@ -1,0 +1,14 @@
+---
+description: Maquette de l’étape avant production de l’étape suivante
+alwaysApply: true
+---
+
+# Maquette avant la production
+
+Respecter la [roadmap](../../documentation/roadmap.md).
+
+- Étape 1 : la maquette DA w3dts se valide avant la maquette gameplay.
+- Étape 2 : la maquette gameplay se valide avant le lore comme livrable, et avant le blocking.
+- Étape 4 : le blocking se joue avant les assets finaux de l’étape 5.
+
+Un correctif d’un livrable déjà validé reste dans ce livrable. Il ne relance pas toute la chaîne.

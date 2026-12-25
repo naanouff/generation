@@ -1,0 +1,31 @@
+---
+description: Consigner les échanges, prioriser les idées, respecter les six étapes
+alwaysApply: true
+---
+
+# Étapes et mémoire projet
+
+## Étapes
+
+La [roadmap](../../documentation/roadmap.md) fixe six étapes. On ne saute pas une étape. On ne produit pas le livrable d’une étape future pour « avancer ».
+
+1. Définition, spécification, maquette DA
+2. Spécification et maquette gameplay
+3. Scénario et lore
+4. Développement en blocking
+5. Assets 3D / 2D
+6. Tests et équilibrage
+
+Le critère de passage reste le plaisir de jouer, décrit dans le [cadrage](../../documentation/cadrage.md).
+
+## Mémoire
+
+Après un échange qui décide, ouvre ou reporte quelque chose :
+
+- ajouter l’entrée dans [documentation/journal.md](../../documentation/journal.md) ;
+- ranger l’idée dans [documentation/idees.md](../../documentation/idees.md) avec son étape et sa priorité ;
+- mettre à jour l’index [documentation/README.md](../../documentation/README.md) si un document naît.
+
+## Priorité
+
+Dans l’étape courante, traiter d’abord ce qui débloque le livrable et le plaisir de session. Le reste attend, consigné, sans disparaître.
