@@ -6,7 +6,7 @@ Index de la documentation du projet.
 
 ![Vallée néolithique, cible d’ambiance](mocup/illustrations/01-vallee-jour.jpg)
 
-Cible visuelle de l’étape 1. Détail : [Illustrations DA](mocup/illustrations/README.md). Budget navigateur : [Illustrations runtime 3D](mocup/illustrations/runtime/README.md).
+Cible visuelle de l’étape 1. Détail : [Illustrations DA](mocup/illustrations/README.md). Budget navigateur : [Illustrations runtime 3D](mocup/illustrations/runtime/README.md). Fiches isolées de `r8` : [assets r8](mocup/illustrations/assets-r8/README.md).
 
 - [Identité](identite.md) — titre Tison, logo 04, usages.
 - [Cadrage](cadrage.md) — identité, cap personnel, piliers, boucle, ères, inspirations, direction artistique, contrainte w3dts.
@@ -26,11 +26,12 @@ Cible visuelle de l’étape 1. Détail : [Illustrations DA](mocup/illustrations
 - [Illustrations DA](mocup/illustrations/README.md) — planches générées, cible acceptée.
 - [Illustrations runtime 3D](mocup/illustrations/runtime/README.md) — niveaux de détail web, budget B lissé retenu.
 - [Inventaire r8](mocup/illustrations/runtime/r8-inventaire.md) — personnages et assets visibles sur l’artwork de lissage.
-- [Modèles de test](mocup/models/README.md) — essai Meshy homme adulte, hors maquette.
+- [Planches d’assets r8](mocup/illustrations/assets-r8/README.md) — fiches fond blanc, un asset à la fois, budget tri / quad.
+- [Modèles de test](mocup/models/README.md) — GLB `r8` du blocking, essai Meshy homme adulte hors maquette.
 - [Journal](journal.md) — échanges et décisions.
 - [Idées](idees.md) — backlog priorisé, rangé par étape.
 - [Contribuer](../CONTRIBUTING.md) — gitflow, TDD, YAGNI, SOLID, DRY, KISS.
 
 ## État actuel
 
-Étape 1 en cours : maquette DA w3dts ouverte dans le navigateur, sol en taches au pixel sur le heightfield, relief de lumière aux transitions gardé, herbe dense instanciée dont la couleur et la longueur suivent la peinture du sol, absente de la terre, animée par le vent, éclairée des deux côtés de la caméra, ombres simples et HBAO, cycle automatique de la skybox. Panneau d’atelier masquable posé, relecture auteur. Test Meshy homme adulte consigné, hors maquette. Inventaire `r8` consigné. Prompts fond blanc des assets `r8` prêts, personnages de côté. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+Étape 1 en cours : maquette DA w3dts ouverte dans le navigateur, sol en taches au pixel sur le heightfield, relief de lumière aux transitions gardé, herbe dense instanciée dont la couleur et la longueur suivent la peinture du sol, absente de la terre, animée par le vent, éclairée des deux côtés de la caméra, ombres simples et HBAO, cycle automatique de la skybox. Panneau d’atelier masquable posé, relecture auteur. Le blocking du camp, des arbres et des rochers porte les GLB `r8`. Les habitants restent en capsules. Test Meshy homme adulte consigné, hors maquette. Inventaire `r8` consigné. Prompts fond blanc des assets `r8` prêts, personnages de côté. Vingt-trois fiches fond blanc rangées, avec budget tri / quad. Foyer `r8-f1` sans flammes, pour le modelage. Ciel et lumière encore absents. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.

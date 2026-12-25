@@ -16,6 +16,12 @@ Budget : B lissé, [illustrations/runtime/](illustrations/runtime/README.md).
 
 ![Lissage r8, densité écartée](illustrations/runtime/r8-relance-b-lisse.jpg)
 
+Fiches isolées de `r8` : [illustrations/assets-r8/](illustrations/assets-r8/README.md). Le blocking du camp, des arbres et des rochers porte les GLB `r8`. Les habitants restent en capsules.
+
+![Fiche r8 : hutte](illustrations/assets-r8/r8-h1-hutte-gauche.png)
+
+![Fiche r8 : foyer](illustrations/assets-r8/r8-f1-foyer.png)
+
 En cas de divergence : [../etape-1.md](../etape-1.md) > ce sprint > le code.
 
 ## Objectif
@@ -31,11 +37,11 @@ Critère de sortie : l’auteur a envie de poser les yeux sur le lieu et d’y j
 Blockout dans w3dts :
 
 - vallée et rivière : `@naanouff/w3dts-terrain` ;
-- arbres, camp, habitants : primitives lisses assemblées, sphères et capsules assez segmentées pour éviter les facettes ;
-- matériaux : couleurs mates, sans texture ;
+- arbres, camp, habitants : primitives lisses assemblées, puis GLB `r8` pour le blocking du camp, des arbres et des rochers ;
+- matériaux : couleurs mates, textures sur les GLB `r8` ;
 - jour et nuit : soleil, ciel, feu.
 
-Hors méthode : Blender, Meshy, GLB, avatars, package végétation réaliste, assets finaux.
+Hors méthode, hors GLB `r8` demandés pour le blocking : Blender, Meshy, avatars, package végétation réaliste, assets finaux.
 
 ## Socle technique
 
@@ -143,16 +149,16 @@ Pas de test GPU. La lecture visuelle se fait dans le navigateur.
 
 ### MDA-5 — Arbres et rochers
 
-- Arbres : tronc cylindre + houppier sphère, volumes doux.
+- Arbres : modèle `r8-v1`, mesh partagé.
 - Peu d’arbres, budget B. Pas la densité de `r8`.
-- Quelques rochers en sphères aplaties.
+- Quelques rochers : modèle `r8-r1`.
 - Pas de brins d’herbe, pas de fleurs.
 
 ### MDA-6 — Camp
 
-- Feu central, pierres, volumes orange.
-- Deux ou trois abris simples.
-- Stocks visibles : bois, peaux ou nourriture.
+- Feu central : foyer `r8-f1`, flamme hors mesh.
+- Deux ou trois abris simples. Dans la maquette : modèles `r8-h1`, `r8-h2`, `r8-h3`.
+- Stocks visibles : tas `r8-s2`, paniers `r8-s4`.
 - Lumière ponctuelle du feu, utile surtout la nuit.
 - Particules seulement si le feu ne se lit pas.
 

@@ -603,6 +603,28 @@ Livré : les normales vers le ciel restent vers le ciel sur les deux faces des b
 
 Étape 1 en cours. Herbe éclairée des deux côtés. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
 
+## 2026-12-25 — Planches d’assets r8 dans la documentation
+
+L’auteur envoie les fiches fond blanc des assets de `r8`, puis demande de bien les exploiter dans la documentation.
+
+Livré : vingt-trois fiches rangées dans [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md), une par asset hors habitants. L’[inventaire r8](mocup/illustrations/runtime/r8-inventaire.md) montre chaque fiche à côté de son identifiant. La spécification, le cadrage, le sol et les index s’en servent pour lire le camp, le lieu et la terre. Ce ne sont pas des assets du jeu. La maquette reste en blockout.
+
+Encore absents : personnages, ciel `r8-c1`, lumière `r8-c2`.
+
+## État après ces échanges
+
+Étape 1 en cours. Fiches d’assets `r8` rangées et affichées. Ciel et lumière encore absents. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Budget tri / quad des fiches r8
+
+L’auteur demande le budget triangles / quads de chaque prop, puis de l’ajouter aux fiches d’assets.
+
+Livré : chaque fiche de [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md) porte son plafond. L’[inventaire r8](mocup/illustrations/runtime/r8-inventaire.md) reprend les mêmes chiffres. Un quad d’auteur = 2 triangles GPU. Sol, colline, rivière, ciel et lumière : 0 mesh de prop. Les props hors herbe restent vers 20 200 tris en densité B. L’herbe de la maquette reste le coût dominant, 641 224 tris. La maquette reste en blockout.
+
+## État après ces échanges
+
+Étape 1 en cours. Budget tri / quad porté sur les fiches `r8`. Ciel et lumière encore absents. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
 ## 2026-12-25 — Plan d’atelier UI de la maquette
 
 L’auteur demande un plan d’UI/UX pour gérer la maquette : lumière jour / nuit / cycle, densité d’herbe et draw distance, frame debug et FPS. Il retient ensuite un panneau d’atelier discret et masquable, avec pause et curseur d’heure, masque et vent d’herbe, ombres et HBAO, presets caméra, persistance navigateur.
@@ -622,3 +644,43 @@ Livré : panneau d’atelier masquable. Auto, Jour, Nuit, pause et curseur d’h
 ## État après ces échanges
 
 Étape 1 en cours. Atelier UI posé. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Foyer r8 sans flammes
+
+L’auteur remplace la fiche du foyer par une version sans feu, plus simple à modeler.
+
+Livré : [mocup/illustrations/assets-r8/r8-f1-foyer.png](mocup/illustrations/assets-r8/r8-f1-foyer.png) montre le cercle de pierres et le bois croisé, sans flammes ni fumée. L’inventaire, les prompts et les fiches suivent. Sur `r8`, le feu central garde ses flammes. La maquette reste en blockout.
+
+## État après ces échanges
+
+Étape 1 en cours. Fiche `r8-f1` sans flammes. Ciel et lumière encore absents. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Huttes de la maquette
+
+L’auteur demande de remplacer les huttes de blocking par les modèles.
+
+Livré : les trois abris du camp portent les GLB `r8-h1`, `r8-h3` et `r8-h2`. Chaque mesh applique la rotation du nœud glTF, se pose au sol, et garde sa texture. Le feu, les stocks, les arbres et les habitants restent en primitives. Les autres props `r8` attendent.
+
+## État après ces échanges
+
+Étape 1 en cours. Huttes `r8` posées dans le camp. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Huttes un peu dans le sol
+
+L’auteur demande de descendre un tout petit peu les huttes dans le sol.
+
+Livré : chaque hutte s’enfonce de 8 cm. La base n’est plus pile sur le plan du village.
+
+## État après ces échanges
+
+Étape 1 en cours. Huttes `r8` légèrement enfoncées. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Blocking remplacé par les assets r8
+
+L’auteur demande de remplacer le blocking par les assets IA, comme pour les huttes.
+
+Livré : le foyer `r8-f1`, le tas de bûches `r8-s2`, les paniers `r8-s4`, les arbres `r8-v1` et les blocs `r8-r1` prennent la place des primitives. La flamme et la lumière du feu restent, hors mesh. Les habitants restent en capsules : aucun GLB `r8` de personnage. L’herbe garde le champ instancié. Fagot, petit tas, séchoir, aire, pierre de taille, buissons, fleurs et cailloux attendent : ils n’avaient pas de blocking à remplacer.
+
+## État après ces échanges
+
+Étape 1 en cours. Blocking du camp, des arbres et des rochers remplacé par les GLB `r8`. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.

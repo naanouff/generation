@@ -37,7 +37,9 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Vent dans l’herbe : ondes comme un champ au printemps | posé — relecture auteur |
 | P0 | Herbe éclairée des deux côtés de la caméra, sans face sombre | posé — relecture auteur |
 | P0 | Herbe : instancing, cases, LOD selon le zoom, sans vider la vue de gestion | posé — relecture auteur, [mocup/herbe-perf.md](mocup/herbe-perf.md) |
-| P0 | Méthode de blockout : terrain moteur + primitives lisses, sans assets finaux | tranché |
+| P0 | Méthode de blockout : terrain moteur + primitives lisses, sans assets finaux | tranché — blocking du camp, des arbres et des rochers remplacé par les GLB `r8` |
+| P0 | Remplacer les huttes de blocking par les modèles `r8-h1` `r8-h2` `r8-h3` | posé — relecture auteur |
+| P0 | Remplacer le blocking restant par les assets `r8` | posé — foyer, tas, paniers, arbres, blocs ; relecture auteur |
 | P1 | Atelier UI masquable : lumière, herbe, rendu, caméra, FPS | posé — relecture auteur, [mocup/sprint-atelier-ui.md](mocup/sprint-atelier-ui.md) |
 | P1 | Trancher le titre définitif | fait — **Tison**, [identite.md](identite.md) |
 | P1 | Nommer ce qui rend une session amusante pour le joueur unique | en partie tranché : survie et croissance Banished, durée et évolution Civ III-V |
@@ -47,6 +49,8 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P2 | Test Meshy homme adulte : juger une silhouette 3D hors maquette | consigné — hors maquette, [mocup/models/README.md](mocup/models/README.md) |
 | P2 | Inventaire des assets et personnages visibles sur l’artwork `r8` | fait — [mocup/illustrations/runtime/r8-inventaire.md](mocup/illustrations/runtime/r8-inventaire.md) |
 | P2 | Prompts fond blanc de chaque asset `r8`, personnages de côté | fait — [mocup/prompts-gemini-assets-r8.md](mocup/prompts-gemini-assets-r8.md) |
+| P2 | Ranger et exploiter les fiches fond blanc des assets `r8` | 23 fiches — [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md) ; foyer `r8-f1` sans flammes, pour le modelage ; ciel et lumière encore absents |
+| P2 | Budget tri / quad de chaque prop `r8` | porté sur les fiches — [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md) |
 | P2 | Garder l’isométrie orthographique comme option de lisibilité | ouvert |
 
 ## Étape 2 — ensuite

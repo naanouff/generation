@@ -39,6 +39,7 @@ Budget de densité de la maquette 3D : niveau B. Surfaces lisses, comme `r8`, sa
 - [Illustrations DA](documentation/mocup/illustrations/README.md)
 - [Illustrations runtime 3D](documentation/mocup/illustrations/runtime/README.md)
 - [Inventaire r8](documentation/mocup/illustrations/runtime/r8-inventaire.md)
+- [Planches d’assets r8](documentation/mocup/illustrations/assets-r8/README.md)
 - [Modèles de test](documentation/mocup/models/README.md)
 - [Journal](documentation/journal.md)
 - [Idées](documentation/idees.md)

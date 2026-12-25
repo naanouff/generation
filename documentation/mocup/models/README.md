@@ -1,6 +1,19 @@
 # Modèles — tests d’aide à la décision
 
-Fichiers 3D reçus pour juger une piste. Ce ne sont pas des assets du jeu, ni des habitants de la maquette.
+Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking sont dans la maquette. Les habitants restent en capsules. Les autres GLB `r8` attendent.
+
+## Blocking `r8` dans la maquette
+
+- [r8-h1-hutte-gauche.glb](r8-h1-hutte-gauche.glb) — abri gauche, peau au flanc ;
+- [r8-h2-hutte-fond.glb](r8-h2-hutte-fond.glb) — abri du fond, treillis ;
+- [r8-h3-hutte-droite.glb](r8-h3-hutte-droite.glb) — abri droit, peau sur le toit ;
+- [r8-f1-foyer.glb](r8-f1-foyer.glb) — foyer, sans flammes ;
+- [r8-s2-tas-buches.glb](r8-s2-tas-buches.glb) — tas de bûches ;
+- [r8-s4-paniers.glb](r8-s4-paniers.glb) — paniers ;
+- [r8-v1-arbre.glb](r8-v1-arbre.glb) — arbre, mesh partagé ;
+- [r8-r1-gros-bloc.glb](r8-r1-gros-bloc.glb) — bloc, mesh partagé.
+
+Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et garde la texture. Les huttes s’enfoncent de 8 cm. Copies runtime : `public/models/`. La flamme du foyer reste hors mesh.
 
 Cible peinte : [../illustrations/README.md](../illustrations/README.md).  
 Budget runtime : [../illustrations/runtime/README.md](../illustrations/runtime/README.md).  
@@ -29,7 +42,7 @@ Lecture :
 
 Le test montre que Meshy peut sortir une silhouette d’habitant, plus proche de l’esprit Nintendo que les capsules.
 
-Ce fichier reste hors maquette. L’étape 1 garde le blockout w3dts, les primitives lisses, et les capsules actuelles. Les assets 3D arrivent à l’étape 5.
+Ce fichier reste hors maquette. Les habitants gardent les capsules actuelles. Les assets 3D d’habitants arrivent à l’étape 5.
 
 Raisons :
 

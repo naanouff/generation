@@ -112,6 +112,41 @@ export function valleyGrassMaterial(resourceManager: ResourceManager): Material 
   return material;
 }
 
+export function propMaterial(
+  resourceManager: ResourceManager,
+  name: string,
+  texture: GPUTexture,
+  doubleSided: boolean
+): Material {
+  return hutMaterial(resourceManager, name, texture, doubleSided);
+}
+
+export function hutMaterial(
+  resourceManager: ResourceManager,
+  name: string,
+  texture: GPUTexture,
+  doubleSided: boolean
+): Material {
+  const cached = cache.get(name);
+  if (cached) return cached;
+  if (!pbrGraph) {
+    throw new Error('Le graphe PBR w3dts n’est pas chargé.');
+  }
+
+  const options = createMatteMaterialOptions(name, [1, 1, 1], pbrGraph, [0, 0, 0], { doubleSided });
+  const material = new Material({
+    ...options,
+    diffuseTexture: texture,
+    properties: {
+      ...options.properties,
+      baseColorTexture: texture,
+    },
+  });
+  resourceManager.uploadMaterial(material);
+  cache.set(name, material);
+  return material;
+}
+
 export function resetMaterialCache(): void {
   cache.clear();
 }

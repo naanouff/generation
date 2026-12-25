@@ -11,6 +11,8 @@ import {
 } from '@naanouff/w3dts-core';
 import { quat, vec3 } from 'gl-matrix';
 import { buildCamp } from './blockout/camp';
+import { spawnCampHuts } from './blockout/hutModels';
+import { spawnCampProps } from './blockout/propModels';
 import {
   resetMaterialCache,
   setPbrGraph,
@@ -210,8 +212,28 @@ export class ValleyProject extends LitAbstractProject {
     );
     this.grassLod = valley.grass;
     const field = valley.field;
-    buildTreesAndRocks(params.scene, params.world, params.resourceManager, field);
+    await buildTreesAndRocks(
+      params.scene,
+      params.world,
+      params.resourceManager,
+      params.engine.webGPUContext.device,
+      field
+    );
     const camp = buildCamp(params.scene, params.world, params.resourceManager, field);
+    await spawnCampHuts(
+      params.scene,
+      params.world,
+      params.resourceManager,
+      params.engine.webGPUContext.device,
+      field
+    );
+    await spawnCampProps(
+      params.scene,
+      params.world,
+      params.resourceManager,
+      params.engine.webGPUContext.device,
+      field
+    );
     buildInhabitants(params.scene, params.world, params.resourceManager, field);
 
     this.spawnSun(params);

@@ -4,6 +4,18 @@ Le relief de vallée est tenu : village à plat, berges de 20 à 60 cm, hauteur 
 
 Cible : [r2](illustrations/runtime/r2-niveau-b-jour.jpg) et [r8](illustrations/runtime/r8-relance-b-lisse.jpg). Terre sous le camp, chemins de terre, berges chaudes et étroites, herbe olive en taches claires et sombres. L’auteur demande ensuite un champ d’herbe dense en relief, plus haut là où la peinture d’herbe est plus sombre.
 
+Fiches isolées du sol et de l’eau : [assets-r8](illustrations/assets-r8/README.md). Ce sont des échantillons. La maquette garde le heightfield.
+
+![Fiche r8 : clairière](illustrations/assets-r8/r8-g1-clairiere.png)
+
+![Fiche r8 : chemin](illustrations/assets-r8/r8-g2-chemin.png)
+
+![Fiche r8 : cailloux du camp](illustrations/assets-r8/r8-g3-cailloux-camp.png)
+
+![Fiche r8 : rivière](illustrations/assets-r8/r8-l2-riviere.png)
+
+![Fiche r8 : herbe](illustrations/assets-r8/r8-v3-herbe.png)
+
 Sprint : [sprint-details-sol.md](sprint-details-sol.md).  
 Performance du champ : [herbe-perf.md](herbe-perf.md).
 

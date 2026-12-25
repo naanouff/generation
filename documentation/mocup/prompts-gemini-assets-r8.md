@@ -63,8 +63,8 @@ Pas de personnage, pas de camp autour.
 ### `r8-f1` — Foyer central
 
 ```text
-Un foyer de camp isolé : cercle de pierres grises, flammes orange, petite fumée.
-Même lecture que le feu central de r8.
+Un foyer de camp isolé : cercle de pierres grises, bois croisé, sans flammes, sans fumée.
+Même lecture que le feu central de r8, plus simple à modeler.
 Pas de personnage, pas de hutte, pas d’herbe autour.
 ```
 

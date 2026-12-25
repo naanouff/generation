@@ -21,6 +21,12 @@ Une seule vallée, déjà le lieu de toute la partie.
 - Bois, pierre, clairière où poser le camp.
 - Le hors-champ reste du paysage, pas une carte à conquérir.
 
+![Fiche r8 : arbre](mocup/illustrations/assets-r8/r8-v1-arbre.png)
+
+![Fiche r8 : rivière](mocup/illustrations/assets-r8/r8-l2-riviere.png)
+
+![Fiche r8 : gros bloc](mocup/illustrations/assets-r8/r8-r1-gros-bloc.png)
+
 ## Camp
 
 Quelques volumes suffisent :
@@ -31,6 +37,14 @@ Quelques volumes suffisent :
 - quatre à six personnages stylisés, un petit groupe, reconnaissables comme des gens au travail ou près du feu. Corps, vêtements et outil lisibles. Pas des bonhommes bâton, pas d’ultra-réalisme.
 
 Pas de HUD de production. Pas de boucle de jeu.
+
+Les volumes du camp se lisent aussi sur les fiches isolées de `r8`. Catalogue : [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md). Dans la maquette, le blocking du camp, des arbres et des rochers porte les GLB `r8`. Les habitants restent en capsules.
+
+![Fiche r8 : hutte gauche](mocup/illustrations/assets-r8/r8-h1-hutte-gauche.png)
+
+![Fiche r8 : foyer](mocup/illustrations/assets-r8/r8-f1-foyer.png)
+
+![Fiche r8 : tas de bûches](mocup/illustrations/assets-r8/r8-s2-tas-buches.png)
 
 ## Caméra
 

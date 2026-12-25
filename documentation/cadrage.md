@@ -170,6 +170,12 @@ Positionnement : l’intimité et la croissance de Banished, la durée et l’é
 
 ![Lissage retenu, densité de cette planche écartée](mocup/illustrations/runtime/r8-relance-b-lisse.jpg)
 
+Les assets de `r8` se lisent aussi un par un, sur fond blanc : [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md). Ces fiches aident la DA. Elles n’entrent pas dans la maquette.
+
+![Fiche r8 : hutte](mocup/illustrations/assets-r8/r8-h1-hutte-gauche.png)
+
+![Fiche r8 : arbre](mocup/illustrations/assets-r8/r8-v1-arbre.png)
+
 - **Caméra :** vue de gestion 3/4 au-dessus de la vallée. Zoom du camp entier jusqu’aux ateliers. Orbite limitée. Pas de première personne.
 - **Formes :** volumes simples, silhouettes fortes, peu de détails. Les gens restent petits, colorés, reconnaissables à leur métier et à leur charge.
 - **Personnages :** stylisés et simplifiés, dans le même esprit Nintendo que le monde. Corps, vêtements, coiffure et outil restent lisibles. Ce sont des habitants, pas des bonhommes bâton. L’ultra-réalisme n’est pas la voie : pas de peau poreuse, pas de costume hyper-détaillé. Le métier se lit à la silhouette, à la couleur et à l’outil.

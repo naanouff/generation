@@ -13,7 +13,7 @@ Cible peinte : [../README.md](../README.md).
 
 ![r8 — lissage retenu](r8-relance-b-lisse.jpg)
 
-[r8-relance-b-lisse.jpg](r8-relance-b-lisse.jpg) — relance B lissé, sans facettes. Lissage retenu. Densité de cette planche écartée. Inventaire de ce qui est visible : [r8-inventaire.md](r8-inventaire.md).
+[r8-relance-b-lisse.jpg](r8-relance-b-lisse.jpg) — relance B lissé, sans facettes. Lissage retenu. Densité de cette planche écartée. Inventaire de ce qui est visible : [r8-inventaire.md](r8-inventaire.md). Fiches isolées : [../assets-r8/](../assets-r8/README.md), avec budget tri / quad.
 
 ![r4 — nuit, même budget](r4-nuit.jpg)
 
@@ -67,4 +67,4 @@ Décision d’auteur : **ok** sur la lecture proposée. Budget B conservé. Liss
 
 Inventaire des personnages et des assets visibles sur `r8` : [r8-inventaire.md](r8-inventaire.md).  
 Prompts fond blanc des assets, personnages de côté : [../../prompts-gemini-assets-r8.md](../../prompts-gemini-assets-r8.md).  
-Fiches reçues : [../assets-r8/](../assets-r8/README.md).
+Fiches reçues : [../assets-r8/](../assets-r8/README.md), avec budget tri / quad.

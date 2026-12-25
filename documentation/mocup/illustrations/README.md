@@ -39,4 +39,5 @@ Le jeu 3D navigateur ne reproduira pas la densité peinte de ces images. La maqu
 Références principales pour la 3D : `01`, `02`, `03`, `05`. `06` reste une note de chaleur, trop proche pour la vue de gestion.
 
 Pour voir le budget de détail temps réel : [../prompts-gemini-runtime-3d.md](../prompts-gemini-runtime-3d.md).  
-Planches runtime : [runtime/](runtime/README.md).
+Planches runtime : [runtime/](runtime/README.md).  
+Fiches isolées des assets de `r8` : [assets-r8/](assets-r8/README.md), avec budget tri / quad.

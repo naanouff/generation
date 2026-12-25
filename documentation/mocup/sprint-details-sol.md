@@ -15,6 +15,12 @@ Budget : B lissé, [illustrations/runtime/](illustrations/runtime/README.md).
 
 ![Lissage r8, densité écartée](illustrations/runtime/r8-relance-b-lisse.jpg)
 
+Échantillons de sol isolés : [illustrations/assets-r8/](illustrations/assets-r8/README.md).
+
+![Fiche r8 : clairière](illustrations/assets-r8/r8-g1-clairiere.png)
+
+![Fiche r8 : chemin](illustrations/assets-r8/r8-g2-chemin.png)
+
 En cas de divergence : [../etape-1.md](../etape-1.md) > [details-sol.md](details-sol.md) > ce sprint > le code.
 
 ## Objectif
