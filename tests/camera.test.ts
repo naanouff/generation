@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bakeValley, sampleValleyHeight } from '../src/mocup/blockout/valleyHeight';
 import {
   CAMERA,
+  cameraPresetPose,
   clampOrbitDistance,
   clampPolar,
   isFirstPersonAllowed,
@@ -52,5 +53,19 @@ describe('management camera', () => {
     const valley = bakeValley();
 
     expect(eye[1]).toBeGreaterThan(sampleValleyHeight(valley, eye[0], eye[2]) + 2);
+  });
+
+  it('keeps management and camp presets inside the orbit limits', () => {
+    const management = cameraPresetPose('management');
+    const camp = cameraPresetPose('camp');
+
+    expect(management.distance).toBe(CAMERA.defaultDistance);
+    expect(camp.distance).toBe(CAMERA.minDistance);
+    expect(clampOrbitDistance(management.distance)).toBe(management.distance);
+    expect(clampOrbitDistance(camp.distance)).toBe(camp.distance);
+    expect(clampPolar(management.polar)).toBe(management.polar);
+    expect(clampPolar(camp.polar)).toBe(camp.polar);
+    expect(management.azimuth).toBe(CAMERA.defaultAzimuth);
+    expect(camp.focus).toEqual(CAMERA.focus);
   });
 });

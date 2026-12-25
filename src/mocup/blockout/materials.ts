@@ -62,6 +62,7 @@ export function createMatteMaterialOptions(
       metallic: 0,
       emissiveColor: [glow[0], glow[1], glow[2], 1],
       pbrKhrExtensionFlags: { ...CORE_PBR_KHR_FLAGS },
+      ...(name === 'ValleyGrass' ? { windStrength: 0.22 } : {}),
     },
   };
 }

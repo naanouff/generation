@@ -28,11 +28,14 @@ Elevation map posée dans la maquette : [carte](elevation-map-proposee.png), [co
 - Sprint blockout : [sprint-maquette-da.md](sprint-maquette-da.md).
 - Détails de sol : [details-sol.md](details-sol.md). Sprint : [sprint-details-sol.md](sprint-details-sol.md).
 - Herbe performance : [herbe-perf.md](herbe-perf.md). Sprint : [sprint-herbe-perf.md](sprint-herbe-perf.md).
+- Atelier UI : [atelier-ui.md](atelier-ui.md). Sprint : [sprint-atelier-ui.md](sprint-atelier-ui.md).
 - Test Meshy homme adulte, hors maquette : [models/](models/README.md).
 
 La maquette s’ouvre avec `pnpm dev`. Paquets : `@naanouff/w3dts-core` `0.0.38`, terrain `0.0.28`, logger `0.0.23`, input `0.0.22`.
 
 Le sol de la maquette porte la terre du village, les chemins, un liseré de berge et une herbe olive, évalués au pixel sur le heightfield. Herbe, terre et usure se lisent en taches. Les transitions prennent un relief de lumière, gardé par l’auteur. La prairie porte un champ d’herbe dense, de la même couleur que le sol, plus long là où l’herbe peinte est plus sombre. Aucun brin dans la terre. Le vent fait passer des ondes dans le champ. La prairie reste éclairée des deux côtés de la caméra. Le champ est instancié, découpé en cases, avec un LOD au zoom camp.
+
+Panneau d’atelier masquable posé : lumière, herbe, rendu, caméra et FPS. L’auteur tranche `MUI-5`.
 
 Critère : donner envie de poser les yeux sur le lieu et d’y jouer plus tard. L’auteur tranche `MDA-9` et `MDS-3`.
 

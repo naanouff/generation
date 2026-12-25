@@ -9,6 +9,24 @@ export const CAMERA = {
   focus: [0, 5.0, 0] as const,
 } as const;
 
+export type CameraPreset = 'management' | 'camp';
+
+export type CameraPose = {
+  distance: number;
+  azimuth: number;
+  polar: number;
+  focus: readonly [number, number, number];
+};
+
+export function cameraPresetPose(preset: CameraPreset): CameraPose {
+  return {
+    distance: preset === 'camp' ? CAMERA.minDistance : CAMERA.defaultDistance,
+    azimuth: CAMERA.defaultAzimuth,
+    polar: CAMERA.defaultPolar,
+    focus: CAMERA.focus,
+  };
+}
+
 export function clampOrbitDistance(distance: number): number {
   return Math.min(CAMERA.maxDistance, Math.max(CAMERA.minDistance, distance));
 }

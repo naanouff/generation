@@ -20,6 +20,9 @@ export const GRASS_CHUNK_SIZE = 10;
 export const GRASS_LOD_CAMERA_DISTANCE = 14;
 export const GRASS_LOD_CHUNK_DISTANCE = 22;
 export const GRASS_INSTANCE_STRIDE = 36;
+export const GRASS_DRAW_DISTANCE_MIN = 8;
+export const GRASS_DRAW_DISTANCE_MAX = 120;
+export const GRASS_WIND_STRENGTH = 0.22;
 
 export type GrassInstance = {
   x: number;
@@ -41,12 +44,18 @@ export type GrassChunk = {
 
 export type GrassLodHandle = {
   syncLod: (cameraDistance: number) => void;
+  setVisible: (visible: boolean) => void;
+  setDensity: (density: number) => void;
+  setDrawDistance: (distance: number) => void;
+  setWind: (enabled: boolean) => void;
 };
 
 type ChunkBatches = {
   chunk: GrassChunk;
   near: InstancedMeshComponent;
   far: InstancedMeshComponent;
+  nearBuffer: GPUBuffer;
+  farBuffer: GPUBuffer;
 };
 
 export function collectGrassInstances(field: ValleyHeightfield): GrassInstance[] {
@@ -127,6 +136,35 @@ export function farGrassInstances(instances: readonly GrassInstance[]): GrassIns
   return instances.filter((instance) => hash(instance.x, instance.z) > 0.5);
 }
 
+export function clampGrassDensity(density: number): number {
+  if (!Number.isFinite(density)) return 1;
+  return Math.min(1, Math.max(0, density));
+}
+
+export function thinGrassInstances(
+  instances: readonly GrassInstance[],
+  density: number
+): GrassInstance[] {
+  const clamped = clampGrassDensity(density);
+  if (clamped <= 0) return [];
+  if (clamped >= 1) return [...instances];
+  return instances.filter((instance) => hash(instance.x, instance.z) <= clamped);
+}
+
+export function clampGrassDrawDistance(distance: number): number {
+  if (!Number.isFinite(distance)) return GRASS_DRAW_DISTANCE_MAX;
+  return Math.min(GRASS_DRAW_DISTANCE_MAX, Math.max(GRASS_DRAW_DISTANCE_MIN, distance));
+}
+
+export function grassCullDistance(drawDistance: number): number {
+  const clamped = clampGrassDrawDistance(drawDistance);
+  return clamped >= GRASS_DRAW_DISTANCE_MAX ? Number.POSITIVE_INFINITY : clamped;
+}
+
+export function grassWindStrength(enabled: boolean): number {
+  return enabled ? GRASS_WIND_STRENGTH : 0;
+}
+
 export function packGrassInstances(instances: readonly GrassInstance[]): Float32Array {
   const packed = new Float32Array(instances.length * GRASS_INSTANCE_STRIDE);
   const rotation = quat.create();
@@ -167,6 +205,10 @@ export function spawnGrassField(
   resourceManager.uploadMesh(tuft);
   const chunks = partitionGrassChunks(collectGrassInstances(field));
   const batches: ChunkBatches[] = [];
+  let visible = true;
+  let density = 1;
+  let drawDistance = GRASS_DRAW_DISTANCE_MAX;
+  let cameraDistance = 24;
 
   for (const chunk of chunks) {
     const near = spawnChunkBatch(
@@ -179,6 +221,7 @@ export function spawnGrassField(
       chunk.instances,
       `ValleyGrassNear${chunk.ix}_${chunk.iz}`
     );
+    const farInstances = farGrassInstances(chunk.instances);
     const far = spawnChunkBatch(
       scene,
       world,
@@ -186,20 +229,57 @@ export function spawnGrassField(
       tuft,
       material,
       chunk,
-      farGrassInstances(chunk.instances),
+      farInstances,
       `ValleyGrassFar${chunk.ix}_${chunk.iz}`
     );
-    batches.push({ chunk, near, far });
+    batches.push({
+      chunk,
+      near: near.instanced,
+      far: far.instanced,
+      nearBuffer: near.buffer,
+      farBuffer: far.buffer,
+    });
   }
 
+  const writeBatch = (batch: ChunkBatches): void => {
+    const nearInstances = visible ? thinGrassInstances(batch.chunk.instances, density) : [];
+    const farInstances = farGrassInstances(nearInstances);
+    writeInstances(device, batch.nearBuffer, batch.near, nearInstances);
+    writeInstances(device, batch.farBuffer, batch.far, farInstances);
+  };
+
+  const applyCull = (): void => {
+    const cull = grassCullDistance(drawDistance);
+    for (const batch of batches) {
+      batch.near.cullDistance = cull;
+      batch.far.cullDistance = cull;
+      batch.near.instancedCullWhenDistGte =
+        cameraDistance < GRASS_LOD_CAMERA_DISTANCE ? GRASS_LOD_CHUNK_DISTANCE : undefined;
+      batch.far.instancedCullWhenDistLt =
+        cameraDistance < GRASS_LOD_CAMERA_DISTANCE ? GRASS_LOD_CHUNK_DISTANCE : 1e9;
+    }
+  };
+
   const handle: GrassLodHandle = {
-    syncLod(cameraDistance: number) {
-      for (const batch of batches) {
-        batch.near.instancedCullWhenDistGte =
-          cameraDistance < GRASS_LOD_CAMERA_DISTANCE ? GRASS_LOD_CHUNK_DISTANCE : undefined;
-        batch.far.instancedCullWhenDistLt =
-          cameraDistance < GRASS_LOD_CAMERA_DISTANCE ? GRASS_LOD_CHUNK_DISTANCE : 1e9;
-      }
+    syncLod(nextCameraDistance: number) {
+      cameraDistance = nextCameraDistance;
+      applyCull();
+    },
+    setVisible(nextVisible: boolean) {
+      visible = nextVisible;
+      for (const batch of batches) writeBatch(batch);
+    },
+    setDensity(nextDensity: number) {
+      density = clampGrassDensity(nextDensity);
+      for (const batch of batches) writeBatch(batch);
+    },
+    setDrawDistance(nextDistance: number) {
+      drawDistance = clampGrassDrawDistance(nextDistance);
+      applyCull();
+    },
+    setWind(enabled: boolean) {
+      material.properties.set('windStrength', grassWindStrength(enabled));
+      resourceManager.updateMaterialUniforms(material);
     },
   };
   handle.syncLod(24);
@@ -215,16 +295,13 @@ function spawnChunkBatch(
   chunk: GrassChunk,
   instances: readonly GrassInstance[],
   name: string
-): InstancedMeshComponent {
-  const packed = packGrassInstances(instances);
+): { instanced: InstancedMeshComponent; buffer: GPUBuffer } {
+  const capacity = Math.max(chunk.instances.length, 1);
   const buffer = device.createBuffer({
     label: name,
-    size: Math.max(packed.byteLength, GRASS_INSTANCE_STRIDE * 4),
+    size: capacity * GRASS_INSTANCE_STRIDE * 4,
     usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
   });
-  if (packed.byteLength > 0) {
-    device.queue.writeBuffer(buffer, 0, packed.buffer as ArrayBuffer, packed.byteOffset, packed.byteLength);
-  }
 
   const node = new SceneNode(name, world);
   scene.add(node);
@@ -248,7 +325,21 @@ function spawnChunkBatch(
   instanced.instancedBoundingRadius = chunk.radius;
   instanced.castShadow = false;
   world.addComponent(node.entityId, instanced);
-  return instanced;
+  writeInstances(device, buffer, instanced, instances);
+  return { instanced, buffer };
+}
+
+function writeInstances(
+  device: GPUDevice,
+  buffer: GPUBuffer,
+  instanced: InstancedMeshComponent,
+  instances: readonly GrassInstance[]
+): void {
+  const packed = packGrassInstances(instances);
+  if (packed.byteLength > 0) {
+    device.queue.writeBuffer(buffer, 0, packed.buffer as ArrayBuffer, packed.byteOffset, packed.byteLength);
+  }
+  instanced.instanceCount = instances.length;
 }
 
 function hash(x: number, z: number): number {

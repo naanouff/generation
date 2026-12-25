@@ -2,10 +2,16 @@ import { describe, expect, it } from 'vitest';
 import {
   SKY_CYCLE_SECONDS,
   advanceSkyHour,
+  applySkyClockMode,
+  createSkyClock,
+  formatSkyHour,
   lightingFor,
   lightingForHour,
+  setSkyClockHour,
+  setSkyClockPaused,
   sunRotationFor,
   sunRotationForHour,
+  tickSkyClock,
   timeOfDayFromHour,
 } from '../src/mocup/lighting';
 
@@ -80,6 +86,47 @@ describe('day and night lighting', () => {
     expect(afternoon.pitchDeg).toBeGreaterThan(-70);
     expect(sunRotationForHour(11)).toEqual(sunRotationFor('day'));
     expect(sunRotationForHour(22)).toEqual(sunRotationFor('night'));
+  });
+});
+
+describe('atelier sky clock', () => {
+  it('advances the hour in auto and freezes the accepted day and night hours', () => {
+    const started = createSkyClock();
+    const later = tickSkyClock(started, SKY_CYCLE_SECONDS / 24);
+
+    expect(started.mode).toBe('auto');
+    expect(started.hour).toBe(11);
+    expect(later.hour).toBeCloseTo(12, 5);
+
+    const day = applySkyClockMode(later, 'day');
+    expect(day.hour).toBe(11);
+    expect(tickSkyClock(day, 30).hour).toBe(11);
+
+    const night = applySkyClockMode(later, 'night');
+    expect(night.hour).toBe(22);
+    expect(tickSkyClock(night, 30).hour).toBe(22);
+  });
+
+  it('lets the hour slider park the cycle, then auto resumes from that hour', () => {
+    const parked = setSkyClockHour(createSkyClock(), 16.5);
+    expect(parked.mode).toBe('auto');
+    expect(parked.paused).toBe(true);
+    expect(parked.hour).toBe(16.5);
+    expect(tickSkyClock(parked, 20).hour).toBe(16.5);
+
+    const resumed = applySkyClockMode(parked, 'auto');
+    expect(resumed.paused).toBe(false);
+    expect(tickSkyClock(resumed, SKY_CYCLE_SECONDS / 24).hour).toBeCloseTo(17.5, 5);
+  });
+
+  it('pauses auto without leaving the current hour', () => {
+    const paused = setSkyClockPaused(createSkyClock(), true);
+    expect(tickSkyClock(paused, 40).hour).toBe(11);
+  });
+
+  it('formats the sky hour as a clock reading', () => {
+    expect(formatSkyHour(11)).toBe('11:00');
+    expect(formatSkyHour(22.5)).toBe('22:30');
   });
 });
 

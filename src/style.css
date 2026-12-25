@@ -18,17 +18,104 @@ body[data-tod='night'] {
   height: 100%;
 }
 
-#tod-toggle {
-  position: fixed;
-  top: 16px;
-  right: 16px;
+#atelier-open,
+#atelier-hide,
+#atelier-panel button {
   border: 0;
   border-radius: 999px;
-  padding: 10px 16px;
+  padding: 8px 12px;
   background: #f4e2b8;
   color: #3b2a1a;
   font: inherit;
   cursor: pointer;
+}
+
+#atelier-open {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+}
+
+#atelier-panel {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: min(280px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(244, 226, 184, 0.94);
+  color: #3b2a1a;
+  box-shadow: 0 10px 30px rgba(40, 28, 16, 0.18);
+}
+
+#atelier-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+#atelier-panel h1,
+#atelier-panel h2 {
+  margin: 0;
+  font-weight: normal;
+}
+
+#atelier-panel h1 {
+  font-size: 1.15rem;
+}
+
+#atelier-panel h2 {
+  margin: 12px 0 8px;
+  font-size: 0.95rem;
+}
+
+#atelier-panel section + section {
+  border-top: 1px solid rgba(59, 42, 26, 0.12);
+}
+
+.atelier-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#atelier-panel button[aria-pressed='true'] {
+  background: #3b2a1a;
+  color: #f4e2b8;
+}
+
+#atelier-panel label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  margin: 8px 0;
+  font-size: 0.9rem;
+}
+
+#atelier-panel input[type='range'] {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.atelier-check {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+
+#frame-debug {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(244, 226, 184, 0.9);
+  color: #3b2a1a;
 }
 
 #status {
@@ -43,7 +130,10 @@ body[data-tod='night'] {
 }
 
 #status[hidden],
-#tod-toggle[hidden],
-#viewport[hidden] {
+#viewport[hidden],
+#atelier[hidden],
+#atelier-open[hidden],
+#atelier-panel[hidden],
+#frame-debug[hidden] {
   display: none;
 }

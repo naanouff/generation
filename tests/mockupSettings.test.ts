@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import {
+  ATELIER_STORAGE_KEY,
+  DEFAULT_MOCKUP_SETTINGS,
+  GRASS_DRAW_DISTANCE_MAX,
+  clampMockupSettings,
+  loadMockupSettings,
+  saveMockupSettings,
+} from '../src/mocup/mockupSettings';
+import { formatDrawCalls, formatFps, formatFrameMs } from '../src/mocup/frameDebug';
+import { grassWindStrength } from '../src/mocup/blockout/grassField';
+
+describe('atelier mockup settings', () => {
+  it('starts on the accepted auto day look with a full meadow', () => {
+    expect(DEFAULT_MOCKUP_SETTINGS.lightMode).toBe('auto');
+    expect(DEFAULT_MOCKUP_SETTINGS.cyclePaused).toBe(false);
+    expect(DEFAULT_MOCKUP_SETTINGS.skyHour).toBe(11);
+    expect(DEFAULT_MOCKUP_SETTINGS.grassVisible).toBe(true);
+    expect(DEFAULT_MOCKUP_SETTINGS.grassDensity).toBe(1);
+    expect(DEFAULT_MOCKUP_SETTINGS.grassDrawDistance).toBe(GRASS_DRAW_DISTANCE_MAX);
+    expect(DEFAULT_MOCKUP_SETTINGS.grassWind).toBe(true);
+    expect(DEFAULT_MOCKUP_SETTINGS.shadows).toBe(true);
+    expect(DEFAULT_MOCKUP_SETTINGS.hbao).toBe(true);
+    expect(DEFAULT_MOCKUP_SETTINGS.panelOpen).toBe(true);
+    expect(DEFAULT_MOCKUP_SETTINGS.debugVisible).toBe(true);
+  });
+
+  it('round-trips settings through storage and falls back when the entry is broken', () => {
+    const storage = memoryStorage();
+    const saved = {
+      ...DEFAULT_MOCKUP_SETTINGS,
+      lightMode: 'night' as const,
+      grassDensity: 0.4,
+      panelOpen: false,
+    };
+
+    saveMockupSettings(saved, storage);
+    expect(storage.getItem(ATELIER_STORAGE_KEY)).toBeTruthy();
+    expect(loadMockupSettings(storage)).toEqual(clampMockupSettings(saved));
+
+    storage.setItem(ATELIER_STORAGE_KEY, '{not-json');
+    expect(loadMockupSettings(storage)).toEqual(DEFAULT_MOCKUP_SETTINGS);
+
+    storage.setItem(ATELIER_STORAGE_KEY, JSON.stringify({ grassDensity: 4, skyHour: 99 }));
+    const repaired = loadMockupSettings(storage);
+    expect(repaired.grassDensity).toBe(1);
+    expect(repaired.skyHour).toBeGreaterThanOrEqual(0);
+    expect(repaired.skyHour).toBeLessThan(24);
+  });
+
+  it('maps wind on and off to the meadow strengths', () => {
+    expect(grassWindStrength(true)).toBe(0.22);
+    expect(grassWindStrength(false)).toBe(0);
+  });
+});
+
+describe('atelier frame debug labels', () => {
+  it('formats fps, frame time and draw calls from samples', () => {
+    expect(formatFps(59.6)).toBe('60 FPS');
+    expect(formatFrameMs(16.66)).toBe('16.7 ms');
+    expect(formatDrawCalls(128)).toBe('128 draws');
+  });
+});
+
+function memoryStorage(): Pick<Storage, 'getItem' | 'setItem'> {
+  const data = new Map<string, string>();
+  return {
+    getItem(key: string) {
+      return data.get(key) ?? null;
+    },
+    setItem(key: string, value: string) {
+      data.set(key, value);
+    },
+  };
+}

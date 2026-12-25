@@ -602,3 +602,23 @@ Livré : les normales vers le ciel restent vers le ciel sur les deux faces des b
 ## État après ces échanges
 
 Étape 1 en cours. Herbe éclairée des deux côtés. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Plan d’atelier UI de la maquette
+
+L’auteur demande un plan d’UI/UX pour gérer la maquette : lumière jour / nuit / cycle, densité d’herbe et draw distance, frame debug et FPS. Il retient ensuite un panneau d’atelier discret et masquable, avec pause et curseur d’heure, masque et vent d’herbe, ombres et HBAO, presets caméra, persistance navigateur.
+
+Livré : [mocup/atelier-ui.md](mocup/atelier-ui.md) et [mocup/sprint-atelier-ui.md](mocup/sprint-atelier-ui.md). Tickets `MUI-0` consigné. Implémentation à venir. L’atelier reste hors HUD de jeu : Masquer rend la vallée à nu pour la relecture DA.
+
+## État après ces échanges
+
+Étape 1 en cours. Plan et sprint de l’atelier UI consignés. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Atelier UI de la maquette
+
+L’auteur valide le plan et demande l’implémentation.
+
+Livré : panneau d’atelier masquable. Auto, Jour, Nuit, pause et curseur d’heure. Herbe visible, densité, draw distance et vent. Ombres et HBAO. Vue de gestion, zoom camp, reset. Compteur FPS. Les réglages restent dans le navigateur. Masquer rend la vallée à nu.
+
+## État après ces échanges
+
+Étape 1 en cours. Atelier UI posé. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.

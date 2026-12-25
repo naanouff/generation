@@ -37,6 +37,7 @@ flowchart TD
 - Maquette DA : scène w3dts de la vallée néolithique, camp, feu, quelques silhouettes, vue de gestion, lumière de jour et de nuit, au budget B lissé. Sprint : [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md).
 - Détails de sol sur le heightfield : terre, chemins, berges, variation d’herbe, champ d’herbe en relief. Plan : [mocup/details-sol.md](mocup/details-sol.md). Sprint : [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md).
 - Optimisation du champ d’herbe : [mocup/herbe-perf.md](mocup/herbe-perf.md). Sprint : [mocup/sprint-herbe-perf.md](mocup/sprint-herbe-perf.md).
+- Atelier UI de relecture, masquable : [mocup/atelier-ui.md](mocup/atelier-ui.md). Sprint : [mocup/sprint-atelier-ui.md](mocup/sprint-atelier-ui.md).
 
 **Critère de passage :** la maquette donne envie de poser les yeux sur le lieu et d’y jouer plus tard.
 

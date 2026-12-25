@@ -3,6 +3,14 @@ import { PALETTE } from './palette';
 
 export type TimeOfDay = 'day' | 'night';
 
+export type LightMode = 'auto' | 'day' | 'night';
+
+export type SkyClock = {
+  mode: LightMode;
+  paused: boolean;
+  hour: number;
+};
+
 export type SkyGradientStop = {
   offset: number;
   color: Rgb;
@@ -37,8 +45,8 @@ const NIGHT_SKY: readonly SkyGradientStop[] = [
 
 export const SKY_CYCLE_SECONDS = 480;
 
-const DAY_HOUR = 11;
-const NIGHT_HOUR = 22;
+export const DAY_HOUR = 11;
+export const NIGHT_HOUR = 22;
 
 export function lightingFor(time: TimeOfDay): LightingState {
   if (time === 'day') {
@@ -149,4 +157,36 @@ function mixGradient(
 
 function wrapYaw(yawDeg: number): number {
   return ((yawDeg % 360) + 360) % 360;
+}
+
+export function createSkyClock(): SkyClock {
+  return { mode: 'auto', paused: false, hour: DAY_HOUR };
+}
+
+export function tickSkyClock(clock: SkyClock, deltaSeconds: number): SkyClock {
+  if (clock.mode !== 'auto' || clock.paused) return clock;
+  return { ...clock, hour: advanceSkyHour(clock.hour, deltaSeconds) };
+}
+
+export function applySkyClockMode(clock: SkyClock, mode: LightMode): SkyClock {
+  if (mode === 'day') return { mode, paused: true, hour: DAY_HOUR };
+  if (mode === 'night') return { mode, paused: true, hour: NIGHT_HOUR };
+  return { mode: 'auto', paused: false, hour: clock.hour };
+}
+
+export function setSkyClockHour(clock: SkyClock, hour: number): SkyClock {
+  return { mode: 'auto', paused: true, hour: wrapSkyHour(hour) };
+}
+
+export function setSkyClockPaused(clock: SkyClock, paused: boolean): SkyClock {
+  if (clock.mode !== 'auto') return clock;
+  return { ...clock, paused };
+}
+
+export function formatSkyHour(hour: number): string {
+  const wrapped = wrapSkyHour(hour);
+  const totalMinutes = Math.round(wrapped * 60) % (24 * 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }

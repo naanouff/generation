@@ -1,6 +1,12 @@
 import { EngineBuilder, GPUManager, type IModelLoaderService } from '@naanouff/w3dts-core';
 import { Logger } from '@naanouff/w3dts-logger';
 import { ValleyProject } from './mocup/ValleyProject';
+import { mountAtelierPanel } from './mocup/atelierPanel';
+import {
+  loadMockupSettings,
+  saveMockupSettings,
+  type MockupSettings,
+} from './mocup/mockupSettings';
 import { WEBGPU_MISSING_MESSAGE, isWebGpuAvailable } from './webgpu';
 import './style.css';
 
@@ -13,14 +19,16 @@ const emptyLoader: IModelLoaderService = {
 async function boot(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>('#viewport');
   const status = document.querySelector<HTMLElement>('#status');
-  const toggle = document.querySelector<HTMLButtonElement>('#tod-toggle');
-  if (!canvas || !status || !toggle) return;
+  const atelier = document.querySelector<HTMLElement>('#atelier');
+  const debug = document.querySelector<HTMLElement>('#frame-debug');
+  if (!canvas || !status || !atelier || !debug) return;
 
   if (!isWebGpuAvailable()) {
     status.hidden = false;
     status.textContent = WEBGPU_MISSING_MESSAGE;
     canvas.hidden = true;
-    toggle.hidden = true;
+    atelier.hidden = true;
+    debug.hidden = true;
     return;
   }
 
@@ -30,27 +38,53 @@ async function boot(): Promise<void> {
   const project = new ValleyProject();
   engine.director.register(project);
   await engine.start('ValleyProject');
-  project.setTimeOfDay('day');
-  document.body.dataset.tod = 'day';
   engine.setInputTarget(canvas);
 
-  const syncToggle = (): void => {
-    const time = project.getTimeOfDay();
-    toggle.textContent = time === 'day' ? 'Nuit' : 'Jour';
-    document.body.dataset.tod = time;
+  let settings = loadMockupSettings(localStorage);
+  project.applyMockupSettings(settings);
+
+  const persist = (next: MockupSettings): void => {
+    settings = next;
+    saveMockupSettings(settings, localStorage);
+    panel.sync(settings, project);
   };
 
-  toggle.addEventListener('click', () => {
-    const next = project.getTimeOfDay() === 'day' ? 'night' : 'day';
-    project.setTimeOfDay(next);
-    syncToggle();
+  const panel = mountAtelierPanel(project, engine.perfMonitor, {
+    onChange(patch) {
+      const next = { ...settings, ...patch };
+      if (patch.lightMode) project.setLightMode(patch.lightMode);
+      if (patch.skyHour !== undefined) project.setSkyHour(patch.skyHour);
+      if (patch.cyclePaused !== undefined && patch.lightMode === undefined && patch.skyHour === undefined) {
+        project.setCyclePaused(patch.cyclePaused);
+      }
+      if (patch.grassVisible !== undefined) project.setGrassVisible(patch.grassVisible);
+      if (patch.grassDensity !== undefined) project.setGrassDensity(patch.grassDensity);
+      if (patch.grassDrawDistance !== undefined) project.setGrassDrawDistance(patch.grassDrawDistance);
+      if (patch.grassWind !== undefined) project.setGrassWind(patch.grassWind);
+      if (patch.shadows !== undefined) project.setShadows(patch.shadows);
+      if (patch.hbao !== undefined) project.setHbao(patch.hbao);
+      persist(next);
+    },
+    onCamera(preset) {
+      project.applyCameraPreset(preset);
+    },
   });
 
-  const followCycle = (): void => {
-    syncToggle();
-    requestAnimationFrame(followCycle);
+  panel.sync(settings, project);
+
+  const follow = (): void => {
+    const clock = project.getSkyClock();
+    settings = {
+      ...settings,
+      lightMode: clock.mode,
+      cyclePaused: clock.paused,
+      skyHour: clock.hour,
+    };
+    panel.sync(settings, project);
+    panel.tickDebug();
+    requestAnimationFrame(follow);
   };
-  followCycle();
+  follow();
 }
 
 void boot().catch((error: unknown) => {

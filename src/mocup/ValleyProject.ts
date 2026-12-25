@@ -24,64 +24,150 @@ import { buildTreesAndRocks } from './blockout/trees';
 import { attachEntityToScene } from './blockout/spawn';
 import { type GrassLodHandle } from './blockout/grassField';
 import { buildValley } from './blockout/valley';
-import { CAMERA, clampOrbitDistance, clampPolar, orbitEyePosition } from './camera';
 import {
-  advanceSkyHour,
-  lightingFor,
+  CAMERA,
+  cameraPresetPose,
+  clampOrbitDistance,
+  clampPolar,
+  orbitEyePosition,
+  type CameraPreset,
+} from './camera';
+import {
+  applySkyClockMode,
+  createSkyClock,
   dayAmountForHour,
   lightingForHour,
+  setSkyClockHour,
+  setSkyClockPaused,
   sunRotationForHour,
+  tickSkyClock,
   timeOfDayFromHour,
+  type LightMode,
+  type SkyClock,
   type TimeOfDay,
 } from './lighting';
-import { VALLEY_LIT_GRAPH_PATH, VALLEY_SHADOW_VOLUME } from './renderGraph';
+import {
+  DEFAULT_MOCKUP_SETTINGS,
+  type MockupSettings,
+} from './mockupSettings';
+import { HBAO_PARAMS_OFF, HBAO_PARAMS_ON, VALLEY_LIT_GRAPH_PATH, VALLEY_SHADOW_VOLUME } from './renderGraph';
 
 export class ValleyProject extends LitAbstractProject {
   public readonly skipDefaultEditorLight = true;
   public readonly skipDefaultGameCamera = true;
 
-  private timeOfDay: TimeOfDay = 'day';
-  private skyHour = lightingFor('day').skyHour;
+  private clock: SkyClock = createSkyClock();
   private engineRef: Engine | null = null;
   private cameraParams: ProjectLoadParams | null = null;
   private grassLod: GrassLodHandle | null = null;
   private fireLight: PointLightComponent | null = null;
   private sunLight: DirectionalLightComponent | null = null;
   private sunEntity: number | null = null;
+  private settings: MockupSettings = { ...DEFAULT_MOCKUP_SETTINGS };
 
   constructor() {
     super('ValleyProject');
   }
 
-  public setTimeOfDay(time: TimeOfDay): void {
-    this.skyHour = lightingFor(time).skyHour;
-    this.timeOfDay = time;
+  public applyMockupSettings(settings: MockupSettings): void {
+    this.settings = settings;
+    this.clock = clockFromSettings(settings);
     this.applyLighting();
+    this.applyGrassSettings();
+    this.applyRenderSettings();
     if (this.engineRef) {
       this.setSkyboxPassSource(this.engineRef, 'procedural');
-      this.updateTime(this.skyHour);
+      this.updateTime(this.clock.hour);
     }
   }
 
+  public setLightMode(mode: LightMode): void {
+    this.clock = applySkyClockMode(this.clock, mode);
+    this.settings = {
+      ...this.settings,
+      lightMode: this.clock.mode,
+      cyclePaused: this.clock.paused,
+      skyHour: this.clock.hour,
+    };
+    this.syncHour();
+  }
+
+  public setSkyHour(hour: number): void {
+    this.clock = setSkyClockHour(this.clock, hour);
+    this.settings = {
+      ...this.settings,
+      lightMode: this.clock.mode,
+      cyclePaused: this.clock.paused,
+      skyHour: this.clock.hour,
+    };
+    this.syncHour();
+  }
+
+  public setCyclePaused(paused: boolean): void {
+    this.clock = setSkyClockPaused(this.clock, paused);
+    this.settings = { ...this.settings, cyclePaused: this.clock.paused };
+  }
+
+  public setTimeOfDay(time: TimeOfDay): void {
+    this.setLightMode(time);
+  }
+
   public getTimeOfDay(): TimeOfDay {
-    return this.timeOfDay;
+    return timeOfDayFromHour(this.clock.hour);
+  }
+
+  public getSkyClock(): SkyClock {
+    return this.clock;
+  }
+
+  public setGrassVisible(visible: boolean): void {
+    this.settings = { ...this.settings, grassVisible: visible };
+    this.grassLod?.setVisible(visible);
+  }
+
+  public setGrassDensity(density: number): void {
+    this.settings = { ...this.settings, grassDensity: density };
+    this.grassLod?.setDensity(density);
+  }
+
+  public setGrassDrawDistance(distance: number): void {
+    this.settings = { ...this.settings, grassDrawDistance: distance };
+    this.grassLod?.setDrawDistance(distance);
+  }
+
+  public setGrassWind(enabled: boolean): void {
+    this.settings = { ...this.settings, grassWind: enabled };
+    this.grassLod?.setWind(enabled);
+  }
+
+  public setShadows(enabled: boolean): void {
+    this.settings = { ...this.settings, shadows: enabled };
+    this.applyRenderSettings();
+  }
+
+  public setHbao(enabled: boolean): void {
+    this.settings = { ...this.settings, hbao: enabled };
+    this.applyRenderSettings();
+  }
+
+  public applyCameraPreset(preset: CameraPreset): void {
+    this.configureCamera(preset);
+    this.syncGrassLod();
   }
 
   public override update(deltaTime: number, _totalTime: number): void {
     this.clampCamera();
     this.syncGrassLod();
-    this.skyHour = advanceSkyHour(this.skyHour, deltaTime);
-    this.timeOfDay = timeOfDayFromHour(this.skyHour);
+    this.clock = tickSkyClock(this.clock, deltaTime);
     if (this.engineRef) {
-      this.updateTime(this.skyHour);
+      this.updateTime(this.clock.hour);
     } else {
       this.applyReadableSun();
     }
   }
 
   public override updateTime(hour: number): void {
-    this.skyHour = hour;
-    this.timeOfDay = timeOfDayFromHour(hour);
+    this.clock = { ...this.clock, hour };
     super.updateTime(hour);
     this.applyReadableSun();
     this.applySkyHour(hour);
@@ -131,19 +217,19 @@ export class ValleyProject extends LitAbstractProject {
     this.spawnSun(params);
     this.spawnFireLight(params, camp.fireY);
     this.cameraParams = params;
-    this.configureCamera();
+    this.configureCamera('management');
     this.syncGrassLod();
-    this.setTimeOfDay(this.timeOfDay);
+    this.applyMockupSettings(this.settings);
   }
 
   private spawnSun(params: ProjectLoadParams): void {
     const entity = params.world.createEntity();
     const transform = new TransformComponent();
-    const sun = sunRotationForHour(this.skyHour);
+    const sun = sunRotationForHour(this.clock.hour);
     quat.fromEuler(transform.rotation, sun.pitchDeg, sun.yawDeg, 0);
     transform.updateLocalTransform();
     const light = new DirectionalLightComponent({
-      intensity: lightingForHour(this.skyHour).sunIntensity,
+      intensity: lightingForHour(this.clock.hour).sunIntensity,
       shadowsEnabled: true,
     });
     params.world.addComponent(entity, transform);
@@ -158,7 +244,7 @@ export class ValleyProject extends LitAbstractProject {
     if (!this.engineRef || this.sunEntity === null) return;
     const transform = this.engineRef.ecsWorld.getComponent(this.sunEntity, TransformComponent);
     if (!transform) return;
-    const sun = sunRotationForHour(this.skyHour);
+    const sun = sunRotationForHour(this.clock.hour);
     quat.fromEuler(transform.rotation, sun.pitchDeg, sun.yawDeg, 0);
     transform.updateLocalTransform();
   }
@@ -169,7 +255,7 @@ export class ValleyProject extends LitAbstractProject {
     vec3.set(transform.position, 0, fireY, 0);
     transform.updateLocalTransform();
     const light = new PointLightComponent({
-      intensity: lightingForHour(this.skyHour).fireIntensity,
+      intensity: lightingForHour(this.clock.hour).fireIntensity,
       range: 14,
       shadowsEnabled: false,
     });
@@ -180,19 +266,20 @@ export class ValleyProject extends LitAbstractProject {
     this.fireLight = light;
   }
 
-  private configureCamera(): void {
+  private configureCamera(preset: CameraPreset): void {
     const controller = this.cameraParams?.cameraControllerManager.getActiveController();
     if (!(controller instanceof OrbitalCameraController)) return;
 
+    const pose = cameraPresetPose(preset);
     controller.minDistance = CAMERA.minDistance;
     controller.maxDistance = CAMERA.maxDistance;
     controller.leftMouseMode = 'rotate';
     controller.setFovDegrees(54);
-    controller.setTarget(vec3.fromValues(CAMERA.focus[0], CAMERA.focus[1], CAMERA.focus[2]));
-    const polar = clampPolar(CAMERA.defaultPolar);
-    const distance = clampOrbitDistance(CAMERA.defaultDistance);
-    controller.setOrbitAngles(CAMERA.defaultAzimuth, polar, true);
-    const eye = orbitEyePosition(CAMERA.focus, distance, CAMERA.defaultAzimuth, polar);
+    controller.setTarget(vec3.fromValues(pose.focus[0], pose.focus[1], pose.focus[2]));
+    const polar = clampPolar(pose.polar);
+    const distance = clampOrbitDistance(pose.distance);
+    controller.setOrbitAngles(pose.azimuth, polar, true);
+    const eye = orbitEyePosition(pose.focus, distance, pose.azimuth, polar);
     controller.setPosition(vec3.fromValues(eye[0], eye[1], eye[2]));
   }
 
@@ -238,7 +325,7 @@ export class ValleyProject extends LitAbstractProject {
   }
 
   private applyLighting(): void {
-    const lighting = lightingForHour(this.skyHour);
+    const lighting = lightingForHour(this.clock.hour);
     if (this.sunLight) {
       this.sunLight.intensity = lighting.sunIntensity;
       vec3.set(this.sunLight.color, lighting.sunColor[0], lighting.sunColor[1], lighting.sunColor[2]);
@@ -253,4 +340,47 @@ export class ValleyProject extends LitAbstractProject {
       );
     }
   }
+
+  private applyGrassSettings(): void {
+    if (!this.grassLod) return;
+    this.grassLod.setVisible(this.settings.grassVisible);
+    this.grassLod.setDensity(this.settings.grassDensity);
+    this.grassLod.setDrawDistance(this.settings.grassDrawDistance);
+    this.grassLod.setWind(this.settings.grassWind);
+  }
+
+  private applyRenderSettings(): void {
+    if (!this.engineRef) return;
+    this.engineRef.renderer.shadowsEnabled = this.settings.shadows;
+    if (this.sunLight) this.sunLight.shadowsEnabled = this.settings.shadows;
+    this.engineRef.togglePass('01_Shadows', this.settings.shadows);
+    this.engineRef.toggleGamePass('01_Shadows', this.settings.shadows);
+    const params = this.settings.hbao ? HBAO_PARAMS_ON : HBAO_PARAMS_OFF;
+    for (const graph of [this.engineRef.sceneRenderGraph, this.engineRef.gameRenderGraph]) {
+      const pass = graph.getPasses().find((entry) => entry.name === '04b_HBAO') as
+        | { uniforms?: { hbaoParams?: { value: number[] } } }
+        | undefined;
+      if (pass?.uniforms?.hbaoParams) {
+        pass.uniforms.hbaoParams.value = [...params];
+      }
+    }
+  }
+
+  private syncHour(): void {
+    this.applyLighting();
+    if (this.engineRef) {
+      this.setSkyboxPassSource(this.engineRef, 'procedural');
+      this.updateTime(this.clock.hour);
+    }
+  }
+}
+
+function clockFromSettings(settings: MockupSettings): SkyClock {
+  if (settings.lightMode === 'day') return applySkyClockMode(createSkyClock(), 'day');
+  if (settings.lightMode === 'night') return applySkyClockMode(createSkyClock(), 'night');
+  return {
+    mode: 'auto',
+    paused: settings.cyclePaused,
+    hour: settings.skyHour,
+  };
 }

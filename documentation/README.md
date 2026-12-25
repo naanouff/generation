@@ -18,6 +18,8 @@ Cible visuelle de l’étape 1. Détail : [Illustrations DA](mocup/illustrations
 - [Sprint détails de sol](mocup/sprint-details-sol.md) — tickets pour peindre le heightfield.
 - [Herbe performance](mocup/herbe-perf.md) — plan pour garder le champ dense et baisser son coût.
 - [Sprint herbe performance](mocup/sprint-herbe-perf.md) — tickets d’instancing, cases et LOD.
+- [Atelier UI](mocup/atelier-ui.md) — panneau masquable pour relire lumière, herbe, rendu, caméra et FPS.
+- [Sprint atelier UI](mocup/sprint-atelier-ui.md) — tickets `MUI` du panneau d’atelier.
 - [Prompts Gemini DA](mocup/prompts-gemini-da.md) — illustrations d’aide à la décision.
 - [Prompts Gemini runtime 3D](mocup/prompts-gemini-runtime-3d.md) — niveaux de détail pour le navigateur.
 - [Prompts assets r8](mocup/prompts-gemini-assets-r8.md) — fiches fond blanc, un asset à la fois, personnages de côté.
@@ -31,4 +33,4 @@ Cible visuelle de l’étape 1. Détail : [Illustrations DA](mocup/illustrations
 
 ## État actuel
 
-Étape 1 en cours : maquette DA w3dts ouverte dans le navigateur, sol en taches au pixel sur le heightfield, relief de lumière aux transitions gardé, herbe dense instanciée dont la couleur et la longueur suivent la peinture du sol, absente de la terre, animée par le vent, éclairée des deux côtés de la caméra, ombres simples et HBAO, cycle automatique de la skybox. Test Meshy homme adulte consigné, hors maquette. Inventaire `r8` consigné. Prompts fond blanc des assets `r8` prêts, personnages de côté. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+Étape 1 en cours : maquette DA w3dts ouverte dans le navigateur, sol en taches au pixel sur le heightfield, relief de lumière aux transitions gardé, herbe dense instanciée dont la couleur et la longueur suivent la peinture du sol, absente de la terre, animée par le vent, éclairée des deux côtés de la caméra, ombres simples et HBAO, cycle automatique de la skybox. Panneau d’atelier masquable posé, relecture auteur. Test Meshy homme adulte consigné, hors maquette. Inventaire `r8` consigné. Prompts fond blanc des assets `r8` prêts, personnages de côté. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.

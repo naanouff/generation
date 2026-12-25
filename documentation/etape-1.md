@@ -53,6 +53,7 @@ Néolithique coloré : verts francs, terre chaude, ciel clair, feu orange.
 - Nuit : le feu devient le point chaud, le reste baisse sans devenir gris.
 - Contact au sol : HBAO.
 - Cycle automatique de la skybox, avec bascule jour / nuit.
+- Atelier de relecture masquable : lumière, herbe, rendu, caméra, FPS. Plan : [mocup/atelier-ui.md](mocup/atelier-ui.md).
 
 Le détail vient des formes et des couleurs, pas des textures. Sur le sol : terre du village, chemins, berges, variation d’herbe, champ d’herbe en relief. Plan : [mocup/details-sol.md](mocup/details-sol.md).
 
@@ -77,6 +78,7 @@ Le détail vient des formes et des couleurs, pas des textures. Sur le sol : terr
 - Primitives et volumes autorisés pour le camp. Les personnages de maquette restent stylisés : volumes habitables, vêtements, silhouette de métier.
 - Sprint d’implémentation : [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md).
 - Sprint des détails de sol : [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md).
+- Sprint de l’atelier UI : [mocup/sprint-atelier-ui.md](mocup/sprint-atelier-ui.md).
 
 ## Critères de validation
 
@@ -92,4 +94,4 @@ La maquette est bonne si :
 
 ## Hors spécification
 
-Boucle jouable, UI de gestion, lore, ères suivantes, assets finaux, équilibrage.
+Boucle jouable, UI de gestion de partie, lore, ères suivantes, assets finaux, équilibrage. L’atelier de relecture reste masquable, hors HUD de jeu.

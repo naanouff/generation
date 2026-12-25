@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  GRASS_DRAW_DISTANCE_MAX,
   collectGrassInstances,
   grassChunkId,
   grassChunkUsesFarLayer,
+  grassCullDistance,
   partitionGrassChunks,
+  thinGrassInstances,
 } from '../src/mocup/blockout/grassField';
 import { createGrassTuftMesh } from '../src/mocup/blockout/grassMesh';
 import { grassReliefHeight } from '../src/mocup/blockout/grassRelief';
@@ -106,5 +109,34 @@ describe('valley grass field', () => {
     expect(grassChunkUsesFarLayer(8, 12)).toBe(false);
     expect(grassChunkUsesFarLayer(24, 30)).toBe(false);
     expect(grassChunkUsesFarLayer(42, 50)).toBe(false);
+  });
+
+  it('keeps the full meadow at density 1, about half at 0.5, and none at 0', () => {
+    const instances = collectGrassInstances(bakeValley());
+    const full = thinGrassInstances(instances, 1);
+    const half = thinGrassInstances(instances, 0.5);
+    const empty = thinGrassInstances(instances, 0);
+
+    expect(full).toHaveLength(instances.length);
+    expect(half.length).toBeGreaterThan(instances.length * 0.4);
+    expect(half.length).toBeLessThan(instances.length * 0.6);
+    expect(thinGrassInstances(instances, 0.5)).toEqual(half);
+    expect(empty).toEqual([]);
+  });
+
+  it('keeps village earth, paths and the river free of grass after thinning', () => {
+    const thinned = thinGrassInstances(collectGrassInstances(bakeValley()), 0.5);
+    const near = (x: number, z: number) =>
+      thinned.some((instance) => Math.hypot(instance.x - x, instance.z - z) < 0.2);
+
+    expect(near(0, 0)).toBe(false);
+    expect(near(-9, 0)).toBe(false);
+    expect(near(-2.6, -1.5)).toBe(false);
+  });
+
+  it('leaves draw distance open at the maximum and cuts distant chunks when shortened', () => {
+    expect(grassCullDistance(GRASS_DRAW_DISTANCE_MAX)).toBe(Number.POSITIVE_INFINITY);
+    expect(grassCullDistance(18)).toBe(18);
+    expect(grassCullDistance(18)).toBeLessThan(40);
   });
 });

@@ -38,6 +38,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Herbe éclairée des deux côtés de la caméra, sans face sombre | posé — relecture auteur |
 | P0 | Herbe : instancing, cases, LOD selon le zoom, sans vider la vue de gestion | posé — relecture auteur, [mocup/herbe-perf.md](mocup/herbe-perf.md) |
 | P0 | Méthode de blockout : terrain moteur + primitives lisses, sans assets finaux | tranché |
+| P1 | Atelier UI masquable : lumière, herbe, rendu, caméra, FPS | posé — relecture auteur, [mocup/sprint-atelier-ui.md](mocup/sprint-atelier-ui.md) |
 | P1 | Trancher le titre définitif | fait — **Tison**, [identite.md](identite.md) |
 | P1 | Nommer ce qui rend une session amusante pour le joueur unique | en partie tranché : survie et croissance Banished, durée et évolution Civ III-V |
 | P1 | Trancher le ton des crises : dureté désirable | ouvert |
