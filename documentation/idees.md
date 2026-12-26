@@ -84,6 +84,10 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Faire demi-tour quand deux habitants se font face | posé — `NMH-23` |
 | P1 | Deux chemins restent à deux rayons d’emprise d’agent | posé — `NMH-24` |
 | P1 | Reprendre la marche quand le pas droit quitte le navmesh | posé — `NMH-25` |
+| P0 | Débloquer un marcheur arrêté par un habitant immobile sur son chemin : garde-fou de progrès, pause retenue, recul borné | à faire — `NMH-26` à `NMH-30`, branche `fix/habitants-blocage` |
+| P2 | Marge entre l’écart de chemin et la distance d’évitement (`PATH_CLEARANCE` au-dessus de `0,98 m`) | plus tard — si le garde-fou ne suffit pas |
+| P2 | Plan de secours qui ignore les chemins réservés quand un habitant ne trouve aucune sortie | plus tard — si le garde-fou ne suffit pas |
+| P3 | Évitement par vitesses partagées (RVO / ORCA) à la place des corrections successives | plus tard — refonte, pas de besoin prouvé |
 | P2 | Vision des agents selon la météo et l’heure : plus courte sous pluie, brouillard ou neige, plus courte la nuit | plus tard |
 | P1 | Skybox sans nuage, étoiles de nuit immobiles | posé |
 | P1 | Eau de rivière travaillée : courant et rides, plus un ruban mat | validé — transparence, écume, pierres ; plan baissé, rides organiques, fond déformé, caustiques sous Clair, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs |
@@ -96,9 +100,9 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
-| P0 | Textures des GLB runtime en paliers 1024 / 512, WebP, sources 2048 gardées | posé — en relecture, `MOP-2` à `MOP-4`, [mocup/sprint-optimisation.md](mocup/sprint-optimisation.md) |
-| P1 | Retirer les clips inutiles des cinq corps autres que l’homme adulte | posé — en relecture, `MOP-4` |
-| P1 | Charger les GLB en parallèle | posé — en relecture, `MOP-5` |
+| P0 | Textures des GLB runtime en paliers 1024 / 512, WebP, sources 2048 gardées | validé — `MOP-7`, [mocup/sprint-optimisation.md](mocup/sprint-optimisation.md) |
+| P1 | Retirer les clips inutiles des cinq corps autres que l’homme adulte | validé — `MOP-4` |
+| P1 | Charger les GLB en parallèle | validé — `MOP-5` |
 | P2 | Ciel, lumière et panneau recalculés seulement quand l’affichage change | abandonné — `MOP-6`, le profil ne montre pas de gain |
 | P2 | Textures KTX2 / BC7 compressées en VRAM | plus tard — demande au moteur : `GPUManager` doit demander `texture-compression-bc` |
 | P2 | Géométrie meshopt ou quantifiée | plus tard — géométrie déjà légère, pas de besoin mesuré |

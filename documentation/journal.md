@@ -1235,10 +1235,6 @@ Livré : README racine, index, roadmap, étape 1, cadrage, dossier des maquettes
 
 L’étape 2 n’est pas commencée.
 
-## État après ces échanges
-
-Étape 1 : maquette DA validée. Documentation mise au propre, captures ingame rangées. L’étape 2 attend d’être ouverte.
-
 ## 2026-12-26 — Étape 1.5 : optimisation
 
 L’auteur ouvre une étape intermédiaire : passer le projet en revue et l’optimiser avant la suite. Taille et format des textures, FPS, mémoire.
@@ -1280,6 +1276,39 @@ Livré :
 
 Relecture de l’auteur encore due. Rien n’est commité.
 
+## 2026-12-26 — Navmesh : marcheurs bloqués par un habitant à l’arrêt
+
+L’auteur constate encore des habitants qui se bloquent entre eux. Le cas vu : un marcheur arrêté par un habitant immobile sur son chemin.
+
+Constat dans le code :
+
+- l’écart de chemin et la distance d’évitement valent tous deux `0,98 m`, sans marge pour la dérive ;
+- aucun replan tant que le chemin n’est pas fini ;
+- l’habitant immobile, dans le chemin réservé, ne trouve aucune sortie ;
+- un habitant retenu par un autre plan relance sa pause complète ;
+- le recul du face-à-face n’a pas de limite de temps.
+
+Décisions :
+
+- Correctif du livrable navmesh validé, sans relancer la chaîne.
+- Garde-fou de progrès, environ 2 s, suivi d’un replan immédiat.
+- Pause retenue corrigée, recul du face-à-face borné à environ 1,5 s.
+- Marge d’écart, plan de secours et RVO / ORCA rangés en idées.
+
+Livré : section Blocages dans [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md), tickets `NMH-26` à `NMH-30` dans [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md), branche `fix/habitants-blocage` depuis `develop`.
+
+## 2026-12-26 — Étape 1.5 validée
+
+L’auteur valide la [PR #5](https://github.com/naanouff/generation/pull/5). Elle est fusionnée dans `develop`.
+
+Décisions :
+
+- `MOP-7` validé. L’étape 1.5 est close.
+- La branche `feature/etape-1-5-optimisation` est supprimée.
+- `feature/etape-1-mocup` était déjà dans `develop` : elle est supprimée.
+
+Le correctif des blocages d’habitants continue sur `fix/habitants-blocage`, rebasée sur `develop` à jour. L’étape 2 n’est pas commencée.
+
 ## État après ces échanges
 
-Étape 1 : maquette DA validée. Étape 1.5 en relecture, sprint `MOP`. L’étape 2 n’est pas commencée.
+Étape 1 : maquette DA validée. Étape 1.5 validée, sprint `MOP`. Correctif des blocages d’habitants préparé, sprint `NMH-26` à `NMH-30`. L’étape 2 n’est pas commencée.

@@ -51,6 +51,36 @@ Pour relire la marche, l’atelier propose quatre cases Debug, coupées au premi
 
 Plus tard : raccourcir la vision sous la pluie, le brouillard ou la neige, et la nuit.
 
+## Blocages
+
+L’auteur constate encore des marcheurs bloqués par un habitant à l’arrêt sur leur chemin. Tickets `NMH-26` à `NMH-30`.
+
+```mermaid
+flowchart LR
+  planA["A planifie à 0,98 m de B"] --> drift["B dérive : évitement, écart, arrivée à 0,18 m"]
+  drift --> blockA["l'évitement rend à A sa propre position"]
+  blockA --> noReplan["A garde son chemin, sans replan"]
+  blockA --> bFail["B ne trouve aucune sortie, plan vide"]
+  bFail --> pause["B attend 1,4 s puis réessaie"]
+  pause --> bFail
+```
+
+Constat dans le code :
+
+- L’écart de chemin (`PATH_CLEARANCE`) vaut la distance d’évitement (`AGENT_SEPARATION`, `0,98 m`). Il n’y a aucune marge : quelques centimètres de dérive après le plan rendent le chemin de A impraticable.
+- Le suivi ne voit pas qu’un marcheur n’avance plus. Il ne replanifie qu’à la fin du chemin.
+- B se tient dans le chemin réservé de A. Toute sortie doit s’en éloigner strictement, donc le plan de B échoue en boucle. Les deux se bloquent.
+- Un habitant prêt à repartir, retenu parce qu’un autre plan est en cours, relance une pause complète de 1,4 s.
+- Celui qui cède dans un face-à-face recule sans limite de temps, même contre une hutte ou le bord du mesh.
+
+Correction retenue, la plus simple :
+
+- **Garde-fou de progrès.** Un marcheur qui ne se rapproche pas de son waypoint d’au moins `0,05 m` pendant environ 2 s abandonne son chemin. Il redemande un plan tout de suite, sans pause, avec la position des autres comme réserve. Le délai dépasse un pivot sur place.
+- **Pause retenue.** Un habitant prêt mais retenu reste prêt, sans relancer sa pause.
+- **Recul borné.** Le recul du face-à-face s’arrête après environ 1,5 s, ou dès que le pas arrière est refusé. L’habitant reprend son chemin. S’il reste coincé, le garde-fou prend le relais.
+
+Écartés pour l’instant : élargir `PATH_CLEARANCE`, un plan de secours qui ignore les réserves, un évitement par vitesses (RVO / ORCA). Ils sont rangés dans les [idées](../idees.md) si le garde-fou ne suffit pas.
+
 ## Architecture
 
 ```mermaid
@@ -103,6 +133,7 @@ src/mocup/blockout/inhabitantSeparation.ts
 src/mocup/blockout/inhabitantAvoidance.ts
 src/mocup/blockout/inhabitantPlacementGuard.ts
 src/mocup/blockout/inhabitantFacing.ts
+src/mocup/blockout/inhabitantStall.ts
 src/mocup/blockout/pathClearance.ts
 src/mocup/blockout/grassTrample.ts
 src/mocup/blockout/campNavPlanner.ts
@@ -123,6 +154,7 @@ tests/inhabitantSeparation.test.ts
 tests/inhabitantAvoidance.test.ts
 tests/inhabitantPlacementGuard.test.ts
 tests/inhabitantFacing.test.ts
+tests/inhabitantStall.test.ts
 tests/inhabitantMeshStep.test.ts
 tests/pathClearance.test.ts
 tests/grassTrample.test.ts
@@ -134,7 +166,7 @@ tests/navDebug.test.ts
 tests/mockupSettings.test.ts
 ```
 
-`valleyNavMesh.ts` bake la zone marchable, élargie du rayon de corps. `inhabitantWander.ts` tient la pause et lit l’arrivée. `campNavPlanner.ts` tire une destination et construit le chemin. `navWorker.ts` le fait hors du thread principal. `navPath.ts` tend le chemin. `inhabitantLook.ts` borne le regard de tête et de cou. `inhabitantGait.ts` n’avance que dans l’axe du corps, et mélange marche et idle. `inhabitantSeparation.ts` écarte deux corps trop proches. `inhabitantAvoidance.ts` fait céder ou contourner un voisin. `inhabitantPlacementGuard.ts` ramène un corps hors mesh sur la case valide la plus proche. `inhabitantFacing.ts` fait faire demi-tour à l’un des habitants qui se font face. `pathClearance.ts` garde deux chemins à deux rayons d’emprise. `grassTrample.ts` plie l’herbe sous les pieds. Le RNG est injectable pour les tests.
+`valleyNavMesh.ts` bake la zone marchable, élargie du rayon de corps. `inhabitantWander.ts` tient la pause et lit l’arrivée. `campNavPlanner.ts` tire une destination et construit le chemin. `navWorker.ts` le fait hors du thread principal. `navPath.ts` tend le chemin. `inhabitantLook.ts` borne le regard de tête et de cou. `inhabitantGait.ts` n’avance que dans l’axe du corps, et mélange marche et idle. `inhabitantSeparation.ts` écarte deux corps trop proches. `inhabitantAvoidance.ts` fait céder ou contourner un voisin. `inhabitantPlacementGuard.ts` ramène un corps hors mesh sur la case valide la plus proche. `inhabitantFacing.ts` fait faire demi-tour à l’un des habitants qui se font face. `inhabitantStall.ts` repère un marcheur qui n’avance plus. `pathClearance.ts` garde deux chemins à deux rayons d’emprise. `grassTrample.ts` plie l’herbe sous les pieds. Le RNG est injectable pour les tests.
 
 ## TDD
 
@@ -170,6 +202,9 @@ Tests d’abord, en anglais, sans GPU :
 - un habitant poussé hors mesh revient sur la case valide la plus proche ;
 - deux marcheurs qui se font face : l’un des deux fait demi-tour ;
 - deux chemins restent à au moins deux rayons d’emprise ;
-- un marcheur dont le pas droit quitte le mesh reprend sa route.
+- un marcheur dont le pas droit quitte le mesh reprend sa route ;
+- un marcheur bloqué par un habitant à l’arrêt sur son chemin replanifie ;
+- un habitant prêt, retenu par un autre plan, ne relance pas sa pause ;
+- le recul du face-à-face s’arrête après sa durée maximale, ou contre un obstacle.
 
 La lecture visuelle se fait dans le navigateur : vue de gestion et zoom camp, jour et nuit.
