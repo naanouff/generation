@@ -1194,3 +1194,29 @@ Livré sur `feature/etape-1-navmesh-habitants` : `NMH-24`, `NMH-25`. `NMH-6` att
 ## État après ces échanges
 
 Étape 1 : maquette DA validée. Écart entre chemins et pas hors mesh posés. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture étape 1 : marche, flaques, rivière, météo
+
+L’auteur valide `NMH-6`, `MFP-4`, la rivière et la météo.
+
+Décisions :
+
+- La marche des habitants tient, jour et nuit.
+- Les flaques de pluie tiennent.
+- La rivière et les essais météo tiennent.
+
+L’étape 2 n’est pas commencée.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. `NMH-6`, `MFP-4`, rivière et météo validés. L’étape 2 attend d’être ouverte.
+
+## 2026-12-26 — Relecture étape 1 : forêt mixte
+
+L’auteur valide le sapin `r8-v8`, la petite forêt mixte de la colline gauche, et la pose organique des assets de terrain.
+
+L’étape 2 n’est pas commencée.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. `NMH-6`, `MFP-4`, rivière, météo et forêt mixte validés. L’étape 2 attend d’être ouverte.

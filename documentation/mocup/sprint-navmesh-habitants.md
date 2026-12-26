@@ -1,6 +1,6 @@
 # Sprint — Navmesh habitants (`NMH`)
 
-**Statut :** `NMH-1` à `NMH-5` et `NMH-7` à `NMH-25` posés, `NMH-6` attend l’auteur  
+**Statut :** `NMH-1` à `NMH-25` validés  
 **Date :** 2026-12-26  
 **Branche :** `feature/etape-1-navmesh-habitants`  
 **Étape :** 1
@@ -138,7 +138,7 @@ Pas de test GPU. Le dosage du pli d’herbe se lit dans le navigateur.
 | **NMH-3** | Agents : suivi de chemin | NMH-2 | ✅ |
 | **NMH-4** | Destinations aléatoires et pause | NMH-3 | ✅ |
 | **NMH-5** | Clip `Walking`, yaw, collage au sol | NMH-4 | ✅ |
-| **NMH-6** | Relecture navigateur, jour et nuit | NMH-5, NMH-8 à NMH-25 | auteur |
+| **NMH-6** | Relecture navigateur, jour et nuit | NMH-5, NMH-8 à NMH-25 | ✅ |
 | **NMH-7** | Atelier : navmesh, vision, waypoints | NMH-5 | ✅ |
 | **NMH-8** | Rayon de corps et trous élargis | NMH-5 | ✅ |
 | **NMH-9** | Courbe de marche lissée | NMH-8 | ✅ |
@@ -221,7 +221,7 @@ La passe tient si :
 - le camp reste lisible, sans HUD de jeu ;
 - on a encore envie de poser les yeux sur le lieu.
 
-L’auteur tranche `NMH-6`. L’étape 2 attend d’être ouverte.
+L’auteur a validé `NMH-6`, jour et nuit. L’étape 2 attend d’être ouverte.
 
 ### NMH-7 — Overlays atelier
 
@@ -420,6 +420,6 @@ Un pas droit vers le waypoint peut quitter le navmesh alors que les deux bouts r
 22. NMH-23, le demi-tour face à face.
 23. NMH-24, l’écart entre chemins.
 24. NMH-25, le pas qui reste sur le mesh.
-25. NMH-6, relecture auteur.
+25. NMH-6, relecture auteur, validée.
 
-`NMH-6` reste ouvert jusqu’à l’auteur. Pas d’étape 2 dans ce sprint.
+Pas d’étape 2 dans ce sprint.

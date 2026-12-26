@@ -1,6 +1,6 @@
 # Navmesh — déplacement des habitants
 
-La maquette DA est validée. Les six habitants marchent au hasard sur le navmesh du camp, s’arrêtent, puis repartent. `NMH-6` attend la relecture de l’auteur. L’atelier peut afficher le navmesh, la vision, les waypoints et l’emprise au sol. Le rayon de corps, les virages en Bézier, le regard de tête borné, l’écart des huttes, pierres et buissons, le pas dans l’axe du corps, la transition marche / idle, l’écart entre habitants, le déblocage des parcours, le replacement hors mesh, le demi-tour face à face, l’écart entre chemins, le pas qui reste sur le mesh, le pli de l’herbe sous les pieds et le plan de marche hors thread principal sont posés.
+La maquette DA est validée. Les six habitants marchent au hasard sur le navmesh du camp, s’arrêtent, puis repartent. `NMH-6` est validé, jour et nuit. L’atelier peut afficher le navmesh, la vision, les waypoints et l’emprise au sol. Le rayon de corps, les virages en Bézier, le regard de tête borné, l’écart des huttes, pierres et buissons, le pas dans l’axe du corps, la transition marche / idle, l’écart entre habitants, le déblocage des parcours, le replacement hors mesh, le demi-tour face à face, l’écart entre chemins, le pas qui reste sur le mesh, le pli de l’herbe sous les pieds et le plan de marche hors thread principal sont posés.
 
 Ce déplacement sert la relecture du lieu : un petit groupe vivant dans le camp. La maquette reste hors boucle de jeu, hors affectation, hors HUD.
 

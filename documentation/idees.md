@@ -64,7 +64,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Finaliser le remplacement du blocking par les six corps types | posé — validé |
 | P2 | Six corps types sans vêtement, même squelette humanoïde ; vêtements d’ère par-dessus | proposition ouverte — six corps posés dans la maquette ; vêtements encore absents |
 | P2 | Fiches fond blanc des six corps types | 6 fiches rangées, vues découpées — [mocup/illustrations/corps-types/](mocup/illustrations/corps-types/README.md) |
-| P1 | Navmesh et agents : déplacement aléatoire des habitants dans le camp | posé — `NMH-6` relecture auteur, [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md) |
+| P1 | Navmesh et agents : déplacement aléatoire des habitants dans le camp | validé — `NMH-6`, [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md) |
 | P1 | Rayon de corps des habitants : élargir les trous du navmesh autour des volumes exclus | posé — `NMH-8` |
 | P1 | Lisser la courbe de marche : le chemin actuel suit les centres de triangles | posé — `NMH-9` |
 | P1 | Regard de tête et de cou, borné, sans tourner tout le corps | posé — `NMH-10` |
@@ -86,10 +86,10 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Reprendre la marche quand le pas droit quitte le navmesh | posé — `NMH-25` |
 | P2 | Vision des agents selon la météo et l’heure : plus courte sous pluie, brouillard ou neige, plus courte la nuit | plus tard |
 | P1 | Skybox sans nuage, étoiles de nuit immobiles | posé |
-| P1 | Eau de rivière travaillée : courant et rides, plus un ruban mat | posé — transparence, écume, pierres ; plan baissé, rides organiques, fond déformé, caustiques sous Clair, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs |
-| P1 | Essais météo : pluie, brouillard, neige, atmosphère et terrain | posé — relecture, pas une simulation ; pluie et neige sur la vallée |
-| P1 | Flaques de pluie PBR, sur la terre nue du village, des chemins et des berges | posé — eau sombre, reflet ciel, silhouettes variées, relief de bord, relecture auteur, [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md) |
-| P1 | Sapin comme second type d’arbre, petite forêt mixte, pose organique des assets de terrain | posé — `r8-v8` et `r8-v1`, colline gauche, relecture auteur |
+| P1 | Eau de rivière travaillée : courant et rides, plus un ruban mat | validé — transparence, écume, pierres ; plan baissé, rides organiques, fond déformé, caustiques sous Clair, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs |
+| P1 | Essais météo : pluie, brouillard, neige, atmosphère et terrain | validé — pas une simulation ; pluie et neige sur la vallée |
+| P1 | Flaques de pluie PBR, sur la terre nue du village, des chemins et des berges | validé — `MFP-4`, eau sombre, reflet ciel, silhouettes variées, relief de bord, [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md) |
+| P1 | Sapin comme second type d’arbre, petite forêt mixte, pose organique des assets de terrain | validé — `r8-v8` et `r8-v1`, colline gauche |
 
 ## Étape 2 — ensuite
 
