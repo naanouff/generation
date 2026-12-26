@@ -24,6 +24,10 @@ export type MockupSettings = {
   panelOpen: boolean;
   debugVisible: boolean;
   weather: WeatherMode;
+  navMeshVisible: boolean;
+  agentVisionVisible: boolean;
+  agentWaypointsVisible: boolean;
+  agentFootprintVisible: boolean;
 };
 
 export type MockupStorage = Pick<Storage, 'getItem' | 'setItem'>;
@@ -41,6 +45,10 @@ export const DEFAULT_MOCKUP_SETTINGS: MockupSettings = {
   panelOpen: true,
   debugVisible: true,
   weather: 'clear',
+  navMeshVisible: false,
+  agentVisionVisible: false,
+  agentWaypointsVisible: false,
+  agentFootprintVisible: false,
 };
 
 const LIGHT_MODES: readonly LightMode[] = ['auto', 'day', 'night'];
@@ -70,6 +78,19 @@ export function clampMockupSettings(input: Partial<MockupSettings> | null | unde
     panelOpen: asBoolean(source.panelOpen, DEFAULT_MOCKUP_SETTINGS.panelOpen),
     debugVisible: asBoolean(source.debugVisible, DEFAULT_MOCKUP_SETTINGS.debugVisible),
     weather: isWeatherMode(source.weather) ? source.weather : DEFAULT_MOCKUP_SETTINGS.weather,
+    navMeshVisible: asBoolean(source.navMeshVisible, DEFAULT_MOCKUP_SETTINGS.navMeshVisible),
+    agentVisionVisible: asBoolean(
+      source.agentVisionVisible,
+      DEFAULT_MOCKUP_SETTINGS.agentVisionVisible
+    ),
+    agentWaypointsVisible: asBoolean(
+      source.agentWaypointsVisible,
+      DEFAULT_MOCKUP_SETTINGS.agentWaypointsVisible
+    ),
+    agentFootprintVisible: asBoolean(
+      source.agentFootprintVisible,
+      DEFAULT_MOCKUP_SETTINGS.agentFootprintVisible
+    ),
   };
 }
 

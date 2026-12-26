@@ -38,7 +38,7 @@ Quelques volumes suffisent :
 
 Pas de HUD de production. Pas de boucle de jeu.
 
-Les volumes du camp se lisent aussi sur les fiches isolées de `r8`. Catalogue : [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md). Dans la maquette, le blocking du camp, des arbres et des rochers porte les GLB `r8`. Le feu central brûle en particules, hors mesh du foyer. Les six habitants portent les six corps types. Ils jouent `Short_Breathe_and_Look_Around`, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. L’herbe porte un semis plus rare de cailloux, buissons, pierres et fleurs. Le vent couche les fleurs, les buissons et les arbres. Quelques nénuphares flottent sur la rivière et suivent les ondulations de l’eau. Des iris et des joncs poussent au bord de l’eau. Le sapin `r8-v8` pousse avec le feuillu `r8-v1`. Une petite forêt mixte tient la colline gauche, avec position, rotation et échelle variées. Le plan de déplacement aléatoire sur navmesh est consigné : [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md).
+Les volumes du camp se lisent aussi sur les fiches isolées de `r8`. Catalogue : [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md). Dans la maquette, le blocking du camp, des arbres et des rochers porte les GLB `r8`. Le feu central brûle en particules, hors mesh du foyer. Les six habitants portent les six corps types. Ils jouent `Short_Breathe_and_Look_Around`, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. L’herbe porte un semis plus rare de cailloux, buissons, pierres et fleurs. Le vent couche les fleurs, les buissons et les arbres. Quelques nénuphares flottent sur la rivière et suivent les ondulations de l’eau. Des iris et des joncs poussent au bord de l’eau. Le sapin `r8-v8` pousse avec le feuillu `r8-v1`. Une petite forêt mixte tient la colline gauche, avec position, rotation et échelle variées. Les six habitants marchent au hasard sur le navmesh du camp : [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md). Le mesh garde un rayon de corps et écarte huttes, pierres et buissons. La marche suit une courbe tendue, avec des virages en Bézier, et n’avance que dans l’axe du corps. Marche et idle se mélangent. Deux habitants ne se traversent pas. Dans la prairie, l’herbe plie sous leurs pieds. Les routes se calculent hors du thread principal. La tête et le cou prennent le regard. `NMH-6` attend la relecture de l’auteur.
 
 ![Fiche r8 : hutte gauche](mocup/illustrations/assets-r8/r8-h1-hutte-gauche.png)
 
@@ -67,7 +67,7 @@ Néolithique coloré : verts francs, terre chaude, ciel clair, feu orange.
 - Nuit : le feu devient le point chaud, le reste baisse sans devenir gris.
 - Contact au sol : HBAO.
 - Cycle automatique de la skybox, avec bascule jour / nuit. Ciel sans nuage, étoiles de nuit immobiles.
-- Atelier de relecture masquable : lumière, herbe, météo, rendu, caméra, FPS. Plan : [mocup/atelier-ui.md](mocup/atelier-ui.md).
+- Atelier de relecture masquable : lumière, herbe, météo, rendu, caméra, FPS, navmesh, vision, waypoints et emprise. Plan : [mocup/atelier-ui.md](mocup/atelier-ui.md).
 - Rivière animée. Essais météo de relecture : pluie, brouillard, neige. La pluie et la neige tombent sur la vallée.
 - Flaques d’eau PBR, sur la terre nue, seulement sous Pluie. Plan : [mocup/flaques-pluie.md](mocup/flaques-pluie.md). Sprint : [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md).
 

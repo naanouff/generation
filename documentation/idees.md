@@ -63,7 +63,22 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Finaliser le remplacement du blocking par les six corps types | posé — validé |
 | P2 | Six corps types sans vêtement, même squelette humanoïde ; vêtements d’ère par-dessus | proposition ouverte — six corps posés dans la maquette ; vêtements encore absents |
 | P2 | Fiches fond blanc des six corps types | 6 fiches rangées, vues découpées — [mocup/illustrations/corps-types/](mocup/illustrations/corps-types/README.md) |
-| P1 | Navmesh et agents : déplacement aléatoire des habitants dans le camp | plan et sprint prêts — [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md), [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md) |
+| P1 | Navmesh et agents : déplacement aléatoire des habitants dans le camp | posé — `NMH-6` relecture auteur, [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md) |
+| P1 | Rayon de corps des habitants : élargir les trous du navmesh autour des volumes exclus | posé — `NMH-8` |
+| P1 | Lisser la courbe de marche : le chemin actuel suit les centres de triangles | posé — `NMH-9` |
+| P1 | Regard de tête et de cou, borné, sans tourner tout le corps | posé — `NMH-10` |
+| P1 | Atelier : afficher ou cacher le navmesh, la vision des agents et leurs waypoints | posé — `NMH-7`, [mocup/atelier-ui.md](mocup/atelier-ui.md) |
+| P1 | Debug : cercle d’emprise au sol des agents | posé — `NMH-11` |
+| P1 | Virages de marche en Bézier | posé — `NMH-12` |
+| P1 | Relancer la marche quand une route manque | posé — `NMH-13` |
+| P1 | Écarter huttes, grosses pierres et buissons du navmesh | posé — `NMH-14` |
+| P1 | Élargir l’emprise au sol des habitants de 50 à 100 % | posé — `NMH-15`, rayon `0,49 m` |
+| P1 | Ne marcher que dans la direction du corps, sans glisser aux virages | posé — `NMH-16` |
+| P1 | Transition entre marche et idle | posé — `NMH-17` |
+| P1 | Deux habitants ne se traversent pas | posé — `NMH-18` |
+| P1 | L’herbe plie sous les pieds des habitants | posé — `NMH-19` |
+| P1 | Calculer les routes des habitants hors du thread principal | posé — `NMH-20`, un worker |
+| P2 | Vision des agents selon la météo et l’heure : plus courte sous pluie, brouillard ou neige, plus courte la nuit | plus tard |
 | P1 | Skybox sans nuage, étoiles de nuit immobiles | posé |
 | P1 | Eau de rivière travaillée : courant et rides, plus un ruban mat | posé — transparence, écume, pierres ; plan baissé, rides organiques, fond déformé, caustiques sous Clair, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs |
 | P1 | Essais météo : pluie, brouillard, neige, atmosphère et terrain | posé — relecture, pas une simulation ; pluie et neige sur la vallée |

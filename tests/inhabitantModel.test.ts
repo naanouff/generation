@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CAMP } from '../src/mocup/layout';
 import {
   ADULT_GROUND_SINK,
+  assembleCharacterClips,
   characterIdleClipForRole,
   characterModelForPerson,
   characterPlacement,
@@ -68,6 +69,22 @@ describe('inhabitant body models', () => {
     expect(characterIdleClipForRole('gatherer')).toBe('Short_Breathe_and_Look_Around');
     expect(characterIdleClipForRole('firekeeper')).toBe('Short_Breathe_and_Look_Around');
     expect(characterIdleClipForRole('child')).toBe('Short_Breathe_and_Look_Around');
+  });
+
+  it('keeps Walking and the retargeted idle on a body other than the adult male', () => {
+    const idle = {
+      name: 'Short_Breathe_and_Look_Around',
+      channels: [],
+      samplers: [],
+    };
+    const walk = {
+      name: 'Walking',
+      channels: [],
+      samplers: [],
+    };
+    const clips = assembleCharacterClips('corps-f-adulte', [walk, { name: 'Running', channels: [], samplers: [] }], idle);
+
+    expect(clips.map((clip) => clip.name)).toEqual(['Short_Breathe_and_Look_Around', 'Walking']);
   });
 
   it('retargets the male idle clip onto another skeleton by bone name', () => {

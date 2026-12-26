@@ -1,6 +1,7 @@
 import { EngineBuilder, GPUManager, type IModelLoaderService } from '@naanouff/w3dts-core';
 import { Logger } from '@naanouff/w3dts-logger';
 import { createParticleSystem } from '@naanouff/w3dts-particles';
+import { installInhabitantLook } from './mocup/blockout/inhabitantLook';
 import { ValleyProject } from './mocup/ValleyProject';
 import { mountAtelierPanel } from './mocup/atelierPanel';
 import {
@@ -43,6 +44,8 @@ async function boot(): Promise<void> {
   const project = new ValleyProject();
   engine.director.register(project);
   await engine.start('ValleyProject');
+  engine.scheduler.prependSystems(project.createNavSystems(engine));
+  installInhabitantLook(engine.scheduler);
   engine.setInputTarget(canvas);
 
   let settings = loadMockupSettings(localStorage);
@@ -69,6 +72,19 @@ async function boot(): Promise<void> {
       if (patch.shadows !== undefined) project.setShadows(patch.shadows);
       if (patch.hbao !== undefined) project.setHbao(patch.hbao);
       if (patch.weather !== undefined) project.setWeather(patch.weather);
+      if (
+        patch.navMeshVisible !== undefined ||
+        patch.agentVisionVisible !== undefined ||
+        patch.agentWaypointsVisible !== undefined ||
+        patch.agentFootprintVisible !== undefined
+      ) {
+        project.setNavDebug({
+          navMeshVisible: next.navMeshVisible,
+          agentVisionVisible: next.agentVisionVisible,
+          agentWaypointsVisible: next.agentWaypointsVisible,
+          agentFootprintVisible: next.agentFootprintVisible,
+        });
+      }
       persist(next);
     },
     onCamera(preset) {

@@ -1,0 +1,116 @@
+import { CAMP, RIVER } from '../layout';
+import { collectMeadowScatter } from './meadowScatter';
+import { sampleRiverHit } from './valleyElevation';
+import { bakeValley, sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
+import { collectValleyRocks } from './valleyTrees';
+
+export const CAMP_NAV_MESH_KEY = 'valley-camp';
+export const CAMP_NAV_RADIUS = 16;
+export const CAMP_NAV_STEP = 0.25;
+export const CAMP_AGENT_RADIUS = 0.49;
+
+const WATER_CLEARANCE = RIVER.waterHalfWidth + 0.45;
+const FIRE_RADIUS = 0.85;
+const HUT_FOOTPRINTS = [1.99, 2.27, 2.26] as const;
+const WOOD_STOCK_RADIUS = 0.87;
+const FOOD_STOCK_RADIUS = 0.53;
+const BUSH_RADIUS = 0.62;
+
+export type CampNavMeshBake = {
+  vertices: Float32Array;
+  indices: Uint32Array;
+};
+
+type CampObstacle = {
+  x: number;
+  z: number;
+  radius: number;
+};
+
+let cachedBushes: CampObstacle[] | null = null;
+
+export function isCampWalkable(x: number, z: number): boolean {
+  if (Math.hypot(x, z) > CAMP_NAV_RADIUS - CAMP_AGENT_RADIUS) return false;
+  if (sampleRiverHit(x, z).dist < WATER_CLEARANCE + CAMP_AGENT_RADIUS) return false;
+  if (Math.hypot(x - CAMP.fire.x, z - CAMP.fire.z) < FIRE_RADIUS + CAMP_AGENT_RADIUS) return false;
+  for (const [index, shelter] of CAMP.shelters.entries()) {
+    const radius = (HUT_FOOTPRINTS[index] ?? HUT_FOOTPRINTS[0]) + CAMP_AGENT_RADIUS;
+    if (Math.hypot(x - shelter.x, z - shelter.z) < radius) return false;
+  }
+  if (Math.hypot(x - CAMP.woodStock.x, z - CAMP.woodStock.z) < WOOD_STOCK_RADIUS + CAMP_AGENT_RADIUS) {
+    return false;
+  }
+  if (Math.hypot(x - CAMP.foodStock.x, z - CAMP.foodStock.z) < FOOD_STOCK_RADIUS + CAMP_AGENT_RADIUS) {
+    return false;
+  }
+  for (const rock of collectValleyRocks()) {
+    const radius = Math.max(rock.sx, rock.sz) * rock.scale * 0.5 + CAMP_AGENT_RADIUS;
+    if (Math.hypot(x - rock.x, z - rock.z) < radius) return false;
+  }
+  for (const bush of campBushes()) {
+    if (Math.hypot(x - bush.x, z - bush.z) < bush.radius) return false;
+  }
+  return true;
+}
+
+export function bakeCampNavMesh(field: ValleyHeightfield): CampNavMeshBake {
+  const min = -CAMP_NAV_RADIUS;
+  const steps = Math.round((CAMP_NAV_RADIUS * 2) / CAMP_NAV_STEP);
+  const stride = steps + 1;
+  const positions: number[] = [];
+
+  for (let row = 0; row <= steps; row += 1) {
+    for (let col = 0; col <= steps; col += 1) {
+      const x = min + col * CAMP_NAV_STEP;
+      const z = min + row * CAMP_NAV_STEP;
+      positions.push(x, sampleValleyHeight(field, x, z), z);
+    }
+  }
+
+  const indices: number[] = [];
+  for (let row = 0; row < steps; row += 1) {
+    for (let col = 0; col < steps; col += 1) {
+      const i00 = row * stride + col;
+      const i10 = i00 + 1;
+      const i01 = i00 + stride;
+      const i11 = i01 + 1;
+      pushWalkableTriangle(indices, positions, i00, i01, i10);
+      pushWalkableTriangle(indices, positions, i10, i01, i11);
+    }
+  }
+
+  return {
+    vertices: Float32Array.from(positions),
+    indices: Uint32Array.from(indices),
+  };
+}
+
+function campBushes(): CampObstacle[] {
+  if (cachedBushes) return cachedBushes;
+  cachedBushes = collectMeadowScatter(bakeValley())
+    .filter((item) => item.kind === 'bush' && Math.hypot(item.x, item.z) <= CAMP_NAV_RADIUS)
+    .map((item) => ({
+      x: item.x,
+      z: item.z,
+      radius: BUSH_RADIUS + CAMP_AGENT_RADIUS,
+    }));
+  return cachedBushes;
+}
+
+function pushWalkableTriangle(
+  indices: number[],
+  positions: number[],
+  a: number,
+  b: number,
+  c: number
+): void {
+  const ax = positions[a * 3]!;
+  const az = positions[a * 3 + 2]!;
+  const bx = positions[b * 3]!;
+  const bz = positions[b * 3 + 2]!;
+  const cx = positions[c * 3]!;
+  const cz = positions[c * 3 + 2]!;
+  if (!isCampWalkable(ax, az) || !isCampWalkable(bx, bz) || !isCampWalkable(cx, cz)) return;
+  if (!isCampWalkable((ax + bx + cx) / 3, (az + bz + cz) / 3)) return;
+  indices.push(a, b, c);
+}

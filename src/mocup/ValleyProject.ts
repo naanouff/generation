@@ -10,6 +10,7 @@ import {
   type Engine,
   type ProjectLoadParams,
   type RasterPassConfig,
+  type System,
 } from '@naanouff/w3dts-core';
 import { initializeParticleEmitters } from '@naanouff/w3dts-particles';
 import { quat, vec3 } from 'gl-matrix';
@@ -59,6 +60,14 @@ import { attachEntityToScene } from './blockout/spawn';
 import { type GrassLodHandle } from './blockout/grassField';
 import { buildValley } from './blockout/valley';
 import {
+  createValleyNavRuntime,
+  createValleyNavSystems,
+  setValleyNavDebug,
+  spawnCampNavSurface,
+  type ValleyNavRuntime,
+} from './navRuntime';
+import type { NavDebugFlags } from './navDebug';
+import {
   CAMERA,
   cameraPresetPose,
   clampOrbitDistance,
@@ -96,6 +105,7 @@ export class ValleyProject extends LitAbstractProject {
   private resourceManager: ProjectLoadParams['resourceManager'] | null = null;
   private cameraParams: ProjectLoadParams | null = null;
   private grassLod: GrassLodHandle | null = null;
+  private navRuntime: ValleyNavRuntime | null = null;
   private fireLight: PointLightComponent | null = null;
   private sunLight: DirectionalLightComponent | null = null;
   private sunEntity: number | null = null;
@@ -115,6 +125,7 @@ export class ValleyProject extends LitAbstractProject {
     this.applyGrassSettings();
     this.applyRenderSettings();
     this.applyWeather();
+    this.applyNavDebug();
     if (this.engineRef) {
       this.setSkyboxPassSource(this.engineRef, 'procedural');
       this.updateTime(this.clock.hour);
@@ -203,6 +214,16 @@ export class ValleyProject extends LitAbstractProject {
     this.syncGrassLod();
   }
 
+  public createNavSystems(engine: Engine): System[] {
+    if (!this.navRuntime) return [];
+    return createValleyNavSystems(this.navRuntime, engine, this.resourceManager);
+  }
+
+  public setNavDebug(flags: NavDebugFlags): void {
+    this.settings = { ...this.settings, ...flags };
+    this.applyNavDebug();
+  }
+
   public override update(deltaTime: number, _totalTime: number): void {
     this.clampCamera();
     this.syncGrassLod();
@@ -266,6 +287,8 @@ export class ValleyProject extends LitAbstractProject {
     );
     this.grassLod = valley.grass;
     const field = valley.field;
+    this.navRuntime = createValleyNavRuntime(field);
+    spawnCampNavSurface(params.world, field, this.navRuntime);
     await buildTreesAndRocks(
       params.scene,
       params.world,
@@ -478,6 +501,16 @@ export class ValleyProject extends LitAbstractProject {
         lighting.fireColor[2]
       );
     }
+  }
+
+  private applyNavDebug(): void {
+    if (!this.navRuntime || !this.engineRef) return;
+    setValleyNavDebug(this.navRuntime, this.engineRef.ecsWorld, {
+      navMeshVisible: this.settings.navMeshVisible,
+      agentVisionVisible: this.settings.agentVisionVisible,
+      agentWaypointsVisible: this.settings.agentWaypointsVisible,
+      agentFootprintVisible: this.settings.agentFootprintVisible,
+    });
   }
 
   private applyGrassSettings(): void {
