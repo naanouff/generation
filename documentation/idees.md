@@ -91,6 +91,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P2 | Vision des agents selon la météo et l’heure : plus courte sous pluie, brouillard ou neige, plus courte la nuit | plus tard |
 | P1 | Skybox sans nuage, étoiles de nuit immobiles | posé |
 | P1 | Eau de rivière travaillée : courant et rides, plus un ruban mat | validé — transparence, écume, pierres ; plan baissé, rides organiques, fond déformé, caustiques sous Clair, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs |
+| P1 | Habiller le début et la fin de la rivière : jardin de pierres à la source, grotte où l’eau disparaît | posé — `r8-l4`, `r8-l5`, échelle ×2, cascade en marches dans le lit de rochers, écume sur les chutes, gerbes, sans ondulation ; grotte avancée de 3 m et enfoncée de 0,32 m |
 | P1 | Essais météo : pluie, brouillard, neige, atmosphère et terrain | validé — pas une simulation ; pluie et neige sur la vallée |
 | P1 | Flaques de pluie PBR, sur la terre nue du village, des chemins et des berges | validé — `MFP-4`, eau sombre, reflet ciel, silhouettes variées, relief de bord, [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md) |
 | P1 | Sapin comme second type d’arbre, petite forêt mixte, pose organique des assets de terrain | validé — `r8-v8` et `r8-v1`, colline gauche |

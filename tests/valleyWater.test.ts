@@ -1,8 +1,14 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { ShaderGraph } from '@naanouff/w3dts-core';
 import valleyWaterGraph from '../public/shader-graphs/ValleyWaterPBR.json';
 import { createRiverMesh, RIVER_MESH_COLUMNS } from '../src/mocup/blockout/heightMesh';
-import { createValleyWaterMaterialOptions } from '../src/mocup/blockout/materials';
+import {
+  createValleySourceWaterMaterialOptions,
+  createValleyWaterMaterialOptions,
+} from '../src/mocup/blockout/materials';
 import { bakeValley, densifyRiverPath, sampleRiverWaterHeight, sampleValleyHeight } from '../src/mocup/blockout/valleyHeight';
 import {
   sampleRiverHit,
@@ -108,6 +114,34 @@ describe('valley river water', () => {
     expect(center).toBeLessThan(0.08);
     expect(graph.nodes.some((node) => node.type === 'GetWorldPosition')).toBe(true);
     expect(graph.nodes.some((node) => node.data?.functionName === 'valley_water_transmission')).toBe(true);
+  });
+
+  it('keeps the river waves and stills the source cascade water', () => {
+    const graph = valleyWaterGraph as unknown as ShaderGraph & {
+      nodes: Array<{ id: string; type: string; data?: { propertyName?: string } }>;
+      connections: Array<{ fromNodeId: string; toNodeId: string }>;
+    };
+    const amplitude = graph.nodes.find(
+      (node) => node.type === 'Property' && node.data?.propertyName === 'waveAmplitude'
+    );
+
+    expect(amplitude).toBeDefined();
+    expect(graph.connections.some((link) => link.fromNodeId === amplitude!.id)).toBe(true);
+    expect(createValleyWaterMaterialOptions(graph).properties?.waveAmplitude).toBe(1);
+    expect(createValleySourceWaterMaterialOptions(graph).properties?.waveAmplitude).toBe(0);
+  });
+
+  it('turns the water white where it falls down a cascade step', () => {
+    const wgsl = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), '../public/shaders/shared/valley_water_functions.wgsl')
+    ).toString();
+    const falling = sampleValleyWaterFoam([0.5, 3], 1.2, [-9, 2.1, 0], 0.9);
+    const flat = sampleValleyWaterFoam([0.5, 3], 1.2, [-9, 2.1, 0], 0);
+
+    expect(falling).toBeGreaterThan(0.6);
+    expect(flat).toBeLessThan(0.08);
+    expect(wgsl).toMatch(/dpdx\(world_pos\)/);
+    expect(wgsl).toMatch(/dpdy\(world_pos\)/);
   });
 
   it('foams the water where it meets the bend stones', () => {

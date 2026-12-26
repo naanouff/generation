@@ -8,7 +8,8 @@ const BEND_STONES = collectRiverBendStones(bakeValley());
 export function sampleValleyWaterFoam(
   uv: readonly [number, number],
   time: number,
-  world: readonly [number, number, number]
+  world: readonly [number, number, number],
+  steepness = 0
 ): number {
   const shore = Math.min(uv[0], 1 - uv[0]);
   const contact = 1 - smoothstep(-0.005, 0.055, shore);
@@ -17,7 +18,12 @@ export function sampleValleyWaterFoam(
   const n2 = waterNoise(uv[0] * 16.0 + 1.4, drift * 1.7);
   const broken = smoothstep(0.18, 0.7, n * 0.58 + n2 * 0.42);
   const bank = clamp(contact * (0.78 + 0.22 * broken), 0, 1);
-  return Math.max(bank, stoneFoam(world, time));
+  return Math.max(bank, stoneFoam(world, time), fallFoam(uv, time, steepness));
+}
+
+function fallFoam(uv: readonly [number, number], time: number, steepness: number): number {
+  const streak = waterNoise(uv[0] * 9.0, uv[1] * 4.0 - time * 3.2);
+  return smoothstep(0.3, 0.7, steepness) * (0.75 + 0.25 * streak);
 }
 
 function stoneFoam(world: readonly [number, number, number], time: number): number {

@@ -16,6 +16,8 @@ const TIER_1024 = [
   'r8-f1-foyer.glb',
   'r8-v1-arbre.glb',
   'r8-v8-sapin.glb',
+  'r8-l4-source-jardin.glb',
+  'r8-l5-fin-grotte.glb',
   'corps-h-adulte.glb',
   'corps-f-adulte.glb',
   'corps-h-adolescent.glb',

@@ -17,6 +17,8 @@ const CAMP_MODEL_URLS = [
   '/models/r8-v5-iris-berge.glb',
   '/models/r8-v6-nenuphar.glb',
   '/models/r8-v7-jonc-berge.glb',
+  '/models/r8-l4-source-jardin.glb',
+  '/models/r8-l5-fin-grotte.glb',
   '/models/corps-h-adulte.glb',
   '/models/corps-f-adulte.glb',
   '/models/corps-h-adolescent.glb',

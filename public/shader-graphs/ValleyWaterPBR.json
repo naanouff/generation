@@ -8,6 +8,7 @@
     "ior": { "type": "f32", "defaultValue": 1.33, "name": "IOR" },
     "transmissionFactor": { "type": "f32", "defaultValue": 0.94, "name": "Transmission" },
     "weatherClear": { "type": "f32", "defaultValue": 1.0, "name": "Clear Weather" },
+    "waveAmplitude": { "type": "f32", "defaultValue": 1.0, "name": "Wave Amplitude" },
     "emissiveColor": { "type": "vec4f", "defaultValue": [0.03, 0.08, 0.12, 1], "name": "Emissive Color" }
   },
   "nodes": [
@@ -82,6 +83,15 @@
     { "id": "mul_amp_c", "type": "Multiply", "stage": "common", "inputs": [{ "id": "a", "name": "A", "dataType": "f32" }, { "id": "b", "name": "B", "dataType": "f32" }], "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }] },
     { "id": "add_ab", "type": "Add", "stage": "common", "inputs": [{ "id": "a", "name": "A", "dataType": "f32" }, { "id": "b", "name": "B", "dataType": "f32" }], "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }] },
     { "id": "add_abc", "type": "Add", "stage": "common", "inputs": [{ "id": "a", "name": "A", "dataType": "f32" }, { "id": "b", "name": "B", "dataType": "f32" }], "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }] },
+    {
+      "id": "wave_amp_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "waveAmplitude" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    { "id": "mul_wave_amp", "type": "Multiply", "stage": "common", "inputs": [{ "id": "a", "name": "A", "dataType": "f32" }, { "id": "b", "name": "B", "dataType": "f32" }], "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }] },
     { "id": "add_y", "type": "Add", "stage": "common", "inputs": [{ "id": "a", "name": "A", "dataType": "f32" }, { "id": "b", "name": "B", "dataType": "f32" }], "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }] },
     {
       "id": "combine_pos",
@@ -272,7 +282,9 @@
     { "fromNodeId": "add_ab", "fromSocketId": "out", "toNodeId": "add_abc", "toSocketId": "a" },
     { "fromNodeId": "mul_amp_c", "fromSocketId": "out", "toNodeId": "add_abc", "toSocketId": "b" },
     { "fromNodeId": "split_local", "fromSocketId": "y", "toNodeId": "add_y", "toSocketId": "a" },
-    { "fromNodeId": "add_abc", "fromSocketId": "out", "toNodeId": "add_y", "toSocketId": "b" },
+    { "fromNodeId": "add_abc", "fromSocketId": "out", "toNodeId": "mul_wave_amp", "toSocketId": "a" },
+    { "fromNodeId": "wave_amp_prop", "fromSocketId": "out", "toNodeId": "mul_wave_amp", "toSocketId": "b" },
+    { "fromNodeId": "mul_wave_amp", "fromSocketId": "out", "toNodeId": "add_y", "toSocketId": "b" },
     { "fromNodeId": "split_local", "fromSocketId": "x", "toNodeId": "combine_pos", "toSocketId": "x" },
     { "fromNodeId": "add_y", "fromSocketId": "out", "toNodeId": "combine_pos", "toSocketId": "y" },
     { "fromNodeId": "split_local", "fromSocketId": "z", "toNodeId": "combine_pos", "toSocketId": "z" },

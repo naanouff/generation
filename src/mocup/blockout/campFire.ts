@@ -1,22 +1,15 @@
 import {
   Material,
   PrimitiveFactory,
-  SceneNode,
-  TransformComponent,
   type ResourceManager,
   type Scene,
   type ShaderGraph,
   type World,
 } from '@naanouff/w3dts-core';
-import {
-  ParticleEmitterComponent,
-  type ParticleGraph,
-  type ParticleGraphLink,
-  type ParticleGraphNode,
-  type ParticlePalette,
-} from '@naanouff/w3dts-particles';
+import { type ParticleGraph, type ParticleGraphNode } from '@naanouff/w3dts-particles';
 import { vec3 } from 'gl-matrix';
 import { CAMP } from '../layout';
+import { particleFlowGraph, particleNode as node, spawnParticleEmitter } from './particleEmitters';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 export const CAMP_FIRE_FLAME_COUNT = 72;
@@ -82,13 +75,13 @@ export function spawnCampFire(
   const material = new Material(createCampFireParticleMaterialOptions(graph));
   resourceManager.uploadMaterial(material);
 
-  spawnEmitter(scene, world, 'CampFireFlame', mesh, material, graphs.flame, poses.flame, {
+  spawnParticleEmitter(scene, world, 'CampFireFlame', mesh, material, graphs.flame, {
+    ...poses.flame,
     maxParticles: CAMP_FIRE_FLAME_COUNT,
-    palette: 'ember',
   });
-  spawnEmitter(scene, world, 'CampFireSmoke', mesh, material, graphs.smoke, poses.smoke, {
+  spawnParticleEmitter(scene, world, 'CampFireSmoke', mesh, material, graphs.smoke, {
+    ...poses.smoke,
     maxParticles: CAMP_FIRE_SMOKE_COUNT,
-    palette: 'ember',
   });
 }
 
@@ -142,65 +135,5 @@ function smokeGraph(): ParticleGraph {
 }
 
 function campFireGraph(id: string, nodes: ParticleGraphNode[]): ParticleGraph {
-  return {
-    version: 1,
-    id,
-    name: id,
-    nodes,
-    links: flowLinks(nodes),
-    metadata: { kind: 'campfire', simMode: 'stateful' },
-  };
-}
-
-function node(
-  id: string,
-  type: string,
-  properties?: Record<string, number>
-): ParticleGraphNode {
-  return properties ? { id, type, properties } : { id, type };
-}
-
-function flowLinks(nodes: ParticleGraphNode[]): ParticleGraphLink[] {
-  const links: ParticleGraphLink[] = [];
-  for (let index = 1; index < nodes.length; index += 1) {
-    const from = nodes[index - 1];
-    const to = nodes[index];
-    if (!from || !to) continue;
-    links.push({
-      fromNodeId: from.id,
-      fromSocketId: 'flow',
-      toNodeId: to.id,
-      toSocketId: 'flow',
-    });
-  }
-  return links;
-}
-
-function spawnEmitter(
-  scene: Scene,
-  world: World,
-  name: string,
-  mesh: ReturnType<typeof PrimitiveFactory.createQuad>,
-  material: Material,
-  graph: ParticleGraph,
-  pose: CampFireEmitterPose,
-  options: { maxParticles: number; palette: ParticlePalette }
-): void {
-  const node = new SceneNode(name, world);
-  scene.add(node);
-  const transform = world.getComponent(node.entityId, TransformComponent);
-  if (transform) {
-    vec3.set(transform.position, pose.x, pose.y, pose.z);
-    transform.updateLocalTransform();
-  }
-
-  const emitter = new ParticleEmitterComponent({
-    graph,
-    maxParticles: options.maxParticles,
-    palette: options.palette,
-  });
-  emitter.mesh = mesh;
-  emitter.material = material;
-  emitter.castShadow = false;
-  world.addComponent(node.entityId, emitter);
+  return particleFlowGraph(id, 'campfire', nodes);
 }
