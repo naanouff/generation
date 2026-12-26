@@ -1,6 +1,6 @@
 # Sprint — Flaques de pluie (`MFP`)
 
-**Statut :** `MFP-1` à `MFP-3` posés, relecture auteur `MFP-4`  
+**Statut :** `MFP-1` à `MFP-4` validés  
 **Date :** 2026-12-26  
 **Branche :** `feature/etape-1-atelier-ui`  
 **Étape :** 1
@@ -69,7 +69,7 @@ Pas de test GPU.
 | **MFP-1** | Contrats testés : sites, visibilité, eau PBR | MFP-0 | ✅ |
 | **MFP-2** | Brancher le graphe `ValleyPuddlePBR` | MFP-1 | ✅ |
 | **MFP-3** | Semer les flaques sur la terre nue, liées à Pluie | MFP-2 | ✅ |
-| **MFP-4** | Relecture navigateur, vue de gestion et zoom camp | MFP-3 | auteur |
+| **MFP-4** | Relecture navigateur, vue de gestion et zoom camp | MFP-3 | ✅ |
 
 ## Détail
 
@@ -116,7 +116,7 @@ La passe tient si :
 - le sol mouillé actuel tient toujours ;
 - on a encore envie de poser les yeux sur le lieu.
 
-L’auteur tranche `MFP-4`. L’étape 2 attend d’être ouverte.
+L’auteur a validé `MFP-4`. L’étape 2 attend d’être ouverte.
 
 ## Hors sprint
 
@@ -132,6 +132,6 @@ L’auteur tranche `MFP-4`. L’étape 2 attend d’être ouverte.
 1. MFP-1, les contrats.
 2. MFP-2, le graphe PBR.
 3. MFP-3, le semis et la météo.
-4. MFP-4, relecture auteur.
+4. MFP-4, relecture auteur, validée.
 
 On s’arrête à MFP-4. Pas d’étape 2 dans ce sprint.

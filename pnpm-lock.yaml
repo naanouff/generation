@@ -11,6 +11,12 @@ importers:
 
   .:
     dependencies:
+      '@naanouff/w3dts-ai-agents':
+        specifier: 0.0.21
+        version: 0.0.21(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-animation':
+        specifier: 0.0.15
+        version: 0.0.15(gl-matrix@3.4.4)
       '@naanouff/w3dts-core':
         specifier: 0.0.38
         version: 0.0.38(@webgpu/types@0.1.74)
@@ -20,6 +26,9 @@ importers:
       '@naanouff/w3dts-logger':
         specifier: 0.0.23
         version: 0.0.23
+      '@naanouff/w3dts-navmesh':
+        specifier: 0.0.20
+        version: 0.0.20(@webgpu/types@0.1.74)
       '@naanouff/w3dts-particles':
         specifier: 0.1.5
         version: 0.1.5(@webgpu/types@0.1.74)
@@ -189,6 +198,9 @@ packages:
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
+  '@naanouff/w3dts-ai-agents@0.0.21':
+    resolution: {integrity: sha512-4wb6kypguNNbSNnUZdjWt9kQF4l1JNXw7apX3pnWfdcFfaXG9BGODeq0tqVMhGv/8J7k/LkxRZCmMcB+WhhokA==}
+
   '@naanouff/w3dts-animation@0.0.15':
     resolution: {integrity: sha512-ynVRco7KfB6MVYIydu96e4xBxLVv+ITbZxHKgcyifUT9FEA7C5uZ6JeZpt+eF1UAvloTyfFT8De637PBC3M88A==}
     peerDependencies:
@@ -211,8 +223,17 @@ packages:
   '@naanouff/w3dts-logger@0.0.23':
     resolution: {integrity: sha512-zWzXr3XoHiscxC5JQPT9LbayBKIcv+kuusuFAfdX/wMf31CnhLLTCPJDtSebExTZLCtbXA6U9T/CWfb7STxYNw==}
 
+  '@naanouff/w3dts-navmesh@0.0.20':
+    resolution: {integrity: sha512-Hk7wtfcDeq0xuuXqFChLZZwTRPrGR48ClBSEZ25peghsmAzsbzeeUVW0lLXBoE6cbj1GN3QGoSD/JiO+aeBlpQ==}
+
   '@naanouff/w3dts-particles@0.1.5':
     resolution: {integrity: sha512-Qk0Nbk/XOzC/hYSgSda/hrGHP9yTAo+niccFTAQMkPLxOS9cHhB3kJf3mm69v5UNq93UjChWjssRceqCWmibwQ==}
+
+  '@naanouff/w3dts-physics@0.0.29':
+    resolution: {integrity: sha512-SRqp1GZu2Ojz5dVcx5yYk3ncIy2nE1gQ+IZ2aX4G1mzaSvdy7rjiVKDLMwWadVgtLts6YjPIwWUcIMyyKPJ5tg==}
+
+  '@naanouff/w3dts-scripts@0.0.20':
+    resolution: {integrity: sha512-ZS8O8xlDuv1FpZY+1QA9cwn1bQPemjoW5W3D9KacWhWfwJWBREXNa+UcIPbtblPs18BjalBB+2z8RvJ7a7Tvpw==}
 
   '@naanouff/w3dts-terrain@0.0.28':
     resolution: {integrity: sha512-c7FoY6gTWueFQmw3vHmY1APKBU/v7er41arIqIdAZQZJAtHrxRI/7HxB8P4fRL5hDRO5EZlX7ZyCSa30hiOgwg==}
@@ -677,6 +698,16 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
+  '@naanouff/w3dts-ai-agents@0.0.21(@webgpu/types@0.1.74)':
+    dependencies:
+      '@naanouff/w3dts-core': 0.0.38(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-navmesh': 0.0.20(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-physics': 0.0.29(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-scripts': 0.0.20(@webgpu/types@0.1.74)
+      gl-matrix: 3.4.4
+    transitivePeerDependencies:
+      - '@webgpu/types'
+
   '@naanouff/w3dts-animation@0.0.15(gl-matrix@3.4.4)':
     dependencies:
       gl-matrix: 3.4.4
@@ -698,10 +729,32 @@ snapshots:
 
   '@naanouff/w3dts-logger@0.0.23': {}
 
+  '@naanouff/w3dts-navmesh@0.0.20(@webgpu/types@0.1.74)':
+    dependencies:
+      '@naanouff/w3dts-core': 0.0.38(@webgpu/types@0.1.74)
+      gl-matrix: 3.4.4
+    transitivePeerDependencies:
+      - '@webgpu/types'
+
   '@naanouff/w3dts-particles@0.1.5(@webgpu/types@0.1.74)':
     dependencies:
       '@naanouff/w3dts-core': 0.0.38(@webgpu/types@0.1.74)
       '@naanouff/w3dts-logger': 0.0.22
+    transitivePeerDependencies:
+      - '@webgpu/types'
+
+  '@naanouff/w3dts-physics@0.0.29(@webgpu/types@0.1.74)':
+    dependencies:
+      '@naanouff/w3dts-core': 0.0.38(@webgpu/types@0.1.74)
+      gl-matrix: 3.4.4
+    transitivePeerDependencies:
+      - '@webgpu/types'
+
+  '@naanouff/w3dts-scripts@0.0.20(@webgpu/types@0.1.74)':
+    dependencies:
+      '@naanouff/w3dts-core': 0.0.38(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-logger': 0.0.23
+      gl-matrix: 3.4.4
     transitivePeerDependencies:
       - '@webgpu/types'
 

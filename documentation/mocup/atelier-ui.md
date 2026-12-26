@@ -15,6 +15,7 @@ Le panneau d’atelier est posé dans la maquette. `MUI-5` est validé.
 - Lumière : Auto, Jour et Nuit, pause, curseur d’heure. Jour fige 11 h. Nuit fige 22 h.
 - Herbe : visible, densité, draw distance, vent via `windStrength`.
 - Debug : FPS, ms / frame, draw calls, lus depuis `engine.perfMonitor`.
+- Debug : Navmesh, Vision, Waypoints, Emprise. Coupés au premier chargement. Le fil bleu du camp, les cônes jaunes, les chemins orange restants et le cercle rose d’emprise se lisent au zoom camp.
 - Caméra : vue de gestion, zoom camp, reset.
 - Météo : Clair, Pluie, Brouillard, Neige.
 - Rendu : ombres et HBAO.
@@ -52,9 +53,9 @@ Groupes :
 - **Météo** — Clair, Pluie, Brouillard, Neige. Essais de relecture : atmosphère, précipitations, sol mouillé ou enneigé. Sous Pluie, des flaques apparaissent sur la terre nue : [flaques-pluie.md](flaques-pluie.md).
 - **Rendu** — ombres ; HBAO.
 - **Caméra** — Vue de gestion ; Zoom camp ; Reset, même pose que la vue de gestion.
-- **Debug** — FPS, ms / frame, draw calls.
+- **Debug** — FPS, ms / frame, draw calls ; Navmesh ; Vision ; Waypoints ; Emprise.
 
-Défauts au premier chargement : Auto, cycle en marche, heure 11, herbe visible à 100 %, draw distance ouverte, vent, météo claire, ombres et HBAO actifs, caméra de gestion, panneau ouvert, debug visible.
+Défauts au premier chargement : Auto, cycle en marche, heure 11, herbe visible à 100 %, draw distance ouverte, vent, météo claire, ombres et HBAO actifs, caméra de gestion, panneau ouvert, debug visible, navmesh, vision, waypoints et emprise masqués.
 
 Persistance : `localStorage`, clé `tison.mocup.atelier`. Une entrée invalide revient aux défauts. La pose libre de caméra reste hors mémoire.
 
@@ -80,7 +81,7 @@ Le vent passe par une propriété `windStrength` : `0.22` sur l’herbe, `0.34` 
 
 ## Rendu et caméra
 
-Ombres : `renderer.shadowsEnabled`, et la passe `01_Shadows` si le graphe l’exige.
+Ombres : `renderer.shadowsEnabled`, et la passe `01_Shadows` si le graphe l’exige. Les cascades CSM restent en fit `frustum`.
 
 HBAO : la chaîne de passes reste en place. L’intensité tombe à 0 quand l’effet est coupé, pour que le tonemap reçoive encore une couleur.
 
@@ -97,6 +98,7 @@ Chaque comportement commence par un test rouge, en anglais, sans GPU.
 - Presets caméra : distances et angles déjà bornés par `CAMERA`.
 - Persist : aller-retour des réglages ; entrée cassée → défauts.
 - FPS : formatage `60 FPS` / `16.7 ms`.
+- Waypoints restants depuis l’agent jusqu’à l’arrivée ; cône de vision devant l’agent ; arêtes uniques du navmesh relevées de 8 cm ; cercle d’emprise du rayon de corps.
 
 Hors TDD : placement du panneau, chaleur de la palette, lisibilité du rappel Masquer. Ces lectures se font dans le navigateur.
 
@@ -107,6 +109,8 @@ src/mocup/mockupSettings.ts
 src/mocup/atelierPanel.ts
 src/mocup/frameDebug.ts
 src/mocup/ValleyProject.ts
+src/mocup/navDebug.ts
+src/mocup/navRuntime.ts
 src/mocup/blockout/grassField.ts
 src/mocup/camera.ts
 src/main.ts
@@ -114,6 +118,7 @@ index.html
 src/style.css
 public/shader-graphs/ValleyGrassPBR.json
 tests/mockupSettings.test.ts
+tests/navDebug.test.ts
 tests/lighting.test.ts
 tests/grassField.test.ts
 tests/camera.test.ts
@@ -132,6 +137,7 @@ La passe tient si :
 - ombres et HBAO se coupent et se rallument ;
 - les presets caméra retrouvent la vue de gestion et le zoom camp ;
 - le FPS bouge avec le coût de frame ;
+- Navmesh, Vision, Waypoints et Emprise s’affichent et se cachent chacun ;
 - un rechargement restaure les réglages ;
 - Masquer rend la vallée à nu, pour la relecture DA.
 

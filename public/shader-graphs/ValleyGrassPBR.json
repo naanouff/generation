@@ -8,7 +8,13 @@
     "emissiveColor": { "type": "vec4f", "defaultValue": [0, 0, 0, 1], "name": "Emissive Color" },
     "windStrength": { "type": "f32", "defaultValue": 0.22, "name": "Wind Strength" },
     "weatherWet": { "type": "f32", "defaultValue": 0.0, "name": "Weather Wet" },
-    "weatherSnow": { "type": "f32", "defaultValue": 0.0, "name": "Weather Snow" }
+    "weatherSnow": { "type": "f32", "defaultValue": 0.0, "name": "Weather Snow" },
+    "trampler0": { "type": "vec4f", "defaultValue": [0, 0, 0, 0], "name": "Trampler 0" },
+    "trampler1": { "type": "vec4f", "defaultValue": [0, 0, 0, 0], "name": "Trampler 1" },
+    "trampler2": { "type": "vec4f", "defaultValue": [0, 0, 0, 0], "name": "Trampler 2" },
+    "trampler3": { "type": "vec4f", "defaultValue": [0, 0, 0, 0], "name": "Trampler 3" },
+    "trampler4": { "type": "vec4f", "defaultValue": [0, 0, 0, 0], "name": "Trampler 4" },
+    "trampler5": { "type": "vec4f", "defaultValue": [0, 0, 0, 0], "name": "Trampler 5" }
   },
   "nodes": [
     {
@@ -103,6 +109,85 @@
     { "id": "mul_off_z", "type": "Multiply", "stage": "common", "inputs": [{ "id": "a", "name": "A", "dataType": "f32" }, { "id": "b", "name": "B", "dataType": "f32" }], "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }] },
     { "id": "add_x", "type": "Add", "stage": "common", "inputs": [{ "id": "a", "name": "A", "dataType": "f32" }, { "id": "b", "name": "B", "dataType": "f32" }], "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }] },
     { "id": "add_z", "type": "Add", "stage": "common", "inputs": [{ "id": "a", "name": "A", "dataType": "f32" }, { "id": "b", "name": "B", "dataType": "f32" }], "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }] },
+    {
+      "id": "trampler0",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "trampler0" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec4f" }]
+    },
+    {
+      "id": "trampler1",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "trampler1" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec4f" }]
+    },
+    {
+      "id": "trampler2",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "trampler2" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec4f" }]
+    },
+    {
+      "id": "trampler3",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "trampler3" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec4f" }]
+    },
+    {
+      "id": "trampler4",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "trampler4" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec4f" }]
+    },
+    {
+      "id": "trampler5",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "trampler5" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec4f" }]
+    },
+    {
+      "id": "trample_fn",
+      "type": "CustomFunction",
+      "stage": "vertex",
+      "data": { "functionName": "valley_grass_trample" },
+      "inputs": [
+        { "id": "inst", "name": "Instance", "dataType": "vec3f" },
+        { "id": "blade_y", "name": "Blade Y", "dataType": "f32" },
+        { "id": "t0", "name": "T0", "dataType": "vec4f" },
+        { "id": "t1", "name": "T1", "dataType": "vec4f" },
+        { "id": "t2", "name": "T2", "dataType": "vec4f" },
+        { "id": "t3", "name": "T3", "dataType": "vec4f" },
+        { "id": "t4", "name": "T4", "dataType": "vec4f" },
+        { "id": "t5", "name": "T5", "dataType": "vec4f" }
+      ],
+      "outputs": [{ "id": "out", "name": "Offset", "dataType": "vec3f" }]
+    },
+    {
+      "id": "split_trample",
+      "type": "SplitVec3",
+      "stage": "vertex",
+      "inputs": [{ "id": "in", "name": "In", "dataType": "vec3f" }],
+      "outputs": [
+        { "id": "x", "name": "X", "dataType": "f32" },
+        { "id": "y", "name": "Y", "dataType": "f32" },
+        { "id": "z", "name": "Z", "dataType": "f32" }
+      ]
+    },
+    { "id": "add_trample_x", "type": "Add", "stage": "vertex", "inputs": [{ "id": "a", "name": "A", "dataType": "f32" }, { "id": "b", "name": "B", "dataType": "f32" }], "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }] },
+    { "id": "add_trample_y", "type": "Add", "stage": "vertex", "inputs": [{ "id": "a", "name": "A", "dataType": "f32" }, { "id": "b", "name": "B", "dataType": "f32" }], "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }] },
+    { "id": "add_trample_z", "type": "Add", "stage": "vertex", "inputs": [{ "id": "a", "name": "A", "dataType": "f32" }, { "id": "b", "name": "B", "dataType": "f32" }], "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }] },
     {
       "id": "combine_pos",
       "type": "CombineVec3",
@@ -261,9 +346,24 @@
     { "fromNodeId": "mul_off_x", "fromSocketId": "out", "toNodeId": "add_x", "toSocketId": "b" },
     { "fromNodeId": "split_local", "fromSocketId": "z", "toNodeId": "add_z", "toSocketId": "a" },
     { "fromNodeId": "mul_off_z", "fromSocketId": "out", "toNodeId": "add_z", "toSocketId": "b" },
-    { "fromNodeId": "add_x", "fromSocketId": "out", "toNodeId": "combine_pos", "toSocketId": "x" },
-    { "fromNodeId": "split_local", "fromSocketId": "y", "toNodeId": "combine_pos", "toSocketId": "y" },
-    { "fromNodeId": "add_z", "fromSocketId": "out", "toNodeId": "combine_pos", "toSocketId": "z" },
+    { "fromNodeId": "get_inst_pos", "fromSocketId": "out", "toNodeId": "trample_fn", "toSocketId": "inst" },
+    { "fromNodeId": "split_local", "fromSocketId": "y", "toNodeId": "trample_fn", "toSocketId": "blade_y" },
+    { "fromNodeId": "trampler0", "fromSocketId": "out", "toNodeId": "trample_fn", "toSocketId": "t0" },
+    { "fromNodeId": "trampler1", "fromSocketId": "out", "toNodeId": "trample_fn", "toSocketId": "t1" },
+    { "fromNodeId": "trampler2", "fromSocketId": "out", "toNodeId": "trample_fn", "toSocketId": "t2" },
+    { "fromNodeId": "trampler3", "fromSocketId": "out", "toNodeId": "trample_fn", "toSocketId": "t3" },
+    { "fromNodeId": "trampler4", "fromSocketId": "out", "toNodeId": "trample_fn", "toSocketId": "t4" },
+    { "fromNodeId": "trampler5", "fromSocketId": "out", "toNodeId": "trample_fn", "toSocketId": "t5" },
+    { "fromNodeId": "trample_fn", "fromSocketId": "out", "toNodeId": "split_trample", "toSocketId": "in" },
+    { "fromNodeId": "add_x", "fromSocketId": "out", "toNodeId": "add_trample_x", "toSocketId": "a" },
+    { "fromNodeId": "split_trample", "fromSocketId": "x", "toNodeId": "add_trample_x", "toSocketId": "b" },
+    { "fromNodeId": "add_z", "fromSocketId": "out", "toNodeId": "add_trample_z", "toSocketId": "a" },
+    { "fromNodeId": "split_trample", "fromSocketId": "z", "toNodeId": "add_trample_z", "toSocketId": "b" },
+    { "fromNodeId": "add_trample_x", "fromSocketId": "out", "toNodeId": "combine_pos", "toSocketId": "x" },
+    { "fromNodeId": "split_local", "fromSocketId": "y", "toNodeId": "add_trample_y", "toSocketId": "a" },
+    { "fromNodeId": "split_trample", "fromSocketId": "y", "toNodeId": "add_trample_y", "toSocketId": "b" },
+    { "fromNodeId": "add_trample_y", "fromSocketId": "out", "toNodeId": "combine_pos", "toSocketId": "y" },
+    { "fromNodeId": "add_trample_z", "fromSocketId": "out", "toNodeId": "combine_pos", "toSocketId": "z" },
     { "fromNodeId": "combine_pos", "fromSocketId": "out", "toNodeId": "v_master", "toSocketId": "position" },
     { "fromNodeId": "world_pos", "fromSocketId": "pos", "toNodeId": "ground_fn", "toSocketId": "pos" },
     { "fromNodeId": "wet_prop", "fromSocketId": "out", "toNodeId": "ground_fn", "toSocketId": "wet" },

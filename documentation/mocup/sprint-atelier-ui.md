@@ -126,6 +126,8 @@ La passe tient si :
 
 L’auteur a validé `MUI-5`. `MDS-3`, `MHP-5` et `MDA-9` sont aussi validés.
 
+Plus tard, sur la branche navmesh habitants, l’atelier reçoit trois cases Debug : Navmesh, Vision, Waypoints. Elles restent coupées au premier chargement. Ticket `NMH-7`.
+
 ## Hors sprint
 
 - Vitesse du cycle.

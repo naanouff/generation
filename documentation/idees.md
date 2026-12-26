@@ -31,6 +31,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Sol en taches : herbe, clairière, usure, comme l’artwork | posé dans la maquette — validé |
 | P0 | Relief de lumière aux transitions de tache | gardé |
 | P0 | Ombres simples de jour et HBAO sur la maquette | posé — validé |
+| P1 | Cascades d’ombres CSM w3dts, splits calés sur le zoom de la vallée | posé |
 | P0 | Cycle automatique de la skybox, en plus de la bascule jour / nuit | posé — validé |
 | P0 | Herbe dense en relief : couleur du brin = herbe peinte, plus le sol est sombre plus le brin est long | posé — validé |
 | P0 | Pas d’herbe dans la terre du village, des chemins et des berges | posé — validé |
@@ -63,12 +64,32 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Finaliser le remplacement du blocking par les six corps types | posé — validé |
 | P2 | Six corps types sans vêtement, même squelette humanoïde ; vêtements d’ère par-dessus | proposition ouverte — six corps posés dans la maquette ; vêtements encore absents |
 | P2 | Fiches fond blanc des six corps types | 6 fiches rangées, vues découpées — [mocup/illustrations/corps-types/](mocup/illustrations/corps-types/README.md) |
-| P1 | Navmesh et agents : déplacement aléatoire des habitants dans le camp | plan et sprint prêts — [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md), [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md) |
+| P1 | Navmesh et agents : déplacement aléatoire des habitants dans le camp | validé — `NMH-6`, [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md) |
+| P1 | Rayon de corps des habitants : élargir les trous du navmesh autour des volumes exclus | posé — `NMH-8` |
+| P1 | Lisser la courbe de marche : le chemin actuel suit les centres de triangles | posé — `NMH-9` |
+| P1 | Regard de tête et de cou, borné, sans tourner tout le corps | posé — `NMH-10` |
+| P1 | Atelier : afficher ou cacher le navmesh, la vision des agents et leurs waypoints | posé — `NMH-7`, [mocup/atelier-ui.md](mocup/atelier-ui.md) |
+| P1 | Debug : cercle d’emprise au sol des agents | posé — `NMH-11` |
+| P1 | Virages de marche en Bézier | posé — `NMH-12` |
+| P1 | Relancer la marche quand une route manque | posé — `NMH-13` |
+| P1 | Écarter huttes, grosses pierres et buissons du navmesh | posé — `NMH-14` |
+| P1 | Élargir l’emprise au sol des habitants de 50 à 100 % | posé — `NMH-15`, rayon `0,49 m` |
+| P1 | Ne marcher que dans la direction du corps, sans glisser aux virages | posé — `NMH-16` |
+| P1 | Transition entre marche et idle | posé — `NMH-17` |
+| P1 | Deux habitants ne se traversent pas | posé — `NMH-18` |
+| P1 | L’herbe plie sous les pieds des habitants | posé — `NMH-19` |
+| P1 | Calculer les routes des habitants hors du thread principal | posé — `NMH-20`, un worker |
+| P1 | Débloquer un parcours coincé entre habitants | posé — `NMH-21` |
+| P1 | Restaurer un habitant poussé hors du navmesh sur la case valide la plus proche | posé — `NMH-22` |
+| P1 | Faire demi-tour quand deux habitants se font face | posé — `NMH-23` |
+| P1 | Deux chemins restent à deux rayons d’emprise d’agent | posé — `NMH-24` |
+| P1 | Reprendre la marche quand le pas droit quitte le navmesh | posé — `NMH-25` |
+| P2 | Vision des agents selon la météo et l’heure : plus courte sous pluie, brouillard ou neige, plus courte la nuit | plus tard |
 | P1 | Skybox sans nuage, étoiles de nuit immobiles | posé |
-| P1 | Eau de rivière travaillée : courant et rides, plus un ruban mat | posé — transparence, écume, pierres ; plan baissé, rides organiques, fond déformé, caustiques sous Clair, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs |
-| P1 | Essais météo : pluie, brouillard, neige, atmosphère et terrain | posé — relecture, pas une simulation ; pluie et neige sur la vallée |
-| P1 | Flaques de pluie PBR, sur la terre nue du village, des chemins et des berges | posé — eau sombre, reflet ciel, silhouettes variées, relief de bord, relecture auteur, [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md) |
-| P1 | Sapin comme second type d’arbre, petite forêt mixte, pose organique des assets de terrain | posé — `r8-v8` et `r8-v1`, colline gauche, relecture auteur |
+| P1 | Eau de rivière travaillée : courant et rides, plus un ruban mat | validé — transparence, écume, pierres ; plan baissé, rides organiques, fond déformé, caustiques sous Clair, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs |
+| P1 | Essais météo : pluie, brouillard, neige, atmosphère et terrain | validé — pas une simulation ; pluie et neige sur la vallée |
+| P1 | Flaques de pluie PBR, sur la terre nue du village, des chemins et des berges | validé — `MFP-4`, eau sombre, reflet ciel, silhouettes variées, relief de bord, [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md) |
+| P1 | Sapin comme second type d’arbre, petite forêt mixte, pose organique des assets de terrain | validé — `r8-v8` et `r8-v1`, colline gauche |
 
 ## Étape 2 — ensuite
 

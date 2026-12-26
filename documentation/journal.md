@@ -977,3 +977,246 @@ Livré : GitHub supprime désormais la branche de tête au merge. `main` et `dev
 ## État après ces échanges
 
 Étape 1 : maquette DA validée. Gitflow : branches fusionnées supprimées, `main` et `develop` protégées. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Navmesh habitants posé
+
+L’auteur demande de préparer la branche et de commencer l’implémentation du déplacement aléatoire.
+
+Livré sur `feature/etape-1-navmesh-habitants` : paquets navmesh, agents et animation ; bake du pad du village ; six agents ; destinations au hasard, pause, clip `Walking`, yaw, collage au sol. Un triangle entre si son centroïde est marchable, pour que les poses près d’un stock restent sur le mesh. Tickets `NMH-1` à `NMH-5` posés. `NMH-6` attend la relecture de l’auteur.
+
+Hors de cette passe : marche dans toute la vallée, évitement, `Running`, overlay de debug, étape 2.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Déplacement aléatoire des habitants posé, `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Overlays atelier du navmesh
+
+L’auteur demande, dans l’UI atelier, des toggles pour afficher ou cacher le navmesh, les champs de vision des agents et leurs waypoints restants.
+
+Décision : trois cases Debug, coupées au premier chargement, pour garder le look DA. Le fil bleu du mesh est relevé de 8 cm, pour rester lisible sur le terrain. Les cônes jaunes et les chemins orange se lisent au zoom camp. Les réglages restent dans le navigateur.
+
+Livré sur `feature/etape-1-navmesh-habitants` : toggles Navmesh, Vision, Waypoints ; persist `tison.mocup.atelier`. `NMH-6` attend encore la relecture de la marche. `NMH-7` pose ces overlays.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Déplacement aléatoire des habitants posé, `NMH-6` relecture auteur. Overlays atelier du navmesh posés. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH-6 : rayon, courbe, regard
+
+L’auteur relit la marche et note trois écarts.
+
+- Les agents n’ont pas de rayon de corps. `arrivalRadius` 0,18 m ne sert qu’à l’arrivée. Le mesh traite un point. Les trous des huttes collent presque aux murs ; le tas de bûches n’est exclu que sur 0,5 m, alors que le GLB dépasse 0,7 m.
+- Un chemin de camp suit les centres de triangles : 33 waypoints, une trentaine de virages d’environ 70°, gauche puis droite. Le yaw du corps saute vers le prochain point.
+- Le regard tourne toute la racine. Les os `neck` et `Head` existent sur les six corps. `solveTwoBoneIk` du paquet animation reste une IK de positions, à poser après le clip.
+
+Ouvert pour la suite de `NMH-6` : rayon d’agent et trous élargis, chemin lissé, regard tête et cou borné. Rien n’est encore implémenté.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Relecture `NMH-6` : rayon, courbe et regard encore ouverts. Overlays atelier posés. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Correctifs NMH : rayon, courbe, regard
+
+L’auteur demande d’ajouter ces correctifs au sprint, puis de les implémenter.
+
+Décisions :
+
+- Rayon de corps unique `0,28 m`. Les trous du foyer, des huttes, des stocks, des rochers, de l’eau et du bord du pad s’élargissent de ce rayon. Les emprises des stocks suivent les GLB.
+- Le chemin des centres de triangles se tend par ligne de vue. Le corps suit ce chemin ; le yaw s’interpole.
+- Pendant la marche, la tête et le cou prennent l’écart de regard, bornés. À l’arrêt, l’idle de respiration garde le regard.
+
+Livré sur `feature/etape-1-navmesh-habitants` : tickets `NMH-8`, `NMH-9`, `NMH-10`. Trois poses du camp ont été décalées pour rester sur le mesh élargi. `NMH-6` attend encore la relecture de l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Rayon de corps, courbe lissée et regard de tête posés. `NMH-6` relecture auteur. Overlays atelier posés. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : emprise, Bézier, collisions
+
+L’auteur relit encore la marche.
+
+Demandes immédiates :
+
+- Dessin debug du cercle d’emprise au sol.
+- Virages en Bézier, le zigzag ayant disparu.
+- Les agents s’arrêtent après une certaine période.
+- Collisions encore avec les huttes, les grosses pierres et les buissons.
+
+Plus tard : raccourcir la vision sous pluie, brouillard ou neige, et la nuit. Cette idée reste dans le backlog.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-11` à `NMH-14`. Les emprises des huttes suivent les GLB. Les pierres suivent leur pose réelle. Les buissons du pad sont exclus. Un triangle n’entre que si sommets et centroïde sont marchables. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Emprise debug, virages Bézier, reprise de marche et écart des obstacles posés. Vision météo et heure reportée. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : emprise, glisse, allure
+
+L’auteur relit encore la marche.
+
+Demandes :
+
+- Augmenter l’emprise au sol de 50 à 100 %.
+- Dans les virages, les agents glissent.
+- Ajouter une transition entre marche et idle.
+- Au demi-tour, l’agent glisse : le déplacement ne se fait que lorsqu’il est dans la direction de son déplacement.
+
+Décisions :
+
+- Rayon de corps `0,49 m`, 75 % de plus que `0,28 m`. La grille du pad passe à `0,25 m` pour garder les couloirs connexes.
+- Le corps pivote d’abord. Le pas n’avance que si l’écart de lacet reste sous environ 18°.
+- `Blend1DMixer` mélange `Walking` et l’idle sur environ 0,28 s. Le pivot sur place reste en idle.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-15` à `NMH-17`. Une pose d’enfant a été décalée. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Emprise élargie, pas dans l’axe du corps et transition marche / idle posés. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : traversée et herbe
+
+L’auteur relit encore les habitants.
+
+Demandes :
+
+- Deux agents ne doivent pas pouvoir se traverser.
+- Si possible, quand ils marchent ou courent dans l’herbe, elle plie sous leurs pieds.
+
+Décisions :
+
+- Après le suivi de chemin, deux corps trop proches s’écartent d’un diamètre, `0,98 m`, en restant sur le mesh.
+- L’herbe de prairie se plie et s’abaisse sous les pieds. La terre du camp n’a pas d’herbe. Le clip `Running` reste hors sprint ; le pli suit la pose.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-18` et `NMH-19`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Écart entre habitants et pli de l’herbe sous les pieds posés. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : plan hors thread principal
+
+L’auteur constate des drops de frame. Les calculs de route n’ont pas besoin du thread principal.
+
+Demandes :
+
+- Sortir ces calculs du thread principal, un ou plusieurs workers.
+
+Décisions :
+
+- Un worker possède une copie du mesh et calcule destination, `findPath`, lissage et Bézier. Six habitants n’ont pas besoin d’un second worker.
+- Le thread principal ne bloque pas : l’habitant attend la réponse, puis marche. Une réponse trop ancienne est ignorée.
+- L’écart entre corps reste sur le thread principal, dans la même frame, pour que deux habitants ne se traversent pas.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-20`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Plan de marche hors thread principal posé. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Cascades d’ombres CSM
+
+L’auteur demande d’intégrer les shadow cascades de w3dts. La maquette tenait une seule carte `extent` sur toute la vallée.
+
+Décisions :
+
+- Fit `frustum`, trois cascades. Les splits 30 / 56 / 104 m suivent le zoom camp, la vue de gestion et le fond de vallée.
+- Les cascades restent calées sur le frustum caméra, pour garder le texel proche serré.
+- Filtre `hard` conservé.
+
+Livré sur `feature/etape-1-navmesh-habitants`.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Cascades d’ombres CSM posées. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : blocages de parcours
+
+L’auteur constate encore des blocages. Les habitants s’empilent près du foyer et du tas de bûches, puis ne reprennent pas leur route.
+
+Décisions :
+
+- Un pas qui entrerait dans un autre corps est refusé ; le marcheur contourne ou attend.
+- Un groupe tassé se disperse. Deux habitants bloqués près du tas de bûches reprennent la marche.
+- L’arrivée se mesure au sol.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-21`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Déblocage des parcours posé. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : replacement hors navmesh
+
+L’auteur demande un gestionnaire d’erreur sur le placement. Les habitants peuvent se pousser hors du navmesh.
+
+Décisions :
+
+- Après l’écart entre corps, un gestionnaire voit tous les habitants.
+- Un habitant hors mesh revient sur la case valide la plus proche.
+- Un habitant déjà sur le mesh y reste.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-22`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Replacement hors navmesh posé. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : demi-tour face à face
+
+L’auteur demande que, lorsque deux habitants ou plus se font face, l’un des deux fasse demi-tour.
+
+Décisions :
+
+- Deux marcheurs qui se dirigent l’un vers l’autre forment un face-à-face.
+- Celui dont l’identifiant est le plus haut cède : il pivote, puis recule.
+- Un voisin à l’arrêt ne force pas ce demi-tour.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-23`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Demi-tour face à face posé. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : écart entre chemins
+
+L’auteur constate que les garde-fous laissent encore des blocages, et demande que deux chemins ne puissent pas être plus proches l’un de l’autre que deux rayons d’emprise d’agent.
+
+Décisions :
+
+- Deux chemins restent à au moins deux rayons d’emprise, `0,98 m`.
+- Une nouvelle route évite les chemins déjà réservés ; une destination de flânerie ne se pose pas dessus.
+- Un plan se calcule à la fois.
+- Si le pas droit vers le waypoint quitte le mesh, le marcheur contourne et reprend sa route.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-24`, `NMH-25`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Écart entre chemins et pas hors mesh posés. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture étape 1 : marche, flaques, rivière, météo
+
+L’auteur valide `NMH-6`, `MFP-4`, la rivière et la météo.
+
+Décisions :
+
+- La marche des habitants tient, jour et nuit.
+- Les flaques de pluie tiennent.
+- La rivière et les essais météo tiennent.
+
+L’étape 2 n’est pas commencée.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. `NMH-6`, `MFP-4`, rivière et météo validés. L’étape 2 attend d’être ouverte.
+
+## 2026-12-26 — Relecture étape 1 : forêt mixte
+
+L’auteur valide le sapin `r8-v8`, la petite forêt mixte de la colline gauche, et la pose organique des assets de terrain.
+
+L’étape 2 n’est pas commencée.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. `NMH-6`, `MFP-4`, rivière, météo et forêt mixte validés. L’étape 2 attend d’être ouverte.

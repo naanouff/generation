@@ -97,7 +97,17 @@ export function createMatteMaterialOptions(
       metallic: 0,
       emissiveColor: [glow[0], glow[1], glow[2], 1],
       pbrKhrExtensionFlags: { ...CORE_PBR_KHR_FLAGS },
-      ...(name === 'ValleyGrass' ? { windStrength: 0.22 } : {}),
+      ...(name === 'ValleyGrass'
+        ? {
+            windStrength: 0.22,
+            trampler0: [0, 0, 0, 0],
+            trampler1: [0, 0, 0, 0],
+            trampler2: [0, 0, 0, 0],
+            trampler3: [0, 0, 0, 0],
+            trampler4: [0, 0, 0, 0],
+            trampler5: [0, 0, 0, 0],
+          }
+        : {}),
       ...(name === 'ValleyGround' || name === 'ValleyGrass'
         ? { weatherWet: 0, weatherSnow: 0 }
         : {}),
@@ -190,6 +200,19 @@ export function setValleyWaterCaustics(resourceManager: ResourceManager, enabled
   const material = cache.get('ValleyWater');
   if (!material) return;
   material.properties.set('weatherClear', enabled ? 1 : 0);
+  resourceManager.updateMaterialUniforms(material);
+}
+
+export function setValleyGrassTramplers(
+  resourceManager: ResourceManager,
+  tramplers: ReadonlyArray<readonly [number, number, number, number]>
+): void {
+  const material = cache.get('ValleyGrass');
+  if (!material) return;
+  for (let index = 0; index < 6; index += 1) {
+    const trampler = tramplers[index] ?? [0, 0, 0, 0];
+    material.properties.set(`trampler${index}`, [trampler[0], trampler[1], trampler[2], trampler[3]]);
+  }
   resourceManager.updateMaterialUniforms(material);
 }
 

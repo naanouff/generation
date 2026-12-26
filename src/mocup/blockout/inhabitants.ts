@@ -4,6 +4,7 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import { CAMP } from '../layout';
+import { attachInhabitantAgents } from '../navRuntime';
 import { spawnCharacterInhabitants } from './inhabitantModels';
 import { type ValleyHeightfield } from './valleyHeight';
 
@@ -14,7 +15,15 @@ export async function buildInhabitants(
   device: GPUDevice,
   field: ValleyHeightfield
 ): Promise<void> {
-  await spawnCharacterInhabitants(scene, world, resourceManager, device, field, CAMP.inhabitants);
+  const entities = await spawnCharacterInhabitants(
+    scene,
+    world,
+    resourceManager,
+    device,
+    field,
+    CAMP.inhabitants
+  );
+  attachInhabitantAgents(world, entities);
 }
 
 export function inhabitantCount(): number {

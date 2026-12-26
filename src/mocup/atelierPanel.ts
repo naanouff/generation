@@ -49,6 +49,10 @@ export function mountAtelierPanel(
   const shadows = required<HTMLInputElement>('#render-shadows');
   const hbao = required<HTMLInputElement>('#render-hbao');
   const debugVisible = required<HTMLInputElement>('#debug-visible');
+  const debugNavmesh = required<HTMLInputElement>('#debug-navmesh');
+  const debugVision = required<HTMLInputElement>('#debug-vision');
+  const debugWaypoints = required<HTMLInputElement>('#debug-waypoints');
+  const debugFootprint = required<HTMLInputElement>('#debug-footprint');
 
   grassDistance.min = String(GRASS_DRAW_DISTANCE_MIN);
   grassDistance.max = String(GRASS_DRAW_DISTANCE_MAX);
@@ -92,6 +96,14 @@ export function mountAtelierPanel(
   shadows.addEventListener('change', () => emit({ shadows: shadows.checked }));
   hbao.addEventListener('change', () => emit({ hbao: hbao.checked }));
   debugVisible.addEventListener('change', () => emit({ debugVisible: debugVisible.checked }));
+  debugNavmesh.addEventListener('change', () => emit({ navMeshVisible: debugNavmesh.checked }));
+  debugVision.addEventListener('change', () => emit({ agentVisionVisible: debugVision.checked }));
+  debugWaypoints.addEventListener('change', () =>
+    emit({ agentWaypointsVisible: debugWaypoints.checked })
+  );
+  debugFootprint.addEventListener('change', () =>
+    emit({ agentFootprintVisible: debugFootprint.checked })
+  );
 
   grassDensity.addEventListener('input', () => {
     grassDensityReadout.textContent = `${grassDensity.value} %`;
@@ -164,6 +176,10 @@ export function mountAtelierPanel(
       shadows.checked = settings.shadows;
       hbao.checked = settings.hbao;
       debugVisible.checked = settings.debugVisible;
+      debugNavmesh.checked = settings.navMeshVisible;
+      debugVision.checked = settings.agentVisionVisible;
+      debugWaypoints.checked = settings.agentWaypointsVisible;
+      debugFootprint.checked = settings.agentFootprintVisible;
     },
     tickDebug() {
       if (debug.hidden) return;

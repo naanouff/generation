@@ -23,6 +23,10 @@ describe('atelier mockup settings', () => {
     expect(DEFAULT_MOCKUP_SETTINGS.hbao).toBe(true);
     expect(DEFAULT_MOCKUP_SETTINGS.panelOpen).toBe(true);
     expect(DEFAULT_MOCKUP_SETTINGS.debugVisible).toBe(true);
+    expect(DEFAULT_MOCKUP_SETTINGS.navMeshVisible).toBe(false);
+    expect(DEFAULT_MOCKUP_SETTINGS.agentVisionVisible).toBe(false);
+    expect(DEFAULT_MOCKUP_SETTINGS.agentWaypointsVisible).toBe(false);
+    expect(DEFAULT_MOCKUP_SETTINGS.agentFootprintVisible).toBe(false);
   });
 
   it('round-trips settings through storage and falls back when the entry is broken', () => {
@@ -37,6 +41,21 @@ describe('atelier mockup settings', () => {
     saveMockupSettings(saved, storage);
     expect(storage.getItem(ATELIER_STORAGE_KEY)).toBeTruthy();
     expect(loadMockupSettings(storage)).toEqual(clampMockupSettings(saved));
+
+    saveMockupSettings(
+      {
+        ...DEFAULT_MOCKUP_SETTINGS,
+        navMeshVisible: true,
+        agentVisionVisible: true,
+        agentWaypointsVisible: true,
+        agentFootprintVisible: true,
+      },
+      storage
+    );
+    expect(loadMockupSettings(storage).navMeshVisible).toBe(true);
+    expect(loadMockupSettings(storage).agentVisionVisible).toBe(true);
+    expect(loadMockupSettings(storage).agentWaypointsVisible).toBe(true);
+    expect(loadMockupSettings(storage).agentFootprintVisible).toBe(true);
 
     storage.setItem(ATELIER_STORAGE_KEY, '{not-json');
     expect(loadMockupSettings(storage)).toEqual(DEFAULT_MOCKUP_SETTINGS);

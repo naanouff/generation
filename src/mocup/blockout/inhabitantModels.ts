@@ -16,11 +16,13 @@ import type { InhabitantBody, InhabitantLayout, InhabitantRole } from '../layout
 import { skinnedPropMaterial } from './materials';
 import { retargetIdleClip } from './retargetIdleClip';
 import { parseSkinnedGlb, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
+import { InhabitantLookComponent } from './inhabitantLook';
 import { applyPose } from './spawn';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 export const ADULT_GROUND_SINK = 0.02;
 export const MALE_IDLE_CLIP = 'Short_Breathe_and_Look_Around';
+export const WALK_CLIP = 'Walking';
 export const ADOLESCENT_SCALE = 0.9;
 export const CHILD_SCALE = 0.72;
 
@@ -40,6 +42,22 @@ export function characterModelForPerson(person: InhabitantLayout): CharacterMode
 
 export function characterIdleClipForRole(_role: InhabitantRole): string {
   return MALE_IDLE_CLIP;
+}
+
+export function characterWalkClipForRole(_role: InhabitantRole): string {
+  return WALK_CLIP;
+}
+
+export function assembleCharacterClips(
+  body: InhabitantBody,
+  nativeClips: readonly SkinnedGlbClip[],
+  retargetedIdle: SkinnedGlbClip
+): SkinnedGlbClip[] {
+  const walk = clipNamed(nativeClips, WALK_CLIP);
+  if (body === MALE_MODEL.id) {
+    return [retargetedIdle, walk, ...nativeClips.filter((clip) => clip.name !== MALE_IDLE_CLIP && clip.name !== WALK_CLIP)];
+  }
+  return [retargetedIdle, walk];
 }
 
 export function characterScaleForModel(id: InhabitantBody): number {
@@ -73,11 +91,12 @@ export async function spawnCharacterInhabitants(
   device: GPUDevice,
   field: ValleyHeightfield,
   people: readonly InhabitantLayout[]
-): Promise<void> {
+): Promise<number[]> {
   const skinnedCache = new Map<string, Awaited<ReturnType<typeof loadUploadedSkinnedCharacter>>>();
   const maleSource = await loadUploadedSkinnedCharacter(resourceManager, device, MALE_MODEL);
   skinnedCache.set(MALE_MODEL.id, maleSource);
   const maleIdle = idleClipFrom(maleSource.parsed.clips, MALE_IDLE_CLIP);
+  const entities: number[] = [];
 
   for (const [index, person] of people.entries()) {
     const model = characterModelForPerson(person);
@@ -90,10 +109,11 @@ export async function spawnCharacterInhabitants(
       skinnedCache.set(model.id, loaded);
     }
 
-    const clips =
+    const idleClip =
       model.id === MALE_MODEL.id
-        ? loaded.parsed.clips
-        : [retargetIdleClip(maleSource.parsed.nodes, maleIdle, loaded.parsed.nodes)];
+        ? idleClipFrom(loaded.parsed.clips, MALE_IDLE_CLIP)
+        : retargetIdleClip(maleSource.parsed.nodes, maleIdle, loaded.parsed.nodes);
+    const clips = assembleCharacterClips(model.id, loaded.parsed.clips, idleClip);
 
     const pose = characterPlacement({
       groundY,
@@ -104,18 +124,22 @@ export async function spawnCharacterInhabitants(
       yaw: person.yaw,
       scale: characterScaleForModel(model.id),
     });
-    spawnSkinnedAdult(
-      scene,
-      world,
-      resourceManager,
-      device,
-      `Inhabitant${index}`,
-      loaded,
-      pose,
-      clips,
-      idleClipName
+    entities.push(
+      spawnSkinnedAdult(
+        scene,
+        world,
+        resourceManager,
+        device,
+        `Inhabitant${index}`,
+        loaded,
+        pose,
+        clips,
+        idleClipName
+      )
     );
   }
+
+  return entities;
 }
 
 function idleClipFrom(clips: SkinnedGlbClip[], name: string): SkinnedGlbClip {
@@ -136,7 +160,7 @@ function spawnSkinnedAdult(
   pose: { x: number; y: number; z: number; yaw: number; scale: number },
   clips: SkinnedGlbClip[],
   idleClip: string
-): void {
+): number {
   resourceManager.uploadMesh(loaded.mesh);
   const root = new SceneNode(name, world);
   scene.add(root);
@@ -197,6 +221,21 @@ function spawnSkinnedAdult(
     player.nodeEntityByGltfIndex.set(gltfIndex, node.entityId);
   }
   world.addComponent(root.entityId, player);
+  const neck = nodes.find((_, index) => loaded.parsed.nodes[index]?.name === 'neck');
+  const head = nodes.find((_, index) => loaded.parsed.nodes[index]?.name === 'Head');
+  if (!neck || !head) {
+    throw new Error('Le squelette du personnage n’a pas de cou ou de tête.');
+  }
+  world.addComponent(root.entityId, new InhabitantLookComponent(neck.entityId, head.entityId));
+  return root.entityId;
+}
+
+function clipNamed(clips: readonly SkinnedGlbClip[], name: string): SkinnedGlbClip {
+  const clip = clips.find((entry) => entry.name === name);
+  if (!clip) {
+    throw new Error(`Le clip ${name} est absent du modèle.`);
+  }
+  return clip;
 }
 
 function applyNodeBindPose(
