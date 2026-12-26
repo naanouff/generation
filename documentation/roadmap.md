@@ -15,7 +15,7 @@ flowchart TD
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 1. Maquette DA w3dts validée. Étape 1.5 en relecture : optimisation, avant l’étape 2. L’étape 2 n’est pas commencée. État courant : [README.md](README.md).
+**Maintenant :** étape 1. Maquette DA w3dts validée. Étape 1.5 validée. Correctif des blocages d’habitants en cours. L’étape 2 n’est pas commencée. État courant : [README.md](README.md).
 
 ## Étape 1 — Définition, spécification, maquette DA
 
@@ -54,7 +54,7 @@ Plan : [mocup/optimisation.md](mocup/optimisation.md). Sprint : [mocup/sprint-op
 
 **Critère de passage :** les captures se reconnaissent, et la maquette charge et tourne plus léger.
 
-**État :** en relecture.
+**État :** validée.
 
 ## Étape 2 — Définition, spécification, maquette gameplay
 

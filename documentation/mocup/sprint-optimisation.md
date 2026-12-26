@@ -1,6 +1,6 @@
 # Sprint — Optimisation (`MOP`)
 
-**Statut :** en relecture  
+**Statut :** `MOP-0` à `MOP-5` et `MOP-7` validés ; `MOP-6` abandonné  
 **Date :** 2026-12-26  
 **Branche :** `feature/etape-1-5-optimisation`  
 **Étape :** 1.5, correctif de l’étape 1
@@ -66,7 +66,7 @@ Pas de test GPU.
 | **MOP-4** | Passe Blender : paliers, WebP, clips inutiles retirés | MOP-3 | ✅ |
 | **MOP-5** | Chargement parallèle des GLB | MOP-0 | ✅ |
 | **MOP-6** | Coût par image : ciel, lumière, panneau | MOP-1 | abandonné |
-| **MOP-7** | Mesure de sortie et relecture | MOP-4, MOP-5, MOP-6 | en relecture |
+| **MOP-7** | Mesure de sortie et relecture | MOP-4, MOP-5, MOP-6 | ✅ |
 
 ## Détail
 
@@ -124,7 +124,7 @@ Pas de test GPU.
 
 Ouvrir la maquette jour, vue de gestion puis zoom camp. Remesurer le même protocole.
 
-Mesure faite. Relecture de l’auteur encore due.
+Mesure faite. L’auteur a validé la relecture. La [PR #5](https://github.com/naanouff/generation/pull/5) est fusionnée dans `develop`.
 
 La passe tient si :
 
