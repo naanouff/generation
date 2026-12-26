@@ -54,6 +54,27 @@ describe('inhabitant wander', () => {
     ).toBe(false);
   });
 
+  it('keeps an agent ready to pick while another plan is pending', () => {
+    const ready = stepWanderPause({
+      arrived: true,
+      waitRemaining: 0.01,
+      deltaTime: 0.02,
+      pauseSeconds: 1.4,
+    });
+    const held = stepWanderPause({
+      arrived: true,
+      waitRemaining: ready.waitRemaining,
+      ready: ready.ready,
+      deltaTime: 0.2,
+      pauseSeconds: 1.4,
+    });
+
+    expect(ready.pickNext).toBe(true);
+    expect(ready.ready).toBe(true);
+    expect(held.pickNext).toBe(true);
+    expect(held.waitRemaining).toBe(0);
+  });
+
   it('asks for a new destination when the path is missing after a failed route', () => {
     expect(
       agentNeedsNewDestination({

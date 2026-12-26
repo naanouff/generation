@@ -1309,6 +1309,19 @@ Décisions :
 
 Le correctif des blocages d’habitants continue sur `fix/habitants-blocage`, rebasée sur `develop` à jour. L’étape 2 n’est pas commencée.
 
+## 2026-12-26 — Navmesh : garde-fou des marcheurs bloqués
+
+L’auteur demande d’implémenter le sprint des blocages. Branche `fix/habitants-blocage`.
+
+Livré :
+
+- `inhabitantStall.ts` : un marcheur sans progrès de `0,05 m` pendant 2 s est signalé ;
+- replan immédiat, sans pause, avec la position des autres comme réserve ;
+- pause retenue : un habitant prêt ne relance pas ses 1,4 s ;
+- recul du face-à-face borné à 2,5 s, ou arrêté si le pas arrière quitte le mesh.
+
+`tsc` et les 233 tests passent. `NMH-30` attend la relecture auteur. L’étape 2 n’est pas commencée.
+
 ## État après ces échanges
 
-Étape 1 : maquette DA validée. Étape 1.5 validée, sprint `MOP`. Correctif des blocages d’habitants préparé, sprint `NMH-26` à `NMH-30`. L’étape 2 n’est pas commencée.
+Étape 1 : maquette DA validée. Étape 1.5 validée, sprint `MOP`. Correctif des blocages d’habitants posé, `NMH-30` en relecture. L’étape 2 n’est pas commencée.

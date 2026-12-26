@@ -1,6 +1,6 @@
 # Sprint — Navmesh habitants (`NMH`)
 
-**Statut :** `NMH-1` à `NMH-25` validés ; `NMH-26` à `NMH-30` à faire  
+**Statut :** `NMH-1` à `NMH-29` faits ; `NMH-30` attend la relecture auteur  
 **Date :** 2026-12-26  
 **Branche :** `feature/etape-1-navmesh-habitants` ; correctif des blocages sur `fix/habitants-blocage`  
 **Étape :** 1
@@ -167,11 +167,11 @@ Pas de test GPU. Le dosage du pli d’herbe se lit dans le navigateur.
 | **NMH-23** | Faire demi-tour quand deux habitants se font face | NMH-21 | ✅ |
 | **NMH-24** | Deux chemins restent à deux rayons d’emprise | NMH-20 | ✅ |
 | **NMH-25** | Reprendre la marche quand le pas quitte le mesh | NMH-21 | ✅ |
-| **NMH-26** | Garde-fou de progrès : repérer un marcheur qui n’avance plus | NMH-25 | à faire |
-| **NMH-27** | Replanifier un marcheur bloqué par un habitant à l’arrêt | NMH-26 | à faire |
-| **NMH-28** | Ne pas relancer la pause d’un habitant retenu | NMH-24 | à faire |
-| **NMH-29** | Borner le recul du face-à-face | NMH-23, NMH-26 | à faire |
-| **NMH-30** | Relecture navigateur des blocages | NMH-26 à NMH-29 | à faire |
+| **NMH-26** | Garde-fou de progrès : repérer un marcheur qui n’avance plus | NMH-25 | ✅ |
+| **NMH-27** | Replanifier un marcheur bloqué par un habitant à l’arrêt | NMH-26 | ✅ |
+| **NMH-28** | Ne pas relancer la pause d’un habitant retenu | NMH-24 | ✅ |
+| **NMH-29** | Borner le recul du face-à-face | NMH-23, NMH-26 | ✅ |
+| **NMH-30** | Relecture navigateur des blocages | NMH-26 à NMH-29 | en relecture |
 
 ## Détail
 
@@ -402,34 +402,36 @@ Un pas droit vers le waypoint peut quitter le navmesh alors que les deux bouts r
 
 L’auteur constate encore des marcheurs bloqués par un habitant à l’arrêt sur leur chemin. Diagnostic : [navmesh-habitants.md](navmesh-habitants.md#blocages).
 
-- [ ] Module pur `inhabitantStall.ts` : `stepStallWatch(state, { waypointIndex, distance, deltaTime })` rend `{ state, stalled }`.
-- [ ] Le compteur repart quand le waypoint change, ou quand la distance baisse d’au moins `STALL_PROGRESS`, `0,05 m`.
-- [ ] `stalled` passe à vrai après `STALL_SECONDS`, environ 2 s, plus long qu’un pivot sur place.
-- [ ] Tests d’abord, rouges.
+- [x] Module pur `inhabitantStall.ts` : `stepStallWatch(state, { waypointIndex, distance, deltaTime })` rend `{ state, stalled }`.
+- [x] Le compteur repart quand le waypoint change, ou quand la distance baisse d’au moins `STALL_PROGRESS`, `0,05 m`.
+- [x] `stalled` passe à vrai après `STALL_SECONDS`, environ 2 s, plus long qu’un pivot sur place.
+- [x] Tests d’abord, rouges.
 
 ### NMH-27 — Replan du marcheur bloqué
 
-- [ ] `CampFollow` tient le garde-fou de chaque marcheur.
-- [ ] Un marcheur `stalled` saute la pause du wander : chemin vidé, plan demandé tout de suite, avec la position des autres comme réserve.
-- [ ] Test runtime : deux agents, B à l’arrêt sur le chemin de A. Après quelques secondes simulées, A a une nouvelle route et a avancé.
+- [x] `CampFollow` tient le garde-fou de chaque marcheur.
+- [x] Un marcheur `stalled` saute la pause du wander : chemin vidé, plan demandé tout de suite, avec la position des autres comme réserve.
+- [x] Test runtime : deux agents, B à l’arrêt sur le chemin de A. Après quelques secondes simulées, A a une nouvelle route et a avancé.
 
 ### NMH-28 — Pause retenue
 
 Un habitant prêt (`pickNext`), retenu parce qu’un autre plan est en cours, retombe à `waitRemaining` 0. L’image suivante relance une pause complète de 1,4 s.
 
-- [ ] Un état « prêt » distinct, au lieu de lire `waitRemaining <= 0` comme le début d’une pause.
-- [ ] Test d’abord, rouge.
+- [x] Un état « prêt » distinct, au lieu de lire `waitRemaining <= 0` comme le début d’une pause.
+- [x] Test d’abord, rouge.
 
 ### NMH-29 — Recul borné
 
-- [ ] Le recul du face-à-face s’arrête après `YIELD_MAX_SECONDS`, environ 1,5 s.
-- [ ] Il s’arrête aussi dès que le pas arrière est refusé : hutte, pierre, bord du mesh.
-- [ ] L’habitant reprend son chemin. S’il reste coincé, `NMH-26` prend le relais.
-- [ ] Tests d’abord, rouges.
+- [x] Le recul du face-à-face s’arrête après `YIELD_MAX_SECONDS`, `2,5 s`, assez pour le demi-tour puis quelques pas.
+- [x] Il s’arrête aussi dès que le pas arrière est refusé : hutte, pierre, bord du mesh.
+- [x] L’habitant reprend son chemin. S’il reste coincé, `NMH-26` prend le relais.
+- [x] Tests d’abord, rouges.
 
 ### NMH-30 — Relecture des blocages
 
 Ouvrir la maquette, zoom camp, Debug Waypoints et Emprise. Regarder environ trois minutes.
+
+`tsc` et les 233 tests passent. Relecture de l’auteur encore due.
 
 La passe tient si :
 

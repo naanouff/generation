@@ -33,10 +33,16 @@ import {
 import { avoidInhabitantStep } from './blockout/inhabitantAvoidance';
 import {
   refreshFacingYields,
+  releaseFacingYield,
   stepFacingTurnBack,
   type FacingAgent,
   type FacingYield,
 } from './blockout/inhabitantFacing';
+import {
+  createStallWatch,
+  stepStallWatch,
+  type StallWatchState,
+} from './blockout/inhabitantStall';
 import { restoreInhabitantPlacements } from './blockout/inhabitantPlacementGuard';
 import {
   AGENT_SEPARATION,
@@ -68,6 +74,8 @@ export type ValleyNavRuntime = {
   planner: CampNavPlanner | null;
   pendingPlans: Map<number, number>;
   facingYields: Map<number, FacingYield>;
+  stallWatches: Map<number, StallWatchState>;
+  stalled: Set<number>;
 };
 
 export function createValleyNavRuntime(field: ValleyHeightfield): ValleyNavRuntime {
@@ -84,6 +92,8 @@ export function createValleyNavRuntime(field: ValleyHeightfield): ValleyNavRunti
     planner: null,
     pendingPlans: new Map(),
     facingYields: new Map(),
+    stallWatches: new Map(),
+    stalled: new Set(),
   };
 }
 
@@ -159,6 +169,7 @@ function createApplyCampNavPlanSystem(runtime: ValleyNavRuntime): System {
 
 function createWanderSystem(runtime: ValleyNavRuntime): System {
   const waits = new Map<number, number>();
+  const ready = new Map<number, boolean>();
 
   return (world, deltaTime) => {
     const planner = runtime.planner;
@@ -169,18 +180,23 @@ function createWanderSystem(runtime: ValleyNavRuntime): System {
       NavAgentComponent,
     ]);
     for (const [entity, [transform, agent]] of agents.iter()) {
-      const pause = stepWanderPause({
-        arrived: agentNeedsNewDestination({
-          destination: agent.destination,
-          pathLength: agent.path.length,
-          pathIndex: agent.pathIndex,
-          pathPending: runtime.pendingPlans.has(entity),
-        }),
-        waitRemaining: waits.get(entity) ?? 0,
-        deltaTime,
-        pauseSeconds: WANDER_PAUSE_SECONDS,
-      });
+      const stalled = runtime.stalled.has(entity);
+      const pause = stalled
+        ? { waitRemaining: 0, pickNext: true, ready: true }
+        : stepWanderPause({
+            arrived: agentNeedsNewDestination({
+              destination: agent.destination,
+              pathLength: agent.path.length,
+              pathIndex: agent.pathIndex,
+              pathPending: runtime.pendingPlans.has(entity),
+            }),
+            waitRemaining: waits.get(entity) ?? 0,
+            ready: ready.get(entity) ?? false,
+            deltaTime,
+            pauseSeconds: WANDER_PAUSE_SECONDS,
+          });
       waits.set(entity, pause.waitRemaining);
+      ready.set(entity, pause.ready);
       if (!pause.pickNext || runtime.pendingPlans.size > 0) continue;
 
       const requestId = planner.requestPlan(
@@ -189,6 +205,10 @@ function createWanderSystem(runtime: ValleyNavRuntime): System {
         reservedPathsFor(agents, entity)
       );
       runtime.pendingPlans.set(entity, requestId);
+      runtime.stalled.delete(entity);
+      runtime.stallWatches.delete(entity);
+      ready.set(entity, false);
+      waits.set(entity, 0);
       agent.path.length = 0;
       agent.pathIndex = 0;
     }
@@ -241,11 +261,12 @@ function createCampFollowSystem(
           agent.pathIndex < agent.path.length,
       });
     }
-    refreshFacingYields(facing, runtime.facingYields);
+    refreshFacingYields(facing, runtime.facingYields, deltaTime);
 
     for (const [entity, [transform, agent]] of agents.iter()) {
       if (!agent.destination || runtime.pendingPlans.has(entity)) {
         translating.set(entity, false);
+        runtime.stallWatches.delete(entity);
         continue;
       }
 
@@ -259,10 +280,13 @@ function createCampFollowSystem(
           deltaTime,
           turnRate: BODY_TURN_RATE,
         });
-        const next =
-          isWalkable && !isWalkable(turned.position.x, turned.position.z)
-            ? { x: transform.position[0], z: transform.position[2] }
-            : turned.position;
+        const blocked = Boolean(
+          turned.translating && isWalkable && !isWalkable(turned.position.x, turned.position.z)
+        );
+        if (blocked) releaseFacingYield(runtime.facingYields, entity);
+        const next = blocked
+          ? { x: transform.position[0], z: transform.position[2] }
+          : turned.position;
         movers.push({
           entity,
           transform,
@@ -270,7 +294,7 @@ function createCampFollowSystem(
           intended: next,
           y: transform.position[1],
           yaw: turned.yaw,
-          translating: turned.translating && next.x === turned.position.x && next.z === turned.position.z,
+          translating: turned.translating && !blocked,
         });
         continue;
       }
@@ -346,6 +370,26 @@ function createCampFollowSystem(
           mover.transform.position[2] !== mover.from.z
       );
       mover.transform.updateLocalTransform();
+    }
+
+    for (const [entity, [transform, agent]] of agents.iter()) {
+      const walking =
+        Boolean(agent.destination) &&
+        !runtime.pendingPlans.has(entity) &&
+        agent.path.length > 0 &&
+        agent.pathIndex < agent.path.length;
+      if (!walking) {
+        runtime.stallWatches.delete(entity);
+        continue;
+      }
+      const waypoint = agent.path[agent.pathIndex]!;
+      const watched = stepStallWatch(runtime.stallWatches.get(entity) ?? createStallWatch(), {
+        waypointIndex: agent.pathIndex,
+        distance: Math.hypot(waypoint[0]! - transform.position[0], waypoint[2]! - transform.position[2]),
+        deltaTime,
+      });
+      runtime.stallWatches.set(entity, watched.state);
+      if (watched.stalled) runtime.stalled.add(entity);
     }
   };
 }

@@ -5,6 +5,7 @@ import {
   FACE_RANGE,
   agentsFaceEachOther,
   chooseFacingYielders,
+  YIELD_MAX_SECONDS,
   refreshFacingYields,
   stepFacingTurnBack,
   type FacingAgent,
@@ -80,6 +81,33 @@ describe('inhabitant facing', () => {
 
     expect(walking.translating).toBe(true);
     expect(walking.position.x).toBeGreaterThan(1.1);
+  });
+
+  it('ends a yield after the maximum duration', () => {
+    const left = walker(1, -1.1, 0, Math.PI / 2, [[2, 0, 0]]);
+    const right = walker(2, 1.1, 0, -Math.PI / 2, [[-2, 0, 0]]);
+    const yields = new Map<number, FacingYield>();
+
+    refreshFacingYields([left, right], yields, 0);
+    expect(yields.has(2)).toBe(true);
+
+    refreshFacingYields([left, right], yields, YIELD_MAX_SECONDS);
+    expect(yields.has(2)).toBe(false);
+
+    refreshFacingYields([left, right], yields, STEP);
+    expect(yields.has(2)).toBe(false);
+  });
+
+  it('ends a yield when the back step is blocked', () => {
+    const left = walker(1, -1.1, 0, Math.PI / 2, [[2, 0, 0]]);
+    const right = walker(2, 1.1, 0, -Math.PI / 2, [[-2, 0, 0]]);
+    const yields = new Map<number, FacingYield>();
+
+    refreshFacingYields([left, right], yields, 0);
+    expect(yields.has(2)).toBe(true);
+
+    refreshFacingYields([left, right], yields, STEP, new Set([2]));
+    expect(yields.has(2)).toBe(false);
   });
 
   it('makes one of two facing inhabitants turn around in a corridor too narrow to pass', () => {
