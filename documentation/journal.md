@@ -1,4 +1,4 @@
-# Journal des échanges — Génération
+# Journal des échanges — Tison
 
 Mémoire des décisions. Les idées encore ouvertes sont dans [idees.md](idees.md). L’ordre de travail est dans la [roadmap](roadmap.md).
 
@@ -77,3 +77,893 @@ Livré : [CONTRIBUTING.md](../CONTRIBUTING.md), règles Cursor, workflows gitflo
 ## État après ces échanges
 
 Étape 1 en cours. Définition macro consignée. Prochaine production de l’étape : spécification, puis maquette DA.
+
+## 2026-12-25 — Premier commit du dépôt
+
+Le dépôt GitHub était vide. Premier commit poussé sur `main`, branche `develop` créée, `develop` définie comme branche par défaut.
+
+Pas de PR : `main` et `develop` pointaient sur le même commit. La suite du travail passe par `feature/*` vers `develop`.
+
+## 2026-12-25 — Début de l’étape 1
+
+Décision : ouvrir le dossier des maquettes et commencer l’étape 1.
+
+Livré :
+
+- [etape-1.md](etape-1.md) — spécification de la maquette DA.
+- [mocup/](mocup/README.md) — dossier des maquettes.
+
+Prochaine production : la scène w3dts de la vallée néolithique.
+
+## État après ces échanges
+
+Étape 1 en cours. Définition et spécification consignées. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — Références de l’auteur
+
+Références données :
+
+- **Banished :** survie d’un petit groupe jusqu’à un village autonome et florissant. Plaisir de la survie, puis de faire grandir la colonie en nombre et en capacité.
+- **Civilization III, IV et V :** gestion du territoire, évolution culturelle et technologique, parties de plusieurs dizaines d’heures. La victoire contre les autres joueurs intéresse moins.
+
+Conséquences consignées dans le [cadrage](cadrage.md) :
+
+- le plaisir central est survivre, puis prospérer ;
+- la croissance se mesure en habitants et en capacité ;
+- le territoire se gère sur le lieu, sans conquête contre d’autres joueurs ;
+- la partie vise une durée longue, solo.
+
+## État après ces échanges
+
+Étape 1 en cours. Références de plaisir consignées. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — Direction artistique Nintendo
+
+Décision d’auteur : fan des univers Nintendo pour la DA. Univers non réaliste, coloré, « simpliste ».
+
+Conséquences consignées :
+
+- langage visuel seulement, sans reprendre de personnages, logos ou mondes Nintendo ;
+- 3D colorée, formes simples, lecture immédiate ;
+- la palette néolithique devient vive : verts francs, terre chaude, ciel clair, feu orange ;
+- le photoréalisme n’est plus la voie.
+
+Mise à jour : [cadrage.md](cadrage.md), [etape-1.md](etape-1.md), [mocup/README.md](mocup/README.md).
+
+## État après ces échanges
+
+Étape 1 en cours. DA Nintendo consignée. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — Personnages simplistes
+
+Décision d’auteur : personnages simplistes, sans ultra-réalisme.
+
+Première lecture trop pauvre : cela ne veut pas dire des bonhommes bâton.
+
+Correction : personnages stylisés et simplifiés, avec corps, vêtements, coiffure et outil lisibles. Habitants du monde Nintendo-like, pas des bâtons, pas de l’ultra-réalisme.
+
+Consigné dans le cadrage, la spécification d’étape 1 et le dossier des maquettes.
+
+## État après ces échanges
+
+Étape 1 en cours. Personnages stylisés consignés. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — Prompts Gemini pour la DA
+
+Décision : écrire des prompts Gemini pour produire des illustrations d’aide à la décision, avant la scène w3dts.
+
+Livré : [mocup/prompts-gemini-da.md](mocup/prompts-gemini-da.md) — socle commun, vue jour, nuit, planche personnages, comparaison de caméra, zoom camp.
+
+Ces images ne sont pas des assets du jeu.
+
+## État après ces échanges
+
+Étape 1 en cours. Prompts DA prêts. Prochaine production : générer les illustrations, puis trancher, puis maquette w3dts.
+
+## 2026-12-25 — Illustrations Gemini reçues
+
+Six planches reçues et rangées dans [mocup/illustrations/](mocup/illustrations/README.md).
+
+Lecture proposée, non encore validée :
+
+- le look coloré et les habitants stylisés tiennent ;
+- jour et nuit du même lieu tiennent ;
+- la vue haute lit mieux la colonie que le plan trop proche ;
+- le ton est très cozy, à équilibrer plus tard avec la survie.
+
+## État après ces échanges
+
+Étape 1 en cours. Illustrations consignées. En attente de décision d’auteur sur la DA.
+
+## 2026-12-25 — Cible DA acceptée, runtime à baisser
+
+Décision d’auteur : les illustrations Gemini sont une bonne cible.
+
+Réserve : il faudra probablement revoir à la baisse pour un jeu 3D navigateur.
+
+Conséquence : la cible d’ambiance est figée. La maquette w3dts reprend palette, habitants et vue de colonie, avec moins de props, une végétation plus simple et moins de détail peint.
+
+## État après ces échanges
+
+Étape 1 en cours. Cible DA acceptée. Prochaine production : maquette w3dts allégée.
+
+## 2026-12-25 — Prompts de niveau de détail 3D web
+
+Demande : proposer des prompts à partir de la cible pour voir le détail 3D possible en temps réel navigateur.
+
+Livré : [mocup/prompts-gemini-runtime-3d.md](mocup/prompts-gemini-runtime-3d.md) — triptyque A/B/C, puis nuit, personnages et zoom du niveau retenu.
+
+## État après ces échanges
+
+Étape 1 en cours. Prompts runtime prêts. Prochaine production : générer le triptyque des trois niveaux.
+
+## 2026-12-25 — Planches runtime 3D reçues
+
+Sept planches rangées dans [mocup/illustrations/runtime/](mocup/illustrations/runtime/README.md).
+
+Lecture proposée, non encore validée :
+
+- A reste charmant, trop dense si tout le décor suit ce niveau ;
+- B est le compromis proposé pour le navigateur ;
+- C lit la colonie, mais le lieu devient trop pauvre.
+
+Ces images imitent de la 3D. Elles ne mesurent pas le coût réel w3dts.
+
+## État après ces échanges
+
+Étape 1 en cours. Planches runtime consignées. En attente de validation du niveau de détail.
+
+## 2026-12-25 — Niveau B retenu
+
+Décision d’auteur : le niveau B ne semble pas si mal. Il devient le budget visuel de la maquette 3D navigateur.
+
+A reste trop dense. C reste trop pauvre.
+
+## État après ces échanges
+
+Étape 1 en cours. Budget B retenu. Prochaine production : maquette w3dts.
+
+## 2026-12-25 — Test B lissé, sans low-poly
+
+Demande : un test de rendu lissé, sans le côté low-poly.
+
+Livré : prompt R7 dans [mocup/prompts-gemini-runtime-3d.md](mocup/prompts-gemini-runtime-3d.md). Budget B conservé. Facettes interdites.
+
+## État après ces échanges
+
+Étape 1 en cours. Budget B retenu. Test lissé à générer avant la maquette w3dts.
+
+## 2026-12-25 — Image R7 reçue
+
+Planche rangée : [mocup/illustrations/runtime/r7-niveau-b-lisse.jpg](mocup/illustrations/runtime/r7-niveau-b-lisse.jpg).
+
+Constat : l’image est presque identique à `r2`. Le rendu lissé sans low-poly n’apparaît pas vraiment. Gemini a probablement suivi la référence jointe.
+
+## État après ces échanges
+
+Étape 1 en cours. Budget B retenu. Test lissé non concluant.
+
+## 2026-12-25 — Relance B lissé reçue
+
+Planche rangée : [mocup/illustrations/runtime/r8-relance-b-lisse.jpg](mocup/illustrations/runtime/r8-relance-b-lisse.jpg).
+
+Constat : cette fois le rendu est lissé. Arbres ronds, collines douces, habitants sans facettes, lieu encore désirable.
+
+Réserve : le camp a changé. Abris ronds, plus d’arbres, herbe et fleurs plus peintes que B.
+
+Lecture proposée, non encore validée : garder le budget B, viser le lissage de `r8` pour la maquette w3dts.
+
+## 2026-12-25 — Look B lissé retenu
+
+Décision d’auteur : ok.
+
+Conséquences :
+
+- budget visuel B conservé ;
+- maquette w3dts en rendu lissé, comme `r8`, sans facettes low-poly ;
+- densité de `r8` écartée : trop d’arbres, herbe et fleurs trop peintes.
+
+Prochaine production : la scène w3dts de la vallée néolithique.
+
+## État après ces échanges
+
+Étape 1 en cours. Budget B lissé retenu. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — Comment modéliser la maquette
+
+Demande : pratiquement, comment on modélise la suite.
+
+Proposition, non encore validée : blockout dans w3dts. Terrain et rivière du moteur, camp et habitants en primitives lisses assemblées, matériaux couleur. Pas de Blender, Meshy ni GLB à cette étape. Les assets finaux restent à l’étape 5.
+
+## 2026-12-25 — Méthode de blockout validée, sprint maquette
+
+Décision d’auteur : la méthode de blockout est parfaite.
+
+Demande : préparer le sprint d’implémentation de la maquette.
+
+Livré : [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md) — tickets `MDA-0` à `MDA-9`.
+
+## État après ces échanges
+
+Étape 1 en cours. Sprint maquette prêt. Prochaine production : `MDA-1`, socle Vite + canvas w3dts.
+
+## 2026-12-25 — Illustrations retenues dans la documentation
+
+Demande : utiliser les illustrations retenues pour illustrer le README et la documentation.
+
+Livré : les planches retenues s’affichent dans [README.md](../README.md) et dans la documentation. Cible : `01`, `02`, `03`, `04`, `05`. Budget : `r2`, lissage `r8`, nuit `r4`, habitants `r5`, zoom `r6`. Les comparaisons A, C et `r7` restent dans la galerie runtime.
+
+## État après ces échanges
+
+Étape 1 en cours. Documentation illustrée. Prochaine production : `MDA-1`, socle Vite + canvas w3dts.
+
+## 2026-12-25 — Titre et logo : Tison
+
+Décision d’auteur : remplacer le titre de travail **Génération**.
+
+Titre retenu : **Tison**. Un tison garde le feu d’un foyer à l’autre. Il tient le camp, la lignée et le temps long, sans nommer une seule ère.
+
+Logo retenu : emblème d’un feu dans un cercle de pierres, plus le mot **Tison**. Fichiers : [`public/brand/`](../public/brand/).
+
+Écartés pour collision proche : Lignée / Lignées, Braises, Génération, Millennia, Âtre, Foyer, Hearth / Kindling.
+
+Conséquences :
+
+- le dossier local et le dépôt Git restent `generation` ;
+- l’id interne `generation_valley` reste inchangé ;
+- la maquette 3D reste sans HUD de marque.
+
+Livré : [identite.md](identite.md), logo SVG, titre et favicon de la maquette.
+
+## État après ces échanges
+
+Étape 1 en cours. Titre **Tison** et logo consignés. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — Maquette DA w3dts
+
+Demande : implémenter la maquette. w3dts via les paquets npm de production.
+
+Livré : page Vite, canvas w3dts, vallée, rivière, camp, habitants, caméra de gestion, bascule Jour / Nuit.
+
+Paquets : `@naanouff/w3dts-core` `0.0.38`, `@naanouff/w3dts-terrain` `0.0.28`, `@naanouff/w3dts-logger` `0.0.23`, `@naanouff/w3dts-input` `0.0.22`.
+
+`MDA-1` à `MDA-8` faits. `MDA-9` attend la relecture de l’auteur. L’étape 2 n’est pas commencée.
+
+## État après ces échanges
+
+Étape 1 en cours. Maquette DA ouverte. L’auteur tranche le plaisir de regard.
+
+## 2026-12-25 — Logo : piste 04 retenue
+
+Quatre explorations plus travaillées : géométrique, linéaire, artisanal, symbole dynamique. Planche : [identite/explorations-logo.jpg](identite/explorations-logo.jpg).
+
+Hésitation d’auteur entre 02 et 04. 02 faisait le pont du néolithique vers le futur.
+
+Décision : **04. Symbole dynamique**. Priorité à la lisibilité et à la DA colorée.
+
+Livré : SVG alignés sur 04 dans [`public/brand/`](../public/brand/), [identite.md](identite.md) mis à jour.
+
+## État après ces échanges
+
+Étape 1 en cours. Logo 04 retenu. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — SVG officiel du logo Tison
+
+L’auteur fournit le SVG définitif du logo : flamme dégradée, cercle de pierres, mot **Tison** vectorisé.
+
+Livré : [`public/brand/tison-logo.svg`](../public/brand/tison-logo.svg), plus l’emblème et le favicon dérivés du même dessin.
+
+## État après ces échanges
+
+Étape 1 en cours. Logo SVG officiel en place. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — Lit de rivière
+
+L’auteur juge la maquette un bon point de départ. Le lit se lisait comme un ruban bleu irrégulier, avec un arbre dans l’eau.
+
+Livré : tracé lissé, eau dans le chenal, berges de sable, arbres et rochers hors du lit.
+
+`MDA-9` attend toujours la relecture de l’auteur.
+
+## État après ces échanges
+
+Étape 1 en cours. Lit de rivière repris. L’auteur tranche le plaisir de regard.
+
+## 2026-12-25 — Elevation map et berges
+
+L’auteur demande une elevation map : la rivière de la cuvette montait, descendait, puis remontait.
+
+Contrainte ajoutée : pour lire les berges, le niveau **0** reste **sous** le plan d’eau. Le lit est sous l’eau, la berge traverse le plan d’eau, la terrasse du camp est au-dessus.
+
+Planches : [elevation-map-proposee.png](mocup/elevation-map-proposee.png), [elevation-map-coupe-berges.png](mocup/elevation-map-coupe-berges.png). Pas encore posée dans la maquette.
+
+## 2026-12-25 — Elevation map dans la maquette
+
+L’auteur demande de tester la carte dans la maquette 3D.
+
+Livré : thalweg nord-sud qui descend, plan d’eau au-dessus de 0, lit sous l’eau, berges qui sortent de la rivière, terrasse du camp. Bake toujours amorcé par `@naanouff/w3dts-terrain`. Caméra recentrée sur la terrasse.
+
+`MDA-9` attend toujours la relecture de l’auteur.
+
+## État après ces échanges
+
+Étape 1 en cours. Elevation map visible dans la maquette, jour et nuit. L’auteur tranche le plaisir de regard.
+
+## 2026-12-25 — Plateau du village et plafond 6 m
+
+L’auteur annote la carte : plateaux hachurés de part et d’autre de la rivière, village à plat. Hauteur max **6 m** au lieu de 12.
+
+Livré dans la maquette : plateau est pour le camp, plateau ouest en face, rives plus basses, plafond à 6 m. Coupe et carte mises à jour.
+
+## État après ces échanges
+
+Étape 1 en cours. Village sur plateau, relief plafonné à 6 m. L’auteur tranche le plaisir de regard.
+
+## 2026-12-25 — Relief organique
+
+L’auteur juge le terrain trop peu organique. La terre sous le village et les berges ne doivent pas être des meshes. Pour l’instant, le travail porte sur le relief, pas sur les détails du sol.
+
+Livré : sol du camp et berges dans le heightfield, rivière en ruban d’eau seulement, landes plus vallonnées hors du pad du village, plafond toujours à 6 m. Cartes : [elevation-map-proposee.png](mocup/elevation-map-proposee.png), [elevation-map-coupe-berges.png](mocup/elevation-map-coupe-berges.png).
+
+## État après ces échanges
+
+Étape 1 en cours. Relief de vallée repris. L’auteur tranche le plaisir de regard.
+
+## 2026-12-25 — Village plat et berges basses
+
+L’auteur compare à l’artwork : relief moins prononcé, village entièrement sur du plat. Les berges font **20 à 60 cm** de haut.
+
+Livré : pad du village coplanaire, berges basses dans le heightfield, landes douces autour. Le plan d’eau reste au-dessus du niveau 0. Cartes mises à jour.
+
+## État après ces échanges
+
+Étape 1 en cours. Village à plat, berges de 20 à 60 cm. L’auteur tranche le plaisir de regard.
+
+## 2026-12-25 — Détails de sol
+
+L’auteur juge le relief bien mieux. Prochaine étape : chemins, berges, variation de couleur dans l’herbe.
+
+Méthode retenue : couleurs de sommets sur le heightfield, sans mesh de détail au sol, sans texture peinte. Plan : [mocup/details-sol.md](mocup/details-sol.md). Sprint : [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md). Pas encore posé dans la maquette.
+
+## État après ces échanges
+
+Étape 1 en cours. Relief tenu. Sprint `MDS` prêt. L’auteur lance l’implémentation quand il le décide.
+
+## 2026-12-25 — Sol peint sur le heightfield
+
+L’auteur demande d’implémenter les détails de sol.
+
+Livré : terre du village, chemins de terre battue, berges sable, variation d’herbe, par couleurs de sommets. Pas de mesh de détail au sol. Résolution du heightfield portée à 193 pour lire les chemins.
+
+## État après ces échanges
+
+Étape 1 en cours. Sol lisible dans la maquette, jour et nuit. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Finesse du sol
+
+L’auteur juge le premier sol un bon début, trop loin du détail de l’artwork : herbe délavée, berges trop larges, clairière en aplat, chemins trop faibles.
+
+Livré : herbe olive en taches, liseré de berge étroit, clairière au bord irrégulier, chemins plus sombres. Lumière de jour moins lavée pour garder le chroma. Résolution du heightfield portée à 257. Toujours sans mesh de détail au sol, sans brins ni fleurs.
+
+## État après ces échanges
+
+Étape 1 en cours. Sol repris pour retrouver la finesse de l’artwork. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Bords de sol au pixel
+
+L’auteur constate, au zoom camp, des escaliers verts sur les bords de clairière. Il demande parfois une transition douce, parfois un bord franc.
+
+Méthode retenue : un seul mesh de vallée ; masques évalués au pixel depuis la position monde ; fondu court sur la clairière ; bords plus francs sur chemins et berges. Pas de mesh de détail au sol.
+
+Livré : graphe `ValleyGroundPBR`, fonction `valley_ground_look`, sommets de vallée blancs. Le contrat CPU des masques reste dans les tests.
+
+## État après ces échanges
+
+Étape 1 en cours. Bords de sol évalués au pixel. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Test Meshy de l’homme adulte
+
+L’auteur dépose un essai Meshy : [mocup/models/caveman_adult_male.glb](mocup/models/caveman_adult_male.glb).
+
+Constat : silhouette chibi lisible, plus habitant que les capsules. Texture cartoon. Palette sombre, fourrure lourde, métier peu lisible, fichier d’environ 7,1 Mo, rig et animations hors besoin de l’étape 1.
+
+Décision d’auteur : consigner le test et le verdict, sans poser le GLB dans la maquette. La méthode de blockout reste. Les habitants GLB attendent l’étape 5. Note : [mocup/models/README.md](mocup/models/README.md).
+
+## État après ces échanges
+
+Étape 1 en cours. Test Meshy consigné, maquette inchangée. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Sol organique
+
+L’auteur juge les bords nets, trop proches de coups de pinceau. Il demande un sol plus organique, comme l’artwork.
+
+Livré : clairière en lobes d’usage, anses d’herbe, chemins plus larges près du feu et des portes, teinte de terre usée, berge irrégulière, terre marbrée. Toujours un seul mesh, masques au pixel, sans brins ni fleurs.
+
+## État après ces échanges
+
+Étape 1 en cours. Sol organique posé dans la maquette. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Sol en taches
+
+L’auteur constate que le sol n’a pas encore le rendu en taches de l’artwork.
+
+Livré : herbe en plaques sombres et claires, clairière en taches de terre avec herbe restante, chemins en taches d’usure. Toujours un seul mesh, masques au pixel, sans brins ni fleurs.
+
+## 2026-12-25 — Relief aux transitions de tache
+
+L’auteur trouve les taches pas mal, et demande un relief de normale à chaque transition, pour voir.
+
+Livré : les mêmes masques portent une hauteur de tache. Le shader en tire une normale et la branche sur le PBR. Le heightfield ne change pas. Le village reste à plat.
+
+L’auteur aime ce relief et le garde.
+
+## État après ces échanges
+
+Étape 1 en cours. Relief de lumière aux transitions de tache gardé. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Ombres et HBAO
+
+L’auteur valide le jour et la nuit. Il constate que les ombres manquent, et demande aussi le HBAO.
+
+Livré : ombres directionnelles simples sur la vallée, soleil hors zénith pour qu’elles restent lisibles. Le graphe de la maquette ajoute le HBAO. Les lumières sont rattachées à la scène pour que leur transformée monde suive le soleil. Le ciel jour / nuit accepté reste.
+
+## État après ces échanges
+
+Étape 1 en cours. Ombres simples et HBAO posés. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Cycle automatique de la skybox
+
+L’auteur garde la bascule jour / nuit, et demande en plus le cycle automatique de la skybox.
+
+Livré : l’heure du ciel avance toute seule, le soleil, les ombres, le feu et le dégradé suivent. Les boutons Jour et Nuit sautent encore aux heures acceptées, 11 h et 22 h. Un jour de maquette dure huit minutes.
+
+## État après ces échanges
+
+Étape 1 en cours. Cycle de skybox posé, bascule jour / nuit conservée. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Herbe dense en relief
+
+L’auteur demande de l’herbe en relief sur la prairie : plus l’herbe du terrain est sombre, plus l’herbe est haute. Il précise ensuite un champ dense, comme une prairie couverte.
+
+Livré : un champ de brins sur l’herbe peinte. La hauteur suit la luminance du sol. Pas de brin sur la terre du village, les chemins, les berges ni l’eau. Le heightfield ne bouge pas. Le relief de tache reste.
+
+## État après ces échanges
+
+Étape 1 en cours. Herbe dense en relief posée. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Plan d’optimisation de l’herbe
+
+L’auteur demande comment un jeu comme Zelda limite le coût de l’herbe, puis un plan d’amélioration.
+
+Constat : le champ actuel est un mesh unique, trop lourd au chargement et en mémoire. La vue de gestion voit toute la vallée : on ne peut pas couper l’herbe lointaine comme dans un jeu à hauteur d’homme.
+
+Plan : touffe instanciée, cases hors-champ, LOD selon le zoom, densité utile seulement si le look le permet. Vent et package végétation restent hors passe. Implémentation non commencée.
+
+## État après ces échanges
+
+Étape 1 en cours. Plan d’optimisation de l’herbe consigné. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Herbe instanciée
+
+L’auteur valide le plan d’optimisation et demande de commencer.
+
+Livré : une touffe unique, répétée par instances w3dts. Hauteur et couleur par instance. La vallée est découpée en cases. Au zoom camp, les cases lointaines passent en couche plus légère. En vue de gestion, le tapis reste dense. En vue de gestion, le p95 de frame revient près de 10 ms.
+
+## État après ces échanges
+
+Étape 1 en cours. Herbe instanciée posée. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Inventaire de l’artwork r8
+
+L’auteur demande la liste de tous les assets et personnages présents dans [mocup/illustrations/runtime/r8-relance-b-lisse.jpg](mocup/illustrations/runtime/r8-relance-b-lisse.jpg).
+
+Livré : [mocup/illustrations/runtime/r8-inventaire.md](mocup/illustrations/runtime/r8-inventaire.md) — cinq habitants, trois huttes, feu, stocks, séchoir, lieu, végétation, rochers, ciel. Planche d’aide à la décision. Pas des assets du jeu. Densité de `r8` toujours écartée.
+
+## État après ces échanges
+
+Étape 1 en cours. Inventaire `r8` consigné. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Prompts fond blanc des assets r8
+
+L’auteur demande un prompt sur fond blanc pour chaque asset de `r8`. Les personnages restent de côté.
+
+Livré : [mocup/prompts-gemini-assets-r8.md](mocup/prompts-gemini-assets-r8.md) — socle commun, un prompt par asset de l’inventaire, hors habitants. Images d’aide à la décision. Pas des assets du jeu.
+
+## État après ces échanges
+
+Étape 1 en cours. Prompts d’assets `r8` prêts. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Couleur et longueur des brins
+
+L’auteur demande que la couleur et la longueur des brins suivent l’herbe peinte du terrain : plus le sol est sombre, plus l’herbe est longue.
+
+Livré : les brins prennent le look live du sol, plus le vert menthe éclairci. La hauteur suit la luminance de cette peinture. Village, chemins, berges et eau restent dégagés.
+
+## État après ces échanges
+
+Étape 1 en cours. Couleur et longueur des brins calées sur le sol. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Terre nue et vent dans l’herbe
+
+L’auteur refuse l’herbe dans la terre, puis demande d’animer le champ avec des ondes de vent, comme un champ de blé au printemps.
+
+Livré : plus aucun brin dans la clairière, les chemins, les berges ni l’eau. Le vertex shader couche les brins en ondes voyageuses. La prairie reste dense hors de la terre.
+
+## État après ces échanges
+
+Étape 1 en cours. Terre du camp nue, herbe animée par le vent. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Lumière de l’herbe des deux côtés
+
+L’auteur constate qu’un côté de la vallée rend la prairie claire et l’autre sombre, puis demande de corriger.
+
+Livré : les normales vers le ciel restent vers le ciel sur les deux faces des brins. La prairie garde la même lecture de jour en tournant la caméra. Le sol, vu d’une seule face, ne change pas.
+
+## État après ces échanges
+
+Étape 1 en cours. Herbe éclairée des deux côtés. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Planches d’assets r8 dans la documentation
+
+L’auteur envoie les fiches fond blanc des assets de `r8`, puis demande de bien les exploiter dans la documentation.
+
+Livré : vingt-trois fiches rangées dans [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md), une par asset hors habitants. L’[inventaire r8](mocup/illustrations/runtime/r8-inventaire.md) montre chaque fiche à côté de son identifiant. La spécification, le cadrage, le sol et les index s’en servent pour lire le camp, le lieu et la terre. Ce ne sont pas des assets du jeu. La maquette reste en blockout.
+
+Encore absents : personnages, ciel `r8-c1`, lumière `r8-c2`.
+
+## État après ces échanges
+
+Étape 1 en cours. Fiches d’assets `r8` rangées et affichées. Ciel et lumière encore absents. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Budget tri / quad des fiches r8
+
+L’auteur demande le budget triangles / quads de chaque prop, puis de l’ajouter aux fiches d’assets.
+
+Livré : chaque fiche de [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md) porte son plafond. L’[inventaire r8](mocup/illustrations/runtime/r8-inventaire.md) reprend les mêmes chiffres. Un quad d’auteur = 2 triangles GPU. Sol, colline, rivière, ciel et lumière : 0 mesh de prop. Les props hors herbe restent vers 20 200 tris en densité B. L’herbe de la maquette reste le coût dominant, 641 224 tris. La maquette reste en blockout.
+
+## État après ces échanges
+
+Étape 1 en cours. Budget tri / quad porté sur les fiches `r8`. Ciel et lumière encore absents. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Plan d’atelier UI de la maquette
+
+L’auteur demande un plan d’UI/UX pour gérer la maquette : lumière jour / nuit / cycle, densité d’herbe et draw distance, frame debug et FPS. Il retient ensuite un panneau d’atelier discret et masquable, avec pause et curseur d’heure, masque et vent d’herbe, ombres et HBAO, presets caméra, persistance navigateur.
+
+Livré : [mocup/atelier-ui.md](mocup/atelier-ui.md) et [mocup/sprint-atelier-ui.md](mocup/sprint-atelier-ui.md). Tickets `MUI-0` consigné. Implémentation à venir. L’atelier reste hors HUD de jeu : Masquer rend la vallée à nu pour la relecture DA.
+
+## État après ces échanges
+
+Étape 1 en cours. Plan et sprint de l’atelier UI consignés. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Atelier UI de la maquette
+
+L’auteur valide le plan et demande l’implémentation.
+
+Livré : panneau d’atelier masquable. Auto, Jour, Nuit, pause et curseur d’heure. Herbe visible, densité, draw distance et vent. Ombres et HBAO. Vue de gestion, zoom camp, reset. Compteur FPS. Les réglages restent dans le navigateur. Masquer rend la vallée à nu.
+
+## État après ces échanges
+
+Étape 1 en cours. Atelier UI posé. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Foyer r8 sans flammes
+
+L’auteur remplace la fiche du foyer par une version sans feu, plus simple à modeler.
+
+Livré : [mocup/illustrations/assets-r8/r8-f1-foyer.png](mocup/illustrations/assets-r8/r8-f1-foyer.png) montre le cercle de pierres et le bois croisé, sans flammes ni fumée. L’inventaire, les prompts et les fiches suivent. Sur `r8`, le feu central garde ses flammes. La maquette reste en blockout.
+
+## État après ces échanges
+
+Étape 1 en cours. Fiche `r8-f1` sans flammes. Ciel et lumière encore absents. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Huttes de la maquette
+
+L’auteur demande de remplacer les huttes de blocking par les modèles.
+
+Livré : les trois abris du camp portent les GLB `r8-h1`, `r8-h3` et `r8-h2`. Chaque mesh applique la rotation du nœud glTF, se pose au sol, et garde sa texture. Le feu, les stocks, les arbres et les habitants restent en primitives. Les autres props `r8` attendent.
+
+## État après ces échanges
+
+Étape 1 en cours. Huttes `r8` posées dans le camp. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Huttes un peu dans le sol
+
+L’auteur demande de descendre un tout petit peu les huttes dans le sol.
+
+Livré : chaque hutte s’enfonce de 8 cm. La base n’est plus pile sur le plan du village.
+
+## État après ces échanges
+
+Étape 1 en cours. Huttes `r8` légèrement enfoncées. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Blocking remplacé par les assets r8
+
+L’auteur demande de remplacer le blocking par les assets IA, comme pour les huttes.
+
+Livré : le foyer `r8-f1`, le tas de bûches `r8-s2`, les paniers `r8-s4`, les arbres `r8-v1` et les blocs `r8-r1` prennent la place des primitives. La flamme et la lumière du feu restent, hors mesh. Les habitants restent en capsules : aucun GLB `r8` de personnage. L’herbe garde le champ instancié. Fagot, petit tas, séchoir, aire, pierre de taille, buissons, fleurs et cailloux attendent : ils n’avaient pas de blocking à remplacer.
+
+## État après ces échanges
+
+Étape 1 en cours. Blocking du camp, des arbres et des rochers remplacé par les GLB `r8`. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Six corps types pour les habitants
+
+L’auteur propose d’avancer sur les personnages : six avatars types, sans vêtement — homme et femme, adulte, adolescent, enfant. Les vêtements viendraient par-dessus, adaptés aux ères. Chaque avatar serait un humanoïde skinné, tous avec le même squelette.
+
+Lecture : le découpage corps / vêtement tient pour une colonie qui traverse les ères. Le même squelette sert les animations. Les proportions d’os suivent l’âge et le sexe. En jeu, le métier reste lisible par le vêtement, la coiffure et l’outil, comme dans le [cadrage](cadrage.md). Les corps nus restent une base de modelage. Les planches `03` et `r5` montrent déjà adulte homme, adulte femme et enfant ; l’adolescent est nouveau. `r8` ne montre que des adultes.
+
+Proposition, non encore validée. La maquette garde les capsules. Les GLB d’habitants restent hors maquette jusqu’à l’étape 5, sauf décision contraire. Prochaine piste d’aide à la décision : fiches fond blanc des six corps, puis un essai skinné.
+
+## État après ces échanges
+
+Étape 1 en cours. Proposition de six corps types ouverte. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Fiches des corps types
+
+L’auteur demande une fiche pour travailler les personnages, comme pour les assets.
+
+Livré : [mocup/prompts-gemini-personnages.md](mocup/prompts-gemini-personnages.md) — socle commun, six prompts, un corps à la fois. Fond blanc, T-pose, face profil dos. Short de modelage uni, sans vêtement de camp, sans métier, sans outil. Références : planches `03` et `r5`. Images d’aide à la décision. Pas des assets du jeu. La maquette garde les capsules.
+
+## État après ces échanges
+
+Étape 1 en cours. Prompts des six corps types prêts. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Fiches des corps types reçues
+
+L’auteur envoie les six planches de corps types, puis demande de les ranger et de découper face, profil et arrière.
+
+Livré : [mocup/illustrations/corps-types/](mocup/illustrations/corps-types/README.md) — six fiches, dix-huit vues. Adulte et adolescent restent proches. L’enfant se lit à la tête et aux membres. Les adultes sont plus longs que les planches `03` et `r5`. Images d’aide à la décision. Pas des assets du jeu. La maquette garde les capsules.
+
+## État après ces échanges
+
+Étape 1 en cours. Six fiches de corps types rangées. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Feu de camp en particules
+
+L’auteur demande d’utiliser les particules pour le feu du feu de camp.
+
+Livré : le foyer `r8-f1` garde le cercle de pierres et le bois croisé. La flamme et la fumée viennent de `@naanouff/w3dts-particles` `0.1.5` : deux émetteurs, billboards cylindriques, passe transparente. La lumière ponctuelle du feu reste, surtout utile la nuit.
+
+## État après ces échanges
+
+Étape 1 en cours. Feu de camp en particules w3dts. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Feu cartoon, transparence et tempo
+
+L’auteur voit des problèmes de transparence, un feu trop peu cartoon, et une animation trop rapide pour le feu et la fumée.
+
+Livré : le graphe de particules reprend l’alpha d’instance, un masque plus net et des aplats de couleur. La flamme reste orange, la fumée laisse voir le camp. Le feu et la fumée montent plus lentement.
+
+## État après ces échanges
+
+Étape 1 en cours. Feu de camp en particules, plus cartoon, plus lent, transparence relue. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Carré de transparence du feu
+
+L’auteur voit encore un rectangle sombre autour de la fumée et des flammes.
+
+Cause : le HBAO lisait les normales des billboards transparents, puis assombrissait toute la carte carrée.
+
+Livré : le HBAO se calcule sur le G-buffer opaque. La flamme et la fumée se dessinent ensuite, sans tampon de normales. Le contact au sol du HBAO reste.
+
+## État après ces échanges
+
+Étape 1 en cours. Feu de camp sans carré de transparence. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Corps adultes dans la maquette
+
+L’auteur demande de remplacer le blocking de l’homme et de la femme adultes.
+
+Livré : les quatre adultes du camp portent les GLB `corps-h-adulte` et `corps-f-adulte`. Le porteur de bois et le chasseur sont des hommes. La cueilleuse et la personne au feu sont des femmes. L’enfant reste en capsule. Les corps gardent la pose de modelage, bras ouverts. Copies runtime : `public/models/`.
+
+## État après ces échanges
+
+Étape 1 en cours. Adultes de la maquette en corps types. L’enfant reste en capsule. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Respiration de l’homme
+
+L’auteur demande d’utiliser l’animation de respiration normalement présente sur l’homme.
+
+Livré : le porteur de bois et le chasseur jouent en boucle `Short_Breathe_and_Look_Around` du GLB `corps-h-adulte`, avec skinning GPU w3dts. Les femmes restent en pose de modelage : leur GLB n’a pas ce clip. L’enfant reste en capsule.
+
+## État après ces échanges
+
+Étape 1 en cours. Hommes de la maquette en respiration. Femmes encore en pose de modelage. L’enfant reste en capsule. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Idle retargeté sur les femmes
+
+L’auteur demande de retargeter l’idle sur les autres types de personnage.
+
+Livré : la cueilleuse et la personne au feu jouent le même `Short_Breathe_and_Look_Around`, retargeté par nom d’os depuis `corps-h-adulte`. Les rotations suivent l’écart de pose de bind. Les hanches gardent le déplacement relatif. L’enfant reste en capsule.
+
+## État après ces échanges
+
+Étape 1 en cours. Adultes de la maquette en idle retargeté. L’enfant reste en capsule. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Six corps types dans la maquette
+
+L’auteur indique que tous les types de personnage sont disponibles, et demande de finaliser le remplacement du blocking.
+
+Livré : le camp porte les six GLB de corps types, un de chaque. La personne au feu est une femme adulte. Le porteur de bois est un homme adolescent. La cueilleuse est une femme adolescente. Le chasseur est un homme adulte. Les deux enfants portent le garçon et la fille. Plus aucune capsule. Tous jouent `Short_Breathe_and_Look_Around`, retargeté depuis l’homme adulte. Les GLB sortant tous vers 1,9 m, les adolescents sont à 0,9 et les enfants à 0,72. Copies runtime : `public/models/`.
+
+## État après ces échanges
+
+Étape 1 en cours. Six corps types dans la maquette, idle retargeté. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Semis de prairie
+
+L’auteur demande, de la même façon que l’herbe mais en plus petite quantité, de faire apparaître des petits cailloux, des buissons, des pierres et des fleurs dans l’herbe sur le terrain.
+
+Livré : un semis instancié pose `r8-r2`, `r8-v2`, `r8-l3` et `r8-v4` seulement là où l’herbe pousse. La terre du village, les chemins, les berges et l’eau restent nues. La densité reste loin sous celle des brins, et loin sous celle de `r8`. Copies runtime : `public/models/`.
+
+## État après ces échanges
+
+Étape 1 en cours. Semis de prairie dans la maquette. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Vent sur les fleurs, les buissons et les arbres
+
+L’auteur demande si l’on peut animer les marguerites, les buissons et les arbres, puis dit d’essayer. Les GLB `r8` de végétation n’ont ni squelette ni clip.
+
+Livré : le même vent que l’herbe couche les fleurs, les buissons et le feuillage des arbres. La base reste plantée. Les fleurs bougent le plus, les buissons moins, les arbres surtout en cime. Cailloux, pierres, rochers et huttes restent immobiles. La case Vent de l’atelier coupe aussi ce vent.
+
+## État après ces échanges
+
+Étape 1 en cours. Vent sur les fleurs, les buissons et les arbres. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Relecture de la maquette DA
+
+L’auteur valide les quatre relectures encore ouvertes :
+
+- `MDA-9` — maquette DA d’ensemble ;
+- `MDS-3` — sol, taches, herbe ;
+- `MHP-5` — densité et coût du champ d’herbe ;
+- `MUI-5` — atelier masquable.
+
+Le critère de passage de l’étape 1 tient : la maquette donne envie de poser les yeux sur le lieu et d’y jouer plus tard. L’étape 2 n’est pas commencée.
+
+Restent hors de cette validation, sans la bloquer : vêtements et outils des habitants, stocks de peaux et de nourriture, GLB `r8` encore hors scène, fiches ciel et lumière, option isométrique, ton des crises.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. L’étape 2 attend d’être ouverte.
+
+## 2026-12-25 — Navmesh et déplacement aléatoire
+
+L’auteur demande le prochain plan : exploiter le package navmesh pour le déplacement des personnages, en commençant par une marche aléatoire.
+
+Décision : rester en étape 1. Le déplacement sert la relecture du camp, hors boucle de jeu. Le navmesh calcule les trajets. Les agents suivent le chemin. Premier jet : les six habitants du camp, zone marchable du village, clip `Walking`, idle à l’arrêt.
+
+Livré : [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md), [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md). Tickets `NMH-1` à `NMH-6` à faire. Branche prévue : `feature/etape-1-navmesh-habitants`.
+
+Hors de ce premier jet : marche dans toute la vallée, évitement entre habitants, `Running`, overlay de debug, FSM de patrouille, physique de colonie.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Plan et sprint navmesh habitants prêts. L’étape 2 n’est pas commencée.
+
+## 2026-12-25 — Paufinage ciel, météo et rivière
+
+Avant d’ouvrir l’étape 2, l’auteur demande de paufiner la maquette : pas de nuage dans la skybox, étoiles de nuit sans scintillement, premiers tests de météo (pluie, brouillard, neige) avec impact sur l’atmosphère et le terrain, et une eau de rivière travaillée.
+
+Livré : skybox sans nuage, étoiles immobiles, rivière animée par un graphe d’eau, atelier météo Clair / Pluie / Brouillard / Neige. La pluie mouille le sol, la neige le blanchit, le brouillard voile le lointain. Ce sont des essais de relecture, pas une simulation de jeu.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Paufinage ciel, météo et rivière posé. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Pluie et neige sur la vallée
+
+L’auteur constate que la pluie et la neige ne tombent que sur une bande étroite. L’émetteur partage le même tirage pour décider l’émission et l’angle de chute : avec un faible taux, toutes les gouttes partent dans la même direction.
+
+Livré : la pluie et la neige tombent sur la vallée visible, plus seulement sur le camp. Ce sont toujours des essais de relecture.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Paufinage ciel, météo et rivière posé. La pluie et la neige couvrent la vallée. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Plan des flaques de pluie
+
+L’auteur demande si des flaques peuvent apparaître pendant la pluie, dans l’herbe et dans la terre, via le système de décalque. Le moteur a déjà `DecalComponent` et une passe `02b_Decals`. Le `layerMask` n’est pas lu. Un masque de layer, s’il existait, laisserait le sol caché sous les brins.
+
+Décision : essai dans la maquette, seulement sous Pluie, seulement sur la terre nue — village, chemins, berges. L’herbe reste en place, sans trouée.
+
+Livré : [mocup/flaques-pluie.md](mocup/flaques-pluie.md), [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md). Ticket `MFP-0` consigné. Tickets `MFP-1` à `MFP-4` à faire. Branche prévue : `feature/etape-1-flaques-pluie`.
+
+Hors de ce premier jet : flaques dans l’herbe, reflet PBR, boue simulée, assets d’étape 5.
+
+## 2026-12-26 — Flaques de pluie posées
+
+L’auteur demande d’implémenter les flaques dans la branche actuelle, `feature/etape-1-atelier-ui`.
+
+Livré : douze décalques w3dts sur la terre nue du village, des chemins et des berges. Ils n’apparaissent que sous Pluie. L’herbe, le temps clair, le brouillard et la neige restent sans flaque. Le sol mouillé actuel tient. Tickets `MFP-1` à `MFP-3` posés. `MFP-4` attend la relecture de l’auteur.
+
+Hors de cette passe : flaques dans l’herbe, reflet PBR, boue simulée, assets d’étape 5.
+
+## 2026-12-26 — Flaques cartoon, reflet du ciel
+
+L’auteur demande des flaques plus cartoon, avec un reflet du ciel. Le décalque n’écrit que l’albédo.
+
+Livré : texture procédurale cyan, liseré bleu, taches blanches de ciel. Toujours seulement sous Pluie, sur la terre nue. `MFP-4` attend encore la relecture de l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Paufinage ciel, météo et rivière posé. La pluie et la neige couvrent la vallée. Flaques de pluie cartoon posées sous Pluie, sur la terre nue, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Rivière plus basse, plus large
+
+L’auteur finalise la rivière : transparence, reflet, écume de berge, courant dans le sens du lit, quelques pierres dans le lit. L’eau s’arrêtait avant les rives, puis elle passait au-dessus des berges.
+
+Livré : plan d’eau baissé de 50 cm, lit abaissé avec lui, berges et prairie tenues. Le plan dépasse les berges pour rejoindre les rives. L’eau reste transparente, le courant suit le lit, l’écume se pose sur les berges, quelques pierres restent dans le lit.
+
+## 2026-12-26 — Berges tenues sous le plan baissé
+
+L’auteur constate que le niveau d’eau n’a pas baissé. Le lit et le pied des berges avaient suivi le plan : la rive restait à la même hauteur relative.
+
+Livré : berges et prairie restent sur l’ancien profil. Seul le lit se creuse sous le plan baissé. L’eau siège environ 50 cm sous l’ancienne ligne de rive, et les berges se lisent au-dessus de l’eau.
+
+## 2026-12-26 — Rides, fond déformé, caustiques
+
+L’auteur valide la hauteur d’eau. Les ondulations restaient des bandes régulières, le fond ne se déformait pas, et le temps clair n’avait pas de caustiques.
+
+Livré : rides organiques sur un plan d’eau découpé en travers, réfraction du lit et des pierres, caustiques seulement sous Clair. Pluie, brouillard et neige les éteignent.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Rivière baissée, rides organiques, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Flaques d’eau PBR, plus de tas de neige
+
+L’auteur constate que les flaques cartoon, cyan et taches blanches, ressemblent à des tas de neige. Le reflet doit venir de la roughness PBR et du ciel dans l’eau.
+
+Livré : meshes d’eau transparents, albédo sombre, roughness basse, IOR `1.33`. Le ciel se reflète par l’IBL. Toujours seulement sous Pluie, sur la terre nue. Clair les éteint. `MFP-4` attend encore la relecture de l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Flaques d’eau PBR posées sous Pluie, sur la terre nue, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Flaques variées, relief de bord
+
+L’auteur valide le rendu d’eau. Il demande d’éviter n fois la même flaque, et d’ajouter un petit relief de normale sur le bord.
+
+Livré : une graine stable par flaque, silhouette procédurale unique, nmap de bord. Toujours seulement sous Pluie, sur la terre nue. `MFP-4` attend encore la relecture de l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Flaques d’eau PBR variées, relief de bord, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Écume de berge, profondeur, terre mouillée
+
+L’auteur demande de l’écume au contact des berges, une eau cristalline et bleue sur les bords et plus verdâtre au centre, et une terre plus foncée sous l’eau jusqu’au niveau des berges.
+
+Livré : écume au contact des rives, transparence et couleur selon la profondeur, lit et pied de berge assombris jusqu’à la ligne d’eau.
+
+## 2026-12-26 — Grosses pierres dans les virages
+
+L’auteur veut masquer un peu le changement de direction de l’eau. Il marque trois virages. Il demande ensuite des tailles et des rotations plus organiques, et de l’écume au contact de ces pierres.
+
+Livré : un gros bloc `r8-r1` sur l’extérieur de chaque virage marqué, taille et rotation variées, écume autour du contact avec l’eau.
+
+## 2026-12-26 — Nénuphares sur la rivière
+
+L’auteur a ajouté l’asset `r8-v6-nenuphar`. Il demande d’en poser quelques-uns sur l’eau. Il précise ensuite que, contrairement aux autres plantes, ils ne bougent pas avec le vent, mais avec les ondulations de l’eau.
+
+Livré : quelques nénuphares `r8-v6` flottent sur la rivière, hors des pierres de virage. Chaque pad suit les mêmes rides que le plan d’eau. Le vent de la prairie ne les couche pas.
+
+## 2026-12-26 — Iris et joncs le long des berges
+
+L’auteur demande des iris et des joncs le long des berges. Il précise ensuite que ce sont des plantes semi-aquatiques, plus proches de l’eau, avec de l’aléatoire de taille et de rotation. Les joncs peuvent mesurer jusqu’à 2 m.
+
+Livré : iris `r8-v5` et joncs `r8-v7` au bord de l’eau, pieds parfois dans le haut-fond. Tailles et rotations variées. Les joncs vont jusqu’à près de 2 m. Le vent de la prairie les couche.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Rivière : écume, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Sapin et petite forêt
+
+L’auteur demande d’ajouter le sapin comme type d’arbre. Il précise ensuite que les assets de terrain peuvent jouer sur l’aléatoire de position, de rotation et d’échelle, et qu’une petite forêt est permise.
+
+Livré : le sapin `r8-v8` pousse à côté du feuillu `r8-v1`. Une petite forêt mixte tient la colline gauche, avec des arbres isolés ailleurs. Position, rotation et échelle varient. Les blocs `r8-r1` suivent le même aléatoire. Les arbres restent hors du village, des berges et de l’eau. Le vent couche toujours le feuillage.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Sapin et petite forêt mixte posés, relecture auteur. L’étape 2 n’est pas commencée.

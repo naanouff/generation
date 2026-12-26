@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <title>Tison — maquette DA</title>
+  </head>
+  <body>
+    <canvas id="viewport"></canvas>
+    <div id="atelier" hidden>
+      <button id="atelier-open" type="button">Atelier</button>
+      <aside id="atelier-panel">
+        <header>
+          <h1>Atelier</h1>
+          <button id="atelier-hide" type="button">Masquer</button>
+        </header>
+
+        <section>
+          <h2>Lumière</h2>
+          <div class="atelier-row">
+            <button type="button" data-light-mode="auto">Auto</button>
+            <button type="button" data-light-mode="day">Jour</button>
+            <button type="button" data-light-mode="night">Nuit</button>
+            <button id="light-pause" type="button">Pause</button>
+          </div>
+          <label>
+            Heure
+            <input id="light-hour" type="range" min="0" max="24" step="0.1" />
+            <span id="light-hour-readout">11:00</span>
+          </label>
+        </section>
+
+        <section>
+          <h2>Herbe</h2>
+          <label class="atelier-check">
+            <input id="grass-visible" type="checkbox" />
+            Visible
+          </label>
+          <label>
+            Densité
+            <input id="grass-density" type="range" min="0" max="100" step="1" />
+            <span id="grass-density-readout">100 %</span>
+          </label>
+          <label>
+            Distance
+            <input id="grass-distance" type="range" min="8" max="120" step="1" />
+            <span id="grass-distance-readout">ouverte</span>
+          </label>
+          <label class="atelier-check">
+            <input id="grass-wind" type="checkbox" />
+            Vent
+          </label>
+        </section>
+
+        <section>
+          <h2>Météo</h2>
+          <div class="atelier-row">
+            <button type="button" data-weather="clear">Clair</button>
+            <button type="button" data-weather="rain">Pluie</button>
+            <button type="button" data-weather="fog">Brouillard</button>
+            <button type="button" data-weather="snow">Neige</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>Rendu</h2>
+          <label class="atelier-check">
+            <input id="render-shadows" type="checkbox" />
+            Ombres
+          </label>
+          <label class="atelier-check">
+            <input id="render-hbao" type="checkbox" />
+            HBAO
+          </label>
+        </section>
+
+        <section>
+          <h2>Caméra</h2>
+          <div class="atelier-row">
+            <button id="camera-management" type="button">Vue de gestion</button>
+            <button id="camera-camp" type="button">Zoom camp</button>
+            <button id="camera-reset" type="button">Reset</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>Debug</h2>
+          <label class="atelier-check">
+            <input id="debug-visible" type="checkbox" />
+            Compteur
+          </label>
+        </section>
+      </aside>
+    </div>
+    <p id="frame-debug" hidden></p>
+    <p id="status" hidden></p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

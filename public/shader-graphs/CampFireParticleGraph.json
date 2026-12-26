@@ -1,0 +1,284 @@
+{
+  "id": "CampFireParticleGraph_v1",
+  "name": "Camp Fire Particle",
+  "properties": {
+    "baseColor": { "type": "vec3f", "defaultValue": [1, 1, 1], "name": "Tint" },
+    "alpha": { "type": "f32", "defaultValue": 1.0, "name": "Alpha Scale" },
+    "alphaCutoff": { "type": "f32", "defaultValue": 0.02, "name": "Alpha Cutoff" }
+  },
+  "nodes": [
+    {
+      "id": "vcolor",
+      "type": "VertexColor",
+      "stage": "fragment",
+      "inputs": [],
+      "outputs": [{ "id": "color", "name": "Color", "dataType": "vec4f" }]
+    },
+    {
+      "id": "split",
+      "type": "SplitVec4",
+      "stage": "fragment",
+      "inputs": [{ "id": "in", "name": "In", "dataType": "vec4f" }],
+      "outputs": [
+        { "id": "x", "name": "R", "dataType": "f32" },
+        { "id": "y", "name": "G", "dataType": "f32" },
+        { "id": "z", "name": "B", "dataType": "f32" },
+        { "id": "w", "name": "A", "dataType": "f32" }
+      ]
+    },
+    {
+      "id": "combine_rgb",
+      "type": "CombineVec3",
+      "stage": "common",
+      "inputs": [
+        { "id": "x", "name": "X", "dataType": "f32" },
+        { "id": "y", "name": "Y", "dataType": "f32" },
+        { "id": "z", "name": "Z", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec3f" }]
+    },
+    {
+      "id": "tint_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "baseColor" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec3f" }]
+    },
+    {
+      "id": "multiply_tint",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        { "id": "a", "name": "A", "dataType": "vec3f" },
+        { "id": "b", "name": "B", "dataType": "vec3f" }
+      ],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec3f" }]
+    },
+    {
+      "id": "bands",
+      "type": "Constant",
+      "stage": "common",
+      "data": { "value": 4 },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "scale_bands",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        { "id": "a", "name": "A", "dataType": "vec3f" },
+        { "id": "b", "name": "B", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec3f" }]
+    },
+    {
+      "id": "posterize",
+      "type": "Floor",
+      "stage": "common",
+      "inputs": [{ "id": "in", "name": "In", "dataType": "vec3f" }],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec3f" }]
+    },
+    {
+      "id": "unscale_bands",
+      "type": "Divide",
+      "stage": "common",
+      "inputs": [
+        { "id": "a", "name": "A", "dataType": "vec3f" },
+        { "id": "b", "name": "B", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec3f" }]
+    },
+    {
+      "id": "uv_node",
+      "type": "GetUV",
+      "stage": "fragment",
+      "inputs": [],
+      "outputs": [{ "id": "uv", "name": "UV", "dataType": "vec2f" }]
+    },
+    {
+      "id": "half",
+      "type": "Constant",
+      "stage": "common",
+      "data": { "value": [0.5, 0.5] },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec2f" }]
+    },
+    {
+      "id": "uv_centered",
+      "type": "Subtract",
+      "stage": "common",
+      "inputs": [
+        { "id": "a", "name": "A", "dataType": "vec2f" },
+        { "id": "b", "name": "B", "dataType": "vec2f" }
+      ],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec2f" }]
+    },
+    {
+      "id": "two",
+      "type": "Constant",
+      "stage": "common",
+      "data": { "value": 2 },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "uv_scaled",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        { "id": "a", "name": "A", "dataType": "vec2f" },
+        { "id": "b", "name": "B", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec2f" }]
+    },
+    {
+      "id": "radius",
+      "type": "Length",
+      "stage": "common",
+      "inputs": [{ "id": "a", "name": "A", "dataType": "vec2f" }],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "falloff",
+      "type": "OneMinus",
+      "stage": "common",
+      "inputs": [{ "id": "in", "name": "In", "dataType": "f32" }],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "soft",
+      "type": "Clamp",
+      "stage": "common",
+      "inputs": [
+        { "id": "in", "name": "In", "dataType": "f32" },
+        { "id": "min", "name": "Min", "dataType": "f32" },
+        { "id": "max", "name": "Max", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "zero",
+      "type": "Constant",
+      "stage": "common",
+      "data": { "value": 0 },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "one",
+      "type": "Constant",
+      "stage": "common",
+      "data": { "value": 1 },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "edge0",
+      "type": "Constant",
+      "stage": "common",
+      "data": { "value": 0.28 },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "edge1",
+      "type": "Constant",
+      "stage": "common",
+      "data": { "value": 0.7 },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "cartoon_mask",
+      "type": "Smoothstep",
+      "stage": "common",
+      "inputs": [
+        { "id": "edge0", "name": "Edge0", "dataType": "f32" },
+        { "id": "edge1", "name": "Edge1", "dataType": "f32" },
+        { "id": "x", "name": "X", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "multiply_vertex_alpha",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        { "id": "a", "name": "A", "dataType": "f32" },
+        { "id": "b", "name": "B", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "alpha_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "alpha" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "multiply_alpha",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        { "id": "a", "name": "A", "dataType": "f32" },
+        { "id": "b", "name": "B", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "cutoff_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "alphaCutoff" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "master",
+      "type": "UnlitMasterNode",
+      "stage": "fragment",
+      "inputs": [
+        { "id": "albedo", "name": "Albedo", "dataType": "vec3f" },
+        { "id": "alpha", "name": "Alpha", "dataType": "f32" },
+        { "id": "alpha_cutoff", "name": "Cutoff", "dataType": "f32" }
+      ],
+      "outputs": []
+    }
+  ],
+  "connections": [
+    { "fromNodeId": "vcolor", "fromSocketId": "color", "toNodeId": "split", "toSocketId": "in" },
+    { "fromNodeId": "split", "fromSocketId": "x", "toNodeId": "combine_rgb", "toSocketId": "x" },
+    { "fromNodeId": "split", "fromSocketId": "y", "toNodeId": "combine_rgb", "toSocketId": "y" },
+    { "fromNodeId": "split", "fromSocketId": "z", "toNodeId": "combine_rgb", "toSocketId": "z" },
+    { "fromNodeId": "combine_rgb", "fromSocketId": "out", "toNodeId": "multiply_tint", "toSocketId": "a" },
+    { "fromNodeId": "tint_prop", "fromSocketId": "out", "toNodeId": "multiply_tint", "toSocketId": "b" },
+    { "fromNodeId": "multiply_tint", "fromSocketId": "out", "toNodeId": "scale_bands", "toSocketId": "a" },
+    { "fromNodeId": "bands", "fromSocketId": "out", "toNodeId": "scale_bands", "toSocketId": "b" },
+    { "fromNodeId": "scale_bands", "fromSocketId": "out", "toNodeId": "posterize", "toSocketId": "in" },
+    { "fromNodeId": "posterize", "fromSocketId": "out", "toNodeId": "unscale_bands", "toSocketId": "a" },
+    { "fromNodeId": "bands", "fromSocketId": "out", "toNodeId": "unscale_bands", "toSocketId": "b" },
+    { "fromNodeId": "unscale_bands", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "albedo" },
+    { "fromNodeId": "uv_node", "fromSocketId": "uv", "toNodeId": "uv_centered", "toSocketId": "a" },
+    { "fromNodeId": "half", "fromSocketId": "out", "toNodeId": "uv_centered", "toSocketId": "b" },
+    { "fromNodeId": "uv_centered", "fromSocketId": "out", "toNodeId": "uv_scaled", "toSocketId": "a" },
+    { "fromNodeId": "two", "fromSocketId": "out", "toNodeId": "uv_scaled", "toSocketId": "b" },
+    { "fromNodeId": "uv_scaled", "fromSocketId": "out", "toNodeId": "radius", "toSocketId": "a" },
+    { "fromNodeId": "radius", "fromSocketId": "out", "toNodeId": "falloff", "toSocketId": "in" },
+    { "fromNodeId": "falloff", "fromSocketId": "out", "toNodeId": "soft", "toSocketId": "in" },
+    { "fromNodeId": "zero", "fromSocketId": "out", "toNodeId": "soft", "toSocketId": "min" },
+    { "fromNodeId": "one", "fromSocketId": "out", "toNodeId": "soft", "toSocketId": "max" },
+    { "fromNodeId": "edge0", "fromSocketId": "out", "toNodeId": "cartoon_mask", "toSocketId": "edge0" },
+    { "fromNodeId": "edge1", "fromSocketId": "out", "toNodeId": "cartoon_mask", "toSocketId": "edge1" },
+    { "fromNodeId": "soft", "fromSocketId": "out", "toNodeId": "cartoon_mask", "toSocketId": "x" },
+    { "fromNodeId": "cartoon_mask", "fromSocketId": "out", "toNodeId": "multiply_vertex_alpha", "toSocketId": "a" },
+    { "fromNodeId": "split", "fromSocketId": "w", "toNodeId": "multiply_vertex_alpha", "toSocketId": "b" },
+    { "fromNodeId": "multiply_vertex_alpha", "fromSocketId": "out", "toNodeId": "multiply_alpha", "toSocketId": "a" },
+    { "fromNodeId": "alpha_prop", "fromSocketId": "out", "toNodeId": "multiply_alpha", "toSocketId": "b" },
+    { "fromNodeId": "multiply_alpha", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "alpha" },
+    { "fromNodeId": "cutoff_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "alpha_cutoff" }
+  ]
+}

@@ -1,12 +1,12 @@
-# Cadrage — Génération
+# Cadrage — Tison
 
-**Titre de travail :** Génération  
-**Statut :** définition macro validée, étape 1 en cours  
+**Titre :** Tison  
+**Statut :** définition macro validée, maquette DA d’étape 1 validée  
 **Moteur :** [w3dts](https://github.com/naanouff/w3dts)
 
 Ce document fige le jeu à l’échelle macro : identité, cap personnel, piliers, boucle, progression, inspirations, direction artistique et contrainte moteur.
 
-La suite du projet est dans la [roadmap](roadmap.md). Les échanges sont dans le [journal](journal.md). Les idées priorisées sont dans [idees.md](idees.md).
+La suite du projet est dans la [roadmap](roadmap.md). L’étape en cours est spécifiée dans [etape-1.md](etape-1.md). Les maquettes vivent dans [mocup/](mocup/README.md). Le titre et le logo sont dans [identite.md](identite.md). Les échanges sont dans le [journal](journal.md). Les idées priorisées sont dans [idees.md](idees.md).
 
 ## Cap personnel
 
@@ -19,9 +19,32 @@ Conséquences de design :
 - Les arbitrages durs existent, mais la partie doit rester désirable : voir le camp vivre, grandir, et se souvenir.
 - Si une feature n’amuse pas ce joueur unique, elle attend.
 
+## Références de l’auteur
+
+Deux références portent le plaisir visé. Les autres inspirations restent secondaires.
+
+**Banished.** Survivre à quelques personnes, puis faire grandir le groupe jusqu’à un village autonome et florissant. Le plaisir vient de la survie, puis de la croissance : plus de monde, et plus de capacité.
+
+**Civilization III, IV et V.** Gérer le territoire, faire évoluer la culture et la technique, tenir une partie sur plusieurs dizaines d’heures. La victoire contre d’autres joueurs intéresse moins.
+
+Ce que le jeu retient :
+
+- un petit groupe fragile qui peut devenir une colonie capable ;
+- la satisfaction de voir monter le nombre d’habitants et le niveau de la colonie ;
+- le territoire comme sol à organiser, pas comme carte à conquérir ;
+- culture et technologie comme évolution longue ;
+- une partie longue, solo, centrée sur sa propre civilisation.
+
+Ce que le jeu laisse de côté comme moteur principal :
+
+- la course à la victoire contre des adversaires ;
+- le 4X comme boucle de domination.
+
 ## Identité
 
-**Pitch :** Tu fondes un camp néolithique. Les mêmes familles, le même sol et les mêmes ruines traversent les millénaires. Le camp devient village, cité, capitale, puis porte vers l’orbite. La victoire n’est pas de conquérir la carte : c’est de faire tenir une communauté assez longtemps pour qu’elle change d’ère sans se briser.
+**Titre :** Tison. Un tison garde le feu d’un foyer à l’autre. Détail et logo : [identite.md](identite.md).
+
+**Pitch :** Tu fondes un camp néolithique. Les mêmes familles, le même sol et les mêmes ruines traversent les millénaires. Le camp devient village, cité, capitale, puis porte vers l’orbite. On survit d’abord, puis on fait grandir le groupe en nombre et en capacité. La victoire n’est pas de battre les autres : c’est de faire tenir et prospérer sa propre civilisation assez longtemps pour qu’elle change d’ère.
 
 **Genre :** jeu de gestion / colony sim, temps réel avec pause. Solo.
 
@@ -50,8 +73,11 @@ La maquette DA de l’étape 1 se fait dans cette contrainte : une scène w3dts.
 ## Piliers
 
 - **Un lieu, une lignée.** Tout se passe sur une implantation. Les décisions anciennes restent visibles : clairière, nécropole, carrière épuisée, première usine, premier pas de tir.
+- **Survivre, puis prospérer.** Au début, quelques personnes tiennent contre la faim et le froid. Ensuite, le plaisir est de voir le groupe grandir et le village devenir autonome.
+- **Grandir en nombre et en capacité.** Plus d’habitants compte. Plus de savoir-faire, d’outils, de culture et de territoire organisé compte aussi.
 - **Les besoins changent d’ère.** Au début : faim, froid, abri. Plus tard : travail spécialisé, énergie, savoir, cohésion. Une ère trop avancée pour les institutions de la colonie crée des crises, pas un simple bonus.
 - **La chaîne de production est le jeu.** Chaque ère ajoute une transformation de matière. On apprend à faire du pain, du bronze, de l’acier, de l’énergie, puis des modules de lancement.
+- **Culture et technique sur la durée.** L’évolution culturelle et technologique se joue sur des dizaines d’heures, comme une longue partie de civilisation.
 - **Les événements racontent.** Sécheresse, schisme, découverte, épidémie, contact. Le joueur arbitre. L’histoire de la partie est celle de ces arbitrages.
 - **Lisible et agréable à regarder.** Silhouettes 3D claires, caméra de gestion, peu d’UI au début. Le plaisir visuel compte autant que la clarté.
 
@@ -70,7 +96,7 @@ flowchart LR
 
 **Minute par minute :** observer, prioriser, affecter, construire, réagir à une crise courte.
 
-**Session :** une partie longue, sauvegardable. Une ère doit se sentir comme un chapitre.
+**Session :** une partie longue, sauvegardable, de l’ordre de plusieurs dizaines d’heures. Une ère doit se sentir comme un chapitre.
 
 **Échec :** famine, exode, effondrement social, ou colonie incapable de franchir le seuil d’une ère. L’échec est narratif : la lignée s’arrête. Même une défaite doit laisser une histoire qu’on a envie de rejouer autrement.
 
@@ -78,7 +104,7 @@ flowchart LR
 
 ## Courbe de progression
 
-Une seule implantation, dont l’échelle visuelle et systémique grandit. Pas de conquête de carte au départ.
+Une seule implantation, dont l’échelle visuelle et systémique grandit. Le territoire se gère : clairière, champs, bois, carrières, puis quartiers. La carte ne se conquiert pas contre d’autres joueurs.
 
 - **Néolithique.** Camp, feu, cueillette, chasse, premiers abris, saisons, mortalité.
 - **Sédentarisation.** Agriculture, stockage, artisanat, premiers rites, différenciation des métiers.
@@ -95,7 +121,7 @@ Règle de design : chaque ère réutilise le même lieu et les mêmes familles. 
 
 **Besoins.** Survie d’abord, puis confort, sens et stabilité. Un besoin non couvert réduit le travail et peut déclencher une crise.
 
-**Espace.** Carte locale 3D : relief, eau, bois, pierre, fertilité. Construire transforme le terrain. L’espace manque quand la cité densifie.
+**Espace.** Carte locale 3D : relief, eau, bois, pierre, fertilité. Construire transforme le terrain. Gérer le territoire, c’est choisir où vivre, cultiver, extraire et plus tard densifier. L’espace manque quand la cité grandit.
 
 **Production.** Stocks visibles, recettes courtes, goulets d’étranglement lisibles. Pas de tableur au premier écran.
 
@@ -109,33 +135,61 @@ Ces systèmes seront spécifiés en détail à l’étape 2, puis maquettés. L�
 
 ## Inspirations
 
-- **Banished / Frostpunk :** survie, saisons, arbitrages durs, population fragile.
-- **RimWorld :** histoires émergentes via événements et traits, sans copier le ton cynique.
-- **Against the Storm / Timberborn :** lisibilité des chaînes, rythme de session, crises périodiques.
-- **The Universim :** arc ères, de la préhistoire à l’espace, sur une civilisation que l’on fait grandir. Référence aussi pour une colonie vue en 3D.
-- **Anno :** satisfaction des chaînes de production et de la ville qui s’étale.
-- **Civilization :** poids des ères et du savoir, sans le 4X comme boucle principale.
+Références principales : voir [Références de l’auteur](#références-de-lauteur).
 
-Positionnement : plus intime que Civilization, plus long et plus civilisationnel qu’un survival pur, plus ancré dans un lieu que Spore. Filtre final : est-ce que ça donne envie de jouer.
+- **Banished :** survie d’un petit groupe, croissance vers un village autonome, plaisir du nombre et de la capacité.
+- **Civilization III, IV et V :** territoire, culture, technologie, durée de partie. Pas la victoire contre les autres comme cœur.
+- **Frostpunk :** saisons et arbitrages durs, en soutien de la survie.
+- **RimWorld :** histoires émergentes via événements et traits, sans copier le ton cynique.
+- **Against the Storm / Timberborn :** lisibilité des chaînes, crises périodiques.
+- **The Universim :** arc ères, de la préhistoire à l’espace, colonie vue en 3D.
+- **Anno :** chaînes de production et ville qui s’étale.
+- **Univers Nintendo :** direction artistique — coloré, simplifié, non réaliste. Langage visuel seulement.
+
+Positionnement : l’intimité et la croissance de Banished, la durée et l’évolution de Civilization, sur un seul lieu qui traverse les ères. Filtre final : est-ce que ça donne envie de jouer.
 
 ## Direction artistique
 
-**3D stylisée, lisible, PBR simple, lumière qui change d’époque.**
+**3D colorée, simplifiée, lisible, dans l’esprit des univers Nintendo.** Référence de langage visuel seulement : formes claires, couleurs franches, monde accueillant. Aucun personnage, logo ou univers Nintendo n’est repris.
+
+**Cible d’auteur :** les illustrations Gemini de l’étape 1, dans [mocup/illustrations/](mocup/illustrations/README.md). Elles fixent l’ambiance, la palette, les habitants et la vue de colonie.
+
+![Cible : vallée, jour](mocup/illustrations/01-vallee-jour.jpg)
+
+![Cible : même lieu, nuit](mocup/illustrations/02-vallee-nuit.jpg)
+
+![Cible : habitants stylisés](mocup/illustrations/03-planche-personnages.jpg)
+
+![Cible : zoom camp](mocup/illustrations/05-zoom-camp.jpg)
+
+**Réalité runtime :** le jeu est une 3D navigateur sous w3dts. On vise cette cible, en version revue à la baisse : moins de props uniques, végétation plus simple, matériaux légers, détails lisibles en vue de gestion plutôt qu’en planche d’illustration. La couleur, les silhouettes et le camp restent. La densité peinte des images 2D n’est pas le budget du runtime.
+
+**Budget visuel retenu :** niveau B lissé des [planches runtime](mocup/illustrations/runtime/README.md). Camp lisible, habitants présents, vallée encore désirable, moins de props, surfaces douces sans facettes low-poly. A reste trop dense. C devient trop pauvre. La densité de `r8` n’est pas le budget.
+
+![Budget B : densité retenue](mocup/illustrations/runtime/r2-niveau-b-jour.jpg)
+
+![Lissage retenu, densité de cette planche écartée](mocup/illustrations/runtime/r8-relance-b-lisse.jpg)
+
+Les assets de `r8` se lisent aussi un par un, sur fond blanc : [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md). Ces fiches aident la DA. Elles n’entrent pas dans la maquette.
+
+![Fiche r8 : hutte](mocup/illustrations/assets-r8/r8-h1-hutte-gauche.png)
+
+![Fiche r8 : arbre](mocup/illustrations/assets-r8/r8-v1-arbre.png)
 
 - **Caméra :** vue de gestion 3/4 au-dessus de la vallée. Zoom du camp entier jusqu’aux ateliers. Orbite limitée. Pas de première personne.
-- **Formes :** volumes simples, silhouettes fortes, matériaux peu nombreux par ère. Les gens restent petits et reconnaissables à leur métier et à leur charge.
-- **Rendu :** pipeline PBR de w3dts, sans viser le photoréalisme. Ombres portées, ciel, feu. Le détail vient du lieu et de la lumière, pas d’une densité de textures.
-- **Palette :** terre, ocre, vert sombre et feu au néolithique. Pierre et bronze ensuite. Suie et fer à l’industrie. Verre, lumière froide et nuit électrique plus tard. L’orbite introduit le noir spatial et des accents lumineux, dans le même jeu.
-- **Le lieu comme mémoire :** même vallée, même rivière, relief réel. Chaque ère repeint le paysage. Les ruines des ères précédentes restent en volume dans la scène.
+- **Formes :** volumes simples, silhouettes fortes, peu de détails. Les gens restent petits, colorés, reconnaissables à leur métier et à leur charge.
+- **Personnages :** stylisés et simplifiés, dans le même esprit Nintendo que le monde. Corps, vêtements, coiffure et outil restent lisibles. Ce sont des habitants, pas des bonhommes bâton. L’ultra-réalisme n’est pas la voie : pas de peau poreuse, pas de costume hyper-détaillé. Le métier se lit à la silhouette, à la couleur et à l’outil.
+- **Rendu :** w3dts, look stylisé. Couleurs plates ou matériaux très simples. Ombres lisibles, ciel clair, feu chaleureux. Le réalisme matière n’est pas l’objectif.
+- **Palette :** vive dès le néolithique : verts francs, terre chaude, ciel clair, feu orange. Les ères suivantes restent colorées : pierre et bronze plus saturés, industrie qui garde des accents lisibles, puis lumières froides et accents lumineux plus tard. Le lieu change d’époque sans devenir gris.
+- **Le lieu comme mémoire :** même vallée, même rivière, relief simple et lisible. Chaque ère repeint le paysage. Les ruines des ères précédentes restent en volume dans la scène.
 - **Assets :** la maquette DA de l’étape 1 peut rester en volumes, terrain et lumière. Les assets finaux n’arrivent qu’à l’étape 5, après le blocking.
-- **UI :** overlay 2D par-dessus le canvas 3D. Parchemin et bois au début, puis instruments, puis écrans. L’interface vieillit avec la civilisation. Peu de chrome, beaucoup d’état du monde.
-- **Ton :** grave sans être punitif en permanence. L’émerveillement vient du temps qui passe : un enfant du camp voit, des générations plus tard, la première fusée.
+- **UI :** overlay 2D par-dessus le canvas 3D. Formes simples, couleurs claires, peu de chrome. L’interface peut vieillir avec la civilisation sans perdre cette simplicité.
+- **Ton :** lumineux et désirable, même quand la survie est tendue. L’émerveillement vient du temps qui passe : un enfant du camp voit, des générations plus tard, la première fusée.
 - **Son (intention) :** vent, feu, travail manuel, puis machines, puis silence technique et signal. Musique rare, liée aux ères et aux crises.
 
-Pourquoi cette voie : w3dts donne déjà terrain, lumière et volumes. Une 3D stylisée reste lisible en vue de gestion, tient dans un budget web WebGPU, et montre le passage du temps sans changer de moteur à chaque ère.
+Pourquoi cette voie : elle colle au goût de l’auteur, reste lisible en vue de gestion, et tient dans w3dts sans viser le photoréalisme.
 
 ## Points encore ouverts
 
-- Titre définitif.
 - Ton des crises : jusqu’où la partie peut être dure tout en restant désirable.
-- Ce qui rend une session amusante pour le joueur unique de ce projet.
+- Équilibre précis entre survie Banished et évolution longue Civilization, une fois la boucle jouable.

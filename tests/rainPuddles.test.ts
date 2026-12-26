@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest';
+import type { ShaderGraph } from '@naanouff/w3dts-core';
+import valleyPuddleGraph from '../public/shader-graphs/ValleyPuddlePBR.json';
+import puddleShader from '../public/shaders/shared/valley_puddle_functions.wgsl?raw';
+import { CAMP, RIVER } from '../src/mocup/layout';
+import { grassReliefHeight } from '../src/mocup/blockout/grassRelief';
+import { createValleyPuddleMaterialOptions } from '../src/mocup/blockout/materials';
+import {
+  RAIN_PUDDLE_COUNT,
+  collectRainPuddleSites,
+  createPuddleQuadMesh,
+  rainPuddlesVisible,
+} from '../src/mocup/blockout/rainPuddles';
+import { valleyGroundHoldsPuddle } from '../src/mocup/blockout/valleyGroundLook';
+import { sampleRiverHit } from '../src/mocup/blockout/valleyElevation';
+import { weatherLook } from '../src/mocup/weather';
+
+describe('rain puddle sites', () => {
+  it('places every puddle on bare earth, off grass, water, fire and huts', () => {
+    const sites = collectRainPuddleSites();
+
+    expect(sites.length).toBe(RAIN_PUDDLE_COUNT);
+    expect(sites.length).toBeGreaterThanOrEqual(8);
+    expect(sites.length).toBeLessThanOrEqual(14);
+
+    for (const site of sites) {
+      expect(valleyGroundHoldsPuddle(site.x, site.z)).toBe(true);
+      expect(grassReliefHeight(site.x, site.z)).toBe(0);
+      expect(sampleRiverHit(site.x, site.z).dist).toBeGreaterThan(RIVER.waterHalfWidth + 0.3);
+      expect(Math.hypot(site.x - CAMP.fire.x, site.z - CAMP.fire.z)).toBeGreaterThan(1.4);
+      for (const shelter of CAMP.shelters) {
+        expect(Math.hypot(site.x - shelter.x, site.z - shelter.z)).toBeGreaterThan(1.6);
+      }
+    }
+  });
+
+  it('keeps meadow grass free of puddle sites', () => {
+    expect(valleyGroundHoldsPuddle(18, 18)).toBe(false);
+    expect(collectRainPuddleSites().some((site) => Math.hypot(site.x - 18, site.z - 18) < 4)).toBe(
+      false
+    );
+  });
+
+  it('covers village earth, a worn path and a river bank', () => {
+    const sites = collectRainPuddleSites();
+    const village = sites.filter((site) => Math.hypot(site.x, site.z) < 6.5);
+    const path = sites.filter((site) => valleyGroundHoldsPuddle(site.x, site.z) && isNearPath(site));
+    const bank = sites.filter(
+      (site) => sampleRiverHit(site.x, site.z).dist < RIVER.bankHalfWidth
+    );
+
+    expect(village.length).toBeGreaterThan(0);
+    expect(path.length).toBeGreaterThan(0);
+    expect(bank.length).toBeGreaterThan(0);
+  });
+
+  it('keeps the puddle scatter stable across calls', () => {
+    expect(collectRainPuddleSites()).toEqual(collectRainPuddleSites());
+  });
+
+  it('shows puddles only while rain is falling', () => {
+    expect(rainPuddlesVisible(weatherLook('rain').precip)).toBe(true);
+    expect(rainPuddlesVisible(weatherLook('clear').precip)).toBe(false);
+    expect(rainPuddlesVisible(weatherLook('fog').precip)).toBe(false);
+    expect(rainPuddlesVisible(weatherLook('snow').precip)).toBe(false);
+  });
+
+  it('shades puddles as dark PBR water so roughness can reflect the sky', () => {
+    const graph = valleyPuddleGraph as unknown as ShaderGraph & {
+      properties: { roughness?: { defaultValue?: number } };
+      nodes: Array<{ type: string }>;
+    };
+    const options = createValleyPuddleMaterialOptions(graph);
+
+    expect(graph.nodes.some((node) => node.type === 'PBRMasterNode')).toBe(true);
+    expect(graph.properties.roughness?.defaultValue).toBeLessThan(0.12);
+    expect(options.shadingModel).toBe('pbr');
+    expect(options.roughness).toBeLessThan(0.12);
+    expect(options.alphaMode).toBe('BLEND');
+    expect(options.properties?.tag).toBe('transparent');
+    expect(options.properties?.ior).toBe(1.33);
+    expect(luma(options.properties?.baseColor)).toBeLessThan(0.45);
+    expect(puddleShader).toContain('valley_puddle_opacity');
+    expect(puddleShader).not.toContain('0.86, 0.89, 0.92');
+  });
+
+  it('gives each puddle its own shape seed', () => {
+    const sites = collectRainPuddleSites();
+    const seeds = sites.map((site) => site.seed);
+
+    expect(seeds.every((seed) => seed >= 0 && seed < 1)).toBe(true);
+    expect(new Set(seeds).size).toBe(seeds.length);
+    expect(collectRainPuddleSites().map((site) => site.seed)).toEqual(seeds);
+  });
+
+  it('stores the puddle seed on the mesh so one material can vary the silhouette', () => {
+    const mesh = createPuddleQuadMesh(0.37);
+
+    expect(mesh.vertices[16]).toBeCloseTo(0.37);
+    expect(mesh.vertices[36]).toBeCloseTo(0.37);
+  });
+
+  it('varies the puddle silhouette from a seed and raises a normal-map rim', () => {
+    const graph = valleyPuddleGraph as unknown as ShaderGraph & {
+      nodes: Array<{
+        type: string;
+        data?: { functionName?: string };
+        inputs?: Array<{ id: string }>;
+      }>;
+    };
+
+    expect(puddleShader).toContain('seed: f32');
+    expect(puddleShader).toContain('valley_puddle_height');
+    expect(puddleShader).toContain('valley_puddle_rim');
+    expect(graph.nodes.some((node) => node.type === 'VertexColor')).toBe(true);
+    for (const name of ['valley_puddle_look', 'valley_puddle_opacity', 'valley_puddle_normal']) {
+      const node = graph.nodes.find((item) => item.data?.functionName === name);
+      expect(node?.inputs?.some((input) => input.id === 'seed')).toBe(true);
+    }
+  });
+});
+
+function isNearPath(site: { x: number; z: number }): boolean {
+  return (
+    Math.hypot(site.x + 2.6, site.z + 1.5) < 1.2 ||
+    Math.hypot(site.x - 2.8, site.z + 1.2) < 1.2 ||
+    Math.hypot(site.x + 5.4, site.z - 0.1) < 1.4
+  );
+}
+
+function luma(color: unknown): number {
+  if (!Array.isArray(color) || color.length < 3) return 1;
+  const r = typeof color[0] === 'number' ? color[0] : 1;
+  const g = typeof color[1] === 'number' ? color[1] : 1;
+  const b = typeof color[2] === 'number' ? color[2] : 1;
+  return (r + g + b) / 3;
+}

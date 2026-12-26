@@ -1,4 +1,4 @@
-# Contribuer — Génération
+# Contribuer — Tison
 
 Même socle que les dépôts produits w3dts : gitflow, tests, TDD, YAGNI, SOLID, DRY, KISS.
 

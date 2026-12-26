@@ -1,0 +1,73 @@
+# Modèles — tests d’aide à la décision
+
+Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking sont dans la maquette. Les six habitants portent les six GLB de corps types. Ils jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. Les buissons, fleurs, cailloux et pierres de rive parsèment l’herbe. Le vent couche les fleurs, les buissons et les arbres. Quelques nénuphares flottent sur la rivière et suivent les ondulations de l’eau. Des iris et des joncs poussent au bord de l’eau. Le sapin `r8-v8` pousse avec le feuillu. Une petite forêt mixte tient la colline gauche. Les autres GLB `r8` attendent.
+
+## Blocking `r8` dans la maquette
+
+- [r8-h1-hutte-gauche.glb](r8-h1-hutte-gauche.glb) — abri gauche, peau au flanc ;
+- [r8-h2-hutte-fond.glb](r8-h2-hutte-fond.glb) — abri du fond, treillis ;
+- [r8-h3-hutte-droite.glb](r8-h3-hutte-droite.glb) — abri droit, peau sur le toit ;
+- [r8-f1-foyer.glb](r8-f1-foyer.glb) — foyer, sans flammes ;
+- [r8-s2-tas-buches.glb](r8-s2-tas-buches.glb) — tas de bûches ;
+- [r8-s4-paniers.glb](r8-s4-paniers.glb) — paniers ;
+- [r8-v1-arbre.glb](r8-v1-arbre.glb) — feuillu, mesh partagé ;
+- [r8-v8-sapin.glb](r8-v8-sapin.glb) — sapin, mesh partagé ;
+- [r8-r1-gros-bloc.glb](r8-r1-gros-bloc.glb) — bloc, mesh partagé ;
+- [r8-r2-cailloux.glb](r8-r2-cailloux.glb) — petits cailloux, semés dans l’herbe ;
+- [r8-l3-rocher-rive.glb](r8-l3-rocher-rive.glb) — pierres, semées dans l’herbe ;
+- [r8-v2-buisson.glb](r8-v2-buisson.glb) — buisson, semé dans l’herbe ;
+- [r8-v4-fleurs.glb](r8-v4-fleurs.glb) — fleurs, semées dans l’herbe ;
+- [r8-v5-iris-berge.glb](r8-v5-iris-berge.glb) — iris, au bord de l’eau ;
+- [r8-v6-nenuphar.glb](r8-v6-nenuphar.glb) — nénuphare, quelques pads sur l’eau de la rivière ;
+- [r8-v7-jonc-berge.glb](r8-v7-jonc-berge.glb) — jonc, au bord de l’eau, jusqu’à 2 m.
+
+Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et garde la texture. Les huttes s’enfoncent de 8 cm. Copies runtime : `public/models/`. La flamme et la fumée du foyer brûlent en particules, hors mesh.
+
+## Corps types dans la maquette
+
+- [corps-h-adulte.glb](corps-h-adulte.glb) — homme adulte, chasseur ;
+- [corps-f-adulte.glb](corps-f-adulte.glb) — femme adulte, personne au feu ;
+- [corps-h-adolescent.glb](corps-h-adolescent.glb) — homme adolescent, porteur de bois, échelle 0,9 ;
+- [corps-f-adolescente.glb](corps-f-adolescente.glb) — femme adolescente, cueilleuse, échelle 0,9 ;
+- [corps-h-enfant.glb](corps-h-enfant.glb) — garçon enfant, échelle 0,72 ;
+- [corps-f-enfant.glb](corps-f-enfant.glb) — fille enfant, échelle 0,72.
+
+Tous jouent `Short_Breathe_and_Look_Around`. Le clip de l’homme adulte est retargeté sur les cinq autres corps. Les GLB sortent tous vers 1,9 m : l’échelle rattrape l’âge. Copies runtime : `public/models/`.
+
+Cible peinte : [../illustrations/README.md](../illustrations/README.md).  
+Budget runtime : [../illustrations/runtime/README.md](../illustrations/runtime/README.md).  
+Maquette : [../README.md](../README.md).
+
+## Test Meshy — homme adulte
+
+[caveman_adult_male.glb](caveman_adult_male.glb) — essai Meshy, homme adulte néolithique.
+
+Faits techniques :
+
+- GLB d’environ 7,1 Mo, exporté depuis Blender ;
+- un mesh, environ 2 047 sommets et 2 093 triangles ;
+- texture PNG 2048 ;
+- rig de 38 os, pose en T ;
+- neuf clips : `Walking`, `Running`, `Casual_Walk`, `coupe_arbre_hache`, `Heavy_Hammer_Swing`, `Long_Breathe_and_Look_Around`, `Short_Breathe_and_Look_Around`, `Sitting_Answering_Questions`, `Sleep_Normally`.
+
+Lecture :
+
+- la silhouette clay est chibi : tête large, barbe, fourrures, bottes. Elle se lit comme un habitant, plus clairement que les capsules de la maquette ;
+- la texture reste cartoon : yeux lisibles, volumes simples. Elle s’éloigne de l’ultra-réalisme ;
+- la palette est sombre et la fourrure lourde, loin de la planche [03](../illustrations/03-planche-personnages.jpg) et de [r5](../illustrations/runtime/r5-personnages.jpg) ;
+- le métier ne se lit pas : pose en T, mains en moufles, aucun outil de camp.
+
+## Verdict
+
+Le test montre que Meshy peut sortir une silhouette d’habitant, plus proche de l’esprit Nintendo que les capsules.
+
+Ce fichier reste hors maquette. Les habitants portent maintenant les six corps types. Les assets 3D d’habitants arrivent à l’étape 5.
+
+Raisons :
+
+- trop sombre et trop fourré pour la DA colorée ;
+- métier peu lisible en vue de gestion ;
+- fichier trop lourd pour quatre à six habitants, surtout à cause de la texture 2048 ;
+- rig et animations hors besoin de l’étape 1.
+
+`MDA-9` et `MDS-3` sont validés.

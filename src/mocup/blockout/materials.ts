@@ -1,0 +1,416 @@
+import {
+  CORE_PBR_KHR_FLAGS,
+  Material,
+  type MaterialOptions,
+  type ResourceManager,
+  type ShaderGraph,
+} from '@naanouff/w3dts-core';
+import { vec3 } from 'gl-matrix';
+import type { Rgb } from '../palette';
+
+const cache = new Map<string, Material>();
+const foliageMaterials: Array<{ material: Material; kind: FoliageKind }> = [];
+let pbrGraph: ShaderGraph | null = null;
+let valleyGroundGraph: ShaderGraph | null = null;
+let valleyGrassGraph: ShaderGraph | null = null;
+let valleyFoliageGraph: ShaderGraph | null = null;
+let valleyWaterGraph: ShaderGraph | null = null;
+let valleyLilyGraph: ShaderGraph | null = null;
+let valleyPuddleGraph: ShaderGraph | null = null;
+
+export type FoliageKind = 'flower' | 'bush' | 'tree' | 'iris' | 'rush';
+
+export const FOLIAGE_WIND = {
+  flower: 0.34,
+  iris: 0.26,
+  rush: 0.3,
+  bush: 0.16,
+  tree: 0.08,
+} as const;
+
+export type MatteMaterialOptions = {
+  doubleSided?: boolean;
+};
+
+export function setPbrGraph(graph: ShaderGraph): void {
+  pbrGraph = graph;
+}
+
+export function setValleyGroundGraph(graph: ShaderGraph): void {
+  valleyGroundGraph = graph;
+}
+
+export function setValleyGrassGraph(graph: ShaderGraph): void {
+  valleyGrassGraph = graph;
+}
+
+export function setValleyFoliageGraph(graph: ShaderGraph): void {
+  valleyFoliageGraph = graph;
+}
+
+export function setValleyWaterGraph(graph: ShaderGraph): void {
+  valleyWaterGraph = graph;
+}
+
+export function setValleyLilyGraph(graph: ShaderGraph): void {
+  valleyLilyGraph = graph;
+}
+
+export function setValleyPuddleGraph(graph: ShaderGraph): void {
+  valleyPuddleGraph = graph;
+}
+
+export function foliageWindStrength(kind: FoliageKind, enabled: boolean): number {
+  return enabled ? FOLIAGE_WIND[kind] : 0;
+}
+
+export function createValleyGroundMaterialOptions(graph: ShaderGraph): MaterialOptions {
+  return createMatteMaterialOptions('ValleyGround', [1, 1, 1], graph);
+}
+
+export function createValleyGrassMaterialOptions(graph: ShaderGraph): MaterialOptions {
+  return createMatteMaterialOptions('ValleyGrass', [1, 1, 1], graph, [0, 0, 0], {
+    doubleSided: true,
+  });
+}
+
+export function createMatteMaterialOptions(
+  name: string,
+  color: Rgb,
+  graph: ShaderGraph,
+  emissive?: Rgb,
+  extras?: MatteMaterialOptions
+): MaterialOptions {
+  const glow = emissive ?? ([0, 0, 0] as Rgb);
+  return {
+    name,
+    shadingModel: 'pbr',
+    shaderGraph: graph,
+    diffuseColor: vec3.fromValues(color[0], color[1], color[2]),
+    emissiveColor: vec3.fromValues(glow[0], glow[1], glow[2]),
+    metallic: 0,
+    roughness: 0.92,
+    doubleSided: extras?.doubleSided ?? false,
+    properties: {
+      baseColor: [color[0], color[1], color[2], 1],
+      roughness: 0.92,
+      metallic: 0,
+      emissiveColor: [glow[0], glow[1], glow[2], 1],
+      pbrKhrExtensionFlags: { ...CORE_PBR_KHR_FLAGS },
+      ...(name === 'ValleyGrass' ? { windStrength: 0.22 } : {}),
+      ...(name === 'ValleyGround' || name === 'ValleyGrass'
+        ? { weatherWet: 0, weatherSnow: 0 }
+        : {}),
+    },
+  };
+}
+
+export function createValleyWaterMaterialOptions(graph: ShaderGraph): MaterialOptions {
+  return {
+    name: 'ValleyWater',
+    shadingModel: 'pbr',
+    shaderGraph: graph,
+    diffuseColor: vec3.fromValues(0.16, 0.42, 0.64),
+    emissiveColor: vec3.fromValues(0.03, 0.08, 0.12),
+    metallic: 0.02,
+    roughness: 0.045,
+    alphaMode: 'BLEND',
+    doubleSided: true,
+    properties: {
+      baseColor: [0.16, 0.42, 0.64, 0.42],
+      roughness: 0.045,
+      metallic: 0.02,
+      opacity: 0.42,
+      ior: 1.33,
+      transmissionFactor: 0.94,
+      thicknessFactor: 0.16,
+      weatherClear: 1,
+      emissiveColor: [0.03, 0.08, 0.12, 1],
+      pbrKhrExtensionFlags: {
+        ...CORE_PBR_KHR_FLAGS,
+        khrMaterialsIor: true,
+        khrMaterialsTransmission: true,
+      },
+      tag: 'transparent',
+    },
+  };
+}
+
+export function createValleyPuddleMaterialOptions(graph: ShaderGraph): MaterialOptions {
+  return {
+    name: 'ValleyPuddle',
+    shadingModel: 'pbr',
+    shaderGraph: graph,
+    diffuseColor: vec3.fromValues(0.06, 0.09, 0.11),
+    emissiveColor: vec3.fromValues(0, 0, 0),
+    metallic: 0.02,
+    roughness: 0.04,
+    alphaMode: 'BLEND',
+    doubleSided: true,
+    properties: {
+      baseColor: [0.06, 0.09, 0.11, 0.7],
+      roughness: 0.04,
+      metallic: 0.02,
+      ior: 1.33,
+      opacity: 0.7,
+      emissiveColor: [0, 0, 0, 1],
+      pbrKhrExtensionFlags: { ...CORE_PBR_KHR_FLAGS },
+      tag: 'transparent',
+    },
+  };
+}
+
+export function valleyPuddleMaterial(resourceManager: ResourceManager): Material {
+  const cached = cache.get('ValleyPuddle');
+  if (cached) return cached;
+  if (!valleyPuddleGraph) {
+    throw new Error('Le graphe de flaque w3dts n’est pas chargé.');
+  }
+
+  const material = new Material(createValleyPuddleMaterialOptions(valleyPuddleGraph));
+  resourceManager.uploadMaterial(material);
+  cache.set('ValleyPuddle', material);
+  return material;
+}
+
+export function valleyWaterMaterial(resourceManager: ResourceManager): Material {
+  const cached = cache.get('ValleyWater');
+  if (cached) return cached;
+  if (!valleyWaterGraph) {
+    throw new Error('Le graphe d’eau de vallée w3dts n’est pas chargé.');
+  }
+
+  const material = new Material(createValleyWaterMaterialOptions(valleyWaterGraph));
+  resourceManager.uploadMaterial(material);
+  cache.set('ValleyWater', material);
+  return material;
+}
+
+export function setValleyWaterCaustics(resourceManager: ResourceManager, enabled: boolean): void {
+  const material = cache.get('ValleyWater');
+  if (!material) return;
+  material.properties.set('weatherClear', enabled ? 1 : 0);
+  resourceManager.updateMaterialUniforms(material);
+}
+
+export function setValleyWeather(
+  resourceManager: ResourceManager,
+  wetness: number,
+  snow: number
+): void {
+  for (const name of ['ValleyGround', 'ValleyGrass'] as const) {
+    const material = cache.get(name);
+    if (!material) continue;
+    material.properties.set('weatherWet', wetness);
+    material.properties.set('weatherSnow', snow);
+    resourceManager.updateMaterialUniforms(material);
+  }
+}
+
+export function matteMaterial(
+  resourceManager: ResourceManager,
+  name: string,
+  color: Rgb,
+  emissive?: Rgb,
+  extras?: MatteMaterialOptions
+): Material {
+  const cached = cache.get(name);
+  if (cached) return cached;
+  if (!pbrGraph) {
+    throw new Error('Le graphe PBR w3dts n’est pas chargé.');
+  }
+
+  const material = new Material(createMatteMaterialOptions(name, color, pbrGraph, emissive, extras));
+  resourceManager.uploadMaterial(material);
+  cache.set(name, material);
+  return material;
+}
+
+export function valleyGroundMaterial(resourceManager: ResourceManager): Material {
+  const cached = cache.get('ValleyGround');
+  if (cached) return cached;
+  if (!valleyGroundGraph) {
+    throw new Error('Le graphe de sol de vallée w3dts n’est pas chargé.');
+  }
+
+  const material = new Material(createValleyGroundMaterialOptions(valleyGroundGraph));
+  resourceManager.uploadMaterial(material);
+  cache.set('ValleyGround', material);
+  return material;
+}
+
+export function valleyGrassMaterial(resourceManager: ResourceManager): Material {
+  const cached = cache.get('ValleyGrass');
+  if (cached) return cached;
+  if (!valleyGrassGraph) {
+    throw new Error('Le graphe d’herbe de vallée w3dts n’est pas chargé.');
+  }
+
+  const material = new Material(createValleyGrassMaterialOptions(valleyGrassGraph));
+  resourceManager.uploadMaterial(material);
+  cache.set('ValleyGrass', material);
+  return material;
+}
+
+export function createFoliageMaterialOptions(
+  name: string,
+  texture: GPUTexture,
+  doubleSided: boolean,
+  windStrength: number,
+  graph: ShaderGraph,
+  foliageMinY: number,
+  foliageHeight: number
+): MaterialOptions {
+  const options = createMatteMaterialOptions(name, [1, 1, 1], graph, [0, 0, 0], { doubleSided });
+  return {
+    ...options,
+    diffuseTexture: texture,
+    properties: {
+      ...options.properties,
+      baseColorTexture: texture,
+      windStrength,
+      foliageMinY,
+      foliageHeight,
+    },
+  };
+}
+
+export function foliageMaterial(
+  resourceManager: ResourceManager,
+  name: string,
+  texture: GPUTexture,
+  doubleSided: boolean,
+  kind: FoliageKind,
+  foliageMinY: number,
+  foliageHeight: number
+): Material {
+  const cached = cache.get(name);
+  if (cached) return cached;
+  if (!valleyFoliageGraph) {
+    throw new Error('Le graphe de feuillage de vallée w3dts n’est pas chargé.');
+  }
+
+  const material = new Material(
+    createFoliageMaterialOptions(
+      name,
+      texture,
+      doubleSided,
+      FOLIAGE_WIND[kind],
+      valleyFoliageGraph,
+      foliageMinY,
+      foliageHeight
+    )
+  );
+  resourceManager.uploadMaterial(material);
+  cache.set(name, material);
+  foliageMaterials.push({ material, kind });
+  return material;
+}
+
+export function setFoliageWind(resourceManager: ResourceManager, enabled: boolean): void {
+  for (const entry of foliageMaterials) {
+    entry.material.properties.set('windStrength', foliageWindStrength(entry.kind, enabled));
+    resourceManager.updateMaterialUniforms(entry.material);
+  }
+}
+
+export function createLilyMaterialOptions(
+  name: string,
+  texture: GPUTexture,
+  doubleSided: boolean,
+  graph: ShaderGraph
+): MaterialOptions {
+  const options = createMatteMaterialOptions(name, [1, 1, 1], graph, [0, 0, 0], { doubleSided });
+  return {
+    ...options,
+    diffuseTexture: texture,
+    properties: {
+      ...options.properties,
+      baseColorTexture: texture,
+    },
+  };
+}
+
+export function lilyMaterial(
+  resourceManager: ResourceManager,
+  name: string,
+  texture: GPUTexture,
+  doubleSided: boolean
+): Material {
+  const cached = cache.get(name);
+  if (cached) return cached;
+  if (!valleyLilyGraph) {
+    throw new Error('Le graphe de nénuphar w3dts n’est pas chargé.');
+  }
+
+  const material = new Material(createLilyMaterialOptions(name, texture, doubleSided, valleyLilyGraph));
+  resourceManager.uploadMaterial(material);
+  cache.set(name, material);
+  return material;
+}
+
+export function propMaterial(
+  resourceManager: ResourceManager,
+  name: string,
+  texture: GPUTexture,
+  doubleSided: boolean
+): Material {
+  return hutMaterial(resourceManager, name, texture, doubleSided);
+}
+
+export function skinnedPropMaterial(
+  resourceManager: ResourceManager,
+  name: string,
+  texture: GPUTexture,
+  doubleSided: boolean,
+  jointPaletteGpuBuffer: GPUBuffer
+): Material {
+  if (!pbrGraph) {
+    throw new Error('Le graphe PBR w3dts n’est pas chargé.');
+  }
+
+  const options = createMatteMaterialOptions(name, [1, 1, 1], pbrGraph, [0, 0, 0], { doubleSided });
+  const material = new Material({
+    ...options,
+    diffuseTexture: texture,
+    properties: {
+      ...options.properties,
+      baseColorTexture: texture,
+      gpuSkinned: true,
+      jointPaletteGpuBuffer,
+    },
+  });
+  resourceManager.uploadMaterial(material);
+  return material;
+}
+
+export function hutMaterial(
+  resourceManager: ResourceManager,
+  name: string,
+  texture: GPUTexture,
+  doubleSided: boolean
+): Material {
+  const cached = cache.get(name);
+  if (cached) return cached;
+  if (!pbrGraph) {
+    throw new Error('Le graphe PBR w3dts n’est pas chargé.');
+  }
+
+  const options = createMatteMaterialOptions(name, [1, 1, 1], pbrGraph, [0, 0, 0], { doubleSided });
+  const material = new Material({
+    ...options,
+    diffuseTexture: texture,
+    properties: {
+      ...options.properties,
+      baseColorTexture: texture,
+    },
+  });
+  resourceManager.uploadMaterial(material);
+  cache.set(name, material);
+  return material;
+}
+
+export function resetMaterialCache(): void {
+  cache.clear();
+  foliageMaterials.length = 0;
+}

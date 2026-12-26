@@ -1,0 +1,242 @@
+import { describe, expect, it } from 'vitest';
+import type { ShaderGraph } from '@naanouff/w3dts-core';
+import valleyWaterGraph from '../public/shader-graphs/ValleyWaterPBR.json';
+import { createRiverMesh, RIVER_MESH_COLUMNS } from '../src/mocup/blockout/heightMesh';
+import { createValleyWaterMaterialOptions } from '../src/mocup/blockout/materials';
+import { bakeValley, densifyRiverPath, sampleRiverWaterHeight, sampleValleyHeight } from '../src/mocup/blockout/valleyHeight';
+import {
+  sampleRiverHit,
+  sampleRiverTerrainWaterHeight,
+  sampleValleyElevation,
+} from '../src/mocup/blockout/valleyElevation';
+import { collectRiverBendStones } from '../src/mocup/blockout/riverStones';
+import {
+  sampleValleyWaterFoam,
+  sampleValleyWaterLook,
+  sampleValleyWaterOpacity,
+  sampleValleyWaterTransmission,
+} from '../src/mocup/blockout/valleyWaterLook';
+import { RIVER, RIVER_SPLINE } from '../src/mocup/layout';
+
+describe('valley river water', () => {
+  it('flows and ripples the river surface instead of a flat painted ribbon', () => {
+    const graph = valleyWaterGraph as unknown as ShaderGraph & {
+      nodes: Array<{ type: string }>;
+      connections: Array<{ toNodeId: string; toSocketId: string }>;
+    };
+
+    expect(graph.id).toBe('ValleyWaterPBR');
+    expect(graph.nodes.some((node) => node.type === 'Time')).toBe(true);
+    expect(graph.nodes.some((node) => node.type === 'GetUV')).toBe(true);
+    expect(graph.nodes.filter((node) => node.type === 'Sin').length).toBeGreaterThanOrEqual(4);
+    expect(graph.nodes.some((node) => node.type === 'VertexMasterNode')).toBe(true);
+    expect(graph.connections.some((edge) => edge.toNodeId === 'v_master' && edge.toSocketId === 'position')).toBe(
+      true
+    );
+  });
+
+  it('keeps the river material on the animated water graph', () => {
+    const graph = { id: 'ValleyWaterPBR', nodes: [], connections: [] } as unknown as ShaderGraph;
+    const options = createValleyWaterMaterialOptions(graph);
+
+    expect(options.shaderGraph).toBe(graph);
+    expect(options.doubleSided).toBe(true);
+    expect(options.roughness).toBeLessThan(0.35);
+  });
+
+  it('keeps the river water transparent and reflective', () => {
+    const graph = { id: 'ValleyWaterPBR', nodes: [], connections: [] } as unknown as ShaderGraph;
+    const options = createValleyWaterMaterialOptions(graph);
+
+    expect(options.alphaMode).toBe('BLEND');
+    expect(options.properties?.opacity).toBeLessThan(0.72);
+    expect(options.properties?.tag).toBe('transparent');
+    expect(options.roughness).toBeLessThan(0.1);
+  });
+
+  it('refracts the riverbed through the water surface', () => {
+    const graph = valleyWaterGraph as unknown as ShaderGraph & {
+      nodes: Array<{ type: string; data?: { propertyName?: string } }>;
+      connections: Array<{ toNodeId: string; toSocketId: string }>;
+    };
+    const options = createValleyWaterMaterialOptions(graph);
+    const flags = options.properties?.pbrKhrExtensionFlags as
+      | { khrMaterialsTransmission?: boolean; khrMaterialsIor?: boolean }
+      | undefined;
+
+    expect(options.properties?.transmissionFactor).toBeGreaterThan(0.55);
+    expect(options.properties?.ior).toBeCloseTo(1.33, 2);
+    expect(options.properties?.thicknessFactor).toBeGreaterThan(0.1);
+    expect(flags?.khrMaterialsTransmission).toBe(true);
+    expect(flags?.khrMaterialsIor).toBe(true);
+    expect(graph.nodes.some((node) => node.data?.functionName === 'valley_water_transmission')).toBe(true);
+    expect(graph.connections.some((edge) => edge.toNodeId === 'master' && edge.toSocketId === 'transmissionFactor')).toBe(
+      true
+    );
+  });
+
+  it('draws clear-weather caustics on the river look', () => {
+    const graph = valleyWaterGraph as unknown as ShaderGraph & {
+      properties: Record<string, unknown>;
+      nodes: Array<{ data?: { functionName?: string; propertyName?: string } }>;
+    };
+
+    expect(graph.properties.weatherClear).toBeDefined();
+    expect(graph.nodes.some((node) => node.data?.propertyName === 'weatherClear')).toBe(true);
+    expect(graph.nodes.some((node) => node.data?.functionName === 'valley_water_look')).toBe(true);
+  });
+
+  it('reads river UVs in the fragment look, not the vertex shader', () => {
+    const graph = valleyWaterGraph as unknown as ShaderGraph & {
+      nodes: Array<{ type: string; stage?: string }>;
+    };
+    const uvNodes = graph.nodes.filter((node) => node.type === 'GetUV');
+
+    expect(uvNodes.length).toBeGreaterThan(0);
+    expect(uvNodes.every((node) => node.stage === 'fragment')).toBe(true);
+  });
+
+  it('foams the water where it meets the banks', () => {
+    const graph = valleyWaterGraph as unknown as ShaderGraph & {
+      nodes: Array<{ type: string; data?: { functionName?: string } }>;
+      connections: Array<{ fromNodeId: string; toNodeId: string; toSocketId: string }>;
+    };
+    const shore = sampleValleyWaterFoam([0.015, 7.5], 1.4, [-6.4, 2.1, 0]);
+    const center = sampleValleyWaterFoam([0.5, 7.5], 1.4, [-9, 2.1, 0]);
+
+    expect(shore).toBeGreaterThan(0.42);
+    expect(center).toBeLessThan(0.08);
+    expect(graph.nodes.some((node) => node.type === 'GetWorldPosition')).toBe(true);
+    expect(graph.nodes.some((node) => node.data?.functionName === 'valley_water_transmission')).toBe(true);
+  });
+
+  it('foams the water where it meets the bend stones', () => {
+    const stone = collectRiverBendStones(bakeValley())[0];
+    expect(stone).toBeDefined();
+    if (!stone) return;
+
+    const contact = sampleValleyWaterFoam([0.42, 4], 1.1, [stone.x + 0.35, stone.y + 0.2, stone.z]);
+    const open = sampleValleyWaterFoam([0.5, 4], 1.1, [-9, 2.1, 6]);
+
+    expect(contact).toBeGreaterThan(0.38);
+    expect(open).toBeLessThan(0.1);
+  });
+
+  it('keeps bank water crystalline and the deeper center greener and less transparent', () => {
+    const water = sampleRiverWaterHeight(-10, 6);
+    const hit = sampleRiverHit(-10, 6);
+    const bank: [number, number, number] = [hit.x + 2.25, water, hit.z];
+    const center: [number, number, number] = [hit.x, water, hit.z];
+    const bankLook = sampleValleyWaterLook([0.2, 6], 0.4, 0, bank);
+    const centerLook = sampleValleyWaterLook([0.5, 6], 0.4, 0, center);
+
+    expect(sampleValleyElevation(bank[0], bank[2])).toBeLessThan(water);
+    expect(water - sampleValleyElevation(center[0], center[2])).toBeGreaterThan(
+      water - sampleValleyElevation(bank[0], bank[2]) + 0.08
+    );
+    expect(bankLook[2]).toBeGreaterThan(bankLook[1]);
+    expect(bankLook[2]).toBeGreaterThan(centerLook[2]);
+    expect(centerLook[1]).toBeGreaterThan(centerLook[2]);
+    expect(sampleValleyWaterOpacity([0.2, 6], 0.4, bank)).toBeLessThan(
+      sampleValleyWaterOpacity([0.5, 6], 0.4, center) - 0.12
+    );
+    expect(sampleValleyWaterTransmission([0.2, 6], 0.4, bank)).toBeGreaterThan(
+      sampleValleyWaterTransmission([0.5, 6], 0.4, center) + 0.15
+    );
+  });
+
+  it('flows the river along the bed UVs and foams the banks', () => {
+    const graph = valleyWaterGraph as unknown as ShaderGraph & {
+      nodes: Array<{ type: string; data?: { functionName?: string } }>;
+      connections: Array<{ toNodeId: string; toSocketId: string }>;
+    };
+
+    expect(graph.nodes.some((node) => node.type === 'GetUV')).toBe(true);
+    expect(graph.nodes.some((node) => node.data?.functionName === 'valley_water_look')).toBe(true);
+    expect(graph.nodes.some((node) => node.data?.functionName === 'valley_water_opacity')).toBe(true);
+    expect(graph.nodes.some((node) => node.data?.functionName === 'valley_water_normal')).toBe(true);
+    expect(graph.connections.some((edge) => edge.toNodeId === 'master' && edge.toSocketId === 'opacity')).toBe(
+      true
+    );
+    expect(graph.connections.some((edge) => edge.toNodeId === 'master' && edge.toSocketId === 'normal')).toBe(
+      true
+    );
+  });
+
+  it('lowers the water plane fifty centimeters below the previous river level', () => {
+    expect(RIVER.waterUpstream).toBeCloseTo(2.28, 5);
+    expect(RIVER.waterDownstream).toBeCloseTo(1.92, 5);
+    expect(sampleRiverWaterHeight(-10, -36)).toBeCloseTo(2.28, 5);
+    expect(sampleRiverWaterHeight(-3, 36)).toBeCloseTo(1.92, 5);
+  });
+
+  it('keeps the banks above the lowered water and the bed below it', () => {
+    const field = bakeValley();
+    const water = sampleRiverWaterHeight(-9, 0);
+    const bed = sampleValleyHeight(field, -9, 0);
+    const leftBank = sampleValleyHeight(field, -9 - 4.6, 0);
+    const rightBank = sampleValleyHeight(field, -9 + 4.6, 0);
+
+    expect(bed).toBeLessThan(water - 0.2);
+    expect(leftBank).toBeGreaterThan(water + 0.45);
+    expect(rightBank).toBeGreaterThan(water + 0.45);
+  });
+
+  it('keeps the bank profile in place so the lowered water sits about fifty centimeters below the old waterline', () => {
+    const field = bakeValley();
+    const water = sampleRiverWaterHeight(-9, 0);
+    const terrainWater = sampleRiverTerrainWaterHeight(-9, 0);
+    const nearBank = sampleValleyHeight(field, -9 + 3.4, 0);
+    const farBank = sampleValleyHeight(field, -9 + 4.6, 0);
+
+    expect(terrainWater - water).toBeCloseTo(0.5, 5);
+    expect(nearBank).toBeGreaterThan(water + 0.42);
+    expect(nearBank).toBeLessThan(terrainWater + 0.12);
+    expect(farBank).toBeGreaterThan(water + 0.7);
+    expect(farBank).toBeLessThan(terrainWater + 0.5);
+  });
+
+  it('spreads the water plane wider than the river banks', () => {
+    const field = bakeValley();
+    const mesh = createRiverMesh(field, RIVER_SPLINE, RIVER.waterHalfWidth);
+    const path = densifyRiverPath(RIVER_SPLINE, 8);
+    const stride = 20;
+    const row = RIVER_MESH_COLUMNS + 1;
+
+    for (let i = 2; i < path.length - 2; i += 7) {
+      const point = path[i];
+      if (!point) continue;
+      const left = i * row * stride;
+      const right = left + RIVER_MESH_COLUMNS * stride;
+      const leftX = mesh.vertices[left] ?? 0;
+      const leftZ = mesh.vertices[left + 2] ?? 0;
+      const rightX = mesh.vertices[right] ?? 0;
+      const rightZ = mesh.vertices[right + 2] ?? 0;
+      expect(Math.hypot(leftX - point.x, leftZ - point.z)).toBeGreaterThan(RIVER.bankHalfWidth);
+      expect(Math.hypot(rightX - point.x, rightZ - point.z)).toBeGreaterThan(RIVER.bankHalfWidth);
+    }
+  });
+
+  it('tessellates the river across the bed so the waves can bend', () => {
+    expect(RIVER_MESH_COLUMNS).toBeGreaterThanOrEqual(6);
+    const mesh = createRiverMesh(bakeValley(), RIVER_SPLINE, RIVER.waterHalfWidth);
+    const path = densifyRiverPath(RIVER_SPLINE, 8);
+
+    expect(mesh.vertices.length / 20).toBe(path.length * (RIVER_MESH_COLUMNS + 1));
+  });
+
+  it('writes river UVs across the banks and downstream along the bed', () => {
+    const mesh = createRiverMesh(bakeValley(), RIVER_SPLINE, RIVER.waterHalfWidth);
+    const row = (RIVER_MESH_COLUMNS + 1) * 20;
+    const firstU = mesh.vertices[3] ?? -1;
+    const lastU = mesh.vertices[row - 20 + 3] ?? -1;
+    const firstV = mesh.vertices[4] ?? -1;
+    const last = mesh.vertices.length - 20;
+    const lastV = mesh.vertices[last + 4] ?? -1;
+
+    expect(Math.min(firstU, lastU)).toBeLessThan(0.05);
+    expect(Math.max(firstU, lastU)).toBeGreaterThan(0.95);
+    expect(firstV).toBeCloseTo(0, 5);
+    expect(lastV).toBeGreaterThan(40);
+  });
+});

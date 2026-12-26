@@ -1,0 +1,101 @@
+import { EngineBuilder, GPUManager, type IModelLoaderService } from '@naanouff/w3dts-core';
+import { Logger } from '@naanouff/w3dts-logger';
+import { createParticleSystem } from '@naanouff/w3dts-particles';
+import { ValleyProject } from './mocup/ValleyProject';
+import { mountAtelierPanel } from './mocup/atelierPanel';
+import {
+  loadMockupSettings,
+  saveMockupSettings,
+  type MockupSettings,
+} from './mocup/mockupSettings';
+import { WEBGPU_MISSING_MESSAGE, isWebGpuAvailable } from './webgpu';
+import './style.css';
+
+const emptyLoader: IModelLoaderService = {
+  async load() {
+    return null;
+  },
+};
+
+async function boot(): Promise<void> {
+  const canvas = document.querySelector<HTMLCanvasElement>('#viewport');
+  const status = document.querySelector<HTMLElement>('#status');
+  const atelier = document.querySelector<HTMLElement>('#atelier');
+  const debug = document.querySelector<HTMLElement>('#frame-debug');
+  if (!canvas || !status || !atelier || !debug) return;
+
+  if (!isWebGpuAvailable()) {
+    status.hidden = false;
+    status.textContent = WEBGPU_MISSING_MESSAGE;
+    canvas.hidden = true;
+    atelier.hidden = true;
+    debug.hidden = true;
+    return;
+  }
+
+  const logger = new Logger();
+  await GPUManager.initialize(logger);
+  const engine = await new EngineBuilder(canvas)
+    .setLogger(logger)
+    .withModelLoader(emptyLoader)
+    .addPreComputeSystemFactory((context) => createParticleSystem({ device: context.device }))
+    .build();
+  const project = new ValleyProject();
+  engine.director.register(project);
+  await engine.start('ValleyProject');
+  engine.setInputTarget(canvas);
+
+  let settings = loadMockupSettings(localStorage);
+  project.applyMockupSettings(settings);
+
+  const persist = (next: MockupSettings): void => {
+    settings = next;
+    saveMockupSettings(settings, localStorage);
+    panel.sync(settings, project);
+  };
+
+  const panel = mountAtelierPanel(project, engine.perfMonitor, {
+    onChange(patch) {
+      const next = { ...settings, ...patch };
+      if (patch.lightMode) project.setLightMode(patch.lightMode);
+      if (patch.skyHour !== undefined) project.setSkyHour(patch.skyHour);
+      if (patch.cyclePaused !== undefined && patch.lightMode === undefined && patch.skyHour === undefined) {
+        project.setCyclePaused(patch.cyclePaused);
+      }
+      if (patch.grassVisible !== undefined) project.setGrassVisible(patch.grassVisible);
+      if (patch.grassDensity !== undefined) project.setGrassDensity(patch.grassDensity);
+      if (patch.grassDrawDistance !== undefined) project.setGrassDrawDistance(patch.grassDrawDistance);
+      if (patch.grassWind !== undefined) project.setGrassWind(patch.grassWind);
+      if (patch.shadows !== undefined) project.setShadows(patch.shadows);
+      if (patch.hbao !== undefined) project.setHbao(patch.hbao);
+      if (patch.weather !== undefined) project.setWeather(patch.weather);
+      persist(next);
+    },
+    onCamera(preset) {
+      project.applyCameraPreset(preset);
+    },
+  });
+
+  panel.sync(settings, project);
+
+  const follow = (): void => {
+    const clock = project.getSkyClock();
+    settings = {
+      ...settings,
+      lightMode: clock.mode,
+      cyclePaused: clock.paused,
+      skyHour: clock.hour,
+    };
+    panel.sync(settings, project);
+    panel.tickDebug();
+    requestAnimationFrame(follow);
+  };
+  follow();
+}
+
+void boot().catch((error: unknown) => {
+  const status = document.querySelector<HTMLElement>('#status');
+  if (!status) return;
+  status.hidden = false;
+  status.textContent = error instanceof Error ? error.message : 'La maquette n’a pas pu démarrer.';
+});
