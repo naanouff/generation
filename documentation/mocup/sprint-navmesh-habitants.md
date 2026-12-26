@@ -1,6 +1,6 @@
 # Sprint — Navmesh habitants (`NMH`)
 
-**Statut :** `NMH-1` à `NMH-5` et `NMH-7` à `NMH-20` posés, `NMH-6` attend l’auteur  
+**Statut :** `NMH-1` à `NMH-5` et `NMH-7` à `NMH-25` posés, `NMH-6` attend l’auteur  
 **Date :** 2026-12-26  
 **Branche :** `feature/etape-1-navmesh-habitants`  
 **Étape :** 1
@@ -46,6 +46,10 @@ src/mocup/blockout/navPath.ts
 src/mocup/blockout/inhabitantLook.ts
 src/mocup/blockout/inhabitantGait.ts
 src/mocup/blockout/inhabitantSeparation.ts
+src/mocup/blockout/inhabitantAvoidance.ts
+src/mocup/blockout/inhabitantPlacementGuard.ts
+src/mocup/blockout/inhabitantFacing.ts
+src/mocup/blockout/pathClearance.ts
 src/mocup/blockout/grassTrample.ts
 src/mocup/blockout/campNavPlanner.ts
 src/mocup/campNavPlannerClient.ts
@@ -60,6 +64,11 @@ tests/navPath.test.ts
 tests/inhabitantLook.test.ts
 tests/inhabitantGait.test.ts
 tests/inhabitantSeparation.test.ts
+tests/inhabitantAvoidance.test.ts
+tests/inhabitantPlacementGuard.test.ts
+tests/inhabitantFacing.test.ts
+tests/inhabitantMeshStep.test.ts
+tests/pathClearance.test.ts
 tests/grassTrample.test.ts
 tests/campNavPlanner.test.ts
 tests/campNavPlannerClient.test.ts
@@ -70,7 +79,7 @@ tests/mockupSettings.test.ts
 tests/layout.test.ts
 ```
 
-`valleyNavMesh.ts` porte le contrat marchable, élargi du rayon de corps. `inhabitantWander.ts` porte le tirage et la pause. `navPath.ts` tend le chemin. `inhabitantLook.ts` borne le regard de tête et de cou. `inhabitantGait.ts` n’avance que dans l’axe du corps, et mélange marche et idle. `inhabitantSeparation.ts` écarte deux corps trop proches. `grassTrample.ts` plie l’herbe sous les pieds. `campNavPlanner.ts` tire la destination et construit le chemin. Un worker le fait hors du thread principal.
+`valleyNavMesh.ts` porte le contrat marchable, élargi du rayon de corps. `inhabitantWander.ts` porte le tirage et la pause. `navPath.ts` tend le chemin. `inhabitantLook.ts` borne le regard de tête et de cou. `inhabitantGait.ts` n’avance que dans l’axe du corps, et mélange marche et idle. `inhabitantSeparation.ts` écarte deux corps trop proches. `inhabitantAvoidance.ts` fait céder ou contourner un voisin. `inhabitantPlacementGuard.ts` ramène un corps hors mesh sur la case valide la plus proche. `inhabitantFacing.ts` fait faire demi-tour à l’un des habitants qui se font face. `pathClearance.ts` garde deux chemins à deux rayons d’emprise. `grassTrample.ts` plie l’herbe sous les pieds. `campNavPlanner.ts` tire la destination et construit le chemin. Un worker le fait hors du thread principal.
 
 ## TDD
 
@@ -103,7 +112,19 @@ Sous TDD, tests en anglais, d’abord rouges :
 - un chemin de camp planifié entre deux poses reste sur le mesh ;
 - une destination absente tire un point marchable et un chemin vers lui ;
 - seule la dernière réponse de plan d’un habitant est gardée ;
-- une route encore en cours n’est pas une arrivée.
+- une route encore en cours n’est pas une arrivée ;
+- deux habitants face à face se croisent sans se bloquer ;
+- un marcheur dépasse un voisin à l’arrêt et atteint l’autre côté ;
+- un groupe tassé se disperse et reprend chaque destination ;
+- cinq habitants coincés près du foyer reprennent leurs routes de camp ;
+- deux habitants bloqués près du tas de bûches reprennent la marche ;
+- un habitant déjà sur une case valide y reste ;
+- un habitant poussé dans le foyer, une hutte ou un stock revient sur la case valide la plus proche ;
+- deux marcheurs qui se font face : l’un des deux fait demi-tour ;
+- dans un couloir trop étroit pour se croiser, celui qui cède recule après le demi-tour ;
+- deux chemins restent à au moins deux rayons d’emprise l’un de l’autre ;
+- une destination de flânerie ne se pose pas sur un chemin déjà réservé ;
+- un marcheur dont le pas droit vers le waypoint quitte le mesh continue d’avancer.
 
 Pas de test GPU. Le dosage du pli d’herbe se lit dans le navigateur.
 
@@ -117,7 +138,7 @@ Pas de test GPU. Le dosage du pli d’herbe se lit dans le navigateur.
 | **NMH-3** | Agents : suivi de chemin | NMH-2 | ✅ |
 | **NMH-4** | Destinations aléatoires et pause | NMH-3 | ✅ |
 | **NMH-5** | Clip `Walking`, yaw, collage au sol | NMH-4 | ✅ |
-| **NMH-6** | Relecture navigateur, jour et nuit | NMH-5, NMH-8 à NMH-20 | auteur |
+| **NMH-6** | Relecture navigateur, jour et nuit | NMH-5, NMH-8 à NMH-25 | auteur |
 | **NMH-7** | Atelier : navmesh, vision, waypoints | NMH-5 | ✅ |
 | **NMH-8** | Rayon de corps et trous élargis | NMH-5 | ✅ |
 | **NMH-9** | Courbe de marche lissée | NMH-8 | ✅ |
@@ -132,6 +153,11 @@ Pas de test GPU. Le dosage du pli d’herbe se lit dans le navigateur.
 | **NMH-18** | Deux habitants ne se traversent pas | NMH-15 | ✅ |
 | **NMH-19** | L’herbe plie sous les pieds | NMH-5 | ✅ |
 | **NMH-20** | Plan de marche hors thread principal | NMH-4 | ✅ |
+| **NMH-21** | Débloquer un parcours coincé entre habitants | NMH-18 | ✅ |
+| **NMH-22** | Restaurer un habitant poussé hors du navmesh | NMH-18 | ✅ |
+| **NMH-23** | Faire demi-tour quand deux habitants se font face | NMH-21 | ✅ |
+| **NMH-24** | Deux chemins restent à deux rayons d’emprise | NMH-20 | ✅ |
+| **NMH-25** | Reprendre la marche quand le pas quitte le mesh | NMH-21 | ✅ |
 
 ## Détail
 
@@ -316,6 +342,48 @@ L’auteur constate des drops de frame. Le suivi, le lissage et l’arrondi du c
 - [x] L’écart entre corps reste sur le thread principal, dans la même frame.
 - [x] Un seul worker suffit pour six habitants. Sans `Worker`, le même calcul reste local.
 
+### NMH-21 — Parcours débloqué
+
+L’auteur constate encore des blocages de parcours. Les habitants s’empilent près du foyer et du tas de bûches, puis ne reprennent pas leur route.
+
+- [x] Un pas qui entrerait dans un autre corps est refusé ; le marcheur contourne ou attend.
+- [x] Un groupe tassé se disperse, y compris près du foyer.
+- [x] Deux habitants bloqués près du tas de bûches reprennent la marche.
+- [x] L’arrivée se mesure au sol, et un waypoint déjà dépassé est sauté.
+
+### NMH-22 — Replacement sur le mesh
+
+L’auteur demande un gestionnaire d’erreur : un habitant poussé hors du navmesh revient sur la case valide la plus proche.
+
+- [x] Après l’écart entre corps, le gestionnaire voit tous les habitants.
+- [x] Un habitant déjà sur le mesh y reste.
+- [x] Un habitant hors mesh est reposé sur le point marchable le plus proche, pas sur un centre de triangle lointain.
+
+### NMH-23 — Demi-tour face à face
+
+L’auteur demande que, lorsque deux habitants ou plus se font face, l’un des deux fasse demi-tour.
+
+- [x] Deux marcheurs qui se dirigent l’un vers l’autre sont vus comme un face-à-face.
+- [x] Celui dont l’identifiant est le plus haut cède : il pivote, puis recule.
+- [x] Un voisin à l’arrêt ne force pas ce demi-tour.
+- [x] Dans un couloir trop étroit pour se croiser, le groupe ne reste pas bloqué.
+
+### NMH-24 — Écart entre chemins
+
+L’auteur demande que deux chemins ne puissent pas être plus proches l’un de l’autre que deux rayons d’emprise d’agent.
+
+- [x] L’écart de chemin vaut deux rayons, `0,98 m`.
+- [x] Une nouvelle route de camp reste à cet écart d’un chemin déjà réservé.
+- [x] Une destination de flânerie ne se pose pas sur un chemin réservé.
+- [x] Un plan se calcule à la fois, pour que deux routes neuves ne se croisent pas.
+
+### NMH-25 — Pas hors mesh
+
+Un pas droit vers le waypoint peut quitter le navmesh alors que les deux bouts restent marchables. Le marcheur doit contourner et reprendre sa route.
+
+- [x] Un pas dont le bout quitte le mesh cherche un écart assez large pour rester marchable.
+- [x] Le marcheur coincé près du foyer reprend son chemin.
+
 ## Hors sprint
 
 - Marche dans toute la vallée.
@@ -347,6 +415,11 @@ L’auteur constate des drops de frame. Le suivi, le lissage et l’arrondi du c
 17. NMH-18, l’écart entre habitants.
 18. NMH-19, l’herbe sous les pieds.
 19. NMH-20, le plan hors thread principal.
-20. NMH-6, relecture auteur.
+20. NMH-21, le déblocage des parcours.
+21. NMH-22, le replacement sur le mesh.
+22. NMH-23, le demi-tour face à face.
+23. NMH-24, l’écart entre chemins.
+24. NMH-25, le pas qui reste sur le mesh.
+25. NMH-6, relecture auteur.
 
 `NMH-6` reste ouvert jusqu’à l’auteur. Pas d’étape 2 dans ce sprint.

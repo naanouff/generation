@@ -1129,3 +1129,68 @@ Livré sur `feature/etape-1-navmesh-habitants`.
 ## État après ces échanges
 
 Étape 1 : maquette DA validée. Cascades d’ombres CSM posées. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : blocages de parcours
+
+L’auteur constate encore des blocages. Les habitants s’empilent près du foyer et du tas de bûches, puis ne reprennent pas leur route.
+
+Décisions :
+
+- Un pas qui entrerait dans un autre corps est refusé ; le marcheur contourne ou attend.
+- Un groupe tassé se disperse. Deux habitants bloqués près du tas de bûches reprennent la marche.
+- L’arrivée se mesure au sol.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-21`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Déblocage des parcours posé. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : replacement hors navmesh
+
+L’auteur demande un gestionnaire d’erreur sur le placement. Les habitants peuvent se pousser hors du navmesh.
+
+Décisions :
+
+- Après l’écart entre corps, un gestionnaire voit tous les habitants.
+- Un habitant hors mesh revient sur la case valide la plus proche.
+- Un habitant déjà sur le mesh y reste.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-22`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Replacement hors navmesh posé. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : demi-tour face à face
+
+L’auteur demande que, lorsque deux habitants ou plus se font face, l’un des deux fasse demi-tour.
+
+Décisions :
+
+- Deux marcheurs qui se dirigent l’un vers l’autre forment un face-à-face.
+- Celui dont l’identifiant est le plus haut cède : il pivote, puis recule.
+- Un voisin à l’arrêt ne force pas ce demi-tour.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-23`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Demi-tour face à face posé. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : écart entre chemins
+
+L’auteur constate que les garde-fous laissent encore des blocages, et demande que deux chemins ne puissent pas être plus proches l’un de l’autre que deux rayons d’emprise d’agent.
+
+Décisions :
+
+- Deux chemins restent à au moins deux rayons d’emprise, `0,98 m`.
+- Une nouvelle route évite les chemins déjà réservés ; une destination de flânerie ne se pose pas dessus.
+- Un plan se calcule à la fois.
+- Si le pas droit vers le waypoint quitte le mesh, le marcheur contourne et reprend sa route.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-24`, `NMH-25`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Écart entre chemins et pas hors mesh posés. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.

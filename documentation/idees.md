@@ -79,6 +79,11 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Deux habitants ne se traversent pas | posé — `NMH-18` |
 | P1 | L’herbe plie sous les pieds des habitants | posé — `NMH-19` |
 | P1 | Calculer les routes des habitants hors du thread principal | posé — `NMH-20`, un worker |
+| P1 | Débloquer un parcours coincé entre habitants | posé — `NMH-21` |
+| P1 | Restaurer un habitant poussé hors du navmesh sur la case valide la plus proche | posé — `NMH-22` |
+| P1 | Faire demi-tour quand deux habitants se font face | posé — `NMH-23` |
+| P1 | Deux chemins restent à deux rayons d’emprise d’agent | posé — `NMH-24` |
+| P1 | Reprendre la marche quand le pas droit quitte le navmesh | posé — `NMH-25` |
 | P2 | Vision des agents selon la météo et l’heure : plus courte sous pluie, brouillard ou neige, plus courte la nuit | plus tard |
 | P1 | Skybox sans nuage, étoiles de nuit immobiles | posé |
 | P1 | Eau de rivière travaillée : courant et rides, plus un ruban mat | posé — transparence, écume, pierres ; plan baissé, rides organiques, fond déformé, caustiques sous Clair, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs |

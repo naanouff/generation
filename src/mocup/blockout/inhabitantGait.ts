@@ -52,12 +52,13 @@ export function stepInhabitantGait(input: InhabitantGaitInput): InhabitantGaitRe
 
   while (pathIndex < input.path.length) {
     const next = input.path[pathIndex]!;
-    const distance = Math.hypot(
-      next[0] - position[0],
-      next[1] - position[1],
-      next[2] - position[2]
-    );
-    if (distance > input.arrivalRadius) break;
+    const distance = Math.hypot(next[0] - position[0], next[2] - position[2]);
+    if (distance > input.arrivalRadius) {
+      const later = input.path[pathIndex + 1];
+      if (!later) break;
+      const laterDistance = Math.hypot(later[0] - position[0], later[2] - position[2]);
+      if (laterDistance + 1e-4 >= distance) break;
+    }
     pathIndex += 1;
   }
 

@@ -11,7 +11,11 @@ export type CampNavPlanReply = {
 
 export type CampNavPlanner = {
   start: (bake: CampNavMeshBake) => void;
-  requestPlan: (entity: number, start: NavPathPoint) => number;
+  requestPlan: (
+    entity: number,
+    start: NavPathPoint,
+    reserved?: ReadonlyArray<ReadonlyArray<NavPathPoint>>
+  ) => number;
   drain: () => CampNavPlanReply[];
 };
 
@@ -66,12 +70,12 @@ function createSyncCampNavPlanner(): CampNavPlanner {
     start(bake) {
       mesh = createCampNavMesh(bake.vertices, bake.indices);
     },
-    requestPlan(entity, start) {
+    requestPlan(entity, start, reserved = []) {
       const requestId = nextRequestId;
       nextRequestId += 1;
       queue.expect(entity, requestId);
       const planned = mesh
-        ? planCampRoute(mesh, start, null)
+        ? planCampRoute(mesh, start, null, Math.random, reserved)
         : { destination: null, path: [] };
       queue.push({
         requestId,
@@ -104,7 +108,7 @@ function createWorkerCampNavPlanner(): CampNavPlanner {
         indices: bake.indices,
       });
     },
-    requestPlan(entity, start) {
+    requestPlan(entity, start, reserved = []) {
       const requestId = nextRequestId;
       nextRequestId += 1;
       queue.expect(entity, requestId);
@@ -113,6 +117,7 @@ function createWorkerCampNavPlanner(): CampNavPlanner {
         requestId,
         entity,
         start,
+        reserved,
       });
       return requestId;
     },
