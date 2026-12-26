@@ -1,23 +1,20 @@
 import {
   Material,
   PrimitiveFactory,
-  SceneNode,
-  TransformComponent,
   type ResourceManager,
   type Scene,
   type ShaderGraph,
   type World,
 } from '@naanouff/w3dts-core';
-import {
-  ParticleEmitterComponent,
-  type ParticleGraph,
-  type ParticleGraphLink,
-  type ParticleGraphNode,
-} from '@naanouff/w3dts-particles';
-import { vec3 } from 'gl-matrix';
+import { type ParticleGraph, type ParticleGraphNode } from '@naanouff/w3dts-particles';
 import { CAMP } from '../layout';
 import type { WeatherPrecip } from '../weather';
 import { createCampFireParticleMaterialOptions } from './campFire';
+import {
+  particleFlowGraph,
+  particleNode as node,
+  spawnParticleEmitter as spawnEmitter,
+} from './particleEmitters';
 import { VALLEY_WORLD_SIZE } from './valleyGraph';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
@@ -132,65 +129,5 @@ function snowGraph(): ParticleGraph {
 }
 
 function precipGraph(id: string, nodes: ParticleGraphNode[]): ParticleGraph {
-  return {
-    version: 1,
-    id,
-    name: id,
-    nodes,
-    links: flowLinks(nodes),
-    metadata: { kind: 'weather', simMode: 'stateful' },
-  };
-}
-
-function node(
-  id: string,
-  type: string,
-  properties?: Record<string, number>
-): ParticleGraphNode {
-  return properties ? { id, type, properties } : { id, type };
-}
-
-function flowLinks(nodes: ParticleGraphNode[]): ParticleGraphLink[] {
-  const links: ParticleGraphLink[] = [];
-  for (let index = 1; index < nodes.length; index += 1) {
-    const from = nodes[index - 1];
-    const to = nodes[index];
-    if (!from || !to) continue;
-    links.push({
-      fromNodeId: from.id,
-      fromSocketId: 'flow',
-      toNodeId: to.id,
-      toSocketId: 'flow',
-    });
-  }
-  return links;
-}
-
-function spawnEmitter(
-  scene: Scene,
-  world: World,
-  name: string,
-  mesh: ReturnType<typeof PrimitiveFactory.createQuad>,
-  material: Material,
-  graph: ParticleGraph,
-  pose: { x: number; y: number; z: number; maxParticles: number }
-): ParticleEmitterComponent {
-  const sceneNode = new SceneNode(name, world);
-  scene.add(sceneNode);
-  const transform = world.getComponent(sceneNode.entityId, TransformComponent);
-  if (transform) {
-    vec3.set(transform.position, pose.x, pose.y, pose.z);
-    transform.updateLocalTransform();
-  }
-
-  const emitter = new ParticleEmitterComponent({
-    graph,
-    maxParticles: pose.maxParticles,
-    palette: 'ember',
-  });
-  emitter.mesh = mesh;
-  emitter.material = material;
-  emitter.castShadow = false;
-  world.addComponent(sceneNode.entityId, emitter);
-  return emitter;
+  return particleFlowGraph(id, 'weather', nodes);
 }

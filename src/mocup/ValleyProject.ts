@@ -20,6 +20,7 @@ import { spawnCampHuts } from './blockout/hutModels';
 import { prefetchCampModels } from './blockout/modelPrefetch';
 import { spawnMeadowScatter } from './blockout/meadowScatter';
 import { spawnRiverBankPlants } from './blockout/riverBankPlants';
+import { spawnRiverEnds } from './blockout/riverEnds';
 import { spawnRiverLilies } from './blockout/riverLilies';
 import { spawnRiverStones } from './blockout/riverStones';
 import { spawnCampProps } from './blockout/propModels';
@@ -327,6 +328,14 @@ export class ValleyProject extends LitAbstractProject {
       params.resourceManager,
       params.engine.webGPUContext.device,
       field
+    );
+    await spawnRiverEnds(
+      params.scene,
+      params.world,
+      params.resourceManager,
+      params.engine.webGPUContext.device,
+      field,
+      particleGraph
     );
     const camp = buildCamp(field);
     spawnCampFire(params.scene, params.world, params.resourceManager, particleGraph, field);

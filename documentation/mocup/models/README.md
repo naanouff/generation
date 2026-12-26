@@ -19,7 +19,9 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-v4-fleurs.glb](r8-v4-fleurs.glb) — fleurs, semées dans l’herbe ;
 - [r8-v5-iris-berge.glb](r8-v5-iris-berge.glb) — iris, au bord de l’eau ;
 - [r8-v6-nenuphar.glb](r8-v6-nenuphar.glb) — nénuphare, quelques pads sur l’eau de la rivière ;
-- [r8-v7-jonc-berge.glb](r8-v7-jonc-berge.glb) — jonc, au bord de l’eau, jusqu’à 2 m.
+- [r8-v7-jonc-berge.glb](r8-v7-jonc-berge.glb) — jonc, au bord de l’eau, jusqu’à 2 m ;
+- [r8-l4-source-jardin.glb](r8-l4-source-jardin.glb) — jardin de pierres, source de la rivière, avec cascade et bassin animés ;
+- [r8-l5-fin-grotte.glb](r8-l5-fin-grotte.glb) — grotte, disparition de l’eau en fin de rivière.
 
 Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et garde la texture. Les huttes s’enfoncent de 8 cm. Les originaux 2048 restent ici. Copies runtime : `public/models/`, textures WebP en paliers 1024 / 512, [../optimisation.md](../optimisation.md). La flamme et la fumée du foyer brûlent en particules, hors mesh.
 

@@ -59,4 +59,4 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 
 Étape 1. Maquette DA w3dts validée. Étape 1.5 validée : optimisation de la maquette, [sprint `MOP`](mocup/sprint-optimisation.md). Correctif des blocages d’habitants préparé : [sprint `NMH-26` à `NMH-30`](mocup/sprint-navmesh-habitants.md). L’étape 2 n’est pas commencée.
 
-La vallée néolithique s’ouvre avec `pnpm dev`. Vue de gestion, jour et nuit, camp, habitants qui marchent, rivière, météo, forêt mixte. Le détail vit dans [mocup/README.md](mocup/README.md). Les captures sont dans [mocup/ingame/](mocup/ingame/README.md).
+La vallée néolithique s’ouvre avec `pnpm dev`. Vue de gestion, jour et nuit, camp, habitants qui marchent, rivière, source et grotte, météo, forêt mixte. Le détail vit dans [mocup/README.md](mocup/README.md). Les captures sont dans [mocup/ingame/](mocup/ingame/README.md).

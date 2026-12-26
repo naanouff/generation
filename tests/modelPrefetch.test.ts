@@ -14,11 +14,13 @@ describe('camp model prefetch', () => {
 
   it('lists each runtime GLB once', () => {
     const urls = campModelUrls();
-    expect(urls).toHaveLength(22);
-    expect(new Set(urls).size).toBe(22);
+    expect(urls).toHaveLength(24);
+    expect(new Set(urls).size).toBe(24);
     expect(urls).toContain('/models/r8-h1-hutte-gauche.glb');
     expect(urls).toContain('/models/corps-h-adulte.glb');
     expect(urls).toContain('/models/r8-v7-jonc-berge.glb');
+    expect(urls).toContain('/models/r8-l4-source-jardin.glb');
+    expect(urls).toContain('/models/r8-l5-fin-grotte.glb');
     expect(urls.every((url) => url.startsWith('/models/') && url.endsWith('.glb'))).toBe(true);
   });
 
@@ -43,7 +45,7 @@ describe('camp model prefetch', () => {
     await Promise.resolve();
 
     expect(started).toEqual(campModelUrls());
-    expect(pending).toHaveLength(22);
+    expect(pending).toHaveLength(24);
 
     for (const release of pending) release(new ArrayBuffer(8));
     await prefetch;
@@ -63,7 +65,7 @@ describe('camp model prefetch', () => {
     const first = await fetchModelBuffer('/models/r8-r1-gros-bloc.glb');
     const second = await fetchModelBuffer('/models/r8-r1-gros-bloc.glb');
 
-    expect(fetches).toBe(22);
+    expect(fetches).toBe(24);
     expect(first).toBe(second);
   });
 });
