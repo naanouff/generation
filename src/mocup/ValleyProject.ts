@@ -92,7 +92,12 @@ import {
   DEFAULT_MOCKUP_SETTINGS,
   type MockupSettings,
 } from './mockupSettings';
-import { HBAO_PARAMS_OFF, HBAO_PARAMS_ON, VALLEY_LIT_GRAPH_PATH, VALLEY_SHADOW_VOLUME } from './renderGraph';
+import {
+  applyValleyShadowCascades,
+  HBAO_PARAMS_OFF,
+  HBAO_PARAMS_ON,
+  VALLEY_LIT_GRAPH_PATH,
+} from './renderGraph';
 import { skyClouds } from './sky';
 import { weatherLook, type WeatherMode } from './weather';
 
@@ -256,11 +261,7 @@ export class ValleyProject extends LitAbstractProject {
     engine.renderer.iblIntensity = 0.38;
     engine.renderer.shadowsEnabled = true;
     engine.renderer.shadowFilter = 'hard';
-    engine.renderer.csmFit = 'extent';
-    engine.renderer.csmIncludeAabb = {
-      min: [...VALLEY_SHADOW_VOLUME.min],
-      max: [...VALLEY_SHADOW_VOLUME.max],
-    };
+    applyValleyShadowCascades(engine.renderer);
   }
 
   protected override async initializeScene(params: ProjectLoadParams): Promise<void> {

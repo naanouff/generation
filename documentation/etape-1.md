@@ -63,7 +63,7 @@ L’isométrie orthographique reste une option si la vue 3/4 perd en lisibilité
 
 Néolithique coloré : verts francs, terre chaude, ciel clair, feu orange.
 
-- Jour : soleil lisible, ombres simples, ciel clair.
+- Jour : soleil lisible, ombres en cascades, ciel clair.
 - Nuit : le feu devient le point chaud, le reste baisse sans devenir gris.
 - Contact au sol : HBAO.
 - Cycle automatique de la skybox, avec bascule jour / nuit. Ciel sans nuage, étoiles de nuit immobiles.

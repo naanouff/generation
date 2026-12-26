@@ -81,7 +81,7 @@ Le vent passe par une propriété `windStrength` : `0.22` sur l’herbe, `0.34` 
 
 ## Rendu et caméra
 
-Ombres : `renderer.shadowsEnabled`, et la passe `01_Shadows` si le graphe l’exige.
+Ombres : `renderer.shadowsEnabled`, et la passe `01_Shadows` si le graphe l’exige. Les cascades CSM restent en fit `frustum`.
 
 HBAO : la chaîne de passes reste en place. L’intensité tombe à 0 quand l’effet est coupé, pour que le tonemap reçoive encore une couleur.
 

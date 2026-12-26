@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import valleyLitGraph from '../public/graphs/ValleyLitGraph.json';
-import { VALLEY_LIT_GRAPH_PATH, VALLEY_SHADOW_VOLUME } from '../src/mocup/renderGraph';
-import { VALLEY_ORIGIN, VALLEY_WORLD_SIZE } from '../src/mocup/blockout/valleyGraph';
+import { CAMERA } from '../src/mocup/camera';
+import {
+  applyValleyShadowCascades,
+  VALLEY_CSM,
+  VALLEY_LIT_GRAPH_PATH,
+} from '../src/mocup/renderGraph';
+import { VALLEY_WORLD_SIZE } from '../src/mocup/blockout/valleyGraph';
 
 describe('valley lit graph', () => {
   it('renders directional shadows and HBAO on the mockup canvas', () => {
@@ -40,11 +45,32 @@ describe('valley lit graph', () => {
     expect(refraction?.inputs).toEqual(['aoSceneColor']);
   });
 
-  it('fits the shadow volume to the valley so camp casters stay inside the map', () => {
-    expect(VALLEY_SHADOW_VOLUME.min[0]).toBeLessThanOrEqual(VALLEY_ORIGIN);
-    expect(VALLEY_SHADOW_VOLUME.min[2]).toBeLessThanOrEqual(VALLEY_ORIGIN);
-    expect(VALLEY_SHADOW_VOLUME.max[0]).toBeGreaterThanOrEqual(VALLEY_ORIGIN + VALLEY_WORLD_SIZE);
-    expect(VALLEY_SHADOW_VOLUME.max[2]).toBeGreaterThanOrEqual(VALLEY_ORIGIN + VALLEY_WORLD_SIZE);
-    expect(VALLEY_SHADOW_VOLUME.max[1]).toBeGreaterThan(6);
+  it('fits directional cascades to the camp zoom and the whole valley view', () => {
+    expect(VALLEY_CSM.fit).toBe('frustum');
+    expect(VALLEY_CSM.cascadeCount).toBe(3);
+    expect(VALLEY_CSM.cascadeSplits[0]).toBeGreaterThan(CAMERA.defaultDistance);
+    expect(VALLEY_CSM.cascadeSplits[1]).toBeGreaterThan(CAMERA.maxDistance);
+    expect(VALLEY_CSM.cascadeSplits[2]).toBeGreaterThan(CAMERA.maxDistance + VALLEY_WORLD_SIZE / 2);
+    expect(VALLEY_CSM.cascadeSplits[0]).toBeLessThan(VALLEY_CSM.cascadeSplits[1]);
+    expect(VALLEY_CSM.cascadeSplits[1]).toBeLessThan(VALLEY_CSM.cascadeSplits[2]);
+  });
+
+  it('keeps near cascades tight to the camera instead of the full valley box', () => {
+    const renderer = {
+      csmFit: 'extent' as 'extent' | 'frustum',
+      csmCascadeCount: 1 as 1 | 2 | 3 | 4,
+      csmCascadeSplits: null as [number, number, number, number] | null,
+      csmIncludeAabb: {
+        min: [-40, -1, -40] as [number, number, number],
+        max: [40, 8, 40] as [number, number, number],
+      },
+    };
+
+    applyValleyShadowCascades(renderer);
+
+    expect(renderer.csmFit).toBe('frustum');
+    expect(renderer.csmCascadeCount).toBe(3);
+    expect(renderer.csmCascadeSplits).toEqual([...VALLEY_CSM.cascadeSplits]);
+    expect(renderer.csmIncludeAabb).toBeNull();
   });
 });

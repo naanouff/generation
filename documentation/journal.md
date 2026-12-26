@@ -1113,3 +1113,19 @@ Livré sur `feature/etape-1-navmesh-habitants` : `NMH-20`. `NMH-6` attend encore
 ## État après ces échanges
 
 Étape 1 : maquette DA validée. Plan de marche hors thread principal posé. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Cascades d’ombres CSM
+
+L’auteur demande d’intégrer les shadow cascades de w3dts. La maquette tenait une seule carte `extent` sur toute la vallée.
+
+Décisions :
+
+- Fit `frustum`, trois cascades. Les splits 30 / 56 / 104 m suivent le zoom camp, la vue de gestion et le fond de vallée.
+- Les cascades restent calées sur le frustum caméra, pour garder le texel proche serré.
+- Filtre `hard` conservé.
+
+Livré sur `feature/etape-1-navmesh-habitants`.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Cascades d’ombres CSM posées. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.

@@ -31,6 +31,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Sol en taches : herbe, clairière, usure, comme l’artwork | posé dans la maquette — validé |
 | P0 | Relief de lumière aux transitions de tache | gardé |
 | P0 | Ombres simples de jour et HBAO sur la maquette | posé — validé |
+| P1 | Cascades d’ombres CSM w3dts, splits calés sur le zoom de la vallée | posé |
 | P0 | Cycle automatique de la skybox, en plus de la bascule jour / nuit | posé — validé |
 | P0 | Herbe dense en relief : couleur du brin = herbe peinte, plus le sol est sombre plus le brin est long | posé — validé |
 | P0 | Pas d’herbe dans la terre du village, des chemins et des berges | posé — validé |
