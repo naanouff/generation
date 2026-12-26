@@ -17,6 +17,17 @@ describe('valley lit graph', () => {
     expect(passNames.indexOf('05_ToneMapping')).toBeGreaterThan(passNames.indexOf('04_Transparents'));
   });
 
+  it('projects puddle decals after opaques, using scene depth and normals', () => {
+    const passNames = valleyLitGraph.passes.map((pass) => pass.name);
+    const decals = valleyLitGraph.passes.find((pass) => pass.name === '02b_Decals');
+
+    expect(passNames.indexOf('02b_Decals')).toBeGreaterThan(passNames.indexOf('02_Opaques'));
+    expect(passNames.indexOf('03_Skybox')).toBeGreaterThan(passNames.indexOf('02b_Decals'));
+    expect(decals?.type).toBe('decal');
+    expect(decals?.inputs).toEqual(['sceneDepth', 'normalBuffer']);
+    expect(decals?.outputs).toEqual(['sceneColor']);
+  });
+
   it('keeps campfire billboards from writing the opaque normal buffer used by HBAO', () => {
     const transparents = valleyLitGraph.passes.find((pass) => pass.name === '04_Transparents');
     const apply = valleyLitGraph.passes.find((pass) => pass.name === '04d_HBAO_Apply');

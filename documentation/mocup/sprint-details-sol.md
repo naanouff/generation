@@ -1,6 +1,6 @@
 # Sprint — Détails de sol (`MDS`)
 
-**Statut :** herbe dense en relief posée, relecture auteur  
+**Statut :** validé  
 **Date :** 2026-12-25  
 **Branche :** `feature/etape-1-mocup`  
 **Étape :** 1
@@ -103,7 +103,7 @@ Pas de test GPU.
 | **MDS-6** | Sol en taches : herbe, clairière, usure | MDS-5 | ✅ |
 | **MDS-7** | Relief de lumière aux transitions de tache | MDS-6 | ✅ |
 | **MDS-8** | Champ d’herbe dense, plus haut sur l’herbe sombre | MDS-7 | ✅ |
-| **MDS-3** | Relecture navigateur, jour et nuit, vue large puis zoom camp | MDS-8 | auteur |
+| **MDS-3** | Relecture navigateur, jour et nuit, vue large puis zoom camp | MDS-8 | ✅ |
 
 ## Détail
 
@@ -176,7 +176,7 @@ La passe tient si :
 - au zoom camp, les transitions de tache prennent un peu de relief de lumière ;
 - la prairie porte un champ d’herbe dense, plus haut là où l’herbe peinte est plus sombre, sans brin sur la terre du village, les chemins ni l’eau.
 
-L’auteur tranche. `MDA-9` reste la relecture d’ensemble de la maquette DA. L’étape 2 attend cette validation.
+L’auteur a validé `MDS-3`. `MDA-9` est aussi validé. L’étape 2 n’est pas commencée.
 
 ## Hors sprint
 

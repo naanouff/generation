@@ -1,6 +1,6 @@
 # Sprint — Herbe performance (`MHP`)
 
-**Statut :** instancing, cases et LOD posés, relecture auteur  
+**Statut :** validé  
 **Date :** 2026-12-25  
 **Branche :** `feature/etape-1-mocup`  
 **Étape :** 1
@@ -61,7 +61,7 @@ Pas de test GPU.
 | **MHP-2** | Cases de vallée, hors-champ non dessiné | MHP-1 | ✅ |
 | **MHP-3** | LOD selon le zoom, tapis tenu en vue de gestion | MHP-2 | ✅ |
 | **MHP-4** | Densité utile, seulement si le look l’exige | MHP-3 | non requis |
-| **MHP-5** | Mesure et relecture navigateur | MHP-3 | auteur |
+| **MHP-5** | Mesure et relecture navigateur | MHP-3 | ✅ |
 
 ## Détail
 
@@ -106,7 +106,7 @@ La passe tient si :
 - le chargement et la mémoire des meshes baissent ;
 - le p95 de frame se rapproche de la scène sans herbe.
 
-L’auteur tranche le look. `MDS-3` et `MDA-9` restent la relecture d’ensemble.
+L’auteur a validé `MHP-5`. `MDS-3` et `MDA-9` sont aussi validés.
 
 ## Hors sprint
 

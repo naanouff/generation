@@ -31,6 +31,11 @@ describe('valley grass relief', () => {
     expect(grassReliefHeight(-2.6, -1.5)).toBe(0);
   });
 
+  it('keeps grass out of the water where the river meets the banks', () => {
+    expect(grassReliefHeight(-9 + 2.7, 0)).toBe(0);
+    expect(grassReliefHeight(-9 - 2.7, 0)).toBe(0);
+  });
+
   it('keeps grass out of the village clearing, including grass taches in the earth', () => {
     expect(grassReliefHeight(0, -6)).toBe(0);
     expect(grassReliefHeight(-4.2, -2.4)).toBe(0);

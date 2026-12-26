@@ -54,22 +54,36 @@ export function sampleRiverWaterHeight(x: number, z: number): number {
   return RIVER.waterUpstream + (RIVER.waterDownstream - RIVER.waterUpstream) * hit.t;
 }
 
+export function sampleRiverTerrainWaterHeight(x: number, z: number): number {
+  const hit = sampleRiverHit(x, z);
+  return RIVER.terrainUpstream + (RIVER.terrainDownstream - RIVER.terrainUpstream) * hit.t;
+}
+
 export function sampleValleyElevation(x: number, z: number): number {
   const hit = sampleRiverHit(x, z);
   const water = sampleRiverWaterHeight(x, z);
+  const terrainWater = sampleRiverTerrainWaterHeight(x, z);
   const bed = water - RIVER.depth;
+  const bankBed = terrainWater - RIVER.depth;
   const warp = warpNoise.GetNoise(x, z);
   const n = noise.GetNoise(x + warp * 3.2, z - warp * 2.8);
-  const bankTop = water + BANK_RISE + warp * 0.05;
+  const bankTop = terrainWater + BANK_RISE + warp * 0.05;
   const slopeEnd = 5.15 + warp * 0.35;
-  const land = meadowLand(x, z, hit, water, n, warp);
+  const land = meadowLand(x, z, hit, terrainWater, n, warp);
+  const bankFoot = RIVER.waterHalfWidth + 0.65;
   let height: number;
 
   if (hit.dist < RIVER.waterHalfWidth) {
     height = bed + 0.04 * (hit.dist / RIVER.waterHalfWidth) ** 2;
   } else if (hit.dist < slopeEnd) {
     const bankT = smoothstep((hit.dist - RIVER.waterHalfWidth) / Math.max(0.8, slopeEnd - RIVER.waterHalfWidth));
-    height = bed + 0.04 + bankT * (bankTop - (bed + 0.04));
+    const bankHeight = bankBed + 0.04 + bankT * (bankTop - (bankBed + 0.04));
+    if (hit.dist < bankFoot) {
+      const rise = smoothstep((hit.dist - RIVER.waterHalfWidth) / 0.65);
+      height = (bed + 0.04) * (1 - rise) + bankHeight * rise;
+    } else {
+      height = bankHeight;
+    }
   } else {
     height = land;
   }

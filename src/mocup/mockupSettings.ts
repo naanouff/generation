@@ -5,6 +5,7 @@ import {
   clampGrassDrawDistance,
 } from './blockout/grassField';
 import { DAY_HOUR, wrapSkyHour, type LightMode } from './lighting';
+import { isWeatherMode, type WeatherMode } from './weather';
 
 export { GRASS_DRAW_DISTANCE_MAX, GRASS_DRAW_DISTANCE_MIN };
 
@@ -22,6 +23,7 @@ export type MockupSettings = {
   hbao: boolean;
   panelOpen: boolean;
   debugVisible: boolean;
+  weather: WeatherMode;
 };
 
 export type MockupStorage = Pick<Storage, 'getItem' | 'setItem'>;
@@ -38,6 +40,7 @@ export const DEFAULT_MOCKUP_SETTINGS: MockupSettings = {
   hbao: true,
   panelOpen: true,
   debugVisible: true,
+  weather: 'clear',
 };
 
 const LIGHT_MODES: readonly LightMode[] = ['auto', 'day', 'night'];
@@ -66,6 +69,7 @@ export function clampMockupSettings(input: Partial<MockupSettings> | null | unde
     hbao: asBoolean(source.hbao, DEFAULT_MOCKUP_SETTINGS.hbao),
     panelOpen: asBoolean(source.panelOpen, DEFAULT_MOCKUP_SETTINGS.panelOpen),
     debugVisible: asBoolean(source.debugVisible, DEFAULT_MOCKUP_SETTINGS.debugVisible),
+    weather: isWeatherMode(source.weather) ? source.weather : DEFAULT_MOCKUP_SETTINGS.weather,
   };
 }
 

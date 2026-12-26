@@ -1,6 +1,6 @@
 # Étape 1 — Spécification
 
-**Statut :** en cours  
+**Statut :** maquette DA validée  
 **Cadrage :** [cadrage.md](cadrage.md)  
 **Maquettes :** [mocup/](mocup/README.md)
 
@@ -38,7 +38,7 @@ Quelques volumes suffisent :
 
 Pas de HUD de production. Pas de boucle de jeu.
 
-Les volumes du camp se lisent aussi sur les fiches isolées de `r8`. Catalogue : [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md). Dans la maquette, le blocking du camp, des arbres et des rochers porte les GLB `r8`. Le feu central brûle en particules, hors mesh du foyer. Les six habitants portent les six corps types. Ils jouent `Short_Breathe_and_Look_Around`, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. L’herbe porte un semis plus rare de cailloux, buissons, pierres et fleurs. Le vent couche les fleurs, les buissons et les arbres.
+Les volumes du camp se lisent aussi sur les fiches isolées de `r8`. Catalogue : [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md). Dans la maquette, le blocking du camp, des arbres et des rochers porte les GLB `r8`. Le feu central brûle en particules, hors mesh du foyer. Les six habitants portent les six corps types. Ils jouent `Short_Breathe_and_Look_Around`, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. L’herbe porte un semis plus rare de cailloux, buissons, pierres et fleurs. Le vent couche les fleurs, les buissons et les arbres. Le plan de déplacement aléatoire sur navmesh est consigné : [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md).
 
 ![Fiche r8 : hutte gauche](mocup/illustrations/assets-r8/r8-h1-hutte-gauche.png)
 
@@ -66,8 +66,10 @@ Néolithique coloré : verts francs, terre chaude, ciel clair, feu orange.
 - Jour : soleil lisible, ombres simples, ciel clair.
 - Nuit : le feu devient le point chaud, le reste baisse sans devenir gris.
 - Contact au sol : HBAO.
-- Cycle automatique de la skybox, avec bascule jour / nuit.
-- Atelier de relecture masquable : lumière, herbe, rendu, caméra, FPS. Plan : [mocup/atelier-ui.md](mocup/atelier-ui.md).
+- Cycle automatique de la skybox, avec bascule jour / nuit. Ciel sans nuage, étoiles de nuit immobiles.
+- Atelier de relecture masquable : lumière, herbe, météo, rendu, caméra, FPS. Plan : [mocup/atelier-ui.md](mocup/atelier-ui.md).
+- Rivière animée. Essais météo de relecture : pluie, brouillard, neige. La pluie et la neige tombent sur la vallée.
+- Flaques d’eau PBR, sur la terre nue, seulement sous Pluie. Plan : [mocup/flaques-pluie.md](mocup/flaques-pluie.md). Sprint : [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md).
 
 Le détail vient des formes et des couleurs, pas des textures. Sur le sol : terre du village, chemins, berges, variation d’herbe, champ d’herbe en relief. Plan : [mocup/details-sol.md](mocup/details-sol.md).
 
@@ -93,6 +95,8 @@ Le détail vient des formes et des couleurs, pas des textures. Sur le sol : terr
 - Sprint d’implémentation : [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md).
 - Sprint des détails de sol : [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md).
 - Sprint de l’atelier UI : [mocup/sprint-atelier-ui.md](mocup/sprint-atelier-ui.md).
+- Sprint du navmesh habitants : [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md).
+- Sprint des flaques de pluie : [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md).
 
 ## Critères de validation
 

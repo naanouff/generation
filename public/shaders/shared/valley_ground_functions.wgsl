@@ -149,7 +149,7 @@ fn valley_ground_height(p: vec2<f32>) -> f32 {
     return height;
 }
 
-fn valley_ground_look(world_pos: vec3<f32>) -> vec4<f32> {
+fn valley_ground_look(world_pos: vec3<f32>, weather_wet: f32, weather_snow: f32) -> vec4<f32> {
     let p = world_pos.xz;
     let masks = valley_ground_masks(p);
     let macro_n = valley_fbm(p * 0.055);
@@ -180,6 +180,11 @@ fn valley_ground_look(world_pos: vec3<f32>) -> vec4<f32> {
 
     let path_color = mix(earth, dirt, 0.56 + 0.18 * valley_tache(valley_fbm((p + vec2<f32>(1.4, -0.6)) * 0.82), -0.04, 0.14) + 0.08 * valley_fbm((p + vec2<f32>(2.0, -1.0)) * 0.27));
     color = mix(color, path_color, masks.path);
+
+    let wet = clamp(weather_wet, 0.0, 1.0);
+    color = mix(color, color * vec3<f32>(0.62, 0.68, 0.74), wet);
+    let snow = clamp(weather_snow, 0.0, 1.0) * (0.55 + 0.45 * (1.0 - masks.village));
+    color = mix(color, vec3<f32>(0.86, 0.89, 0.92), snow);
 
     return vec4<f32>(color, 1.0);
 }

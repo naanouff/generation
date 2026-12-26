@@ -1,4 +1,5 @@
 import { Mesh } from '@naanouff/w3dts-core';
+import { RIVER } from '../layout';
 import {
   densifyRiverPath,
   sampleRiverWaterHeight,
@@ -7,6 +8,7 @@ import {
 } from './valleyHeight';
 
 const STRIDE = 20;
+export const RIVER_MESH_COLUMNS = 8;
 
 export function createValleyMesh(field: ValleyHeightfield): Mesh {
   const resolution = field.resolution;
@@ -70,6 +72,7 @@ export function createRiverMesh(
   const path = densifyRiverPath(points, 8);
   const vertices: number[] = [];
   const indices: number[] = [];
+  let traveled = 0;
 
   for (let i = 0; i < path.length; i += 1) {
     const prev = path[Math.max(0, i - 1)];
@@ -80,14 +83,39 @@ export function createRiverMesh(
     const px = -tz / length;
     const pz = tx / length;
     const point = path[i];
+    if (i > 0) {
+      const previous = path[i - 1];
+      traveled += Math.hypot(point.x - (previous?.x ?? point.x), point.z - (previous?.z ?? point.z));
+    }
     const y = sampleRiverWaterHeight(point.x, point.z) + yOffset;
-    pushWaterVertex(vertices, point.x + px * halfWidth, y, point.z + pz * halfWidth);
-    pushWaterVertex(vertices, point.x - px * halfWidth, y, point.z - pz * halfWidth);
+    const meshWidth = Math.max(halfWidth, RIVER.bankHalfWidth + 0.7);
+    const leftShore = riverShoreWidth(field, point.x, point.z, px, pz, y, halfWidth);
+    const rightShore = riverShoreWidth(field, point.x, point.z, -px, -pz, y, halfWidth);
+    const leftU = 0.5 - 0.5 * (meshWidth / leftShore);
+    const rightU = 0.5 + 0.5 * (meshWidth / rightShore);
+    for (let column = 0; column <= RIVER_MESH_COLUMNS; column += 1) {
+      const t = column / RIVER_MESH_COLUMNS;
+      const across = meshWidth * (1 - 2 * t);
+      pushWaterVertex(
+        vertices,
+        point.x + px * across,
+        y,
+        point.z + pz * across,
+        leftU + (rightU - leftU) * t,
+        traveled
+      );
+    }
   }
 
+  const row = RIVER_MESH_COLUMNS + 1;
   for (let i = 0; i < path.length - 1; i += 1) {
-    const a = i * 2;
-    indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    for (let column = 0; column < RIVER_MESH_COLUMNS; column += 1) {
+      const a = i * row + column;
+      const b = a + 1;
+      const c = a + row;
+      const d = c + 1;
+      indices.push(a, b, c, b, d, c);
+    }
   }
 
   return new Mesh(new Float32Array(vertices), new Uint32Array(indices), 'valley-river');
@@ -129,6 +157,36 @@ function writeVertex(
   vertices[o + 19] = 1;
 }
 
-function pushWaterVertex(vertices: number[], x: number, y: number, z: number): void {
-  vertices.push(x, y, z, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1);
+function riverShoreWidth(
+  field: ValleyHeightfield,
+  x: number,
+  z: number,
+  dirX: number,
+  dirZ: number,
+  waterY: number,
+  minWidth: number
+): number {
+  const maxWidth = RIVER.bankHalfWidth + 0.8;
+  let wet = minWidth;
+
+  for (let dist = minWidth; dist <= maxWidth; dist += 0.04) {
+    const height = sampleValleyHeight(field, x + dirX * dist, z + dirZ * dist);
+    if (height >= waterY) {
+      return dist + 0.08;
+    }
+    wet = dist;
+  }
+
+  return wet;
+}
+
+function pushWaterVertex(
+  vertices: number[],
+  x: number,
+  y: number,
+  z: number,
+  u: number,
+  v: number
+): void {
+  vertices.push(x, y, z, u, v, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1);
 }

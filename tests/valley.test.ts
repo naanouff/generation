@@ -17,8 +17,8 @@ describe('valley heightfield', () => {
 
     expect(wall).toBeGreaterThan(camp + 0.12);
     expect(sampleValleyHeight(valley, -36, 0)).toBeGreaterThan(camp + 0.08);
-    expect(camp).toBeGreaterThan(sampleRiverWaterHeight(-9, 0) + 0.2);
-    expect(camp).toBeLessThan(sampleRiverWaterHeight(-9, 0) + 0.6);
+    expect(camp).toBeGreaterThan(sampleRiverWaterHeight(-9, 0) + 0.7);
+    expect(camp).toBeLessThan(sampleRiverWaterHeight(-9, 0) + 1.15);
     expect(Math.abs(campNeighbor - camp)).toBeLessThan(0.08);
   });
 
@@ -96,10 +96,10 @@ describe('valley heightfield', () => {
 
     expect(midBank).toBeGreaterThan(bed + 0.12);
     expect(plateauLip).toBeGreaterThan(midBank);
-    expect(plateauLip - bed).toBeLessThan(1.2);
+    expect(plateauLip - bed).toBeLessThan(1.8);
   });
 
-  it('keeps the banks between twenty and sixty centimeters above the water', () => {
+  it('keeps the banks above the lowered river water', () => {
     const valley = bakeValley();
     const path = densifyRiverPath(RIVER_SPLINE, 6);
 
@@ -118,8 +118,8 @@ describe('valley heightfield', () => {
         const x = (point?.x ?? 0) + px * side * 6.4;
         const z = (point?.z ?? 0) + pz * side * 6.4;
         const rise = sampleValleyHeight(valley, x, z) - water;
-        expect(rise).toBeGreaterThanOrEqual(0.2);
-        expect(rise).toBeLessThanOrEqual(0.6);
+        expect(rise).toBeGreaterThanOrEqual(0.7);
+        expect(rise).toBeLessThanOrEqual(1.15);
       }
     }
   });
@@ -140,9 +140,14 @@ describe('valley heightfield', () => {
       const x = mesh.vertices[i] ?? 0;
       const y = mesh.vertices[i + 1] ?? 0;
       const z = mesh.vertices[i + 2] ?? 0;
+      const ground = sampleValleyHeight(valley, x, z);
       expect(y).toBeGreaterThan(0.4);
-      expect(y).toBeGreaterThan(sampleValleyHeight(valley, x, z));
       expect(Math.abs(y - sampleRiverWaterHeight(x, z))).toBeLessThan(0.05);
+      if (ground < y) {
+        expect(y).toBeGreaterThan(ground);
+      } else {
+        expect(ground - y).toBeLessThan(1.0);
+      }
     }
   });
 

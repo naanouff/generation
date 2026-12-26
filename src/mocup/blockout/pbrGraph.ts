@@ -25,6 +25,20 @@ export async function loadValleyFoliageGraph(): Promise<ShaderGraph> {
   );
 }
 
+export async function loadValleyWaterGraph(): Promise<ShaderGraph> {
+  return loadGraph(
+    '/shader-graphs/ValleyWaterPBR.json',
+    'Le graphe d’eau de vallée w3dts est introuvable.'
+  );
+}
+
+export async function loadValleyPuddleGraph(): Promise<ShaderGraph> {
+  return loadGraph(
+    '/shader-graphs/ValleyPuddlePBR.json',
+    'Le graphe de flaque w3dts est introuvable.'
+  );
+}
+
 export async function loadParticleGraph(): Promise<ShaderGraph> {
   return loadGraph(
     '/shader-graphs/CampFireParticleGraph.json',

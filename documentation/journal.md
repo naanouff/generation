@@ -808,3 +808,124 @@ Livré : le même vent que l’herbe couche les fleurs, les buissons et le feuil
 ## État après ces échanges
 
 Étape 1 en cours. Vent sur les fleurs, les buissons et les arbres. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Relecture de la maquette DA
+
+L’auteur valide les quatre relectures encore ouvertes :
+
+- `MDA-9` — maquette DA d’ensemble ;
+- `MDS-3` — sol, taches, herbe ;
+- `MHP-5` — densité et coût du champ d’herbe ;
+- `MUI-5` — atelier masquable.
+
+Le critère de passage de l’étape 1 tient : la maquette donne envie de poser les yeux sur le lieu et d’y jouer plus tard. L’étape 2 n’est pas commencée.
+
+Restent hors de cette validation, sans la bloquer : vêtements et outils des habitants, stocks de peaux et de nourriture, GLB `r8` encore hors scène, fiches ciel et lumière, option isométrique, ton des crises.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. L’étape 2 attend d’être ouverte.
+
+## 2026-12-25 — Navmesh et déplacement aléatoire
+
+L’auteur demande le prochain plan : exploiter le package navmesh pour le déplacement des personnages, en commençant par une marche aléatoire.
+
+Décision : rester en étape 1. Le déplacement sert la relecture du camp, hors boucle de jeu. Le navmesh calcule les trajets. Les agents suivent le chemin. Premier jet : les six habitants du camp, zone marchable du village, clip `Walking`, idle à l’arrêt.
+
+Livré : [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md), [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md). Tickets `NMH-1` à `NMH-6` à faire. Branche prévue : `feature/etape-1-navmesh-habitants`.
+
+Hors de ce premier jet : marche dans toute la vallée, évitement entre habitants, `Running`, overlay de debug, FSM de patrouille, physique de colonie.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Plan et sprint navmesh habitants prêts. L’étape 2 n’est pas commencée.
+
+## 2026-12-25 — Paufinage ciel, météo et rivière
+
+Avant d’ouvrir l’étape 2, l’auteur demande de paufiner la maquette : pas de nuage dans la skybox, étoiles de nuit sans scintillement, premiers tests de météo (pluie, brouillard, neige) avec impact sur l’atmosphère et le terrain, et une eau de rivière travaillée.
+
+Livré : skybox sans nuage, étoiles immobiles, rivière animée par un graphe d’eau, atelier météo Clair / Pluie / Brouillard / Neige. La pluie mouille le sol, la neige le blanchit, le brouillard voile le lointain. Ce sont des essais de relecture, pas une simulation de jeu.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Paufinage ciel, météo et rivière posé. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Pluie et neige sur la vallée
+
+L’auteur constate que la pluie et la neige ne tombent que sur une bande étroite. L’émetteur partage le même tirage pour décider l’émission et l’angle de chute : avec un faible taux, toutes les gouttes partent dans la même direction.
+
+Livré : la pluie et la neige tombent sur la vallée visible, plus seulement sur le camp. Ce sont toujours des essais de relecture.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Paufinage ciel, météo et rivière posé. La pluie et la neige couvrent la vallée. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Plan des flaques de pluie
+
+L’auteur demande si des flaques peuvent apparaître pendant la pluie, dans l’herbe et dans la terre, via le système de décalque. Le moteur a déjà `DecalComponent` et une passe `02b_Decals`. Le `layerMask` n’est pas lu. Un masque de layer, s’il existait, laisserait le sol caché sous les brins.
+
+Décision : essai dans la maquette, seulement sous Pluie, seulement sur la terre nue — village, chemins, berges. L’herbe reste en place, sans trouée.
+
+Livré : [mocup/flaques-pluie.md](mocup/flaques-pluie.md), [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md). Ticket `MFP-0` consigné. Tickets `MFP-1` à `MFP-4` à faire. Branche prévue : `feature/etape-1-flaques-pluie`.
+
+Hors de ce premier jet : flaques dans l’herbe, reflet PBR, boue simulée, assets d’étape 5.
+
+## 2026-12-26 — Flaques de pluie posées
+
+L’auteur demande d’implémenter les flaques dans la branche actuelle, `feature/etape-1-atelier-ui`.
+
+Livré : douze décalques w3dts sur la terre nue du village, des chemins et des berges. Ils n’apparaissent que sous Pluie. L’herbe, le temps clair, le brouillard et la neige restent sans flaque. Le sol mouillé actuel tient. Tickets `MFP-1` à `MFP-3` posés. `MFP-4` attend la relecture de l’auteur.
+
+Hors de cette passe : flaques dans l’herbe, reflet PBR, boue simulée, assets d’étape 5.
+
+## 2026-12-26 — Flaques cartoon, reflet du ciel
+
+L’auteur demande des flaques plus cartoon, avec un reflet du ciel. Le décalque n’écrit que l’albédo.
+
+Livré : texture procédurale cyan, liseré bleu, taches blanches de ciel. Toujours seulement sous Pluie, sur la terre nue. `MFP-4` attend encore la relecture de l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Paufinage ciel, météo et rivière posé. La pluie et la neige couvrent la vallée. Flaques de pluie cartoon posées sous Pluie, sur la terre nue, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Rivière plus basse, plus large
+
+L’auteur finalise la rivière : transparence, reflet, écume de berge, courant dans le sens du lit, quelques pierres dans le lit. L’eau s’arrêtait avant les rives, puis elle passait au-dessus des berges.
+
+Livré : plan d’eau baissé de 50 cm, lit abaissé avec lui, berges et prairie tenues. Le plan dépasse les berges pour rejoindre les rives. L’eau reste transparente, le courant suit le lit, l’écume se pose sur les berges, quelques pierres restent dans le lit.
+
+## 2026-12-26 — Berges tenues sous le plan baissé
+
+L’auteur constate que le niveau d’eau n’a pas baissé. Le lit et le pied des berges avaient suivi le plan : la rive restait à la même hauteur relative.
+
+Livré : berges et prairie restent sur l’ancien profil. Seul le lit se creuse sous le plan baissé. L’eau siège environ 50 cm sous l’ancienne ligne de rive, et les berges se lisent au-dessus de l’eau.
+
+## 2026-12-26 — Rides, fond déformé, caustiques
+
+L’auteur valide la hauteur d’eau. Les ondulations restaient des bandes régulières, le fond ne se déformait pas, et le temps clair n’avait pas de caustiques.
+
+Livré : rides organiques sur un plan d’eau découpé en travers, réfraction du lit et des pierres, caustiques seulement sous Clair. Pluie, brouillard et neige les éteignent.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Rivière baissée, rides organiques, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Flaques d’eau PBR, plus de tas de neige
+
+L’auteur constate que les flaques cartoon, cyan et taches blanches, ressemblent à des tas de neige. Le reflet doit venir de la roughness PBR et du ciel dans l’eau.
+
+Livré : meshes d’eau transparents, albédo sombre, roughness basse, IOR `1.33`. Le ciel se reflète par l’IBL. Toujours seulement sous Pluie, sur la terre nue. Clair les éteint. `MFP-4` attend encore la relecture de l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Flaques d’eau PBR posées sous Pluie, sur la terre nue, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Flaques variées, relief de bord
+
+L’auteur valide le rendu d’eau. Il demande d’éviter n fois la même flaque, et d’ajouter un petit relief de normale sur le bord.
+
+Livré : une graine stable par flaque, silhouette procédurale unique, nmap de bord. Toujours seulement sous Pluie, sur la terre nue. `MFP-4` attend encore la relecture de l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Flaques d’eau PBR variées, relief de bord, relecture auteur. L’étape 2 n’est pas commencée.

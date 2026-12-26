@@ -66,6 +66,14 @@
       "usage": 23
     },
     {
+      "name": "foggedColor",
+      "format": "rgba16float",
+      "sizeType": "relative",
+      "width": 1.0,
+      "height": 1.0,
+      "usage": 22
+    },
+    {
       "name": "ldrBuffer",
       "format": "rgba8unorm",
       "sizeType": "relative",
@@ -98,7 +106,7 @@
     {
       "name": "02b_Decals",
       "type": "decal",
-      "inputs": ["sceneDepth"],
+      "inputs": ["sceneDepth", "normalBuffer"],
       "outputs": ["sceneColor"],
       "shaderPath": "/shaders/core/decal.wgsl"
     },
@@ -117,7 +125,7 @@
         "sunBloom": 1.0,
         "starsThreshold": 0.995,
         "timeOfDay": 12.0,
-        "clouds": { "density": 0.5, "scale": 2.5, "speed": 0.05, "brightness": 1.0 },
+        "clouds": { "density": 0.0, "scale": 2.5, "speed": 0.0, "brightness": 1.0 },
         "gradientStops": [
           { "offset": 0.0, "color": [0.01, 0.01, 0.02] },
           { "offset": 0.5, "color": [0.4, 0.6, 1.0] },
@@ -174,9 +182,21 @@
       "depthLoadOp": "load"
     },
     {
+      "name": "04e_Fog",
+      "type": "fullscreen",
+      "useFrameUniforms": true,
+      "bindShadows": true,
+      "inputs": ["sceneDepth", "aoSceneColor"],
+      "outputs": ["foggedColor"],
+      "shaderPath": "/shaders/post-processing/volumetric_fog.frag.wgsl",
+      "uniforms": {
+        "fogParams": { "type": "vec4", "value": [0.0, 0.1, 0.0, 0.4, 24.0] }
+      }
+    },
+    {
       "name": "05_ToneMapping",
       "type": "fullscreen",
-      "inputs": ["aoSceneColor"],
+      "inputs": ["foggedColor"],
       "outputs": ["ldrBuffer"],
       "outputFormat": "rgba8unorm",
       "shaderPath": "/shaders/post-processing/tonemapping.frag.wgsl",

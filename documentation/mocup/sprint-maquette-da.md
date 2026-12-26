@@ -1,6 +1,6 @@
 # Sprint — Maquette DA (`MDA`)
 
-**Statut :** implémenté, relecture auteur  
+**Statut :** validé  
 **Date :** 2026-12-25  
 **Branche :** `feature/etape-1-mocup`  
 **Étape :** 1
@@ -107,7 +107,7 @@ Pas de test GPU. La lecture visuelle se fait dans le navigateur.
 | **MDA-6** | Camp : feu, abris, stocks | MDA-4 | ✅ |
 | **MDA-7** | Quatre à six habitants stylisés | MDA-6 | ✅ |
 | **MDA-8** | Bascule Jour / Nuit | MDA-2, MDA-6 | ✅ |
-| **MDA-9** | Relecture navigateur, jour et nuit, contre les critères d’étape 1 | MDA-5, MDA-7, MDA-8 | auteur |
+| **MDA-9** | Relecture navigateur, jour et nuit, contre les critères d’étape 1 | MDA-5, MDA-7, MDA-8 | ✅ |
 
 ## Détail
 
@@ -190,7 +190,7 @@ La maquette passe si :
 - le jour et la nuit changent l’envie de regarder ;
 - on a envie d’y poser les yeux et d’y jouer plus tard.
 
-L’auteur tranche. L’étape 2 attend cette validation.
+L’auteur a validé `MDA-9`. L’étape 2 n’est pas commencée.
 
 ## Hors sprint
 
@@ -198,7 +198,7 @@ L’auteur tranche. L’étape 2 attend cette validation.
 - Ères suivantes.
 - Assets 3D / 2D finaux.
 - Package `@naanouff/w3dts-vegetation`.
-- Navmesh, agents, physique de colonie.
+- Navmesh, agents, physique de colonie. Le sprint [NMH](sprint-navmesh-habitants.md) ouvre ensuite le navmesh et les agents pour un déplacement aléatoire de relecture. La physique de colonie reste hors étape.
 - Équilibrage.
 
 ## Ordre d’exécution

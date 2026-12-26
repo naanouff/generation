@@ -66,4 +66,4 @@ Raisons :
 - fichier trop lourd pour quatre à six habitants, surtout à cause de la texture 2048 ;
 - rig et animations hors besoin de l’étape 1.
 
-`MDA-9` et `MDS-3` restent la relecture en cours.
+`MDA-9` et `MDS-3` sont validés.

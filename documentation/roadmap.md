@@ -15,7 +15,7 @@ flowchart TD
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 1. Maquette DA w3dts implémentée, sol peint, relecture auteur : [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md), [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md).
+**Maintenant :** étape 1. Maquette DA w3dts validée : [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md), [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md). L’étape 2 n’est pas commencée.
 
 ## Étape 1 — Définition, spécification, maquette DA
 
@@ -40,12 +40,14 @@ Fiches isolées des assets de `r8` : [mocup/illustrations/assets-r8/](mocup/illu
 - Détails de sol sur le heightfield : terre, chemins, berges, variation d’herbe, champ d’herbe en relief. Plan : [mocup/details-sol.md](mocup/details-sol.md). Sprint : [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md).
 - Optimisation du champ d’herbe : [mocup/herbe-perf.md](mocup/herbe-perf.md). Sprint : [mocup/sprint-herbe-perf.md](mocup/sprint-herbe-perf.md).
 - Atelier UI de relecture, masquable : [mocup/atelier-ui.md](mocup/atelier-ui.md). Sprint : [mocup/sprint-atelier-ui.md](mocup/sprint-atelier-ui.md).
+- Navmesh habitants, déplacement aléatoire dans le camp : [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md). Sprint : [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md).
+- Flaques d’eau PBR, sur la terre nue : [mocup/flaques-pluie.md](mocup/flaques-pluie.md). Sprint : [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md).
 
 **Critère de passage :** la maquette donne envie de poser les yeux sur le lieu et d’y jouer plus tard.
 
 **Hors étape :** boucle jouable, lore détaillé, blocking gameplay, assets finaux, équilibrage.
 
-**État :** en cours.
+**État :** maquette DA validée. Paufinage ciel, météo et rivière posé. La pluie et la neige tombent sur la vallée. Flaques d’eau PBR, reflet du ciel par roughness, silhouettes variées et relief de bord, posées sous Pluie, sur la terre nue, relecture auteur. Rivière baissée de 50 cm, berges tenues, rides organiques, fond déformé, caustiques sous Clair, relecture auteur. L’étape 2 n’est pas commencée.
 
 ## Étape 2 — Définition, spécification, maquette gameplay
 

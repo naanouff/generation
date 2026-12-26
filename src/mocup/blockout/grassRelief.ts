@@ -1,6 +1,5 @@
-import { RIVER } from '../layout';
 import { PALETTE, type Rgb } from '../palette';
-import { sampleRiverHit } from './valleyElevation';
+import { sampleRiverWaterHeight, sampleValleyElevation } from './valleyElevation';
 import { sampleValleyGroundLook, valleyGroundBlocksGrass } from './valleyGroundLook';
 
 const LIGHT_GRASS: Rgb = [0.40, 0.50, 0.16];
@@ -15,7 +14,7 @@ export function grassReliefHeight(x: number, z: number): number {
 }
 
 export function grassCover(x: number, z: number): number {
-  if (sampleRiverHit(x, z).dist < RIVER.waterHalfWidth + 0.35) return 0;
+  if (sampleValleyElevation(x, z) < sampleRiverWaterHeight(x, z) + 0.04) return 0;
   if (valleyGroundBlocksGrass(x, z)) return 0;
   const color = sampleValleyGroundLook(x, z);
   if (color[0] >= color[1]) return 0;

@@ -74,7 +74,7 @@ Une seule source de vérité pour la couleur du sol, dans cet ordre :
 3. Clairière du village en taches de terre, herbe restante, foyer tenu.
 4. Chemins du feu vers les abris, les stocks et la rivière, taches d’usure plus sombres.
 
-Les masques suivent le relief déjà en place. La rivière reste un ruban d’eau.
+Les masques suivent le relief déjà en place. La rivière est transparente, le courant suit le lit, l’écume tient les berges. Le plan d’eau est baissé de 50 cm, les berges restent en place, et le plan dépasse les rives. Les rides sont organiques, le fond se déforme, et le temps clair pose des caustiques. La pluie mouille le sol, la neige le blanchit. Sous Pluie, des flaques d’eau PBR se posent sur la terre nue : [flaques-pluie.md](flaques-pluie.md).
 
 Fondues :
 
@@ -84,4 +84,4 @@ Fondues :
 
 ## Critère
 
-En vue de gestion, jour et nuit : le village se lit en terre chaude, les chemins se suivent, les berges restent un liseré, l’herbe olive se lit en taches. Au zoom camp, le sol a le rendu en taches de l’artwork, sans escalier de grille. Les bords de tache prennent un peu de lumière. La prairie porte un champ d’herbe dense, de la même couleur que le sol, plus long sur les taches sombres. Aucun brin dans la terre. Le vent fait passer des ondes dans le champ. La prairie reste éclairée en tournant autour de la vallée. Des cailloux, buissons, pierres et fleurs ponctuent l’herbe, sans remplir la prairie. Le vent couche les fleurs, les buissons et les arbres. La lumière garde le chroma du sol.
+En vue de gestion, jour et nuit : le village se lit en terre chaude, les chemins se suivent, les berges restent un liseré, l’herbe olive se lit en taches. Au zoom camp, le sol a le rendu en taches de l’artwork, sans escalier de grille. Les bords de tache prennent un peu de lumière. La prairie porte un champ d’herbe dense, de la même couleur que le sol, plus long sur les taches sombres. Aucun brin dans la terre. Le vent fait passer des ondes dans le champ. La prairie reste éclairée en tournant autour de la vallée. Des cailloux, buissons, pierres et fleurs ponctuent l’herbe, sans remplir la prairie. Le vent couche les fleurs, les buissons et les arbres. La rivière coule. La lumière garde le chroma du sol.

@@ -98,7 +98,7 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4<f32> {
         let dynamicThreshold = params.starsThreshold - (bandMask * 0.02);
 
         if (starNoise > dynamicThreshold) {
-            let flicker = sin(frame.totalTime * 1.0 + starNoise * 100.0) * (0.05 * starNoise) + 0.95;
+            let flicker = 1.0;
             let starIntensity = (starNoise - dynamicThreshold) / (1.0 - dynamicThreshold);
             skyColor += mix(vec3(0.9, 0.9, 1.0), vec3(1.0, 0.8, 0.6), starNoise) * starIntensity * flicker * nightFactor * 2.5;
         }

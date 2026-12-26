@@ -6,7 +6,9 @@
     "metallic": { "type": "f32", "defaultValue": 0.0, "name": "Metallic" },
     "opacity": { "type": "f32", "defaultValue": 1.0, "name": "Opacity" },
     "emissiveColor": { "type": "vec4f", "defaultValue": [0, 0, 0, 1], "name": "Emissive Color" },
-    "windStrength": { "type": "f32", "defaultValue": 0.22, "name": "Wind Strength" }
+    "windStrength": { "type": "f32", "defaultValue": 0.22, "name": "Wind Strength" },
+    "weatherWet": { "type": "f32", "defaultValue": 0.0, "name": "Weather Wet" },
+    "weatherSnow": { "type": "f32", "defaultValue": 0.0, "name": "Weather Snow" }
   },
   "nodes": [
     {
@@ -131,8 +133,28 @@
       "type": "CustomFunction",
       "stage": "fragment",
       "data": { "functionName": "valley_ground_look" },
-      "inputs": [{ "id": "pos", "name": "Position", "dataType": "vec3f" }],
+      "inputs": [
+        { "id": "pos", "name": "Position", "dataType": "vec3f" },
+        { "id": "wet", "name": "Wet", "dataType": "f32" },
+        { "id": "snow", "name": "Snow", "dataType": "f32" }
+      ],
       "outputs": [{ "id": "out", "name": "Look", "dataType": "vec4f" }]
+    },
+    {
+      "id": "wet_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "weatherWet" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "snow_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "weatherSnow" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
     },
     {
       "id": "ground_n_fn",
@@ -244,6 +266,8 @@
     { "fromNodeId": "add_z", "fromSocketId": "out", "toNodeId": "combine_pos", "toSocketId": "z" },
     { "fromNodeId": "combine_pos", "fromSocketId": "out", "toNodeId": "v_master", "toSocketId": "position" },
     { "fromNodeId": "world_pos", "fromSocketId": "pos", "toNodeId": "ground_fn", "toSocketId": "pos" },
+    { "fromNodeId": "wet_prop", "fromSocketId": "out", "toNodeId": "ground_fn", "toSocketId": "wet" },
+    { "fromNodeId": "snow_prop", "fromSocketId": "out", "toNodeId": "ground_fn", "toSocketId": "snow" },
     { "fromNodeId": "world_pos", "fromSocketId": "pos", "toNodeId": "ground_n_fn", "toSocketId": "pos" },
     { "fromNodeId": "world_normal", "fromSocketId": "norm", "toNodeId": "ground_n_fn", "toSocketId": "base" },
     { "fromNodeId": "ground_fn", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "albedo" },

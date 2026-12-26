@@ -68,6 +68,7 @@ async function boot(): Promise<void> {
       if (patch.grassWind !== undefined) project.setGrassWind(patch.grassWind);
       if (patch.shadows !== undefined) project.setShadows(patch.shadows);
       if (patch.hbao !== undefined) project.setHbao(patch.hbao);
+      if (patch.weather !== undefined) project.setWeather(patch.weather);
       persist(next);
     },
     onCamera(preset) {

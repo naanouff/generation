@@ -1,4 +1,5 @@
 import { formatSkyHour, type LightMode } from './lighting';
+import { isWeatherMode } from './weather';
 import {
   GRASS_DRAW_DISTANCE_MAX,
   GRASS_DRAW_DISTANCE_MIN,
@@ -35,6 +36,7 @@ export function mountAtelierPanel(
   const debug = required<HTMLElement>('#frame-debug');
 
   const modeButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-light-mode]')];
+  const weatherButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-weather]')];
   const pauseButton = required<HTMLButtonElement>('#light-pause');
   const hourInput = required<HTMLInputElement>('#light-hour');
   const hourReadout = required<HTMLElement>('#light-hour-readout');
@@ -68,6 +70,14 @@ export function mountAtelierPanel(
   pauseButton.addEventListener('click', () => {
     emit({ cyclePaused: pauseButton.dataset.paused !== 'true' });
   });
+
+  for (const button of weatherButtons) {
+    button.addEventListener('click', () => {
+      const weather = button.dataset.weather;
+      if (!isWeatherMode(weather)) return;
+      emit({ weather });
+    });
+  }
 
   hourInput.addEventListener('input', () => {
     emit({
@@ -145,6 +155,12 @@ export function mountAtelierPanel(
         grassDistanceReadout.textContent = distanceLabel(settings.grassDrawDistance);
       }
       grassWind.checked = settings.grassWind;
+      for (const button of weatherButtons) {
+        button.setAttribute(
+          'aria-pressed',
+          button.dataset.weather === settings.weather ? 'true' : 'false'
+        );
+      }
       shadows.checked = settings.shadows;
       hbao.checked = settings.hbao;
       debugVisible.checked = settings.debugVisible;

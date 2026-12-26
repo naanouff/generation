@@ -75,8 +75,10 @@ export const RIVER = {
   waterHalfWidth: 2.05,
   bankHalfWidth: 4.6,
   depth: 0.32,
-  waterUpstream: 2.78,
-  waterDownstream: 2.42,
+  terrainUpstream: 2.78,
+  terrainDownstream: 2.42,
+  waterUpstream: 2.28,
+  waterDownstream: 1.92,
 } as const;
 
 export const RIVER_SPLINE = [

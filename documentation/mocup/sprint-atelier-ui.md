@@ -1,6 +1,6 @@
 # Sprint — Atelier UI (`MUI`)
 
-**Statut :** panneau posé, relecture auteur  
+**Statut :** validé  
 **Date :** 2026-12-25  
 **Branche :** `feature/etape-1-atelier-ui`  
 **Étape :** 1
@@ -17,7 +17,7 @@ En cas de divergence : [../etape-1.md](../etape-1.md) > [atelier-ui.md](atelier-
 
 Donner à l’auteur un panneau d’atelier masquable, pour relire lumière, herbe, rendu, caméra et coût de frame. La vallée reste visible à nu dès que le panneau est masqué.
 
-Critère de sortie : l’auteur règle la maquette sans quitter le navigateur, puis cache l’atelier pour juger le lieu. `MDA-9` et `MDS-3` restent la relecture d’ensemble.
+Critère de sortie : l’auteur règle la maquette sans quitter le navigateur, puis cache l’atelier pour juger le lieu. `MDA-9` et `MDS-3` sont validés.
 
 ## Socle
 
@@ -71,7 +71,7 @@ Pas de test GPU.
 | **MUI-2** | Runtime lumière, ombres, HBAO, presets caméra | MUI-1 | ✅ |
 | **MUI-3** | Herbe : visibilité, densité, draw distance, vent | MUI-1 | ✅ |
 | **MUI-4** | Panneau masquable, overlay FPS, persist, bouton actuel remplacé | MUI-2, MUI-3 | ✅ |
-| **MUI-5** | Relecture navigateur | MUI-4 | auteur |
+| **MUI-5** | Relecture navigateur | MUI-4 | ✅ |
 
 ## Détail
 
@@ -124,7 +124,7 @@ La passe tient si :
 - un rechargement restaure les réglages ;
 - Masquer rend la vallée à nu.
 
-L’auteur tranche. `MDS-3`, `MHP-5` et `MDA-9` restent la relecture d’ensemble.
+L’auteur a validé `MUI-5`. `MDS-3`, `MHP-5` et `MDA-9` sont aussi validés.
 
 ## Hors sprint
 

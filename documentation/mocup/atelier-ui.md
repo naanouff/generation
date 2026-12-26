@@ -10,12 +10,13 @@ Herbe : [herbe-perf.md](herbe-perf.md).
 
 ## État actuel
 
-Le panneau d’atelier est posé dans la maquette. `MUI-5` attend la relecture de l’auteur.
+Le panneau d’atelier est posé dans la maquette. `MUI-5` est validé.
 
 - Lumière : Auto, Jour et Nuit, pause, curseur d’heure. Jour fige 11 h. Nuit fige 22 h.
 - Herbe : visible, densité, draw distance, vent via `windStrength`.
 - Debug : FPS, ms / frame, draw calls, lus depuis `engine.perfMonitor`.
 - Caméra : vue de gestion, zoom camp, reset.
+- Météo : Clair, Pluie, Brouillard, Neige.
 - Rendu : ombres et HBAO.
 
 ```mermaid
@@ -48,11 +49,12 @@ Groupes :
 
 - **Lumière** — modes Auto / Jour / Nuit ; pause du cycle ; curseur d’heure 0–24 ; lecture `11:00`.
 - **Herbe** — visible ; densité 0–100 %, 100 % = champ actuel ; draw distance ; vent on / off.
+- **Météo** — Clair, Pluie, Brouillard, Neige. Essais de relecture : atmosphère, précipitations, sol mouillé ou enneigé. Sous Pluie, des flaques apparaissent sur la terre nue : [flaques-pluie.md](flaques-pluie.md).
 - **Rendu** — ombres ; HBAO.
 - **Caméra** — Vue de gestion ; Zoom camp ; Reset, même pose que la vue de gestion.
 - **Debug** — FPS, ms / frame, draw calls.
 
-Défauts au premier chargement : Auto, cycle en marche, heure 11, herbe visible à 100 %, draw distance ouverte, vent, ombres et HBAO actifs, caméra de gestion, panneau ouvert, debug visible.
+Défauts au premier chargement : Auto, cycle en marche, heure 11, herbe visible à 100 %, draw distance ouverte, vent, météo claire, ombres et HBAO actifs, caméra de gestion, panneau ouvert, debug visible.
 
 Persistance : `localStorage`, clé `tison.mocup.atelier`. Une entrée invalide revient aux défauts. La pose libre de caméra reste hors mémoire.
 

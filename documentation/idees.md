@@ -10,7 +10,7 @@ Priorités dans l’étape courante :
 
 Les idées des étapes suivantes restent visibles, sans passer devant.
 
-## Étape 1 — en cours
+## Étape 1 — maquette DA validée
 
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
@@ -19,33 +19,33 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Trancher DA à partir des illustrations : caméra, ton cozy vs survie | cible acceptée ; runtime 3D à revoir à la baisse |
 | P0 | Voir le niveau de détail 3D web à partir de la cible | fait — niveau B retenu, [mocup/illustrations/runtime/](mocup/illustrations/runtime/README.md) |
 | P0 | Tester le niveau B en rendu lissé, sans low-poly | fait — lissage `r8` retenu, densité B conservée |
-| P0 | Maquette DA w3dts : vallée, camp, feu, silhouettes, vue de gestion, jour et nuit | implémentée — relecture auteur, [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md) |
-| P0 | Elevation map de vallée : thalweg descendant, 0 sous le plan d’eau, berges lisibles | posée dans la maquette — relecture auteur |
-| P0 | Plateau du village à plat, relief plafonné à 6 m | posé dans la maquette — relecture auteur |
-| P0 | Relief organique : berges et sol du village dans le heightfield, sans meshes de détail au sol | posé dans la maquette — relecture auteur |
-| P0 | Village entièrement à plat, relief doux, berges de 20 à 60 cm | posé dans la maquette — relecture auteur |
-| P0 | Détails de sol : terre du village, chemins, berges, variation d’herbe | posé dans la maquette — relecture auteur, [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md) |
-| P0 | Finesse du sol : herbe olive en taches, berges étroites, clairière irrégulière, chemins lisibles | posé dans la maquette — relecture auteur |
-| P0 | Bords de sol au pixel : clairière douce, chemins et berges francs, sans escalier de grille | posé dans la maquette — relecture auteur |
-| P0 | Sol organique : lobes d’usage, chemins usés, berge irrégulière, terre marbrée | posé dans la maquette — relecture auteur |
-| P0 | Sol en taches : herbe, clairière, usure, comme l’artwork | posé dans la maquette — relecture auteur |
+| P0 | Maquette DA w3dts : vallée, camp, feu, silhouettes, vue de gestion, jour et nuit | validée — [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md) |
+| P0 | Elevation map de vallée : thalweg descendant, 0 sous le plan d’eau, berges lisibles | posée dans la maquette — validé |
+| P0 | Plateau du village à plat, relief plafonné à 6 m | posé dans la maquette — validé |
+| P0 | Relief organique : berges et sol du village dans le heightfield, sans meshes de détail au sol | posé dans la maquette — validé |
+| P0 | Village entièrement à plat, relief doux, berges de 20 à 60 cm | posé dans la maquette — validé |
+| P0 | Détails de sol : terre du village, chemins, berges, variation d’herbe | posé dans la maquette — validé, [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md) |
+| P0 | Finesse du sol : herbe olive en taches, berges étroites, clairière irrégulière, chemins lisibles | posé dans la maquette — validé |
+| P0 | Bords de sol au pixel : clairière douce, chemins et berges francs, sans escalier de grille | posé dans la maquette — validé |
+| P0 | Sol organique : lobes d’usage, chemins usés, berge irrégulière, terre marbrée | posé dans la maquette — validé |
+| P0 | Sol en taches : herbe, clairière, usure, comme l’artwork | posé dans la maquette — validé |
 | P0 | Relief de lumière aux transitions de tache | gardé |
-| P0 | Ombres simples de jour et HBAO sur la maquette | posé — relecture auteur |
-| P0 | Cycle automatique de la skybox, en plus de la bascule jour / nuit | posé — relecture auteur |
-| P0 | Herbe dense en relief : couleur du brin = herbe peinte, plus le sol est sombre plus le brin est long | posé — relecture auteur |
-| P0 | Pas d’herbe dans la terre du village, des chemins et des berges | posé — relecture auteur |
-| P0 | Vent dans l’herbe : ondes comme un champ au printemps | posé — relecture auteur |
-| P0 | Herbe éclairée des deux côtés de la caméra, sans face sombre | posé — relecture auteur |
-| P0 | Herbe : instancing, cases, LOD selon le zoom, sans vider la vue de gestion | posé — relecture auteur, [mocup/herbe-perf.md](mocup/herbe-perf.md) |
+| P0 | Ombres simples de jour et HBAO sur la maquette | posé — validé |
+| P0 | Cycle automatique de la skybox, en plus de la bascule jour / nuit | posé — validé |
+| P0 | Herbe dense en relief : couleur du brin = herbe peinte, plus le sol est sombre plus le brin est long | posé — validé |
+| P0 | Pas d’herbe dans la terre du village, des chemins et des berges | posé — validé |
+| P0 | Vent dans l’herbe : ondes comme un champ au printemps | posé — validé |
+| P0 | Herbe éclairée des deux côtés de la caméra, sans face sombre | posé — validé |
+| P0 | Herbe : instancing, cases, LOD selon le zoom, sans vider la vue de gestion | posé — validé, [mocup/herbe-perf.md](mocup/herbe-perf.md) |
 | P0 | Méthode de blockout : terrain moteur + primitives lisses, sans assets finaux | tranché — blocking du camp, des arbres et des rochers remplacé par les GLB `r8` |
-| P0 | Remplacer les huttes de blocking par les modèles `r8-h1` `r8-h2` `r8-h3` | posé — relecture auteur |
-| P0 | Remplacer le blocking restant par les assets `r8` | posé — foyer, tas, paniers, arbres, blocs ; relecture auteur |
-| P0 | Feu de camp en particules w3dts : flamme et fumée hors mesh | posé — relecture auteur |
-| P0 | Feu cartoon : transparence, aplats, animation plus lente | posé — relecture auteur |
-| P0 | Feu sans carré sombre : HBAO avant les particules transparentes | posé — relecture auteur |
-| P0 | Semer cailloux, buissons, pierres et fleurs dans l’herbe, en plus petite quantité que les brins | posé — relecture auteur |
-| P0 | Animer marguerites, buissons et arbres au vent, comme l’herbe | posé — relecture auteur |
-| P1 | Atelier UI masquable : lumière, herbe, rendu, caméra, FPS | posé — relecture auteur, [mocup/sprint-atelier-ui.md](mocup/sprint-atelier-ui.md) |
+| P0 | Remplacer les huttes de blocking par les modèles `r8-h1` `r8-h2` `r8-h3` | posé — validé |
+| P0 | Remplacer le blocking restant par les assets `r8` | posé — foyer, tas, paniers, arbres, blocs ; validé |
+| P0 | Feu de camp en particules w3dts : flamme et fumée hors mesh | posé — validé |
+| P0 | Feu cartoon : transparence, aplats, animation plus lente | posé — validé |
+| P0 | Feu sans carré sombre : HBAO avant les particules transparentes | posé — validé |
+| P0 | Semer cailloux, buissons, pierres et fleurs dans l’herbe, en plus petite quantité que les brins | posé — validé |
+| P0 | Animer marguerites, buissons et arbres au vent, comme l’herbe | posé — validé |
+| P1 | Atelier UI masquable : lumière, herbe, rendu, caméra, FPS | posé — validé, [mocup/sprint-atelier-ui.md](mocup/sprint-atelier-ui.md) |
 | P1 | Trancher le titre définitif | fait — **Tison**, [identite.md](identite.md) |
 | P1 | Nommer ce qui rend une session amusante pour le joueur unique | en partie tranché : survie et croissance Banished, durée et évolution Civ III-V |
 | P1 | Trancher le ton des crises : dureté désirable | ouvert |
@@ -57,12 +57,17 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P2 | Ranger et exploiter les fiches fond blanc des assets `r8` | 23 fiches — [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md) ; foyer `r8-f1` sans flammes, pour le modelage ; ciel et lumière encore absents |
 | P2 | Budget tri / quad de chaque prop `r8` | porté sur les fiches — [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md) |
 | P2 | Garder l’isométrie orthographique comme option de lisibilité | ouvert |
-| P0 | Remplacer le blocking de l’homme et de la femme adultes | posé — relecture auteur |
+| P0 | Remplacer le blocking de l’homme et de la femme adultes | posé — validé |
 | P0 | Jouer la respiration présente sur le GLB homme | posé — `Short_Breathe_and_Look_Around` |
 | P0 | Retargeter l’idle homme sur les autres types de personnage | posé — les six corps de la maquette |
-| P0 | Finaliser le remplacement du blocking par les six corps types | posé — relecture auteur |
+| P0 | Finaliser le remplacement du blocking par les six corps types | posé — validé |
 | P2 | Six corps types sans vêtement, même squelette humanoïde ; vêtements d’ère par-dessus | proposition ouverte — six corps posés dans la maquette ; vêtements encore absents |
 | P2 | Fiches fond blanc des six corps types | 6 fiches rangées, vues découpées — [mocup/illustrations/corps-types/](mocup/illustrations/corps-types/README.md) |
+| P1 | Navmesh et agents : déplacement aléatoire des habitants dans le camp | plan et sprint prêts — [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md), [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md) |
+| P1 | Skybox sans nuage, étoiles de nuit immobiles | posé |
+| P1 | Eau de rivière travaillée : courant et rides, plus un ruban mat | posé — transparence, écume, pierres ; plan baissé, rides organiques, fond déformé, caustiques sous Clair |
+| P1 | Essais météo : pluie, brouillard, neige, atmosphère et terrain | posé — relecture, pas une simulation ; pluie et neige sur la vallée |
+| P1 | Flaques de pluie PBR, sur la terre nue du village, des chemins et des berges | posé — eau sombre, reflet ciel, silhouettes variées, relief de bord, relecture auteur, [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md) |
 
 ## Étape 2 — ensuite
 

@@ -25,7 +25,7 @@ Elevation map posée dans la maquette : [carte](elevation-map-proposee.png), [co
 - Scène w3dts de la vallée néolithique.
 - Camp, feu, quelques personnages stylisés, simplifiés, pas des bonhommes bâton.
 - Vue de gestion 3/4, zoom, orbite limitée.
-- Lumière de jour et de nuit, ombres simples, HBAO, cycle automatique de la skybox.
+- Lumière de jour et de nuit, ombres simples, HBAO, cycle automatique de la skybox sans nuage, étoiles de nuit immobiles.
 - Volumes, terrain et lumière suffisent. Pas d’assets finaux.
 - Look : coloré, simplifié, non réaliste, esprit Nintendo.
 - Cible : [illustrations/](illustrations/README.md). Budget runtime retenu : niveau B lissé, [illustrations/runtime/](illustrations/runtime/README.md).
@@ -35,17 +35,23 @@ Elevation map posée dans la maquette : [carte](elevation-map-proposee.png), [co
 - Détails de sol : [details-sol.md](details-sol.md). Sprint : [sprint-details-sol.md](sprint-details-sol.md).
 - Herbe performance : [herbe-perf.md](herbe-perf.md). Sprint : [sprint-herbe-perf.md](sprint-herbe-perf.md).
 - Atelier UI : [atelier-ui.md](atelier-ui.md). Sprint : [sprint-atelier-ui.md](sprint-atelier-ui.md).
+- Navmesh habitants : [navmesh-habitants.md](navmesh-habitants.md). Sprint : [sprint-navmesh-habitants.md](sprint-navmesh-habitants.md).
+- Flaques de pluie : [flaques-pluie.md](flaques-pluie.md). Sprint : [sprint-flaques-pluie.md](sprint-flaques-pluie.md).
 - Modèles : GLB `r8` du blocking, essai Meshy homme adulte hors maquette : [models/](models/README.md).
 
 La maquette s’ouvre avec `pnpm dev`. Paquets : `@naanouff/w3dts-core` `0.0.38`, terrain `0.0.28`, logger `0.0.23`, input `0.0.22`, particles `0.1.5`.
 
 Le sol de la maquette porte la terre du village, les chemins, un liseré de berge et une herbe olive, évalués au pixel sur le heightfield. Herbe, terre et usure se lisent en taches. Les transitions prennent un relief de lumière, gardé par l’auteur. La prairie porte un champ d’herbe dense, de la même couleur que le sol, plus long là où l’herbe peinte est plus sombre. Aucun brin dans la terre. Le vent fait passer des ondes dans le champ. La prairie reste éclairée des deux côtés de la caméra. Le champ est instancié, découpé en cases, avec un LOD au zoom camp. Sur cette même herbe, en plus petite quantité, apparaissent des petits cailloux, des buissons, des pierres et des fleurs. Le vent couche les fleurs, les buissons et les arbres.
 
-Panneau d’atelier masquable posé : lumière, herbe, rendu, caméra et FPS. L’auteur tranche `MUI-5`.
+Panneau d’atelier masquable posé : lumière, herbe, météo, rendu, caméra et FPS. `MUI-5` validé. La rivière est transparente, le courant suit le lit, l’écume tient les berges, quelques pierres restent dans le lit. Le plan d’eau est baissé de 50 cm, les berges restent en place, et le plan dépasse les rives. Les rides sont organiques, le fond se déforme, et le temps clair pose des caustiques. Les essais météo — pluie, brouillard, neige — changent le ciel, la lumière et le sol. La pluie et la neige tombent sur la vallée.
+
+Flaques d’eau PBR posées : seulement sous Pluie, sur la terre nue. Le reflet vient de la roughness et du ciel. Chaque flaque a sa silhouette, avec un petit relief de bord. `MFP-4` attend la relecture de l’auteur.
 
 Le foyer, le tas de bûches, les paniers, les arbres et les blocs portent les GLB `r8`. Les huttes restent enfoncées de 8 cm. La flamme et la fumée du foyer brûlent en particules w3dts, hors mesh. Les six habitants portent les six corps types. Ils jouent l’idle de respiration. Les adolescents et les enfants sont réduits.
 
-Critère : donner envie de poser les yeux sur le lieu et d’y jouer plus tard. L’auteur tranche `MDA-9` et `MDS-3`.
+Plan et sprint du déplacement aléatoire sur navmesh prêts. Les habitants restent encore à leur pose de camp.
+
+Critère : donner envie de poser les yeux sur le lieu et d’y jouer plus tard. `MDA-9` et `MDS-3` validés.
 
 ## Plus tard
 

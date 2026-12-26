@@ -14,6 +14,8 @@ let pbrGraph: ShaderGraph | null = null;
 let valleyGroundGraph: ShaderGraph | null = null;
 let valleyGrassGraph: ShaderGraph | null = null;
 let valleyFoliageGraph: ShaderGraph | null = null;
+let valleyWaterGraph: ShaderGraph | null = null;
+let valleyPuddleGraph: ShaderGraph | null = null;
 
 export type FoliageKind = 'flower' | 'bush' | 'tree';
 
@@ -41,6 +43,14 @@ export function setValleyGrassGraph(graph: ShaderGraph): void {
 
 export function setValleyFoliageGraph(graph: ShaderGraph): void {
   valleyFoliageGraph = graph;
+}
+
+export function setValleyWaterGraph(graph: ShaderGraph): void {
+  valleyWaterGraph = graph;
+}
+
+export function setValleyPuddleGraph(graph: ShaderGraph): void {
+  valleyPuddleGraph = graph;
 }
 
 export function foliageWindStrength(kind: FoliageKind, enabled: boolean): number {
@@ -81,8 +91,113 @@ export function createMatteMaterialOptions(
       emissiveColor: [glow[0], glow[1], glow[2], 1],
       pbrKhrExtensionFlags: { ...CORE_PBR_KHR_FLAGS },
       ...(name === 'ValleyGrass' ? { windStrength: 0.22 } : {}),
+      ...(name === 'ValleyGround' || name === 'ValleyGrass'
+        ? { weatherWet: 0, weatherSnow: 0 }
+        : {}),
     },
   };
+}
+
+export function createValleyWaterMaterialOptions(graph: ShaderGraph): MaterialOptions {
+  return {
+    name: 'ValleyWater',
+    shadingModel: 'pbr',
+    shaderGraph: graph,
+    diffuseColor: vec3.fromValues(0.16, 0.42, 0.64),
+    emissiveColor: vec3.fromValues(0.03, 0.08, 0.12),
+    metallic: 0.02,
+    roughness: 0.045,
+    alphaMode: 'BLEND',
+    doubleSided: true,
+    properties: {
+      baseColor: [0.16, 0.42, 0.64, 0.42],
+      roughness: 0.045,
+      metallic: 0.02,
+      opacity: 0.42,
+      ior: 1.33,
+      transmissionFactor: 0.94,
+      thicknessFactor: 0.16,
+      weatherClear: 1,
+      emissiveColor: [0.03, 0.08, 0.12, 1],
+      pbrKhrExtensionFlags: {
+        ...CORE_PBR_KHR_FLAGS,
+        khrMaterialsIor: true,
+        khrMaterialsTransmission: true,
+      },
+      tag: 'transparent',
+    },
+  };
+}
+
+export function createValleyPuddleMaterialOptions(graph: ShaderGraph): MaterialOptions {
+  return {
+    name: 'ValleyPuddle',
+    shadingModel: 'pbr',
+    shaderGraph: graph,
+    diffuseColor: vec3.fromValues(0.06, 0.09, 0.11),
+    emissiveColor: vec3.fromValues(0, 0, 0),
+    metallic: 0.02,
+    roughness: 0.04,
+    alphaMode: 'BLEND',
+    doubleSided: true,
+    properties: {
+      baseColor: [0.06, 0.09, 0.11, 0.7],
+      roughness: 0.04,
+      metallic: 0.02,
+      ior: 1.33,
+      opacity: 0.7,
+      emissiveColor: [0, 0, 0, 1],
+      pbrKhrExtensionFlags: { ...CORE_PBR_KHR_FLAGS },
+      tag: 'transparent',
+    },
+  };
+}
+
+export function valleyPuddleMaterial(resourceManager: ResourceManager): Material {
+  const cached = cache.get('ValleyPuddle');
+  if (cached) return cached;
+  if (!valleyPuddleGraph) {
+    throw new Error('Le graphe de flaque w3dts n’est pas chargé.');
+  }
+
+  const material = new Material(createValleyPuddleMaterialOptions(valleyPuddleGraph));
+  resourceManager.uploadMaterial(material);
+  cache.set('ValleyPuddle', material);
+  return material;
+}
+
+export function valleyWaterMaterial(resourceManager: ResourceManager): Material {
+  const cached = cache.get('ValleyWater');
+  if (cached) return cached;
+  if (!valleyWaterGraph) {
+    throw new Error('Le graphe d’eau de vallée w3dts n’est pas chargé.');
+  }
+
+  const material = new Material(createValleyWaterMaterialOptions(valleyWaterGraph));
+  resourceManager.uploadMaterial(material);
+  cache.set('ValleyWater', material);
+  return material;
+}
+
+export function setValleyWaterCaustics(resourceManager: ResourceManager, enabled: boolean): void {
+  const material = cache.get('ValleyWater');
+  if (!material) return;
+  material.properties.set('weatherClear', enabled ? 1 : 0);
+  resourceManager.updateMaterialUniforms(material);
+}
+
+export function setValleyWeather(
+  resourceManager: ResourceManager,
+  wetness: number,
+  snow: number
+): void {
+  for (const name of ['ValleyGround', 'ValleyGrass'] as const) {
+    const material = cache.get(name);
+    if (!material) continue;
+    material.properties.set('weatherWet', wetness);
+    material.properties.set('weatherSnow', snow);
+    resourceManager.updateMaterialUniforms(material);
+  }
 }
 
 export function matteMaterial(

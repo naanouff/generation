@@ -1,4 +1,4 @@
-import { CAMP, PATHS } from '../layout';
+import { CAMP, PATHS, RIVER } from '../layout';
 import { PALETTE, type Rgb } from '../palette';
 import { sampleRiverHit } from './valleyElevation';
 
@@ -41,6 +41,19 @@ export function sampleValleyGroundLook(x: number, z: number): Rgb {
 export function valleyGroundBlocksGrass(x: number, z: number): boolean {
   const masks = valleyGroundMasks(x, z);
   return masks.clearing > 0.02 || masks.path > 0.12 || masks.bank > 0.22 || inCampPad(x, z);
+}
+
+export function valleyGroundHoldsPuddle(x: number, z: number): boolean {
+  if (sampleRiverHit(x, z).dist < RIVER.waterHalfWidth + 0.35) return false;
+  if (Math.hypot(x - CAMP.fire.x, z - CAMP.fire.z) < 1.45) return false;
+  for (const shelter of CAMP.shelters) {
+    if (Math.hypot(x - shelter.x, z - shelter.z) < 1.7) return false;
+  }
+  const masks = valleyGroundMasks(x, z);
+  const bareEarth = masks.village > 0.42 || masks.path > 0.5 || masks.bank > 0.5;
+  if (!bareEarth) return false;
+  const color = sampleValleyGroundLook(x, z);
+  return color[0] >= color[1];
 }
 
 function inCampPad(x: number, z: number): boolean {

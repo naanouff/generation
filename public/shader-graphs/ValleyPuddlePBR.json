@@ -1,0 +1,125 @@
+{
+  "id": "ValleyPuddlePBR",
+  "properties": {
+    "baseColor": { "type": "vec4f", "defaultValue": [0.06, 0.09, 0.11, 1], "name": "Albedo" },
+    "roughness": { "type": "f32", "defaultValue": 0.04, "name": "Roughness" },
+    "metallic": { "type": "f32", "defaultValue": 0.02, "name": "Metallic" },
+    "ior": { "type": "f32", "defaultValue": 1.33, "name": "IOR" },
+    "opacity": { "type": "f32", "defaultValue": 0.7, "name": "Opacity" },
+    "emissiveColor": { "type": "vec4f", "defaultValue": [0, 0, 0, 1], "name": "Emissive Color" }
+  },
+  "nodes": [
+    {
+      "id": "get_uv",
+      "type": "GetUV",
+      "stage": "fragment",
+      "inputs": [],
+      "outputs": [{ "id": "uv", "name": "UV", "dataType": "vec2f" }]
+    },
+    {
+      "id": "vertex_color",
+      "type": "VertexColor",
+      "stage": "fragment",
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Color", "dataType": "vec4f" }]
+    },
+    {
+      "id": "split_seed",
+      "type": "SplitVec4",
+      "stage": "fragment",
+      "inputs": [{ "id": "in", "name": "In", "dataType": "vec4f" }],
+      "outputs": [
+        { "id": "x", "name": "R", "dataType": "f32" },
+        { "id": "y", "name": "G", "dataType": "f32" },
+        { "id": "z", "name": "B", "dataType": "f32" },
+        { "id": "w", "name": "A", "dataType": "f32" }
+      ]
+    },
+    {
+      "id": "puddle_look",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": { "functionName": "valley_puddle_look" },
+      "inputs": [
+        { "id": "uv", "name": "UV", "dataType": "vec2f" },
+        { "id": "seed", "name": "Seed", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Look", "dataType": "vec4f" }]
+    },
+    {
+      "id": "puddle_opacity",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": { "functionName": "valley_puddle_opacity" },
+      "inputs": [
+        { "id": "uv", "name": "UV", "dataType": "vec2f" },
+        { "id": "seed", "name": "Seed", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Opacity", "dataType": "f32" }]
+    },
+    {
+      "id": "puddle_normal",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": { "functionName": "valley_puddle_normal" },
+      "inputs": [
+        { "id": "uv", "name": "UV", "dataType": "vec2f" },
+        { "id": "seed", "name": "Seed", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Normal", "dataType": "vec3f" }]
+    },
+    {
+      "id": "rough_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "roughness" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "metal_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "metallic" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "emis_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "emissiveColor" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec4f" }]
+    },
+    {
+      "id": "master",
+      "type": "PBRMasterNode",
+      "stage": "fragment",
+      "inputs": [
+        { "id": "albedo", "name": "Albedo", "dataType": "vec4f" },
+        { "id": "opacity", "name": "Opacity", "dataType": "f32" },
+        { "id": "normal", "name": "Normal", "dataType": "vec3f" },
+        { "id": "emission", "name": "Emission", "dataType": "vec4f" },
+        { "id": "roughness_factor", "name": "Roughness F", "dataType": "f32" },
+        { "id": "metallic_factor", "name": "Metallic F", "dataType": "f32" }
+      ],
+      "outputs": []
+    }
+  ],
+  "connections": [
+    { "fromNodeId": "vertex_color", "fromSocketId": "out", "toNodeId": "split_seed", "toSocketId": "in" },
+    { "fromNodeId": "get_uv", "fromSocketId": "uv", "toNodeId": "puddle_look", "toSocketId": "uv" },
+    { "fromNodeId": "split_seed", "fromSocketId": "x", "toNodeId": "puddle_look", "toSocketId": "seed" },
+    { "fromNodeId": "get_uv", "fromSocketId": "uv", "toNodeId": "puddle_opacity", "toSocketId": "uv" },
+    { "fromNodeId": "split_seed", "fromSocketId": "x", "toNodeId": "puddle_opacity", "toSocketId": "seed" },
+    { "fromNodeId": "get_uv", "fromSocketId": "uv", "toNodeId": "puddle_normal", "toSocketId": "uv" },
+    { "fromNodeId": "split_seed", "fromSocketId": "x", "toNodeId": "puddle_normal", "toSocketId": "seed" },
+    { "fromNodeId": "puddle_look", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "albedo" },
+    { "fromNodeId": "puddle_opacity", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "opacity" },
+    { "fromNodeId": "puddle_normal", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "normal" },
+    { "fromNodeId": "emis_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "emission" },
+    { "fromNodeId": "rough_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "roughness_factor" },
+    { "fromNodeId": "metal_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "metallic_factor" }
+  ]
+}

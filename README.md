@@ -33,6 +33,8 @@ Budget de densité de la maquette 3D : niveau B. Surfaces lisses, comme `r8`, sa
 - [Sprint détails de sol](documentation/mocup/sprint-details-sol.md)
 - [Atelier UI](documentation/mocup/atelier-ui.md)
 - [Sprint atelier UI](documentation/mocup/sprint-atelier-ui.md)
+- [Navmesh habitants](documentation/mocup/navmesh-habitants.md)
+- [Sprint navmesh habitants](documentation/mocup/sprint-navmesh-habitants.md)
 - [Prompts Gemini DA](documentation/mocup/prompts-gemini-da.md)
 - [Prompts Gemini runtime 3D](documentation/mocup/prompts-gemini-runtime-3d.md)
 - [Prompts assets r8](documentation/mocup/prompts-gemini-assets-r8.md)

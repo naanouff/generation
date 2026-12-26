@@ -1,10 +1,12 @@
 import {
+  createDecalSystem,
   DirectionalLightComponent,
   LitAbstractProject,
   NameComponent,
   OrbitalCameraController,
   PointLightComponent,
   TransformComponent,
+  type DecalSystemOutput,
   type Engine,
   type ProjectLoadParams,
   type RasterPassConfig,
@@ -15,6 +17,7 @@ import { buildCamp } from './blockout/camp';
 import { spawnCampFire } from './blockout/campFire';
 import { spawnCampHuts } from './blockout/hutModels';
 import { spawnMeadowScatter } from './blockout/meadowScatter';
+import { spawnRiverStones } from './blockout/riverStones';
 import { spawnCampProps } from './blockout/propModels';
 import {
   resetMaterialCache,
@@ -23,6 +26,10 @@ import {
   setValleyFoliageGraph,
   setValleyGrassGraph,
   setValleyGroundGraph,
+  setValleyPuddleGraph,
+  setValleyWaterGraph,
+  setValleyWaterCaustics,
+  setValleyWeather,
 } from './blockout/materials';
 import {
   loadParticleGraph,
@@ -30,8 +37,18 @@ import {
   loadValleyFoliageGraph,
   loadValleyGrassGraph,
   loadValleyGroundGraph,
+  loadValleyPuddleGraph,
+  loadValleyWaterGraph,
 } from './blockout/pbrGraph';
+import { spawnWeatherPrecip, type WeatherPrecipHandle } from './blockout/weatherPrecip';
+import {
+  rainPuddlesVisible,
+  spawnRainPuddles,
+  type RainPuddleHandle,
+} from './blockout/rainPuddles';
 import { registerValleyGroundFunctions } from './blockout/valleyGroundFunctions';
+import { registerValleyPuddleFunctions } from './blockout/valleyPuddleFunctions';
+import { registerValleyWaterFunctions } from './blockout/valleyWaterFunctions';
 import { buildInhabitants } from './blockout/inhabitants';
 import { buildTreesAndRocks } from './blockout/trees';
 import { attachEntityToScene } from './blockout/spawn';
@@ -48,7 +65,6 @@ import {
 import {
   applySkyClockMode,
   createSkyClock,
-  dayAmountForHour,
   lightingForHour,
   setSkyClockHour,
   setSkyClockPaused,
@@ -64,6 +80,8 @@ import {
   type MockupSettings,
 } from './mockupSettings';
 import { HBAO_PARAMS_OFF, HBAO_PARAMS_ON, VALLEY_LIT_GRAPH_PATH, VALLEY_SHADOW_VOLUME } from './renderGraph';
+import { skyClouds } from './sky';
+import { weatherLook, type WeatherMode } from './weather';
 
 export class ValleyProject extends LitAbstractProject {
   public readonly skipDefaultEditorLight = true;
@@ -77,6 +95,9 @@ export class ValleyProject extends LitAbstractProject {
   private fireLight: PointLightComponent | null = null;
   private sunLight: DirectionalLightComponent | null = null;
   private sunEntity: number | null = null;
+  private weatherPrecip: WeatherPrecipHandle | null = null;
+  private rainPuddles: RainPuddleHandle | null = null;
+  private decalOutput: DecalSystemOutput | null = null;
   private settings: MockupSettings = { ...DEFAULT_MOCKUP_SETTINGS };
 
   constructor() {
@@ -89,6 +110,7 @@ export class ValleyProject extends LitAbstractProject {
     this.applyLighting();
     this.applyGrassSettings();
     this.applyRenderSettings();
+    this.applyWeather();
     if (this.engineRef) {
       this.setSkyboxPassSource(this.engineRef, 'procedural');
       this.updateTime(this.clock.hour);
@@ -165,6 +187,13 @@ export class ValleyProject extends LitAbstractProject {
     this.applyRenderSettings();
   }
 
+  public setWeather(weather: WeatherMode): void {
+    this.settings = { ...this.settings, weather };
+    this.applyWeather();
+    this.applyLighting();
+    if (this.engineRef) this.applySkyHour(this.clock.hour);
+  }
+
   public applyCameraPreset(preset: CameraPreset): void {
     this.configureCamera(preset);
     this.syncGrassLod();
@@ -215,10 +244,14 @@ export class ValleyProject extends LitAbstractProject {
     this.engineRef = params.engine as Engine;
     this.resourceManager = params.resourceManager;
     await registerValleyGroundFunctions(this.engineRef);
+    await registerValleyWaterFunctions(this.engineRef);
+    await registerValleyPuddleFunctions(this.engineRef);
     setPbrGraph(await loadPbrGraph());
     setValleyGroundGraph(await loadValleyGroundGraph());
     setValleyGrassGraph(await loadValleyGrassGraph());
     setValleyFoliageGraph(await loadValleyFoliageGraph());
+    setValleyWaterGraph(await loadValleyWaterGraph());
+    setValleyPuddleGraph(await loadValleyPuddleGraph());
     const particleGraph = await loadParticleGraph();
     const valley = buildValley(
       params.scene,
@@ -242,8 +275,28 @@ export class ValleyProject extends LitAbstractProject {
       params.engine.webGPUContext.device,
       field
     );
+    await spawnRiverStones(
+      params.scene,
+      params.world,
+      params.resourceManager,
+      params.engine.webGPUContext.device,
+      field
+    );
     const camp = buildCamp(field);
     spawnCampFire(params.scene, params.world, params.resourceManager, particleGraph, field);
+    this.weatherPrecip = spawnWeatherPrecip(
+      params.scene,
+      params.world,
+      params.resourceManager,
+      particleGraph,
+      field
+    );
+    this.rainPuddles = spawnRainPuddles(
+      params.scene,
+      params.world,
+      params.resourceManager,
+      field
+    );
     await spawnCampHuts(
       params.scene,
       params.world,
@@ -281,6 +334,11 @@ export class ValleyProject extends LitAbstractProject {
       params.resourceManager,
       params.logger
     );
+    this.ensureDecalSystem(params);
+  }
+
+  public getDecalOutput(): DecalSystemOutput | null {
+    return this.decalOutput;
   }
 
   private spawnSun(params: ProjectLoadParams): void {
@@ -367,28 +425,29 @@ export class ValleyProject extends LitAbstractProject {
   private applySkyHour(hour: number): void {
     if (!this.engineRef) return;
     const lighting = lightingForHour(hour);
-    const dayWeight = dayAmountForHour(hour);
+    const look = weatherLook(this.settings.weather);
+    const overcast: [number, number, number] = [0.52, 0.56, 0.6];
     for (const graph of [this.engineRef.sceneRenderGraph, this.engineRef.gameRenderGraph]) {
       const sky = graph.getPasses().find((pass) => pass.name === '03_Skybox') as RasterPassConfig | undefined;
       if (!sky?.skyboxParams) continue;
       sky.skyboxParams.timeOfDay = hour;
       sky.skyboxParams.gradientStops = lighting.skyGradient.map((stop) => ({
         offset: stop.offset,
-        color: [stop.color[0], stop.color[1], stop.color[2]],
+        color: [
+          mixChannel(stop.color[0], overcast[0], look.skyMute),
+          mixChannel(stop.color[1], overcast[1], look.skyMute),
+          mixChannel(stop.color[2], overcast[2], look.skyMute),
+        ],
       }));
-      sky.skyboxParams.clouds = {
-        density: 0.12 + dayWeight * 0.16,
-        scale: 2.5,
-        speed: 0.04,
-        brightness: 0.25 + dayWeight * 0.75,
-      };
+      sky.skyboxParams.clouds = skyClouds();
     }
   }
 
   private applyLighting(): void {
     const lighting = lightingForHour(this.clock.hour);
+    const look = weatherLook(this.settings.weather);
     if (this.sunLight) {
-      this.sunLight.intensity = lighting.sunIntensity;
+      this.sunLight.intensity = lighting.sunIntensity * look.sunScale;
       vec3.set(this.sunLight.color, lighting.sunColor[0], lighting.sunColor[1], lighting.sunColor[2]);
     }
     if (this.fireLight) {
@@ -409,6 +468,43 @@ export class ValleyProject extends LitAbstractProject {
     this.grassLod.setDrawDistance(this.settings.grassDrawDistance);
     this.grassLod.setWind(this.settings.grassWind);
     if (this.resourceManager) setFoliageWind(this.resourceManager, this.settings.grassWind);
+  }
+
+  private applyWeather(): void {
+    const look = weatherLook(this.settings.weather);
+    this.weatherPrecip?.setPrecip(look.precip);
+    this.rainPuddles?.setVisible(rainPuddlesVisible(look.precip));
+    if (this.resourceManager) {
+      setValleyWeather(this.resourceManager, look.wetness, look.snow);
+      setValleyWaterCaustics(this.resourceManager, look.caustics);
+    }
+    if (!this.engineRef) return;
+    for (const graph of [this.engineRef.sceneRenderGraph, this.engineRef.gameRenderGraph]) {
+      const pass = graph.getPasses().find((entry) => entry.name === '04e_Fog') as
+        | { uniforms?: { fogParams?: { value: number[] } } }
+        | undefined;
+      if (pass?.uniforms?.fogParams) {
+        pass.uniforms.fogParams.value = [
+          look.fogDensity,
+          look.fogHeightFalloff,
+          look.fogHeight,
+          look.fogScattering,
+          24,
+        ];
+      }
+    }
+  }
+
+  private ensureDecalSystem(params: ProjectLoadParams): void {
+    if (this.decalOutput) return;
+    const engine = params.engine as Engine;
+    this.decalOutput = {
+      decals: [],
+      buffer: null as unknown as GPUBuffer,
+      data: new Float32Array(),
+      count: 0,
+    };
+    engine.scheduler.addSystem(createDecalSystem(this.decalOutput, params.engine.webGPUContext));
   }
 
   private applyRenderSettings(): void {
@@ -435,6 +531,10 @@ export class ValleyProject extends LitAbstractProject {
       this.updateTime(this.clock.hour);
     }
   }
+}
+
+function mixChannel(from: number, to: number, t: number): number {
+  return from + (to - from) * t;
 }
 
 function clockFromSettings(settings: MockupSettings): SkyClock {
