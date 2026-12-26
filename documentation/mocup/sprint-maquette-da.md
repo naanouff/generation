@@ -150,9 +150,10 @@ Pas de test GPU. La lecture visuelle se fait dans le navigateur.
 
 ### MDA-5 — Arbres et rochers
 
-- Arbres : modèle `r8-v1`, mesh partagé.
-- Peu d’arbres, budget B. Pas la densité de `r8`.
-- Quelques rochers : modèle `r8-r1`.
+- Arbres : feuillu `r8-v1` et sapin `r8-v8`, meshes partagés.
+- Petite forêt mixte, budget B. Densité de `r8` écartée.
+- Position, rotation et échelle variées.
+- Quelques rochers : modèle `r8-r1`, pose variée.
 - Pas de brins d’herbe, pas de fleurs.
 
 ### MDA-6 — Camp

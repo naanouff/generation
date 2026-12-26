@@ -152,7 +152,7 @@ Budget : **200 tris / 100 quads**. Plus plat que `r8-r1`.
 ![r8-v1 — arbre](r8-v1-arbre.png)
 
 [`r8-v1`](r8-v1-arbre.png) — arbre. Tronc brun, houppier rond, racines visibles. Un exemplaire, pas la densité de `r8`.  
-Budget : **720 tris / 360 quads**. Tronc + houppier lisse + racines courtes. Mesh partagé. Densité B : une douzaine d’arbres, pas la densité de `r8`.
+Budget : **720 tris / 360 quads**. Tronc + houppier lisse + racines courtes. Mesh partagé. Densité B : petite forêt mixte avec le sapin `r8-v8`, sous la densité de `r8`.
 
 ![r8-v2 — buisson](r8-v2-buisson.png)
 

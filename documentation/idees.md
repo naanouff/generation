@@ -68,6 +68,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Eau de rivière travaillée : courant et rides, plus un ruban mat | posé — transparence, écume, pierres ; plan baissé, rides organiques, fond déformé, caustiques sous Clair, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs |
 | P1 | Essais météo : pluie, brouillard, neige, atmosphère et terrain | posé — relecture, pas une simulation ; pluie et neige sur la vallée |
 | P1 | Flaques de pluie PBR, sur la terre nue du village, des chemins et des berges | posé — eau sombre, reflet ciel, silhouettes variées, relief de bord, relecture auteur, [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md) |
+| P1 | Sapin comme second type d’arbre, petite forêt mixte, pose organique des assets de terrain | posé — `r8-v8` et `r8-v1`, colline gauche, relecture auteur |
 
 ## Étape 2 — ensuite
 

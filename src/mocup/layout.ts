@@ -23,11 +23,7 @@ export type InhabitantLayout = {
   cloth: readonly [number, number, number];
 };
 
-export type TreeLayout = {
-  x: number;
-  z: number;
-  scale: number;
-};
+export type TreeKind = 'broadleaf' | 'fir';
 
 export const CAMP = {
   fire: { x: 0, z: 0 },
@@ -47,21 +43,6 @@ export const CAMP = {
     { role: 'child', body: 'corps-f-enfant', x: 2.35, z: -1.55, yaw: 2.6, cloth: [0.62, 0.42, 0.28] },
   ] as InhabitantLayout[],
 } as const;
-
-export const TREES: TreeLayout[] = [
-  { x: -22, z: -10, scale: 1.1 },
-  { x: -24, z: 2, scale: 1.25 },
-  { x: -18, z: 14, scale: 1.05 },
-  { x: 15, z: -12, scale: 1.15 },
-  { x: 22, z: 2, scale: 1.3 },
-  { x: 14, z: 26, scale: 1.0 },
-  { x: -18, z: -16, scale: 0.95 },
-  { x: 7, z: -17, scale: 1.1 },
-  { x: -26, z: -4, scale: 1.2 },
-  { x: 22, z: 8, scale: 1.15 },
-  { x: -20, z: 24, scale: 1.0 },
-  { x: -16, z: 26, scale: 1.05 },
-];
 
 export const ROCKS = [
   { x: -2.8, z: 6.4, sx: 1.4, sy: 0.7, sz: 1.1 },

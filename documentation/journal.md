@@ -957,3 +957,13 @@ Livré : iris `r8-v5` et joncs `r8-v7` au bord de l’eau, pieds parfois dans le
 ## État après ces échanges
 
 Étape 1 : maquette DA validée. Rivière : écume, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Sapin et petite forêt
+
+L’auteur demande d’ajouter le sapin comme type d’arbre. Il précise ensuite que les assets de terrain peuvent jouer sur l’aléatoire de position, de rotation et d’échelle, et qu’une petite forêt est permise.
+
+Livré : le sapin `r8-v8` pousse à côté du feuillu `r8-v1`. Une petite forêt mixte tient la colline gauche, avec des arbres isolés ailleurs. Position, rotation et échelle varient. Les blocs `r8-r1` suivent le même aléatoire. Les arbres restent hors du village, des berges et de l’eau. Le vent couche toujours le feuillage.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Sapin et petite forêt mixte posés, relecture auteur. L’étape 2 n’est pas commencée.

@@ -41,7 +41,7 @@ Chaque transition de tache porte un relief de lumière : les mêmes masques donn
 
 Un champ de brins couvre la prairie. Chaque brin prend la couleur de l’herbe peinte sous lui. Plus cette peinture est sombre, plus le brin est long. Pas de brin dans la terre : village, chemins, berges et eau restent nus. Le vent couche les brins en ondes, comme un champ au printemps. Les brins restent éclairés des deux côtés de la caméra : une normale vers le ciel ne se retourne pas vers le sol.
 
-Sur cette même prairie, et seulement là où l’herbe pousse, des petits cailloux, des buissons, des pierres et des fleurs apparaissent en plus petite quantité. Ils sont instanciés comme l’herbe. La terre du village, les chemins, les berges et l’eau restent nues. La densité de `r8` reste écartée. Le même vent couche les fleurs, les buissons et les arbres. La base reste plantée. Les fleurs bougent le plus. Cailloux et pierres restent immobiles.
+Sur cette même prairie, et seulement là où l’herbe pousse, des petits cailloux, des buissons, des pierres et des fleurs apparaissent en plus petite quantité. Ils sont instanciés comme l’herbe. La terre du village, les chemins, les berges et l’eau restent nues. La densité de `r8` reste écartée. Le même vent couche les fleurs, les buissons et les arbres. La base reste plantée. Les fleurs bougent le plus. Cailloux et pierres restent immobiles. Le sapin pousse avec le feuillu. Une petite forêt mixte tient la colline gauche.
 
 Le shader du sol porte le look live. `valleyGroundLook.ts` en est le jumeau CPU, pour placer, colorer et mesurer les brins. `groundColor.ts` reste le contrat des tests de peinture.
 

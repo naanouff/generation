@@ -47,7 +47,7 @@ Panneau d’atelier masquable posé : lumière, herbe, météo, rendu, caméra e
 
 Flaques d’eau PBR posées : seulement sous Pluie, sur la terre nue. Le reflet vient de la roughness et du ciel. Chaque flaque a sa silhouette, avec un petit relief de bord. `MFP-4` attend la relecture de l’auteur.
 
-Le foyer, le tas de bûches, les paniers, les arbres et les blocs portent les GLB `r8`. Les huttes restent enfoncées de 8 cm. La flamme et la fumée du foyer brûlent en particules w3dts, hors mesh. Les six habitants portent les six corps types. Ils jouent l’idle de respiration. Les adolescents et les enfants sont réduits.
+Le foyer, le tas de bûches, les paniers, les arbres et les blocs portent les GLB `r8`. Le sapin `r8-v8` pousse avec le feuillu `r8-v1`. Une petite forêt mixte tient la colline gauche. Position, rotation et échelle des arbres et des blocs varient. Les huttes restent enfoncées de 8 cm. La flamme et la fumée du foyer brûlent en particules w3dts, hors mesh. Les six habitants portent les six corps types. Ils jouent l’idle de respiration. Les adolescents et les enfants sont réduits.
 
 Plan et sprint du déplacement aléatoire sur navmesh prêts. Les habitants restent encore à leur pose de camp.
 

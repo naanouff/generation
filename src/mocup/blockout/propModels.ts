@@ -5,7 +5,7 @@ import {
   type Scene,
   type World,
 } from '@naanouff/w3dts-core';
-import { CAMP, ROCKS, TREES } from '../layout';
+import { CAMP, type TreeKind } from '../layout';
 import { parsePropGlb, type HutGlbMesh } from './hutGlb';
 import { foliageMaterial, lilyMaterial, propMaterial, type FoliageKind } from './materials';
 import { spawnMesh } from './spawn';
@@ -25,9 +25,11 @@ export type CampPropPlacement = PropModelRef & {
   targetHeight: number;
 };
 
-const TREE_MODEL: PropModelRef = { id: 'r8-v1', url: '/models/r8-v1-arbre.glb' };
+const TREE_MODELS: Record<TreeKind, PropModelRef> = {
+  broadleaf: { id: 'r8-v1', url: '/models/r8-v1-arbre.glb' },
+  fir: { id: 'r8-v8', url: '/models/r8-v8-sapin.glb' },
+};
 const ROCK_MODEL: PropModelRef = { id: 'r8-r1', url: '/models/r8-r1-gros-bloc.glb' };
-const TREE_HEIGHT = 3.2;
 
 export function campPropModels(): CampPropPlacement[] {
   return [
@@ -58,8 +60,8 @@ export function campPropModels(): CampPropPlacement[] {
   ];
 }
 
-export function treeModel(): PropModelRef {
-  return TREE_MODEL;
+export function treeModel(kind: TreeKind = 'broadleaf'): PropModelRef {
+  return TREE_MODELS[kind];
 }
 
 export function rockModel(): PropModelRef {
@@ -96,59 +98,6 @@ export async function spawnCampProps(
   for (const prop of campPropModels()) {
     await spawnLoadedProp(scene, world, resourceManager, device, field, prop, prop.id);
   }
-}
-
-export async function spawnTreesAndRocks(
-  scene: Scene,
-  world: World,
-  resourceManager: ResourceManager,
-  device: GPUDevice,
-  field: ValleyHeightfield
-): Promise<void> {
-  const tree = await loadUploadedProp(resourceManager, device, TREE_MODEL, 'tree');
-  TREES.forEach((item, index) => {
-    const groundY = sampleValleyHeight(field, item.x, item.z);
-    const pose = propPlacement({
-      groundY,
-      minY: tree.parsed.min[1],
-      maxY: tree.parsed.max[1],
-      targetHeight: TREE_HEIGHT * item.scale,
-      x: item.x,
-      z: item.z,
-      yaw: index * 0.7,
-    });
-    spawnMesh(scene, world, resourceManager, `Tree${index}`, tree.mesh, tree.material, {
-      x: pose.x,
-      y: pose.y,
-      z: pose.z,
-      yaw: pose.yaw,
-      scale: [pose.scale, pose.scale, pose.scale],
-    });
-  });
-
-  const rock = await loadUploadedProp(resourceManager, device, ROCK_MODEL);
-  const rockWidth = Math.max(rock.parsed.max[0] - rock.parsed.min[0], 1e-5);
-  const rockHeight = Math.max(rock.parsed.max[1] - rock.parsed.min[1], 1e-5);
-  ROCKS.forEach((item, index) => {
-    const groundY = sampleValleyHeight(field, item.x, item.z);
-    const targetWidth = Math.max(item.sx, item.sz);
-    const pose = propPlacement({
-      groundY,
-      minY: rock.parsed.min[1],
-      maxY: rock.parsed.max[1],
-      targetHeight: targetWidth * (rockHeight / rockWidth),
-      x: item.x,
-      z: item.z,
-      yaw: index * 0.9,
-    });
-    spawnMesh(scene, world, resourceManager, `Rock${index}`, rock.mesh, rock.material, {
-      x: pose.x,
-      y: pose.y,
-      z: pose.z,
-      yaw: pose.yaw,
-      scale: [pose.scale, pose.scale, pose.scale],
-    });
-  });
 }
 
 async function spawnLoadedProp(
