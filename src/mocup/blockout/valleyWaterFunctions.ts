@@ -12,6 +12,6 @@ export async function registerValleyWaterFunctions(engine: Engine): Promise<void
   await compiler.functionLibrary.registerModule(
     'valley_water_functions',
     '/shaders/shared/valley_water_functions.wgsl',
-    ['valley_water_look', 'valley_water_opacity', 'valley_water_normal']
+    ['valley_water_look', 'valley_water_opacity', 'valley_water_transmission', 'valley_water_normal']
   );
 }

@@ -25,6 +25,13 @@ export async function loadValleyFoliageGraph(): Promise<ShaderGraph> {
   );
 }
 
+export async function loadValleyLilyGraph(): Promise<ShaderGraph> {
+  return loadGraph(
+    '/shader-graphs/ValleyLilyPBR.json',
+    'Le graphe de nénuphar w3dts est introuvable.'
+  );
+}
+
 export async function loadValleyWaterGraph(): Promise<ShaderGraph> {
   return loadGraph(
     '/shader-graphs/ValleyWaterPBR.json',

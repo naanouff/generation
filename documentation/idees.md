@@ -65,7 +65,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P2 | Fiches fond blanc des six corps types | 6 fiches rangées, vues découpées — [mocup/illustrations/corps-types/](mocup/illustrations/corps-types/README.md) |
 | P1 | Navmesh et agents : déplacement aléatoire des habitants dans le camp | plan et sprint prêts — [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md), [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md) |
 | P1 | Skybox sans nuage, étoiles de nuit immobiles | posé |
-| P1 | Eau de rivière travaillée : courant et rides, plus un ruban mat | posé — transparence, écume, pierres ; plan baissé, rides organiques, fond déformé, caustiques sous Clair |
+| P1 | Eau de rivière travaillée : courant et rides, plus un ruban mat | posé — transparence, écume, pierres ; plan baissé, rides organiques, fond déformé, caustiques sous Clair, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs |
 | P1 | Essais météo : pluie, brouillard, neige, atmosphère et terrain | posé — relecture, pas une simulation ; pluie et neige sur la vallée |
 | P1 | Flaques de pluie PBR, sur la terre nue du village, des chemins et des berges | posé — eau sombre, reflet ciel, silhouettes variées, relief de bord, relecture auteur, [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md) |
 

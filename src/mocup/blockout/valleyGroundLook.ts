@@ -1,6 +1,6 @@
 import { CAMP, PATHS, RIVER } from '../layout';
 import { PALETTE, type Rgb } from '../palette';
-import { sampleRiverHit } from './valleyElevation';
+import { sampleRiverHit, sampleRiverWaterHeight } from './valleyElevation';
 
 const LIGHT_GRASS: Rgb = [0.40, 0.50, 0.16];
 const RIVER_LANDING = { x: -5.4, z: 0.1 };
@@ -36,6 +36,24 @@ export function sampleValleyGroundLook(x: number, z: number): Rgb {
       0.08 * valleyFbm((x + 2) * 0.27, (z - 1) * 0.27)
   );
   return mix(color, pathColor, masks.path);
+}
+
+export function sampleValleyGroundWetLook(x: number, y: number, z: number): Rgb {
+  const color = sampleValleyGroundLook(x, z);
+  const wet = valleyWetEarth(x, y, z);
+  const wetEarth: Rgb = [
+    color[0] * 0.28 * 0.55 + 0.14 * 0.45,
+    color[1] * 0.3 * 0.55 + 0.11 * 0.45,
+    color[2] * 0.26 * 0.55 + 0.07 * 0.45,
+  ];
+  return mix(color, wetEarth, wet);
+}
+
+function valleyWetEarth(x: number, y: number, z: number): number {
+  const water = sampleRiverWaterHeight(x, z);
+  const near = 1 - smoothstepRange(4.85, 5.35, sampleRiverHit(x, z).dist);
+  const below = 1 - smoothstepRange(water - 0.015, water + 0.055, y);
+  return near * below;
 }
 
 export function valleyGroundBlocksGrass(x: number, z: number): boolean {

@@ -102,6 +102,13 @@
       "outputs": [{ "id": "uv", "name": "UV", "dataType": "vec2f" }]
     },
     {
+      "id": "world_pos",
+      "type": "GetWorldPosition",
+      "stage": "fragment",
+      "inputs": [],
+      "outputs": [{ "id": "pos", "name": "Position", "dataType": "vec3f" }]
+    },
+    {
       "id": "clear_prop",
       "type": "Property",
       "stage": "common",
@@ -117,7 +124,8 @@
       "inputs": [
         { "id": "uv", "name": "UV", "dataType": "vec2f" },
         { "id": "time", "name": "Time", "dataType": "f32" },
-        { "id": "clear", "name": "Clear", "dataType": "f32" }
+        { "id": "clear", "name": "Clear", "dataType": "f32" },
+        { "id": "pos", "name": "Position", "dataType": "vec3f" }
       ],
       "outputs": [{ "id": "out", "name": "Look", "dataType": "vec4f" }]
     },
@@ -128,9 +136,22 @@
       "data": { "functionName": "valley_water_opacity" },
       "inputs": [
         { "id": "uv", "name": "UV", "dataType": "vec2f" },
-        { "id": "time", "name": "Time", "dataType": "f32" }
+        { "id": "time", "name": "Time", "dataType": "f32" },
+        { "id": "pos", "name": "Position", "dataType": "vec3f" }
       ],
       "outputs": [{ "id": "out", "name": "Opacity", "dataType": "f32" }]
+    },
+    {
+      "id": "water_transmission",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": { "functionName": "valley_water_transmission" },
+      "inputs": [
+        { "id": "uv", "name": "UV", "dataType": "vec2f" },
+        { "id": "time", "name": "Time", "dataType": "f32" },
+        { "id": "pos", "name": "Position", "dataType": "vec3f" }
+      ],
+      "outputs": [{ "id": "out", "name": "Transmission", "dataType": "f32" }]
     },
     {
       "id": "water_normal",
@@ -259,8 +280,13 @@
     { "fromNodeId": "get_uv", "fromSocketId": "uv", "toNodeId": "water_look", "toSocketId": "uv" },
     { "fromNodeId": "time", "fromSocketId": "out", "toNodeId": "water_look", "toSocketId": "time" },
     { "fromNodeId": "clear_prop", "fromSocketId": "out", "toNodeId": "water_look", "toSocketId": "clear" },
+    { "fromNodeId": "world_pos", "fromSocketId": "pos", "toNodeId": "water_look", "toSocketId": "pos" },
     { "fromNodeId": "get_uv", "fromSocketId": "uv", "toNodeId": "water_opacity", "toSocketId": "uv" },
     { "fromNodeId": "time", "fromSocketId": "out", "toNodeId": "water_opacity", "toSocketId": "time" },
+    { "fromNodeId": "world_pos", "fromSocketId": "pos", "toNodeId": "water_opacity", "toSocketId": "pos" },
+    { "fromNodeId": "get_uv", "fromSocketId": "uv", "toNodeId": "water_transmission", "toSocketId": "uv" },
+    { "fromNodeId": "time", "fromSocketId": "out", "toNodeId": "water_transmission", "toSocketId": "time" },
+    { "fromNodeId": "world_pos", "fromSocketId": "pos", "toNodeId": "water_transmission", "toSocketId": "pos" },
     { "fromNodeId": "get_uv", "fromSocketId": "uv", "toNodeId": "water_normal", "toSocketId": "uv" },
     { "fromNodeId": "time", "fromSocketId": "out", "toNodeId": "water_normal", "toSocketId": "time" },
     { "fromNodeId": "water_look", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "albedo" },
@@ -270,6 +296,6 @@
     { "fromNodeId": "rough_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "roughness_factor" },
     { "fromNodeId": "metal_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "metallic_factor" },
     { "fromNodeId": "ior_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "ior" },
-    { "fromNodeId": "trans_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "transmissionFactor" }
+    { "fromNodeId": "water_transmission", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "transmissionFactor" }
   ]
 }

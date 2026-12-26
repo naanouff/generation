@@ -49,7 +49,7 @@ describe('valley meadow scatter', () => {
 
   it('packs each scatter instance as a scaled model matrix on the terrain', () => {
     const packed = packMeadowScatterInstances([
-      { kind: 'bush', x: 4, y: 3.1, z: -2, yaw: 0, scale: 0.8 },
+      { x: 4, y: 3.1, z: -2, yaw: 0, scale: 0.8 },
     ]);
 
     expect(packed).toHaveLength(36);

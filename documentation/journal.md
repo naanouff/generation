@@ -929,3 +929,31 @@ Livré : une graine stable par flaque, silhouette procédurale unique, nmap de b
 ## État après ces échanges
 
 Étape 1 : maquette DA validée. Flaques d’eau PBR variées, relief de bord, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Écume de berge, profondeur, terre mouillée
+
+L’auteur demande de l’écume au contact des berges, une eau cristalline et bleue sur les bords et plus verdâtre au centre, et une terre plus foncée sous l’eau jusqu’au niveau des berges.
+
+Livré : écume au contact des rives, transparence et couleur selon la profondeur, lit et pied de berge assombris jusqu’à la ligne d’eau.
+
+## 2026-12-26 — Grosses pierres dans les virages
+
+L’auteur veut masquer un peu le changement de direction de l’eau. Il marque trois virages. Il demande ensuite des tailles et des rotations plus organiques, et de l’écume au contact de ces pierres.
+
+Livré : un gros bloc `r8-r1` sur l’extérieur de chaque virage marqué, taille et rotation variées, écume autour du contact avec l’eau.
+
+## 2026-12-26 — Nénuphares sur la rivière
+
+L’auteur a ajouté l’asset `r8-v6-nenuphar`. Il demande d’en poser quelques-uns sur l’eau. Il précise ensuite que, contrairement aux autres plantes, ils ne bougent pas avec le vent, mais avec les ondulations de l’eau.
+
+Livré : quelques nénuphares `r8-v6` flottent sur la rivière, hors des pierres de virage. Chaque pad suit les mêmes rides que le plan d’eau. Le vent de la prairie ne les couche pas.
+
+## 2026-12-26 — Iris et joncs le long des berges
+
+L’auteur demande des iris et des joncs le long des berges. Il précise ensuite que ce sont des plantes semi-aquatiques, plus proches de l’eau, avec de l’aléatoire de taille et de rotation. Les joncs peuvent mesurer jusqu’à 2 m.
+
+Livré : iris `r8-v5` et joncs `r8-v7` au bord de l’eau, pieds parfois dans le haut-fond. Tailles et rotations variées. Les joncs vont jusqu’à près de 2 m. Le vent de la prairie les couche.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Rivière : écume, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs, relecture auteur. L’étape 2 n’est pas commencée.

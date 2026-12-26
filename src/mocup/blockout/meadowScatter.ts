@@ -97,9 +97,15 @@ export function collectMeadowScatter(field: ValleyHeightfield): MeadowScatterIns
   return instances;
 }
 
-export function packMeadowScatterInstances(
-  instances: readonly MeadowScatterInstance[]
-): Float32Array {
+export type PackedInstancePose = {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  scale: number;
+};
+
+export function packMeadowScatterInstances(instances: readonly PackedInstancePose[]): Float32Array {
   const packed = new Float32Array(instances.length * MEADOW_SCATTER_STRIDE);
   const rotation = quat.create();
   const model = mat4.create();

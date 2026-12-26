@@ -7,7 +7,7 @@ import {
 } from '@naanouff/w3dts-core';
 import { CAMP, ROCKS, TREES } from '../layout';
 import { parsePropGlb, type HutGlbMesh } from './hutGlb';
-import { foliageMaterial, propMaterial, type FoliageKind } from './materials';
+import { foliageMaterial, lilyMaterial, propMaterial, type FoliageKind } from './materials';
 import { spawnMesh } from './spawn';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
@@ -184,22 +184,26 @@ export async function loadUploadedProp(
   resourceManager: ResourceManager,
   device: GPUDevice,
   model: PropModelRef,
-  foliage?: FoliageKind
+  foliage?: FoliageKind,
+  surface?: 'lily'
 ): Promise<{ parsed: HutGlbMesh; mesh: Mesh; material: ReturnType<typeof propMaterial> }> {
   const parsed = await loadPropModel(model.url);
   const mesh = new Mesh(parsed.vertices, parsed.indices, model.id);
   const texture = await uploadPropTexture(device, parsed);
-  const material = foliage
-    ? foliageMaterial(
-        resourceManager,
-        `${model.id}-wind`,
-        texture,
-        parsed.doubleSided,
-        foliage,
-        parsed.min[1],
-        Math.max(parsed.max[1] - parsed.min[1], 1e-5)
-      )
-    : propMaterial(resourceManager, model.id, texture, parsed.doubleSided);
+  const material =
+    surface === 'lily'
+      ? lilyMaterial(resourceManager, `${model.id}-water`, texture, parsed.doubleSided)
+      : foliage
+        ? foliageMaterial(
+            resourceManager,
+            `${model.id}-wind`,
+            texture,
+            parsed.doubleSided,
+            foliage,
+            parsed.min[1],
+            Math.max(parsed.max[1] - parsed.min[1], 1e-5)
+          )
+        : propMaterial(resourceManager, model.id, texture, parsed.doubleSided);
   return { parsed, mesh, material };
 }
 

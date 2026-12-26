@@ -9,7 +9,8 @@ import {
 import { vec3 } from 'gl-matrix';
 import { RIVER, RIVER_SPLINE } from '../layout';
 import { packMeadowScatterInstances } from './meadowScatter';
-import { loadUploadedProp, PROP_GROUND_SINK, type PropModelRef } from './propModels';
+import { loadUploadedProp, PROP_GROUND_SINK, propPlacement, type PropModelRef } from './propModels';
+import { spawnMesh } from './spawn';
 import { sampleRiverHit } from './valleyElevation';
 import { densifyRiverPath, sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
@@ -26,10 +27,22 @@ export type RiverStoneInstance = {
   scale: number;
 };
 
+export type RiverBendStone = {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  height: number;
+};
+
 const MODELS: Record<RiverStoneKind, PropModelRef> = {
   stone: { id: 'r8-l3', url: '/models/r8-l3-rocher-rive.glb' },
   pebble: { id: 'r8-r2', url: '/models/r8-r2-cailloux.glb' },
 };
+
+const BEND_MODEL: PropModelRef = { id: 'r8-r1', url: '/models/r8-r1-gros-bloc.glb' };
+const BEND_OUTSIDE_OFFSET = 2.35;
+const SHARP_BEND_RAD = (15 * Math.PI) / 180;
 
 const TARGET_HEIGHT: Record<RiverStoneKind, number> = {
   stone: 0.3,
@@ -38,6 +51,52 @@ const TARGET_HEIGHT: Record<RiverStoneKind, number> = {
 
 export function riverStoneModel(kind: RiverStoneKind): PropModelRef {
   return MODELS[kind];
+}
+
+export function riverBendStoneModel(): PropModelRef {
+  return BEND_MODEL;
+}
+
+export function collectRiverBendStones(field: ValleyHeightfield): RiverBendStone[] {
+  const stones: RiverBendStone[] = [];
+
+  for (let i = 1; i < RIVER_SPLINE.length - 1; i += 1) {
+    const prev = RIVER_SPLINE[i - 1];
+    const bend = RIVER_SPLINE[i];
+    const next = RIVER_SPLINE[i + 1];
+    if (!prev || !bend || !next) continue;
+
+    const inX = bend.x - prev.x;
+    const inZ = bend.z - prev.z;
+    const outX = next.x - bend.x;
+    const outZ = next.z - bend.z;
+    const inLen = Math.hypot(inX, inZ) || 1;
+    const outLen = Math.hypot(outX, outZ) || 1;
+    const ix = inX / inLen;
+    const iz = inZ / inLen;
+    const ox = outX / outLen;
+    const oz = outZ / outLen;
+    const cross = ix * oz - iz * ox;
+    const angle = Math.acos(Math.max(-1, Math.min(1, ix * ox + iz * oz)));
+    if (angle < SHARP_BEND_RAD) continue;
+
+    const tx = ix + ox;
+    const tz = iz + oz;
+    const tangent = Math.hypot(tx, tz) || 1;
+    const outsideX = cross < 0 ? -tz / tangent : tz / tangent;
+    const outsideZ = cross < 0 ? tx / tangent : -tx / tangent;
+    const x = bend.x + outsideX * BEND_OUTSIDE_OFFSET;
+    const z = bend.z + outsideZ * BEND_OUTSIDE_OFFSET;
+    stones.push({
+      x,
+      y: sampleValleyHeight(field, x, z),
+      z,
+      yaw: 0.4 + stones.length * 1.9 + hash(bend.x, bend.z) * 0.55,
+      height: 0.56 + hash(bend.x + 1.7, bend.z - 0.8) * 0.4,
+    });
+  }
+
+  return stones;
 }
 
 export function collectRiverStones(field: ValleyHeightfield): RiverStoneInstance[] {
@@ -91,6 +150,7 @@ export async function spawnRiverStones(
   field: ValleyHeightfield
 ): Promise<void> {
   const placed = collectRiverStones(field);
+  await spawnRiverBendStones(scene, world, resourceManager, device, field);
 
   for (const kind of RIVER_STONE_KINDS) {
     const loaded = await loadUploadedProp(resourceManager, device, riverStoneModel(kind));
@@ -111,6 +171,36 @@ export async function spawnRiverStones(
       });
     spawnStoneBatch(scene, world, device, loaded.mesh, loaded.material, instances, kind);
   }
+}
+
+async function spawnRiverBendStones(
+  scene: Scene,
+  world: World,
+  resourceManager: ResourceManager,
+  device: GPUDevice,
+  field: ValleyHeightfield
+): Promise<void> {
+  const loaded = await loadUploadedProp(resourceManager, device, riverBendStoneModel());
+  resourceManager.uploadMesh(loaded.mesh);
+
+  collectRiverBendStones(field).forEach((stone, index) => {
+    const pose = propPlacement({
+      groundY: stone.y,
+      minY: loaded.parsed.min[1],
+      maxY: loaded.parsed.max[1],
+      targetHeight: stone.height,
+      x: stone.x,
+      z: stone.z,
+      yaw: stone.yaw,
+    });
+    spawnMesh(scene, world, resourceManager, `RiverBendStone${index}`, loaded.mesh, loaded.material, {
+      x: pose.x,
+      y: pose.y,
+      z: pose.z,
+      yaw: pose.yaw,
+      scale: [pose.scale, pose.scale, pose.scale],
+    });
+  });
 }
 
 function spawnStoneBatch(

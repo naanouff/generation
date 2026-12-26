@@ -47,7 +47,7 @@ Fiches isolées des assets de `r8` : [mocup/illustrations/assets-r8/](mocup/illu
 
 **Hors étape :** boucle jouable, lore détaillé, blocking gameplay, assets finaux, équilibrage.
 
-**État :** maquette DA validée. Paufinage ciel, météo et rivière posé. La pluie et la neige tombent sur la vallée. Flaques d’eau PBR, reflet du ciel par roughness, silhouettes variées et relief de bord, posées sous Pluie, sur la terre nue, relecture auteur. Rivière baissée de 50 cm, berges tenues, rides organiques, fond déformé, caustiques sous Clair, relecture auteur. L’étape 2 n’est pas commencée.
+**État :** maquette DA validée. Paufinage ciel, météo et rivière posé. La pluie et la neige tombent sur la vallée. Flaques d’eau PBR, reflet du ciel par roughness, silhouettes variées et relief de bord, posées sous Pluie, sur la terre nue, relecture auteur. Rivière baissée de 50 cm, berges tenues, rides organiques, fond déformé, caustiques sous Clair, écume de berge, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs, relecture auteur. L’étape 2 n’est pas commencée.
 
 ## Étape 2 — Définition, spécification, maquette gameplay
 

@@ -38,7 +38,7 @@ Quelques volumes suffisent :
 
 Pas de HUD de production. Pas de boucle de jeu.
 
-Les volumes du camp se lisent aussi sur les fiches isolées de `r8`. Catalogue : [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md). Dans la maquette, le blocking du camp, des arbres et des rochers porte les GLB `r8`. Le feu central brûle en particules, hors mesh du foyer. Les six habitants portent les six corps types. Ils jouent `Short_Breathe_and_Look_Around`, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. L’herbe porte un semis plus rare de cailloux, buissons, pierres et fleurs. Le vent couche les fleurs, les buissons et les arbres. Le plan de déplacement aléatoire sur navmesh est consigné : [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md).
+Les volumes du camp se lisent aussi sur les fiches isolées de `r8`. Catalogue : [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md). Dans la maquette, le blocking du camp, des arbres et des rochers porte les GLB `r8`. Le feu central brûle en particules, hors mesh du foyer. Les six habitants portent les six corps types. Ils jouent `Short_Breathe_and_Look_Around`, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. L’herbe porte un semis plus rare de cailloux, buissons, pierres et fleurs. Le vent couche les fleurs, les buissons et les arbres. Quelques nénuphares flottent sur la rivière et suivent les ondulations de l’eau. Des iris et des joncs poussent au bord de l’eau. Le plan de déplacement aléatoire sur navmesh est consigné : [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md).
 
 ![Fiche r8 : hutte gauche](mocup/illustrations/assets-r8/r8-h1-hutte-gauche.png)
 

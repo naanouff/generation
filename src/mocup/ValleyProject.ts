@@ -17,6 +17,8 @@ import { buildCamp } from './blockout/camp';
 import { spawnCampFire } from './blockout/campFire';
 import { spawnCampHuts } from './blockout/hutModels';
 import { spawnMeadowScatter } from './blockout/meadowScatter';
+import { spawnRiverBankPlants } from './blockout/riverBankPlants';
+import { spawnRiverLilies } from './blockout/riverLilies';
 import { spawnRiverStones } from './blockout/riverStones';
 import { spawnCampProps } from './blockout/propModels';
 import {
@@ -27,6 +29,7 @@ import {
   setValleyGrassGraph,
   setValleyGroundGraph,
   setValleyPuddleGraph,
+  setValleyLilyGraph,
   setValleyWaterGraph,
   setValleyWaterCaustics,
   setValleyWeather,
@@ -38,6 +41,7 @@ import {
   loadValleyGrassGraph,
   loadValleyGroundGraph,
   loadValleyPuddleGraph,
+  loadValleyLilyGraph,
   loadValleyWaterGraph,
 } from './blockout/pbrGraph';
 import { spawnWeatherPrecip, type WeatherPrecipHandle } from './blockout/weatherPrecip';
@@ -251,6 +255,7 @@ export class ValleyProject extends LitAbstractProject {
     setValleyGrassGraph(await loadValleyGrassGraph());
     setValleyFoliageGraph(await loadValleyFoliageGraph());
     setValleyWaterGraph(await loadValleyWaterGraph());
+    setValleyLilyGraph(await loadValleyLilyGraph());
     setValleyPuddleGraph(await loadValleyPuddleGraph());
     const particleGraph = await loadParticleGraph();
     const valley = buildValley(
@@ -276,6 +281,20 @@ export class ValleyProject extends LitAbstractProject {
       field
     );
     await spawnRiverStones(
+      params.scene,
+      params.world,
+      params.resourceManager,
+      params.engine.webGPUContext.device,
+      field
+    );
+    await spawnRiverLilies(
+      params.scene,
+      params.world,
+      params.resourceManager,
+      params.engine.webGPUContext.device,
+      field
+    );
+    await spawnRiverBankPlants(
       params.scene,
       params.world,
       params.resourceManager,

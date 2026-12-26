@@ -4,7 +4,18 @@ import valleyWaterGraph from '../public/shader-graphs/ValleyWaterPBR.json';
 import { createRiverMesh, RIVER_MESH_COLUMNS } from '../src/mocup/blockout/heightMesh';
 import { createValleyWaterMaterialOptions } from '../src/mocup/blockout/materials';
 import { bakeValley, densifyRiverPath, sampleRiverWaterHeight, sampleValleyHeight } from '../src/mocup/blockout/valleyHeight';
-import { sampleRiverTerrainWaterHeight } from '../src/mocup/blockout/valleyElevation';
+import {
+  sampleRiverHit,
+  sampleRiverTerrainWaterHeight,
+  sampleValleyElevation,
+} from '../src/mocup/blockout/valleyElevation';
+import { collectRiverBendStones } from '../src/mocup/blockout/riverStones';
+import {
+  sampleValleyWaterFoam,
+  sampleValleyWaterLook,
+  sampleValleyWaterOpacity,
+  sampleValleyWaterTransmission,
+} from '../src/mocup/blockout/valleyWaterLook';
 import { RIVER, RIVER_SPLINE } from '../src/mocup/layout';
 
 describe('valley river water', () => {
@@ -58,7 +69,7 @@ describe('valley river water', () => {
     expect(options.properties?.thicknessFactor).toBeGreaterThan(0.1);
     expect(flags?.khrMaterialsTransmission).toBe(true);
     expect(flags?.khrMaterialsIor).toBe(true);
-    expect(graph.nodes.some((node) => node.data?.propertyName === 'transmissionFactor')).toBe(true);
+    expect(graph.nodes.some((node) => node.data?.functionName === 'valley_water_transmission')).toBe(true);
     expect(graph.connections.some((edge) => edge.toNodeId === 'master' && edge.toSocketId === 'transmissionFactor')).toBe(
       true
     );
@@ -83,6 +94,55 @@ describe('valley river water', () => {
 
     expect(uvNodes.length).toBeGreaterThan(0);
     expect(uvNodes.every((node) => node.stage === 'fragment')).toBe(true);
+  });
+
+  it('foams the water where it meets the banks', () => {
+    const graph = valleyWaterGraph as unknown as ShaderGraph & {
+      nodes: Array<{ type: string; data?: { functionName?: string } }>;
+      connections: Array<{ fromNodeId: string; toNodeId: string; toSocketId: string }>;
+    };
+    const shore = sampleValleyWaterFoam([0.015, 7.5], 1.4, [-6.4, 2.1, 0]);
+    const center = sampleValleyWaterFoam([0.5, 7.5], 1.4, [-9, 2.1, 0]);
+
+    expect(shore).toBeGreaterThan(0.42);
+    expect(center).toBeLessThan(0.08);
+    expect(graph.nodes.some((node) => node.type === 'GetWorldPosition')).toBe(true);
+    expect(graph.nodes.some((node) => node.data?.functionName === 'valley_water_transmission')).toBe(true);
+  });
+
+  it('foams the water where it meets the bend stones', () => {
+    const stone = collectRiverBendStones(bakeValley())[0];
+    expect(stone).toBeDefined();
+    if (!stone) return;
+
+    const contact = sampleValleyWaterFoam([0.42, 4], 1.1, [stone.x + 0.35, stone.y + 0.2, stone.z]);
+    const open = sampleValleyWaterFoam([0.5, 4], 1.1, [-9, 2.1, 6]);
+
+    expect(contact).toBeGreaterThan(0.38);
+    expect(open).toBeLessThan(0.1);
+  });
+
+  it('keeps bank water crystalline and the deeper center greener and less transparent', () => {
+    const water = sampleRiverWaterHeight(-10, 6);
+    const hit = sampleRiverHit(-10, 6);
+    const bank: [number, number, number] = [hit.x + 2.25, water, hit.z];
+    const center: [number, number, number] = [hit.x, water, hit.z];
+    const bankLook = sampleValleyWaterLook([0.2, 6], 0.4, 0, bank);
+    const centerLook = sampleValleyWaterLook([0.5, 6], 0.4, 0, center);
+
+    expect(sampleValleyElevation(bank[0], bank[2])).toBeLessThan(water);
+    expect(water - sampleValleyElevation(center[0], center[2])).toBeGreaterThan(
+      water - sampleValleyElevation(bank[0], bank[2]) + 0.08
+    );
+    expect(bankLook[2]).toBeGreaterThan(bankLook[1]);
+    expect(bankLook[2]).toBeGreaterThan(centerLook[2]);
+    expect(centerLook[1]).toBeGreaterThan(centerLook[2]);
+    expect(sampleValleyWaterOpacity([0.2, 6], 0.4, bank)).toBeLessThan(
+      sampleValleyWaterOpacity([0.5, 6], 0.4, center) - 0.12
+    );
+    expect(sampleValleyWaterTransmission([0.2, 6], 0.4, bank)).toBeGreaterThan(
+      sampleValleyWaterTransmission([0.5, 6], 0.4, center) + 0.15
+    );
   });
 
   it('flows the river along the bed UVs and foams the banks', () => {

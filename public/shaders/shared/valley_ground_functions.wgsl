@@ -53,15 +53,74 @@ fn valley_dist_seg(p: vec2<f32>, a: vec2<f32>, b: vec2<f32>) -> f32 {
     return length(p - (a + ab * t));
 }
 
-fn valley_river_dist(p: vec2<f32>) -> f32 {
+fn valley_river_hit(p: vec2<f32>) -> vec2<f32> {
     var best = 1e6;
-    best = min(best, valley_dist_seg(p, vec2<f32>(-10.0, -36.0), vec2<f32>(-13.0, -22.0)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(-13.0, -22.0), vec2<f32>(-11.0, -10.0)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(-11.0, -10.0), vec2<f32>(-9.0, 0.0)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(-9.0, 0.0), vec2<f32>(-11.0, 12.0)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(-11.0, 12.0), vec2<f32>(-7.0, 24.0)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(-7.0, 24.0), vec2<f32>(-3.0, 36.0)));
-    return best;
+    var best_t = 0.0;
+    var traveled = 0.0;
+    let total = 74.145;
+
+    var ab = vec2<f32>(-3.0, 14.0);
+    var u = clamp(dot(p - vec2<f32>(-10.0, -36.0), ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+    var dist = length(p - (vec2<f32>(-10.0, -36.0) + ab * u));
+    if (dist < best) {
+        best = dist;
+        best_t = (traveled + 14.318 * u) / total;
+    }
+    traveled = traveled + 14.318;
+
+    ab = vec2<f32>(2.0, 12.0);
+    u = clamp(dot(p - vec2<f32>(-13.0, -22.0), ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+    dist = length(p - (vec2<f32>(-13.0, -22.0) + ab * u));
+    if (dist < best) {
+        best = dist;
+        best_t = (traveled + 12.166 * u) / total;
+    }
+    traveled = traveled + 12.166;
+
+    ab = vec2<f32>(2.0, 10.0);
+    u = clamp(dot(p - vec2<f32>(-11.0, -10.0), ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+    dist = length(p - (vec2<f32>(-11.0, -10.0) + ab * u));
+    if (dist < best) {
+        best = dist;
+        best_t = (traveled + 10.198 * u) / total;
+    }
+    traveled = traveled + 10.198;
+
+    ab = vec2<f32>(-2.0, 12.0);
+    u = clamp(dot(p - vec2<f32>(-9.0, 0.0), ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+    dist = length(p - (vec2<f32>(-9.0, 0.0) + ab * u));
+    if (dist < best) {
+        best = dist;
+        best_t = (traveled + 12.166 * u) / total;
+    }
+    traveled = traveled + 12.166;
+
+    ab = vec2<f32>(4.0, 12.0);
+    u = clamp(dot(p - vec2<f32>(-11.0, 12.0), ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+    dist = length(p - (vec2<f32>(-11.0, 12.0) + ab * u));
+    if (dist < best) {
+        best = dist;
+        best_t = (traveled + 12.649 * u) / total;
+    }
+    traveled = traveled + 12.649;
+
+    ab = vec2<f32>(4.0, 12.0);
+    u = clamp(dot(p - vec2<f32>(-7.0, 24.0), ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+    dist = length(p - (vec2<f32>(-7.0, 24.0) + ab * u));
+    if (dist < best) {
+        best = dist;
+        best_t = (traveled + 12.649 * u) / total;
+    }
+
+    return vec2<f32>(best, best_t);
+}
+
+fn valley_river_dist(p: vec2<f32>) -> f32 {
+    return valley_river_hit(p).x;
+}
+
+fn valley_river_water_height(p: vec2<f32>) -> f32 {
+    return mix(2.28, 1.92, valley_river_hit(p).y);
 }
 
 fn valley_path_dist(p: vec2<f32>) -> f32 {
@@ -185,6 +244,12 @@ fn valley_ground_look(world_pos: vec3<f32>, weather_wet: f32, weather_snow: f32)
     color = mix(color, color * vec3<f32>(0.62, 0.68, 0.74), wet);
     let snow = clamp(weather_snow, 0.0, 1.0) * (0.55 + 0.45 * (1.0 - masks.village));
     color = mix(color, vec3<f32>(0.86, 0.89, 0.92), snow);
+
+    let river_water = valley_river_water_height(p);
+    let near_river = 1.0 - valley_smoothstep(4.85, 5.35, valley_river_dist(p));
+    let under_water = 1.0 - valley_smoothstep(river_water - 0.015, river_water + 0.055, world_pos.y);
+    let submerged = near_river * under_water;
+    color = mix(color, mix(color * vec3<f32>(0.28, 0.30, 0.26), vec3<f32>(0.14, 0.11, 0.07), 0.45), submerged);
 
     return vec4<f32>(color, 1.0);
 }

@@ -15,12 +15,15 @@ let valleyGroundGraph: ShaderGraph | null = null;
 let valleyGrassGraph: ShaderGraph | null = null;
 let valleyFoliageGraph: ShaderGraph | null = null;
 let valleyWaterGraph: ShaderGraph | null = null;
+let valleyLilyGraph: ShaderGraph | null = null;
 let valleyPuddleGraph: ShaderGraph | null = null;
 
-export type FoliageKind = 'flower' | 'bush' | 'tree';
+export type FoliageKind = 'flower' | 'bush' | 'tree' | 'iris' | 'rush';
 
 export const FOLIAGE_WIND = {
   flower: 0.34,
+  iris: 0.26,
+  rush: 0.3,
   bush: 0.16,
   tree: 0.08,
 } as const;
@@ -47,6 +50,10 @@ export function setValleyFoliageGraph(graph: ShaderGraph): void {
 
 export function setValleyWaterGraph(graph: ShaderGraph): void {
   valleyWaterGraph = graph;
+}
+
+export function setValleyLilyGraph(graph: ShaderGraph): void {
+  valleyLilyGraph = graph;
 }
 
 export function setValleyPuddleGraph(graph: ShaderGraph): void {
@@ -305,6 +312,41 @@ export function setFoliageWind(resourceManager: ResourceManager, enabled: boolea
     entry.material.properties.set('windStrength', foliageWindStrength(entry.kind, enabled));
     resourceManager.updateMaterialUniforms(entry.material);
   }
+}
+
+export function createLilyMaterialOptions(
+  name: string,
+  texture: GPUTexture,
+  doubleSided: boolean,
+  graph: ShaderGraph
+): MaterialOptions {
+  const options = createMatteMaterialOptions(name, [1, 1, 1], graph, [0, 0, 0], { doubleSided });
+  return {
+    ...options,
+    diffuseTexture: texture,
+    properties: {
+      ...options.properties,
+      baseColorTexture: texture,
+    },
+  };
+}
+
+export function lilyMaterial(
+  resourceManager: ResourceManager,
+  name: string,
+  texture: GPUTexture,
+  doubleSided: boolean
+): Material {
+  const cached = cache.get(name);
+  if (cached) return cached;
+  if (!valleyLilyGraph) {
+    throw new Error('Le graphe de nénuphar w3dts n’est pas chargé.');
+  }
+
+  const material = new Material(createLilyMaterialOptions(name, texture, doubleSided, valleyLilyGraph));
+  resourceManager.uploadMaterial(material);
+  cache.set(name, material);
+  return material;
 }
 
 export function propMaterial(
