@@ -27,6 +27,12 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Flaques de pluie](mocup/flaques-pluie.md) — flaques d’eau PBR sur la terre nue.
 - [Optimisation](mocup/optimisation.md) — étape 1.5 : textures, VRAM, chargement, coût par image.
 
+## Étape 2
+
+- [Étape 2](etape-2.md) — spécification gameplay : population, besoins, stocks, construction, temps, pause, un événement.
+- [Gameplay](gameplay/README.md) — dossier de la maquette jouable.
+- [Sprint maquette gameplay](gameplay/sprint-maquette-gameplay.md) — tickets `MGP`.
+
 ## Sprints
 
 - [Sprint maquette DA](mocup/sprint-maquette-da.md) — tickets `MDA`.
@@ -36,6 +42,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Sprint navmesh habitants](mocup/sprint-navmesh-habitants.md) — tickets `NMH`.
 - [Sprint flaques de pluie](mocup/sprint-flaques-pluie.md) — tickets `MFP`.
 - [Sprint optimisation](mocup/sprint-optimisation.md) — tickets `MOP`.
+- [Sprint maquette gameplay](gameplay/sprint-maquette-gameplay.md) — tickets `MGP`.
 
 ## Cible DA
 
@@ -57,6 +64,6 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 
 ## État actuel
 
-Étape 1. Maquette DA w3dts validée. Étape 1.5 validée : optimisation de la maquette, [sprint `MOP`](mocup/sprint-optimisation.md). Correctif des blocages d’habitants validé, `NMH-30` : [sprint `NMH`](mocup/sprint-navmesh-habitants.md). L’étape 2 n’est pas commencée.
+Étape 2. Spécification gameplay consignée, [etape-2.md](etape-2.md). Sprint : [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md). `MGP-0` attend la relecture de l’auteur, avant tout code. La maquette jouable n’est pas commencée.
 
-La vallée néolithique s’ouvre avec `pnpm dev`. Vue de gestion, jour et nuit, camp, habitants qui marchent, rivière, source et grotte, météo, forêt mixte. Le détail vit dans [mocup/README.md](mocup/README.md). Les captures sont dans [mocup/ingame/](mocup/ingame/README.md).
+Étape 1 : maquette DA w3dts validée. Étape 1.5 validée. Correctif des blocages d’habitants validé, `NMH-30`. La vallée néolithique s’ouvre avec `pnpm dev`. Vue de gestion, jour et nuit, camp, habitants qui marchent, rivière, source et grotte, météo, forêt mixte. Le détail vit dans [mocup/README.md](mocup/README.md). Les captures sont dans [mocup/ingame/](mocup/ingame/README.md).

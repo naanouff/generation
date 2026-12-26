@@ -108,16 +108,19 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P2 | Textures KTX2 / BC7 compressées en VRAM | plus tard — demande au moteur : `GPUManager` doit demander `texture-compression-bc` |
 | P2 | Géométrie meshopt ou quantifiée | plus tard — géométrie déjà légère, pas de besoin mesuré |
 
-## Étape 2 — ensuite
+## Étape 2 — spécification consignée
 
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
-| P0 | Spécifier population, besoins, stocks, construction, temps, pause, un événement | plus tard |
-| P0 | Maquette gameplay : affecter, produire, construire, survivre une saison | plus tard |
-| P0 | Faire sentir la croissance : plus d’habitants et plus de capacité, comme Banished | plus tard |
-| P1 | Individus nommés, métiers, liens familiaux simples | plus tard |
+| P0 | Spécifier population, besoins, stocks, construction, temps, pause, un événement | consignée — [etape-2.md](etape-2.md), relecture auteur due |
+| P0 | Maquette gameplay : affecter, produire, construire, survivre une saison | sprint prêt — [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md) |
+| P0 | Faire sentir la croissance : plus d’habitants et plus de capacité, comme Banished | dans la spec : naissance au bilan de printemps |
+| P1 | Individus nommés, postes de travail | dans la spec : six habitants nommés, affectation par poste |
+| P1 | Liens familiaux simples | plus tard |
 | P1 | Sauvegarde d’une partie longue | plus tard |
 | P1 | Territoire local à organiser : champs, bois, pierre, implantation | plus tard |
+| P2 | Placement libre des bâtiments | plus tard — emplacements fixes dans la maquette |
+| P2 | Pêche, peaux, métiers au-delà des postes | plus tard |
 
 ## Étape 3 — lore
 

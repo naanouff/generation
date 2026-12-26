@@ -1386,3 +1386,26 @@ L’étape 2 n’est pas commencée.
 ## État après ces échanges
 
 Étape 1 : maquette DA validée. Étape 1.5 validée. Source et fin de rivière habillées. Blocages d’habitants validés, `NMH-30`. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Ouverture de l’étape 2
+
+L’auteur ouvre l’étape 2 et demande un plan précis des spécifications, puis de le consigner, de préparer le sprint et la branche.
+
+Décisions :
+
+- La maquette gameplay se joue dans la vallée w3dts existante, avec un HUD en DOM. Graphismes provisoires acceptés.
+- Une partie va de la fin de l’été au premier jour du printemps, environ 20 à 30 minutes.
+- La simulation est en TypeScript. Elle n’importe aucun paquet w3dts. L’affichage 3D reste dans la vallée, via un adaptateur.
+- La sauvegarde, les liens familiaux, le territoire et le placement libre restent des idées.
+
+Livré :
+
+- [etape-2.md](etape-2.md) — population, besoins, stocks, construction, temps, pause, coup de froid.
+- [gameplay/](gameplay/README.md) et [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md) — tickets `MGP`.
+- Branche `feature/etape-2-gameplay`, depuis `develop`.
+
+`MGP-0` attend la relecture de l’auteur. Aucun code de boucle avant cette relecture.
+
+## État après ces échanges
+
+Étape 2 ouverte. Spécification et sprint consignés. Branche `feature/etape-2-gameplay`. `MGP-0` relecture auteur. La maquette jouable n’est pas commencée.

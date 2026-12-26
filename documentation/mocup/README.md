@@ -1,8 +1,8 @@
 # Maquettes — Tison
 
-Dossier des maquettes. L’étape en cours fixe ce qu’on a le droit d’y mettre.
+Dossier des maquettes de l’étape 1. La maquette gameplay de l’étape 2 vivra dans [../gameplay/](../gameplay/README.md), sur cette même vallée.
 
-Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.md). Spécification d’étape 1 : [../etape-1.md](../etape-1.md). État courant : [../README.md](../README.md).
+Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.md). Spécification d’étape 1 : [../etape-1.md](../etape-1.md). Spécification d’étape 2 : [../etape-2.md](../etape-2.md). État courant : [../README.md](../README.md).
 
 ## Étape 1 — maquette DA
 
@@ -49,7 +49,7 @@ Critère : donner envie de poser les yeux sur le lieu et d’y jouer plus tard. 
 
 ## Plus tard
 
-- Étape 2 : maquette gameplay des fonctions de base et de la boucle.
+- Étape 2 : la maquette gameplay se joue sur cette vallée. Dossier : [../gameplay/](../gameplay/README.md).
 - Les assets 3D / 2D finaux n’entrent qu’à l’étape 5.
 
 ## Rendu

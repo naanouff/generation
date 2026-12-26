@@ -1,12 +1,12 @@
 # Cadrage — Tison
 
 **Titre :** Tison  
-**Statut :** définition macro validée, maquette DA d’étape 1 validée  
+**Statut :** définition macro validée, maquette DA d’étape 1 validée, étape 2 ouverte  
 **Moteur :** [w3dts](https://github.com/naanouff/w3dts)
 
 Ce document fige le jeu à l’échelle macro : identité, cap personnel, piliers, boucle, progression, inspirations, direction artistique et contrainte moteur.
 
-La suite du projet est dans la [roadmap](roadmap.md). L’étape en cours est spécifiée dans [etape-1.md](etape-1.md). Les maquettes vivent dans [mocup/](mocup/README.md). Le titre et le logo sont dans [identite.md](identite.md). Les échanges sont dans le [journal](journal.md). Les idées priorisées sont dans [idees.md](idees.md).
+La suite du projet est dans la [roadmap](roadmap.md). L’étape en cours est spécifiée dans [etape-2.md](etape-2.md). La maquette DA reste dans [mocup/](mocup/README.md). La maquette gameplay vivra dans [gameplay/](gameplay/README.md). Le titre et le logo sont dans [identite.md](identite.md). Les échanges sont dans le [journal](journal.md). Les idées priorisées sont dans [idees.md](idees.md).
 
 ## Cap personnel
 

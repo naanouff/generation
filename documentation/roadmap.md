@@ -15,7 +15,7 @@ flowchart TD
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 1. Maquette DA w3dts validée. Étape 1.5 validée. Correctif des blocages d’habitants en cours. L’étape 2 n’est pas commencée. État courant : [README.md](README.md).
+**Maintenant :** étape 2. Spécification gameplay consignée. `MGP-0` attend la relecture de l’auteur. La maquette jouable n’est pas commencée. État courant : [README.md](README.md).
 
 ## Étape 1 — Définition, spécification, maquette DA
 
@@ -44,7 +44,7 @@ flowchart TD
 
 **Hors étape :** boucle jouable, lore détaillé, blocking gameplay, assets finaux, équilibrage.
 
-**État :** maquette DA validée. Détail : [mocup/README.md](mocup/README.md). L’étape 2 n’est pas commencée.
+**État :** maquette DA validée. Détail : [mocup/README.md](mocup/README.md).
 
 ### Étape 1.5 — optimisation intermédiaire
 
@@ -62,12 +62,13 @@ Plan : [mocup/optimisation.md](mocup/optimisation.md). Sprint : [mocup/sprint-op
 
 **Livrables :**
 
-- Spécification gameplay : population, besoins, stocks, construction, temps, pause, un événement.
-- Maquette jouable : affecter, produire, construire, survivre une saison. Graphismes provisoires acceptés.
+- Spécification gameplay : [etape-2.md](etape-2.md) — consignée, relecture auteur due.
+- Dossier : [gameplay/](gameplay/README.md). Sprint : [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md).
+- Maquette jouable : affecter, produire, construire, survivre une saison. Graphismes provisoires acceptés. Pas commencée.
 
 **Critère de passage :** une saison se joue, et la boucle donne envie d’en lancer une autre.
 
-**État :** à venir.
+**État :** ouverte. Spécification consignée. Maquette à venir.
 
 ## Étape 3 — Scénario et lore
 

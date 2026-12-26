@@ -6,7 +6,7 @@ Jeu de gestion solo, dans le navigateur. Tu fais évoluer une tribu néolithique
 
 C’est d’abord un jeu pour le plaisir de son auteur. Le rendu 3D passe par [w3dts](https://github.com/naanouff/w3dts), WebGPU requis.
 
-Étape 1 : la maquette de direction artistique est validée. `pnpm dev` ouvre la vallée w3dts. Il n’y a pas encore de jeu jouable. L’état courant est dans l’[index de documentation](documentation/README.md).
+Étape 2 : la spécification gameplay est consignée. `pnpm dev` ouvre encore la vallée w3dts de l’étape 1. La maquette jouable n’est pas commencée. L’état courant est dans l’[index de documentation](documentation/README.md).
 
 ![Maquette w3dts : vue de gestion, jour](documentation/mocup/ingame/01-gestion-jour.jpg)
 
@@ -21,5 +21,6 @@ Captures de la scène w3dts. Catalogue : [documentation/mocup/ingame/](documenta
 - [Index](documentation/README.md)
 - [Cadrage](documentation/cadrage.md)
 - [Roadmap](documentation/roadmap.md)
+- [Étape 2](documentation/etape-2.md)
 - [Maquettes](documentation/mocup/README.md)
 - [Contribuer](CONTRIBUTING.md)
