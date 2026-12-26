@@ -4,6 +4,8 @@ La maquette DA est validée. Les six habitants marchent au hasard sur le navmesh
 
 Ce déplacement sert la relecture du lieu : un petit groupe vivant dans le camp. La maquette reste hors boucle de jeu, hors affectation, hors HUD.
 
+![Habitants dans le camp](ingame/01-gestion-jour.jpg)
+
 Sprint : [sprint-navmesh-habitants.md](sprint-navmesh-habitants.md).  
 Cadrage : [../cadrage.md](../cadrage.md).  
 Habitants : [sprint-maquette-da.md](sprint-maquette-da.md).

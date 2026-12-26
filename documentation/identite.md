@@ -30,7 +30,7 @@ Explorations : [identite/explorations-logo.jpg](identite/explorations-logo.jpg).
 
 ## Usages
 
-- README et index de documentation
+- README et index de documentation, avec le canvas w3dts
 - Titre et favicon de la maquette : `Tison — maquette DA`
 - La scène w3dts reste sans HUD de marque
 

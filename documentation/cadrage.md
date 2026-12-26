@@ -162,7 +162,11 @@ Positionnement : l’intimité et la croissance de Banished, la durée et l’é
 
 ![Cible : zoom camp](mocup/illustrations/05-zoom-camp.jpg)
 
-**Réalité runtime :** le jeu est une 3D navigateur sous w3dts. On vise cette cible, en version revue à la baisse : moins de props uniques, végétation plus simple, matériaux légers, détails lisibles en vue de gestion plutôt qu’en planche d’illustration. La couleur, les silhouettes et le camp restent. La densité peinte des images 2D n’est pas le budget du runtime.
+**Réalité runtime :** le jeu est une 3D navigateur sous w3dts. On vise cette cible, en version revue à la baisse : moins de props uniques, végétation plus simple, matériaux légers, détails lisibles en vue de gestion plutôt qu’en planche d’illustration. La couleur, les silhouettes et le camp restent. La densité peinte des images 2D n’est pas le budget du runtime. Captures de la maquette : [mocup/ingame/](mocup/ingame/README.md).
+
+![Maquette w3dts : vue de gestion, jour](mocup/ingame/01-gestion-jour.jpg)
+
+![Maquette w3dts : zoom camp](mocup/ingame/03-camp-jour.jpg)
 
 **Budget visuel retenu :** niveau B lissé des [planches runtime](mocup/illustrations/runtime/README.md). Camp lisible, habitants présents, vallée encore désirable, moins de props, surfaces douces sans facettes low-poly. A reste trop dense. C devient trop pauvre. La densité de `r8` n’est pas le budget.
 
@@ -170,7 +174,7 @@ Positionnement : l’intimité et la croissance de Banished, la durée et l’é
 
 ![Lissage retenu, densité de cette planche écartée](mocup/illustrations/runtime/r8-relance-b-lisse.jpg)
 
-Les assets de `r8` se lisent aussi un par un, sur fond blanc : [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md). Ces fiches aident la DA. Elles n’entrent pas dans la maquette.
+Les assets de `r8` se lisent aussi un par un, sur fond blanc : [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md). Ces fiches aident la DA. La maquette porte les GLB `r8` du blocking.
 
 ![Fiche r8 : hutte](mocup/illustrations/assets-r8/r8-h1-hutte-gauche.png)
 
@@ -182,7 +186,7 @@ Les assets de `r8` se lisent aussi un par un, sur fond blanc : [mocup/illustrati
 - **Rendu :** w3dts, look stylisé. Couleurs plates ou matériaux très simples. Ombres lisibles, ciel clair, feu chaleureux. Le réalisme matière n’est pas l’objectif.
 - **Palette :** vive dès le néolithique : verts francs, terre chaude, ciel clair, feu orange. Les ères suivantes restent colorées : pierre et bronze plus saturés, industrie qui garde des accents lisibles, puis lumières froides et accents lumineux plus tard. Le lieu change d’époque sans devenir gris.
 - **Le lieu comme mémoire :** même vallée, même rivière, relief simple et lisible. Chaque ère repeint le paysage. Les ruines des ères précédentes restent en volume dans la scène.
-- **Assets :** la maquette DA de l’étape 1 peut rester en volumes, terrain et lumière. Les assets finaux n’arrivent qu’à l’étape 5, après le blocking.
+- **Assets :** la maquette DA de l’étape 1 porte déjà les GLB `r8` du blocking et les six corps types. Les assets finaux n’arrivent qu’à l’étape 5, après le blocking.
 - **UI :** overlay 2D par-dessus le canvas 3D. Formes simples, couleurs claires, peu de chrome. L’interface peut vieillir avec la civilisation sans perdre cette simplicité.
 - **Ton :** lumineux et désirable, même quand la survie est tendue. L’émerveillement vient du temps qui passe : un enfant du camp voit, des générations plus tard, la première fusée.
 - **Son (intention) :** vent, feu, travail manuel, puis machines, puis silence technique et signal. Musique rare, liée aux ères et aux crises.

@@ -19,6 +19,8 @@ Fiches isolées du sol et de l’eau : [assets-r8](illustrations/assets-r8/READM
 Sprint : [sprint-details-sol.md](sprint-details-sol.md).  
 Performance du champ : [herbe-perf.md](herbe-perf.md).
 
+![Maquette : sol, rivière et prairie](ingame/05-riviere.jpg)
+
 ## Ce que le sol doit montrer
 
 - Clairière de terre sous le village, sur le pad plat, taches d’usage autour du feu, des abris et des stocks, anses d’herbe entre.
@@ -74,7 +76,7 @@ Une seule source de vérité pour la couleur du sol, dans cet ordre :
 3. Clairière du village en taches de terre, herbe restante, foyer tenu.
 4. Chemins du feu vers les abris, les stocks et la rivière, taches d’usure plus sombres.
 
-Les masques suivent le relief déjà en place. La rivière est transparente, le courant suit le lit, l’écume tient les berges. L’eau est cristalline et bleue sur les bords, plus verdâtre au centre. La terre sous l’eau reste plus foncée jusqu’à la ligne d’eau. Le plan d’eau est baissé de 50 cm, les berges restent en place, et le plan dépasse les rives. Les rides sont organiques, le fond se déforme, et le temps clair pose des caustiques. De grosses pierres, de tailles et de rotations variées, occupent les virages, avec de l’écume à leur contact. Quelques nénuphares flottent sur l’eau et suivent les ondulations. Des iris et des joncs poussent au bord de l’eau. La pluie mouille le sol, la neige le blanchit. Sous Pluie, des flaques d’eau PBR se posent sur la terre nue : [flaques-pluie.md](flaques-pluie.md).
+Les masques suivent le relief déjà en place. La rivière est transparente, le courant suit le lit, l’écume tient les berges. Capture : [ingame/05-riviere.jpg](ingame/05-riviere.jpg). L’eau est cristalline et bleue sur les bords, plus verdâtre au centre. La terre sous l’eau reste plus foncée jusqu’à la ligne d’eau. Le plan d’eau est baissé de 50 cm, les berges restent en place, et le plan dépasse les rives. Les rides sont organiques, le fond se déforme, et le temps clair pose des caustiques. De grosses pierres, de tailles et de rotations variées, occupent les virages, avec de l’écume à leur contact. Quelques nénuphares flottent sur l’eau et suivent les ondulations. Des iris et des joncs poussent au bord de l’eau. La pluie mouille le sol, la neige le blanchit. Sous Pluie, des flaques d’eau PBR se posent sur la terre nue : [flaques-pluie.md](flaques-pluie.md).
 
 Fondues :
 

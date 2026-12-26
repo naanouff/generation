@@ -10,17 +10,11 @@ Dossier des maquettes : [README.md](README.md).
 Cible peinte : [illustrations/](illustrations/README.md).  
 Budget : B lissé, [illustrations/runtime/](illustrations/runtime/README.md).
 
-![Cible peinte](illustrations/01-vallee-jour.jpg)
+![Maquette w3dts : vue de gestion, jour](ingame/01-gestion-jour.jpg)
 
-![Budget B : densité](illustrations/runtime/r2-niveau-b-jour.jpg)
+![Maquette w3dts : zoom camp](ingame/03-camp-jour.jpg)
 
-![Lissage r8, densité écartée](illustrations/runtime/r8-relance-b-lisse.jpg)
-
-Fiches isolées de `r8` : [illustrations/assets-r8/](illustrations/assets-r8/README.md). Le blocking du camp, des arbres et des rochers porte les GLB `r8`. Les six habitants portent les six corps types. Ils jouent l’idle de respiration. Les adolescents et les enfants sont réduits.
-
-![Fiche r8 : hutte](illustrations/assets-r8/r8-h1-hutte-gauche.png)
-
-![Fiche r8 : foyer](illustrations/assets-r8/r8-f1-foyer.png)
+Cible peinte : [illustrations/](illustrations/README.md). Budget : [illustrations/runtime/](illustrations/runtime/README.md). Fiches isolées de `r8` : [illustrations/assets-r8/](illustrations/assets-r8/README.md). Le blocking du camp, des arbres et des rochers porte les GLB `r8`. Les six habitants portent les six corps types. Ils marchent, puis jouent l’idle de respiration. Les adolescents et les enfants sont réduits.
 
 En cas de divergence : [../etape-1.md](../etape-1.md) > ce sprint > le code.
 
@@ -168,7 +162,7 @@ Pas de test GPU. La lecture visuelle se fait dans le navigateur.
 - Quatre à six silhouettes.
 - Corps, tête, vêtements colorés, un outil.
 - Métiers lisibles de loin : cueilleur, porteur de bois, personne au feu, chasseur.
-- Dans la maquette : les six corps types. Le camp montre un de chaque. Ils jouent `Short_Breathe_and_Look_Around`, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits.
+- Dans la maquette : les six corps types. Le camp montre un de chaque. Ils marchent (`Walking`), puis jouent `Short_Breathe_and_Look_Around`, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits.
 - Volumes habitables. Pas de bâtons, pas d’ultra-réalisme.
 
 ### MDA-8 — Jour / Nuit

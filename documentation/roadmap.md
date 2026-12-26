@@ -15,7 +15,7 @@ flowchart TD
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 1. Maquette DA w3dts validée : [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md), [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md). L’étape 2 n’est pas commencée.
+**Maintenant :** étape 1. Maquette DA w3dts validée. L’étape 2 n’est pas commencée. État courant : [README.md](README.md).
 
 ## Étape 1 — Définition, spécification, maquette DA
 
@@ -28,14 +28,11 @@ flowchart TD
 - Spécification d’étape 1 : [etape-1.md](etape-1.md) — fait.
 - Dossier des maquettes : [mocup/](mocup/README.md) — fait.
 - Cible DA et budget runtime B lissé : [mocup/illustrations/](mocup/illustrations/README.md) — fait.
+- Captures de la maquette : [mocup/ingame/](mocup/ingame/README.md) — fait.
 
-![Cible DA : vallée, jour](mocup/illustrations/01-vallee-jour.jpg)
+![Maquette w3dts : vue de gestion, jour](mocup/ingame/01-gestion-jour.jpg)
 
-![Budget B : densité retenue](mocup/illustrations/runtime/r2-niveau-b-jour.jpg)
-
-![Lissage r8 retenu, densité écartée](mocup/illustrations/runtime/r8-relance-b-lisse.jpg)
-
-Fiches isolées des assets de `r8` : [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md).
+- Cible peinte : [mocup/illustrations/](mocup/illustrations/README.md). Fiches isolées des assets de `r8` : [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md).
 - Maquette DA : scène w3dts de la vallée néolithique, camp, feu, quelques silhouettes, vue de gestion, lumière de jour et de nuit, au budget B lissé. Sprint : [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md).
 - Détails de sol sur le heightfield : terre, chemins, berges, variation d’herbe, champ d’herbe en relief. Plan : [mocup/details-sol.md](mocup/details-sol.md). Sprint : [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md).
 - Optimisation du champ d’herbe : [mocup/herbe-perf.md](mocup/herbe-perf.md). Sprint : [mocup/sprint-herbe-perf.md](mocup/sprint-herbe-perf.md).
@@ -47,7 +44,7 @@ Fiches isolées des assets de `r8` : [mocup/illustrations/assets-r8/](mocup/illu
 
 **Hors étape :** boucle jouable, lore détaillé, blocking gameplay, assets finaux, équilibrage.
 
-**État :** maquette DA validée. Paufinage ciel, météo et rivière validé. La pluie et la neige tombent sur la vallée. Flaques d’eau PBR, reflet du ciel par roughness, silhouettes variées et relief de bord, posées sous Pluie, sur la terre nue, `MFP-4` validé. Rivière baissée de 50 cm, berges tenues, rides organiques, fond déformé, caustiques sous Clair, écume de berge, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs, validée. Déplacement aléatoire des habitants sur le navmesh du camp validé, `NMH-6`. Rayon de corps, courbe lissée, regard de tête, emprise debug, virages Bézier, écart des obstacles, pas dans l’axe du corps, transition marche / idle, écart entre habitants, déblocage des parcours, replacement hors mesh, demi-tour face à face, écart entre chemins, pas hors mesh, pli de l’herbe sous les pieds et plan de marche hors thread principal posés. Overlays atelier du navmesh, de la vision, des waypoints et de l’emprise posés. L’étape 2 n’est pas commencée.
+**État :** maquette DA validée. Détail : [mocup/README.md](mocup/README.md). L’étape 2 n’est pas commencée.
 
 ## Étape 2 — Définition, spécification, maquette gameplay
 

@@ -1,6 +1,6 @@
 # Corps types — aide à la décision
 
-Fiches fond blanc des six corps types. Images générées pour lire la DA et préparer le modelage. Ce ne sont pas des assets du jeu. Dans la maquette, les six habitants portent les six GLB de corps types. Ils jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits.
+Fiches fond blanc des six corps types. Images générées pour lire la DA et préparer le modelage. Ce ne sont pas des assets du jeu. Dans la maquette, les six habitants portent les six GLB de corps types. Ils marchent, puis jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits.
 
 Prompts : [../../prompts-gemini-personnages.md](../../prompts-gemini-personnages.md).  
 Cible peinte : [../03-planche-personnages.jpg](../03-planche-personnages.jpg).  

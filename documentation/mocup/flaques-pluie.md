@@ -4,6 +4,8 @@ La maquette DA est validée. Les essais météo mouillent déjà le sol et font 
 
 Ce travail sert la relecture du lieu. La maquette reste hors boucle de jeu, hors simulation d’eau, hors HUD.
 
+![Pluie et flaques sur la terre nue](ingame/07-pluie-flaques.jpg)
+
 Sprint : [sprint-flaques-pluie.md](sprint-flaques-pluie.md).  
 Sol : [details-sol.md](details-sol.md).  
 Atelier : [atelier-ui.md](atelier-ui.md).
