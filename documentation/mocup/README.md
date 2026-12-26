@@ -38,6 +38,7 @@ Captures : [ingame/](ingame/README.md).
 - Atelier UI : [atelier-ui.md](atelier-ui.md). Sprint : [sprint-atelier-ui.md](sprint-atelier-ui.md).
 - Navmesh habitants : [navmesh-habitants.md](navmesh-habitants.md). Sprint : [sprint-navmesh-habitants.md](sprint-navmesh-habitants.md).
 - Flaques de pluie : [flaques-pluie.md](flaques-pluie.md). Sprint : [sprint-flaques-pluie.md](sprint-flaques-pluie.md).
+- Optimisation, étape 1.5 : [optimisation.md](optimisation.md). Sprint : [sprint-optimisation.md](sprint-optimisation.md).
 - Modèles : [models/](models/README.md).
 
 ## Ce que la maquette montre

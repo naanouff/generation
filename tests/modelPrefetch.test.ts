@@ -1,0 +1,69 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  campModelUrls,
+  fetchModelBuffer,
+  prefetchCampModels,
+  resetModelCache,
+} from '../src/mocup/blockout/modelPrefetch';
+
+describe('camp model prefetch', () => {
+  afterEach(() => {
+    resetModelCache();
+    vi.unstubAllGlobals();
+  });
+
+  it('lists each runtime GLB once', () => {
+    const urls = campModelUrls();
+    expect(urls).toHaveLength(22);
+    expect(new Set(urls).size).toBe(22);
+    expect(urls).toContain('/models/r8-h1-hutte-gauche.glb');
+    expect(urls).toContain('/models/corps-h-adulte.glb');
+    expect(urls).toContain('/models/r8-v7-jonc-berge.glb');
+    expect(urls.every((url) => url.startsWith('/models/') && url.endsWith('.glb'))).toBe(true);
+  });
+
+  it('starts every camp model fetch before the first one is awaited', async () => {
+    const started: string[] = [];
+    const pending: Array<(value: ArrayBuffer) => void> = [];
+    vi.stubGlobal(
+      'fetch',
+      (url: string) =>
+        new Promise((resolve) => {
+          started.push(url);
+          pending.push((buffer) =>
+            resolve({
+              ok: true,
+              arrayBuffer: async () => buffer,
+            })
+          );
+        })
+    );
+
+    const prefetch = prefetchCampModels();
+    await Promise.resolve();
+
+    expect(started).toEqual(campModelUrls());
+    expect(pending).toHaveLength(22);
+
+    for (const release of pending) release(new ArrayBuffer(8));
+    await prefetch;
+  });
+
+  it('reuses a prefetched buffer instead of fetching the same URL again', async () => {
+    let fetches = 0;
+    vi.stubGlobal('fetch', async () => {
+      fetches += 1;
+      return {
+        ok: true,
+        arrayBuffer: async () => new ArrayBuffer(4),
+      };
+    });
+
+    await prefetchCampModels();
+    const first = await fetchModelBuffer('/models/r8-r1-gros-bloc.glb');
+    const second = await fetchModelBuffer('/models/r8-r1-gros-bloc.glb');
+
+    expect(fetches).toBe(22);
+    expect(first).toBe(second);
+  });
+});

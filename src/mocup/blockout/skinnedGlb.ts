@@ -1,3 +1,5 @@
+import { readAlbedoImage, type GlbTextureImage } from './glbTexture';
+
 export type SkinnedGlbNode = {
   name: string;
   children: number[];
@@ -29,7 +31,7 @@ export type SkinnedGlbMesh = {
   indexCount: number;
   min: [number, number, number];
   max: [number, number, number];
-  texturePng: Uint8Array;
+  textureImage: GlbTextureImage;
   doubleSided: boolean;
   skinVertexData: ArrayBuffer;
   jointIndices: number[];
@@ -54,7 +56,10 @@ type GltfJson = {
     byteStride?: number;
   }>;
   images?: Array<{ bufferView?: number }>;
-  textures?: Array<{ source?: number }>;
+  textures?: Array<{
+    source?: number;
+    extensions?: { EXT_texture_webp?: { source?: number } };
+  }>;
   materials?: Array<{
     doubleSided?: boolean;
     pbrMetallicRoughness?: { baseColorTexture?: { index: number } };
@@ -117,7 +122,12 @@ export function parseSkinnedGlb(buffer: ArrayBuffer): SkinnedGlbMesh {
   const joints = readJointAccessor(json, bin, primitive.attributes.JOINTS_0);
   const weights = readFloatAccessor(json, bin, primitive.attributes.WEIGHTS_0, 4);
   const indices = Uint32Array.from(readIndices(json, bin, primitive.indices));
-  const texturePng = readTexturePng(json, bin, primitive.material ?? 0);
+  const textureImage = readAlbedoImage(
+    json,
+    bin,
+    primitive.material ?? 0,
+    'Le GLB de personnage n’a pas de texture.'
+  );
   const material = json.materials?.[primitive.material ?? 0];
   const inverseBindMatrices = readFloatAccessor(json, bin, skin.inverseBindMatrices, 16).values;
 
@@ -170,7 +180,7 @@ export function parseSkinnedGlb(buffer: ArrayBuffer): SkinnedGlbMesh {
     indexCount: indices.length,
     min,
     max,
-    texturePng,
+    textureImage,
     doubleSided: material?.doubleSided ?? false,
     skinVertexData: skinBuffer,
     jointIndices: [...skin.joints],
@@ -338,13 +348,3 @@ function readIndices(
   throw new Error('Le GLB de personnage a un type d’indice non géré.');
 }
 
-function readTexturePng(json: GltfJson, bin: Uint8Array, materialIndex: number): Uint8Array {
-  const textureIndex = json.materials?.[materialIndex]?.pbrMetallicRoughness?.baseColorTexture?.index;
-  const imageIndex = textureIndex === undefined ? undefined : json.textures?.[textureIndex]?.source;
-  const image = imageIndex === undefined ? undefined : json.images?.[imageIndex];
-  const view = json.bufferViews?.[image?.bufferView ?? -1];
-  if (!view) {
-    throw new Error('Le GLB de personnage n’a pas de texture.');
-  }
-  return bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength);
-}

@@ -28,8 +28,16 @@ describe('camp hut models', () => {
     expect(parsed.max[1] - parsed.min[1]).toBeGreaterThan(parsed.max[0] - parsed.min[0]);
     expect(parsed.max[1] - parsed.min[1]).toBeGreaterThan(parsed.max[2] - parsed.min[2]);
     expect(parsed.uvs).toHaveLength(6);
-    expect(parsed.texturePng.byteLength).toBeGreaterThan(8);
+    expect(parsed.textureImage.bytes.byteLength).toBeGreaterThan(8);
+    expect(parsed.textureImage.mimeType).toBe('image/png');
     expect(parsed.doubleSided).toBe(true);
+  });
+
+  it('reads a WebP albedo from EXT_texture_webp', () => {
+    const parsed = parseHutGlb(makeHutGlb({ webp: true }));
+
+    expect(parsed.textureImage.mimeType).toBe('image/webp');
+    expect(parsed.textureImage.bytes.byteLength).toBeGreaterThan(8);
   });
 
   it('stands a hut whose GLB node carries the export rotation', () => {
@@ -87,6 +95,7 @@ function makeHutGlb(overrides?: {
   positions?: number[];
   normals?: number[];
   rotation?: [number, number, number, number];
+  webp?: boolean;
 }): ArrayBuffer {
   const positions = new Float32Array(
     overrides?.positions ?? [-0.4, -0.5, 0.2, 0.4, -0.5, 0.2, 0, 0.5, 0]
@@ -95,17 +104,22 @@ function makeHutGlb(overrides?: {
   const uvs = new Float32Array([0, 0, 1, 0, 0.5, 1]);
   const indices = new Uint16Array([0, 1, 2]);
   const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+  const webp = Uint8Array.from([
+    0x52, 0x49, 0x46, 0x46, 0x10, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50, 0x56, 0x50, 0x38, 0x20,
+  ]);
+  const image = overrides?.webp ? webp : png;
 
   const bin = concatBytes(
     positions,
     normals,
     uvs,
     indices,
-    png
+    image
   );
 
   const json = {
     asset: { version: '2.0' },
+    extensionsUsed: overrides?.webp ? ['EXT_texture_webp'] : undefined,
     buffers: [{ byteLength: bin.byteLength }],
     bufferViews: [
       { buffer: 0, byteOffset: 0, byteLength: positions.byteLength },
@@ -124,7 +138,7 @@ function makeHutGlb(overrides?: {
         buffer: 0,
         byteOffset:
           positions.byteLength + normals.byteLength + uvs.byteLength + indices.byteLength,
-        byteLength: png.byteLength,
+        byteLength: image.byteLength,
       },
     ],
     accessors: [
@@ -133,8 +147,10 @@ function makeHutGlb(overrides?: {
       { bufferView: 2, componentType: 5126, count: 3, type: 'VEC2' },
       { bufferView: 3, componentType: 5123, count: 3, type: 'SCALAR' },
     ],
-    images: [{ mimeType: 'image/png', bufferView: 4 }],
-    textures: [{ source: 0 }],
+    images: [{ mimeType: overrides?.webp ? 'image/webp' : 'image/png', bufferView: 4 }],
+    textures: overrides?.webp
+      ? [{ extensions: { EXT_texture_webp: { source: 0 } } }]
+      : [{ source: 0 }],
     materials: [
       {
         doubleSided: true,

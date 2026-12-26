@@ -21,7 +21,7 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-v6-nenuphar.glb](r8-v6-nenuphar.glb) — nénuphare, quelques pads sur l’eau de la rivière ;
 - [r8-v7-jonc-berge.glb](r8-v7-jonc-berge.glb) — jonc, au bord de l’eau, jusqu’à 2 m.
 
-Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et garde la texture. Les huttes s’enfoncent de 8 cm. Copies runtime : `public/models/`. La flamme et la fumée du foyer brûlent en particules, hors mesh.
+Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et garde la texture. Les huttes s’enfoncent de 8 cm. Les originaux 2048 restent ici. Copies runtime : `public/models/`, textures WebP en paliers 1024 / 512, [../optimisation.md](../optimisation.md). La flamme et la fumée du foyer brûlent en particules, hors mesh.
 
 ## Corps types dans la maquette
 
@@ -32,7 +32,7 @@ Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et gard
 - [corps-h-enfant.glb](corps-h-enfant.glb) — garçon enfant, échelle 0,72 ;
 - [corps-f-enfant.glb](corps-f-enfant.glb) — fille enfant, échelle 0,72.
 
-À l’arrêt, tous jouent `Short_Breathe_and_Look_Around`. En marche, `Walking`. Le clip de l’homme adulte est retargeté sur les cinq autres corps. Les GLB sortent tous vers 1,9 m : l’échelle rattrape l’âge. Copies runtime : `public/models/`.
+À l’arrêt, tous jouent `Short_Breathe_and_Look_Around`. En marche, `Walking`. Le clip de l’homme adulte est retargeté sur les cinq autres corps. Les GLB runtime des cinq autres corps ne gardent que `Walking`. Les GLB sortent tous vers 1,9 m : l’échelle rattrape l’âge. Copies runtime : `public/models/`.
 
 Cible peinte : [../illustrations/README.md](../illustrations/README.md).  
 Budget runtime : [../illustrations/runtime/README.md](../illustrations/runtime/README.md).  

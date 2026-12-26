@@ -1238,3 +1238,48 @@ L’étape 2 n’est pas commencée.
 ## État après ces échanges
 
 Étape 1 : maquette DA validée. Documentation mise au propre, captures ingame rangées. L’étape 2 attend d’être ouverte.
+
+## 2026-12-26 — Étape 1.5 : optimisation
+
+L’auteur ouvre une étape intermédiaire : passer le projet en revue et l’optimiser avant la suite. Taille et format des textures, FPS, mémoire.
+
+Constat :
+
+- les 22 GLB de `public/models/` pèsent 88,5 Mo, surtout à cause d’une texture PNG 2048 par modèle, pour 400 à 5 000 triangles ;
+- en VRAM, environ 470 Mo de textures d’albédo ;
+- herbe, arbres, plantes et cailloux déjà instanciés ; résolution de rendu déjà plafonnée par w3dts ;
+- GLB chargés en série ; ciel, lumière et panneau recalculés à chaque image ;
+- KTX2 / BC7 bloqué côté moteur : `GPUManager` ne demande pas `texture-compression-bc`.
+
+Décisions :
+
+- Correctif du livrable de l’étape 1, sans relancer la chaîne. Le look validé ne bouge pas.
+- Textures en paliers : 1024 pour huttes, foyer, arbres et habitants ; 512 pour les petits props. WebP.
+- Passe ponctuelle dans Blender, via le MCP Blender. Pas de nouvelle dépendance npm. Les originaux 2048 restent dans `documentation/mocup/models/`.
+- Les cinq corps autres que l’homme adulte ne gardent que `Walking`.
+- Chargement parallèle des GLB. Coût par image réduit seulement si le profil le montre.
+- KTX2 / BC7 et meshopt rangés en idées.
+
+Livré : plan [mocup/optimisation.md](mocup/optimisation.md), sprint [mocup/sprint-optimisation.md](mocup/sprint-optimisation.md), branche `feature/etape-1-5-optimisation`. `MOP-0` fait.
+
+## 2026-12-26 — Étape 1.5 : passe d’optimisation
+
+L’auteur demande d’implémenter le sprint. La conversation s’interrompt après le profil CPU. Elle reprend pour trancher `MOP-6` et mesurer la sortie.
+
+Décisions :
+
+- `MOP-6` abandonné. Sur 45 s, le ciel coûte 6,7 ms, la lumière 4,7 ms, le panneau 305 ms. Le navmesh reste le coût CPU visible. Le p95 est déjà au plafond vsync de 10,1 ms quand le GPU est libre.
+- Les originaux 2048 restent dans `documentation/mocup/models/`. `public/models/` porte les copies WebP.
+
+Livré :
+
+- lecture `EXT_texture_webp`, envoi de texture partagé, préchargement des 22 GLB ;
+- 22 GLB runtime, 3,96 Mo, paliers 1024 / 512 ;
+- cinq corps hors homme adulte : seul `Walking` ;
+- mesures dans [mocup/optimisation.md](mocup/optimisation.md).
+
+Relecture de l’auteur encore due. Rien n’est commité.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Étape 1.5 en relecture, sprint `MOP`. L’étape 2 n’est pas commencée.

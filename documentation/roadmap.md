@@ -15,7 +15,7 @@ flowchart TD
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 1. Maquette DA w3dts validée. L’étape 2 n’est pas commencée. État courant : [README.md](README.md).
+**Maintenant :** étape 1. Maquette DA w3dts validée. Étape 1.5 en relecture : optimisation, avant l’étape 2. L’étape 2 n’est pas commencée. État courant : [README.md](README.md).
 
 ## Étape 1 — Définition, spécification, maquette DA
 
@@ -45,6 +45,16 @@ flowchart TD
 **Hors étape :** boucle jouable, lore détaillé, blocking gameplay, assets finaux, équilibrage.
 
 **État :** maquette DA validée. Détail : [mocup/README.md](mocup/README.md). L’étape 2 n’est pas commencée.
+
+### Étape 1.5 — optimisation intermédiaire
+
+Correctif du livrable de l’étape 1, avant d’ouvrir l’étape 2. On baisse le poids, la VRAM et le temps de chargement de la maquette, sans changer son look. Textures des GLB en paliers 1024 / 512, WebP, chargement parallèle, coût par image.
+
+Plan : [mocup/optimisation.md](mocup/optimisation.md). Sprint : [mocup/sprint-optimisation.md](mocup/sprint-optimisation.md).
+
+**Critère de passage :** les captures se reconnaissent, et la maquette charge et tourne plus léger.
+
+**État :** en relecture.
 
 ## Étape 2 — Définition, spécification, maquette gameplay
 

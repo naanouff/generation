@@ -25,6 +25,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Atelier UI](mocup/atelier-ui.md) — panneau masquable de relecture.
 - [Navmesh habitants](mocup/navmesh-habitants.md) — déplacement aléatoire des habitants.
 - [Flaques de pluie](mocup/flaques-pluie.md) — flaques d’eau PBR sur la terre nue.
+- [Optimisation](mocup/optimisation.md) — étape 1.5 : textures, VRAM, chargement, coût par image.
 
 ## Sprints
 
@@ -34,6 +35,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Sprint atelier UI](mocup/sprint-atelier-ui.md) — tickets `MUI`.
 - [Sprint navmesh habitants](mocup/sprint-navmesh-habitants.md) — tickets `NMH`.
 - [Sprint flaques de pluie](mocup/sprint-flaques-pluie.md) — tickets `MFP`.
+- [Sprint optimisation](mocup/sprint-optimisation.md) — tickets `MOP`.
 
 ## Cible DA
 
@@ -55,6 +57,6 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 
 ## État actuel
 
-Étape 1. Maquette DA w3dts validée. L’étape 2 n’est pas commencée.
+Étape 1. Maquette DA w3dts validée. Étape 1.5 en relecture : optimisation de la maquette, [sprint `MOP`](mocup/sprint-optimisation.md). L’étape 2 n’est pas commencée.
 
 La vallée néolithique s’ouvre avec `pnpm dev`. Vue de gestion, jour et nuit, camp, habitants qui marchent, rivière, météo, forêt mixte. Le détail vit dans [mocup/README.md](mocup/README.md). Les captures sont dans [mocup/ingame/](mocup/ingame/README.md).

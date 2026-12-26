@@ -5,7 +5,6 @@ import {
   RenderableComponent,
   SceneNode,
   SkinnedMeshComponent,
-  TextureLoader,
   TransformComponent,
   type ResourceManager,
   type Scene,
@@ -18,6 +17,8 @@ import { retargetIdleClip } from './retargetIdleClip';
 import { parseSkinnedGlb, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
 import { InhabitantLookComponent } from './inhabitantLook';
 import { applyPose } from './spawn';
+import { fetchModelBuffer } from './modelPrefetch';
+import { uploadGlbTexture } from './uploadGlbTexture';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 export const ADULT_GROUND_SINK = 0.02;
@@ -265,31 +266,12 @@ async function loadUploadedSkinnedCharacter(
   device: GPUDevice,
   model: CharacterModelRef
 ): Promise<{ parsed: SkinnedGlbMesh; mesh: Mesh; texture: GPUTexture }> {
-  const parsed = parseSkinnedGlb(await fetchGlb(model.url));
+  const parsed = parseSkinnedGlb(await fetchModelBuffer(model.url));
   const mesh = new Mesh(parsed.vertices, parsed.indices, model.id);
   mesh.skinVertexData = parsed.skinVertexData;
   resourceManager.uploadMesh(mesh);
-  const texture = await uploadAdultTexture(device, parsed);
+  const texture = await uploadGlbTexture(device, parsed.textureImage);
   return { parsed, mesh, texture };
 }
 
-async function fetchGlb(url: string): Promise<ArrayBuffer> {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Le modèle ${url} est introuvable.`);
-  }
-  return response.arrayBuffer();
-}
 
-async function uploadAdultTexture(
-  device: GPUDevice,
-  parsed: { texturePng: Uint8Array }
-): Promise<GPUTexture> {
-  const png = parsed.texturePng;
-  const copy = new Uint8Array(png.byteLength);
-  copy.set(png);
-  const bitmap = await createImageBitmap(new Blob([copy], { type: 'image/png' }));
-  const uploaded = TextureLoader.fromImageBitmap(device, bitmap, { flipY: false });
-  bitmap.close();
-  return uploaded.texture;
-}

@@ -1,3 +1,5 @@
+import { readAlbedoImage, type GlbTextureImage } from './glbTexture';
+
 export type HutGlbMesh = {
   vertices: Float32Array;
   indices: Uint32Array;
@@ -6,7 +8,7 @@ export type HutGlbMesh = {
   min: [number, number, number];
   max: [number, number, number];
   uvs: Float32Array;
-  texturePng: Uint8Array;
+  textureImage: GlbTextureImage;
   doubleSided: boolean;
 };
 
@@ -24,7 +26,10 @@ type GltfJson = {
     byteStride?: number;
   }>;
   images?: Array<{ bufferView?: number; mimeType?: string }>;
-  textures?: Array<{ source?: number }>;
+  textures?: Array<{
+    source?: number;
+    extensions?: { EXT_texture_webp?: { source?: number } };
+  }>;
   materials?: Array<{
     doubleSided?: boolean;
     pbrMetallicRoughness?: { baseColorTexture?: { index: number } };
@@ -60,7 +65,12 @@ export function parseHutGlb(buffer: ArrayBuffer): HutGlbMesh {
   const rotation = nodeRotationForMesh(json, 0);
   const uvs = readAccessor(json, bin, primitive.attributes.TEXCOORD_0, 2);
   const indices = Uint32Array.from(readIndices(json, bin, primitive.indices));
-  const texturePng = readTexturePng(json, bin, primitive.material ?? 0);
+  const textureImage = readAlbedoImage(
+    json,
+    bin,
+    primitive.material ?? 0,
+    'Le GLB de hutte n’a pas de texture.'
+  );
   const material = json.materials?.[primitive.material ?? 0];
 
   const vertices = new Float32Array(positions.count * STRIDE);
@@ -115,7 +125,7 @@ export function parseHutGlb(buffer: ArrayBuffer): HutGlbMesh {
     min,
     max,
     uvs: uvFlat,
-    texturePng,
+    textureImage,
     doubleSided: material?.doubleSided ?? false,
   };
 }
@@ -216,13 +226,3 @@ function readIndices(
   throw new Error('Le GLB de hutte a un type d’indice non géré.');
 }
 
-function readTexturePng(json: GltfJson, bin: Uint8Array, materialIndex: number): Uint8Array {
-  const textureIndex = json.materials?.[materialIndex]?.pbrMetallicRoughness?.baseColorTexture?.index;
-  const imageIndex = textureIndex === undefined ? undefined : json.textures?.[textureIndex]?.source;
-  const image = imageIndex === undefined ? undefined : json.images?.[imageIndex];
-  const view = json.bufferViews?.[image?.bufferView ?? -1];
-  if (!view) {
-    throw new Error('Le GLB de hutte n’a pas de texture.');
-  }
-  return bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength);
-}

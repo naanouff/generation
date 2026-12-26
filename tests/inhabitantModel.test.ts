@@ -164,6 +164,15 @@ describe('inhabitant body models', () => {
     expect(breathe?.samplers[0]?.input[1]).toBeCloseTo(1, 5);
     expect(parsed.nodes[0]?.translation).toEqual([0, 0.9, 0]);
     expect(parsed.sceneRoots).toEqual([2]);
+    expect(parsed.textureImage.mimeType).toBe('image/png');
+    expect(parsed.textureImage.bytes.byteLength).toBeGreaterThan(8);
+  });
+
+  it('reads a WebP albedo from EXT_texture_webp', () => {
+    const parsed = parseSkinnedGlb(makeSkinnedGlb({ webp: true }));
+
+    expect(parsed.textureImage.mimeType).toBe('image/webp');
+    expect(parsed.textureImage.bytes.byteLength).toBeGreaterThan(8);
   });
 });
 
@@ -181,7 +190,7 @@ function node(
   };
 }
 
-function makeSkinnedGlb(): ArrayBuffer {
+function makeSkinnedGlb(overrides?: { webp?: boolean }): ArrayBuffer {
   const positions = new Float32Array([-0.2, 0, 0, 0.2, 0, 0, 0, 1.8, 0]);
   const normals = new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]);
   const uvs = new Float32Array([0, 0, 1, 0, 0.5, 1]);
@@ -200,8 +209,12 @@ function makeSkinnedGlb(): ArrayBuffer {
   const times = new Float32Array([0, 1]);
   const rotations = new Float32Array([0, 0, 0, 1, 0, 0.70710677, 0, 0.70710677]);
   const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+  const webp = Uint8Array.from([
+    0x52, 0x49, 0x46, 0x46, 0x10, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50, 0x56, 0x50, 0x38, 0x20,
+  ]);
+  const image = overrides?.webp ? webp : png;
 
-  const parts = [positions, normals, uvs, joints, weights, indices, ibm, times, rotations, png];
+  const parts = [positions, normals, uvs, joints, weights, indices, ibm, times, rotations, image];
   const bin = concatBytes(parts);
   let offset = 0;
   const views = parts.map((part) => {
@@ -225,8 +238,11 @@ function makeSkinnedGlb(): ArrayBuffer {
       { bufferView: 7, componentType: 5126, count: 2, type: 'SCALAR' },
       { bufferView: 8, componentType: 5126, count: 2, type: 'VEC4' },
     ],
-    images: [{ mimeType: 'image/png', bufferView: 9 }],
-    textures: [{ source: 0 }],
+    extensionsUsed: overrides?.webp ? ['EXT_texture_webp'] : undefined,
+    images: [{ mimeType: overrides?.webp ? 'image/webp' : 'image/png', bufferView: 9 }],
+    textures: overrides?.webp
+      ? [{ extensions: { EXT_texture_webp: { source: 0 } } }]
+      : [{ source: 0 }],
     materials: [
       {
         doubleSided: true,

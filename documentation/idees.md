@@ -92,6 +92,17 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Sapin comme second type d’arbre, petite forêt mixte, pose organique des assets de terrain | validé — `r8-v8` et `r8-v1`, colline gauche |
 | P1 | Mise au propre de la documentation, captures ingame dans le README et les pages du lieu | fait — [mocup/ingame/](mocup/ingame/README.md) |
 
+## Étape 1.5 — optimisation
+
+| Priorité | Idée | État |
+| -------- | ---- | ---- |
+| P0 | Textures des GLB runtime en paliers 1024 / 512, WebP, sources 2048 gardées | posé — en relecture, `MOP-2` à `MOP-4`, [mocup/sprint-optimisation.md](mocup/sprint-optimisation.md) |
+| P1 | Retirer les clips inutiles des cinq corps autres que l’homme adulte | posé — en relecture, `MOP-4` |
+| P1 | Charger les GLB en parallèle | posé — en relecture, `MOP-5` |
+| P2 | Ciel, lumière et panneau recalculés seulement quand l’affichage change | abandonné — `MOP-6`, le profil ne montre pas de gain |
+| P2 | Textures KTX2 / BC7 compressées en VRAM | plus tard — demande au moteur : `GPUManager` doit demander `texture-compression-bc` |
+| P2 | Géométrie meshopt ou quantifiée | plus tard — géométrie déjà légère, pas de besoin mesuré |
+
 ## Étape 2 — ensuite
 
 | Priorité | Idée | État |
