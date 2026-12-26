@@ -1,6 +1,5 @@
 import {
   Mesh,
-  TextureLoader,
   type ResourceManager,
   type Scene,
   type World,
@@ -9,6 +8,8 @@ import { CAMP } from '../layout';
 import { hutMaterial } from './materials';
 import { parseHutGlb, type HutGlbMesh } from './hutGlb';
 import { spawnMesh } from './spawn';
+import { fetchModelBuffer } from './modelPrefetch';
+import { uploadGlbTexture } from './uploadGlbTexture';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 export const HUT_WORLD_HEIGHT = 2.6;
@@ -63,7 +64,7 @@ export async function spawnCampHuts(
     const model = hutModelForShelter(index);
     const parsed = await loadHutModel(model.url);
     const mesh = new Mesh(parsed.vertices, parsed.indices, model.id);
-    const texture = await uploadHutTexture(device, parsed);
+    const texture = await uploadGlbTexture(device, parsed.textureImage);
     const material = hutMaterial(resourceManager, model.id, texture, parsed.doubleSided);
     const groundY = sampleValleyHeight(field, shelter.x, shelter.z);
     const pose = hutPlacement({
@@ -85,19 +86,6 @@ export async function spawnCampHuts(
 }
 
 async function loadHutModel(url: string): Promise<HutGlbMesh> {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Le modèle de hutte ${url} est introuvable.`);
-  }
-  return parseHutGlb(await response.arrayBuffer());
+  return parseHutGlb(await fetchModelBuffer(url));
 }
 
-async function uploadHutTexture(device: GPUDevice, parsed: HutGlbMesh): Promise<GPUTexture> {
-  const png = parsed.texturePng;
-  const copy = new Uint8Array(png.byteLength);
-  copy.set(png);
-  const bitmap = await createImageBitmap(new Blob([copy], { type: 'image/png' }));
-  const uploaded = TextureLoader.fromImageBitmap(device, bitmap, { flipY: false });
-  bitmap.close();
-  return uploaded.texture;
-}

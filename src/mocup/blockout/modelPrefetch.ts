@@ -1,0 +1,54 @@
+const cache = new Map<string, Promise<ArrayBuffer>>();
+
+const CAMP_MODEL_URLS = [
+  '/models/r8-h1-hutte-gauche.glb',
+  '/models/r8-h3-hutte-droite.glb',
+  '/models/r8-h2-hutte-fond.glb',
+  '/models/r8-f1-foyer.glb',
+  '/models/r8-s2-tas-buches.glb',
+  '/models/r8-s4-paniers.glb',
+  '/models/r8-v1-arbre.glb',
+  '/models/r8-v8-sapin.glb',
+  '/models/r8-r1-gros-bloc.glb',
+  '/models/r8-r2-cailloux.glb',
+  '/models/r8-l3-rocher-rive.glb',
+  '/models/r8-v2-buisson.glb',
+  '/models/r8-v4-fleurs.glb',
+  '/models/r8-v5-iris-berge.glb',
+  '/models/r8-v6-nenuphar.glb',
+  '/models/r8-v7-jonc-berge.glb',
+  '/models/corps-h-adulte.glb',
+  '/models/corps-f-adulte.glb',
+  '/models/corps-h-adolescent.glb',
+  '/models/corps-f-adolescente.glb',
+  '/models/corps-h-enfant.glb',
+  '/models/corps-f-enfant.glb',
+] as const;
+
+export function campModelUrls(): string[] {
+  return [...CAMP_MODEL_URLS];
+}
+
+export function resetModelCache(): void {
+  cache.clear();
+}
+
+export async function prefetchCampModels(): Promise<void> {
+  await Promise.all(campModelUrls().map((url) => fetchModelBuffer(url)));
+}
+
+export function fetchModelBuffer(url: string): Promise<ArrayBuffer> {
+  const cached = cache.get(url);
+  if (cached) return cached;
+  const pending = loadModelBuffer(url);
+  cache.set(url, pending);
+  return pending;
+}
+
+async function loadModelBuffer(url: string): Promise<ArrayBuffer> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Le modèle ${url} est introuvable.`);
+  }
+  return response.arrayBuffer();
+}

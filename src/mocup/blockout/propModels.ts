@@ -1,6 +1,5 @@
 import {
   Mesh,
-  TextureLoader,
   type ResourceManager,
   type Scene,
   type World,
@@ -8,7 +7,9 @@ import {
 import { CAMP, type TreeKind } from '../layout';
 import { parsePropGlb, type HutGlbMesh } from './hutGlb';
 import { foliageMaterial, lilyMaterial, propMaterial, type FoliageKind } from './materials';
+import { fetchModelBuffer } from './modelPrefetch';
 import { spawnMesh } from './spawn';
+import { uploadGlbTexture } from './uploadGlbTexture';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 export const PROP_GROUND_SINK = 0.04;
@@ -138,7 +139,7 @@ export async function loadUploadedProp(
 ): Promise<{ parsed: HutGlbMesh; mesh: Mesh; material: ReturnType<typeof propMaterial> }> {
   const parsed = await loadPropModel(model.url);
   const mesh = new Mesh(parsed.vertices, parsed.indices, model.id);
-  const texture = await uploadPropTexture(device, parsed);
+  const texture = await uploadGlbTexture(device, parsed.textureImage);
   const material =
     surface === 'lily'
       ? lilyMaterial(resourceManager, `${model.id}-water`, texture, parsed.doubleSided)
@@ -157,19 +158,6 @@ export async function loadUploadedProp(
 }
 
 async function loadPropModel(url: string): Promise<HutGlbMesh> {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Le modèle ${url} est introuvable.`);
-  }
-  return parsePropGlb(await response.arrayBuffer());
+  return parsePropGlb(await fetchModelBuffer(url));
 }
 
-async function uploadPropTexture(device: GPUDevice, parsed: HutGlbMesh): Promise<GPUTexture> {
-  const png = parsed.texturePng;
-  const copy = new Uint8Array(png.byteLength);
-  copy.set(png);
-  const bitmap = await createImageBitmap(new Blob([copy], { type: 'image/png' }));
-  const uploaded = TextureLoader.fromImageBitmap(device, bitmap, { flipY: false });
-  bitmap.close();
-  return uploaded.texture;
-}

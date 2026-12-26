@@ -17,6 +17,7 @@ import { quat, vec3 } from 'gl-matrix';
 import { buildCamp } from './blockout/camp';
 import { spawnCampFire } from './blockout/campFire';
 import { spawnCampHuts } from './blockout/hutModels';
+import { prefetchCampModels } from './blockout/modelPrefetch';
 import { spawnMeadowScatter } from './blockout/meadowScatter';
 import { spawnRiverBankPlants } from './blockout/riverBankPlants';
 import { spawnRiverLilies } from './blockout/riverLilies';
@@ -269,6 +270,7 @@ export class ValleyProject extends LitAbstractProject {
     resetMaterialCache();
     this.engineRef = params.engine as Engine;
     this.resourceManager = params.resourceManager;
+    const modelsReady = prefetchCampModels();
     await registerValleyGroundFunctions(this.engineRef);
     await registerValleyWaterFunctions(this.engineRef);
     await registerValleyPuddleFunctions(this.engineRef);
@@ -288,6 +290,7 @@ export class ValleyProject extends LitAbstractProject {
     );
     this.grassLod = valley.grass;
     const field = valley.field;
+    await modelsReady;
     this.navRuntime = createValleyNavRuntime(field);
     spawnCampNavSurface(params.world, field, this.navRuntime);
     await buildTreesAndRocks(
