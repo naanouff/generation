@@ -36,7 +36,7 @@ KTX2 / BC7 garderait les textures compressées en VRAM. w3dts sait les envoyer (
 ## Décisions
 
 - **Paliers de texture.**
-  - 1024 : huttes `r8-h1`, `r8-h2`, `r8-h3`, foyer `r8-f1`, arbres `r8-v1` et `r8-v8`, six `corps-*`.
+  - 1024 : huttes `r8-h1`, `r8-h2`, `r8-h3`, foyer `r8-f1`, arbres `r8-v1` et `r8-v8`, source `r8-l4`, grotte `r8-l5`, six `corps-*`.
   - 512 : `r8-s2`, `r8-s4`, `r8-r1`, `r8-r2`, `r8-l3`, `r8-v2`, `r8-v4`, `r8-v5`, `r8-v6`, `r8-v7`.
   - Un prop remonte à 1024 s’il devient flou au zoom camp.
 - **Format :** WebP, extension glTF `EXT_texture_webp`.

@@ -11,6 +11,7 @@ import { RIVER, RIVER_SPLINE } from '../layout';
 import { packMeadowScatterInstances } from './meadowScatter';
 import { loadUploadedProp, PROP_GROUND_SINK, propPlacement, type PropModelRef } from './propModels';
 import { spawnMesh } from './spawn';
+import { collectRiverEnds, isNearRiverEnd } from './riverEnds';
 import { sampleRiverHit } from './valleyElevation';
 import { densifyRiverPath, sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
@@ -101,6 +102,7 @@ export function collectRiverBendStones(field: ValleyHeightfield): RiverBendStone
 
 export function collectRiverStones(field: ValleyHeightfield): RiverStoneInstance[] {
   const path = densifyRiverPath(RIVER_SPLINE, 8);
+  const ends = collectRiverEnds(field);
   const stones: RiverStoneInstance[] = [];
   let traveled = 0;
   let nextAt = 5.5;
@@ -122,6 +124,10 @@ export function collectRiverStones(field: ValleyHeightfield): RiverStoneInstance
     const x = point.x + px * across;
     const z = point.z + pz * across;
     if (sampleRiverHit(x, z).dist >= RIVER.waterHalfWidth - 0.2) {
+      nextAt += 4.2;
+      continue;
+    }
+    if (isNearRiverEnd(x, z, ends)) {
       nextAt += 4.2;
       continue;
     }

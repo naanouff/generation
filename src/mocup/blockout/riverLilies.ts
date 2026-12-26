@@ -10,6 +10,7 @@ import { vec3 } from 'gl-matrix';
 import { RIVER, RIVER_SPLINE } from '../layout';
 import { packMeadowScatterInstances } from './meadowScatter';
 import { loadUploadedProp, type PropModelRef } from './propModels';
+import { collectRiverEnds, isNearRiverEnd } from './riverEnds';
 import { collectRiverBendStones } from './riverStones';
 import { sampleRiverHit, sampleRiverWaterHeight } from './valleyElevation';
 import { densifyRiverPath, type ValleyHeightfield } from './valleyHeight';
@@ -38,6 +39,7 @@ export function sampleRiverLilyBob(x: number, z: number, time: number): number {
 export function collectRiverLilies(field: ValleyHeightfield): RiverLilyInstance[] {
   const path = densifyRiverPath(RIVER_SPLINE, 8);
   const stones = collectRiverBendStones(field);
+  const ends = collectRiverEnds(field);
   const lilies: RiverLilyInstance[] = [];
   let traveled = 0;
   let nextAt = 6.5;
@@ -63,6 +65,10 @@ export function collectRiverLilies(field: ValleyHeightfield): RiverLilyInstance[
       continue;
     }
     if (stones.some((stone) => Math.hypot(x - stone.x, z - stone.z) < 1.25)) {
+      nextAt += 2.8;
+      continue;
+    }
+    if (isNearRiverEnd(x, z, ends)) {
       nextAt += 2.8;
       continue;
     }

@@ -10,6 +10,7 @@ import { vec3 } from 'gl-matrix';
 import { RIVER, RIVER_SPLINE } from '../layout';
 import { packMeadowScatterInstances } from './meadowScatter';
 import { loadUploadedProp, PROP_GROUND_SINK, type PropModelRef } from './propModels';
+import { collectRiverEnds, isNearRiverEnd } from './riverEnds';
 import { collectRiverBendStones } from './riverStones';
 import { sampleRiverHit, sampleRiverWaterHeight } from './valleyElevation';
 import { densifyRiverPath, sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
@@ -39,6 +40,7 @@ export function riverBankPlantModel(kind: RiverBankPlantKind): PropModelRef {
 export function collectRiverBankPlants(field: ValleyHeightfield): RiverBankPlantInstance[] {
   const path = densifyRiverPath(RIVER_SPLINE, 8);
   const stones = collectRiverBendStones(field);
+  const ends = collectRiverEnds(field);
   const plants: RiverBankPlantInstance[] = [];
   let traveled = 0;
   let nextAt = 2.4;
@@ -71,6 +73,7 @@ export function collectRiverBankPlants(field: ValleyHeightfield): RiverBankPlant
       if (hit.dist <= RIVER.waterHalfWidth - 0.15 || hit.dist >= 2.85) continue;
       if (ground <= water - 0.24) continue;
       if (stones.some((stone) => Math.hypot(x - stone.x, z - stone.z) < 1.35)) continue;
+      if (isNearRiverEnd(x, z, ends)) continue;
 
       plants.push({
         kind,

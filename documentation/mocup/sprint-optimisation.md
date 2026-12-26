@@ -102,7 +102,7 @@ Pas de test GPU.
 
 ### MOP-4 — Passe Blender
 
-- [x] 1024 : `r8-h1`, `r8-h2`, `r8-h3`, `r8-f1`, `r8-v1`, `r8-v8`, six `corps-*`.
+- [x] 1024 : `r8-h1`, `r8-h2`, `r8-h3`, `r8-f1`, `r8-v1`, `r8-v8`, `r8-l4`, `r8-l5`, six `corps-*`.
 - [x] 512 : `r8-s2`, `r8-s4`, `r8-r1`, `r8-r2`, `r8-l3`, `r8-v2`, `r8-v4`, `r8-v5`, `r8-v6`, `r8-v7`.
 - [x] Export WebP, qualité 85 environ.
 - [x] Cinq corps : seul `Walking` reste. L’homme adulte garde ses clips.

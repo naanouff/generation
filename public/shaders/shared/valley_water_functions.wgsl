@@ -86,7 +86,15 @@ fn valley_water_foam(uv: vec2<f32>, time: f32, world_pos: vec3<f32>) -> f32 {
     var stone = valley_water_stone_ring(world, valley_water_bend_stone(vec2<f32>(-10.0, -36.0), vec2<f32>(-13.0, -22.0), vec2<f32>(-11.0, -10.0)), time);
     stone = max(stone, valley_water_stone_ring(world, valley_water_bend_stone(vec2<f32>(-11.0, -10.0), vec2<f32>(-9.0, 0.0), vec2<f32>(-11.0, 12.0)), time));
     stone = max(stone, valley_water_stone_ring(world, valley_water_bend_stone(vec2<f32>(-9.0, 0.0), vec2<f32>(-11.0, 12.0), vec2<f32>(-7.0, 24.0)), time));
-    return max(bank, stone);
+    let face = cross(dpdx(world_pos), dpdy(world_pos));
+    let face_len = length(face);
+    let steepness = select(0.0, 1.0 - abs(face.y) / max(face_len, 1e-12), face_len > 1e-12);
+    return max(max(bank, stone), valley_water_fall_foam(uv, time, steepness));
+}
+
+fn valley_water_fall_foam(uv: vec2<f32>, time: f32, steepness: f32) -> f32 {
+    let streak = valley_water_noise(vec2<f32>(uv.x * 9.0, uv.y * 4.0 - time * 3.2));
+    return valley_water_smoothstep(0.3, 0.7, steepness) * (0.75 + 0.25 * streak);
 }
 
 fn valley_water_deep(uv: vec2<f32>, world_pos: vec3<f32>) -> f32 {

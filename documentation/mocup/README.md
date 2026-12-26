@@ -43,7 +43,7 @@ Captures : [ingame/](ingame/README.md).
 
 ## Ce que la maquette montre
 
-Sol en taches au pixel sur le heightfield. Herbe dense, absente de la terre, animée par le vent. Cailloux, buissons, pierres et fleurs dans la prairie. Rivière transparente, courant, berges, nénuphares, iris et joncs. Météo : clair, pluie, brouillard, neige. Flaques PBR sous Pluie, sur la terre nue. Forêt mixte sur la colline gauche. Les habitants marchent au hasard sur le navmesh du camp.
+Sol en taches au pixel sur le heightfield. Herbe dense, absente de la terre, animée par le vent. Cailloux, buissons, pierres et fleurs dans la prairie. Rivière transparente, courant, berges, nénuphares, iris et joncs. Jardin de pierres à la source, cascade en marches et gerbes d’écume, grotte où l’eau disparaît, avancée sur le lit et un peu enfoncée. Météo : clair, pluie, brouillard, neige. Flaques PBR sous Pluie, sur la terre nue. Forêt mixte sur la colline gauche. Les habitants marchent au hasard sur le navmesh du camp.
 
 Critère : donner envie de poser les yeux sur le lieu et d’y jouer plus tard. `MDA-9`, `MDS-3`, `MHP-5`, `MUI-5`, `NMH-6` et `MFP-4` validés.
 

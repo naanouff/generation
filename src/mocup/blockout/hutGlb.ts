@@ -12,6 +12,21 @@ export type HutGlbMesh = {
   doubleSided: boolean;
 };
 
+export type RiverSourceWaterMesh = {
+  vertices: Float32Array;
+  indices: Uint32Array;
+  vertexCount: number;
+  indexCount: number;
+  min: [number, number, number];
+  max: [number, number, number];
+  uvs: Float32Array;
+};
+
+export type RiverSourceGlb = {
+  garden: HutGlbMesh;
+  water: RiverSourceWaterMesh;
+};
+
 type GltfJson = {
   accessors?: Array<{
     bufferView?: number;
@@ -42,8 +57,10 @@ type GltfJson = {
     }>;
   }>;
   nodes?: Array<{
+    name?: string;
     mesh?: number;
     rotation?: [number, number, number, number];
+    translation?: [number, number, number];
   }>;
 };
 
@@ -51,6 +68,91 @@ const STRIDE = 20;
 
 export function parsePropGlb(buffer: ArrayBuffer): HutGlbMesh {
   return parseHutGlb(buffer);
+}
+
+export function parseRiverSourceGlb(buffer: ArrayBuffer): RiverSourceGlb {
+  const garden = parseHutGlb(buffer);
+  const { json, bin } = readGlb(buffer);
+  const waterMeshIndex = json.meshes?.findIndex((mesh, index) => index > 0 && mesh.primitives[0]) ?? -1;
+  const named = json.nodes?.find((node) => node.name === 'water')?.mesh;
+  const meshIndex = named ?? (waterMeshIndex >= 0 ? waterMeshIndex : -1);
+  const primitive = meshIndex >= 0 ? json.meshes?.[meshIndex]?.primitives[0] : undefined;
+  if (!primitive) {
+    throw new Error('Le GLB de source n’a pas de plan d’eau.');
+  }
+
+  const positions = readAccessor(json, bin, primitive.attributes.POSITION, 3);
+  const normals = readAccessor(json, bin, primitive.attributes.NORMAL, 3);
+  const rotation = nodeRotationForMesh(json, meshIndex);
+  const translation = nodeTranslationForMesh(json, meshIndex);
+  const uvs =
+    primitive.attributes.TEXCOORD_0 === undefined
+      ? undefined
+      : readAccessor(json, bin, primitive.attributes.TEXCOORD_0, 2);
+  const indices = Uint32Array.from(readIndices(json, bin, primitive.indices));
+  const vertices = new Float32Array(positions.count * STRIDE);
+  const uvFlat = new Float32Array(positions.count * 2);
+  const min: [number, number, number] = [Infinity, Infinity, Infinity];
+  const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
+
+  for (let i = 0; i < positions.count; i += 1) {
+    const [rx, ry, rz] = rotateByQuat(
+      positions.values[i * 3]!,
+      positions.values[i * 3 + 1]!,
+      positions.values[i * 3 + 2]!,
+      rotation
+    );
+    const px = rx + translation[0];
+    const py = ry + translation[1];
+    const pz = rz + translation[2];
+    const [nx, ny, nz] = rotateByQuat(
+      normals.values[i * 3]!,
+      normals.values[i * 3 + 1]!,
+      normals.values[i * 3 + 2]!,
+      rotation
+    );
+    const u = uvs ? uvs.values[i * 2]! : 0;
+    const v = uvs ? uvs.values[i * 2 + 1]! : 0;
+    const o = i * STRIDE;
+    vertices[o] = px;
+    vertices[o + 1] = py;
+    vertices[o + 2] = pz;
+    vertices[o + 3] = u;
+    vertices[o + 4] = v;
+    vertices[o + 7] = nx;
+    vertices[o + 8] = ny;
+    vertices[o + 9] = nz;
+    vertices[o + 10] = 1;
+    vertices[o + 16] = 1;
+    vertices[o + 17] = 1;
+    vertices[o + 18] = 1;
+    vertices[o + 19] = 1;
+    uvFlat[i * 2] = u;
+    uvFlat[i * 2 + 1] = v;
+    min[0] = Math.min(min[0], px);
+    min[1] = Math.min(min[1], py);
+    min[2] = Math.min(min[2], pz);
+    max[0] = Math.max(max[0], px);
+    max[1] = Math.max(max[1], py);
+    max[2] = Math.max(max[2], pz);
+  }
+
+  if (!uvs) {
+    fillPlanarUvs(vertices, uvFlat, positions.count, min, max);
+  }
+
+  return {
+    garden,
+    water: {
+      vertices,
+      indices,
+      vertexCount: positions.count,
+      indexCount: indices.length,
+      min,
+      max,
+      uvs: uvFlat,
+    },
+  };
 }
 
 export function parseHutGlb(buffer: ArrayBuffer): HutGlbMesh {
@@ -136,6 +238,34 @@ function nodeRotationForMesh(
 ): [number, number, number, number] {
   const node = json.nodes?.find((entry) => entry.mesh === meshIndex);
   return node?.rotation ?? [0, 0, 0, 1];
+}
+
+function nodeTranslationForMesh(
+  json: GltfJson,
+  meshIndex: number
+): [number, number, number] {
+  const node = json.nodes?.find((entry) => entry.mesh === meshIndex);
+  return node?.translation ?? [0, 0, 0];
+}
+
+function fillPlanarUvs(
+  vertices: Float32Array,
+  uvFlat: Float32Array,
+  count: number,
+  min: [number, number, number],
+  max: [number, number, number]
+): void {
+  const width = Math.max(max[0] - min[0], 1e-5);
+  const depth = Math.max(max[2] - min[2], 1e-5);
+  for (let i = 0; i < count; i += 1) {
+    const o = i * STRIDE;
+    const u = (vertices[o]! - min[0]) / width;
+    const v = (vertices[o + 2]! - min[2]) / depth;
+    vertices[o + 3] = u;
+    vertices[o + 4] = v;
+    uvFlat[i * 2] = u;
+    uvFlat[i * 2 + 1] = v;
+  }
 }
 
 function rotateByQuat(

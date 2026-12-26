@@ -1325,3 +1325,48 @@ Livré :
 ## État après ces échanges
 
 Étape 1 : maquette DA validée. Étape 1.5 validée, sprint `MOP`. Correctif des blocages d’habitants posé, `NMH-30` en relecture. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Source et fin de rivière
+
+L’auteur apporte deux assets pour habiller le début et la fin de la rivière, puis précise l’intention : le jardin de pierres est la source, la grotte est la disparition de l’eau. Il demande ensuite le plan d’eau sur le prop de source, puis une échelle ×2 pour cacher le lit.
+
+Décisions :
+
+- `r8-l4` jardin de pierres à la source ; `r8-l5` grotte en fin de rivière, bouche tournée vers l’amont.
+- Copies runtime WebP 1024. Originaux 2048 gardés.
+- Les deux props sont à l’échelle ×2, largeur 12 m et 12,4 m, pour couvrir le lit.
+- Un plan d’eau du même look que la rivière se pose sur le jardin de source.
+- Meshy n’a pas livré l’eau. Cascade et bassin sont ajoutés dans Blender, dans le GLB de source, et suivent l’eau animée de la rivière.
+
+L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Grotte plus proche et un peu enfoncée
+
+L’auteur demande que la grotte de fin de rivière se rapproche et s’enfonce un peu dans le sol. L’eau s’arrêtait devant la bouche, le sol de la grotte restait visible.
+
+Décisions :
+
+- La grotte recule de 3 m vers l’amont, sur l’axe de la rivière, bouche toujours tournée vers l’amont.
+- Elle s’enfonce de 0,32 m, au lieu du calage commun des props à 0,04 m.
+- La source reste en place.
+
+L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Cascade de source comme la référence
+
+L’auteur valide la grotte. Il demande pour la source le rendu de la référence : cascade en marches entre les rochers, écume blanche, bassin. L’eau doit suivre le chemin dessiné par les rochers, sans onduler, avec quelques particules. Il signale ensuite que le courant de la cascade remonte.
+
+Décisions :
+
+- L’eau de source est refaite dans Blender : un ruban qui suit le lit de galets du jardin, six marches, puis un bassin juste au-dessus de la rivière.
+- Le shader d’eau blanchit les faces raides : écume sur chaque chute, rien sur la rivière plate.
+- L’eau de source n’ondule pas : propriété `waveAmplitude`, 1 pour la rivière, 0 pour la source.
+- Une gerbe blanche de particules au pied de chaque chute, placée à partir des faces raides du maillage.
+- Le V des UV descend avec l’eau. L’export glTF inversait le sens du courant.
+- Les aides d’émetteur de particules sont partagées par le feu, la météo et la source.
+
+L’étape 2 n’est pas commencée.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Étape 1.5 validée. Source et fin de rivière habillées. Grotte avancée sur l’eau et un peu enfoncée. Cascade de source en marches, écume, gerbes. Correctif des blocages d’habitants posé, `NMH-30` en relecture. L’étape 2 n’est pas commencée.
