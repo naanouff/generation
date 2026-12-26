@@ -967,3 +967,13 @@ Livré : le sapin `r8-v8` pousse à côté du feuillu `r8-v1`. Une petite forêt
 ## État après ces échanges
 
 Étape 1 : maquette DA validée. Sapin et petite forêt mixte posés, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Branches fusionnées supprimées
+
+L’auteur constate que le gitflow n’a pas supprimé la branche fusionnée. Les branches de tête doivent disparaître au merge. Seules `main` et `develop` sont protégées.
+
+Livré : GitHub supprime désormais la branche de tête au merge. `main` et `develop` sont protégées. `feature/etape-1-atelier-ui` est retirée après la PR #1. [CONTRIBUTING.md](../CONTRIBUTING.md) garde la règle de suppression.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Gitflow : branches fusionnées supprimées, `main` et `develop` protégées. L’étape 2 n’est pas commencée.
