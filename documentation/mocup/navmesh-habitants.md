@@ -77,7 +77,7 @@ Correction retenue, la plus simple :
 
 - **Garde-fou de progrès.** Un marcheur qui ne se rapproche pas de son waypoint d’au moins `0,05 m` pendant environ 2 s abandonne son chemin. Il redemande un plan tout de suite, sans pause, avec la position des autres comme réserve. Le délai dépasse un pivot sur place.
 - **Pause retenue.** Un habitant prêt mais retenu reste prêt, sans relancer sa pause.
-- **Recul borné.** Le recul du face-à-face s’arrête après environ 1,5 s, ou dès que le pas arrière est refusé. L’habitant reprend son chemin. S’il reste coincé, le garde-fou prend le relais.
+- **Recul borné.** Le recul du face-à-face s’arrête après `2,5 s`, le temps du demi-tour puis de quelques pas, ou dès que le pas arrière est refusé. L’habitant reprend son chemin. S’il reste coincé, le garde-fou prend le relais.
 
 Écartés pour l’instant : élargir `PATH_CLEARANCE`, un plan de secours qui ignore les réserves, un évitement par vitesses (RVO / ORCA). Ils sont rangés dans les [idées](../idees.md) si le garde-fou ne suffit pas.
 

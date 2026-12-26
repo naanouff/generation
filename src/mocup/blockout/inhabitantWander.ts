@@ -8,11 +8,13 @@ export type WanderPauseInput = {
   waitRemaining: number;
   deltaTime: number;
   pauseSeconds: number;
+  ready?: boolean;
 };
 
 export type WanderPauseResult = {
   waitRemaining: number;
   pickNext: boolean;
+  ready: boolean;
 };
 
 export function agentNeedsNewDestination(input: {
@@ -49,16 +51,19 @@ export function pickWanderDestination(
 
 export function stepWanderPause(input: WanderPauseInput): WanderPauseResult {
   if (!input.arrived) {
-    return { waitRemaining: 0, pickNext: false };
+    return { waitRemaining: 0, pickNext: false, ready: false };
+  }
+  if (input.ready) {
+    return { waitRemaining: 0, pickNext: true, ready: true };
   }
   if (input.waitRemaining <= 0) {
-    return { waitRemaining: input.pauseSeconds, pickNext: false };
+    return { waitRemaining: input.pauseSeconds, pickNext: false, ready: false };
   }
   const remaining = input.waitRemaining - input.deltaTime;
   if (remaining > 0) {
-    return { waitRemaining: remaining, pickNext: false };
+    return { waitRemaining: remaining, pickNext: false, ready: false };
   }
-  return { waitRemaining: 0, pickNext: true };
+  return { waitRemaining: 0, pickNext: true, ready: true };
 }
 
 export function yawToward(dx: number, dz: number): number {
