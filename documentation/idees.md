@@ -84,7 +84,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Faire demi-tour quand deux habitants se font face | posé — `NMH-23` |
 | P1 | Deux chemins restent à deux rayons d’emprise d’agent | posé — `NMH-24` |
 | P1 | Reprendre la marche quand le pas droit quitte le navmesh | posé — `NMH-25` |
-| P0 | Débloquer un marcheur arrêté par un habitant immobile sur son chemin : garde-fou de progrès, pause retenue, recul borné | posé — `NMH-26` à `NMH-29` ; `NMH-30` attend la relecture, [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md) |
+| P0 | Débloquer un marcheur arrêté par un habitant immobile sur son chemin : garde-fou de progrès, pause retenue, recul borné | validé — `NMH-30`, [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md) |
 | P2 | Marge entre l’écart de chemin et la distance d’évitement (`PATH_CLEARANCE` au-dessus de `0,98 m`) | plus tard — si le garde-fou ne suffit pas |
 | P2 | Plan de secours qui ignore les chemins réservés quand un habitant ne trouve aucune sortie | plus tard — si le garde-fou ne suffit pas |
 | P3 | Évitement par vitesses partagées (RVO / ORCA) à la place des corrections successives | plus tard — refonte, pas de besoin prouvé |

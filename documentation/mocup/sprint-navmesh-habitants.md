@@ -1,6 +1,6 @@
 # Sprint — Navmesh habitants (`NMH`)
 
-**Statut :** `NMH-1` à `NMH-29` faits ; `NMH-30` attend la relecture auteur  
+**Statut :** `NMH-1` à `NMH-30` validés  
 **Date :** 2026-12-26  
 **Branche :** `feature/etape-1-navmesh-habitants` ; correctif des blocages sur `fix/habitants-blocage`  
 **Étape :** 1
@@ -171,7 +171,7 @@ Pas de test GPU. Le dosage du pli d’herbe se lit dans le navigateur.
 | **NMH-27** | Replanifier un marcheur bloqué par un habitant à l’arrêt | NMH-26 | ✅ |
 | **NMH-28** | Ne pas relancer la pause d’un habitant retenu | NMH-24 | ✅ |
 | **NMH-29** | Borner le recul du face-à-face | NMH-23, NMH-26 | ✅ |
-| **NMH-30** | Relecture navigateur des blocages | NMH-26 à NMH-29 | en relecture |
+| **NMH-30** | Relecture navigateur des blocages | NMH-26 à NMH-29 | ✅ |
 
 ## Détail
 
@@ -431,14 +431,14 @@ Un habitant prêt (`pickNext`), retenu parce qu’un autre plan est en cours, re
 
 Ouvrir la maquette, zoom camp, Debug Waypoints et Emprise. Regarder environ trois minutes.
 
-`tsc` et les 233 tests passent. Relecture de l’auteur encore due.
+`tsc` et les 233 tests passent. L’auteur valide la [PR #8](https://github.com/naanouff/generation/pull/8).
 
 La passe tient si :
 
-- aucun marcheur ne reste figé plus de 2 s environ devant un habitant à l’arrêt ;
-- les demi-tours restent lisibles, sans recul interminable ;
-- les pauses gardent leur durée ;
-- `npx vitest run --maxWorkers=2` et `tsc` passent.
+- [x] aucun marcheur ne reste figé plus de 2 s environ devant un habitant à l’arrêt ;
+- [x] les demi-tours restent lisibles, sans recul interminable ;
+- [x] les pauses gardent leur durée ;
+- [x] `npx vitest run --maxWorkers=2` et `tsc` passent.
 
 ## Hors sprint
 
@@ -481,6 +481,6 @@ La passe tient si :
 27. NMH-27, le replan du marcheur bloqué.
 28. NMH-28, la pause retenue.
 29. NMH-29, le recul borné.
-30. NMH-30, relecture des blocages.
+30. NMH-30, relecture des blocages, validée.
 
 Pas d’étape 2 dans ce sprint.

@@ -53,7 +53,7 @@ Plus tard : raccourcir la vision sous la pluie, le brouillard ou la neige, et la
 
 ## Blocages
 
-L’auteur constate encore des marcheurs bloqués par un habitant à l’arrêt sur leur chemin. Tickets `NMH-26` à `NMH-30`.
+L’auteur a constaté des marcheurs bloqués par un habitant à l’arrêt sur leur chemin. Le garde-fou de progrès, le replan, la pause retenue et le recul borné sont posés. `NMH-30` est validé.
 
 ```mermaid
 flowchart LR

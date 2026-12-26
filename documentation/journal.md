@@ -1370,3 +1370,19 @@ L’étape 2 n’est pas commencée.
 ## État après ces échanges
 
 Étape 1 : maquette DA validée. Étape 1.5 validée. Source et fin de rivière habillées. Grotte avancée sur l’eau et un peu enfoncée. Cascade de source en marches, écume, gerbes. Correctif des blocages d’habitants posé, `NMH-30` en relecture. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Blocages d’habitants validés
+
+L’auteur valide la [PR #8](https://github.com/naanouff/generation/pull/8). Elle est fusionnée dans `develop`.
+
+Décisions :
+
+- `NMH-30` validé. Le sprint des blocages est clos.
+- La branche `fix/habitants-blocage` est supprimée.
+- `feature/riviere-source-grotte` était déjà dans `develop` : elle est supprimée.
+
+L’étape 2 n’est pas commencée.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Étape 1.5 validée. Source et fin de rivière habillées. Blocages d’habitants validés, `NMH-30`. L’étape 2 n’est pas commencée.
