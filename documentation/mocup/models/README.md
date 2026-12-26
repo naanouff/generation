@@ -1,6 +1,6 @@
 # Modèles — tests d’aide à la décision
 
-Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking sont dans la maquette. Les six habitants portent les six GLB de corps types. Ils jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. Les buissons, fleurs, cailloux et pierres de rive parsèment l’herbe. Le vent couche les fleurs, les buissons et les arbres. Quelques nénuphares flottent sur la rivière et suivent les ondulations de l’eau. Des iris et des joncs poussent au bord de l’eau. Le sapin `r8-v8` pousse avec le feuillu. Une petite forêt mixte tient la colline gauche. Les autres GLB `r8` attendent.
+Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking sont dans la maquette. Les six habitants portent les six GLB de corps types. Ils marchent, puis jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. Fagot, petit tas, séchoir, aire et pierre de taille restent hors scène.
 
 ## Blocking `r8` dans la maquette
 
@@ -32,7 +32,7 @@ Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et gard
 - [corps-h-enfant.glb](corps-h-enfant.glb) — garçon enfant, échelle 0,72 ;
 - [corps-f-enfant.glb](corps-f-enfant.glb) — fille enfant, échelle 0,72.
 
-Tous jouent `Short_Breathe_and_Look_Around`. Le clip de l’homme adulte est retargeté sur les cinq autres corps. Les GLB sortent tous vers 1,9 m : l’échelle rattrape l’âge. Copies runtime : `public/models/`.
+À l’arrêt, tous jouent `Short_Breathe_and_Look_Around`. En marche, `Walking`. Le clip de l’homme adulte est retargeté sur les cinq autres corps. Les GLB sortent tous vers 1,9 m : l’échelle rattrape l’âge. Copies runtime : `public/models/`.
 
 Cible peinte : [../illustrations/README.md](../illustrations/README.md).  
 Budget runtime : [../illustrations/runtime/README.md](../illustrations/runtime/README.md).  

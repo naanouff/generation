@@ -4,9 +4,13 @@
 **Cadrage :** [cadrage.md](cadrage.md)  
 **Maquettes :** [mocup/](mocup/README.md)
 
-La définition macro est figée. Cette spécification dit ce que la maquette DA doit montrer, avant toute scène. Les illustrations d’aide à la décision se génèrent avec [mocup/prompts-gemini-da.md](mocup/prompts-gemini-da.md).
+La définition macro est figée. Cette spécification dit ce que la maquette DA doit montrer. Les illustrations d’aide à la décision se génèrent avec [mocup/prompts-gemini-da.md](mocup/prompts-gemini-da.md).
 
 ![Cible : vallée néolithique, jour](mocup/illustrations/01-vallee-jour.jpg)
+
+![Maquette w3dts : vue de gestion, jour](mocup/ingame/01-gestion-jour.jpg)
+
+Cible peinte, puis capture de la scène validée. Catalogue ingame : [mocup/ingame/](mocup/ingame/README.md).
 
 ## Objectif
 
@@ -21,11 +25,11 @@ Une seule vallée, déjà le lieu de toute la partie.
 - Bois, pierre, clairière où poser le camp.
 - Le hors-champ reste du paysage, pas une carte à conquérir.
 
-![Fiche r8 : arbre](mocup/illustrations/assets-r8/r8-v1-arbre.png)
+Les fiches isolées aident la DA : [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md). Dans la maquette, le heightfield porte le relief. La rivière, la forêt mixte et le semis de prairie se relisent dans [mocup/README.md](mocup/README.md).
 
-![Fiche r8 : rivière](mocup/illustrations/assets-r8/r8-l2-riviere.png)
+![Maquette : rivière](mocup/ingame/05-riviere.jpg)
 
-![Fiche r8 : gros bloc](mocup/illustrations/assets-r8/r8-r1-gros-bloc.png)
+![Maquette : forêt mixte](mocup/ingame/06-foret.jpg)
 
 ## Camp
 
@@ -38,13 +42,9 @@ Quelques volumes suffisent :
 
 Pas de HUD de production. Pas de boucle de jeu.
 
-Les volumes du camp se lisent aussi sur les fiches isolées de `r8`. Catalogue : [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md). Dans la maquette, le blocking du camp, des arbres et des rochers porte les GLB `r8`. Le feu central brûle en particules, hors mesh du foyer. Les six habitants portent les six corps types. Ils jouent `Short_Breathe_and_Look_Around`, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. L’herbe porte un semis plus rare de cailloux, buissons, pierres et fleurs. Le vent couche les fleurs, les buissons et les arbres. Quelques nénuphares flottent sur la rivière et suivent les ondulations de l’eau. Des iris et des joncs poussent au bord de l’eau. Le sapin `r8-v8` pousse avec le feuillu `r8-v1`. Une petite forêt mixte tient la colline gauche, avec position, rotation et échelle variées, validée. Les six habitants marchent au hasard sur le navmesh du camp : [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md). Le mesh garde un rayon de corps et écarte huttes, pierres et buissons. La marche suit une courbe tendue, avec des virages en Bézier, et n’avance que dans l’axe du corps. Marche et idle se mélangent. Deux habitants ne se traversent pas. Un parcours coincé se débloque. Un habitant poussé hors du navmesh revient sur la case valide la plus proche. Quand deux habitants se font face, l’un des deux fait demi-tour. Deux chemins restent à deux rayons d’emprise. Si le pas droit quitte le mesh, le marcheur contourne. Dans la prairie, l’herbe plie sous leurs pieds. Les routes se calculent hors du thread principal. La tête et le cou prennent le regard. `NMH-6` validé.
+Dans la maquette, le blocking du camp porte les GLB `r8`. Le feu brûle en particules, hors mesh du foyer. Les six habitants portent les six corps types. Ils marchent au hasard sur le navmesh du camp, puis s’arrêtent en idle. Détail : [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md).
 
-![Fiche r8 : hutte gauche](mocup/illustrations/assets-r8/r8-h1-hutte-gauche.png)
-
-![Fiche r8 : foyer](mocup/illustrations/assets-r8/r8-f1-foyer.png)
-
-![Fiche r8 : tas de bûches](mocup/illustrations/assets-r8/r8-s2-tas-buches.png)
+![Maquette : zoom camp](mocup/ingame/03-camp-jour.jpg)
 
 ## Caméra
 
@@ -55,9 +55,9 @@ Les volumes du camp se lisent aussi sur les fiches isolées de `r8`. Catalogue :
 
 L’isométrie orthographique reste une option si la vue 3/4 perd en lisibilité.
 
-![Zoom camp, métiers lisibles](mocup/illustrations/05-zoom-camp.jpg)
+![Cible : zoom camp, métiers lisibles](mocup/illustrations/05-zoom-camp.jpg)
 
-![Comparaison de caméra : 3/4 et isométrie](mocup/illustrations/04-camera-34-vs-iso.jpg)
+![Cible : comparaison de caméra, 3/4 et isométrie](mocup/illustrations/04-camera-34-vs-iso.jpg)
 
 ## Lumière et palette
 
@@ -67,15 +67,17 @@ Néolithique coloré : verts francs, terre chaude, ciel clair, feu orange.
 - Nuit : le feu devient le point chaud, le reste baisse sans devenir gris.
 - Contact au sol : HBAO.
 - Cycle automatique de la skybox, avec bascule jour / nuit. Ciel sans nuage, étoiles de nuit immobiles.
-- Atelier de relecture masquable : lumière, herbe, météo, rendu, caméra, FPS, navmesh, vision, waypoints et emprise. Plan : [mocup/atelier-ui.md](mocup/atelier-ui.md).
-- Rivière animée, validée. Essais météo validés : pluie, brouillard, neige. La pluie et la neige tombent sur la vallée.
-- Flaques d’eau PBR, sur la terre nue, seulement sous Pluie. `MFP-4` validé. Plan : [mocup/flaques-pluie.md](mocup/flaques-pluie.md). Sprint : [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md).
+- Atelier de relecture masquable : [mocup/atelier-ui.md](mocup/atelier-ui.md).
+- Rivière animée. Essais météo : pluie, brouillard, neige.
+- Flaques d’eau PBR, sur la terre nue, seulement sous Pluie. Plan : [mocup/flaques-pluie.md](mocup/flaques-pluie.md).
 
 Le détail vient des formes et des couleurs, pas des textures. Sur le sol : terre du village, chemins, berges, variation d’herbe, champ d’herbe en relief. Plan : [mocup/details-sol.md](mocup/details-sol.md).
 
-![Même lieu, nuit](mocup/illustrations/02-vallee-nuit.jpg)
+![Maquette : même lieu, nuit](mocup/ingame/02-gestion-nuit.jpg)
 
-![Habitants stylisés](mocup/illustrations/03-planche-personnages.jpg)
+![Maquette : zoom camp, nuit](mocup/ingame/04-camp-nuit.jpg)
+
+![Cible : habitants stylisés](mocup/illustrations/03-planche-personnages.jpg)
 
 ## Rendu
 
@@ -85,13 +87,11 @@ Le détail vient des formes et des couleurs, pas des textures. Sur le sol : terr
 - La maquette 3D navigateur revoit cette cible à la baisse : volumes lisibles, moins de props, végétation simple, personnages stylisés sans le détail peint des planches.
 - Budget visuel retenu : niveau B lissé des [planches runtime](mocup/illustrations/runtime/README.md). Surfaces douces, sans facettes low-poly. Densité de `r8` écartée.
 
-![Budget B : densité de la maquette](mocup/illustrations/runtime/r2-niveau-b-jour.jpg)
+![Cible : budget B](mocup/illustrations/runtime/r2-niveau-b-jour.jpg)
 
-![Lissage r8 retenu pour les surfaces](mocup/illustrations/runtime/r8-relance-b-lisse.jpg)
+![Cible : lissage r8, densité écartée](mocup/illustrations/runtime/r8-relance-b-lisse.jpg)
 
 - Terrain du moteur autorisé pour le blockout, s’il reste lisible et coloré.
-- Arbres de maquette : primitives lisses, tronc et houppier. Le package végétation réaliste attend.
-- Primitives et volumes autorisés pour le camp. Les personnages de maquette restent stylisés : volumes habitables, vêtements, silhouette de métier.
 - Sprint d’implémentation : [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md).
 - Sprint des détails de sol : [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md).
 - Sprint de l’atelier UI : [mocup/sprint-atelier-ui.md](mocup/sprint-atelier-ui.md).

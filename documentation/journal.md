@@ -1220,3 +1220,21 @@ L’étape 2 n’est pas commencée.
 ## État après ces échanges
 
 Étape 1 : maquette DA validée. `NMH-6`, `MFP-4`, rivière, météo et forêt mixte validés. L’étape 2 attend d’être ouverte.
+
+## 2026-12-26 — Documentation : mise au propre et captures ingame
+
+L’auteur demande une mise au propre globale de la documentation, avec des images de la maquette dans le README et là où le lieu doit se voir.
+
+Décisions :
+
+- Le README montre le canvas w3dts. Les planches Gemini restent la cible peinte.
+- L’état courant tient dans l’index de documentation, en quelques phrases. Les autres pages pointent vers lui.
+- Les captures vivent dans `documentation/mocup/ingame/`.
+
+Livré : README racine, index, roadmap, étape 1, cadrage, dossier des maquettes, pages devenues fausses, catalogue des captures.
+
+L’étape 2 n’est pas commencée.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Documentation mise au propre, captures ingame rangées. L’étape 2 attend d’être ouverte.

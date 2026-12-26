@@ -55,6 +55,7 @@ Hors scope unitaire : documentation seule, maquette DA sans logique, assets sans
 - Tout le reste vit dans [`documentation/`](documentation/README.md).
 - Chaque échange de cadrage, règle ou idée se consigne : [journal](documentation/journal.md), [idées](documentation/idees.md).
 - On priorise les idées. On ne saute pas les étapes de la roadmap.
+- Les captures ingame montrent le canvas w3dts. Les illustrations Gemini restent la cible peinte, pas le runtime.
 
 ## Moteur
 

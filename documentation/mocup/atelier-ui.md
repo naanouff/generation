@@ -1,6 +1,8 @@
 # Atelier — UI de relecture de la maquette
 
-La maquette se relit aujourd’hui avec un seul bouton Jour / Nuit. Le cycle, l’herbe et le coût de frame restent figés dans le code. L’auteur a besoin d’un panneau d’atelier discret et masquable, pour juger le look, le coût et les vues, puis retrouver la vallée à nu.
+Le panneau d’atelier est posé. Il reste masquable, pour juger le look, le coût et les vues, puis retrouver la vallée à nu.
+
+![Atelier ouvert, navmesh et waypoints](ingame/10-atelier-navmesh.jpg)
 
 Ce panneau sert la relecture DA. La maquette reste sans HUD de jeu, sans boucle, sans UI de gestion de partie. HTML, CSS et TypeScript, sans React, comme [sprint-maquette-da.md](sprint-maquette-da.md).
 

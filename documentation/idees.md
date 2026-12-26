@@ -55,7 +55,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P2 | Test Meshy homme adulte : juger une silhouette 3D hors maquette | consigné — hors maquette, [mocup/models/README.md](mocup/models/README.md) |
 | P2 | Inventaire des assets et personnages visibles sur l’artwork `r8` | fait — [mocup/illustrations/runtime/r8-inventaire.md](mocup/illustrations/runtime/r8-inventaire.md) |
 | P2 | Prompts fond blanc de chaque asset `r8`, personnages de côté | fait — [mocup/prompts-gemini-assets-r8.md](mocup/prompts-gemini-assets-r8.md) |
-| P2 | Ranger et exploiter les fiches fond blanc des assets `r8` | 23 fiches — [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md) ; foyer `r8-f1` sans flammes, pour le modelage ; ciel et lumière encore absents |
+| P2 | Ranger et exploiter les fiches fond blanc des assets `r8` | 23 fiches — [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md) ; foyer `r8-f1` sans flammes, pour le modelage ; fiches ciel et lumière encore absentes |
 | P2 | Budget tri / quad de chaque prop `r8` | porté sur les fiches — [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md) |
 | P2 | Garder l’isométrie orthographique comme option de lisibilité | ouvert |
 | P0 | Remplacer le blocking de l’homme et de la femme adultes | posé — validé |
@@ -90,6 +90,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Essais météo : pluie, brouillard, neige, atmosphère et terrain | validé — pas une simulation ; pluie et neige sur la vallée |
 | P1 | Flaques de pluie PBR, sur la terre nue du village, des chemins et des berges | validé — `MFP-4`, eau sombre, reflet ciel, silhouettes variées, relief de bord, [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md) |
 | P1 | Sapin comme second type d’arbre, petite forêt mixte, pose organique des assets de terrain | validé — `r8-v8` et `r8-v1`, colline gauche |
+| P1 | Mise au propre de la documentation, captures ingame dans le README et les pages du lieu | fait — [mocup/ingame/](mocup/ingame/README.md) |
 
 ## Étape 2 — ensuite
 

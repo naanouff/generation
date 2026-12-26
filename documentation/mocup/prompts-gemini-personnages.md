@@ -1,6 +1,6 @@
 # Prompts Gemini — corps types des habitants
 
-Étape 1. Ces fiches isolent les six corps types proposés pour les habitants. Elles aident à lire la DA et à préparer le modelage. Elles ne sont pas des assets du jeu. Dans la maquette, les six habitants portent les GLB issus de ces corps. Ils jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits.
+Étape 1. Ces fiches isolent les six corps types proposés pour les habitants. Elles aident à lire la DA et à préparer le modelage. Elles ne sont pas des assets du jeu. Dans la maquette, les six habitants portent les GLB issus de ces corps. Ils marchent, puis jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits.
 
 Cible peinte : [illustrations/03-planche-personnages.jpg](illustrations/03-planche-personnages.jpg).  
 Runtime : [illustrations/runtime/r5-personnages.jpg](illustrations/runtime/r5-personnages.jpg).  
