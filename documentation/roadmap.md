@@ -15,7 +15,7 @@ flowchart TD
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 2. Spécification gameplay consignée. `MGP-0` attend la relecture de l’auteur. La maquette jouable n’est pas commencée. État courant : [README.md](README.md).
+**Maintenant :** étape 2. Maquette gameplay jouable. `MGP-6` attend une partie de l’auteur. État courant : [README.md](README.md).
 
 ## Étape 1 — Définition, spécification, maquette DA
 
@@ -62,13 +62,13 @@ Plan : [mocup/optimisation.md](mocup/optimisation.md). Sprint : [mocup/sprint-op
 
 **Livrables :**
 
-- Spécification gameplay : [etape-2.md](etape-2.md) — consignée, relecture auteur due.
+- Spécification gameplay : [etape-2.md](etape-2.md) — chiffres figés dans `src/game/balance.ts`.
 - Dossier : [gameplay/](gameplay/README.md). Sprint : [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md).
-- Maquette jouable : affecter, produire, construire, survivre une saison. Graphismes provisoires acceptés. Pas commencée.
+- Maquette jouable : affecter, produire, construire, survivre une saison. Graphismes provisoires acceptés. Posée, relecture de partie due.
 
 **Critère de passage :** une saison se joue, et la boucle donne envie d’en lancer une autre.
 
-**État :** ouverte. Spécification consignée. Maquette à venir.
+**État :** ouverte. Maquette jouable posée. Relecture de partie due.
 
 ## Étape 3 — Scénario et lore
 

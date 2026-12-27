@@ -1,0 +1,124 @@
+import { describe, expect, it } from 'vitest';
+import { BALANCE } from '../../src/game/balance';
+import { GAME_DAY_SECONDS } from '../../src/game/clock';
+import { assignJob } from '../../src/game/colony';
+import { createGame, resolveDay, tickGame } from '../../src/game/step';
+
+describe('inhabitant stats after a day', () => {
+  it('raises hunger when the colony ends the day without rations', () => {
+    const game = {
+      ...createGame(4),
+      stocks: { fresh: 0, dried: 0, wood: 25 },
+    };
+
+    const next = resolveDay(game);
+
+    expect(next.people.every((person) => person.hunger === BALANCE.hungerWhenStarving)).toBe(true);
+  });
+
+  it('raises cold in autumn when the fire has no wood', () => {
+    const game = {
+      ...assignJob(createGame(4), 'gathering', 1),
+      day: 6,
+      fireLit: false,
+      stocks: { fresh: 20, dried: 0, wood: 0 },
+    };
+
+    const next = tickGame(game, GAME_DAY_SECONDS / 2);
+
+    expect(next.people.find((person) => person.job === 'gathering')!.cold).toBeGreaterThan(0);
+  });
+
+  it('raises hunger during the day even when rations remain in stock', () => {
+    const game = createGame(4);
+    expect(game.stocks.fresh).toBeGreaterThan(0);
+
+    const next = tickGame(game, GAME_DAY_SECONDS / 2);
+
+    expect(next.day).toBe(1);
+    expect(next.people.every((person) => person.hunger > 0)).toBe(true);
+  });
+
+  it('drops hunger after the day-end meal when the colony is fed', () => {
+    const hoursToMidnight = 24 - BALANCE.startHour;
+    const secondsToMidnight = GAME_DAY_SECONDS * (hoursToMidnight / 24);
+    let game = tickGame(createGame(4), secondsToMidnight - 0.05);
+    const beforeMeal = game.people[0]!.hunger;
+
+    expect(game.day).toBe(1);
+    expect(beforeMeal).toBeGreaterThan(10);
+
+    game = tickGame(game, 0.1);
+
+    expect(game.day).toBe(2);
+    expect(game.people.every((person) => person.hunger < beforeMeal)).toBe(true);
+  });
+
+  it('raises cold faster on a winter day than on a late-summer day', () => {
+    const summer = tickGame(
+      { ...assignJob(createGame(4), 'gathering', 1), day: 2, hour: 7 },
+      GAME_DAY_SECONDS / 2
+    );
+    const winter = tickGame(
+      { ...assignJob(createGame(4), 'gathering', 1), day: 18, hour: 7 },
+      GAME_DAY_SECONDS / 2
+    );
+
+    expect(winter.people[0]!.cold).toBeGreaterThan(summer.people[0]!.cold);
+  });
+
+  it('drops cold at night by the fire when everyone is housed', () => {
+    let game = {
+      ...assignJob(createGame(4), 'gathering', 1),
+      day: 18,
+      hour: 21,
+      people: assignJob(createGame(4), 'gathering', 1).people.map((person) => ({
+        ...person,
+        cold: 40,
+      })),
+    };
+    const beforeNight = game.people[0]!.cold;
+
+    game = tickGame(game, GAME_DAY_SECONDS / 4);
+
+    expect(game.fireLit).toBe(true);
+    expect(game.people.every((person) => person.cold < beforeNight)).toBe(true);
+  });
+
+  it('drops health when felt temperature stays above 37', () => {
+    const mild = tickGame(createGame(4), GAME_DAY_SECONDS / 2);
+    const hot = tickGame(
+      {
+        ...createGame(4),
+        people: createGame(4).people.map((person) => ({ ...person, clothingWarmthC: 20 })),
+      },
+      GAME_DAY_SECONDS / 2
+    );
+
+    expect(hot.people[0]!.health).toBeLessThan(mild.people[0]!.health);
+  });
+
+  it('drops health during the day as hunger rises', () => {
+    const game = createGame(4);
+    expect(game.people.every((person) => person.health === 100)).toBe(true);
+
+    const next = tickGame(game, GAME_DAY_SECONDS / 2);
+
+    expect(next.people.every((person) => person.health < 100)).toBe(true);
+  });
+
+  it('recovers health after the day-end meal when hunger and cold stay low', () => {
+    const hoursToMidnight = 24 - BALANCE.startHour;
+    const secondsToMidnight = GAME_DAY_SECONDS * (hoursToMidnight / 24);
+    let game = tickGame(createGame(4), secondsToMidnight - 0.05);
+    const beforeRest = game.people[0]!.health;
+
+    expect(game.day).toBe(1);
+    expect(beforeRest).toBeLessThan(100);
+
+    game = tickGame(game, 0.1);
+
+    expect(game.day).toBe(2);
+    expect(game.people.every((person) => person.health > beforeRest)).toBe(true);
+  });
+});

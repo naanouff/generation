@@ -66,6 +66,12 @@ import {
 export const NAV_WALK_SPEED = 1.3;
 export const NAV_ARRIVAL_RADIUS = 0.18;
 
+export type InhabitantDrive = {
+  visible: boolean;
+  destination: [number, number, number] | null;
+  wander: boolean;
+};
+
 export type ValleyNavRuntime = {
   registry: NavMeshRegistry;
   field: ValleyHeightfield;
@@ -76,6 +82,8 @@ export type ValleyNavRuntime = {
   facingYields: Map<number, FacingYield>;
   stallWatches: Map<number, StallWatchState>;
   stalled: Set<number>;
+  drives: Map<number, InhabitantDrive>;
+  driveKeys: Map<number, string>;
 };
 
 export function createValleyNavRuntime(field: ValleyHeightfield): ValleyNavRuntime {
@@ -94,7 +102,16 @@ export function createValleyNavRuntime(field: ValleyHeightfield): ValleyNavRunti
     facingYields: new Map(),
     stallWatches: new Map(),
     stalled: new Set(),
+    drives: new Map(),
+    driveKeys: new Map(),
   };
+}
+
+export function setValleyInhabitantDrives(
+  runtime: ValleyNavRuntime,
+  drives: ReadonlyMap<number, InhabitantDrive>
+): void {
+  runtime.drives = new Map(drives);
 }
 
 export function spawnCampNavSurface(
@@ -180,29 +197,49 @@ function createWanderSystem(runtime: ValleyNavRuntime): System {
       NavAgentComponent,
     ]);
     for (const [entity, [transform, agent]] of agents.iter()) {
+      const drive = runtime.drives.get(entity);
+      if (drive && !drive.visible) {
+        agent.destination = null;
+        agent.path.length = 0;
+        agent.pathIndex = 0;
+        continue;
+      }
+
+      const driveKey = drive
+        ? `${drive.wander}:${drive.destination?.[0] ?? ''}:${drive.destination?.[2] ?? ''}`
+        : 'wander';
+      const driveChanged = runtime.driveKeys.get(entity) !== driveKey;
+      if (driveChanged) runtime.driveKeys.set(entity, driveKey);
+
+      const arrived = agentNeedsNewDestination({
+        destination: agent.destination,
+        pathLength: agent.path.length,
+        pathIndex: agent.pathIndex,
+        pathPending: runtime.pendingPlans.has(entity),
+      });
+      const holdPost = Boolean(drive && !drive.wander && drive.destination && arrived && !driveChanged);
       const stalled = runtime.stalled.has(entity);
-      const pause = stalled
+      const pause = stalled || driveChanged
         ? { waitRemaining: 0, pickNext: true, ready: true }
-        : stepWanderPause({
-            arrived: agentNeedsNewDestination({
-              destination: agent.destination,
-              pathLength: agent.path.length,
-              pathIndex: agent.pathIndex,
-              pathPending: runtime.pendingPlans.has(entity),
-            }),
-            waitRemaining: waits.get(entity) ?? 0,
-            ready: ready.get(entity) ?? false,
-            deltaTime,
-            pauseSeconds: WANDER_PAUSE_SECONDS,
-          });
+        : holdPost
+          ? { waitRemaining: 0, pickNext: false, ready: true }
+          : stepWanderPause({
+              arrived,
+              waitRemaining: waits.get(entity) ?? 0,
+              ready: ready.get(entity) ?? false,
+              deltaTime,
+              pauseSeconds: WANDER_PAUSE_SECONDS,
+            });
       waits.set(entity, pause.waitRemaining);
       ready.set(entity, pause.ready);
       if (!pause.pickNext || runtime.pendingPlans.size > 0) continue;
 
+      const destination = drive && !drive.wander ? drive.destination : null;
       const requestId = planner.requestPlan(
         entity,
         [transform.position[0], transform.position[1], transform.position[2]],
-        reservedPathsFor(agents, entity)
+        reservedPathsFor(agents, entity),
+        destination
       );
       runtime.pendingPlans.set(entity, requestId);
       runtime.stalled.delete(entity);

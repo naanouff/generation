@@ -1,12 +1,12 @@
 # Étape 2 — Spécification
 
-**Statut :** ouverte, spécification consignée, relecture auteur due (`MGP-0`)  
+**Statut :** ouverte, maquette jouable posée, relecture de partie due (`MGP-6`)  
 **Cadrage :** [cadrage.md](cadrage.md)  
 **Roadmap :** [roadmap.md](roadmap.md)  
 **Sprint :** [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md)  
 **Dossier :** [gameplay/](gameplay/README.md)
 
-La maquette DA de l’étape 1 est validée. Cette spécification dit quelles règles de jeu la maquette gameplay doit faire sentir. Les chiffres sont une proposition. Une fois la relecture faite, ils vivent dans un seul fichier de réglages, `src/game/balance.ts`.
+La maquette DA de l’étape 1 est validée. Cette spécification dit quelles règles de jeu la maquette gameplay doit faire sentir. Les chiffres retenus vivent dans `src/game/balance.ts`. La faim redescend de 25 par jour quand la ration est couverte. Le froid redescend de 30. La chasse d’hiver tire entre 0 et 4.
 
 ![Maquette w3dts : zoom camp](mocup/ingame/03-camp-jour.jpg)
 
@@ -25,6 +25,8 @@ La simulation est en TypeScript, déterministe, testée. Aucun fichier de `src/g
 - La maquette se joue dans la vallée w3dts existante, avec un HUD en DOM. Les graphismes provisoires sont acceptés.
 - Une partie va de la fin de l’été au premier jour du printemps.
 - La sauvegarde, les liens familiaux et le territoire organisé restent des idées. Elles n’entrent pas dans cette maquette.
+- Le froid suit une température en degrés. Hutte, feu et vêtements sont des bonus sur cette même échelle.
+- En fin d’été, le feu ne réchauffe que la nuit, hors hutte. Au-delà de 37 °C ressentis, le corps souffre.
 
 ## Temps et pause
 
@@ -44,11 +46,13 @@ Les six habitants actuels de la maquette, chacun avec un nom : deux adultes, deu
 
 ## Besoins
 
-**Faim.** Chaque jour, un adulte ou un adolescent mange 1 ration, un enfant 0,6. Sans ration, la faim monte de 25 par jour. Au-delà de 50, le rendement est divisé par deux. À 100, la santé perd 20 par jour.
+**Faim.** Chaque jour, un adulte ou un adolescent mange 1 ration, un enfant 0,6. La faim monte de 25 par jour, au fil des heures, même quand le stock tient. Le repas de fin de journée la fait redescendre de 25 si la ration est couverte. Sans ration, elle reste haute. Au-delà de 50, le rendement est divisé par deux. À 100, la santé perd 20 par jour.
 
-**Froid.** Le feu brûle du bois chaque jour : 2 en été, 3 en automne, 6 en hiver. Si le feu s’éteint en automne ou en hiver, le froid monte de 30 par jour. Un habitant sans place en hutte a froid deux fois plus vite. Au-delà de 50, la santé perd 10 par jour.
+**Froid.** Le feu brûle du bois chaque jour : 2 en été, 3 en automne, 6 en hiver. La température extérieure suit la saison, l’heure et le coup de froid. La température ressentie ajoute les bonus de chaleur. Dans une hutte, il fait 10 °C de plus que dehors, la nuit, pour qui a une place. Le feu de camp, s’il est allumé, réchauffe de 20 °C à 0 m jusqu’à 4 °C à 20 m, puis plus rien au-delà. En fin d’été, le feu ne réchauffe que la nuit, et seulement hors hutte : un jour de travail au feu dépasserait 37 °C. Les vêtements ajoutent un bonus selon la matière et la façon ; au départ, chacun est en slip, bonus 0. Sous 14 °C ressentis, le froid monte selon l’écart. Au-dessus, le froid redescend. Au-delà de 50, la santé perd 10 par jour. Au-delà de 37 °C ressentis, la santé perd 2 points par degré et par jour.
 
-La faim et le froid redescendent quand le besoin est couvert. La santé remonte de 5 par jour si les deux sont sous 30.
+La faim redescend au repas si la ration est couverte. On se réchauffe dès que la température ressentie atteint 14 °C.
+
+**Santé.** Chaque habitant part à 100. Pendant la journée, la faim, le froid et la chaleur au-delà de 37 °C usent la santé. En fin de journée, une faim à 100 retire 20, un froid au-delà de 50 retire 10. Si la faim et le froid sont sous 30, la santé remonte de 5. La santé ne change pas encore le travail. La remontée de nuit ignore encore la chaleur. Quand la faim est à 100 ou le froid au-delà de 50, l’usure de journée s’arrête et seules les pertes de fin de journée restent.
 
 Un habitant meurt quand sa santé tombe à 0.
 
@@ -97,10 +101,12 @@ Il dure 3 jours : le bois du feu est multiplié par 2, la chasse est impossible,
 
 ## HUD
 
-- Barre du haut : saison, jour, heure, vitesse, les trois stocks.
+Le HUD est en DOM, habillé avec Tailwind, icônes Lucide. Les icônes portent l’interface ; le texte reste sur les nombres, les noms, et les choix d’événement.
+
+- Barre du haut : saison, jour, heure, température extérieure, vitesse, les trois stocks.
 - Bas de l’écran : les postes, avec des boutons plus et moins, le nombre de personnes affectées, et le gain du jour estimé.
-- Panneau des habitants : nom, âge, faim, froid, santé, poste actuel.
-- Menu de construction : Hutte, Séchoir, avec leur coût.
+- Panneau des habitants : nom, faim, froid, santé, température ressentie, poste actuel. L’âge reste dans l’infobulle.
+- Menu de construction : hutte et séchoir, avec le coût en bois et en points.
 - Fenêtre d’événement. Écran de bilan : survivants, stocks, naissance. Bouton Rejouer.
 - L’atelier de relecture reste séparé et masquable.
 
@@ -128,3 +134,11 @@ La maquette est bonne si :
 ## Hors spécification
 
 Sauvegarde, liens familiaux, territoire à organiser, ères, lore, assets finaux, équilibrage fin. Le blocking gris des systèmes reste l’étape 4. Les assets finaux restent l’étape 5.
+
+La santé n’a pas encore sa gestion complète. Restent des propositions, sans règle figée :
+
+- le travail excessif peut user la santé ;
+- une nourriture avariée peut user la santé ;
+- une nourriture trop peu diversifiée peut user la santé ;
+- l’environnement, au-delà du froid et de la chaleur déjà posés, peut user la santé ;
+- les maladies, y compris celles qui déplacent la température corporelle, restent l’étape 4.

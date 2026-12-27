@@ -1406,6 +1406,137 @@ Livré :
 
 `MGP-0` attend la relecture de l’auteur. Aucun code de boucle avant cette relecture.
 
+## 2026-12-26 — Install pnpm 11 pour ouvrir la maquette
+
+L’auteur n’arrive pas à exécuter la maquette. `pnpm install` s’arrête : pnpm 11 ignore le script d’`esbuild`, et `pnpm dev` relance cet install.
+
+Décisions :
+
+- `pnpm-workspace.yaml` autorise le build d’`esbuild`.
+- L’override `@naanouff/w3dts-core` `0.0.38` passe dans ce fichier. pnpm 11 ne lit plus le champ `pnpm` de `package.json`.
+
+`pnpm install` puis `pnpm dev` ouvrent à nouveau la vallée w3dts de l’étape 1.
+
 ## État après ces échanges
 
-Étape 2 ouverte. Spécification et sprint consignés. Branche `feature/etape-2-gameplay`. `MGP-0` relecture auteur. La maquette jouable n’est pas commencée.
+Étape 2 ouverte. Spécification et sprint consignés. Branche `feature/etape-2-gameplay`. `MGP-0` relecture auteur. La maquette jouable n’est pas commencée. La vallée de l’étape 1 s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Sprint maquette gameplay
+
+L’auteur demande d’implémenter le sprint de l’étape 2. Les chiffres de la spécification sont figés tels quels.
+
+Décisions :
+
+- `src/game/balance.ts` porte les réglages. La simulation n’importe pas w3dts.
+- La faim redescend de 25 par jour si la ration est couverte. Le froid redescend de 30. Ces deux reprises n’étaient pas chiffrées dans la spec.
+- La chasse d’hiver tire entre 0 et 4, pour une moyenne de 2.
+- Six habitants nommés : Awa, Lio, Nia, Tor, Sami, Lina.
+- Le séchoir `r8-s5` entre dans `public/models/` pour le chantier fini. L’original 2048 reste la source de cette passe.
+
+Livré : simulation testée, HUD DOM, vallée qui suit les postes, les stocks, les chantiers et la saison. `pnpm dev` ouvre la partie. `MGP-6` attend une saison jouée par l’auteur.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Faim visible pendant la journée
+
+L’auteur a joué : constructions et activités tiennent. Les jauges des habitants restaient à faim 0, froid 0, santé 100, parce qu’une colonie nourrie et chauffée soldait les besoins seulement en fin de journée.
+
+Décision : la faim monte de 25 par jour au fil des heures. Le repas de fin de journée la fait redescendre si la ration est couverte. Le froid et la santé restent un solde de journée : le froid ne monte que si le feu s’éteint ou qu’une place de hutte manque.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. La faim des habitants bouge pendant la journée. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Froid et santé visibles pendant la journée
+
+L’auteur demande le même suivi pour le froid et la santé. Les deux jauges restaient à 0 et 100 tant que le camp tenait.
+
+Décision : le froid monte de 30 par jour au fil des heures, deux fois plus vite sans place en hutte. Le feu de fin de journée le fait redescendre si l’abri tient. La faim et le froid usent la santé pendant la journée. La santé remonte de 5 en fin de journée si les deux besoins sont sous 30. À faim 100 ou froid au-delà de 50, les pertes de santé de la spec restent le solde de journée.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. Faim, froid et santé bougent pendant la journée. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Température extérieure
+
+L’auteur pose la boucle : pour la faim, il faut manger ; pour le froid, il faut se réchauffer. Le froid ne peut pas avancer sans une température extérieure lisible.
+
+Décision : la température suit la saison, l’heure et le coup de froid. Elle s’affiche dans la barre du haut. Sous 14 °C, le froid monte selon l’écart. Le feu et la hutte réchauffent en fin de journée.
+
+Chiffres figés : fin d’été 18 °C, automne 9 °C, hiver −1 °C, printemps 8 °C, amplitude jour/nuit 5 °C, coup de froid −10 °C, confort 14 °C.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. La température extérieure est lisible, et le froid en dépend. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Bonus de chaleur
+
+L’auteur préfère des bonus en degrés plutôt qu’un solde abstrait de froid.
+
+Décision : la hutte donne +10 °C la nuit à qui a une place. Le feu allumé donne +20 °C à 0 m, +4 °C à 20 m, dégradé linéaire, rien au-delà. Le slip de départ donne +0 °C. Les matières et la complexité des vêtements attendront d’avoir des habits. Sous 14 °C ressentis, le froid monte ; au-dessus, il redescend. Le panneau des habitants montre la température ressentie.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. Le froid suit la température ressentie. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Feu d’été et 37 °C
+
+L’auteur note qu’en été le feu de camp ne sert peut-être que la nuit, car au-delà de 37 °C le corps humain souffre.
+
+Décision : en fin d’été, le feu allumé ne réchauffe pas pendant les heures de travail. La nuit, il réchauffe seulement qui n’a pas de place en hutte, pour que hutte et feu ne s’empilent pas au-delà de 37 °C. Les autres saisons gardent le feu de jour et de nuit. Au-delà de 37 °C ressentis, la santé perd 2 points par degré et par jour. Le feu continue de brûler son bois d’été.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. En fin d’été, le camp de jour suit la température dehors. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Bonus et maladies
+
+L’auteur souligne l’intérêt des bonus en degrés, surtout quand des maladies influenceront la température corporelle des habitants.
+
+Décision : les maladies restent hors maquette d’étape 2. Elles entreront plus tard, à l’étape 4, comme un écart en degrés sur la même échelle que dehors, hutte, feu et vêtements. Rien n’est codé maintenant.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. En fin d’été, le camp de jour suit la température dehors. Les maladies attendent l’étape 4. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Santé, travail et nourriture
+
+L’auteur pense que le travail excessif peut impacter la santé, que les maladies viendront, et que la nourriture peut impacter la santé.
+
+Ouvert, sans coder : le travail n’use pas encore la santé. La faim l’use déjà ; l’effet du frais, du séché ou de la qualité reste à trancher. Les maladies restent à l’étape 4.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. La santé suit encore faim, froid et chaleur. Travail excessif et effet de la nourriture restent des propositions. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Nourriture avariée, diversité, environnement
+
+L’auteur précise : la nourriture avariée ou trop peu diversifiée pourrait impacter la santé. L’environnement pourrait aussi impacter la santé.
+
+Ouvert, sans coder : le frais se perd déjà à 3 % par jour, sans repas avarié. Cueillette et chasse vont dans le même stock. Froid et chaleur usent déjà la santé ; les autres effets d’environnement restent à trancher.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. Santé encore liée à faim, froid et chaleur. Avarié, diversité et environnement restent des propositions. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Consigne des échanges de santé
+
+L’auteur demande de consigner les échanges dans la documentation.
+
+Consigne : [etape-2.md](etape-2.md) porte les règles déjà jouables — température, bonus, feu d’été, 37 °C, santé actuelle — et range hors spécification le travail excessif, l’avarié, la diversité, l’environnement et les maladies. [idees.md](idees.md) garde ces propositions. Rien de nouveau n’est codé.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. La documentation porte les règles de température et l’état incomplet de la santé. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — HUD Tailwind et Lucide
+
+L’auteur demande une passe Tailwind et Lucide, en privilégiant les icônes pour alléger l’interface.
+
+Livré : le HUD et l’atelier passent aux icônes. Pause, vitesses, stocks, postes, habitants, chantier et atelier se lisent surtout par icône. Les nombres, les noms, Rationner, Tenir et Rejouer restent en texte. Les infobulles gardent le sens. `src/game` n’importe ni Tailwind ni Lucide.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. L’interface de jeu est allégée. La vallée s’ouvre avec `pnpm dev`.

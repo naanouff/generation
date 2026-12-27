@@ -2,6 +2,7 @@ import {
   Mesh,
   type ResourceManager,
   type Scene,
+  type SceneNode,
   type World,
 } from '@naanouff/w3dts-core';
 import { CAMP } from '../layout';
@@ -59,7 +60,8 @@ export async function spawnCampHuts(
   resourceManager: ResourceManager,
   device: GPUDevice,
   field: ValleyHeightfield
-): Promise<void> {
+): Promise<Array<{ node: SceneNode; scale: number }>> {
+  const huts: Array<{ node: SceneNode; scale: number }> = [];
   for (const [index, shelter] of CAMP.shelters.entries()) {
     const model = hutModelForShelter(index);
     const parsed = await loadHutModel(model.url);
@@ -75,14 +77,16 @@ export async function spawnCampHuts(
       z: shelter.z,
       yaw: shelter.yaw,
     });
-    spawnMesh(scene, world, resourceManager, `Hut${index}`, mesh, material, {
+    const node = spawnMesh(scene, world, resourceManager, `Hut${index}`, mesh, material, {
       x: pose.x,
       y: pose.y,
       z: pose.z,
       yaw: pose.yaw,
       scale: [pose.scale, pose.scale, pose.scale],
     });
+    huts.push({ node, scale: pose.scale });
   }
+  return huts;
 }
 
 async function loadHutModel(url: string): Promise<HutGlbMesh> {

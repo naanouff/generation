@@ -4,112 +4,268 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
-    <title>Tison — maquette DA</title>
+    <title>Tison — maquette gameplay</title>
   </head>
-  <body>
+  <body class="bg-sky text-ink">
     <canvas id="viewport"></canvas>
+    <div id="game-hud" hidden>
+      <header
+        id="hud-top"
+        class="fixed top-4 left-4 right-20 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-parchment/95 px-3 py-2 shadow-lg"
+      >
+        <span id="hud-season" class="inline-flex items-center gap-1.5 text-sm" title="Fin d’été">
+          <i data-lucide="sun" class="size-4 shrink-0" aria-hidden="true"></i>
+          <span id="hud-season-label">Fin d’été</span>
+        </span>
+        <span id="hud-day" class="inline-flex items-center gap-1.5 text-sm" title="Jour">
+          <i data-lucide="calendar-days" class="size-4 shrink-0" aria-hidden="true"></i>
+          <span id="hud-day-label">1</span>
+        </span>
+        <span id="hud-hour" class="inline-flex items-center gap-1.5 text-sm" title="Heure">
+          <i data-lucide="clock" class="size-4 shrink-0" aria-hidden="true"></i>
+          <span id="hud-hour-label">07:00</span>
+        </span>
+        <span id="hud-temp" class="inline-flex items-center gap-1.5 text-sm" title="Température dehors">
+          <i data-lucide="thermometer" class="size-4 shrink-0" aria-hidden="true"></i>
+          <span id="hud-temp-label">18°</span>
+        </span>
+        <span id="hud-stocks" class="inline-flex items-center gap-2 text-sm">
+          <span class="inline-flex items-center gap-1" title="Frais">
+            <i data-lucide="apple" class="size-4 shrink-0" aria-hidden="true"></i>
+            <span id="hud-fresh">20</span>
+          </span>
+          <span class="inline-flex items-center gap-1" title="Séché">
+            <i data-lucide="wheat" class="size-4 shrink-0" aria-hidden="true"></i>
+            <span id="hud-dried">0</span>
+          </span>
+          <span class="inline-flex items-center gap-1" title="Bois">
+            <i data-lucide="tree-pine" class="size-4 shrink-0" aria-hidden="true"></i>
+            <span id="hud-wood">25</span>
+          </span>
+        </span>
+        <div class="hud-speeds ml-auto flex items-center gap-1">
+          <button
+            type="button"
+            data-speed="0"
+            class="hud-btn"
+            title="Pause"
+            aria-label="Pause"
+          >
+            <i data-lucide="pause" class="size-4" aria-hidden="true"></i>
+          </button>
+          <button type="button" data-speed="1" class="hud-btn" title="x1" aria-label="Vitesse x1">
+            <i data-lucide="play" class="size-4" aria-hidden="true"></i>
+          </button>
+          <button type="button" data-speed="2" class="hud-btn" title="x2" aria-label="Vitesse x2">
+            <i data-lucide="fast-forward" class="size-4" aria-hidden="true"></i>
+          </button>
+          <button type="button" data-speed="4" class="hud-btn" title="x4" aria-label="Vitesse x4">
+            <i data-lucide="gauge" class="size-4" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+      <aside
+        id="hud-side"
+        class="fixed top-[4.75rem] left-4 z-10 max-h-[calc(100vh-11rem)] w-[min(17.5rem,calc(100vw-2rem))] overflow-auto rounded-2xl bg-parchment/95 p-3 shadow-lg"
+      >
+        <h2 class="mb-2 flex items-center gap-1.5 text-sm font-medium" title="Habitants">
+          <i data-lucide="users" class="size-4 shrink-0" aria-hidden="true"></i>
+        </h2>
+        <ul id="hud-people" class="mb-3 list-none space-y-2 p-0 text-xs"></ul>
+        <h2 class="mb-2 flex items-center gap-1.5 text-sm font-medium" title="Chantier">
+          <i data-lucide="hammer" class="size-4 shrink-0" aria-hidden="true"></i>
+        </h2>
+        <div id="hud-build" class="flex flex-col gap-1.5"></div>
+      </aside>
+      <footer
+        id="hud-jobs"
+        class="fixed right-4 bottom-4 left-4 z-20 flex flex-wrap gap-2 rounded-2xl bg-parchment/95 px-3 py-2 shadow-lg"
+      ></footer>
+      <div
+        id="hud-event"
+        hidden
+        class="fixed top-1/2 left-1/2 z-30 flex w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-2xl bg-parchment/95 p-4 shadow-lg"
+      >
+        <p class="m-0 flex items-center gap-2 text-sm">
+          <i data-lucide="snowflake" class="size-4 shrink-0" aria-hidden="true"></i>
+          <span>Un coup de froid arrive.</span>
+        </p>
+        <div class="flex gap-2">
+          <button id="hud-ration" type="button" class="hud-btn gap-1.5 px-3" title="Rationner">
+            <i data-lucide="wheat" class="size-4" aria-hidden="true"></i>
+            Rationner
+          </button>
+          <button id="hud-hold" type="button" class="hud-btn gap-1.5 px-3" title="Tenir">
+            <i data-lucide="flame" class="size-4" aria-hidden="true"></i>
+            Tenir
+          </button>
+        </div>
+      </div>
+      <div
+        id="hud-report"
+        hidden
+        class="fixed top-1/2 left-1/2 z-30 flex w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-2xl bg-parchment/95 p-4 shadow-lg"
+      >
+        <p class="m-0 text-sm"></p>
+        <button id="hud-replay" type="button" class="hud-btn gap-1.5 self-start px-3" title="Rejouer">
+          <i data-lucide="rotate-ccw" class="size-4" aria-hidden="true"></i>
+          Rejouer
+        </button>
+      </div>
+    </div>
     <div id="atelier" hidden>
-      <button id="atelier-open" type="button">Atelier</button>
-      <aside id="atelier-panel">
-        <header>
-          <h1>Atelier</h1>
-          <button id="atelier-hide" type="button">Masquer</button>
+      <button
+        id="atelier-open"
+        type="button"
+        class="hud-btn fixed top-4 right-4 z-20"
+        title="Atelier"
+        aria-label="Atelier"
+      >
+        <i data-lucide="settings" class="size-4" aria-hidden="true"></i>
+      </button>
+      <aside
+        id="atelier-panel"
+        class="fixed top-4 right-4 z-20 max-h-[calc(100vh-2rem)] w-[min(17.5rem,calc(100vw-2rem))] overflow-auto rounded-2xl bg-parchment/95 p-3 text-ink shadow-lg"
+      >
+        <header class="mb-2 flex items-center justify-between gap-2">
+          <h1 class="m-0 flex items-center gap-1.5 text-base font-medium" title="Atelier">
+            <i data-lucide="settings" class="size-4" aria-hidden="true"></i>
+          </h1>
+          <button id="atelier-hide" type="button" class="hud-btn" title="Masquer" aria-label="Masquer">
+            <i data-lucide="x" class="size-4" aria-hidden="true"></i>
+          </button>
         </header>
 
-        <section>
-          <h2>Lumière</h2>
-          <div class="atelier-row">
-            <button type="button" data-light-mode="auto">Auto</button>
-            <button type="button" data-light-mode="day">Jour</button>
-            <button type="button" data-light-mode="night">Nuit</button>
-            <button id="light-pause" type="button">Pause</button>
+        <section class="border-t border-ink/10 pt-2">
+          <h2 class="mb-2 flex items-center gap-1.5 text-sm font-medium" title="Lumière">
+            <i data-lucide="sun" class="size-4" aria-hidden="true"></i>
+          </h2>
+          <div class="flex flex-wrap gap-1">
+            <button type="button" data-light-mode="auto" class="hud-btn" title="Auto" aria-label="Auto">
+              <i data-lucide="rotate-ccw" class="size-4" aria-hidden="true"></i>
+            </button>
+            <button type="button" data-light-mode="day" class="hud-btn" title="Jour" aria-label="Jour">
+              <i data-lucide="sun" class="size-4" aria-hidden="true"></i>
+            </button>
+            <button type="button" data-light-mode="night" class="hud-btn" title="Nuit" aria-label="Nuit">
+              <i data-lucide="moon" class="size-4" aria-hidden="true"></i>
+            </button>
+            <button id="light-pause" type="button" class="hud-btn" title="Pause" aria-label="Pause">
+              <i data-lucide="pause" class="size-4" aria-hidden="true"></i>
+            </button>
           </div>
-          <label>
-            Heure
-            <input id="light-hour" type="range" min="0" max="24" step="0.1" />
+          <label class="mt-2 grid grid-cols-[auto_1fr_auto] items-center gap-2 text-xs">
+            <i data-lucide="clock" class="size-4" aria-hidden="true"></i>
+            <input id="light-hour" type="range" min="0" max="24" step="0.1" class="w-full" />
             <span id="light-hour-readout">11:00</span>
           </label>
         </section>
 
-        <section>
-          <h2>Herbe</h2>
-          <label class="atelier-check">
+        <section class="mt-2 border-t border-ink/10 pt-2">
+          <h2 class="mb-2 flex items-center gap-1.5 text-sm font-medium" title="Herbe">
+            <i data-lucide="leaf" class="size-4" aria-hidden="true"></i>
+          </h2>
+          <label class="mb-2 flex items-center gap-2 text-xs" title="Visible">
             <input id="grass-visible" type="checkbox" />
-            Visible
+            <i data-lucide="eye" class="size-4" aria-hidden="true"></i>
           </label>
-          <label>
-            Densité
-            <input id="grass-density" type="range" min="0" max="100" step="1" />
+          <label class="mb-2 grid grid-cols-[auto_1fr_auto] items-center gap-2 text-xs" title="Densité">
+            <i data-lucide="leaf" class="size-4" aria-hidden="true"></i>
+            <input id="grass-density" type="range" min="0" max="100" step="1" class="w-full" />
             <span id="grass-density-readout">100 %</span>
           </label>
-          <label>
-            Distance
-            <input id="grass-distance" type="range" min="8" max="120" step="1" />
+          <label class="mb-2 grid grid-cols-[auto_1fr_auto] items-center gap-2 text-xs" title="Distance">
+            <i data-lucide="map" class="size-4" aria-hidden="true"></i>
+            <input id="grass-distance" type="range" min="8" max="120" step="1" class="w-full" />
             <span id="grass-distance-readout">ouverte</span>
           </label>
-          <label class="atelier-check">
+          <label class="flex items-center gap-2 text-xs" title="Vent">
             <input id="grass-wind" type="checkbox" />
-            Vent
+            <i data-lucide="wind" class="size-4" aria-hidden="true"></i>
           </label>
         </section>
 
-        <section>
-          <h2>Météo</h2>
-          <div class="atelier-row">
-            <button type="button" data-weather="clear">Clair</button>
-            <button type="button" data-weather="rain">Pluie</button>
-            <button type="button" data-weather="fog">Brouillard</button>
-            <button type="button" data-weather="snow">Neige</button>
+        <section class="mt-2 border-t border-ink/10 pt-2">
+          <h2 class="mb-2 flex items-center gap-1.5 text-sm font-medium" title="Météo">
+            <i data-lucide="cloud-rain" class="size-4" aria-hidden="true"></i>
+          </h2>
+          <div class="flex flex-wrap gap-1">
+            <button type="button" data-weather="clear" class="hud-btn" title="Clair" aria-label="Clair">
+              <i data-lucide="sun" class="size-4" aria-hidden="true"></i>
+            </button>
+            <button type="button" data-weather="rain" class="hud-btn" title="Pluie" aria-label="Pluie">
+              <i data-lucide="cloud-rain" class="size-4" aria-hidden="true"></i>
+            </button>
+            <button type="button" data-weather="fog" class="hud-btn" title="Brouillard" aria-label="Brouillard">
+              <i data-lucide="cloud-fog" class="size-4" aria-hidden="true"></i>
+            </button>
+            <button type="button" data-weather="snow" class="hud-btn" title="Neige" aria-label="Neige">
+              <i data-lucide="snowflake" class="size-4" aria-hidden="true"></i>
+            </button>
           </div>
         </section>
 
-        <section>
-          <h2>Rendu</h2>
-          <label class="atelier-check">
+        <section class="mt-2 border-t border-ink/10 pt-2">
+          <h2 class="mb-2 text-sm font-medium">Rendu</h2>
+          <label class="mb-2 flex items-center gap-2 text-xs" title="Ombres">
             <input id="render-shadows" type="checkbox" />
             Ombres
           </label>
-          <label class="atelier-check">
+          <label class="flex items-center gap-2 text-xs" title="HBAO">
             <input id="render-hbao" type="checkbox" />
             HBAO
           </label>
         </section>
 
-        <section>
-          <h2>Caméra</h2>
-          <div class="atelier-row">
-            <button id="camera-management" type="button">Vue de gestion</button>
-            <button id="camera-camp" type="button">Zoom camp</button>
-            <button id="camera-reset" type="button">Reset</button>
+        <section class="mt-2 border-t border-ink/10 pt-2">
+          <h2 class="mb-2 flex items-center gap-1.5 text-sm font-medium" title="Caméra">
+            <i data-lucide="camera" class="size-4" aria-hidden="true"></i>
+          </h2>
+          <div class="flex flex-wrap gap-1">
+            <button id="camera-management" type="button" class="hud-btn" title="Vue de gestion" aria-label="Vue de gestion">
+              <i data-lucide="map" class="size-4" aria-hidden="true"></i>
+            </button>
+            <button id="camera-camp" type="button" class="hud-btn" title="Zoom camp" aria-label="Zoom camp">
+              <i data-lucide="camera" class="size-4" aria-hidden="true"></i>
+            </button>
+            <button id="camera-reset" type="button" class="hud-btn" title="Reset" aria-label="Reset">
+              <i data-lucide="rotate-ccw" class="size-4" aria-hidden="true"></i>
+            </button>
           </div>
         </section>
 
-        <section>
-          <h2>Debug</h2>
-          <label class="atelier-check">
+        <section class="mt-2 border-t border-ink/10 pt-2">
+          <h2 class="mb-2 flex items-center gap-1.5 text-sm font-medium" title="Debug">
+            <i data-lucide="bug" class="size-4" aria-hidden="true"></i>
+          </h2>
+          <label class="mb-1 flex items-center gap-2 text-xs" title="Compteur">
             <input id="debug-visible" type="checkbox" />
-            Compteur
+            <i data-lucide="gauge" class="size-4" aria-hidden="true"></i>
           </label>
-          <label class="atelier-check">
+          <label class="mb-1 flex items-center gap-2 text-xs" title="Navmesh">
             <input id="debug-navmesh" type="checkbox" />
-            Navmesh
+            <i data-lucide="map" class="size-4" aria-hidden="true"></i>
           </label>
-          <label class="atelier-check">
+          <label class="mb-1 flex items-center gap-2 text-xs" title="Vision">
             <input id="debug-vision" type="checkbox" />
-            Vision
+            <i data-lucide="eye" class="size-4" aria-hidden="true"></i>
           </label>
-          <label class="atelier-check">
+          <label class="mb-1 flex items-center gap-2 text-xs" title="Waypoints">
             <input id="debug-waypoints" type="checkbox" />
-            Waypoints
+            <i data-lucide="footprints" class="size-4" aria-hidden="true"></i>
           </label>
-          <label class="atelier-check">
+          <label class="flex items-center gap-2 text-xs" title="Emprise">
             <input id="debug-footprint" type="checkbox" />
-            Emprise
+            <i data-lucide="crosshair" class="size-4" aria-hidden="true"></i>
           </label>
         </section>
       </aside>
     </div>
-    <p id="frame-debug" hidden></p>
+    <p
+      id="frame-debug"
+      hidden
+      class="fixed bottom-[5.5rem] left-4 z-10 m-0 rounded-full bg-parchment/90 px-3 py-1.5 text-xs text-ink"
+    ></p>
     <p id="status" hidden></p>
     <script type="module" src="/src/main.ts"></script>
   </body>

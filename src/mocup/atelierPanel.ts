@@ -1,3 +1,4 @@
+import { iconMarkup, paintIcons } from '../hud/icons';
 import { formatSkyHour, type LightMode } from './lighting';
 import { isWeatherMode } from './weather';
 import {
@@ -136,6 +137,8 @@ export function mountAtelierPanel(
   });
 
   root.hidden = false;
+  paintIcons(root);
+  let lastPause: boolean | null = null;
 
   return {
     sync(settings, liveProject) {
@@ -151,7 +154,14 @@ export function mountAtelierPanel(
 
       pauseButton.disabled = clock.mode !== 'auto';
       pauseButton.dataset.paused = clock.paused ? 'true' : 'false';
-      pauseButton.textContent = clock.paused ? 'Reprendre' : 'Pause';
+      pauseButton.setAttribute('aria-pressed', clock.paused ? 'true' : 'false');
+      if (lastPause !== clock.paused) {
+        lastPause = clock.paused;
+        pauseButton.title = clock.paused ? 'Reprendre' : 'Pause';
+        pauseButton.setAttribute('aria-label', pauseButton.title);
+        pauseButton.innerHTML = iconMarkup(clock.paused ? 'play' : 'pause');
+        paintIcons(pauseButton);
+      }
 
       if (document.activeElement !== hourInput) hourInput.value = String(clock.hour);
       hourReadout.textContent = formatSkyHour(clock.hour);

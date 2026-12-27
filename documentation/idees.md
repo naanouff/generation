@@ -112,8 +112,20 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
-| P0 | Spécifier population, besoins, stocks, construction, temps, pause, un événement | consignée — [etape-2.md](etape-2.md), relecture auteur due |
-| P0 | Maquette gameplay : affecter, produire, construire, survivre une saison | sprint prêt — [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md) |
+| P0 | Spécifier population, besoins, stocks, construction, temps, pause, un événement | figée — [etape-2.md](etape-2.md), `src/game/balance.ts` |
+| P0 | Maquette gameplay : affecter, produire, construire, survivre une saison | posée — `MGP-6` relecture auteur, [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md) |
+| P0 | Faire bouger la faim des habitants pendant la journée, pas seulement au solde | posé — montée continue, repas en fin de journée |
+| P0 | Faire bouger le froid et la santé des habitants pendant la journée | posé — froid continu, feu en fin de journée, santé usée par les besoins |
+| P0 | Afficher la température extérieure et en faire dépendre le froid | posé — saison, heure, coup de froid ; confort 14 °C |
+| P0 | Bonus de chaleur : hutte, feu à 20 m, vêtements | posé — hutte +10 °C, feu +20 à +4, slip +0 |
+| P0 | Feu d’été seulement la nuit, souffrance au-delà de 37 °C | posé — fin d’été : feu de jour éteint pour la chaleur ; nuit hors hutte ; santé −2 / °C / jour |
+| P1 | Travail excessif qui use la santé | proposition ouverte — aujourd’hui le travail ne touche pas la santé |
+| P1 | Nourriture avariée qui impacte la santé | proposition ouverte — le frais perd 3 % par jour comme stock ; personne ne mange encore d’avarié |
+| P1 | Nourriture trop peu diversifiée qui impacte la santé | proposition ouverte — cueillette et chasse remplissent le même frais |
+| P1 | Environnement qui impacte la santé | proposition ouverte — froid et chaleur au-delà de 37 °C usent déjà ; le reste attend |
+| P1 | Santé comme gestion à part : effet sur le travail, récupération, soin | proposition ouverte — aujourd’hui la santé suit faim, froid et chaleur ; elle ne change pas le travail |
+| P1 | HUD allégé : Tailwind et icônes Lucide | posé — icônes pour les commandes, nombres et noms conservés |
+| P1 | Bonus de vêtement selon la matière et la complexité | plus tard — étape 5, habits encore absents ; slip au départ |
 | P0 | Faire sentir la croissance : plus d’habitants et plus de capacité, comme Banished | dans la spec : naissance au bilan de printemps |
 | P1 | Individus nommés, postes de travail | dans la spec : six habitants nommés, affectation par poste |
 | P1 | Liens familiaux simples | plus tard |
@@ -136,6 +148,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | -------- | ---- | ---- |
 | P0 | Greybox jouable des systèmes de base, rendu w3dts | plus tard |
 | P1 | Caméra, timings, UI fonctionnelle | plus tard |
+| P1 | Maladies, dont celles qui déplacent la température corporelle | plus tard — hors maquette d’étape 2 ; fièvre ou refroidissement s’ajoutent aux bonus en degrés |
 
 ## Étape 5 — assets
 

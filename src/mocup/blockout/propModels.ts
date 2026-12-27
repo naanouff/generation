@@ -2,6 +2,7 @@ import {
   Mesh,
   type ResourceManager,
   type Scene,
+  type SceneNode,
   type World,
 } from '@naanouff/w3dts-core';
 import { CAMP, type TreeKind } from '../layout';
@@ -95,10 +96,38 @@ export async function spawnCampProps(
   resourceManager: ResourceManager,
   device: GPUDevice,
   field: ValleyHeightfield
-): Promise<void> {
+): Promise<Record<string, { node: SceneNode; scale: number }>> {
+  const spawned: Record<string, { node: SceneNode; scale: number }> = {};
   for (const prop of campPropModels()) {
-    await spawnLoadedProp(scene, world, resourceManager, device, field, prop, prop.id);
+    spawned[prop.id] = await spawnLoadedProp(scene, world, resourceManager, device, field, prop, prop.id);
   }
+  return spawned;
+}
+
+export async function spawnCampDryer(
+  scene: Scene,
+  world: World,
+  resourceManager: ResourceManager,
+  device: GPUDevice,
+  field: ValleyHeightfield,
+  site: { x: number; z: number }
+): Promise<{ node: SceneNode; scale: number }> {
+  return spawnLoadedProp(
+    scene,
+    world,
+    resourceManager,
+    device,
+    field,
+    {
+      id: 'r8-s5',
+      url: '/models/r8-s5-sechoir.glb',
+      x: site.x,
+      z: site.z,
+      yaw: 0.4,
+      targetHeight: 1.6,
+    },
+    'Dryer'
+  );
 }
 
 async function spawnLoadedProp(
@@ -109,7 +138,7 @@ async function spawnLoadedProp(
   field: ValleyHeightfield,
   prop: CampPropPlacement,
   name: string
-): Promise<void> {
+): Promise<{ node: SceneNode; scale: number }> {
   const loaded = await loadUploadedProp(resourceManager, device, prop);
   const groundY = sampleValleyHeight(field, prop.x, prop.z);
   const pose = propPlacement({
@@ -121,13 +150,14 @@ async function spawnLoadedProp(
     z: prop.z,
     yaw: prop.yaw,
   });
-  spawnMesh(scene, world, resourceManager, name, loaded.mesh, loaded.material, {
+  const node = spawnMesh(scene, world, resourceManager, name, loaded.mesh, loaded.material, {
     x: pose.x,
     y: pose.y,
     z: pose.z,
     yaw: pose.yaw,
     scale: [pose.scale, pose.scale, pose.scale],
   });
+  return { node, scale: pose.scale };
 }
 
 export async function loadUploadedProp(

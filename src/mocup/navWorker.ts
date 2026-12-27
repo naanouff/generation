@@ -9,6 +9,7 @@ type CampNavWorkerRequest =
       entity: number;
       start: NavPathPoint;
       reserved?: NavPathPoint[][];
+      destination?: NavPathPoint | null;
     };
 
 let mesh: ReturnType<typeof createCampNavMesh> | null = null;
@@ -21,7 +22,7 @@ self.addEventListener('message', (event: MessageEvent<CampNavWorkerRequest>) => 
   }
 
   const planned = mesh
-    ? planCampRoute(mesh, message.start, null, Math.random, message.reserved ?? [])
+    ? planCampRoute(mesh, message.start, message.destination ?? null, Math.random, message.reserved ?? [])
     : { destination: null, path: [] };
   self.postMessage({
     requestId: message.requestId,

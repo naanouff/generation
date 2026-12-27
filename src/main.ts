@@ -4,6 +4,9 @@ import { createParticleSystem } from '@naanouff/w3dts-particles';
 import { installInhabitantLook } from './mocup/blockout/inhabitantLook';
 import { ValleyProject } from './mocup/ValleyProject';
 import { mountAtelierPanel } from './mocup/atelierPanel';
+import { applyCommand, createGame, tickGame } from './game/step';
+import { bindGameHudEvents, mountGameHud } from './hud/gameHud';
+import { paintIcons } from './hud/icons';
 import {
   loadMockupSettings,
   saveMockupSettings,
@@ -94,7 +97,25 @@ async function boot(): Promise<void> {
 
   panel.sync(settings, project);
 
+  let colony = createGame(Date.now() >>> 0);
+  const hud = mountGameHud((command) => {
+    colony = applyCommand(colony, command);
+  });
+  bindGameHudEvents((command) => {
+    colony = applyCommand(colony, command);
+  });
+  paintIcons(document);
+  hud.sync(colony);
+  project.followColony(colony);
+
+  let lastTick = performance.now();
   const follow = (): void => {
+    const now = performance.now();
+    colony = tickGame(colony, Math.min(0.1, (now - lastTick) / 1000));
+    lastTick = now;
+    hud.sync(colony);
+    project.followColony(colony);
+
     const clock = project.getSkyClock();
     settings = {
       ...settings,

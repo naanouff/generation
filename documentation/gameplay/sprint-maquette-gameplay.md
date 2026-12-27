@@ -1,6 +1,6 @@
 # Sprint — Maquette gameplay (`MGP`)
 
-**Statut :** `MGP-0` consigné, relecture auteur due  
+**Statut :** `MGP-1` à `MGP-5` posés, `MGP-6` relecture auteur due  
 **Date :** 2026-12-26  
 **Branche :** `feature/etape-2-gameplay`  
 **Étape :** 2
@@ -21,7 +21,7 @@ Critère de sortie : une saison se joue, et la boucle donne envie d’en lancer 
 
 ## Socle
 
-La maquette w3dts existe. `pnpm dev` l’ouvre. Pas de nouveau paquet 3D. Pas de React. Pas d’autre runtime 3D.
+La maquette w3dts existe. `pnpm dev` l’ouvre. Pas de nouveau paquet 3D. Pas de React. Pas d’autre runtime 3D. Le HUD peut utiliser Tailwind et Lucide.
 
 La simulation est en TypeScript pur. Aucun fichier de `src/game/` n’importe `@naanouff/w3dts-*`. L’adaptateur `src/gameView/` lit l’état et pilote la scène. Le HUD en DOM lit l’état et envoie des commandes.
 
@@ -82,13 +82,13 @@ Pas de test GPU.
 
 | Id | Titre | Dépend | Statut |
 | -- | ----- | ------ | ------ |
-| **MGP-0** | Consigne spécification, sprint, index, branche | — | ✅ consigné, relecture auteur due |
-| **MGP-1** | Relecture de la spécification, chiffres figés dans `balance` | MGP-0 | à faire |
-| **MGP-2** | Contrats testés : horloge, saisons, état de colonie, graine | MGP-1 | à faire |
-| **MGP-3** | Règles testées : besoins, production, construction, coup de froid, fin de partie | MGP-2 | à faire |
-| **MGP-4** | HUD DOM : stocks, postes, habitants, construction, événement, bilan, vitesses | MGP-3 | à faire |
-| **MGP-5** | Vallée : intention des habitants, stocks, chantiers, ciel et météo de saison | MGP-3 | à faire |
-| **MGP-6** | Relecture d’une partie jouée, notes et ajustements | MGP-4, MGP-5 | à faire |
+| **MGP-0** | Consigne spécification, sprint, index, branche | — | ✅ |
+| **MGP-1** | Relecture de la spécification, chiffres figés dans `balance` | MGP-0 | ✅ chiffres de la spec, plus reprise de faim et de froid |
+| **MGP-2** | Contrats testés : horloge, saisons, état de colonie, graine | MGP-1 | ✅ |
+| **MGP-3** | Règles testées : besoins, production, construction, coup de froid, fin de partie | MGP-2 | ✅ |
+| **MGP-4** | HUD DOM : stocks, postes, habitants, construction, événement, bilan, vitesses | MGP-3 | ✅ |
+| **MGP-5** | Vallée : intention des habitants, stocks, chantiers, ciel et météo de saison | MGP-3 | ✅ |
+| **MGP-6** | Relecture d’une partie jouée, notes et ajustements | MGP-4, MGP-5 | relecture auteur due |
 
 ## Détail
 
@@ -97,7 +97,7 @@ Pas de test GPU.
 - [x] Spécification d’étape 2
 - [x] Ce sprint et le dossier gameplay
 - [x] Index, roadmap, journal, idées, branche `feature/etape-2-gameplay`
-- [ ] Relecture auteur de la spécification, avant le code
+- [x] Relecture : l’auteur demande d’implémenter le sprint. Les chiffres de la spec sont figés.
 
 ### MGP-1 — Relecture
 
@@ -105,38 +105,38 @@ L’auteur relit [../etape-2.md](../etape-2.md). Les chiffres retenus entrent da
 
 ### MGP-2 — Contrats
 
-- [ ] Horloge, pause, vitesses, calendrier des 25 jours, printemps au jour 26.
-- [ ] État initial : six habitants nommés, 20 rations fraîches, 25 bois, 2 huttes, pas de séchoir.
-- [ ] RNG à graine. Même graine, même partie.
-- [ ] `step` avance la colonie sans toucher la scène.
+- [x] Horloge, pause, vitesses, calendrier des 25 jours, printemps au jour 26.
+- [x] État initial : six habitants nommés, 20 rations fraîches, 25 bois, 2 huttes, pas de séchoir.
+- [x] RNG à graine. Même graine, même partie.
+- [x] `step` avance la colonie sans toucher la scène.
 
 ### MGP-3 — Règles
 
-- [ ] Faim, froid, santé, mort, rendement réduit.
-- [ ] Consommation, péremption du frais, repas sur le frais d’abord.
-- [ ] Production par poste, selon la saison et le nombre affecté.
-- [ ] Chantiers : hutte et séchoir, bois réservé, points de bâtisseurs.
-- [ ] Coup de froid, choix rationner ou tenir.
-- [ ] Échec sous 2 survivants, victoire au printemps, naissance au bilan.
+- [x] Faim, froid, santé, mort, rendement réduit.
+- [x] Consommation, péremption du frais, repas sur le frais d’abord.
+- [x] Production par poste, selon la saison et le nombre affecté.
+- [x] Chantiers : hutte et séchoir, bois réservé, points de bâtisseurs.
+- [x] Coup de froid, choix rationner ou tenir.
+- [x] Échec sous 2 survivants, victoire au printemps, naissance au bilan.
 
 ### MGP-4 — HUD
 
-- [ ] Barre du haut : saison, jour, heure, vitesse, stocks.
-- [ ] Postes avec plus et moins, effectif, gain du jour estimé.
-- [ ] Panneau des habitants.
-- [ ] Menu de construction.
-- [ ] Fenêtre du coup de froid, bilan, Rejouer.
-- [ ] Pause automatique à l’événement et à un décès.
-- [ ] Atelier de relecture toujours masquable, hors de ce HUD.
+- [x] Barre du haut : saison, jour, heure, température extérieure, vitesse, stocks.
+- [x] Postes avec plus et moins, effectif, gain du jour estimé.
+- [x] Panneau des habitants.
+- [x] Menu de construction.
+- [x] Fenêtre du coup de froid, bilan, Rejouer.
+- [x] Pause automatique à l’événement et à un décès.
+- [x] Atelier de relecture toujours masquable, hors de ce HUD.
 
 ### MGP-5 — Vallée
 
-- [ ] Le jour, un habitant affecté va au point de sortie de son poste, sur le pad.
-- [ ] La nuit, les habitants reviennent au feu.
-- [ ] Les tas de bois et de nourriture suivent le stock.
-- [ ] Un chantier monte, puis le GLB `r8` apparaît.
-- [ ] Un habitant mort quitte la scène.
-- [ ] L’horloge du ciel et la météo suivent la saison. La neige et le brouillard couvrent le coup de froid.
+- [x] Le jour, un habitant affecté va au point de sortie de son poste, sur le pad.
+- [x] La nuit, les habitants reviennent au feu.
+- [x] Les tas de bois et de nourriture suivent le stock.
+- [x] Un chantier monte, puis le GLB `r8` apparaît.
+- [x] Un habitant mort quitte la scène.
+- [x] L’horloge du ciel et la météo suivent la saison. La neige et le brouillard couvrent le coup de froid.
 
 ### MGP-6 — Relecture
 
@@ -161,10 +161,10 @@ La passe tient si :
 
 ## Ordre d’exécution
 
-1. MGP-0, consigne. Fait, relecture due.
-2. MGP-1, relecture auteur.
-3. MGP-2, puis MGP-3, les contrats et les règles.
-4. MGP-4 et MGP-5, le HUD et la vallée.
-5. MGP-6, partie jouée.
+1. MGP-0, consigne. Fait.
+2. MGP-1, chiffres figés. Fait.
+3. MGP-2, puis MGP-3, les contrats et les règles. Fait.
+4. MGP-4 et MGP-5, le HUD et la vallée. Fait.
+5. MGP-6, partie jouée. Relecture auteur due.
 
 On s’arrête à MGP-6. Pas de lore, pas d’étape 3, dans ce sprint.

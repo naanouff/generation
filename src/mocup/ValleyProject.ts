@@ -10,20 +10,23 @@ import {
   type Engine,
   type ProjectLoadParams,
   type RasterPassConfig,
+  type SceneNode,
   type System,
+  type World,
 } from '@naanouff/w3dts-core';
 import { initializeParticleEmitters } from '@naanouff/w3dts-particles';
 import { quat, vec3 } from 'gl-matrix';
 import { buildCamp } from './blockout/camp';
 import { spawnCampFire } from './blockout/campFire';
 import { spawnCampHuts } from './blockout/hutModels';
+import { spawnCampSiteMarker, type CampSiteMarker } from './blockout/campSites';
 import { prefetchCampModels } from './blockout/modelPrefetch';
 import { spawnMeadowScatter } from './blockout/meadowScatter';
 import { spawnRiverBankPlants } from './blockout/riverBankPlants';
 import { spawnRiverEnds } from './blockout/riverEnds';
 import { spawnRiverLilies } from './blockout/riverLilies';
 import { spawnRiverStones } from './blockout/riverStones';
-import { spawnCampProps } from './blockout/propModels';
+import { spawnCampDryer, spawnCampProps } from './blockout/propModels';
 import {
   resetMaterialCache,
   setFoliageWind,
@@ -102,6 +105,12 @@ import {
 } from './renderGraph';
 import { skyClouds } from './sky';
 import { weatherLook, type WeatherMode } from './weather';
+import type { ValleyHeightfield } from './blockout/valleyHeight';
+import { DRYER_SITE } from '../gameView/jobPosts';
+import { colonyView } from '../gameView/colonyView';
+import { applyValleyPresentation } from '../gameView/applyValleyPresentation';
+import { setValleyInhabitantDrives } from './navRuntime';
+import type { Colony } from '../game/colony';
 
 export class ValleyProject extends LitAbstractProject {
   public readonly skipDefaultEditorLight = true;
@@ -120,6 +129,15 @@ export class ValleyProject extends LitAbstractProject {
   private rainPuddles: RainPuddleHandle | null = null;
   private decalOutput: DecalSystemOutput | null = null;
   private settings: MockupSettings = { ...DEFAULT_MOCKUP_SETTINGS };
+  private gameOwnsClock = false;
+  private world: World | null = null;
+  private field: ValleyHeightfield | null = null;
+  private hutHandles: Array<{ node: SceneNode; scale: number }> = [];
+  private woodHandle: { node: SceneNode; scale: number } | null = null;
+  private foodHandle: { node: SceneNode; scale: number } | null = null;
+  private dryerHandle: { node: SceneNode; scale: number } | null = null;
+  private siteMarker: CampSiteMarker | null = null;
+  private inhabitantEntities: number[] = [];
 
   constructor() {
     super('ValleyProject');
@@ -234,12 +252,49 @@ export class ValleyProject extends LitAbstractProject {
   public override update(deltaTime: number, _totalTime: number): void {
     this.clampCamera();
     this.syncGrassLod();
-    this.clock = tickSkyClock(this.clock, deltaTime);
+    if (!this.gameOwnsClock) {
+      this.clock = tickSkyClock(this.clock, deltaTime);
+    }
     if (this.engineRef) {
       this.updateTime(this.clock.hour);
     } else {
       this.applyReadableSun();
     }
+  }
+
+  public followColony(colony: Colony): void {
+    this.gameOwnsClock = true;
+    const view = colonyView(colony);
+    if (this.settings.weather !== view.weather) this.setWeather(view.weather);
+    if (Math.abs(this.clock.hour - colony.hour) > 0.01) {
+      this.clock = { mode: 'auto', paused: false, hour: colony.hour };
+      this.syncHour();
+    }
+    if (
+      !this.world ||
+      !this.field ||
+      !this.navRuntime ||
+      !this.woodHandle ||
+      !this.foodHandle ||
+      !this.dryerHandle ||
+      !this.siteMarker
+    ) {
+      return;
+    }
+    const drives = applyValleyPresentation(
+      {
+        world: this.world,
+        field: this.field,
+        inhabitantEntities: this.inhabitantEntities,
+        huts: this.hutHandles,
+        wood: this.woodHandle,
+        food: this.foodHandle,
+        dryer: this.dryerHandle,
+        site: this.siteMarker,
+      },
+      view
+    );
+    setValleyInhabitantDrives(this.navRuntime, drives);
   }
 
   public override updateTime(hour: number): void {
@@ -291,6 +346,8 @@ export class ValleyProject extends LitAbstractProject {
     );
     this.grassLod = valley.grass;
     const field = valley.field;
+    this.world = params.world;
+    this.field = field;
     await modelsReady;
     this.navRuntime = createValleyNavRuntime(field);
     spawnCampNavSurface(params.world, field, this.navRuntime);
@@ -352,21 +409,37 @@ export class ValleyProject extends LitAbstractProject {
       params.resourceManager,
       field
     );
-    await spawnCampHuts(
+    this.hutHandles = await spawnCampHuts(
       params.scene,
       params.world,
       params.resourceManager,
       params.engine.webGPUContext.device,
       field
     );
-    await spawnCampProps(
+    const props = await spawnCampProps(
       params.scene,
       params.world,
       params.resourceManager,
       params.engine.webGPUContext.device,
       field
     );
-    await buildInhabitants(
+    this.woodHandle = props['r8-s2'] ?? null;
+    this.foodHandle = props['r8-s4'] ?? null;
+    this.dryerHandle = await spawnCampDryer(
+      params.scene,
+      params.world,
+      params.resourceManager,
+      params.engine.webGPUContext.device,
+      field,
+      DRYER_SITE
+    );
+    this.siteMarker = spawnCampSiteMarker(
+      params.scene,
+      params.world,
+      params.resourceManager,
+      field
+    );
+    this.inhabitantEntities = await buildInhabitants(
       params.scene,
       params.world,
       params.resourceManager,

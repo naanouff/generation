@@ -6,9 +6,9 @@ Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.m
 
 ## Étape 2 — maquette gameplay
 
-La spécification est consignée. La maquette jouable n’est pas commencée. `MGP-0` attend la relecture de l’auteur, avant tout code.
+La maquette jouable s’ouvre avec `pnpm dev`. `MGP-6` attend une partie jouée par l’auteur, jusqu’au printemps ou jusqu’à l’échec.
 
-Une partie va de la fin de l’été au premier jour du printemps. Le joueur affecte, produit, construit, et tient le camp. La simulation reste hors w3dts. L’affichage 3D reste dans la vallée.
+Une partie va de la fin de l’été au premier jour du printemps. Le joueur affecte, produit, construit, et tient le camp. La simulation reste hors w3dts. L’affichage 3D reste dans la vallée. Le HUD montre la température dehors et la température ressentie. Tailwind et Lucide allègent l’interface : les icônes portent les commandes, les nombres restent lisibles.
 
 ## Plans et sprints
 
@@ -19,6 +19,7 @@ Une partie va de la fin de l’été au premier jour du printemps. Le joueur aff
 
 - Étape 3 : scénario et lore, une fois la boucle jouable.
 - Sauvegarde, liens familiaux, territoire : idées consignées, hors de cette maquette.
+- Santé complète : travail excessif, nourriture avariée ou trop peu diversifiée, environnement, maladies. Consigné, hors règle figée de cette maquette.
 
 ## Rendu
 

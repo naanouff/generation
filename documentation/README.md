@@ -64,6 +64,6 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 
 ## État actuel
 
-Étape 2. Spécification gameplay consignée, [etape-2.md](etape-2.md). Sprint : [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md). `MGP-0` attend la relecture de l’auteur, avant tout code. La maquette jouable n’est pas commencée.
+Étape 2. Maquette gameplay jouable dans la vallée w3dts, [etape-2.md](etape-2.md). Sprint : [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md). `MGP-6` attend une partie de l’auteur. Faim, froid, température ressentie et santé bougent pendant la journée. La santé n’a pas encore sa gestion complète : travail, avarié, diversité, environnement et maladies restent ouverts. Le HUD et l’atelier s’appuient sur Tailwind et des icônes Lucide. `pnpm dev` ouvre la vallée, le HUD et l’atelier masquable.
 
 Étape 1 : maquette DA w3dts validée. Étape 1.5 validée. Correctif des blocages d’habitants validé, `NMH-30`. La vallée néolithique s’ouvre avec `pnpm dev`. Vue de gestion, jour et nuit, camp, habitants qui marchent, rivière, source et grotte, météo, forêt mixte. Le détail vit dans [mocup/README.md](mocup/README.md). Les captures sont dans [mocup/ingame/](mocup/ingame/README.md).

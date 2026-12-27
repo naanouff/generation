@@ -7,6 +7,7 @@ const CAMP_MODEL_URLS = [
   '/models/r8-f1-foyer.glb',
   '/models/r8-s2-tas-buches.glb',
   '/models/r8-s4-paniers.glb',
+  '/models/r8-s5-sechoir.glb',
   '/models/r8-v1-arbre.glb',
   '/models/r8-v8-sapin.glb',
   '/models/r8-r1-gros-bloc.glb',
