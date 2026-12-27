@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_DAY_SECONDS } from '../../src/game/clock';
-import { createColony } from '../../src/game/colony';
+import { createColony, stocksOf } from '../../src/game/colony';
 import { dispatchCommand, stepGame } from '../../src/game/kernel/runner';
 import { createGame, tickGame } from '../../src/game/step';
 
@@ -45,7 +45,7 @@ describe('simulation kernel', () => {
     const stepped = stepGame(colony, GAME_DAY_SECONDS);
 
     expect(ticked.day).toBe(stepped.colony.day);
-    expect(ticked.stocks.fresh).toBeCloseTo(stepped.colony.stocks.fresh, 5);
+    expect(stocksOf(ticked).fresh).toBeCloseTo(stocksOf(stepped.colony).fresh, 5);
   });
 
   it('applies an eventChoice command and resumes after a dilemma', () => {

@@ -36,6 +36,8 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Sprint architecture systèmes](gameplay/sprint-architecture-systemes.md) — tickets `MAS`.
 - [Sélection dans la vallée](gameplay/selection.md) — clic sur un habitant, un bâtiment ou un poste.
 - [Sprint sélection](gameplay/sprint-selection.md) — tickets `SEL`.
+- [Modèle de données](gameplay/modele-donnees.md) — contrats (`Housing`, `HeatSource`, `Workshop`, `Storage`) et instances pures dans `Colony`.
+- [Sprint modèle de données](gameplay/sprint-modele-donnees.md) — tickets `MOD`.
 
 ## Sprints
 
@@ -49,6 +51,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Sprint maquette gameplay](gameplay/sprint-maquette-gameplay.md) — tickets `MGP`.
 - [Sprint architecture systèmes](gameplay/sprint-architecture-systemes.md) — tickets `MAS`.
 - [Sprint sélection](gameplay/sprint-selection.md) — tickets `SEL`.
+- [Sprint modèle de données](gameplay/sprint-modele-donnees.md) — tickets `MOD`.
 
 ## Cible DA
 
@@ -70,6 +73,6 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 
 ## État actuel
 
-Étape 2. Maquette gameplay jouable dans la vallée w3dts, [etape-2.md](etape-2.md). Sprint : [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md). `MGP-6` : sans intervention la lignée meurt, une saison se joue. La rejouabilité ne donne pas encore envie de relancer. Le gameplay reste trop contemplatif. L’architecture modulaire et interopérable est livrée ([gameplay/architecture-systemes.md](gameplay/architecture-systemes.md), sprint [gameplay/sprint-architecture-systemes.md](gameplay/sprint-architecture-systemes.md), `MAS`). La sélection dans la vallée est livrée : clic sur un habitant, un bâtiment ou un poste, contour d’un pixel d’écran, survol, fiche et action du camp ([gameplay/selection.md](gameplay/selection.md), sprint [gameplay/sprint-selection.md](gameplay/sprint-selection.md), `SEL`). Faim, froid, température ressentie et santé bougent pendant la journée. La santé n’a pas encore sa gestion complète : travail, avarié, diversité, environnement et maladies restent ouverts. Le HUD et l’atelier s’appuient sur Tailwind et des icônes Lucide. La nuit, les habitants logés rentrent dans leur hutte, y compris à x4. Leur marche et leur animation suivent la vitesse de l’horloge. Un repère de couleur dit le poste. Un chantier se lit comme un fantôme à taille réelle, masqué du bas vers le haut. La pause fige les habitants et la météo. `pnpm dev` ouvre la vallée, le HUD et l’atelier masquable.
+Étape 2. Maquette gameplay jouable dans la vallée w3dts, [etape-2.md](etape-2.md). Sprint : [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md). `MGP-6` : sans intervention la lignée meurt, une saison se joue. La rejouabilité ne donne pas encore envie de relancer. Le gameplay reste trop contemplatif. L’architecture modulaire et interopérable est livrée ([gameplay/architecture-systemes.md](gameplay/architecture-systemes.md), sprint [gameplay/sprint-architecture-systemes.md](gameplay/sprint-architecture-systemes.md), `MAS`). La sélection dans la vallée est livrée : clic sur un habitant, un bâtiment ou un poste, contour d’un pixel d’écran, survol, fiche et action du camp ([gameplay/selection.md](gameplay/selection.md), sprint [gameplay/sprint-selection.md](gameplay/sprint-selection.md), `SEL`). Le modèle de données par contrats et instances est livré ([gameplay/modele-donnees.md](gameplay/modele-donnees.md), sprint [gameplay/sprint-modele-donnees.md](gameplay/sprint-modele-donnees.md), `MOD`). Faim, froid, température ressentie et santé bougent pendant la journée. La santé n’a pas encore sa gestion complète : travail, avarié, diversité, environnement et maladies restent ouverts. Le HUD et l’atelier s’appuient sur Tailwind et des icônes Lucide. La nuit, les habitants logés rentrent dans leur hutte, y compris à x4. Leur marche et leur animation suivent la vitesse de l’horloge. Un repère de couleur dit le poste. Un chantier se lit comme un fantôme à taille réelle, masqué du bas vers le haut. La pause fige les habitants et la météo. `pnpm dev` ouvre la vallée, le HUD et l’atelier masquable.
 
 Étape 1 : maquette DA w3dts validée. Étape 1.5 validée. Correctif des blocages d’habitants validé, `NMH-30`. La vallée néolithique s’ouvre avec `pnpm dev`. Vue de gestion, jour et nuit, camp, habitants qui marchent, rivière, source et grotte, météo, forêt mixte. Le détail vit dans [mocup/README.md](mocup/README.md). Les captures sont dans [mocup/ingame/](mocup/ingame/README.md).

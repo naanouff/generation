@@ -1,5 +1,13 @@
 import { isWorkHour, seasonForDay } from '../game/clock';
-import type { Colony, Job, Person } from '../game/colony';
+import {
+  activeConstructionSite,
+  standingCount,
+  stocksOf,
+  structureById,
+  type Colony,
+  type Job,
+  type Person,
+} from '../game/colony';
 import { hutIndexOf, hutSlotOf } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
 
@@ -36,16 +44,18 @@ export type ColonyView = {
 
 export function colonyView(colony: Colony): ColonyView {
   const work = isWorkHour(colony.hour) && colony.outcome === 'playing';
+  const stocks = stocksOf(colony);
+  const site = activeConstructionSite(colony);
   return {
     hour: colony.hour,
     weather: weatherFor(colony),
-    woodScale: stockScale(colony.stocks.wood, 25),
-    foodScale: stockScale(colony.stocks.fresh + colony.stocks.dried, 20),
-    hutCount: colony.hutCount,
-    dryerBuilt: colony.dryerBuilt,
+    woodScale: stockScale(stocks.wood, 25),
+    foodScale: stockScale(stocks.fresh + stocks.dried, 20),
+    hutCount: standingCount(colony, 'hut'),
+    dryerBuilt: structureById(colony, 'dryer')?.state === 'standing',
     site:
-      colony.site && (colony.site.kind === 'hut' || colony.site.kind === 'dryer')
-        ? { kind: colony.site.kind, progress: colony.site.points / colony.site.required }
+      site && (site.kind === 'hut' || site.kind === 'dryer')
+        ? { kind: site.kind, progress: site.required > 0 ? site.points / site.required : 0 }
         : null,
     people: colony.people.map((person) => personView(colony, person, work)),
   };

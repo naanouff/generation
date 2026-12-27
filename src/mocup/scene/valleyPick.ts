@@ -1,13 +1,17 @@
 import { TransformComponent, type Engine, type World } from '@naanouff/w3dts-core';
 import { mat4, vec4 } from 'gl-matrix';
-import type { Colony } from '../../game/colony';
+import {
+  activeConstructionSite,
+  structureById,
+  type Colony,
+} from '../../game/colony';
+import { CAMP_POINTS } from '../../game/model/campPreset';
 import { jobPostPoint, DRYER_SITE } from '../../gameView/jobPosts';
 import {
   selectableTargets,
   targetId,
   type SelectionTarget,
 } from '../../gameView/selection';
-import { CAMP } from '../layout';
 import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
 
 export const CLICK_SLOP_PX = 6;
@@ -118,19 +122,21 @@ export function targetWorldPoint(
     return [transform.position[0], transform.position[1] + 1, transform.position[2]];
   }
   if (target.kind === 'hut') {
-    const shelter = CAMP.shelters[target.index];
+    const shelter = structureById(colony, `hut:${target.index}`)?.position ?? CAMP_POINTS.huts[target.index];
     if (!shelter) return null;
     return groundPoint(scene.field, shelter.x, shelter.z, 1.2);
   }
-  if (target.kind === 'dryer' || (target.kind === 'site' && colony.site?.kind === 'dryer')) {
-    return groundPoint(scene.field, DRYER_SITE.x, DRYER_SITE.z, 0.8);
+  if (target.kind === 'dryer' || (target.kind === 'site' && activeConstructionSite(colony)?.kind === 'dryer')) {
+    const dryer = structureById(colony, 'dryer')?.position ?? DRYER_SITE;
+    return groundPoint(scene.field, dryer.x, dryer.z, 0.8);
   }
   if (target.kind === 'site') {
-    const shelter = CAMP.shelters[2]!;
+    const shelter = structureById(colony, 'hut:2')?.position ?? CAMP_POINTS.huts[2]!;
     return groundPoint(scene.field, shelter.x, shelter.z, 1.2);
   }
   if (target.kind === 'fire') {
-    return groundPoint(scene.field, CAMP.fire.x, CAMP.fire.z, 0.6);
+    const fire = structureById(colony, 'fire')?.position ?? CAMP_POINTS.fire;
+    return groundPoint(scene.field, fire.x, fire.z, 0.6);
   }
   const post = jobPostPoint(target.job);
   return groundPoint(scene.field, post.x, post.z, 0.2);
@@ -180,15 +186,16 @@ function buildingPickVolume(
   target: SelectionTarget
 ): { x: number; z: number; half: number; height: number } | null {
   if (target.kind === 'hut') {
-    const shelter = CAMP.shelters[target.index];
+    const hut = structureById(colony, `hut:${target.index}`);
+    const shelter = hut?.position ?? CAMP_POINTS.huts[target.index];
     if (!shelter) return null;
-    if (target.index < colony.hutCount) {
+    if (hut?.state === 'standing') {
       return { x: shelter.x, z: shelter.z, half: HUT_PICK_HALF, height: HUT_PICK_HEIGHT };
     }
     return { x: shelter.x, z: shelter.z, half: PLOT_PICK_HALF, height: PLOT_PICK_HEIGHT };
   }
-  if (target.kind === 'site' && colony.site?.kind === 'hut') {
-    const shelter = CAMP.shelters[2]!;
+  if (target.kind === 'site' && activeConstructionSite(colony)?.kind === 'hut') {
+    const shelter = structureById(colony, 'hut:2')?.position ?? CAMP_POINTS.huts[2]!;
     return { x: shelter.x, z: shelter.z, half: HUT_PICK_HALF, height: HUT_PICK_HEIGHT };
   }
   return null;

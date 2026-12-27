@@ -1,5 +1,6 @@
 import { daysCrossed, seasonForDay, setClockPaused, setClockSpeed, tickClock, workDayHours, workHoursBetween } from '../clock';
 import {
+  activeConstructionSite,
   changeAssignment,
   createColony,
   livingPeople,
@@ -93,10 +94,11 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     assignedYield(next, 'building')
   );
   emitDeaths(colony, next, queue.emit);
-  if (next.site === null && colony.site) {
+  const previousSite = activeConstructionSite(colony);
+  if (activeConstructionSite(next) === null && previousSite) {
     queue.emit({
       type: 'buildingCompleted',
-      kind: colony.site.kind,
+      kind: previousSite.kind,
       day: next.day,
       hour: next.hour,
     });

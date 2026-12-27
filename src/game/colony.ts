@@ -1,10 +1,15 @@
 import { BALANCE, STARTING_PEOPLE } from './balance';
 import { createClock, type GameSpeed, type Season } from './clock';
+import { createInitialStructures } from './colonyState';
+import type { AgeClass, Job } from './model/inhabitants';
+import type { Stocks } from './model/resources';
+import type { StructureInstance } from './model/campPreset';
 import { startColdSnapDay, type EventRuntime } from './systems/events';
 import { createRng, type Rng } from './rng';
 
-export type AgeClass = (typeof STARTING_PEOPLE)[number]['age'];
-export type Job = 'gathering' | 'hunting' | 'wood' | 'drying' | 'building';
+export type { AgeClass, Job };
+export type { Stocks };
+export type { StructureInstance };
 export type Outcome = 'playing' | 'won' | 'lost';
 export type PauseReason = 'event' | 'death' | null;
 export type ColdSnapChoice = 'ration' | 'hold';
@@ -20,12 +25,6 @@ export type Person = {
   clothingWarmthC: number;
   alive: boolean;
   job: Job | null;
-};
-
-export type Stocks = {
-  fresh: number;
-  dried: number;
-  wood: number;
 };
 
 export type Assignments = Record<Job, number>;
@@ -51,16 +50,12 @@ export type Colony = {
   paused: boolean;
   pauseReason: PauseReason;
   people: Person[];
-  stocks: Stocks;
-  hutCount: number;
-  dryerBuilt: boolean;
-  site: ConstructionSite | null;
+  structures: StructureInstance[];
   assignments: Assignments;
   coldSnap: ColdSnapState;
   events: Record<string, EventRuntime>;
   outcome: Outcome;
   birth: boolean;
-  fireLit: boolean;
 };
 
 export const JOBS: readonly Job[] = ['gathering', 'hunting', 'wood', 'drying', 'building'];
@@ -90,14 +85,7 @@ export function createColony(seed: number): Colony {
       alive: true,
       job: null,
     })),
-    stocks: {
-      fresh: BALANCE.startFresh,
-      dried: BALANCE.startDried,
-      wood: BALANCE.startWood,
-    },
-    hutCount: BALANCE.startHuts,
-    dryerBuilt: false,
-    site: null,
+    structures: createInitialStructures(),
     assignments: emptyAssignments(),
     coldSnap: {
       startDay: 0,
@@ -107,7 +95,6 @@ export function createColony(seed: number): Colony {
     events: {},
     outcome: 'playing',
     birth: false,
-    fireLit: true,
   };
   const startDay = startColdSnapDay(colony);
   return {
@@ -198,3 +185,25 @@ function ageRank(age: AgeClass): number {
   if (age === 'adolescent') return 1;
   return 2;
 }
+
+export {
+  activeConstructionSite,
+  addStock,
+  fireLitOf,
+  fireOf,
+  homeAssignmentOf,
+  housingPlacesOf,
+  replaceStructure,
+  standingCount,
+  standingHousing,
+  standingStructures,
+  stocksOf,
+  structureById,
+  takeStock,
+  unlockedWorkshopJobs,
+  withConstructionSite,
+  withDryerBuilt,
+  withFireLit,
+  withStandingHuts,
+  withStocks,
+} from './colonyState';

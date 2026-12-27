@@ -66,6 +66,7 @@ Plan : [mocup/optimisation.md](mocup/optimisation.md). Sprint : [mocup/sprint-op
 - Dossier : [gameplay/](gameplay/README.md). Sprint : [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md).
 - Architecture modulaire et interopérable des systèmes : [gameplay/architecture-systemes.md](gameplay/architecture-systemes.md). Sprint : [gameplay/sprint-architecture-systemes.md](gameplay/sprint-architecture-systemes.md) (`MAS` livré).
 - Sélection dans la vallée : [gameplay/selection.md](gameplay/selection.md). Sprint : [gameplay/sprint-selection.md](gameplay/sprint-selection.md) (`SEL` livré).
+- Modèle de données par contrats et instances : [gameplay/modele-donnees.md](gameplay/modele-donnees.md). Sprint : [gameplay/sprint-modele-donnees.md](gameplay/sprint-modele-donnees.md) (`MOD` livré).
 - Maquette jouable : affecter, produire, construire, survivre une saison. Graphismes provisoires acceptés. Posée. Saison relue : elle tient. Rejouabilité encore faible.
 
 **Critère de passage :** une saison se joue, et la boucle donne envie d’en lancer une autre.

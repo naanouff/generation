@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
-import { assignJob, createColony } from '../../src/game/colony';
+import { assignJob, createColony, withDryerBuilt, withStandingHuts } from '../../src/game/colony';
 import { applyCommand } from '../../src/game/step';
 import {
   isTargetSelectable,
@@ -46,7 +46,7 @@ describe('valley selection targets', () => {
   });
 
   it('keeps an unhoused night inhabitant selectable at the fire', () => {
-    const colony = { ...createColony(1), hour: 21, hutCount: 1 };
+    const colony = { ...withStandingHuts(createColony(1), 1), hour: 21 };
     expect(selectableTargets(colony).map(targetId)).toContain('agent:lina');
   });
 
@@ -123,7 +123,7 @@ describe('inspect view projection', () => {
     }
 
     const dryingOpen = selectInspectView(
-      { ...createColony(3), dryerBuilt: true },
+      withDryerBuilt(createColony(3)),
       { kind: 'post', job: 'drying' }
     );
     expect(dryingOpen?.kind).toBe('post');

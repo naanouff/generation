@@ -1751,3 +1751,38 @@ Livré :
 ## État après ces échanges
 
 Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection livrée (`SEL`), avec un contour d’un pixel d’écran, le survol, et un picking de hutte sur tout le corps. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Modèle de données par contrats et instances
+
+L’auteur demande s’il existe déjà un modèle de données, puis propose de structurer le jeu autour de contrats métier explicites : un logement avec `capacity` et `heat_bonus` dont hérite la hutte, et de même pour le feu, les ateliers de travail et les lieux de stockage.
+
+Décidé :
+
+- exprimer l’héritage et la spécialisation en TypeScript par **interfaces et composition de capacités** (`StructureArchetype`, `HousingContract`, `HeatSourceContract`, `WorkshopContract`, `StorageContract`, `ConstructibleContract`, plus `ResourceDef` et `AgeClassDef`) associées à un état d’instance pur et sérialisable dans `Colony` (`structures: StructureInstance[]`), sans classes mutables dans l’état ;
+- migrer sur ce socle le camp actuel d’étape 2 (huttes, séchoir, foyer, postes de travail, tas de stockage, habitants, ressources) **à règles et équilibrage constants**, en unifiant la source des stocks dans les dépôts et les coordonnées logiques du camp ;
+- garder `src/game/` intégralement hors de w3dts.
+
+Consigné :
+
+- plan du modèle de données : [gameplay/modele-donnees.md](gameplay/modele-donnees.md) ;
+- sprint prêt à lancer sur `feature/etape-2-gameplay` : [gameplay/sprint-modele-donnees.md](gameplay/sprint-modele-donnees.md) (`MOD-0` fait, `MOD-1` à `MOD-5` prêts).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` spécifié et sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Livraison du modèle de données
+
+L’auteur demande d’implémenter le sprint `MOD` dans la scène courante.
+
+Livré :
+
+- catalogue `src/game/model/` : ressources, classes d’âge, contrats de structures, preset du camp ;
+- `Colony.structures` comme seule source des huttes, du séchoir, du foyer, des postes, des chantiers et des stocks ;
+- systèmes, HUD, vues 3D et picking branchés sur ces instances, à règles d’étape 2 constantes ;
+- le poste de séchage reste une instance distincte du séchoir, pour ne pas déplacer la sélection ni la marche ;
+- `pnpm check`, Vitest, `pnpm build`, et session live : stocks, affectation, chantier, nuit en hutte, sélection et contour.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. La vallée s’ouvre avec `pnpm dev`.

@@ -17,6 +17,7 @@ Une partie va de la fin de l’été au premier jour du printemps. Le joueur aff
 - Plan d’architecture des systèmes : [architecture-systemes.md](architecture-systemes.md).
 - Sprint d’architecture des systèmes : [sprint-architecture-systemes.md](sprint-architecture-systemes.md) (`MAS` livré).
 - Sélection dans la vallée : [selection.md](selection.md). Sprint : [sprint-selection.md](sprint-selection.md) (`SEL` livré, contour d’un pixel d’écran et survol).
+- Modèle de données par contrats et instances : [modele-donnees.md](modele-donnees.md). Sprint : [sprint-modele-donnees.md](sprint-modele-donnees.md) (`MOD` livré).
 
 ## Plus tard
 

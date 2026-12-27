@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
-import { createColony } from '../../src/game/colony';
+import { createColony, housingPlacesOf, withDryerBuilt } from '../../src/game/colony';
 import { mergeModifiers, resolveModifiers } from '../../src/game/kernel/modifiers';
 
 describe('colony modifiers', () => {
@@ -11,7 +11,7 @@ describe('colony modifiers', () => {
     expect(modifiers.outdoorTempOffsetC).toBe(0);
     expect(modifiers.weatherOverride).toBeNull();
     expect(modifiers.fireWoodFactor).toBe(1);
-    expect(modifiers.housingPlaces).toBe(colony.hutCount * BALANCE.hutPlaces);
+    expect(modifiers.housingPlaces).toBe(housingPlacesOf(colony));
     expect(modifiers.unlockedJobs.has('drying')).toBe(false);
     expect(modifiers.unlockedJobs.has('gathering')).toBe(true);
     expect(modifiers.blockedJobs.size).toBe(0);
@@ -52,9 +52,8 @@ describe('colony modifiers', () => {
     const colony = createColony(3);
     const startDay = colony.coldSnap.startDay;
     const during = resolveModifiers({
-      ...colony,
+      ...withDryerBuilt(colony),
       day: startDay,
-      dryerBuilt: true,
       coldSnap: { ...colony.coldSnap, announced: true, choice: 'ration' },
     });
 

@@ -1,75 +1,104 @@
 import { BALANCE } from '../balance';
 import { isWorkHour, seasonForDay } from '../clock';
-import type { Colony, Job, Person } from '../colony';
-import { resolveModifiers } from '../kernel/modifiers';
+import {
+  fireLitOf,
+  fireOf,
+  homeAssignmentOf,
+  standingHousing,
+  structureById,
+  type Colony,
+  type Job,
+  type Person,
+} from '../colony';
+import { CAMP_POINTS } from '../model/campPreset';
+import { structureDef } from '../model/structures';
 import { outdoorTempC } from './climate';
 
-const FIRE = { x: 0, z: 0 };
 const FIRE_RALLY = { x: 1.35, z: 1.45 };
 const CAMP_IDLE = { x: 1.2, z: 1.1 };
-const JOB_POSTS: Record<Job, { x: number; z: number }> = {
-  gathering: { x: 11.5, z: 3.2 },
-  hunting: { x: 2.4, z: 12.4 },
-  wood: { x: -7.8, z: 1.8 },
-  drying: { x: -3.8, z: 7.4 },
-  building: { x: 3.6, z: 6.8 },
-};
 
 export function fireWarmthC(distanceM: number, fireLit: boolean): number {
-  if (!fireLit || distanceM > BALANCE.fireWarmthRadiusM) return 0;
-  const t = Math.max(0, distanceM) / BALANCE.fireWarmthRadiusM;
-  return BALANCE.fireWarmthNearC + (BALANCE.fireWarmthFarC - BALANCE.fireWarmthNearC) * t;
+  const source = structureDef('campfire')?.heatSource;
+  const radiusM = source?.radiusM ?? BALANCE.fireWarmthRadiusM;
+  const heatNearC = source?.heatNearC ?? BALANCE.fireWarmthNearC;
+  const heatFarC = source?.heatFarC ?? BALANCE.fireWarmthFarC;
+  if (!fireLit || distanceM > radiusM) return 0;
+  const t = Math.max(0, distanceM) / radiusM;
+  return heatNearC + (heatFarC - heatNearC) * t;
 }
 
 export function feltTempC(colony: Colony, person: Person): number {
-  const housed = hasHutPlace(colony, person);
+  const home = homeAssignmentOf(colony, person.id);
   const night = !isWorkHour(colony.hour);
-  const indoors = housed && night;
-  const hut = indoors ? BALANCE.hutWarmthC : 0;
-  const fire = fireWarmthC(distanceToFire(colony, person), fireWarms(colony, indoors));
+  const indoors = Boolean(home) && night;
+  const housing = home ? (structureDef(home.kind)?.housing?.heatBonusC ?? 0) : 0;
+  const hut = indoors ? housing : 0;
+  const fire = fireWarmthAt(colony, person, fireWarms(colony, indoors));
   return outdoorTempC(colony) + person.clothingWarmthC + hut + fire;
 }
 
 function fireWarms(colony: Colony, indoors: boolean): boolean {
-  if (!colony.fireLit) return false;
-  if (seasonForDay(colony.day) !== 'lateSummer') return true;
+  if (!fireLitOf(colony)) return false;
+  const source = structureDef(fireOf(colony)?.kind ?? 'campfire')?.heatSource;
+  const season = seasonForDay(colony.day);
+  if (!source?.nightOnlySeasons.includes(season)) return true;
   if (isWorkHour(colony.hour)) return false;
   return !indoors;
 }
 
-function distanceToFire(colony: Colony, person: Person): number {
-  const point =
-    isWorkHour(colony.hour) && person.job
-      ? JOB_POSTS[person.job]
-      : isWorkHour(colony.hour)
-        ? CAMP_IDLE
-        : FIRE_RALLY;
-  return Math.hypot(point.x - FIRE.x, point.z - FIRE.z);
+function fireWarmthAt(colony: Colony, person: Person, warms: boolean): number {
+  if (!warms) return 0;
+  let warmth = 0;
+  const point = personPoint(colony, person);
+  for (const structure of colony.structures) {
+    const source = structureDef(structure.kind)?.heatSource;
+    if (!source || structure.state !== 'standing' || structure.lit !== true) continue;
+    const distance = Math.hypot(point.x - structure.position.x, point.z - structure.position.z);
+    warmth += fireWarmthFrom(source, distance);
+  }
+  return warmth;
+}
+
+function fireWarmthFrom(
+  source: { radiusM: number; heatNearC: number; heatFarC: number },
+  distanceM: number
+): number {
+  if (distanceM > source.radiusM) return 0;
+  const t = Math.max(0, distanceM) / source.radiusM;
+  return source.heatNearC + (source.heatFarC - source.heatNearC) * t;
+}
+
+function personPoint(colony: Colony, person: Person): { x: number; z: number } {
+  if (isWorkHour(colony.hour) && person.job) {
+    return structureById(colony, `post:${person.job}`)?.position ?? CAMP_POINTS.posts[person.job];
+  }
+  if (isWorkHour(colony.hour)) return CAMP_IDLE;
+  return FIRE_RALLY;
 }
 
 export function hutIndexOf(colony: Colony, person: Person): number | null {
-  const place = hutPlaceOf(colony, person);
-  if (place === null) return null;
-  return Math.floor(place / BALANCE.hutPlaces);
+  const home = homeAssignmentOf(colony, person.id);
+  if (!home) return null;
+  const homes = standingHousing(colony);
+  const index = homes.findIndex((entry) => entry.id === home.id);
+  return index >= 0 ? index : null;
 }
 
 export function hutSlotOf(colony: Colony, person: Person): number {
-  const place = hutPlaceOf(colony, person);
-  if (place === null) return 0;
-  return place % BALANCE.hutPlaces;
-}
-
-function hasHutPlace(colony: Colony, person: Person): boolean {
-  return hutPlaceOf(colony, person) !== null;
-}
-
-function hutPlaceOf(colony: Colony, person: Person): number | null {
-  const places = resolveModifiers(colony).housingPlaces;
-  let index = 0;
+  const home = homeAssignmentOf(colony, person.id);
+  if (!home) return 0;
+  const capacity = structureDef(home.kind)?.housing?.capacity ?? BALANCE.hutPlaces;
+  let occupied = 0;
   for (const other of colony.people) {
     if (!other.alive) continue;
-    if (other.id === person.id) return index < places ? index : null;
-    index += 1;
+    const assigned = homeAssignmentOf(colony, other.id);
+    if (assigned?.id !== home.id) continue;
+    if (other.id === person.id) return occupied % capacity;
+    occupied += 1;
   }
-  return null;
+  return 0;
+}
+
+export function jobPostPosition(colony: Colony, job: Job): { x: number; z: number } {
+  return structureById(colony, `post:${job}`)?.position ?? CAMP_POINTS.posts[job];
 }

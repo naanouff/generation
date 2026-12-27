@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assignJob, createColony } from '../../src/game/colony';
+import { assignJob, createColony, withDryerBuilt } from '../../src/game/colony';
 import { createGame } from '../../src/game/step';
 import { selectHudView } from '../../src/hud/hudView';
 
@@ -28,8 +28,7 @@ describe('hud view projection', () => {
   it('shows the dryer job after the dryer exists, and a generic dilemma with choices when an event is announced', () => {
     const colony = createColony(7);
     const announced = selectHudView({
-      ...colony,
-      dryerBuilt: true,
+      ...withDryerBuilt(colony),
       paused: true,
       pauseReason: 'event',
       day: colony.coldSnap.startDay - 1,

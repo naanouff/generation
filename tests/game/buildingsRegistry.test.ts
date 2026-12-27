@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { createColony } from '../../src/game/colony';
+import {
+  activeConstructionSite,
+  createColony,
+  stocksOf,
+  withDryerBuilt,
+  withStandingHuts,
+} from '../../src/game/colony';
 import {
   BUILDING_DEFS,
   canStartConstruction,
@@ -31,24 +37,22 @@ describe('building registry', () => {
       maxCount: 1,
       housingPlaces: 0,
       unlocksJobs: [],
-      countOf: () => 0,
-      complete: (colony) => colony,
     });
 
     const colony = createColony(1);
     expect(canStartConstruction(colony, 'workshop')).toBe(true);
 
     const started = startConstruction(colony, 'workshop');
-    expect(started.site?.kind).toBe('workshop');
-    expect(started.site?.required).toBe(2);
-    expect(started.stocks.wood).toBe(colony.stocks.wood - 8);
+    expect(activeConstructionSite(started)?.kind).toBe('workshop');
+    expect(activeConstructionSite(started)?.required).toBe(2);
+    expect(stocksOf(started).wood).toBe(stocksOf(colony).wood - 8);
   });
 
   it('unlocks drying and adds housing places through modifiers when buildings stand', () => {
     const colony = createColony(1);
     expect(resolveModifiers(colony).unlockedJobs.has('drying')).toBe(false);
 
-    const withDryer = resolveModifiers({ ...colony, dryerBuilt: true, hutCount: 3 });
+    const withDryer = resolveModifiers(withStandingHuts(withDryerBuilt(colony), 3));
     expect(withDryer.unlockedJobs.has('drying')).toBe(true);
     expect(withDryer.housingPlaces).toBe(9);
   });

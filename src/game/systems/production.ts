@@ -1,7 +1,17 @@
 import { BALANCE } from '../balance';
 import { seasonForDay, type Season } from '../clock';
-import type { Colony, Job } from '../colony';
+import {
+  addStock,
+  fireOf,
+  stocksOf,
+  takeStock,
+  withFireLit,
+  type Colony,
+  type Job,
+} from '../colony';
 import { resolveModifiers } from '../kernel/modifiers';
+import { RESOURCE_DEFS, type ResourceId } from '../model/resources';
+import { isStorageArchetype, structureDef } from '../model/structures';
 import { eatRations, workYield } from './needs';
 import { rngInt, type Rng } from '../rng';
 
@@ -16,12 +26,8 @@ export function woodYield(snow: boolean): number {
 }
 
 export function fireWoodCost(season: Season, coldSnap: boolean): number {
-  const base =
-    season === 'lateSummer'
-      ? BALANCE.fireWoodSummer
-      : season === 'autumn'
-        ? BALANCE.fireWoodAutumn
-        : BALANCE.fireWoodWinter;
+  const source = structureDef('campfire')?.heatSource;
+  const base = source?.dailyFuelBySeason[season] ?? seasonalFuelFallback(season);
   return coldSnap ? base * BALANCE.coldSnapFireFactor : base;
 }
 
@@ -54,16 +60,13 @@ export function estimateJobDailyGain(colony: Colony, job: Job): number {
     const snow = season === 'winter' || modifiers.weatherOverride === 'snow';
     return woodYield(snow) * yieldSum;
   }
-  if (job === 'drying') return BALANCE.dryerBatch * yieldSum;
+  if (job === 'drying') return dryerBatch(colony) * yieldSum;
   return yieldSum;
 }
 
 export function gather(colony: Colony, season: Season): Colony {
   const gained = gatheringYield(season) * assignedYield(colony, 'gathering');
-  return {
-    ...colony,
-    stocks: { ...colony.stocks, fresh: colony.stocks.fresh + gained },
-  };
+  return addStock(colony, 'fresh', gained);
 }
 
 export function hunt(colony: Colony, season: Season, blocked: boolean): Colony {
@@ -75,33 +78,19 @@ export function hunt(colony: Colony, season: Season, blocked: boolean): Colony {
     rng = rolled.rng;
     gained += rolled.amount * workYield(person);
   }
-  return {
-    ...colony,
-    rng,
-    stocks: { ...colony.stocks, fresh: colony.stocks.fresh + gained },
-  };
+  return addStock({ ...colony, rng }, 'fresh', gained);
 }
 
 export function chopWood(colony: Colony, snow: boolean): Colony {
   const gained = woodYield(snow) * assignedYield(colony, 'wood');
-  return {
-    ...colony,
-    stocks: { ...colony.stocks, wood: colony.stocks.wood + gained },
-  };
+  return addStock(colony, 'wood', gained);
 }
 
 export function dry(colony: Colony): Colony {
   if (!resolveModifiers(colony).unlockedJobs.has('drying')) return colony;
-  const batch = BALANCE.dryerBatch * assignedYield(colony, 'drying');
-  const converted = Math.min(colony.stocks.fresh, batch);
-  return {
-    ...colony,
-    stocks: {
-      ...colony.stocks,
-      fresh: colony.stocks.fresh - converted,
-      dried: colony.stocks.dried + converted,
-    },
-  };
+  const batch = dryerBatch(colony) * assignedYield(colony, 'drying');
+  const converted = Math.min(stocksOf(colony).fresh, batch);
+  return addStock(takeStock(colony, 'fresh', converted), 'dried', converted);
 }
 
 export function consumeFood(colony: Colony): Colony {
@@ -109,26 +98,31 @@ export function consumeFood(colony: Colony): Colony {
 }
 
 export function spoilFresh(colony: Colony): Colony {
+  const spoilRate = RESOURCE_DEFS.fresh.spoilRatePerDay;
   return {
     ...colony,
-    stocks: {
-      ...colony.stocks,
-      fresh: colony.stocks.fresh * (1 - BALANCE.freshSpoilRate),
-    },
+    structures: colony.structures.map((structure) => {
+      if (structure.state !== 'standing' || !structure.stored) return structure;
+      const def = structureDef(structure.kind);
+      if (!def || !isStorageArchetype(def) || !def.storage.acceptedResources.includes('fresh')) {
+        return structure;
+      }
+      const factor = def.storage.spoilFactor;
+      const fresh = (structure.stored.fresh ?? 0) * (1 - spoilRate * factor);
+      return { ...structure, stored: { ...structure.stored, fresh } };
+    }),
   };
 }
 
 export function burnFire(colony: Colony, fireWoodFactor: number): { colony: Colony; fireLit: boolean } {
+  const fire = fireOf(colony);
+  const fuel = (structureDef(fire?.kind ?? 'campfire')?.heatSource?.fuelResource ?? 'wood') as ResourceId;
   const cost = fireWoodCost(seasonForDay(colony.day), false) * fireWoodFactor;
-  if (colony.stocks.wood + 1e-9 < cost) {
-    return { colony: { ...colony, fireLit: false }, fireLit: false };
+  if (stocksOf(colony)[fuel] + 1e-9 < cost) {
+    return { colony: withFireLit(colony, false), fireLit: false };
   }
   return {
-    colony: {
-      ...colony,
-      fireLit: true,
-      stocks: { ...colony.stocks, wood: colony.stocks.wood - cost },
-    },
+    colony: withFireLit(takeStock(colony, fuel, cost), true),
     fireLit: true,
   };
 }
@@ -142,3 +136,15 @@ export const applyProduction = {
   dry,
   burnFire,
 };
+
+function dryerBatch(colony: Colony): number {
+  const dryer = colony.structures.find((structure) => structure.kind === 'dryer' && structure.state === 'standing');
+  const recipe = dryer ? structureDef(dryer.kind)?.workshop?.recipe : structureDef('dryer')?.workshop?.recipe;
+  return recipe?.outputs?.dried ?? BALANCE.dryerBatch;
+}
+
+function seasonalFuelFallback(season: Season): number {
+  if (season === 'lateSummer') return BALANCE.fireWoodSummer;
+  if (season === 'autumn') return BALANCE.fireWoodAutumn;
+  return BALANCE.fireWoodWinter;
+}

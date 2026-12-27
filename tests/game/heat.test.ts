@@ -1,11 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
 import { feltTempC, fireWarmthC, hutIndexOf } from '../../src/game/heat';
 import { outdoorTempC } from '../../src/game/climate';
-import { assignJob } from '../../src/game/colony';
+import { assignJob, homeAssignmentOf, withStandingHuts } from '../../src/game/colony';
+import { registerStructureDef, resetStructureDefs } from '../../src/game/model/structures';
 import { createGame } from '../../src/game/step';
 
 describe('heat bonuses', () => {
+  afterEach(() => {
+    resetStructureDefs();
+  });
+
   it('adds no clothing warmth while the inhabitants wear only a slip', () => {
     const colony = createGame(5);
     expect(colony.people.every((person) => person.clothingWarmthC === 0)).toBe(true);
@@ -47,7 +52,7 @@ describe('heat bonuses', () => {
   });
 
   it('still warms by the campfire on a late-summer night', () => {
-    const colony = { ...createGame(5), hutCount: 0 };
+    const colony = withStandingHuts(createGame(5), 0);
     const idle = colony.people[0]!;
     const night = feltTempC({ ...colony, day: 2, hour: 22 }, idle);
     const outdoor = outdoorTempC({ ...colony, day: 2, hour: 22 });
@@ -74,8 +79,7 @@ describe('heat bonuses', () => {
   it('leaves an inhabitant without a hut when every place is taken', () => {
     const colony = createGame(5);
     const crowded = {
-      ...colony,
-      hutCount: 1,
+      ...withStandingHuts(colony, 1),
       people: [
         ...colony.people,
         { ...colony.people[0]!, id: 'extra', name: 'Extra' },
@@ -84,5 +88,27 @@ describe('heat bonuses', () => {
     expect(hutIndexOf(crowded, crowded.people[2]!)).toBe(0);
     expect(hutIndexOf(crowded, crowded.people[3]!)).toBeNull();
     expect(hutIndexOf(crowded, crowded.people[6]!)).toBeNull();
+  });
+
+  it('warms occupants of two standing housings by each housing heatBonusC', () => {
+    registerStructureDef({
+      kind: 'longhouse',
+      housing: { capacity: 3, heatBonusC: 18 },
+      constructible: { cost: { wood: 20 }, buildPoints: 6, maxCount: 1 },
+    });
+    const colony = {
+      ...createGame(5),
+      day: 6,
+      hour: 22,
+      structures: createGame(5).structures.map((structure) =>
+        structure.id === 'hut:1' ? { ...structure, kind: 'longhouse' } : structure
+      ),
+    };
+    const hutOccupant = colony.people[0]!;
+    const longhouseOccupant = colony.people[3]!;
+
+    expect(homeAssignmentOf(colony, hutOccupant.id)?.id).toBe('hut:0');
+    expect(homeAssignmentOf(colony, longhouseOccupant.id)?.kind).toBe('longhouse');
+    expect(feltTempC(colony, longhouseOccupant) - feltTempC(colony, hutOccupant)).toBeCloseTo(8, 5);
   });
 });

@@ -1,4 +1,4 @@
-import type { Colony, Job } from '../game/colony';
+import { activeConstructionSite, structureById, type Colony, type Job } from '../game/colony';
 import { isTargetSelectable, targetId, type SelectionTarget } from './selection';
 
 export type OutlineSubject =
@@ -14,16 +14,19 @@ export function outlineSubject(colony: Colony, target: SelectionTarget): Outline
   if (!isTargetSelectable(colony, target)) return null;
   if (target.kind === 'agent') return { kind: 'agent', id: target.id };
   if (target.kind === 'hut') {
-    return target.index < colony.hutCount
+    return structureById(colony, `hut:${target.index}`)?.state === 'standing'
       ? { kind: 'hut', index: target.index }
       : { kind: 'plot', plot: 'hut' };
   }
   if (target.kind === 'dryer') {
-    return colony.dryerBuilt ? { kind: 'dryer' } : { kind: 'plot', plot: 'dryer' };
+    return structureById(colony, 'dryer')?.state === 'standing'
+      ? { kind: 'dryer' }
+      : { kind: 'plot', plot: 'dryer' };
   }
   if (target.kind === 'site') {
-    if (colony.site?.kind === 'hut' || colony.site?.kind === 'dryer') {
-      return { kind: 'ghost', building: colony.site.kind };
+    const site = activeConstructionSite(colony);
+    if (site?.kind === 'hut' || site?.kind === 'dryer') {
+      return { kind: 'ghost', building: site.kind };
     }
     return null;
   }

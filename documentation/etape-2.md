@@ -1,10 +1,11 @@
 # Étape 2 — Spécification
 
-**Statut :** ouverte, saison jouable, sélection livrée (`SEL`), rejouabilité encore faible (`MGP-6`)  
+**Statut :** ouverte, saison jouable, sélection livrée (`SEL`), modèle de données livré (`MOD`), rejouabilité encore faible (`MGP-6`)  
 **Cadrage :** [cadrage.md](cadrage.md)  
 **Roadmap :** [roadmap.md](roadmap.md)  
 **Sprint :** [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md)  
 **Sélection :** [gameplay/selection.md](gameplay/selection.md), sprint [gameplay/sprint-selection.md](gameplay/sprint-selection.md)  
+**Modèle de données :** [gameplay/modele-donnees.md](gameplay/modele-donnees.md), sprint [gameplay/sprint-modele-donnees.md](gameplay/sprint-modele-donnees.md)  
 **Dossier :** [gameplay/](gameplay/README.md)
 
 La maquette DA de l’étape 1 est validée. Cette spécification dit quelles règles de jeu la maquette gameplay doit faire sentir. Les chiffres retenus vivent dans `src/game/balance.ts`. La faim redescend de 25 par jour quand la ration est couverte. Le froid redescend de 30. La chasse d’hiver tire entre 0 et 4.

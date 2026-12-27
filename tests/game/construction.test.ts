@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
 import { GAME_DAY_SECONDS } from '../../src/game/clock';
-import { assignJob, createColony } from '../../src/game/colony';
+import {
+  activeConstructionSite,
+  assignJob,
+  createColony,
+  standingCount,
+  stocksOf,
+  structureById,
+} from '../../src/game/colony';
 import { advanceConstruction, startConstruction } from '../../src/game/construction';
+import { resolveModifiers } from '../../src/game/kernel/modifiers';
 import { createGame, tickGame } from '../../src/game/step';
 
 describe('camp construction', () => {
@@ -13,30 +21,43 @@ describe('camp construction', () => {
     expect(BALANCE.dryerPoints).toBe(3);
 
     const colony = createColony(1);
-    expect(colony.stocks.wood).toBe(25);
-    expect(colony.hutCount).toBe(2);
-    expect(colony.dryerBuilt).toBe(false);
+    expect(stocksOf(colony).wood).toBe(25);
+    expect(standingCount(colony, 'hut')).toBe(2);
+    expect(structureById(colony, 'dryer')?.state).toBe('plot');
 
     const hutSite = startConstruction(colony, 'hut');
-    expect(hutSite.stocks.wood).toBe(10);
-    expect(hutSite.site?.kind).toBe('hut');
-    expect(hutSite.site?.points).toBe(0);
+    expect(stocksOf(hutSite).wood).toBe(10);
+    expect(activeConstructionSite(hutSite)?.kind).toBe('hut');
+    expect(activeConstructionSite(hutSite)?.points).toBe(0);
+    expect(structureById(hutSite, 'hut:2')?.state).toBe('site');
 
     const dryerSite = startConstruction(colony, 'dryer');
-    expect(dryerSite.stocks.wood).toBe(15);
-    expect(dryerSite.site?.kind).toBe('dryer');
+    expect(stocksOf(dryerSite).wood).toBe(15);
+    expect(activeConstructionSite(dryerSite)?.kind).toBe('dryer');
+    expect(structureById(dryerSite, 'dryer')?.state).toBe('site');
   });
 
   it('raises the site with builder points, then places the hut', () => {
     let colony = startConstruction(createColony(1), 'hut');
     colony = assignJob(colony, 'building', 2);
     colony = advanceConstruction(colony);
-    expect(colony.site?.points).toBe(2);
-    expect(colony.hutCount).toBe(2);
+    expect(activeConstructionSite(colony)?.points).toBe(2);
+    expect(standingCount(colony, 'hut')).toBe(2);
 
     colony = advanceConstruction(colony);
-    expect(colony.hutCount).toBe(3);
-    expect(colony.site).toBeNull();
+    expect(standingCount(colony, 'hut')).toBe(3);
+    expect(structureById(colony, 'hut:2')?.state).toBe('standing');
+    expect(activeConstructionSite(colony)).toBeNull();
+  });
+
+  it('unlocks the dryer workshop job only after the dryer plot stands', () => {
+    let colony = startConstruction(createColony(1), 'dryer');
+    colony = assignJob(colony, 'building', 4);
+    expect(resolveModifiers(colony).unlockedJobs.has('drying')).toBe(false);
+
+    colony = advanceConstruction(colony);
+    expect(structureById(colony, 'dryer')?.state).toBe('standing');
+    expect(resolveModifiers(colony).unlockedJobs.has('drying')).toBe(true);
   });
 
   it('raises the site during the work day, before the night report', () => {
@@ -45,7 +66,7 @@ describe('camp construction', () => {
     game = tickGame(game, GAME_DAY_SECONDS * (6 / 24));
     expect(game.day).toBe(1);
     expect(game.hour).toBeGreaterThan(12);
-    expect(game.site?.points).toBeGreaterThan(0);
-    expect(game.hutCount).toBe(2);
+    expect(activeConstructionSite(game)?.points).toBeGreaterThan(0);
+    expect(standingCount(game, 'hut')).toBe(2);
   });
 });

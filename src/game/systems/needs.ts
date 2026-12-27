@@ -1,20 +1,28 @@
 import { BALANCE } from '../balance';
-import type { Colony, Person } from '../colony';
+import {
+  stocksOf,
+  takeStock,
+  withFireLit,
+  type Colony,
+  type Person,
+} from '../colony';
 import { livingPeople } from '../colony';
 import { resolveModifiers } from '../kernel/modifiers';
+import { AGE_CLASS_DEFS } from '../model/inhabitants';
 import { feltTempC } from './thermal';
 
 export function dailyRationNeed(person: Person, colony?: Colony): number {
   if (!person.alive) return 0;
   const plan = colony ? resolveModifiers(colony).rationPlan : null;
   if (plan) return plan.intake;
-  return person.age === 'child' ? BALANCE.childRation : BALANCE.adultRation;
+  return AGE_CLASS_DEFS[person.age].dailyRation;
 }
 
 export function workYield(person: Person): number {
-  if (!person.alive || person.age === 'child') return 0;
-  const base = person.age === 'adult' ? BALANCE.adultYield : BALANCE.adolescentYield;
-  return person.hunger > BALANCE.hungerYieldThreshold ? base / 2 : base;
+  if (!person.alive) return 0;
+  const age = AGE_CLASS_DEFS[person.age];
+  if (!age.canWork) return 0;
+  return person.hunger > BALANCE.hungerYieldThreshold ? age.workYield / 2 : age.workYield;
 }
 
 export function applyNeedsForHours(colony: Colony, hours: number): Colony {
@@ -66,8 +74,9 @@ function applyNeedsStep(colony: Colony, hours: number): Colony['people'] {
 }
 
 export function eatRations(colony: Colony, _days = 1): Colony {
-  let fresh = colony.stocks.fresh;
-  let dried = colony.stocks.dried;
+  const stocks = stocksOf(colony);
+  let fresh = stocks.fresh;
+  let dried = stocks.dried;
   const plan = resolveModifiers(colony).rationPlan;
   const people = colony.people.map((person) => {
     if (!person.alive) return person;
@@ -85,11 +94,7 @@ export function eatRations(colony: Colony, _days = 1): Colony {
     return { ...person, hunger };
   });
 
-  return {
-    ...colony,
-    people,
-    stocks: { ...colony.stocks, fresh, dried },
-  };
+  return takeStock(takeStock({ ...colony, people }, 'fresh', stocks.fresh - fresh), 'dried', stocks.dried - dried);
 }
 
 export function tickHealth(colony: Colony): Colony {
@@ -110,7 +115,7 @@ export function tickHealth(colony: Colony): Colony {
 }
 
 export function applyCold(colony: Colony, fireLit: boolean): Colony {
-  return { ...colony, fireLit };
+  return withFireLit(colony, fireLit);
 }
 
 export const applyNeeds = {
@@ -123,7 +128,8 @@ function clampNeed(value: number): number {
 }
 
 export function totalRations(colony: Colony): number {
-  return colony.stocks.fresh + colony.stocks.dried;
+  const stocks = stocksOf(colony);
+  return stocks.fresh + stocks.dried;
 }
 
 export function livingCount(colony: Colony): number {

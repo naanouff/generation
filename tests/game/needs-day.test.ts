@@ -1,15 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
 import { GAME_DAY_SECONDS } from '../../src/game/clock';
-import { assignJob } from '../../src/game/colony';
+import { assignJob, fireLitOf, stocksOf, withFireLit, withStocks } from '../../src/game/colony';
 import { createGame, resolveDay, tickGame } from '../../src/game/step';
 
 describe('inhabitant stats after a day', () => {
   it('raises hunger when the colony ends the day without rations', () => {
-    const game = {
-      ...createGame(4),
-      stocks: { fresh: 0, dried: 0, wood: 25 },
-    };
+    const game = withStocks(createGame(4), { fresh: 0, dried: 0, wood: 25 });
 
     const next = resolveDay(game);
 
@@ -18,10 +15,8 @@ describe('inhabitant stats after a day', () => {
 
   it('raises cold in autumn when the fire has no wood', () => {
     const game = {
-      ...assignJob(createGame(4), 'gathering', 1),
+      ...withFireLit(withStocks(assignJob(createGame(4), 'gathering', 1), { fresh: 20, dried: 0, wood: 0 }), false),
       day: 6,
-      fireLit: false,
-      stocks: { fresh: 20, dried: 0, wood: 0 },
     };
 
     const next = tickGame(game, GAME_DAY_SECONDS / 2);
@@ -31,7 +26,7 @@ describe('inhabitant stats after a day', () => {
 
   it('raises hunger during the day even when rations remain in stock', () => {
     const game = createGame(4);
-    expect(game.stocks.fresh).toBeGreaterThan(0);
+    expect(stocksOf(game).fresh).toBeGreaterThan(0);
 
     const next = tickGame(game, GAME_DAY_SECONDS / 2);
 
@@ -81,7 +76,7 @@ describe('inhabitant stats after a day', () => {
 
     game = tickGame(game, GAME_DAY_SECONDS / 4);
 
-    expect(game.fireLit).toBe(true);
+    expect(fireLitOf(game)).toBe(true);
     expect(game.people.every((person) => person.cold < beforeNight)).toBe(true);
   });
 

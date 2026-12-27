@@ -1,10 +1,19 @@
 import { BALANCE } from '../game/balance';
 import { isWorkHour, seasonForDay } from '../game/clock';
-import { JOBS, type Colony, type Job } from '../game/colony';
+import {
+  activeConstructionSite,
+  fireLitOf,
+  JOBS,
+  standingCount,
+  structureById,
+  type Colony,
+  type Job,
+} from '../game/colony';
 import { feltTempC, hutIndexOf } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
+import { structureDef } from '../game/model/structures';
 import { estimateJobDailyGain, fireWoodCost } from '../game/production';
-import { BUILDING_DEFS, canStartConstruction } from '../game/systems/buildings';
+import { canStartConstruction } from '../game/systems/buildings';
 import { colonyView } from './colonyView';
 
 export type SelectionTarget =
@@ -102,7 +111,7 @@ export function selectableTargets(colony: Colony): SelectionTarget[] {
     if (hutSelectable(colony, index)) targets.push({ kind: 'hut', index });
   }
   if (dryerSelectable(colony)) targets.push({ kind: 'dryer' });
-  if (colony.site) targets.push({ kind: 'site' });
+  if (activeConstructionSite(colony)) targets.push({ kind: 'site' });
   targets.push({ kind: 'fire' });
   for (const job of JOBS) targets.push({ kind: 'post', job });
   return targets;
@@ -130,12 +139,15 @@ function agentSelectable(colony: Colony, id: string): boolean {
 }
 
 function hutSelectable(colony: Colony, index: 0 | 1 | 2): boolean {
-  if (index < colony.hutCount) return true;
-  return index === 2 && colony.hutCount < BALANCE.maxHuts && colony.site?.kind !== 'hut';
+  const hut = structureById(colony, `hut:${index}`);
+  if (!hut) return false;
+  if (hut.state === 'standing') return true;
+  return index === 2 && hut.state === 'plot' && standingCount(colony, 'hut') < BALANCE.maxHuts;
 }
 
 function dryerSelectable(colony: Colony): boolean {
-  return colony.dryerBuilt || colony.site?.kind !== 'dryer';
+  const dryer = structureById(colony, 'dryer');
+  return dryer?.state === 'standing' || dryer?.state === 'plot';
 }
 
 function inspectAgent(colony: Colony, id: string): InspectView | null {
@@ -158,55 +170,61 @@ function inspectAgent(colony: Colony, id: string): InspectView | null {
 }
 
 function inspectHut(colony: Colony, index: 0 | 1 | 2): InspectView {
-  const def = BUILDING_DEFS.hut!;
-  const standing = index < colony.hutCount;
+  const hut = structureById(colony, `hut:${index}`);
+  const def = structureDef(hut?.kind ?? 'hut');
+  const standing = hut?.state === 'standing';
   return {
     kind: 'hut',
     index,
     standing,
-    places: BALANCE.hutPlaces,
+    places: def?.housing?.capacity ?? BALANCE.hutPlaces,
     occupants: standing
       ? colony.people.filter((person) => person.alive && hutIndexOf(colony, person) === index).map((person) => person.name)
       : [],
-    warmthC: BALANCE.hutWarmthC,
-    woodCost: def.wood,
-    points: def.points,
+    warmthC: def?.housing?.heatBonusC ?? BALANCE.hutWarmthC,
+    woodCost: def?.constructible?.cost.wood ?? BALANCE.hutWood,
+    points: def?.constructible?.buildPoints ?? BALANCE.hutPoints,
     canBuild: !standing && canStartConstruction(colony, 'hut'),
   };
 }
 
 function inspectDryer(colony: Colony): InspectView {
-  const def = BUILDING_DEFS.dryer!;
+  const dryer = structureById(colony, 'dryer');
+  const def = structureDef('dryer');
+  const standing = dryer?.state === 'standing';
   return {
     kind: 'dryer',
-    standing: colony.dryerBuilt,
-    unlocksDrying: colony.dryerBuilt,
-    woodCost: def.wood,
-    points: def.points,
-    canBuild: !colony.dryerBuilt && canStartConstruction(colony, 'dryer'),
+    standing,
+    unlocksDrying: standing,
+    woodCost: def?.constructible?.cost.wood ?? BALANCE.dryerWood,
+    points: def?.constructible?.buildPoints ?? BALANCE.dryerPoints,
+    canBuild: !standing && canStartConstruction(colony, 'dryer'),
   };
 }
 
 function inspectSite(colony: Colony): InspectView | null {
-  if (!colony.site) return null;
-  const def = BUILDING_DEFS[colony.site.kind];
+  const site = activeConstructionSite(colony);
+  if (!site) return null;
+  const def = structureDef(site.kind);
   return {
     kind: 'site',
-    building: colony.site.kind,
-    progress: colony.site.points / colony.site.required,
-    woodReserved: def?.wood ?? 0,
+    building: site.kind,
+    progress: site.required > 0 ? site.points / site.required : 0,
+    woodReserved: def?.constructible?.cost.wood ?? 0,
   };
 }
 
 function inspectFire(colony: Colony): InspectView {
   const modifiers = resolveModifiers(colony);
+  const fire = structureById(colony, 'fire');
+  const source = structureDef(fire?.kind ?? 'campfire')?.heatSource;
   return {
     kind: 'fire',
-    lit: colony.fireLit,
+    lit: fireLitOf(colony),
     woodCost: fireWoodCost(seasonForDay(colony.day), false) * modifiers.fireWoodFactor,
-    radiusM: BALANCE.fireWarmthRadiusM,
-    warmthNearC: BALANCE.fireWarmthNearC,
-    warmthFarC: BALANCE.fireWarmthFarC,
+    radiusM: source?.radiusM ?? BALANCE.fireWarmthRadiusM,
+    warmthNearC: source?.heatNearC ?? BALANCE.fireWarmthNearC,
+    warmthFarC: source?.heatFarC ?? BALANCE.fireWarmthFarC,
   };
 }
 
@@ -228,4 +246,3 @@ function inspectPost(colony: Colony, job: Job): InspectView {
     blocked,
   };
 }
-

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { assignJob, createColony } from '../../src/game/colony';
+import {
+  assignJob,
+  createColony,
+  withConstructionSite,
+  withStandingHuts,
+  withStocks,
+} from '../../src/game/colony';
 import { colonyView } from '../../src/gameView/colonyView';
 
 describe('colony view mapping', () => {
@@ -24,9 +30,8 @@ describe('colony view mapping', () => {
   it('sends an unhoused inhabitant to the fire at night', () => {
     const colony = createColony(1);
     const night = colonyView({
-      ...colony,
+      ...withStandingHuts(colony, 1),
       hour: 21,
-      hutCount: 1,
     });
     expect(night.people[0]?.intent.kind).toBe('hut');
     expect(night.people[3]?.intent.kind).toBe('fire');
@@ -51,21 +56,12 @@ describe('colony view mapping', () => {
 
   it('scales wood and food piles with the stock, shows a rising site, and hides a dead inhabitant', () => {
     const colony = createColony(1);
-    const empty = colonyView({
-      ...colony,
-      stocks: { fresh: 0, dried: 0, wood: 0 },
-    });
-    const full = colonyView({
-      ...colony,
-      stocks: { fresh: 40, dried: 10, wood: 50 },
-    });
+    const empty = colonyView(withStocks(colony, { fresh: 0, dried: 0, wood: 0 }));
+    const full = colonyView(withStocks(colony, { fresh: 40, dried: 10, wood: 50 }));
     expect(full.woodScale).toBeGreaterThan(empty.woodScale);
     expect(full.foodScale).toBeGreaterThan(empty.foodScale);
 
-    const building = colonyView({
-      ...colony,
-      site: { kind: 'hut', points: 2, required: 4 },
-    });
+    const building = colonyView(withConstructionSite(colony, 'hut', 2));
     expect(building.site?.progress).toBe(0.5);
     expect(building.hutCount).toBe(2);
 

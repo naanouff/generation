@@ -1,9 +1,11 @@
 import { seasonForDay, type Season } from '../game/clock';
-import { JOBS, livingPeople, livingWorkers, type Colony, type Job } from '../game/colony';
+import { JOBS, livingPeople, livingWorkers, stocksOf, type Colony, type Job } from '../game/colony';
 import { outdoorTempC } from '../game/climate';
 import { feltTempC } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
-import { BUILDING_DEFS, canStartConstruction } from '../game/systems/buildings';
+import type { Stocks } from '../game/model/resources';
+import { isConstructibleArchetype, STRUCTURE_DEFS } from '../game/model/structures';
+import { canStartConstruction } from '../game/systems/buildings';
 import { pendingDilemma } from '../game/systems/events';
 import { estimateJobDailyGain } from '../game/production';
 
@@ -55,7 +57,7 @@ export type HudView = {
   outdoorTempC: number;
   paused: boolean;
   speed: Colony['speed'];
-  stocks: Colony['stocks'];
+  stocks: Stocks;
   jobs: HudJobView[];
   people: HudPersonView[];
   buildings: HudBuildingView[];
@@ -85,7 +87,7 @@ export function selectHudView(colony: Colony): HudView {
     outdoorTempC: outdoorTempC(colony),
     paused: colony.paused,
     speed: colony.speed,
-    stocks: colony.stocks,
+    stocks: stocksOf(colony),
     jobs: JOBS.filter((job) => modifiers.unlockedJobs.has(job)).map((job) => ({
       id: job,
       assigned: colony.assignments[job],
@@ -103,12 +105,14 @@ export function selectHudView(colony: Colony): HudView {
       health: person.health,
       feltTempC: feltTempC(colony, person),
     })),
-    buildings: Object.values(BUILDING_DEFS).map((def) => ({
-      kind: def.kind,
-      woodCost: def.wood,
-      points: def.points,
-      canBuild: canStartConstruction(colony, def.kind),
-    })),
+    buildings: Object.values(STRUCTURE_DEFS)
+      .filter(isConstructibleArchetype)
+      .map((def) => ({
+        kind: def.kind,
+        woodCost: def.constructible.cost.wood ?? 0,
+        points: def.constructible.buildPoints,
+        canBuild: canStartConstruction(colony, def.kind),
+      })),
     activeDilemma: dilemma
       ? {
           eventId: dilemma.id,
@@ -122,8 +126,8 @@ export function selectHudView(colony: Colony): HudView {
         : {
             outcome: colony.outcome,
             survivors: livingPeople(colony).length,
-            rations: colony.stocks.fresh + colony.stocks.dried,
-            wood: colony.stocks.wood,
+            rations: stocksOf(colony).fresh + stocksOf(colony).dried,
+            wood: stocksOf(colony).wood,
             birth: colony.birth,
           },
   };

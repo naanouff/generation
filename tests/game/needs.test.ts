@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
-import { createColony } from '../../src/game/colony';
+import { createColony, stocksOf, withStocks } from '../../src/game/colony';
 import { applyNeeds, dailyRationNeed, eatRations } from '../../src/game/needs';
 import { fireWoodCost } from '../../src/game/production';
 import { resolveDay } from '../../src/game/step';
@@ -11,17 +11,11 @@ describe('colony needs', () => {
     expect(dailyRationNeed(colony.people[0]!)).toBe(BALANCE.adultRation);
     expect(dailyRationNeed(colony.people[4]!)).toBe(BALANCE.childRation);
 
-    const fed = eatRations(
-      { ...colony, stocks: { ...colony.stocks, fresh: 20, dried: 0 } },
-      1
-    );
-    expect(fed.stocks.fresh).toBeCloseTo(20 - (4 * 1 + 2 * 0.6), 5);
+    const fed = eatRations(withStocks(colony, { fresh: 20, dried: 0, wood: stocksOf(colony).wood }), 1);
+    expect(stocksOf(fed).fresh).toBeCloseTo(20 - (4 * 1 + 2 * 0.6), 5);
     expect(fed.people.every((person) => person.hunger === 0)).toBe(true);
 
-    const starved = resolveDay({
-      ...colony,
-      stocks: { ...colony.stocks, fresh: 0, dried: 0 },
-    });
+    const starved = resolveDay(withStocks(colony, { fresh: 0, dried: 0, wood: stocksOf(colony).wood }));
     expect(starved.people.every((person) => person.hunger === BALANCE.hungerWhenStarving)).toBe(true);
   });
 

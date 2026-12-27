@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
-import { createColony } from '../../src/game/colony';
+import {
+  createColony,
+  standingCount,
+  stocksOf,
+  structureById,
+  withStandingHuts,
+  withStocks,
+} from '../../src/game/colony';
 import { springBirth, tickOutcome } from '../../src/game/step';
 
 describe('colony outcome', () => {
@@ -11,10 +18,10 @@ describe('colony outcome', () => {
     expect(colony.people.filter((person) => person.age === 'adult')).toHaveLength(2);
     expect(colony.people.filter((person) => person.age === 'adolescent')).toHaveLength(2);
     expect(colony.people.filter((person) => person.age === 'child')).toHaveLength(2);
-    expect(colony.stocks.fresh).toBe(20);
-    expect(colony.stocks.wood).toBe(25);
-    expect(colony.hutCount).toBe(2);
-    expect(colony.dryerBuilt).toBe(false);
+    expect(stocksOf(colony).fresh).toBe(20);
+    expect(stocksOf(colony).wood).toBe(25);
+    expect(standingCount(colony, 'hut')).toBe(2);
+    expect(structureById(colony, 'dryer')?.state).toBe('plot');
     expect(colony.day).toBe(1);
     expect(colony.hour).toBe(7);
   });
@@ -35,11 +42,9 @@ describe('colony outcome', () => {
     const colony = createColony(3);
     expect(springBirth(colony).birth).toBe(false);
 
-    const ready = springBirth({
-      ...colony,
-      hutCount: 3,
-      stocks: { fresh: 10, dried: 5, wood: 4 },
-    });
+    const ready = springBirth(
+      withStocks(withStandingHuts(colony, 3), { fresh: 10, dried: 5, wood: 4 })
+    );
     expect(ready.birth).toBe(true);
     expect(BALANCE.birthRations).toBe(15);
   });
