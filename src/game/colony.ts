@@ -1,6 +1,6 @@
 import { BALANCE, STARTING_PEOPLE } from './balance';
 import { createClock, type GameSpeed, type Season } from './clock';
-import { startColdSnapDay } from './coldSnap';
+import { startColdSnapDay, type EventRuntime } from './systems/events';
 import { createRng, type Rng } from './rng';
 
 export type AgeClass = (typeof STARTING_PEOPLE)[number]['age'];
@@ -8,7 +8,7 @@ export type Job = 'gathering' | 'hunting' | 'wood' | 'drying' | 'building';
 export type Outcome = 'playing' | 'won' | 'lost';
 export type PauseReason = 'event' | 'death' | null;
 export type ColdSnapChoice = 'ration' | 'hold';
-export type BuildingKind = 'hut' | 'dryer';
+export type BuildingKind = string;
 
 export type Person = {
   id: string;
@@ -57,6 +57,7 @@ export type Colony = {
   site: ConstructionSite | null;
   assignments: Assignments;
   coldSnap: ColdSnapState;
+  events: Record<string, EventRuntime>;
   outcome: Outcome;
   birth: boolean;
   fireLit: boolean;
@@ -103,13 +104,18 @@ export function createColony(seed: number): Colony {
       announced: false,
       choice: null,
     },
+    events: {},
     outcome: 'playing',
     birth: false,
     fireLit: true,
   };
+  const startDay = startColdSnapDay(colony);
   return {
     ...colony,
-    coldSnap: { ...colony.coldSnap, startDay: startColdSnapDay(colony) },
+    coldSnap: { ...colony.coldSnap, startDay },
+    events: {
+      coldSnap: { startDay, announced: false, choice: null },
+    },
   };
 }
 

@@ -1,40 +1,30 @@
 import { BALANCE } from './balance';
 import type { ColdSnapChoice, Colony } from './colony';
-import { rngInt } from './rng';
+import {
+  announceDueEvents,
+  applyEventChoice,
+  coldSnapEvent,
+  eventRuntime,
+  startColdSnapDay as rollColdSnapDay,
+} from './systems/events';
 
 export function startColdSnapDay(colony: Colony): number {
-  return rngInt(colony.rng, BALANCE.coldSnapFirstDay, BALANCE.coldSnapLastDay).value;
+  return rollColdSnapDay(colony);
 }
 
 export function coldSnapAnnounceDay(colony: Colony): number {
-  return colony.coldSnap.startDay - 1;
+  return coldSnapEvent.announceDay(colony);
 }
 
 export function coldSnapActive(colony: Colony): boolean {
-  return (
-    colony.day >= colony.coldSnap.startDay &&
-    colony.day < colony.coldSnap.startDay + BALANCE.coldSnapDays
-  );
+  return coldSnapEvent.isActive(colony);
 }
 
 export function announceColdSnap(colony: Colony): Colony {
-  if (colony.coldSnap.announced || colony.day !== coldSnapAnnounceDay(colony)) {
-    return colony;
-  }
-  return {
-    ...colony,
-    paused: true,
-    pauseReason: 'event',
-    coldSnap: { ...colony.coldSnap, announced: true },
-  };
+  return announceDueEvents(colony, () => undefined);
 }
 
 export function applyColdSnapChoice(colony: Colony, choice: ColdSnapChoice): Colony {
-  if (!colony.coldSnap.announced) return colony;
-  return {
-    ...colony,
-    paused: false,
-    pauseReason: null,
-    coldSnap: { ...colony.coldSnap, choice },
-  };
+  if (!eventRuntime(colony, 'coldSnap').announced) return colony;
+  return applyEventChoice(colony, 'coldSnap', choice);
 }

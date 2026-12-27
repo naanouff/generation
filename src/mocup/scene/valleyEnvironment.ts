@@ -1,0 +1,263 @@
+import {
+  DirectionalLightComponent,
+  NameComponent,
+  PointLightComponent,
+  TransformComponent,
+  type Engine,
+  type ProjectLoadParams,
+  type RasterPassConfig,
+  type ResourceManager,
+  type World,
+} from '@naanouff/w3dts-core';
+import { quat, vec3 } from 'gl-matrix';
+import {
+  setFoliageWind,
+  setValleyWaterCaustics,
+  setValleyWeather,
+} from '../blockout/materials';
+import { rainPuddlesVisible, type RainPuddleHandle } from '../blockout/rainPuddles';
+import { attachEntityToScene } from '../blockout/spawn';
+import type { WeatherPrecipHandle } from '../blockout/weatherPrecip';
+import {
+  applySkyClockMode,
+  createSkyClock,
+  lightingForHour,
+  setSkyClockHour,
+  setSkyClockPaused,
+  sunRotationForHour,
+  tickSkyClock,
+  timeOfDayFromHour,
+  type LightMode,
+  type SkyClock,
+  type TimeOfDay,
+} from '../lighting';
+import type { MockupSettings } from '../mockupSettings';
+import {
+  applyValleyShadowCascades,
+  HBAO_PARAMS_OFF,
+  HBAO_PARAMS_ON,
+} from '../renderGraph';
+import { skyClouds } from '../sky';
+import { weatherLook, type WeatherMode } from '../weather';
+
+export type ValleyEnvironment = {
+  clock: SkyClock;
+  gameOwnsClock: boolean;
+  engine: Engine | null;
+  resourceManager: ResourceManager | null;
+  world: World | null;
+  sunLight: DirectionalLightComponent | null;
+  sunEntity: number | null;
+  fireLight: PointLightComponent | null;
+  weatherPrecip: WeatherPrecipHandle | null;
+  rainPuddles: RainPuddleHandle | null;
+  settings: MockupSettings;
+};
+
+export function createValleyEnvironment(settings: MockupSettings): ValleyEnvironment {
+  return {
+    clock: clockFromSettings(settings),
+    gameOwnsClock: false,
+    engine: null,
+    resourceManager: null,
+    world: null,
+    sunLight: null,
+    sunEntity: null,
+    fireLight: null,
+    weatherPrecip: null,
+    rainPuddles: null,
+    settings,
+  };
+}
+
+export function spawnValleyLights(
+  env: ValleyEnvironment,
+  params: ProjectLoadParams,
+  fireY: number
+): void {
+  env.world = params.world;
+  spawnSun(env, params);
+  spawnFireLight(env, params, fireY);
+}
+
+export function tickValleyEnvironment(env: ValleyEnvironment, deltaTime: number): void {
+  if (!env.gameOwnsClock) env.clock = tickSkyClock(env.clock, deltaTime);
+}
+
+export function applyValleyLighting(env: ValleyEnvironment): void {
+  const lighting = lightingForHour(env.clock.hour);
+  const look = weatherLook(env.settings.weather);
+  if (env.sunLight) {
+    env.sunLight.intensity = lighting.sunIntensity * look.sunScale;
+    vec3.set(env.sunLight.color, lighting.sunColor[0], lighting.sunColor[1], lighting.sunColor[2]);
+  }
+  if (env.fireLight) {
+    env.fireLight.intensity = lighting.fireIntensity;
+    vec3.set(env.fireLight.color, lighting.fireColor[0], lighting.fireColor[1], lighting.fireColor[2]);
+  }
+}
+
+export function applyReadableSun(env: ValleyEnvironment): void {
+  if (!env.engine || env.sunEntity === null) return;
+  const transform = env.engine.ecsWorld.getComponent(env.sunEntity, TransformComponent);
+  if (!transform) return;
+  const sun = sunRotationForHour(env.clock.hour);
+  quat.fromEuler(transform.rotation, sun.pitchDeg, sun.yawDeg, 0);
+  transform.updateLocalTransform();
+}
+
+export function applyValleySkyHour(env: ValleyEnvironment, hour: number): void {
+  if (!env.engine) return;
+  const lighting = lightingForHour(hour);
+  const look = weatherLook(env.settings.weather);
+  const overcast: [number, number, number] = [0.52, 0.56, 0.6];
+  for (const graph of [env.engine.sceneRenderGraph, env.engine.gameRenderGraph]) {
+    const sky = graph.getPasses().find((pass) => pass.name === '03_Skybox') as RasterPassConfig | undefined;
+    if (!sky?.skyboxParams) continue;
+    sky.skyboxParams.timeOfDay = hour;
+    sky.skyboxParams.gradientStops = lighting.skyGradient.map((stop) => ({
+      offset: stop.offset,
+      color: [
+        mixChannel(stop.color[0], overcast[0], look.skyMute),
+        mixChannel(stop.color[1], overcast[1], look.skyMute),
+        mixChannel(stop.color[2], overcast[2], look.skyMute),
+      ],
+    }));
+    sky.skyboxParams.clouds = skyClouds();
+  }
+}
+
+export function applyValleyWeather(env: ValleyEnvironment): void {
+  const look = weatherLook(env.settings.weather);
+  env.weatherPrecip?.setPrecip(look.precip);
+  env.rainPuddles?.setVisible(rainPuddlesVisible(look.precip));
+  if (env.resourceManager) {
+    setValleyWeather(env.resourceManager, look.wetness, look.snow);
+    setValleyWaterCaustics(env.resourceManager, look.caustics);
+  }
+  if (!env.engine) return;
+  for (const graph of [env.engine.sceneRenderGraph, env.engine.gameRenderGraph]) {
+    const pass = graph.getPasses().find((entry) => entry.name === '04e_Fog') as
+      | { uniforms?: { fogParams?: { value: number[] } } }
+      | undefined;
+    if (pass?.uniforms?.fogParams) {
+      pass.uniforms.fogParams.value = [
+        look.fogDensity,
+        look.fogHeightFalloff,
+        look.fogHeight,
+        look.fogScattering,
+        24,
+      ];
+    }
+  }
+}
+
+export function applyValleyRenderSettings(env: ValleyEnvironment): void {
+  if (!env.engine) return;
+  env.engine.renderer.shadowsEnabled = env.settings.shadows;
+  if (env.sunLight) env.sunLight.shadowsEnabled = env.settings.shadows;
+  env.engine.togglePass('01_Shadows', env.settings.shadows);
+  env.engine.toggleGamePass('01_Shadows', env.settings.shadows);
+  const params = env.settings.hbao ? HBAO_PARAMS_ON : HBAO_PARAMS_OFF;
+  for (const graph of [env.engine.sceneRenderGraph, env.engine.gameRenderGraph]) {
+    const pass = graph.getPasses().find((entry) => entry.name === '04b_HBAO') as
+      | { uniforms?: { hbaoParams?: { value: number[] } } }
+      | undefined;
+    if (pass?.uniforms?.hbaoParams) pass.uniforms.hbaoParams.value = [...params];
+  }
+}
+
+export function initializeValleyRenderer(engine: Engine): void {
+  engine.renderer.iblIntensity = 0.38;
+  engine.renderer.shadowsEnabled = true;
+  engine.renderer.shadowFilter = 'hard';
+  applyValleyShadowCascades(engine.renderer);
+}
+
+export function setValleyEnvironmentWeather(env: ValleyEnvironment, weather: WeatherMode): void {
+  env.settings = { ...env.settings, weather };
+  applyValleyWeather(env);
+  applyValleyLighting(env);
+}
+
+export function setValleyLightMode(env: ValleyEnvironment, mode: LightMode): void {
+  env.clock = applySkyClockMode(env.clock, mode);
+  env.settings = {
+    ...env.settings,
+    lightMode: env.clock.mode,
+    cyclePaused: env.clock.paused,
+    skyHour: env.clock.hour,
+  };
+}
+
+export function setValleySkyHour(env: ValleyEnvironment, hour: number): void {
+  env.clock = setSkyClockHour(env.clock, hour);
+  env.settings = {
+    ...env.settings,
+    lightMode: env.clock.mode,
+    cyclePaused: env.clock.paused,
+    skyHour: env.clock.hour,
+  };
+}
+
+export function setValleyCyclePaused(env: ValleyEnvironment, paused: boolean): void {
+  env.clock = setSkyClockPaused(env.clock, paused);
+  env.settings = { ...env.settings, cyclePaused: env.clock.paused };
+}
+
+export function valleyTimeOfDay(env: ValleyEnvironment): TimeOfDay {
+  return timeOfDayFromHour(env.clock.hour);
+}
+
+export function applyFoliageWind(env: ValleyEnvironment, enabled: boolean): void {
+  if (env.resourceManager) setFoliageWind(env.resourceManager, enabled);
+}
+
+export function clockFromSettings(settings: MockupSettings): SkyClock {
+  if (settings.lightMode === 'day') return applySkyClockMode(createSkyClock(), 'day');
+  if (settings.lightMode === 'night') return applySkyClockMode(createSkyClock(), 'night');
+  return {
+    mode: 'auto',
+    paused: settings.cyclePaused,
+    hour: settings.skyHour,
+  };
+}
+
+function spawnSun(env: ValleyEnvironment, params: ProjectLoadParams): void {
+  const entity = params.world.createEntity();
+  const transform = new TransformComponent();
+  const sun = sunRotationForHour(env.clock.hour);
+  quat.fromEuler(transform.rotation, sun.pitchDeg, sun.yawDeg, 0);
+  transform.updateLocalTransform();
+  const light = new DirectionalLightComponent({
+    intensity: lightingForHour(env.clock.hour).sunIntensity,
+    shadowsEnabled: true,
+  });
+  params.world.addComponent(entity, transform);
+  params.world.addComponent(entity, light);
+  params.world.addComponent(entity, new NameComponent('Sun'));
+  attachEntityToScene(params.scene, params.world, entity);
+  env.sunLight = light;
+  env.sunEntity = entity;
+}
+
+function spawnFireLight(env: ValleyEnvironment, params: ProjectLoadParams, fireY: number): void {
+  const entity = params.world.createEntity();
+  const transform = new TransformComponent();
+  vec3.set(transform.position, 0, fireY, 0);
+  transform.updateLocalTransform();
+  const light = new PointLightComponent({
+    intensity: lightingForHour(env.clock.hour).fireIntensity,
+    range: 14,
+    shadowsEnabled: false,
+  });
+  params.world.addComponent(entity, transform);
+  params.world.addComponent(entity, light);
+  params.world.addComponent(entity, new NameComponent('FireLight'));
+  attachEntityToScene(params.scene, params.world, entity);
+  env.fireLight = light;
+}
+
+function mixChannel(from: number, to: number, t: number): number {
+  return from + (to - from) * t;
+}

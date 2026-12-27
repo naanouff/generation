@@ -1,0 +1,165 @@
+import type { ProjectLoadParams, SceneNode, ShaderGraph, World } from '@naanouff/w3dts-core';
+import { spawnActivityMarks, type ActivityMarkHandle } from '../blockout/activityMarks';
+import { buildCamp } from '../blockout/camp';
+import { spawnCampFire } from '../blockout/campFire';
+import { spawnCampGhosts, type CampGhostHandle } from '../blockout/campGhost';
+import { type GrassLodHandle } from '../blockout/grassField';
+import { spawnCampHuts } from '../blockout/hutModels';
+import { buildInhabitants } from '../blockout/inhabitants';
+import { spawnMeadowScatter } from '../blockout/meadowScatter';
+import { prefetchCampModels } from '../blockout/modelPrefetch';
+import { spawnCampDryer, spawnCampProps } from '../blockout/propModels';
+import { spawnRainPuddles, type RainPuddleHandle } from '../blockout/rainPuddles';
+import { spawnRiverBankPlants } from '../blockout/riverBankPlants';
+import { spawnRiverEnds } from '../blockout/riverEnds';
+import { spawnRiverLilies } from '../blockout/riverLilies';
+import { spawnRiverStones } from '../blockout/riverStones';
+import { buildTreesAndRocks } from '../blockout/trees';
+import { buildValley } from '../blockout/valley';
+import type { ValleyHeightfield } from '../blockout/valleyHeight';
+import { spawnWeatherPrecip, type WeatherPrecipHandle } from '../blockout/weatherPrecip';
+import { DRYER_SITE } from '../../gameView/jobPosts';
+import {
+  createValleyNavRuntime,
+  spawnCampNavSurface,
+  type ValleyNavRuntime,
+} from '../navRuntime';
+
+export type ValleySceneHandles = {
+  world: World;
+  field: ValleyHeightfield;
+  grassLod: GrassLodHandle;
+  navRuntime: ValleyNavRuntime;
+  weatherPrecip: WeatherPrecipHandle;
+  rainPuddles: RainPuddleHandle;
+  hutHandles: Array<{ node: SceneNode; scale: number }>;
+  woodHandle: { node: SceneNode; scale: number } | null;
+  foodHandle: { node: SceneNode; scale: number } | null;
+  dryerHandle: { node: SceneNode; scale: number };
+  campGhost: CampGhostHandle;
+  activityMarks: ActivityMarkHandle;
+  inhabitantEntities: number[];
+  fireY: number;
+};
+
+export async function buildValleyWorld(
+  params: ProjectLoadParams,
+  particleGraph: ShaderGraph
+): Promise<ValleySceneHandles> {
+  const modelsReady = prefetchCampModels();
+  const valley = buildValley(
+    params.scene,
+    params.world,
+    params.resourceManager,
+    params.engine.webGPUContext.device
+  );
+  const field = valley.field;
+  await modelsReady;
+  const navRuntime = createValleyNavRuntime(field);
+  spawnCampNavSurface(params.world, field, navRuntime);
+  await buildTreesAndRocks(
+    params.scene,
+    params.world,
+    params.resourceManager,
+    params.engine.webGPUContext.device,
+    field
+  );
+  await spawnMeadowScatter(
+    params.scene,
+    params.world,
+    params.resourceManager,
+    params.engine.webGPUContext.device,
+    field
+  );
+  await spawnRiverStones(
+    params.scene,
+    params.world,
+    params.resourceManager,
+    params.engine.webGPUContext.device,
+    field
+  );
+  await spawnRiverLilies(
+    params.scene,
+    params.world,
+    params.resourceManager,
+    params.engine.webGPUContext.device,
+    field
+  );
+  await spawnRiverBankPlants(
+    params.scene,
+    params.world,
+    params.resourceManager,
+    params.engine.webGPUContext.device,
+    field
+  );
+  await spawnRiverEnds(
+    params.scene,
+    params.world,
+    params.resourceManager,
+    params.engine.webGPUContext.device,
+    field,
+    particleGraph
+  );
+  const camp = buildCamp(field);
+  spawnCampFire(params.scene, params.world, params.resourceManager, particleGraph, field);
+  const weatherPrecip = spawnWeatherPrecip(
+    params.scene,
+    params.world,
+    params.resourceManager,
+    particleGraph,
+    field
+  );
+  const rainPuddles = spawnRainPuddles(params.scene, params.world, params.resourceManager, field);
+  const hutHandles = await spawnCampHuts(
+    params.scene,
+    params.world,
+    params.resourceManager,
+    params.engine.webGPUContext.device,
+    field
+  );
+  const props = await spawnCampProps(
+    params.scene,
+    params.world,
+    params.resourceManager,
+    params.engine.webGPUContext.device,
+    field
+  );
+  const dryerHandle = await spawnCampDryer(
+    params.scene,
+    params.world,
+    params.resourceManager,
+    params.engine.webGPUContext.device,
+    field,
+    DRYER_SITE
+  );
+  const campGhost = await spawnCampGhosts(params.scene, params.world, params.resourceManager, field);
+  const inhabitantEntities = await buildInhabitants(
+    params.scene,
+    params.world,
+    params.resourceManager,
+    params.engine.webGPUContext.device,
+    field
+  );
+  const activityMarks = spawnActivityMarks(
+    params.scene,
+    params.world,
+    params.resourceManager,
+    inhabitantEntities.length
+  );
+  return {
+    world: params.world,
+    field,
+    grassLod: valley.grass,
+    navRuntime,
+    weatherPrecip,
+    rainPuddles,
+    hutHandles,
+    woodHandle: props['r8-s2'] ?? null,
+    foodHandle: props['r8-s4'] ?? null,
+    dryerHandle,
+    campGhost,
+    activityMarks,
+    inhabitantEntities,
+    fireY: camp.fireY,
+  };
+}

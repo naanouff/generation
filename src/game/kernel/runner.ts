@@ -1,0 +1,179 @@
+import { daysCrossed, seasonForDay, setClockPaused, setClockSpeed, tickClock, workDayHours, workHoursBetween } from '../clock';
+import {
+  changeAssignment,
+  createColony,
+  livingPeople,
+  syncJobs,
+  type Colony,
+} from '../colony';
+import { advanceConstruction, startConstruction } from '../systems/buildings';
+import { announceDueEvents, applyEventChoice, pendingDilemma } from '../systems/events';
+import { applyCold, applyNeedsForHours, tickHealth } from '../systems/needs';
+import { springBirth, tickOutcome } from '../systems/outcome';
+import {
+  burnFire,
+  chopWood,
+  consumeFood,
+  dry,
+  gather,
+  hunt,
+  spoilFresh,
+} from '../systems/production';
+import { assignedYield } from '../systems/production';
+import { createEventQueue, type DomainEvent } from './events';
+import { resolveModifiers } from './modifiers';
+import type { GameCommand } from './system';
+
+export type { GameCommand };
+
+export type StepResult = {
+  colony: Colony;
+  events: DomainEvent[];
+};
+
+export function dispatchCommand(colony: Colony, command: GameCommand): StepResult {
+  const queue = createEventQueue();
+  if (command.type === 'restart') {
+    return { colony: createPlayedColony(command.seed ?? colony.seed), events: [] };
+  }
+  if (command.type === 'coldSnap') {
+    return {
+      colony: applyEventChoice(colony, 'coldSnap', command.choice),
+      events: [],
+    };
+  }
+  if (command.type === 'eventChoice') {
+    return {
+      colony: applyEventChoice(colony, command.eventId, command.choiceId),
+      events: [],
+    };
+  }
+  if (colony.outcome !== 'playing') return { colony, events: [] };
+  if (command.type === 'speed') {
+    return {
+      colony: {
+        ...colony,
+        ...setClockSpeed(clockOf(colony), command.speed),
+        paused: command.speed === 0,
+        pauseReason: command.speed === 0 ? colony.pauseReason : null,
+      },
+      events: [],
+    };
+  }
+  if (command.type === 'togglePause') {
+    if (pendingDilemma(colony)) return { colony, events: [] };
+    const paused = !colony.paused;
+    return {
+      colony: {
+        ...colony,
+        ...setClockPaused(clockOf(colony), paused),
+        paused,
+        pauseReason: paused ? colony.pauseReason : null,
+      },
+      events: [],
+    };
+  }
+  if (command.type === 'assign') {
+    return { colony: changeAssignment(colony, command.job, command.delta), events: [] };
+  }
+  return { colony: startConstruction(colony, command.kind), events: queue.events };
+}
+
+export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
+  const queue = createEventQueue();
+  if (colony.outcome !== 'playing') return { colony, events: queue.events };
+
+  const before = clockOf(colony);
+  const after = tickClock(before, deltaSeconds);
+  const hours = (after.day - before.day) * 24 + (after.hour - before.hour);
+  let next = applyNeedsForHours(colony, hours);
+  next = advanceConstruction(
+    next,
+    workHoursBetween(before, after) / workDayHours(),
+    assignedYield(next, 'building')
+  );
+  emitDeaths(colony, next, queue.emit);
+  if (next.site === null && colony.site) {
+    queue.emit({
+      type: 'buildingCompleted',
+      kind: colony.site.kind,
+      day: next.day,
+      hour: next.hour,
+    });
+  }
+  next = { ...next, day: after.day, hour: after.hour, speed: after.speed, paused: after.paused };
+  next = pauseOnDeath(colony, next);
+
+  const crossed = daysCrossed(before, after);
+  for (let step = 0; step < crossed; step += 1) {
+    const dayBefore = next;
+    next = finishDay({ ...next, day: before.day + step });
+    emitDeaths(dayBefore, next, queue.emit);
+    queue.emit({ type: 'daySettled', day: before.day + step });
+    next = { ...next, day: before.day + step + 1 };
+    next = tickOutcome(next);
+    next = announceDueEvents(next, queue.emit);
+    if (next.outcome !== 'playing') break;
+  }
+  return { colony: next, events: queue.events };
+}
+
+export function resolveDay(colony: Colony): Colony {
+  return finishDay(applyNeedsForHours(colony, 24));
+}
+
+export function createPlayedColony(seed: number): Colony {
+  const queue = createEventQueue();
+  return announceDueEvents(createColony(seed), queue.emit);
+}
+
+export { springBirth, tickOutcome };
+
+function finishDay(colony: Colony): Colony {
+  if (colony.outcome !== 'playing') return colony;
+  const season = seasonForDay(colony.day);
+  const modifiers = resolveModifiers(colony);
+  let next = syncJobs(colony);
+  next = gather(next, season);
+  next = hunt(next, season, modifiers.blockedJobs.has('hunting'));
+  const snow = season === 'winter' || modifiers.weatherOverride === 'snow';
+  next = chopWood(next, snow);
+  next = dry(next);
+  const burned = burnFire(next, modifiers.fireWoodFactor);
+  next = burned.colony;
+  next = consumeFood(next);
+  next = spoilFresh(next);
+  next = applyCold(next, burned.fireLit);
+  next = tickHealth(next);
+  const died = livingPeople(colony).length > livingPeople(next).length;
+  next = syncJobs(next);
+  if (died && next.outcome === 'playing') {
+    next = { ...next, paused: true, pauseReason: 'death' };
+  }
+  return next;
+}
+
+function pauseOnDeath(before: Colony, next: Colony): Colony {
+  if (livingPeople(next).length < livingPeople(before).length && next.outcome === 'playing') {
+    return { ...next, paused: true, pauseReason: 'death' };
+  }
+  return next;
+}
+
+function emitDeaths(before: Colony, after: Colony, emit: (event: DomainEvent) => void): void {
+  for (const person of after.people) {
+    const previous = before.people.find((entry) => entry.id === person.id);
+    if (previous?.alive && !person.alive) {
+      emit({ type: 'personDied', personId: person.id, day: after.day, hour: after.hour });
+    }
+  }
+}
+
+function clockOf(colony: Colony) {
+  return {
+    day: colony.day,
+    hour: colony.hour,
+    speed: colony.speed,
+    paused: colony.paused,
+  };
+}

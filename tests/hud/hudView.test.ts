@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+import { assignJob, createColony } from '../../src/game/colony';
+import { createGame } from '../../src/game/step';
+import { selectHudView } from '../../src/hud/hudView';
+
+describe('hud view projection', () => {
+  it('projects clock, temperatures, stocks, DRY job gain estimates, inhabitant gauges, build eligibility, and generic dilemma choices without a DOM', () => {
+    let colony = createGame(5);
+    colony = assignJob(colony, 'gathering', 1);
+    const view = selectHudView(colony);
+
+    expect(view.day).toBe(1);
+    expect(view.hourLabel).toBe('07:00');
+    expect(view.seasonLabel).toBe('Fin d’été');
+    expect(view.outdoorTempC).toBeGreaterThan(0);
+    expect(view.stocks.fresh).toBe(20);
+    expect(view.jobs.find((job) => job.id === 'gathering')?.assigned).toBe(1);
+    expect(view.jobs.find((job) => job.id === 'gathering')?.estimatedGain).toBeGreaterThan(0);
+    expect(view.jobs.find((job) => job.id === 'drying')).toBeUndefined();
+    expect(view.people[0]?.name).toBe('Awa');
+    expect(view.people[0]?.health).toBe(100);
+    expect(view.buildings.find((building) => building.kind === 'hut')?.woodCost).toBe(15);
+    expect(view.buildings.find((building) => building.kind === 'dryer')?.canBuild).toBe(true);
+    expect(view.activeDilemma).toBeNull();
+    expect(view.report).toBeNull();
+  });
+
+  it('shows the dryer job after the dryer exists, and a generic dilemma with choices when an event is announced', () => {
+    const colony = createColony(7);
+    const announced = selectHudView({
+      ...colony,
+      dryerBuilt: true,
+      paused: true,
+      pauseReason: 'event',
+      day: colony.coldSnap.startDay - 1,
+      coldSnap: { ...colony.coldSnap, announced: true, choice: null },
+    });
+
+    expect(announced.jobs.find((job) => job.id === 'drying')?.id).toBe('drying');
+    expect(announced.activeDilemma?.eventId).toBe('coldSnap');
+    expect(announced.activeDilemma?.choices.map((choice) => choice.choiceId)).toEqual(['ration', 'hold']);
+    expect(announced.activeDilemma?.text.length).toBeGreaterThan(0);
+  });
+});

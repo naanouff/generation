@@ -1,7 +1,7 @@
 import { isWorkHour, seasonForDay } from '../game/clock';
-import { coldSnapActive } from '../game/coldSnap';
 import type { Colony, Job, Person } from '../game/colony';
 import { hutIndexOf, hutSlotOf } from '../game/heat';
+import { resolveModifiers } from '../game/kernel/modifiers';
 
 export type WeatherView = 'clear' | 'rain' | 'fog' | 'snow';
 
@@ -43,9 +43,10 @@ export function colonyView(colony: Colony): ColonyView {
     foodScale: stockScale(colony.stocks.fresh + colony.stocks.dried, 20),
     hutCount: colony.hutCount,
     dryerBuilt: colony.dryerBuilt,
-    site: colony.site
-      ? { kind: colony.site.kind, progress: colony.site.points / colony.site.required }
-      : null,
+    site:
+      colony.site && (colony.site.kind === 'hut' || colony.site.kind === 'dryer')
+        ? { kind: colony.site.kind, progress: colony.site.points / colony.site.required }
+        : null,
     people: colony.people.map((person) => personView(colony, person, work)),
   };
 }
@@ -98,9 +99,8 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
 }
 
 function weatherFor(colony: Colony): WeatherView {
-  if (coldSnapActive(colony) || (colony.coldSnap.announced && colony.day >= colony.coldSnap.startDay)) {
-    if (coldSnapActive(colony)) return 'snow';
-  }
+  const override = resolveModifiers(colony).weatherOverride;
+  if (override) return override;
   const season = seasonForDay(colony.day);
   if (season === 'winter') return 'snow';
   if (season === 'autumn') return 'rain';

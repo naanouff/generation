@@ -1590,3 +1590,43 @@ Livré : les clips idle et marche, ainsi que le mélange entre les deux, avancen
 ## État après ces échanges
 
 Étape 2 ouverte. Saison jouable. Nuit, postes et chantier se lisent dans la vallée. `MGP-6` : rejouabilité encore faible. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Plan et sprint d’architecture des systèmes
+
+Avant d’ajouter des systèmes complexes (événements et crises dynamiques, santé et alimentation détaillées, nouveaux bâtiments et chaînes de transformation, autonomie individuelle des habitants), l’auteur demande de réorganiser l’architecture sur toute la pile pour ségréguer les systèmes et les rendre interopérables, puis de consigner le plan et de préparer le sprint.
+
+Décisions :
+
+- Périmètre complet : `src/game`, `src/gameView`, `src/hud` et `src/mocup` (`ValleyProject` et `navRuntime`).
+- Interopérabilité dans `src/game/kernel/` par trois contrats légers sans sur-abstraction YAGNI : modificateurs agrégés `ColonyModifiers`, file d’événements domaine `DomainEvent` (pause automatique et synchronisation des postes), et pipeline `SimulationSystem`.
+- Systèmes métier dans `src/game/systems/` ouverts par registres d’adaptateurs (`BUILDING_DEFS`, `JOB_DEFS`, `EVENT_DEFS` avec `coldSnap` migré comme premier événement, `thermal`, `needs`, `population`, `climate`, `outcome`), tout en gardant les façades publiques de `src/game/step.ts` compatibles.
+- Projection pure `src/hud/hudView.ts` hors DOM et choix de dilemmes génériques dans `src/hud/gameHud.ts` ; plus aucun calcul de règle dans l’UI.
+- Découpage des deux fichiers > 700 lignes : contrôleurs `src/mocup/scene/*` autour de `ValleyProject.ts`, et extraction de `navCrowdStep.ts` et `navPoseSystem.ts` hors de `navRuntime.ts`.
+- Aucune modification des chiffres de `balance.ts` ni ajout de mécanique nouvelle pendant cette refonte.
+
+Livré :
+
+- [gameplay/architecture-systemes.md](gameplay/architecture-systemes.md) — plan complet et contrats d’interopérabilité ;
+- [gameplay/sprint-architecture-systemes.md](gameplay/sprint-architecture-systemes.md) — tickets `MAS-0` à `MAS-6` ;
+- mise à jour des index, de la roadmap et du backlog d’idées. `MAS-0` est consigné.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Plan et sprint d’architecture modulaire consignés (`MAS-0`), prêts à implémenter (`MAS-1` à `MAS-6`). La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Implémentation de l’architecture des systèmes
+
+L’auteur demande d’implémenter le sprint `MAS` dans la branche active `feature/etape-2-gameplay`.
+
+Livré :
+
+- noyau `src/game/kernel/` (`ColonyModifiers`, `DomainEvent`, runner) et systèmes `src/game/systems/` ouverts par registres ; `coldSnap` est le premier événement ;
+- projection pure `src/hud/hudView.ts`, dilemme générique dans le HUD, `colonyView.ts` lit les modificateurs ;
+- `ValleyProject.ts` orchestré par `src/mocup/scene/*` ; `navRuntime.ts` découpé en `navCrowdStep.ts` et `navPoseSystem.ts` ;
+- `pnpm test` : 75 fichiers, 323 tests ; `pnpm build` passe ; session live : HUD, affectation, chantier masqué, nuit en hutte à x4, pause, annonce et choix du coup de froid.
+
+Les chiffres de `balance.ts` restent inchangés. Aucune mécanique nouvelle. L’étape 2 reste ouverte. La rejouabilité n’est pas tranchée par cette passe.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture des systèmes livrée (`MAS`). La vallée s’ouvre avec `pnpm dev`.

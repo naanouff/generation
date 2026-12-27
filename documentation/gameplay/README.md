@@ -14,6 +14,8 @@ Une partie va de la fin de l’été au premier jour du printemps. Le joueur aff
 
 - Spécification gameplay : [../etape-2.md](../etape-2.md).
 - Sprint de la maquette : [sprint-maquette-gameplay.md](sprint-maquette-gameplay.md).
+- Plan d’architecture des systèmes : [architecture-systemes.md](architecture-systemes.md).
+- Sprint d’architecture des systèmes : [sprint-architecture-systemes.md](sprint-architecture-systemes.md) (`MAS` livré).
 
 ## Plus tard
 

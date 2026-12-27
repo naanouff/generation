@@ -64,6 +64,7 @@ Plan : [mocup/optimisation.md](mocup/optimisation.md). Sprint : [mocup/sprint-op
 
 - Spécification gameplay : [etape-2.md](etape-2.md) — chiffres figés dans `src/game/balance.ts`.
 - Dossier : [gameplay/](gameplay/README.md). Sprint : [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md).
+- Architecture modulaire et interopérable des systèmes : [gameplay/architecture-systemes.md](gameplay/architecture-systemes.md). Sprint : [gameplay/sprint-architecture-systemes.md](gameplay/sprint-architecture-systemes.md) (`MAS` livré).
 - Maquette jouable : affecter, produire, construire, survivre une saison. Graphismes provisoires acceptés. Posée. Saison relue : elle tient. Rejouabilité encore faible.
 
 **Critère de passage :** une saison se joue, et la boucle donne envie d’en lancer une autre.

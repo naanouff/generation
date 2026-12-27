@@ -1,0 +1,55 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { createColony } from '../../src/game/colony';
+import {
+  BUILDING_DEFS,
+  canStartConstruction,
+  registerBuildingDef,
+  resetBuildingDefs,
+  startConstruction,
+} from '../../src/game/systems/buildings';
+import { resolveModifiers } from '../../src/game/kernel/modifiers';
+
+describe('building registry', () => {
+  afterEach(() => {
+    resetBuildingDefs();
+  });
+
+  it('lists hut and dryer costs, points, and limits from the registry', () => {
+    expect(BUILDING_DEFS.hut.wood).toBe(15);
+    expect(BUILDING_DEFS.hut.points).toBe(4);
+    expect(BUILDING_DEFS.hut.housingPlaces).toBe(3);
+    expect(BUILDING_DEFS.dryer.wood).toBe(10);
+    expect(BUILDING_DEFS.dryer.points).toBe(3);
+    expect(BUILDING_DEFS.dryer.unlocksJobs).toEqual(['drying']);
+  });
+
+  it('registers a custom BuildingDef that exposes wood cost, build points, max count, and unlocked jobs without changing the construction runner', () => {
+    registerBuildingDef({
+      kind: 'workshop',
+      wood: 8,
+      points: 2,
+      maxCount: 1,
+      housingPlaces: 0,
+      unlocksJobs: [],
+      countOf: () => 0,
+      complete: (colony) => colony,
+    });
+
+    const colony = createColony(1);
+    expect(canStartConstruction(colony, 'workshop')).toBe(true);
+
+    const started = startConstruction(colony, 'workshop');
+    expect(started.site?.kind).toBe('workshop');
+    expect(started.site?.required).toBe(2);
+    expect(started.stocks.wood).toBe(colony.stocks.wood - 8);
+  });
+
+  it('unlocks drying and adds housing places through modifiers when buildings stand', () => {
+    const colony = createColony(1);
+    expect(resolveModifiers(colony).unlockedJobs.has('drying')).toBe(false);
+
+    const withDryer = resolveModifiers({ ...colony, dryerBuilt: true, hutCount: 3 });
+    expect(withDryer.unlockedJobs.has('drying')).toBe(true);
+    expect(withDryer.housingPlaces).toBe(9);
+  });
+});
