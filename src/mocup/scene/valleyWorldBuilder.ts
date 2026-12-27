@@ -19,6 +19,8 @@ import { buildValley } from '../blockout/valley';
 import type { ValleyHeightfield } from '../blockout/valleyHeight';
 import { spawnWeatherPrecip, type WeatherPrecipHandle } from '../blockout/weatherPrecip';
 import { DRYER_SITE } from '../../gameView/jobPosts';
+import { spawnSelectionMarks, type SelectionMarkHandle } from './selectionMark';
+import { spawnSelectionOutlines, type SelectionOutlineHandle } from './selectionOutline';
 import {
   createValleyNavRuntime,
   spawnCampNavSurface,
@@ -38,6 +40,8 @@ export type ValleySceneHandles = {
   dryerHandle: { node: SceneNode; scale: number };
   campGhost: CampGhostHandle;
   activityMarks: ActivityMarkHandle;
+  selectionMarks: SelectionMarkHandle;
+  selectionOutlines: SelectionOutlineHandle;
   inhabitantEntities: number[];
   fireY: number;
 };
@@ -146,6 +150,29 @@ export async function buildValleyWorld(
     params.resourceManager,
     inhabitantEntities.length
   );
+  const selectionMarks = spawnSelectionMarks(
+    params.scene,
+    params.world,
+    params.resourceManager,
+    field
+  );
+  const fireHandle = props['r8-f1'];
+  if (!fireHandle) {
+    throw new Error('Le foyer du camp est introuvable.');
+  }
+  const selectionOutlines = spawnSelectionOutlines({
+    scene: params.scene,
+    world: params.world,
+    resourceManager: params.resourceManager,
+    device: params.engine.webGPUContext.device,
+    field,
+    huts: hutHandles,
+    dryer: dryerHandle.node,
+    fire: fireHandle.node,
+    ghosts: { hut: campGhost.hut, dryer: campGhost.dryer },
+    posts: selectionMarks.posts,
+    inhabitants: inhabitantEntities,
+  });
   return {
     world: params.world,
     field,
@@ -159,6 +186,8 @@ export async function buildValleyWorld(
     dryerHandle,
     campGhost,
     activityMarks,
+    selectionMarks,
+    selectionOutlines,
     inhabitantEntities,
     fireY: camp.fireY,
   };

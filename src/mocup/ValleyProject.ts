@@ -12,6 +12,7 @@ import type { GrassLodHandle } from './blockout/grassField';
 import type { CameraPreset } from './camera';
 import type { Colony } from '../game/colony';
 import { colonyView } from '../gameView/colonyView';
+import type { SelectionTarget } from '../gameView/selection';
 import {
   applySkyClockMode,
   createSkyClock,
@@ -29,6 +30,8 @@ import {
 } from './navRuntime';
 import type { NavDebugFlags } from './navDebug';
 import { followColonyScene } from './scene/colonySceneAdapter';
+import { syncSelectionOutlines } from './scene/selectionOutline';
+import { canvasClickPoint, pickValleyTarget, type ScreenPoint } from './scene/valleyPick';
 import { loadValleyShaderGraphs } from './scene/shaderGraphs';
 import {
   clampValleyCamera,
@@ -66,6 +69,8 @@ export class ValleyProject extends LitAbstractProject {
   private navRuntime: ValleyNavRuntime | null = null;
   private scene: ValleySceneHandles | null = null;
   private indoor = new Map<string, boolean>();
+  private selected: SelectionTarget | null = null;
+  private hovered: SelectionTarget | null = null;
   private decalOutput: DecalSystemOutput | null = null;
 
   constructor() {
@@ -199,13 +204,18 @@ export class ValleyProject extends LitAbstractProject {
       this.env.clock = { mode: 'auto', paused: false, hour: viewHour };
       this.syncHour();
     }
-    if (
-      !this.scene ||
-      !this.navRuntime ||
-      !this.scene.woodHandle ||
-      !this.scene.foodHandle ||
-      !this.env.resourceManager
-    ) {
+    if (!this.scene || !this.env.resourceManager) {
+      return;
+    }
+    syncSelectionOutlines(
+      this.scene.world,
+      this.scene.selectionOutlines,
+      colony,
+      colony.people.map((person) => person.id),
+      this.selected,
+      this.hovered
+    );
+    if (!this.navRuntime || !this.scene.woodHandle || !this.scene.foodHandle) {
       return;
     }
     followColonyScene(
@@ -226,6 +236,33 @@ export class ValleyProject extends LitAbstractProject {
       },
       colony
     );
+  }
+
+  public setSelection(target: SelectionTarget | null): void {
+    this.selected = target;
+  }
+
+  public setHover(target: SelectionTarget | null): void {
+    this.hovered = target;
+  }
+
+  public pickAt(canvas: HTMLCanvasElement, colony: Colony, click: ScreenPoint): SelectionTarget | null {
+    if (!this.scene || !this.env.engine) return null;
+    return pickValleyTarget(
+      this.env.engine,
+      canvas,
+      {
+        world: this.scene.world,
+        field: this.scene.field,
+        inhabitantEntities: this.scene.inhabitantEntities,
+      },
+      colony,
+      click
+    );
+  }
+
+  public clickPoint(canvas: HTMLCanvasElement, event: PointerEvent): ScreenPoint {
+    return canvasClickPoint(canvas, event);
   }
 
   public override updateTime(hour: number): void {

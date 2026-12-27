@@ -8,11 +8,13 @@ import {
   setValleyLilyGraph,
   setValleyPuddleGraph,
   setValleyWaterGraph,
+  setUnlitGraph,
 } from '../blockout/materials';
 import {
   loadConstructionGhostGraph,
   loadParticleGraph,
   loadPbrGraph,
+  loadUnlitGraph,
   loadValleyFoliageGraph,
   loadValleyGrassGraph,
   loadValleyGroundGraph,
@@ -29,6 +31,7 @@ export async function loadValleyShaderGraphs(engine: Engine): Promise<ShaderGrap
   await registerValleyWaterFunctions(engine);
   await registerValleyPuddleFunctions(engine);
   setPbrGraph(await loadPbrGraph());
+  setUnlitGraph(await loadUnlitGraph());
   setConstructionGhostGraph(await loadConstructionGhostGraph());
   setValleyGroundGraph(await loadValleyGroundGraph());
   setValleyGrassGraph(await loadValleyGrassGraph());

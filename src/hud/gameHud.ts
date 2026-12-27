@@ -1,10 +1,11 @@
 import type { GameCommand } from '../game/step';
-import type { Job } from '../game/colony';
+import type { Colony, Job } from '../game/colony';
+import { selectInspectView, type InspectView, type SelectionTarget } from '../gameView/selection';
 import { iconMarkup, paintIcons } from './icons';
 import { selectHudView, type HudView } from './hudView';
 
 export type GameHud = {
-  sync: (colony: import('../game/colony').Colony) => void;
+  sync: (colony: Colony, selection?: SelectionTarget | null) => void;
 };
 
 const JOB_LABELS: Record<Job, string> = {
@@ -46,7 +47,10 @@ const BUILD_LABELS: Record<string, string> = {
   dryer: 'Séchoir',
 };
 
-export function mountGameHud(onCommand: (command: GameCommand) => void): GameHud {
+export function mountGameHud(
+  onCommand: (command: GameCommand) => void,
+  onSelection: (target: SelectionTarget | null) => void = () => undefined
+): GameHud {
   const root = required<HTMLElement>('#game-hud');
   const season = required<HTMLElement>('#hud-season');
   const seasonLabel = required<HTMLElement>('#hud-season-label');
@@ -63,6 +67,11 @@ export function mountGameHud(onCommand: (command: GameCommand) => void): GameHud
   const eventText = required<HTMLElement>('#hud-event-text');
   const eventChoices = required<HTMLElement>('#hud-event-choices');
   const report = required<HTMLElement>('#hud-report');
+  const inspect = required<HTMLElement>('#hud-inspect');
+  const inspectTitle = required<HTMLElement>('#hud-inspect-title');
+  const inspectBody = required<HTMLElement>('#hud-inspect-body');
+  const inspectActions = required<HTMLElement>('#hud-inspect-actions');
+  const inspectClose = required<HTMLButtonElement>('#hud-inspect-close');
 
   root.hidden = false;
   paintIcons(root);
@@ -71,6 +80,11 @@ export function mountGameHud(onCommand: (command: GameCommand) => void): GameHud
   let lastBuild = '';
   let lastSeason: HudView['season'] | null = null;
   let lastDilemma = '';
+  let lastInspect = '';
+
+  inspectClose.addEventListener('click', () => {
+    onSelection(null);
+  });
 
   root.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -90,7 +104,7 @@ export function mountGameHud(onCommand: (command: GameCommand) => void): GameHud
   });
 
   return {
-    sync(colony) {
+    sync(colony, selection = null) {
       const view = selectHudView(colony);
       if (view.season !== lastSeason) {
         lastSeason = view.season;
@@ -163,6 +177,16 @@ export function mountGameHud(onCommand: (command: GameCommand) => void): GameHud
             ? `Printemps. ${view.report.survivors} survivants. Stocks : ${formatQty(view.report.rations)} rations, ${formatQty(view.report.wood)} bois. ${view.report.birth ? 'Une naissance.' : 'Pas de naissance.'}`
             : `La lignée s’arrête. ${view.report.survivors} survivant${view.report.survivors > 1 ? 's' : ''}.`;
       }
+
+      const inspectView = selection ? selectInspectView(colony, selection) : null;
+      inspect.hidden = !inspectView;
+      const inspectKey = inspectView ? JSON.stringify(inspectView) : '';
+      if (inspectView && inspectKey !== lastInspect) {
+        lastInspect = inspectKey;
+        paintInspect(inspectTitle, inspectBody, inspectActions, inspectView, onCommand, onSelection);
+        paintIcons(inspect);
+      }
+      if (!inspectView) lastInspect = '';
     },
   };
 }
@@ -263,6 +287,113 @@ function iconNode(name: string): HTMLElement {
   node.className = 'size-4 shrink-0';
   node.setAttribute('aria-hidden', 'true');
   return node;
+}
+
+function paintInspect(
+  title: HTMLElement,
+  body: HTMLElement,
+  actions: HTMLElement,
+  view: InspectView,
+  onCommand: (command: GameCommand) => void,
+  onSelect: (target: SelectionTarget) => void
+): void {
+  title.textContent = inspectTitle(view);
+  body.replaceChildren(...inspectLines(view).map((line) => inspectLine(line)));
+  actions.replaceChildren(...inspectButtons(view, onCommand, onSelect));
+}
+
+function inspectTitle(view: InspectView): string {
+  if (view.kind === 'agent') return view.name;
+  if (view.kind === 'hut') return view.standing ? `Hutte ${view.index + 1}` : 'Emplacement de hutte';
+  if (view.kind === 'dryer') return view.standing ? 'Séchoir' : 'Emplacement de séchoir';
+  if (view.kind === 'site') return view.building === 'hut' ? 'Chantier de hutte' : 'Chantier de séchoir';
+  if (view.kind === 'fire') return 'Feu';
+  return JOB_LABELS[view.job];
+}
+
+function inspectLines(view: InspectView): string[] {
+  if (view.kind === 'agent') {
+    const job = view.job ? JOB_LABELS[view.job] : 'camp';
+    return [
+      `${AGE_LABELS[view.age]} · ${job}`,
+      `Faim ${Math.round(view.hunger)} · Froid ${Math.round(view.cold)} · Santé ${Math.round(view.health)}`,
+      `Ressenti ${Math.round(view.feltTempC)} °C`,
+    ];
+  }
+  if (view.kind === 'hut') {
+    if (!view.standing) return [`${view.woodCost} bois · ${view.points} pts`];
+    return [
+      `${view.occupants.length} / ${view.places} places`,
+      view.occupants.length > 0 ? view.occupants.join(', ') : 'Vide',
+      `+${view.warmthC} °C la nuit`,
+    ];
+  }
+  if (view.kind === 'dryer') {
+    if (!view.standing) return [`${view.woodCost} bois · ${view.points} pts`];
+    return ['Poste de séchage ouvert'];
+  }
+  if (view.kind === 'site') {
+    return [`Avancement ${Math.round(view.progress * 100)} %`, `${view.woodReserved} bois réservés`];
+  }
+  if (view.kind === 'fire') {
+    return [
+      view.lit ? 'Allumé' : 'Éteint',
+      `${formatQty(view.woodCost)} bois / jour`,
+      `${view.warmthNearC} °C → ${view.warmthFarC} °C jusqu’à ${view.radiusM} m`,
+    ];
+  }
+  const state = view.locked ? 'fermé' : view.blocked ? 'bloqué' : 'ouvert';
+  return [`${view.assigned} personnes · ${state}`, `Gain estimé ${formatQty(view.estimatedGain)}`];
+}
+
+function inspectLine(text: string): HTMLElement {
+  const line = document.createElement('p');
+  line.className = 'm-0 mb-1';
+  line.textContent = text;
+  return line;
+}
+
+function inspectButtons(
+  view: InspectView,
+  onCommand: (command: GameCommand) => void,
+  onSelect: (target: SelectionTarget) => void
+): HTMLButtonElement[] {
+  if (view.kind === 'agent' && view.openPost) {
+    const button = actionButton('Voir le poste', 'map');
+    button.addEventListener('click', () => onSelect({ kind: 'post', job: view.openPost! }));
+    return [button];
+  }
+  if (view.kind === 'hut' && !view.standing) {
+    const button = actionButton('Construire', 'hammer');
+    button.disabled = !view.canBuild;
+    button.addEventListener('click', () => onCommand({ type: 'build', kind: 'hut' }));
+    return [button];
+  }
+  if (view.kind === 'dryer' && !view.standing) {
+    const button = actionButton('Construire', 'hammer');
+    button.disabled = !view.canBuild;
+    button.addEventListener('click', () => onCommand({ type: 'build', kind: 'dryer' }));
+    return [button];
+  }
+  if (view.kind === 'post') {
+    const minus = actionButton('Retirer', 'minus');
+    minus.disabled = !view.canDecrement;
+    minus.addEventListener('click', () => onCommand({ type: 'assign', job: view.job, delta: -1 }));
+    const plus = actionButton('Ajouter', 'plus');
+    plus.disabled = !view.canIncrement;
+    plus.addEventListener('click', () => onCommand({ type: 'assign', job: view.job, delta: 1 }));
+    return [minus, plus];
+  }
+  return [];
+}
+
+function actionButton(label: string, icon: string): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'hud-btn gap-1.5 px-2';
+  button.title = label;
+  button.innerHTML = `${iconMarkup(icon)}<span>${label}</span>`;
+  return button;
 }
 
 function formatQty(value: number): string {

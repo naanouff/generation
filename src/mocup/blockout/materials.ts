@@ -18,6 +18,7 @@ let valleyWaterGraph: ShaderGraph | null = null;
 let valleyLilyGraph: ShaderGraph | null = null;
 let valleyPuddleGraph: ShaderGraph | null = null;
 let constructionGhostGraph: ShaderGraph | null = null;
+let unlitGraph: ShaderGraph | null = null;
 
 export type FoliageKind = 'flower' | 'bush' | 'tree' | 'iris' | 'rush';
 
@@ -63,6 +64,41 @@ export function setValleyPuddleGraph(graph: ShaderGraph): void {
 
 export function setConstructionGhostGraph(graph: ShaderGraph): void {
   constructionGhostGraph = graph;
+}
+
+export function setUnlitGraph(graph: ShaderGraph): void {
+  unlitGraph = graph;
+}
+
+export function maskMaterial(
+  resourceManager: ResourceManager,
+  name: string,
+  tag: 'hover' | 'selection',
+  skinned?: { jointPaletteGpuBuffer: GPUBuffer }
+): Material {
+  const cached = cache.get(name);
+  if (cached) return cached;
+  if (!unlitGraph) {
+    throw new Error('Le graphe unlit w3dts n’est pas chargé.');
+  }
+  const material = new Material({
+    name,
+    shadingModel: 'unlit',
+    shaderGraph: unlitGraph,
+    doubleSided: true,
+    properties: {
+      baseColor: [1, 1, 1],
+      alpha: 1,
+      alphaCutoff: 0.5,
+      tag,
+      ...(skinned
+        ? { gpuSkinned: true, jointPaletteGpuBuffer: skinned.jointPaletteGpuBuffer }
+        : {}),
+    },
+  });
+  resourceManager.uploadMaterial(material);
+  cache.set(name, material);
+  return material;
 }
 
 export function setConstructionGhostFill(

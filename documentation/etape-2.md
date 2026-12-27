@@ -1,9 +1,10 @@
 # Étape 2 — Spécification
 
-**Statut :** ouverte, saison jouable, rejouabilité encore faible (`MGP-6`)  
+**Statut :** ouverte, saison jouable, sélection livrée (`SEL`), rejouabilité encore faible (`MGP-6`)  
 **Cadrage :** [cadrage.md](cadrage.md)  
 **Roadmap :** [roadmap.md](roadmap.md)  
 **Sprint :** [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md)  
+**Sélection :** [gameplay/selection.md](gameplay/selection.md), sprint [gameplay/sprint-selection.md](gameplay/sprint-selection.md)  
 **Dossier :** [gameplay/](gameplay/README.md)
 
 La maquette DA de l’étape 1 est validée. Cette spécification dit quelles règles de jeu la maquette gameplay doit faire sentir. Les chiffres retenus vivent dans `src/game/balance.ts`. La faim redescend de 25 par jour quand la ration est couverte. Le froid redescend de 30. La chasse d’hiver tire entre 0 et 4.
@@ -113,6 +114,8 @@ Le HUD est en DOM, habillé avec Tailwind, icônes Lucide. Les icônes portent l
 
 Le HUD lit l’état et envoie des commandes : affecter, construire, choisir, régler la vitesse. Il ne calcule aucune règle.
 
+Un clic dans la vallée sélectionne un habitant, un bâtiment ou un poste. La cible porte un contour d’un pixel d’écran, le survol la met en avant, et la fiche montre l’état avec les actions déjà là : affecter au poste, lancer un chantier sur l’emplacement. L’affectation reste par nombre. Le détail est dans [gameplay/selection.md](gameplay/selection.md).
+
 ## Ce que la vallée montre
 
 - Le jour, un habitant affecté marche vers le point de sortie de son poste, au bord du pad du navmesh, puis travaille sur place. Le trajet hors du pad reste abstrait. Un repère de couleur au-dessus de lui dit le poste : cueillette, chasse, bois, séchoir, construction.
@@ -121,6 +124,7 @@ Le HUD lit l’état et envoie des commandes : affecter, construire, choisir, r�
 - Un chantier montre le fantôme du bâtiment, à taille réelle. Un masque monte du bas vers le haut avec l’avancement, puis le GLB `r8` reste une fois le bâtiment fini.
 - La marche, les virages, les déblocages et l’animation des habitants suivent la vitesse de l’horloge, pour que la nuit reste assez longue à x4 pour rentrer dans les huttes.
 - Un habitant mort disparaît de la scène.
+- Un clic sélectionne un habitant visible, un bâtiment ou un poste. La nuit, un habitant caché dans sa hutte se sélectionne par la hutte. Chaque poste a une marque au sol cliquable.
 
 ## Critères de validation
 
@@ -131,6 +135,7 @@ La maquette est bonne si :
 - le coup de froid oblige un choix lisible ;
 - une hutte ou un séchoir construit se voit dans le camp ;
 - le bilan de printemps peut montrer une naissance ;
+- un clic dans la vallée ouvre la fiche d’un habitant, d’un bâtiment ou d’un poste, et permet l’action du camp ;
 - la boucle donne envie d’en lancer une autre.
 
 ## Hors spécification

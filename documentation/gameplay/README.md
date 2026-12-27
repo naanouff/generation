@@ -16,6 +16,7 @@ Une partie va de la fin de l’été au premier jour du printemps. Le joueur aff
 - Sprint de la maquette : [sprint-maquette-gameplay.md](sprint-maquette-gameplay.md).
 - Plan d’architecture des systèmes : [architecture-systemes.md](architecture-systemes.md).
 - Sprint d’architecture des systèmes : [sprint-architecture-systemes.md](sprint-architecture-systemes.md) (`MAS` livré).
+- Sélection dans la vallée : [selection.md](selection.md). Sprint : [sprint-selection.md](sprint-selection.md) (`SEL` livré, contour d’un pixel d’écran et survol).
 
 ## Plus tard
 

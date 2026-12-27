@@ -26,6 +26,8 @@ type GhostProp = {
 };
 
 export type CampGhostHandle = {
+  hut: SceneNode;
+  dryer: SceneNode;
   setSite: (
     site: { kind: 'hut' | 'dryer'; progress: number } | null,
     hut: { node: SceneNode; scale: number } | undefined,
@@ -43,6 +45,8 @@ export async function spawnCampGhosts(
   const dryer = await spawnGhostDryer(scene, world, resourceManager, field);
 
   return {
+    hut: hut.node,
+    dryer: dryer.node,
     setSite(site, _builtHut, _builtDryer) {
       const pose = siteGhostPose(site?.progress ?? null);
       const hutOn = pose.ghostVisible && site?.kind === 'hut';

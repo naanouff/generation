@@ -80,6 +80,54 @@
       "width": 1.0,
       "height": 1.0,
       "usage": 22
+    },
+    {
+      "name": "hoverMask",
+      "format": "rgba16float",
+      "sizeType": "relative",
+      "width": 1.0,
+      "height": 1.0,
+      "usage": 22
+    },
+    {
+      "name": "selectionMask",
+      "format": "rgba16float",
+      "sizeType": "relative",
+      "width": 1.0,
+      "height": 1.0,
+      "usage": 22
+    },
+    {
+      "name": "ldrHover",
+      "format": "rgba8unorm",
+      "sizeType": "relative",
+      "width": 1.0,
+      "height": 1.0,
+      "usage": 22
+    },
+    {
+      "name": "hoverOutline",
+      "format": "rgba8unorm",
+      "sizeType": "relative",
+      "width": 1.0,
+      "height": 1.0,
+      "usage": 22
+    },
+    {
+      "name": "selectionOutline",
+      "format": "rgba8unorm",
+      "sizeType": "relative",
+      "width": 1.0,
+      "height": 1.0,
+      "usage": 22
+    },
+    {
+      "name": "outlinedLdr",
+      "format": "rgba8unorm",
+      "sizeType": "relative",
+      "width": 1.0,
+      "height": 1.0,
+      "usage": 22
     }
   ],
   "passes": [
@@ -213,9 +261,74 @@
       "builtInPipeline": "debug"
     },
     {
+      "name": "06_HoverMask",
+      "type": "raster",
+      "inputs": ["sceneDepth"],
+      "outputs": ["hoverMask", "sceneDepth"],
+      "viewType": "main",
+      "queueTags": ["hover"],
+      "colorLoadOp": "clear",
+      "depthLoadOp": "load",
+      "depthCompare": "less-equal",
+      "clearColor": { "r": 0.0, "g": 0.0, "b": 0.0, "a": 1.0 }
+    },
+    {
+      "name": "06_SelectionMask",
+      "type": "raster",
+      "inputs": ["sceneDepth"],
+      "outputs": ["selectionMask", "sceneDepth"],
+      "viewType": "main",
+      "queueTags": ["selection"],
+      "colorLoadOp": "clear",
+      "depthLoadOp": "load",
+      "depthCompare": "less-equal",
+      "clearColor": { "r": 0.0, "g": 0.0, "b": 0.0, "a": 1.0 }
+    },
+    {
+      "name": "06b_HoverHighlight",
+      "type": "fullscreen",
+      "inputs": ["ldrBuffer", "hoverMask", "selectionMask"],
+      "outputs": ["ldrHover"],
+      "outputFormat": "rgba8unorm",
+      "shaderPath": "/shaders/post-processing/valley_hover_highlight.wgsl",
+      "uniforms": {
+        "params": { "type": "struct", "value": [1.0, 0.93, 0.62, 0.22] }
+      }
+    },
+    {
+      "name": "06c_HoverOutline",
+      "type": "fullscreen",
+      "inputs": ["hoverMask"],
+      "outputs": ["hoverOutline"],
+      "outputFormat": "rgba8unorm",
+      "shaderPath": "/shaders/post-processing/valley_outline_from_mask.wgsl",
+      "uniforms": {
+        "params": { "type": "struct", "value": [1.0, 0.96, 0.86, 0.92, 1.0, 0.0, 0.0, 0.0] }
+      }
+    },
+    {
+      "name": "06d_SelectionOutline",
+      "type": "fullscreen",
+      "inputs": ["selectionMask"],
+      "outputs": ["selectionOutline"],
+      "outputFormat": "rgba8unorm",
+      "shaderPath": "/shaders/post-processing/valley_outline_from_mask.wgsl",
+      "uniforms": {
+        "params": { "type": "struct", "value": [0.98, 0.82, 0.18, 1.0, 1.0, 0.0, 0.0, 0.0] }
+      }
+    },
+    {
+      "name": "06e_ComposeOutline",
+      "type": "fullscreen",
+      "inputs": ["ldrHover", "hoverOutline", "selectionOutline"],
+      "outputs": ["outlinedLdr"],
+      "outputFormat": "rgba8unorm",
+      "shaderPath": "/shaders/post-processing/valley_compose_outline.wgsl"
+    },
+    {
       "name": "07_FXAA",
       "type": "fullscreen",
-      "inputs": ["ldrBuffer"],
+      "inputs": ["outlinedLdr"],
       "outputs": ["FINAL_OUTPUT"],
       "shaderPath": "/shaders/post-processing/fxaa.frag.wgsl"
     }

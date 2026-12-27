@@ -5,7 +5,9 @@ import { installInhabitantLook } from './mocup/blockout/inhabitantLook';
 import { ValleyProject } from './mocup/ValleyProject';
 import { mountAtelierPanel } from './mocup/atelierPanel';
 import { applyCommand, createGame, tickGame } from './game/step';
+import { isTargetSelectable, type SelectionTarget } from './gameView/selection';
 import { bindGameHudEvents, mountGameHud } from './hud/gameHud';
+import { isClickGesture } from './mocup/scene/valleyPick';
 import { paintIcons } from './hud/icons';
 import {
   loadMockupSettings,
@@ -102,9 +104,30 @@ async function boot(): Promise<void> {
   panel.sync(settings, project);
 
   let colony = createGame(Date.now() >>> 0);
-  const hud = mountGameHud((command) => {
-    colony = applyCommand(colony, command);
-  });
+  let selected: SelectionTarget | null = null;
+  let hovered: SelectionTarget | null = null;
+  const hud = mountGameHud(
+    (command) => {
+      colony = applyCommand(colony, command);
+    },
+    (target) => {
+      selected = target;
+      project.setSelection(target);
+    }
+  );
+  bindValleySelection(
+    canvas,
+    () => colony,
+    project,
+    (target) => {
+      selected = target;
+      project.setSelection(target);
+    },
+    (target) => {
+      hovered = target;
+      project.setHover(target);
+    }
+  );
   bindGameHudEvents((command) => {
     colony = applyCommand(colony, command);
   });
@@ -117,7 +140,11 @@ async function boot(): Promise<void> {
     const now = performance.now();
     colony = tickGame(colony, Math.min(0.1, (now - lastTick) / 1000));
     lastTick = now;
-    hud.sync(colony);
+    if (selected && !isTargetSelectable(colony, selected)) selected = null;
+    if (hovered && !isTargetSelectable(colony, hovered)) hovered = null;
+    project.setSelection(selected);
+    project.setHover(hovered);
+    hud.sync(colony, selected);
     project.followColony(colony);
 
     const clock = project.getSkyClock();
@@ -132,6 +159,37 @@ async function boot(): Promise<void> {
     requestAnimationFrame(follow);
   };
   follow();
+}
+
+function bindValleySelection(
+  canvas: HTMLCanvasElement,
+  colonyOf: () => ReturnType<typeof createGame>,
+  project: ValleyProject,
+  onSelect: (target: SelectionTarget | null) => void,
+  onHover: (target: SelectionTarget | null) => void
+): void {
+  let start: { x: number; y: number } | null = null;
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    start = { x: event.clientX, y: event.clientY };
+  });
+  canvas.addEventListener('pointerup', (event) => {
+    if (event.button !== 0 || !start) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    start = null;
+    if (!isClickGesture(dx, dy)) return;
+    const click = project.clickPoint(canvas, event);
+    onSelect(project.pickAt(canvas, colonyOf(), click));
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (event.buttons !== 0) return;
+    const point = project.clickPoint(canvas, event);
+    onHover(project.pickAt(canvas, colonyOf(), point));
+  });
+  canvas.addEventListener('pointerleave', () => {
+    onHover(null);
+  });
 }
 
 void boot().catch((error: unknown) => {

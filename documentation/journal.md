@@ -1630,3 +1630,124 @@ Les chiffres de `balance.ts` restent inchangés. Aucune mécanique nouvelle. L�
 ## État après ces échanges
 
 Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture des systèmes livrée (`MAS`). La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Sélection dans la vallée
+
+Pour rendre la saison moins contemplative, l’auteur propose de commencer par un système de sélection : bâtiments, agents, ressources.
+
+Décisions :
+
+- Première passe : sélection, fiche, et actions déjà connues du camp.
+- Cibles : habitants, bâtiments, postes de travail. Les tas de bois et de nourriture attendent.
+- L’affectation reste par nombre. Sélectionner un habitant ne l’envoie pas nommément à un poste.
+- Un emplacement constructible lance le chantier. Un poste accepte `+` / `−`.
+- La sélection reste hors de `Colony`. Le picking reste dans w3dts.
+
+Livré :
+
+- [gameplay/selection.md](gameplay/selection.md) — première passe ;
+- [gameplay/sprint-selection.md](gameplay/sprint-selection.md) — tickets `SEL-0` à `SEL-4` ;
+- mise à jour de la spec d’étape 2, des index, de la roadmap et du backlog. `SEL-0` est consigné.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection consignée (`SEL-0`), prête à implémenter. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Plan et sprint de sélection prêts
+
+L’auteur demande de consigner le plan de sélection dans la documentation, puis de préparer le sprint sur la branche en cours `feature/etape-2-gameplay`.
+
+Décisions déjà prises, précisées pour le sprint :
+
+- ids de cible : `agent:<id>`, `hut:0..2`, `dryer`, `site`, `fire`, `post:<job>` ;
+- les postes reçoivent une marque au sol cliquable, car ils n’ont pas encore de corps visible ;
+- la fiche pure vit dans `src/gameView/selection.ts` ; le HUD ne fait que l’afficher.
+
+Livré :
+
+- [gameplay/selection.md](gameplay/selection.md) — plan de la première passe ;
+- [gameplay/sprint-selection.md](gameplay/sprint-selection.md) — tickets `SEL-0` à `SEL-4`, prêts à lancer ;
+- critère de validation d’étape 2 : un clic ouvre la fiche et permet l’action du camp.
+
+Aucun code de sélection n’est encore écrit. `SEL-1` à `SEL-4` attendent le lancement.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Plan et sprint de sélection prêts (`SEL-0`) sur `feature/etape-2-gameplay`. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Sélection dans la vallée livrée
+
+L’auteur demande d’implémenter le sprint de sélection sur `feature/etape-2-gameplay`.
+
+Livré :
+
+- cibles et fiche pure dans `src/gameView/selection.ts`, hors `Colony` ;
+- panneau `#hud-inspect` : lecture projetée, `assign` / `build`, ouverture du poste ;
+- picking écran dans w3dts, marques au sol des postes, surbrillance, clic / orbite ;
+- la nuit, un habitant logé se sélectionne par sa hutte ;
+- `pnpm test` : 77 fichiers, 331 tests ; `pnpm build` passe ; session live : habitant, hutte, feu, poste, emplacement, chantier, nuit, désélection, orbite, HUD bas et menu chantier.
+
+Les tas de stock restent hors de cette passe. L’affectation reste par nombre. L’étape 2 reste ouverte. La rejouabilité n’est pas encore tranchée.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection livrée (`SEL`). La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Contour de sélection et survol
+
+L’auteur demande de revoir le visuel de la sélection : un contour autour des objets, plus une passe de survol.
+
+Décidé :
+
+- la sélection se lit par un trait autour de la silhouette ;
+- le survol teinte l’objet et pose un contour clair ;
+- un objet déjà sélectionné garde le trait de sélection ;
+- les postes gardent leur marque au sol, maintenant cerclée comme les autres cibles.
+
+Livré :
+
+- masques `hover` / `selection` en `rgba16float`, compatibles avec les pipelines de graphe w3dts ;
+- contour, highlight, composition avant FXAA ;
+- proxies unlit des huttes, habitants, feu, postes, emplacements et fantômes ;
+- session live : hutte, habitant, feu, poste, emplacement, survol, désélection.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection livrée (`SEL`), avec contour et survol. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Contour fin à taille d’écran
+
+L’auteur demande un contour plus fin, de taille constante à l’écran.
+
+Décidé :
+
+- le trait de sélection et le trait de survol mesurent un pixel d’écran ;
+- la largeur ne suit plus le zoom de la caméra.
+
+Livré :
+
+- masques à la taille du canvas, voisinage d’un texel, échantillonnage au centre du pixel ;
+- le shader garde le sampler du passe fullscreen w3dts, pour que la vallée continue de s’afficher ;
+- session live : hutte sélectionnée au zoom camp et en vue de gestion, survol, désélection.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection livrée (`SEL`), avec un contour d’un pixel d’écran et le survol. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Huttes plus faciles à sélectionner
+
+L’auteur constate que les huttes ne sont pas faciles à sélectionner.
+
+Décidé :
+
+- une hutte se sélectionne sur tout son corps visible, toit compris ;
+- un habitant devant la hutte reste prioritaire s’il est plus proche du clic.
+
+Livré :
+
+- picking sur le volume projeté de la hutte, de l’emplacement vide et du chantier de hutte ;
+- session live : toit et mur au zoom camp, vue de gestion, habitant encore cliquable.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection livrée (`SEL`), avec un contour d’un pixel d’écran, le survol, et un picking de hutte sur tout le corps. La vallée s’ouvre avec `pnpm dev`.

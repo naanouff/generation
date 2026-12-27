@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import valleyLitGraph from '../public/graphs/ValleyLitGraph.json';
 import { CAMERA } from '../src/mocup/camera';
@@ -53,6 +54,60 @@ describe('valley lit graph', () => {
     expect(VALLEY_CSM.cascadeSplits[2]).toBeGreaterThan(CAMERA.maxDistance + VALLEY_WORLD_SIZE / 2);
     expect(VALLEY_CSM.cascadeSplits[0]).toBeLessThan(VALLEY_CSM.cascadeSplits[1]);
     expect(VALLEY_CSM.cascadeSplits[1]).toBeLessThan(VALLEY_CSM.cascadeSplits[2]);
+  });
+
+  it('draws a selection stroke and a hover highlight from object masks', () => {
+    const passNames = valleyLitGraph.passes.map((pass) => pass.name);
+    const hoverMask = valleyLitGraph.passes.find((pass) => pass.name === '06_HoverMask');
+    const selectionMask = valleyLitGraph.passes.find((pass) => pass.name === '06_SelectionMask');
+    const hoverHighlight = valleyLitGraph.passes.find((pass) => pass.name === '06b_HoverHighlight');
+    const selectionOutline = valleyLitGraph.passes.find((pass) => pass.name === '06d_SelectionOutline');
+    const compose = valleyLitGraph.passes.find((pass) => pass.name === '06e_ComposeOutline');
+    const fxaa = valleyLitGraph.passes.find((pass) => pass.name === '07_FXAA');
+
+    expect(passNames.indexOf('06_HoverMask')).toBeGreaterThan(passNames.indexOf('05_ToneMapping'));
+    expect(passNames.indexOf('06_SelectionMask')).toBeGreaterThan(passNames.indexOf('06_HoverMask'));
+    expect(passNames.indexOf('06e_ComposeOutline')).toBeGreaterThan(passNames.indexOf('Debug Lines Pass'));
+    expect(passNames.indexOf('07_FXAA')).toBeGreaterThan(passNames.indexOf('06e_ComposeOutline'));
+    const hoverMaskResource = valleyLitGraph.resources.find((resource) => resource.name === 'hoverMask');
+    const selectionMaskResource = valleyLitGraph.resources.find(
+      (resource) => resource.name === 'selectionMask'
+    );
+
+    expect(hoverMask?.type).toBe('raster');
+    expect(hoverMask?.queueTags).toEqual(['hover']);
+    expect(hoverMask?.inputs).toContain('sceneDepth');
+    expect(hoverMask?.depthCompare).toBe('less-equal');
+    expect(selectionMask?.queueTags).toEqual(['selection']);
+    expect(selectionMask?.depthCompare).toBe('less-equal');
+    expect(hoverMaskResource?.format).toBe('rgba16float');
+    expect(selectionMaskResource?.format).toBe('rgba16float');
+    expect(compose?.inputs).toEqual(['ldrHover', 'hoverOutline', 'selectionOutline']);
+    expect(hoverHighlight?.inputs).toEqual(['ldrBuffer', 'hoverMask', 'selectionMask']);
+    expect(selectionOutline?.shaderPath).toBe('/shaders/post-processing/valley_outline_from_mask.wgsl');
+    expect(compose?.outputs).toEqual(['outlinedLdr']);
+    expect(fxaa?.inputs).toEqual(['outlinedLdr']);
+  });
+
+  it('keeps hover and selection strokes one screen pixel thick', () => {
+    const hoverOutline = valleyLitGraph.passes.find((pass) => pass.name === '06c_HoverOutline');
+    const selectionOutline = valleyLitGraph.passes.find((pass) => pass.name === '06d_SelectionOutline');
+    const hoverMask = valleyLitGraph.resources.find((resource) => resource.name === 'hoverMask');
+    const selectionMask = valleyLitGraph.resources.find((resource) => resource.name === 'selectionMask');
+    const shader = readFileSync('public/shaders/post-processing/valley_outline_from_mask.wgsl', 'utf8');
+
+    expect(hoverOutline?.uniforms?.params?.value[4]).toBe(1);
+    expect(selectionOutline?.uniforms?.params?.value[4]).toBe(1);
+    expect(hoverMask?.sizeType).toBe('relative');
+    expect(hoverMask?.width).toBe(1);
+    expect(hoverMask?.height).toBe(1);
+    expect(selectionMask?.sizeType).toBe('relative');
+    expect(selectionMask?.width).toBe(1);
+    expect(selectionMask?.height).toBe(1);
+    expect(shader).toContain('textureDimensions(maskTexture)');
+    expect(shader).toContain('@binding(0) var s: sampler');
+    expect(shader).toMatch(/textureSample(?:Level)?\(maskTexture,\s*s,/);
+    expect(shader).not.toContain('textureLoad(maskTexture');
   });
 
   it('keeps near cascades tight to the camera instead of the full valley box', () => {

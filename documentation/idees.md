@@ -115,6 +115,8 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Spécifier population, besoins, stocks, construction, temps, pause, un événement | figée — [etape-2.md](etape-2.md), `src/game/balance.ts` |
 | P0 | Maquette gameplay : affecter, produire, construire, survivre une saison | saison ok — `MGP-6`, rejouabilité encore faible, [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md) |
 | P0 | Rendre la saison moins contemplative, pour donner envie de relancer | ouvert — relecture 2026-12-27 : le gameplay est trop contemplatif |
+| P0 | Sélectionner un habitant, un bâtiment ou un poste dans la vallée, lire sa fiche, agir | livré — `SEL`, contour d’un pixel d’écran et survol, [gameplay/selection.md](gameplay/selection.md), [gameplay/sprint-selection.md](gameplay/sprint-selection.md) |
+| P1 | Sélectionner les tas de bois et de nourriture | plus tard — hors première passe de sélection |
 | P0 | Ségréguer les systèmes et les rendre interopérables sur toute la pile avant l’ajout de systèmes complexes | livré — `MAS`, [gameplay/architecture-systemes.md](gameplay/architecture-systemes.md), [gameplay/sprint-architecture-systemes.md](gameplay/sprint-architecture-systemes.md) |
 | P1 | Lire la nuit, les postes et le chantier dans la vallée | posé — hutte la nuit, repère de poste, fantôme de chantier masqué du bas vers le haut |
 | P0 | Faire bouger la faim des habitants pendant la journée, pas seulement au solde | posé — montée continue, repas en fin de journée |

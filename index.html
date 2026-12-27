@@ -77,6 +77,20 @@
         </h2>
         <div id="hud-build" class="flex flex-col gap-1.5"></div>
       </aside>
+      <aside
+        id="hud-inspect"
+        hidden
+        class="fixed top-[4.75rem] right-4 z-10 w-[min(17.5rem,calc(100vw-2rem))] rounded-2xl bg-parchment/95 p-3 shadow-lg"
+      >
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <h2 id="hud-inspect-title" class="m-0 flex items-center gap-1.5 text-sm font-medium"></h2>
+          <button id="hud-inspect-close" type="button" class="hud-btn" title="Fermer" aria-label="Fermer">
+            <i data-lucide="x" class="size-4" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div id="hud-inspect-body" class="text-xs"></div>
+        <div id="hud-inspect-actions" class="mt-2 flex flex-wrap gap-1.5"></div>
+      </aside>
       <footer
         id="hud-jobs"
         class="fixed right-4 bottom-4 left-4 z-20 flex flex-wrap gap-2 rounded-2xl bg-parchment/95 px-3 py-2 shadow-lg"
