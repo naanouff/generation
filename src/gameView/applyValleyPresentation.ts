@@ -1,7 +1,8 @@
 import { TransformComponent, type World } from '@naanouff/w3dts-core';
 import type { SceneNode } from '@naanouff/w3dts-core';
 import type { ColonyView } from './colonyView';
-import { dryerSitePoint, fireRallyPoint, hutSitePoint, jobPostPoint } from './jobPosts';
+import { fireRallyPoint, jobPostPoint } from './jobPosts';
+import { hutDoorPoint, nightStay } from './hutStay';
 import type { InhabitantDrive } from '../mocup/navRuntime';
 import { CAMP } from '../mocup/layout';
 import { characterScaleForModel } from '../mocup/blockout/inhabitantModels';
@@ -15,37 +16,74 @@ export type ValleyPresentationHandles = {
   wood: { node: SceneNode; scale: number };
   food: { node: SceneNode; scale: number };
   dryer: { node: SceneNode; scale: number };
-  site: { setProgress: (progress: number | null) => void; moveTo: (x: number, z: number) => void };
+  ghost: {
+    setSite: (
+      site: ColonyView['site'],
+      hut: { node: SceneNode; scale: number } | undefined,
+      dryer: { node: SceneNode; scale: number }
+    ) => void;
+  };
+  indoor: Map<string, boolean>;
 };
 
 export function applyValleyPresentation(
   handles: ValleyPresentationHandles,
   view: ColonyView
-): Map<number, InhabitantDrive> {
-  setShown(handles.world, handles.huts[2], view.hutCount >= 3);
-  setShown(handles.world, handles.dryer, view.dryerBuilt);
+): { drives: Map<number, InhabitantDrive>; visible: boolean[] } {
+  const hutBuilding = view.site?.kind === 'hut';
+  const dryerBuilding = view.site?.kind === 'dryer';
+  if (!hutBuilding) setShown(handles.world, handles.huts[2], view.hutCount >= 3);
+  if (!dryerBuilding) setShown(handles.world, handles.dryer, view.dryerBuilt);
   scaleProp(handles.world, handles.wood, view.woodScale);
   scaleProp(handles.world, handles.food, view.foodScale);
-
-  if (view.site) {
-    const point = view.site.kind === 'hut' ? hutSitePoint() : dryerSitePoint();
-    handles.site.moveTo(point.x, point.z);
-    handles.site.setProgress(view.site.progress);
-  } else {
-    handles.site.setProgress(null);
-  }
+  handles.ghost.setSite(view.site, handles.huts[2], handles.dryer);
 
   const drives = new Map<number, InhabitantDrive>();
+  const visible: boolean[] = [];
   view.people.forEach((person, index) => {
     const entity = handles.inhabitantEntities[index];
-    if (entity === undefined) return;
-    setEntityVisible(
-      handles.world,
-      entity,
-      person.visible,
-      characterScaleForModel(CAMP.inhabitants[index]!.body)
-    );
+    if (entity === undefined) {
+      visible.push(false);
+      return;
+    }
+    const scale = characterScaleForModel(CAMP.inhabitants[index]!.body);
     if (!person.visible) {
+      handles.indoor.delete(person.id);
+      setEntityVisible(handles.world, entity, false, scale);
+      drives.set(entity, { visible: false, destination: null, wander: false });
+      visible.push(false);
+      return;
+    }
+
+    const transform = handles.world.getComponent(entity, TransformComponent);
+    const stay = nightStay({
+      hour: view.hour,
+      hutIndex: person.intent.kind === 'hut' ? person.intent.hutIndex : person.hutIndex,
+      hutSlot: person.hutSlot,
+      x: transform?.position[0] ?? 0,
+      z: transform?.position[2] ?? 0,
+      indoor: handles.indoor.get(person.id) ?? false,
+    });
+    if (person.intent.kind !== 'hut' && person.intent.kind !== 'fire') {
+      handles.indoor.set(person.id, false);
+    } else {
+      handles.indoor.set(person.id, stay.indoor);
+    }
+
+    if (stay.emerge && transform) {
+      transform.position[0] = stay.emerge.x;
+      transform.position[2] = stay.emerge.z;
+      transform.position[1] = sampleValleyHeight(handles.field, stay.emerge.x, stay.emerge.z);
+      transform.updateLocalTransform();
+    }
+
+    const shown =
+      person.intent.kind === 'hut' || (person.activity === 'sleep' && person.hutIndex !== null)
+        ? stay.visible
+        : true;
+    setEntityVisible(handles.world, entity, shown, scale);
+    visible.push(shown);
+    if (!shown) {
       drives.set(entity, { visible: false, destination: null, wander: false });
       return;
     }
@@ -53,14 +91,19 @@ export function applyValleyPresentation(
       drives.set(entity, { visible: true, destination: null, wander: true });
       return;
     }
-    const point = person.intent.kind === 'fire' ? fireRallyPoint() : jobPostPoint(person.intent.job);
+    const point =
+      person.intent.kind === 'hut'
+        ? hutDoorPoint(person.intent.hutIndex, person.hutSlot)
+        : person.intent.kind === 'fire'
+          ? fireRallyPoint()
+          : jobPostPoint(person.intent.job);
     drives.set(entity, {
       visible: true,
       destination: [point.x, sampleValleyHeight(handles.field, point.x, point.z), point.z],
       wander: false,
     });
   });
-  return drives;
+  return { drives, visible };
 }
 
 function setShown(

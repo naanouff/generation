@@ -6,9 +6,9 @@ Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.m
 
 ## Étape 2 — maquette gameplay
 
-La maquette jouable s’ouvre avec `pnpm dev`. `MGP-6` attend une partie jouée par l’auteur, jusqu’au printemps ou jusqu’à l’échec.
+La maquette jouable s’ouvre avec `pnpm dev`. `MGP-6` : la saison tient, y compris l’échec sans intervention. La rejouabilité ne donne pas encore envie de relancer. Le gameplay reste trop contemplatif.
 
-Une partie va de la fin de l’été au premier jour du printemps. Le joueur affecte, produit, construit, et tient le camp. La simulation reste hors w3dts. L’affichage 3D reste dans la vallée. Le HUD montre la température dehors et la température ressentie. Tailwind et Lucide allègent l’interface : les icônes portent les commandes, les nombres restent lisibles.
+Une partie va de la fin de l’été au premier jour du printemps. Le joueur affecte, produit, construit, et tient le camp. La simulation reste hors w3dts. L’affichage 3D reste dans la vallée. Le HUD montre la température dehors et la température ressentie. Tailwind et Lucide allègent l’interface : les icônes portent les commandes, les nombres restent lisibles. Dans la vallée, un habitant logé dort dans sa hutte, un repère de couleur dit le poste, et un chantier se lit comme un fantôme à taille réelle, masqué du bas vers le haut.
 
 ## Plans et sprints
 

@@ -1,6 +1,6 @@
 # Étape 2 — Spécification
 
-**Statut :** ouverte, maquette jouable posée, relecture de partie due (`MGP-6`)  
+**Statut :** ouverte, saison jouable, rejouabilité encore faible (`MGP-6`)  
 **Cadrage :** [cadrage.md](cadrage.md)  
 **Roadmap :** [roadmap.md](roadmap.md)  
 **Sprint :** [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md)  
@@ -32,9 +32,10 @@ La simulation est en TypeScript, déterministe, testée. Aucun fichier de `src/g
 
 - Un jour de jeu dure 60 secondes à vitesse x1. Vitesses : pause, x1, x2, x4. Raccourcis : Espace, 1, 2, 3.
 - Calendrier : 5 jours de fin d’été, 10 jours d’automne, 10 jours d’hiver. La partie se gagne au jour 26, le premier jour du printemps.
-- Le travail se fait de 7 h à 19 h. La nuit, les habitants reviennent au feu.
+- Le travail se fait de 7 h à 19 h. La nuit, un habitant logé rentre dans sa hutte ; s’il n’a pas de place, il revient au feu.
 - L’horloge du ciel suit l’horloge de jeu. La météo suit la saison : neige en hiver, pluie possible en automne.
 - Le jeu se met en pause tout seul à l’annonce d’un événement et à un décès.
+- La pause fige l’horloge, les habitants et la pluie ou la neige.
 
 ## Population
 
@@ -84,7 +85,7 @@ Les bâtiments se posent sur des emplacements fixes du camp. Pas de placement li
 - **Hutte :** 3 places. Coûte 15 bois et 4 points de chantier. La partie commence avec 2 huttes debout et un troisième emplacement vide.
 - **Séchoir :** coûte 10 bois et 3 points. Il débloque le poste de séchage. C’est la tension d’automne.
 
-Un chantier réserve son bois au lancement, puis avance avec les points des bâtisseurs.
+Un chantier réserve son bois au lancement, puis avance avec les points des bâtisseurs pendant les heures de travail.
 
 Départ de partie : 20 rations fraîches, 25 bois, pas de séchoir.
 
@@ -114,10 +115,11 @@ Le HUD lit l’état et envoie des commandes : affecter, construire, choisir, r�
 
 ## Ce que la vallée montre
 
-- Le jour, un habitant affecté marche vers le point de sortie de son poste, au bord du pad du navmesh, puis travaille sur place. Le trajet hors du pad reste abstrait.
-- La nuit, les habitants reviennent au feu.
+- Le jour, un habitant affecté marche vers le point de sortie de son poste, au bord du pad du navmesh, puis travaille sur place. Le trajet hors du pad reste abstrait. Un repère de couleur au-dessus de lui dit le poste : cueillette, chasse, bois, séchoir, construction.
+- La nuit, un habitant logé marche vers la porte de sa hutte, disparaît en arrivant, et ressort de cette porte le matin. Sans place, il reste visible près du feu.
 - Les tas de bois et de nourriture changent d’échelle avec le stock.
-- Un chantier est un marqueur provisoire qui monte. Le GLB `r8` du bâtiment apparaît une fois le bâtiment fini.
+- Un chantier montre le fantôme du bâtiment, à taille réelle. Un masque monte du bas vers le haut avec l’avancement, puis le GLB `r8` reste une fois le bâtiment fini.
+- La marche, les virages, les déblocages et l’animation des habitants suivent la vitesse de l’horloge, pour que la nuit reste assez longue à x4 pour rentrer dans les huttes.
 - Un habitant mort disparaît de la scène.
 
 ## Critères de validation

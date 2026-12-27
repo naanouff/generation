@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
+import { GAME_DAY_SECONDS } from '../../src/game/clock';
 import { assignJob, createColony } from '../../src/game/colony';
 import { advanceConstruction, startConstruction } from '../../src/game/construction';
+import { createGame, tickGame } from '../../src/game/step';
 
 describe('camp construction', () => {
   it('charges 15 wood and 4 build points for a hut, 10 wood and 3 points for a dryer, and reserves wood when the site opens', () => {
@@ -35,5 +37,15 @@ describe('camp construction', () => {
     colony = advanceConstruction(colony);
     expect(colony.hutCount).toBe(3);
     expect(colony.site).toBeNull();
+  });
+
+  it('raises the site during the work day, before the night report', () => {
+    let game = startConstruction(createGame(1), 'hut');
+    game = assignJob(game, 'building', 2);
+    game = tickGame(game, GAME_DAY_SECONDS * (6 / 24));
+    expect(game.day).toBe(1);
+    expect(game.hour).toBeGreaterThan(12);
+    expect(game.site?.points).toBeGreaterThan(0);
+    expect(game.hutCount).toBe(2);
   });
 });

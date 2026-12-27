@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
-import { feltTempC, fireWarmthC } from '../../src/game/heat';
+import { feltTempC, fireWarmthC, hutIndexOf } from '../../src/game/heat';
 import { outdoorTempC } from '../../src/game/climate';
 import { assignJob } from '../../src/game/colony';
 import { createGame } from '../../src/game/step';
@@ -61,5 +61,28 @@ describe('heat bonuses', () => {
     const night = feltTempC({ ...colony, day: 2, hour: 22 }, idle);
 
     expect(night).toBeLessThanOrEqual(BALANCE.heatStressC);
+  });
+
+  it('assigns the first living inhabitants to the standing huts, three places each', () => {
+    const colony = createGame(5);
+    expect(hutIndexOf(colony, colony.people[0]!)).toBe(0);
+    expect(hutIndexOf(colony, colony.people[2]!)).toBe(0);
+    expect(hutIndexOf(colony, colony.people[3]!)).toBe(1);
+    expect(hutIndexOf(colony, colony.people[5]!)).toBe(1);
+  });
+
+  it('leaves an inhabitant without a hut when every place is taken', () => {
+    const colony = createGame(5);
+    const crowded = {
+      ...colony,
+      hutCount: 1,
+      people: [
+        ...colony.people,
+        { ...colony.people[0]!, id: 'extra', name: 'Extra' },
+      ],
+    };
+    expect(hutIndexOf(crowded, crowded.people[2]!)).toBe(0);
+    expect(hutIndexOf(crowded, crowded.people[3]!)).toBeNull();
+    expect(hutIndexOf(crowded, crowded.people[6]!)).toBeNull();
   });
 });

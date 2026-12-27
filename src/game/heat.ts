@@ -9,7 +9,7 @@ const CAMP_IDLE = { x: 1.2, z: 1.1 };
 const JOB_POSTS: Record<Job, { x: number; z: number }> = {
   gathering: { x: 11.5, z: 3.2 },
   hunting: { x: 2.4, z: 12.4 },
-  wood: { x: -12.2, z: 1.6 },
+  wood: { x: -7.8, z: 1.8 },
   drying: { x: -3.8, z: 7.4 },
   building: { x: 3.6, z: 6.8 },
 };
@@ -46,13 +46,29 @@ function distanceToFire(colony: Colony, person: Person): number {
   return Math.hypot(point.x - FIRE.x, point.z - FIRE.z);
 }
 
+export function hutIndexOf(colony: Colony, person: Person): number | null {
+  const place = hutPlaceOf(colony, person);
+  if (place === null) return null;
+  return Math.floor(place / BALANCE.hutPlaces);
+}
+
+export function hutSlotOf(colony: Colony, person: Person): number {
+  const place = hutPlaceOf(colony, person);
+  if (place === null) return 0;
+  return place % BALANCE.hutPlaces;
+}
+
 function hasHutPlace(colony: Colony, person: Person): boolean {
+  return hutPlaceOf(colony, person) !== null;
+}
+
+function hutPlaceOf(colony: Colony, person: Person): number | null {
   const places = colony.hutCount * BALANCE.hutPlaces;
-  let left = places;
+  let index = 0;
   for (const other of colony.people) {
     if (!other.alive) continue;
-    if (other.id === person.id) return left > 0;
-    left -= 1;
+    if (other.id === person.id) return index < places ? index : null;
+    index += 1;
   }
-  return false;
+  return null;
 }

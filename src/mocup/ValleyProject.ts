@@ -19,7 +19,8 @@ import { quat, vec3 } from 'gl-matrix';
 import { buildCamp } from './blockout/camp';
 import { spawnCampFire } from './blockout/campFire';
 import { spawnCampHuts } from './blockout/hutModels';
-import { spawnCampSiteMarker, type CampSiteMarker } from './blockout/campSites';
+import { spawnActivityMarks, syncActivityMarks, type ActivityMarkHandle } from './blockout/activityMarks';
+import { spawnCampGhosts, type CampGhostHandle } from './blockout/campGhost';
 import { prefetchCampModels } from './blockout/modelPrefetch';
 import { spawnMeadowScatter } from './blockout/meadowScatter';
 import { spawnRiverBankPlants } from './blockout/riverBankPlants';
@@ -30,6 +31,7 @@ import { spawnCampDryer, spawnCampProps } from './blockout/propModels';
 import {
   resetMaterialCache,
   setFoliageWind,
+  setConstructionGhostGraph,
   setPbrGraph,
   setValleyFoliageGraph,
   setValleyGrassGraph,
@@ -41,6 +43,7 @@ import {
   setValleyWeather,
 } from './blockout/materials';
 import {
+  loadConstructionGhostGraph,
   loadParticleGraph,
   loadPbrGraph,
   loadValleyFoliageGraph,
@@ -109,7 +112,12 @@ import type { ValleyHeightfield } from './blockout/valleyHeight';
 import { DRYER_SITE } from '../gameView/jobPosts';
 import { colonyView } from '../gameView/colonyView';
 import { applyValleyPresentation } from '../gameView/applyValleyPresentation';
-import { setValleyInhabitantDrives } from './navRuntime';
+import {
+  setValleyInhabitantDrives,
+  setValleyPace,
+  setValleyPaused,
+  setValleyWalkSpeed,
+} from './navRuntime';
 import type { Colony } from '../game/colony';
 
 export class ValleyProject extends LitAbstractProject {
@@ -136,7 +144,9 @@ export class ValleyProject extends LitAbstractProject {
   private woodHandle: { node: SceneNode; scale: number } | null = null;
   private foodHandle: { node: SceneNode; scale: number } | null = null;
   private dryerHandle: { node: SceneNode; scale: number } | null = null;
-  private siteMarker: CampSiteMarker | null = null;
+  private campGhost: CampGhostHandle | null = null;
+  private activityMarks: ActivityMarkHandle | null = null;
+  private indoor = new Map<string, boolean>();
   private inhabitantEntities: number[] = [];
 
   constructor() {
@@ -244,6 +254,14 @@ export class ValleyProject extends LitAbstractProject {
     return createValleyNavSystems(this.navRuntime, engine, this.resourceManager);
   }
 
+  public isColonyPaused(): boolean {
+    return this.navRuntime?.paused ?? false;
+  }
+
+  public colonyPace(): number {
+    return this.navRuntime?.pace ?? 1;
+  }
+
   public setNavDebug(flags: NavDebugFlags): void {
     this.settings = { ...this.settings, ...flags };
     this.applyNavDebug();
@@ -277,11 +295,13 @@ export class ValleyProject extends LitAbstractProject {
       !this.woodHandle ||
       !this.foodHandle ||
       !this.dryerHandle ||
-      !this.siteMarker
+      !this.campGhost ||
+      !this.activityMarks ||
+      !this.resourceManager
     ) {
       return;
     }
-    const drives = applyValleyPresentation(
+    const presented = applyValleyPresentation(
       {
         world: this.world,
         field: this.field,
@@ -290,11 +310,24 @@ export class ValleyProject extends LitAbstractProject {
         wood: this.woodHandle,
         food: this.foodHandle,
         dryer: this.dryerHandle,
-        site: this.siteMarker,
+        ghost: this.campGhost,
+        indoor: this.indoor,
       },
       view
     );
-    setValleyInhabitantDrives(this.navRuntime, drives);
+    setValleyInhabitantDrives(this.navRuntime, presented.drives);
+    setValleyPaused(this.navRuntime, colony.paused);
+    setValleyPace(this.navRuntime, colony.speed, colony.paused);
+    setValleyWalkSpeed(this.world, colony.speed, colony.paused);
+    this.weatherPrecip?.setPaused(colony.paused);
+    syncActivityMarks(
+      this.world,
+      this.resourceManager,
+      this.activityMarks,
+      view.people,
+      this.inhabitantEntities,
+      presented.visible
+    );
   }
 
   public override updateTime(hour: number): void {
@@ -331,6 +364,7 @@ export class ValleyProject extends LitAbstractProject {
     await registerValleyWaterFunctions(this.engineRef);
     await registerValleyPuddleFunctions(this.engineRef);
     setPbrGraph(await loadPbrGraph());
+    setConstructionGhostGraph(await loadConstructionGhostGraph());
     setValleyGroundGraph(await loadValleyGroundGraph());
     setValleyGrassGraph(await loadValleyGrassGraph());
     setValleyFoliageGraph(await loadValleyFoliageGraph());
@@ -433,7 +467,7 @@ export class ValleyProject extends LitAbstractProject {
       field,
       DRYER_SITE
     );
-    this.siteMarker = spawnCampSiteMarker(
+    this.campGhost = await spawnCampGhosts(
       params.scene,
       params.world,
       params.resourceManager,
@@ -445,6 +479,12 @@ export class ValleyProject extends LitAbstractProject {
       params.resourceManager,
       params.engine.webGPUContext.device,
       field
+    );
+    this.activityMarks = spawnActivityMarks(
+      params.scene,
+      params.world,
+      params.resourceManager,
+      this.inhabitantEntities.length
     );
 
     this.spawnSun(params);

@@ -57,3 +57,25 @@ export function tickClock(clock: GameClock, deltaSeconds: number): GameClock {
 export function daysCrossed(before: GameClock, after: GameClock): number {
   return Math.max(0, after.day - before.day);
 }
+
+export function workHoursBetween(before: GameClock, after: GameClock): number {
+  const startAbs = before.day * 24 + before.hour;
+  const endAbs = after.day * 24 + after.hour;
+  let hours = 0;
+  for (let day = before.day; day <= after.day; day += 1) {
+    const dayStart = day * 24;
+    const spanStart = Math.max(startAbs, dayStart + BALANCE.workStartHour);
+    const spanEnd = Math.min(endAbs, dayStart + BALANCE.workEndHour);
+    hours += Math.max(0, spanEnd - spanStart);
+  }
+  return hours;
+}
+
+export function workDayHours(): number {
+  return BALANCE.workEndHour - BALANCE.workStartHour;
+}
+
+export function nightSeconds(gameSpeed: number): number {
+  const nightHours = 24 - workDayHours();
+  return ((nightHours / 24) * GAME_DAY_SECONDS) / Math.max(1, gameSpeed);
+}

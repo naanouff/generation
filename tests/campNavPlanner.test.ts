@@ -35,6 +35,23 @@ describe('camp nav planner', () => {
     expect(mesh.findTriangleContainingXZ(planned.destination![0], planned.destination![2])).toBeGreaterThanOrEqual(0);
     expect(planned.path.length).toBeGreaterThan(1);
   });
+
+  it('still reaches a set destination when reserved paths block the first corridor', () => {
+    const mesh = campMesh();
+    const start = CAMP.inhabitants[3]!;
+    const goal = CAMP.inhabitants[2]!;
+    const blocked = planCampRoute(mesh, [start.x, 0, start.z], [goal.x, 0, goal.z]);
+    const planned = planCampRoute(
+      mesh,
+      [start.x, 0, start.z],
+      [goal.x, 0, goal.z],
+      Math.random,
+      [blocked.path]
+    );
+
+    expect(planned.path.length).toBeGreaterThan(1);
+    expect(planned.path[planned.path.length - 1]![0]).toBeCloseTo(goal.x, 1);
+  });
 });
 
 function campMesh(): TriangleNavMesh {

@@ -48,7 +48,11 @@ async function boot(): Promise<void> {
   engine.director.register(project);
   await engine.start('ValleyProject');
   engine.scheduler.prependSystems(project.createNavSystems(engine));
-  installInhabitantLook(engine.scheduler);
+  installInhabitantLook(
+    engine.scheduler,
+    () => project.isColonyPaused(),
+    () => project.colonyPace()
+  );
   engine.setInputTarget(canvas);
 
   let settings = loadMockupSettings(localStorage);

@@ -1,5 +1,14 @@
 import { BALANCE } from './balance';
-import { daysCrossed, seasonForDay, setClockPaused, setClockSpeed, tickClock, type GameSpeed } from './clock';
+import {
+  daysCrossed,
+  seasonForDay,
+  setClockPaused,
+  setClockSpeed,
+  tickClock,
+  workDayHours,
+  workHoursBetween,
+  type GameSpeed,
+} from './clock';
 import { announceColdSnap, applyColdSnapChoice, coldSnapActive } from './coldSnap';
 import {
   changeAssignment,
@@ -68,6 +77,7 @@ export function tickGame(colony: Colony, deltaSeconds: number): Colony {
   const after = tickClock(before, deltaSeconds);
   const hours = (after.day - before.day) * 24 + (after.hour - before.hour);
   let next: Colony = applyNeedsForHours(colony, hours);
+  next = advanceConstruction(next, workHoursBetween(before, after) / workDayHours());
   next = { ...next, day: after.day, hour: after.hour, speed: after.speed, paused: after.paused };
   if (
     livingPeople(next).length < livingPeople(colony).length &&
@@ -99,7 +109,6 @@ function finishDay(colony: Colony): Colony {
   next = hunt(next, season, snap);
   next = chopWood(next, season === 'winter' || snap);
   next = dry(next);
-  next = advanceConstruction(next);
   const burned = burnFire(next, snap);
   next = burned.colony;
   next = consumeFood(next);

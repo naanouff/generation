@@ -6,6 +6,7 @@ import {
   seasonForDay,
   setClockPaused,
   setClockSpeed,
+  nightSeconds,
   tickClock,
 } from '../../src/game/clock';
 
@@ -49,5 +50,10 @@ describe('game clock', () => {
     let clock = setClockSpeed(createClock(), 2);
     clock = tickClock(clock, GAME_DAY_SECONDS / 2);
     expect(clock.day).toBe(2);
+  });
+
+  it('leaves 7.5 seconds of night at speed 4', () => {
+    expect(nightSeconds(1)).toBe(30);
+    expect(nightSeconds(4)).toBe(7.5);
   });
 });

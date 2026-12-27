@@ -51,7 +51,11 @@ export function createInhabitantLookSystem(): System {
   };
 }
 
-export function installInhabitantLook(scheduler: Scheduler): void {
+export function installInhabitantLook(
+  scheduler: Scheduler,
+  isPaused: () => boolean = () => false,
+  pace: () => number = () => 1
+): void {
   const systems = (scheduler as unknown as { systems: System[] }).systems;
   const index = systems.findIndex(isAnimationApplySystem);
   if (index < 0) {
@@ -60,7 +64,8 @@ export function installInhabitantLook(scheduler: Scheduler): void {
   }
   const animation = systems[index]!;
   systems[index] = (world, deltaTime, totalTime) => {
-    animation(world, deltaTime, totalTime);
+    if (isPaused()) return;
+    animation(world, deltaTime * Math.max(1, pace()), totalTime);
     applyInhabitantLook(world);
   };
 }

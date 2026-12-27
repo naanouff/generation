@@ -47,6 +47,9 @@ export function planCampRoute(
       return { destination: goal, path };
     }
     if (destination) {
+      const fallbackRaw = mesh.findPath(from, goal);
+      const fallback = filletNavPath(mesh, smoothNavPath(mesh, fallbackRaw));
+      if (fallback.length > 1) return { destination: goal, path: fallback };
       return { destination: goal, path: [] };
     }
   }

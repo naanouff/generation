@@ -11,6 +11,7 @@ import {
   WEATHER_SNOW_COUNT,
   weatherPrecipEmitChance,
   weatherPrecipGraphs,
+  weatherPrecipPlaying,
 } from '../src/mocup/blockout/weatherPrecip';
 
 describe('valley weather tests', () => {
@@ -83,6 +84,14 @@ describe('valley weather tests', () => {
       expect(spread).toBeGreaterThanOrEqual(VALLEY_WORLD_SIZE / 2);
       expect(weatherPrecipEmitChance(rate, count)).toBeGreaterThanOrEqual(1);
     }
+  });
+
+  it('stops rain and snow while the colony is paused', () => {
+    expect(weatherPrecipPlaying('rain', false)).toBe(true);
+    expect(weatherPrecipPlaying('snow', false)).toBe(true);
+    expect(weatherPrecipPlaying('rain', true)).toBe(false);
+    expect(weatherPrecipPlaying('snow', true)).toBe(false);
+    expect(weatherPrecipPlaying('none', false)).toBe(false);
   });
 });
 

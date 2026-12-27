@@ -1,3 +1,4 @@
+import { TriangleNavMesh } from '@naanouff/w3dts-navmesh';
 import { CAMP, RIVER } from '../layout';
 import { collectMeadowScatter } from './meadowScatter';
 import { sampleRiverHit } from './valleyElevation';
@@ -28,6 +29,7 @@ type CampObstacle = {
 };
 
 let cachedBushes: CampObstacle[] | null = null;
+let cachedMesh: TriangleNavMesh | null = null;
 
 export function isCampWalkable(x: number, z: number): boolean {
   if (Math.hypot(x, z) > CAMP_NAV_RADIUS - CAMP_AGENT_RADIUS) return false;
@@ -51,6 +53,30 @@ export function isCampWalkable(x: number, z: number): boolean {
     if (Math.hypot(x - bush.x, z - bush.z) < bush.radius) return false;
   }
   return true;
+}
+
+export function campNavMesh(): TriangleNavMesh {
+  if (cachedMesh) return cachedMesh;
+  const bake = bakeCampNavMesh(bakeValley());
+  cachedMesh = new TriangleNavMesh(bake.vertices, bake.indices);
+  return cachedMesh;
+}
+
+export function isOnCampNavMesh(x: number, z: number): boolean {
+  return campNavMesh().findTriangleContainingXZ(x, z) >= 0;
+}
+
+export function nearestCampNavPoint(x: number, z: number): { x: number; z: number } {
+  if (isOnCampNavMesh(x, z)) return { x, z };
+  for (let radius = CAMP_NAV_STEP; radius <= 6; radius += CAMP_NAV_STEP) {
+    for (let step = 0; step < 24; step += 1) {
+      const angle = (step / 24) * Math.PI * 2;
+      const nx = x + Math.cos(angle) * radius;
+      const nz = z + Math.sin(angle) * radius;
+      if (isOnCampNavMesh(nx, nz)) return { x: nx, z: nz };
+    }
+  }
+  return { x: CAMP.inhabitants[0]!.x, z: CAMP.inhabitants[0]!.z };
 }
 
 export function bakeCampNavMesh(field: ValleyHeightfield): CampNavMeshBake {

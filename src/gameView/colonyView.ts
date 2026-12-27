@@ -1,18 +1,25 @@
 import { isWorkHour, seasonForDay } from '../game/clock';
 import { coldSnapActive } from '../game/coldSnap';
 import type { Colony, Job, Person } from '../game/colony';
+import { hutIndexOf, hutSlotOf } from '../game/heat';
 
 export type WeatherView = 'clear' | 'rain' | 'fog' | 'snow';
+
+export type PersonActivity = Job | 'idle' | 'sleep' | 'hidden';
 
 export type PersonIntent =
   | { kind: 'post'; job: Job }
   | { kind: 'fire' }
+  | { kind: 'hut'; hutIndex: number }
   | { kind: 'wander' };
 
 export type PersonView = {
   id: string;
   visible: boolean;
   job: Job | null;
+  hutIndex: number | null;
+  hutSlot: number;
+  activity: PersonActivity;
   intent: PersonIntent;
 };
 
@@ -39,21 +46,55 @@ export function colonyView(colony: Colony): ColonyView {
     site: colony.site
       ? { kind: colony.site.kind, progress: colony.site.points / colony.site.required }
       : null,
-    people: colony.people.map((person) => personView(person, work)),
+    people: colony.people.map((person) => personView(colony, person, work)),
   };
 }
 
-function personView(person: Person, work: boolean): PersonView {
+function personView(colony: Colony, person: Person, work: boolean): PersonView {
+  const hutIndex = hutIndexOf(colony, person);
+  const hutSlot = hutSlotOf(colony, person);
   if (!person.alive) {
-    return { id: person.id, visible: false, job: null, intent: { kind: 'fire' } };
+    return {
+      id: person.id,
+      visible: false,
+      job: null,
+      hutIndex: null,
+      hutSlot: 0,
+      activity: 'hidden',
+      intent: { kind: 'fire' },
+    };
   }
   if (!work) {
-    return { id: person.id, visible: true, job: person.job, intent: { kind: 'fire' } };
+    return {
+      id: person.id,
+      visible: true,
+      job: person.job,
+      hutIndex,
+      hutSlot,
+      activity: 'sleep',
+      intent: hutIndex === null ? { kind: 'fire' } : { kind: 'hut', hutIndex },
+    };
   }
   if (person.job) {
-    return { id: person.id, visible: true, job: person.job, intent: { kind: 'post', job: person.job } };
+    return {
+      id: person.id,
+      visible: true,
+      job: person.job,
+      hutIndex,
+      hutSlot,
+      activity: person.job,
+      intent: { kind: 'post', job: person.job },
+    };
   }
-  return { id: person.id, visible: true, job: null, intent: { kind: 'wander' } };
+  return {
+    id: person.id,
+    visible: true,
+    job: null,
+    hutIndex,
+    hutSlot,
+    activity: 'idle',
+    intent: { kind: 'wander' },
+  };
 }
 
 function weatherFor(colony: Colony): WeatherView {

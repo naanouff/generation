@@ -1,6 +1,6 @@
 # Sprint — Maquette gameplay (`MGP`)
 
-**Statut :** `MGP-1` à `MGP-5` posés, `MGP-6` relecture auteur due  
+**Statut :** `MGP-1` à `MGP-5` posés, `MGP-6` relecture partielle : saison ok, rejouabilité encore faible. Fantôme masqué, pause des habitants et de la météo, nuit à x4  
 **Date :** 2026-12-26  
 **Branche :** `feature/etape-2-gameplay`  
 **Étape :** 2
@@ -88,7 +88,7 @@ Pas de test GPU.
 | **MGP-3** | Règles testées : besoins, production, construction, coup de froid, fin de partie | MGP-2 | ✅ |
 | **MGP-4** | HUD DOM : stocks, postes, habitants, construction, événement, bilan, vitesses | MGP-3 | ✅ |
 | **MGP-5** | Vallée : intention des habitants, stocks, chantiers, ciel et météo de saison | MGP-3 | ✅ |
-| **MGP-6** | Relecture d’une partie jouée, notes et ajustements | MGP-4, MGP-5 | relecture auteur due |
+| **MGP-6** | Relecture d’une partie jouée, notes et ajustements | MGP-4, MGP-5 | saison ok ; rejouabilité encore faible, gameplay trop contemplatif |
 
 ## Détail
 
@@ -131,10 +131,13 @@ L’auteur relit [../etape-2.md](../etape-2.md). Les chiffres retenus entrent da
 
 ### MGP-5 — Vallée
 
-- [x] Le jour, un habitant affecté va au point de sortie de son poste, sur le pad.
-- [x] La nuit, les habitants reviennent au feu.
+- [x] Le jour, un habitant affecté va au point de sortie de son poste, sur le pad. Un repère de couleur dit le poste.
+- [x] La nuit, un habitant logé rentre dans sa hutte et disparaît ; le matin il ressort de cette hutte. Sans place, il revient au feu.
 - [x] Les tas de bois et de nourriture suivent le stock.
-- [x] Un chantier monte, puis le GLB `r8` apparaît.
+- [x] Un chantier montre le fantôme du bâtiment, à taille réelle. Un masque monte du bas vers le haut avec l’avancement, puis le GLB `r8` reste.
+- [x] La pause fige les habitants et la pluie ou la neige.
+- [x] À x4, un habitant logé a le temps de rentrer dans sa hutte avant le matin.
+- [x] L’animation des habitants suit la vitesse de l’horloge.
 - [x] Un habitant mort quitte la scène.
 - [x] L’horloge du ciel et la météo suivent la saison. La neige et le brouillard couvrent le coup de froid.
 
@@ -149,6 +152,15 @@ La passe tient si :
 - le coup de froid force un choix ;
 - le bilan se comprend ;
 - on a envie de relancer une partie.
+
+Relecture du 2026-12-27 :
+
+- sans intervention, la lignée meurt ;
+- une saison se joue jusqu’au bilan de printemps ;
+- la rejouabilité ne donne pas encore envie de relancer ;
+- le gameplay reste trop contemplatif.
+
+L’étape 2 reste ouverte. Le critère de passage demande encore l’envie d’une autre partie.
 
 ## Hors sprint
 
@@ -165,6 +177,6 @@ La passe tient si :
 2. MGP-1, chiffres figés. Fait.
 3. MGP-2, puis MGP-3, les contrats et les règles. Fait.
 4. MGP-4 et MGP-5, le HUD et la vallée. Fait.
-5. MGP-6, partie jouée. Relecture auteur due.
+5. MGP-6, partie jouée. Saison ok. Rejouabilité encore ouverte.
 
 On s’arrête à MGP-6. Pas de lore, pas d’étape 3, dans ce sprint.

@@ -27,12 +27,17 @@ export function weatherPrecipEmitChance(rate: number, count: number): number {
   return (rate * WEATHER_PRECIP_DT) / Math.max(count, 1);
 }
 
+export function weatherPrecipPlaying(precip: WeatherPrecip, paused: boolean): boolean {
+  return !paused && precip !== 'none';
+}
+
 function weatherPrecipRate(count: number): number {
   return count / WEATHER_PRECIP_DT;
 }
 
 export type WeatherPrecipHandle = {
   setPrecip: (precip: WeatherPrecip) => void;
+  setPaused: (paused: boolean) => void;
 };
 
 export function weatherPrecipGraphs(): { rain: ParticleGraph; snow: ParticleGraph } {
@@ -72,11 +77,22 @@ export function spawnWeatherPrecip(
   });
   rain.enabled = false;
   snow.enabled = false;
+  let current: WeatherPrecip = 'none';
+  let paused = false;
+
+  const apply = (): void => {
+    rain.enabled = weatherPrecipPlaying('rain', paused) && current === 'rain';
+    snow.enabled = weatherPrecipPlaying('snow', paused) && current === 'snow';
+  };
 
   return {
     setPrecip(precip) {
-      rain.enabled = precip === 'rain';
-      snow.enabled = precip === 'snow';
+      current = precip;
+      apply();
+    },
+    setPaused(next) {
+      paused = next;
+      apply();
     },
   };
 }

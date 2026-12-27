@@ -17,6 +17,7 @@ let valleyFoliageGraph: ShaderGraph | null = null;
 let valleyWaterGraph: ShaderGraph | null = null;
 let valleyLilyGraph: ShaderGraph | null = null;
 let valleyPuddleGraph: ShaderGraph | null = null;
+let constructionGhostGraph: ShaderGraph | null = null;
 
 export type FoliageKind = 'flower' | 'bush' | 'tree' | 'iris' | 'rush';
 
@@ -58,6 +59,21 @@ export function setValleyLilyGraph(graph: ShaderGraph): void {
 
 export function setValleyPuddleGraph(graph: ShaderGraph): void {
   valleyPuddleGraph = graph;
+}
+
+export function setConstructionGhostGraph(graph: ShaderGraph): void {
+  constructionGhostGraph = graph;
+}
+
+export function setConstructionGhostFill(
+  resourceManager: ResourceManager,
+  name: string,
+  fillY: number
+): void {
+  const material = cache.get(name);
+  if (!material) return;
+  material.properties.set('fillY', fillY);
+  resourceManager.updateMaterialUniforms(material);
 }
 
 export function foliageWindStrength(kind: FoliageKind, enabled: boolean): number {
@@ -429,6 +445,38 @@ export function skinnedPropMaterial(
     },
   });
   resourceManager.uploadMaterial(material);
+  return material;
+}
+
+export function ghostMaterial(
+  resourceManager: ResourceManager,
+  name: string,
+  color: Rgb,
+  opacity: number
+): Material {
+  const cached = cache.get(name);
+  if (cached) return cached;
+  if (!constructionGhostGraph) {
+    throw new Error('Le graphe de fantôme de chantier w3dts n’est pas chargé.');
+  }
+
+  const options = createMatteMaterialOptions(name, color, constructionGhostGraph, [0.18, 0.14, 0.08], {
+    doubleSided: true,
+  });
+  const material = new Material({
+    ...options,
+    alphaMode: 'BLEND',
+    properties: {
+      ...options.properties,
+      baseColor: [color[0], color[1], color[2], opacity],
+      opacity,
+      fillY: 999,
+      fillSoftness: 0.04,
+      tag: 'transparent',
+    },
+  });
+  resourceManager.uploadMaterial(material);
+  cache.set(name, material);
   return material;
 }
 

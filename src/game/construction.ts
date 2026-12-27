@@ -18,9 +18,10 @@ export function startConstruction(colony: Colony, kind: BuildingKind): Colony {
   };
 }
 
-export function advanceConstruction(colony: Colony): Colony {
-  if (!colony.site) return colony;
-  const points = colony.site.points + assignedYield(colony, 'building') * BALANCE.buildPointPerYield;
+export function advanceConstruction(colony: Colony, dayFraction = 1): Colony {
+  if (!colony.site || dayFraction <= 0) return colony;
+  const points =
+    colony.site.points + assignedYield(colony, 'building') * BALANCE.buildPointPerYield * dayFraction;
   if (points + 1e-9 < colony.site.required) {
     return { ...colony, site: { ...colony.site, points } };
   }

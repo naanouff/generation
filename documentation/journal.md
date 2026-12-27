@@ -1540,3 +1540,53 @@ Livré : le HUD et l’atelier passent aux icônes. Pause, vitesses, stocks, pos
 ## État après ces échanges
 
 Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. L’interface de jeu est allégée. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Relecture MGP-6 : saison ok, rejouabilité faible
+
+L’auteur a joué. Sans intervention, la lignée meurt. Une partie peut atteindre le printemps : six survivants, stocks à 0 ration et 7,6 bois, pas de naissance.
+
+Décisions :
+
+- la boucle de saison tient ;
+- la rejouabilité ne donne pas encore envie de relancer ;
+- le gameplay reste trop contemplatif.
+
+L’étape 2 reste ouverte. Le critère de passage demande encore l’envie d’une autre partie. Rien n’est recodé dans cet échange.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Lisibilité : nuit, postes, chantier
+
+L’auteur demande trois lectures dans la vallée : la nuit, les habitants logés dans les huttes ; le jour, un retour visuel du poste ; un chantier qui n’est plus une boîte noire.
+
+Livré :
+
+- la nuit, un habitant logé marche vers la porte de sa hutte, disparaît, et ressort de cette porte le matin ; sans place, il reste au feu ;
+- un repère de couleur au-dessus d’un travailleur dit le poste ;
+- un chantier montre le fantôme du bâtiment, et le volume réel se remplit avec l’avancement, pendant les heures de travail.
+
+La marche suit la vitesse de l’horloge, pour que la nuit reste lisible à x2 et x4. L’étape 2 reste ouverte. La rejouabilité n’est pas tranchée par cette passe.
+
+## 2026-12-27 — Fantôme masqué, pause, nuit à x4
+
+L’auteur valide le fantôme de chantier, et refuse le remplissage par échelle verticale. Il demande un masque qui monte du bas vers le haut. Il constate aussi que la pause laisse marcher les habitants et tomber la météo, et qu’à x4 la nuit est trop courte pour rentrer dans les huttes.
+
+Livré :
+
+- le fantôme reste à taille réelle ; un masque de hauteur révèle la construction du bas vers le haut ;
+- la pause fige la marche, les poses et la pluie ou la neige ;
+- à x4, la marche, les virages et les déblocages suivent l’horloge, et un trajet vers une porte n’est plus vidé par les chemins réservés, pour que les habitants logés rentrent avant le matin.
+
+L’étape 2 reste ouverte. La rejouabilité n’est pas tranchée par cette passe.
+
+## 2026-12-27 — Animation des habitants à la vitesse de l’horloge
+
+L’auteur demande d’aligner la vitesse d’animation des agents sur la marche déjà accélérée à x2 et x4.
+
+Livré : les clips idle et marche, ainsi que le mélange entre les deux, avancent au rythme de l’horloge. La pause les fige toujours.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. Nuit, postes et chantier se lisent dans la vallée. `MGP-6` : rejouabilité encore faible. La vallée s’ouvre avec `pnpm dev`.
