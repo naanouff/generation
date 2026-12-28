@@ -10,6 +10,7 @@ import {
 } from '@naanouff/w3dts-core';
 import { mat4, quat, vec3 } from 'gl-matrix';
 import { grassCover } from './grassRelief';
+import { groundWearBlocksGrass } from './groundWear';
 import { loadUploadedProp, PROP_GROUND_SINK, type PropModelRef } from './propModels';
 import { VALLEY_ORIGIN, VALLEY_WORLD_SIZE } from './valleyGraph';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
@@ -100,7 +101,7 @@ export function collectMeadowScatter(field: ValleyHeightfield): MeadowScatterIns
 export function liveMeadowScatter(
   placed: readonly MeadowScatterInstance[]
 ): MeadowScatterInstance[] {
-  return placed.filter((instance) => grassCover(instance.x, instance.z) > 0);
+  return placed.filter((instance) => !groundWearBlocksGrass(instance.x, instance.z));
 }
 
 export type PackedInstancePose = {

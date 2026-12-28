@@ -97,11 +97,7 @@ export function nearestCampNavPoint(x: number, z: number): { x: number; z: numbe
 }
 
 export function bakeCampNavMesh(field: ValleyHeightfield, colony?: Colony): CampNavMeshBake {
-  activeObstacles = colony ? obstaclesFromColony(colony) : defaultHarvestObstacles();
-  activeHuts = colony ? hutObstaclesFromColony(colony) : defaultHutObstacles();
-  cachedMesh = null;
-  cachedGrid = null;
-  approachCache.clear();
+  activateObstacles(colony);
   const min = -CAMP_NAV_RADIUS;
   const steps = Math.round((CAMP_NAV_RADIUS * 2) / CAMP_NAV_STEP);
   const stride = steps + 1;
@@ -136,9 +132,13 @@ export function bakeCampNavMesh(field: ValleyHeightfield, colony?: Colony): Camp
     vertices: Float32Array.from(positions),
     indices: Uint32Array.from(indices),
   };
-  cachedBake = bake;
-  cachedGrid = createNavSpatialGrid(bake.vertices, bake.indices);
+  adoptBake(bake);
   return bake;
+}
+
+export function adoptCampNavBake(bake: CampNavMeshBake, colony: Colony): void {
+  activateObstacles(colony);
+  adoptBake(bake);
 }
 
 export function navObstacleKey(colony: Colony): string {
@@ -151,6 +151,18 @@ export function navObstacleKey(colony: Colony): string {
     .map((structure) => structure.id)
     .join(',');
   return `${nodes}|${builds}`;
+}
+
+function activateObstacles(colony?: Colony): void {
+  activeObstacles = colony ? obstaclesFromColony(colony) : defaultHarvestObstacles();
+  activeHuts = colony ? hutObstaclesFromColony(colony) : defaultHutObstacles();
+}
+
+function adoptBake(bake: CampNavMeshBake): void {
+  cachedBake = bake;
+  cachedMesh = null;
+  cachedGrid = null;
+  approachCache.clear();
 }
 
 function campNavGrid(): NavSpatialGrid {

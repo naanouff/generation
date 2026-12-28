@@ -6,7 +6,7 @@ import { bakeValley } from './blockout/valleyHeight';
 
 type CampNavWorkerRequest =
   | { type: 'init'; vertices: Float32Array; indices: Uint32Array }
-  | { type: 'bake'; colony: Colony }
+  | { type: 'bake'; key: string; colony: Colony }
   | {
       type: 'plan';
       requestId: number;
@@ -29,7 +29,7 @@ self.addEventListener('message', (event: MessageEvent<CampNavWorkerRequest>) => 
     field ??= bakeValley();
     const bake = bakeCampNavMesh(field, message.colony);
     mesh = createCampNavMesh(bake.vertices, bake.indices);
-    self.postMessage({ type: 'bake', bake });
+    self.postMessage({ type: 'bake', key: message.key, bake });
     return;
   }
 

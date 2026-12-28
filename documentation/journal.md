@@ -2160,3 +2160,16 @@ La hache est portée dès l’affectation, y compris en marche. L’IK de la mai
 ## État après ces échanges
 
 Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. Le bûcheron ne pose la main gauche sur la hache qu’en `Attack`. `Confident_Strut` n’est plus une marche. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Relecture des correctifs : navigation, contours, semis
+
+L’auteur demande de vérifier les correctifs de l’analyse, puis de corriger les quatre défauts trouvés.
+
+- maillage : le thread principal adopte celui du worker pour choisir ses destinations ; un constructeur ne vise plus le centre de son chantier ;
+- maillage : chaque bake porte sa clé d’obstacles ; une réponse périmée est ignorée, y compris après une annulation ;
+- contours : le contour suit le modèle affiché, du fantôme au bâtiment dressé ; la troisième hutte a enfin le sien ;
+- semis : les fleurs et buissons usés se lisent dans la grille d’usure, sans recalculer l’aspect du sol.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. Les quatre défauts de la relecture sont corrigés. La vallée s’ouvre avec `pnpm dev`.

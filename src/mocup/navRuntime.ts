@@ -26,6 +26,7 @@ import {
 } from './blockout/inhabitantWander';
 import {
   CAMP_NAV_MESH_KEY,
+  adoptCampNavBake,
   bakeCampNavMesh,
   navObstacleKey,
   type CampNavMeshBake,
@@ -166,8 +167,14 @@ export function rebakeValleyNav(
   colony: import('../game/colony').Colony
 ): void {
   const key = navObstacleKey(colony);
-  applyPendingNavBake(world, runtime);
-  if (key === runtime.obstacleKey && runtime.mesh) return;
+  applyPendingNavBake(world, runtime, key, colony);
+  if (key === runtime.obstacleKey && runtime.mesh) {
+    if (runtime.bakePending) {
+      runtime.bakePending = null;
+      runtime.planner?.start(runtime.mesh);
+    }
+    return;
+  }
   if (!runtime.obstacleKey && runtime.mesh) {
     runtime.obstacleKey = key;
     return;
@@ -178,7 +185,7 @@ export function rebakeValleyNav(
     runtime.planner.requestBake(colony);
     return;
   }
-  applyNavBake(world, runtime, key, bakeCampNavMesh(field, colony));
+  applyNavBake(world, runtime, key, colony, bakeCampNavMesh(field, colony));
 }
 
 export function attachInhabitantAgents(world: World, entities: readonly number[]): void {
@@ -228,21 +235,28 @@ export function createValleyNavSystems(
   ];
 }
 
-function applyPendingNavBake(world: World, runtime: ValleyNavRuntime): void {
-  const baked = runtime.planner?.drainBake?.();
-  if (!baked || !runtime.bakePending) return;
-  applyNavBake(world, runtime, runtime.bakePending, baked);
+function applyPendingNavBake(
+  world: World,
+  runtime: ValleyNavRuntime,
+  key: string,
+  colony: import('../game/colony').Colony
+): void {
+  const reply = runtime.planner?.drainBake?.();
+  if (!reply || !runtime.bakePending || reply.key !== key) return;
+  applyNavBake(world, runtime, key, colony, reply.bake);
 }
 
 function applyNavBake(
   world: World,
   runtime: ValleyNavRuntime,
   key: string,
+  colony: import('../game/colony').Colony,
   baked: CampNavMeshBake
 ): void {
   runtime.obstacleKey = key;
   runtime.bakePending = null;
   runtime.mesh = baked;
+  adoptCampNavBake(baked, colony);
   runtime.planner?.start(baked);
   if (runtime.surfaceEntity === null) return;
   const surface = world.getComponent(runtime.surfaceEntity, NavMeshSurfaceComponent);

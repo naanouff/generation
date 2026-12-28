@@ -1,5 +1,6 @@
 import {
   HiddenComponent,
+  HierarchyComponent,
   Mesh,
   RenderableComponent,
   Scene,
@@ -18,6 +19,7 @@ import {
   setUnlitGraph,
   setValleyFoliageGraph,
 } from '../src/mocup/blockout/materials';
+import type { CampGhostHandle } from '../src/mocup/blockout/campGhost';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
 import { spawnResourceNodes, syncResourceNodes } from '../src/mocup/scene/resourceNodeScene';
 import {
@@ -182,7 +184,66 @@ describe('selection outline proxy visibility', () => {
     expect(world.getComponent(handle.nodeSelection!.entityId, RenderableComponent)?.visible).toBe(false);
     expect(world.hasComponent(handle.nodeSelection!.entityId, HiddenComponent)).toBe(true);
   });
+
+  it.each([
+    { id: 'dryer:0', kind: 'dryer', built: { kind: 'dryer', id: 'dryer:0' } },
+    { id: 'hut:2', kind: 'hut', built: { kind: 'hut', index: 2, id: 'hut:2' } },
+  ] as const)('moves the $id outline from its ghost to the finished building', ({ id, kind, built }) => {
+    resetMaterialCache();
+    setUnlitGraph({ id: 'Unlit', nodes: [], connections: [] } as unknown as ShaderGraph);
+    const world = new World();
+    const scene = new Scene(world);
+    const dummy = (name: string) =>
+      new SceneNode(name, world, {} as Mesh, { name, properties: new Map() } as unknown as Material);
+    const ghost = dummy('site-ghost');
+    const finished = dummy('finished');
+    const siteGhosts = new Map([[id as string, ghost]]);
+    const dynamicNodes = new Map([[id as string, { node: finished, scale: 1, minY: 0, maxY: 1 }]]);
+    const handle = spawnSelectionOutlines({
+      scene,
+      world,
+      resourceManager: {
+        uploadMesh() {},
+        uploadMaterial() {},
+        updateMaterialUniforms() {},
+      } as unknown as ResourceManager,
+      device: {} as GPUDevice,
+      field: bakeValley(),
+      huts: [{ node: dummy('hut-0') }, { node: dummy('hut-1') }, { node: dummy('hut-2') }],
+      dryer: dummy('dryer'),
+      fire: dummy('fire'),
+      ghosts: { hut: dummy('ghost-hut'), dryer: dummy('ghost-dryer') },
+      ghostHandle: { siteGhosts } as unknown as CampGhostHandle,
+      dynamicStructures: { nodes: dynamicNodes, inFlight: new Map(), applied: new Map() },
+      posts: Object.fromEntries(JOBS.map((job) => [job, dummy(`post-${job}`)])) as Record<
+        (typeof JOBS)[number],
+        SceneNode
+      >,
+      inhabitants: [],
+    });
+    const base = { ...createColony(1), hour: 10 };
+    const colonyWith = (state: 'site' | 'standing') => ({
+      ...base,
+      structures: [
+        ...base.structures,
+        { id, kind, position: { x: -5, z: -14 }, yaw: 0, state, buildPoints: 0 },
+      ],
+    });
+
+    syncSelectionOutlines(world, handle, colonyWith('site'), [], { kind: 'site', id }, null);
+    expect(outlinedChildren(world, ghost)).toBe(1);
+    expect(outlinedChildren(world, finished)).toBe(0);
+
+    syncSelectionOutlines(world, handle, colonyWith('standing'), [], built, null);
+    expect(outlinedChildren(world, ghost)).toBe(0);
+    expect(outlinedChildren(world, finished)).toBe(1);
+  });
 });
+
+function outlinedChildren(world: World, node: SceneNode): number {
+  const children = world.getComponent(node.entityId, HierarchyComponent)?.children ?? [];
+  return [...children].filter((child) => world.getComponent(child, RenderableComponent)?.visible).length;
+}
 
 function outlinePair(world: World, key: string) {
   return {

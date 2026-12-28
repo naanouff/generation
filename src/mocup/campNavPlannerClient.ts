@@ -1,5 +1,5 @@
 import type { Colony } from '../game/colony';
-import { bakeCampNavMesh, type CampNavMeshBake } from './blockout/valleyNavMesh';
+import { bakeCampNavMesh, navObstacleKey, type CampNavMeshBake } from './blockout/valleyNavMesh';
 import { bakeValley } from './blockout/valleyHeight';
 import { createCampNavMesh, planCampRoute } from './blockout/campNavPlanner';
 import type { NavPathPoint } from './blockout/navPath';
@@ -11,10 +11,15 @@ export type CampNavPlanReply = {
   path: NavPathPoint[];
 };
 
+export type CampNavBakeReply = {
+  key: string;
+  bake: CampNavMeshBake;
+};
+
 export type CampNavPlanner = {
   start: (bake: CampNavMeshBake) => void;
   requestBake?: (colony: Colony) => void;
-  drainBake?: () => CampNavMeshBake | null;
+  drainBake?: () => CampNavBakeReply | null;
   requestPlan: (
     entity: number,
     start: NavPathPoint,
@@ -70,14 +75,14 @@ function createSyncCampNavPlanner(): CampNavPlanner {
   const queue = createCampNavPlanQueue();
   let mesh: ReturnType<typeof createCampNavMesh> | null = null;
   let nextRequestId = 1;
-  let baked: CampNavMeshBake | null = null;
+  let baked: CampNavBakeReply | null = null;
 
   return {
     start(bake) {
       mesh = createCampNavMesh(bake.vertices, bake.indices);
     },
     requestBake(colony) {
-      baked = bakeCampNavMesh(bakeValley(), colony);
+      baked = { key: navObstacleKey(colony), bake: bakeCampNavMesh(bakeValley(), colony) };
     },
     drainBake() {
       const next = baked;
@@ -109,11 +114,11 @@ function createWorkerCampNavPlanner(): CampNavPlanner {
   const queue = createCampNavPlanQueue();
   const worker = new Worker(new URL('./navWorker.ts', import.meta.url), { type: 'module' });
   let nextRequestId = 1;
-  let baked: CampNavMeshBake | null = null;
+  let baked: CampNavBakeReply | null = null;
 
-  worker.addEventListener('message', (event: MessageEvent<CampNavPlanReply | { type: 'bake'; bake: CampNavMeshBake }>) => {
+  worker.addEventListener('message', (event: MessageEvent<CampNavPlanReply | ({ type: 'bake' } & CampNavBakeReply)>) => {
     if ('type' in event.data && event.data.type === 'bake') {
-      baked = event.data.bake;
+      baked = { key: event.data.key, bake: event.data.bake };
       return;
     }
     queue.push(event.data as CampNavPlanReply);
@@ -128,7 +133,7 @@ function createWorkerCampNavPlanner(): CampNavPlanner {
       });
     },
     requestBake(colony) {
-      worker.postMessage({ type: 'bake', colony });
+      worker.postMessage({ type: 'bake', key: navObstacleKey(colony), colony });
     },
     drainBake() {
       const next = baked;
