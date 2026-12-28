@@ -8,6 +8,7 @@ import {
   type ResourceNodeInstance,
 } from '../model/resourceNodes';
 import { createValleyResourceNodes } from '../model/valleyNodesPreset';
+import { plantLife } from '../model/plants';
 import { resolveModifiers } from '../kernel/modifiers';
 import { workYield } from './needs';
 
@@ -98,7 +99,8 @@ export function refreshSeasonalNodes(colony: Colony, season: Season): Colony {
     const def = resourceNodeDef(node.kind);
     if (def.regrowth === 'none') return node;
     if (def.regrowth.refillOnSeason === season) {
-      return { ...node, remaining: def.maxAmount, active: true };
+      const growth = plantLife(node.kind) ? BALANCE.mushroomFirstGrowth : 1;
+      return { ...node, remaining: def.maxAmount, active: true, growth };
     }
     if (!def.regrowth.activeSeasons.includes(season)) {
       return { ...node, active: def.kind === 'berry_bush' };

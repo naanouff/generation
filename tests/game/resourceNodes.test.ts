@@ -48,7 +48,7 @@ describe('resource node contracts', () => {
     expect(nodes.filter((node) => node.kind === 'mushroom_patch').length).toBeGreaterThanOrEqual(6);
     expect(nodes.filter((node) => node.kind === 'wild_carrot').length).toBeGreaterThanOrEqual(6);
     expect(nodes.filter((node) => node.kind === 'stone_boulder' || node.kind === 'stone_outcrop').length).toBeGreaterThanOrEqual(6);
-    expect(nodes.every((node) => node.remaining === RESOURCE_NODE_DEFS[node.kind].maxAmount)).toBe(true);
+    expect(nodes.every((node) => node.remaining === RESOURCE_NODE_DEFS[node.kind].maxAmount * node.growth)).toBe(true);
     expect(createValleyResourceNodes()).toHaveLength(nodes.length);
 
     expect(colony.structures.find((structure) => structure.id === 'storage:wood')?.kind).toBe('wood_pile');

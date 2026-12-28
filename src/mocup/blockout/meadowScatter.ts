@@ -9,6 +9,7 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import { mat4, quat, vec3 } from 'gl-matrix';
+import { ownShare } from '../../gameView/seasonLook';
 import { grassCover } from './grassRelief';
 import { groundWearBlocksGrass } from './groundWear';
 import { loadUploadedProp, PROP_GROUND_SINK, type PropModelRef } from './propModels';
@@ -92,6 +93,8 @@ export type PackedInstancePose = {
   z: number;
   yaw: number;
   scale: number;
+  /** Teinte d’un objet, ou vie d’une plante : vigueur, feuilles, nuance d’automne. */
+  color?: readonly [number, number, number];
 };
 
 export function packMeadowScatterInstances(instances: readonly PackedInstancePose[]): Float32Array {
@@ -113,9 +116,7 @@ export function packMeadowScatterInstances(instances: readonly PackedInstancePos
     const offset = index * MEADOW_SCATTER_STRIDE;
     packed.set(model, offset);
     packed.set(inverse, offset + 16);
-    packed[offset + 32] = 1;
-    packed[offset + 33] = 1;
-    packed[offset + 34] = 1;
+    packed.set(instance.color ?? [1, 1, 1], offset + 32);
     packed[offset + 35] = 1;
   });
 
@@ -124,6 +125,8 @@ export function packMeadowScatterInstances(instances: readonly PackedInstancePos
 
 export type MeadowScatterHandle = {
   syncWear: () => void;
+  /** Les fleurs se fanent en automne et reviennent au printemps, chacune à son heure. */
+  setBloom: (share: number) => void;
 };
 
 type ScatterBatch = {
@@ -169,9 +172,15 @@ export async function spawnMeadowScatter(
     );
   }
 
-  return {
+  let bloom = 1;
+  const handle: MeadowScatterHandle = {
+    setBloom(share) {
+      if (share === bloom) return;
+      bloom = share;
+      handle.syncWear();
+    },
     syncWear() {
-      const live = liveMeadowScatter(placed);
+      const live = inBloom(liveMeadowScatter(placed), bloom);
       for (const batch of batches) {
         const instances = scatterInstances(live, batch.spec, batch.meshHeight, batch.minY).slice(
           0,
@@ -191,6 +200,17 @@ export async function spawnMeadowScatter(
       }
     },
   };
+  return handle;
+}
+
+export function inBloom(placed: readonly MeadowScatterInstance[], bloom: number): MeadowScatterInstance[] {
+  return placed
+    .map((instance) =>
+      instance.kind === 'flower'
+        ? { ...instance, scale: instance.scale * ownShare(bloom, hash(instance.x, instance.z)) }
+        : instance
+    )
+    .filter((instance) => instance.scale > 0);
 }
 
 function scatterInstances(

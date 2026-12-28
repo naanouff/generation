@@ -165,7 +165,7 @@ La zone navigable de la rive du camp s’étend jusqu’à environ `30 m` hors l
 ### Rendu et fiche
 
 - un arbre, un rocher ou une touffe de carottes épuisés quittent la scène ;
-- en `winter`, chaque feuillu encore debout — gisement rive camp et forêt décorative rive ouest — passe de `r8-v1-arbre.glb` à `r8-v12-arbre-hiver.glb`, puis reprend le feuillage vert au printemps ;
+- chaque feuillu perd ses feuilles en fin d’automne et passe de `r8-v1-arbre.glb` à `r8-v12-arbre-hiver.glb`, puis reverdit au printemps ([saisons-vegetation.md](saisons-vegetation.md)) ;
 - un `berry_bush` montre `r8-v9-buisson-baies.glb` quand `remaining > 0` en saison active, et `r8-v2-buisson.glb` vide ou en hiver ;
 - un `mushroom_patch` montre `r8-v10-champignons.glb` en `autumn` tant que `remaining > 0`, et se masque une fois cueilli ou hors saison ;
 - une touffe de `wild_carrot` montre `r8-v11-carotte-sauvage.glb` tant qu’elle n’est pas arrachée.

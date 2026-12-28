@@ -56,6 +56,15 @@ const RUNTIME_MODELS = [...TIER_1024, ...TIER_512];
 const SKINNED_MODELS = RUNTIME_MODELS.filter((name) => name.startsWith('corps-'));
 const ADULT_MALE = 'corps-h-adulte.glb';
 
+/** Pied ramené à l’origine par `scripts/fix-winter-tree.py` : seule la taille reste celle de la source. */
+const RECENTRED_MODELS = new Set(['r8-v12-arbre-hiver.glb']);
+
+type Corner = [number, number, number];
+
+function sizeOf({ min, max }: { min: Corner; max: Corner }): Corner {
+  return [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
+}
+
 describe('runtime model budget', () => {
   it('keeps each runtime texture within its tier, as WebP', () => {
     for (const name of TIER_1024) {
@@ -75,6 +84,10 @@ describe('runtime model budget', () => {
       const source = readGlb(join(SOURCE_DIR, name));
       const runtime = readGlb(join(RUNTIME_DIR, name));
       expect(runtime.triangles, name).toBe(source.triangles);
+      if (RECENTRED_MODELS.has(name)) {
+        expectBoundsClose(sizeOf(runtime), sizeOf(source), name);
+        continue;
+      }
       expectBoundsClose(runtime.min, source.min, name);
       expectBoundsClose(runtime.max, source.max, name);
     }

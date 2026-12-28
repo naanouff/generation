@@ -1,5 +1,5 @@
 import { BALANCE } from '../game/balance';
-import { isWorkHour, seasonForDay } from '../game/clock';
+import { isWorkHour, seasonForDay, type Season } from '../game/clock';
 import {
   JOBS,
   standingHousing,
@@ -9,7 +9,8 @@ import {
 } from '../game/colony';
 import { feltTempC, hutIndexOf } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
-import { resourceNodeDef } from '../game/model/resourceNodes';
+import { plantStage, type PlantStage } from '../game/model/plants';
+import { nodeIsHarvestable, resourceNodeDef, type ResourceNodeInstance } from '../game/model/resourceNodes';
 import { structureDef } from '../game/model/structures';
 import { estimateJobDailyGain, fireWoodCost } from '../game/production';
 import { colonyView } from './colonyView';
@@ -243,15 +244,16 @@ function inspectNode(colony: Colony, id: string): InspectView | null {
   const node = colony.resourceNodes.find((entry) => entry.id === id);
   if (!node) return null;
   const def = resourceNodeDef(node.kind);
+  const season = seasonForDay(colony.day);
   return {
     kind: 'node',
     id: node.id,
-    label: def.label,
+    label: nodeLabel(node),
     remaining: node.remaining,
-    maxAmount: def.maxAmount,
+    maxAmount: Math.round(def.maxAmount * node.growth * 10) / 10,
     resource: def.resource,
-    hint: nodeHint(def.kind),
-    canPrioritize: true,
+    hint: nodeHint(node, season),
+    canPrioritize: plantStage(node) !== 'shoot' || nodeIsHarvestable(node, season),
   };
 }
 
@@ -274,7 +276,28 @@ function inspectPost(colony: Colony, job: Job): InspectView {
   };
 }
 
-function nodeHint(kind: ReturnType<typeof resourceNodeDef>['kind']): string {
+const STAGE_LABELS: Record<PlantStage, string> = {
+  shoot: 'jeune pousse',
+  young: 'en croissance',
+  adult: '',
+  dead: 'mort',
+};
+
+function nodeLabel(node: ResourceNodeInstance): string {
+  const stage = plantStage(node);
+  const { label } = resourceNodeDef(node.kind);
+  return stage && STAGE_LABELS[stage] ? `${label}, ${STAGE_LABELS[stage]}` : label;
+}
+
+function nodeHint(node: ResourceNodeInstance, season: Season): string {
+  const { kind } = node;
+  const stage = plantStage(node);
+  if (stage === 'dead') return kind.includes('tree') ? 'bois sec, tombera bientôt' : 'gelé';
+  if (stage === 'shoot' || stage === 'young') {
+    const grown = `taille ${Math.round(node.growth * 100)} %`;
+    if (season === 'winter') return `${grown}, au repos l’hiver`;
+    return stage === 'shoot' ? `${grown}, trop jeune pour être récolté` : grown;
+  }
   if (kind === 'berry_bush') return 'repousse chaque été';
   if (kind === 'mushroom_patch') return 'pousse d’automne';
   if (kind === 'wild_carrot') return 'arrachage';

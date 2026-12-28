@@ -8,11 +8,13 @@ import {
 import { vec3 } from 'gl-matrix';
 import { draftGhostColor } from '../../gameView/buildPlacement';
 import type { Rgb } from '../palette';
+import { createSnowGraph, followSeason, resetSeasonMaterials } from './seasonMaterials';
 
 type MaterialStore = {
   cache: Map<string, Material>;
   foliageMaterials: Array<{ material: Material; kind: FoliageKind }>;
   pbrGraph: ShaderGraph | null;
+  snowGraph: ShaderGraph | null;
   valleyGroundGraph: ShaderGraph | null;
   valleyGrassGraph: ShaderGraph | null;
   valleyFoliageGraph: ShaderGraph | null;
@@ -31,6 +33,7 @@ const state: MaterialStore = (globalStore[STORE_KEY] ??= {
   cache: new Map<string, Material>(),
   foliageMaterials: [],
   pbrGraph: null,
+  snowGraph: null,
   valleyGroundGraph: null,
   valleyGrassGraph: null,
   valleyFoliageGraph: null,
@@ -44,7 +47,7 @@ const state: MaterialStore = (globalStore[STORE_KEY] ??= {
 });
 const { cache, foliageMaterials } = state;
 
-export type FoliageKind = 'flower' | 'bush' | 'tree' | 'iris' | 'rush';
+export type FoliageKind = 'flower' | 'bush' | 'tree' | 'iris' | 'rush' | 'evergreen' | 'bareTree';
 
 export const FOLIAGE_WIND = {
   flower: 0.34,
@@ -52,7 +55,20 @@ export const FOLIAGE_WIND = {
   rush: 0.3,
   bush: 0.16,
   tree: 0.08,
+  evergreen: 0.08,
+  bareTree: 0.08,
 } as const;
+
+/** Ce que l’automne fait au feuillage : 1 roussit tout entier, 0 reste vert. */
+const DECIDUOUS: Record<FoliageKind, number> = {
+  flower: 0.9,
+  iris: 0.9,
+  rush: 1,
+  bush: 0.75,
+  tree: 1,
+  evergreen: 0,
+  bareTree: 1,
+};
 
 export type MatteMaterialOptions = {
   doubleSided?: boolean;
@@ -60,6 +76,7 @@ export type MatteMaterialOptions = {
 
 export function setPbrGraph(graph: ShaderGraph): void {
   state.pbrGraph = graph;
+  state.snowGraph = createSnowGraph(graph);
 }
 
 export function setValleyGroundGraph(graph: ShaderGraph): void {
@@ -311,7 +328,7 @@ export function createMatteMaterialOptions(
           }
         : {}),
       ...(name === 'ValleyGround' || name === 'ValleyGrass'
-        ? { weatherWet: 0, weatherSnow: 0, heatZone: [0, 0, 0, 0], pathMaskTexture: null }
+        ? { weatherWet: 0, season: [0, 0, 0, 0], heatZone: [0, 0, 0, 0], pathMaskTexture: null }
         : {}),
     },
   };
@@ -422,22 +439,22 @@ export function valleySourceWaterMaterial(resourceManager: ResourceManager): Mat
   return material;
 }
 
-export function setValleyWaterCaustics(resourceManager: ResourceManager, enabled: boolean): void {
+export function setValleyWaterCaustics(resourceManager: ResourceManager, share: number): void {
   for (const name of ['ValleyWater', 'ValleySourceWater']) {
     const material = cache.get(name);
     if (!material) continue;
-    material.properties.set('weatherClear', enabled ? 1 : 0);
+    material.properties.set('weatherClear', share);
     resourceManager.updateMaterialUniforms(material);
   }
 }
 
-/** Sous la glace, l’eau ne bouge plus. */
-export function setValleyWaterIce(resourceManager: ResourceManager, frozen: boolean): void {
+/** De l’eau libre à la glace, en part de 0 à 1 : plus elle prend, moins l’eau bouge. */
+export function setValleyWaterIce(resourceManager: ResourceManager, share: number): void {
   for (const name of ['ValleyWater', 'ValleySourceWater']) {
     const material = cache.get(name);
     if (!material) continue;
-    material.properties.set('weatherIce', frozen ? 1 : 0);
-    if (name === 'ValleyWater') material.properties.set('waveAmplitude', frozen ? 0 : 1);
+    material.properties.set('weatherIce', share);
+    if (name === 'ValleyWater') material.properties.set('waveAmplitude', 1 - share);
     resourceManager.updateMaterialUniforms(material);
   }
 }
@@ -457,14 +474,12 @@ export function setValleyGrassTramplers(
 
 export function setValleyWeather(
   resourceManager: ResourceManager,
-  wetness: number,
-  snow: number
+  wetness: number
 ): void {
   for (const name of ['ValleyGround', 'ValleyGrass'] as const) {
     const material = cache.get(name);
     if (!material) continue;
     material.properties.set('weatherWet', wetness);
-    material.properties.set('weatherSnow', snow);
     resourceManager.updateMaterialUniforms(material);
   }
 }
@@ -512,6 +527,7 @@ export function valleyGroundMaterial(resourceManager: ResourceManager): Material
   const material = new Material(createValleyGroundMaterialOptions(state.valleyGroundGraph));
   resourceManager.uploadMaterial(material);
   cache.set('ValleyGround', material);
+  followSeason(resourceManager, material);
   return material;
 }
 
@@ -525,6 +541,7 @@ export function valleyGrassMaterial(resourceManager: ResourceManager): Material 
   const material = new Material(createValleyGrassMaterialOptions(state.valleyGrassGraph));
   resourceManager.uploadMaterial(material);
   cache.set('ValleyGrass', material);
+  followSeason(resourceManager, material);
   return material;
 }
 
@@ -547,6 +564,9 @@ export function createFoliageMaterialOptions(
       windStrength,
       foliageMinY,
       foliageHeight,
+      deciduous: 1,
+      snowCanopy: 0,
+      season: [0, 0, 0, 0],
     },
   };
 }
@@ -578,8 +598,11 @@ export function foliageMaterial(
     )
   );
   resourceManager.uploadMaterial(material);
+  material.properties.set('deciduous', DECIDUOUS[kind]);
+  material.properties.set('snowCanopy', kind === 'bareTree' ? 1 : 0);
   cache.set(name, material);
   foliageMaterials.push({ material, kind });
+  followSeason(resourceManager, material);
   return material;
 }
 
@@ -623,6 +646,30 @@ export function lilyMaterial(
   const material = new Material(createLilyMaterialOptions(name, texture, doubleSided, state.valleyLilyGraph));
   resourceManager.uploadMaterial(material);
   cache.set(name, material);
+  return material;
+}
+
+/** Ce qui reste dehors et prend la neige : rochers, tas de bois, huttes, ateliers. */
+export function outdoorMaterial(
+  resourceManager: ResourceManager,
+  name: string,
+  texture: GPUTexture,
+  doubleSided: boolean
+): Material {
+  const cached = cache.get(name);
+  if (cached) return cached;
+  if (!state.snowGraph) {
+    throw new Error('Le graphe PBR w3dts n’est pas chargé.');
+  }
+  const options = createMatteMaterialOptions(name, [1, 1, 1], state.snowGraph, [0, 0, 0], { doubleSided });
+  const material = new Material({
+    ...options,
+    diffuseTexture: texture,
+    properties: { ...options.properties, baseColorTexture: texture, season: [0, 0, 0, 0] },
+  });
+  resourceManager.uploadMaterial(material);
+  cache.set(name, material);
+  followSeason(resourceManager, material);
   return material;
 }
 
@@ -722,5 +769,6 @@ export function hutMaterial(
 export function resetMaterialCache(): void {
   cache.clear();
   foliageMaterials.length = 0;
+  resetSeasonMaterials();
   state.foliageWindEnabled = true;
 }

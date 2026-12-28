@@ -58,15 +58,24 @@ export function campFireEmitterPoses(fire: CampFireEmitterPose): {
   };
 }
 
-export function particleLookGraph(look: ParticleLook): ShaderGraph {
+/** Le troisième argument du dessin : l’heure de l’animation, ou une propriété du matériau. */
+export function particleLookGraph(look: ParticleLook, amount?: number): ShaderGraph {
   const position = { x: 0, y: 0 };
   return {
     id: `ParticleLook_${look}`,
-    properties: {},
+    properties: amount === undefined ? {} : { amount: { type: 'f32', defaultValue: amount, name: 'Amount' } },
     nodes: [
       { id: 'uv', type: 'GetUV', position, stage: 'fragment', inputs: [], outputs: [{ id: 'uv', name: 'UV', dataType: 'vec2f' }] },
       { id: 'life', type: 'VertexColor', position, stage: 'fragment', inputs: [], outputs: [{ id: 'color', name: 'Color', dataType: 'vec4f' }] },
-      { id: 'time', type: 'Time', position, stage: 'common', inputs: [], outputs: [{ id: 'out', name: 'Out', dataType: 'f32' }] },
+      {
+        id: 'time',
+        type: amount === undefined ? 'Time' : 'Property',
+        position,
+        stage: 'common',
+        data: amount === undefined ? undefined : { propertyName: 'amount' },
+        inputs: [],
+        outputs: [{ id: 'out', name: 'Out', dataType: 'f32' }],
+      },
       {
         id: 'look',
         type: 'CustomFunction',

@@ -189,7 +189,7 @@ fn valley_ground_height(p: vec2<f32>, wear: f32) -> f32 {
     return height;
 }
 
-fn valley_ground_look(world_pos: vec3<f32>, weather_wet: f32, weather_snow: f32, wear: f32) -> vec4<f32> {
+fn valley_ground_look(world_pos: vec3<f32>, weather_wet: f32, season: vec4<f32>, wear: f32) -> vec4<f32> {
     let p = world_pos.xz;
     let masks = valley_ground_masks(p, wear);
     let macro_n = valley_fbm(p * 0.055);
@@ -207,6 +207,11 @@ fn valley_ground_look(world_pos: vec3<f32>, weather_wet: f32, weather_snow: f32,
     color = mix(color, grass_light, masks.light_tache * (1.0 - masks.dark_tache));
     color = mix(color, mix(grass, grass_dark, 0.35), 0.22 * max(-macro_n, 0.0));
 
+    // Autumn dries the meadow in patches, spring brings a tender green.
+    let dry = season.x * (0.72 + 0.26 * valley_tache(fine_n, -0.12, 0.30));
+    color = mix(color, vec3<f32>(0.60, 0.39, 0.11) * (0.45 + 1.45 * color.g), dry);
+    color = color * mix(vec3<f32>(1.0), vec3<f32>(1.08, 1.16, 0.82), season.z);
+
     let bank_stain = valley_tache(valley_fbm((p + vec2<f32>(3.0, 1.0)) * 0.82), 0.04, 0.12);
     var bank_color = mix(sand, earth, 0.28 + 0.22 * valley_fbm((p + vec2<f32>(8.0, -5.0)) * 0.27));
     bank_color = mix(bank_color, earth, 0.35 * bank_stain);
@@ -223,7 +228,9 @@ fn valley_ground_look(world_pos: vec3<f32>, weather_wet: f32, weather_snow: f32,
 
     let wet = clamp(weather_wet, 0.0, 1.0);
     color = mix(color, color * vec3<f32>(0.62, 0.68, 0.74), wet);
-    let snow = clamp(weather_snow, 0.0, 1.0) * (0.55 + 0.45 * (1.0 - masks.village));
+    // Snow settles and melts in patches, never as one even veil.
+    let drift = 0.7 * clamp(0.5 + 0.35 * valley_fbm(p * 0.45) + 0.25 * valley_fbm(p * 1.7), 0.0, 1.0);
+    let snow = 0.78 * valley_smoothstep(drift, drift + 0.30, season.y) * (0.55 + 0.45 * (1.0 - masks.village));
     color = mix(color, vec3<f32>(0.86, 0.89, 0.92), snow);
 
     let river_water = valley_river_water_height(p);

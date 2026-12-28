@@ -7,7 +7,6 @@ import {
 } from '@naanouff/w3dts-core';
 import type { ParticleGraph } from '@naanouff/w3dts-particles';
 import { CAMP } from '../layout';
-import type { WeatherPrecip } from '../weather';
 import { createCampFireParticleMaterialOptions, particleLookGraph } from './campFire';
 import {
   particleFlowGraph,
@@ -27,12 +26,13 @@ const AIR_FLOOR = -3;
 
 registerPrecipitationNode();
 
-export function weatherPrecipPlaying(precip: WeatherPrecip, paused: boolean): boolean {
-  return !paused && precip !== 'none';
+export function weatherPrecipPlaying(amount: number, paused: boolean): boolean {
+  return !paused && amount > 0;
 }
 
 export type WeatherPrecipHandle = {
-  setPrecip: (precip: WeatherPrecip) => void;
+  /** Densité de la pluie et de la neige, de 0 à 1 : les deux se croisent quand le temps change. */
+  setAmounts: (rain: number, snow: number) => void;
   setPaused: (paused: boolean) => void;
 };
 
@@ -52,19 +52,15 @@ export function spawnWeatherPrecip(
   const ground = sampleValleyHeight(field, CAMP.fire.x, CAMP.fire.z);
   const mesh = PrimitiveFactory.createQuad();
   resourceManager.uploadMesh(mesh);
-  const material = new Material({
-    ...createCampFireParticleMaterialOptions(particleLookGraph('weather_fall_look')),
-    name: 'WeatherPrecipParticle',
-  });
-  resourceManager.uploadMaterial(material);
+  const materials = { rain: fallMaterial(resourceManager, 'Rain'), snow: fallMaterial(resourceManager, 'Snow') };
   const graphs = weatherPrecipGraphs();
-  const { emitter: rain } = spawnEmitter(scene, world, 'WeatherRain', mesh, material, graphs.rain, {
+  const { emitter: rain } = spawnEmitter(scene, world, 'WeatherRain', mesh, materials.rain, graphs.rain, {
     x: CAMP.fire.x,
     y: ground + AIR_FLOOR,
     z: CAMP.fire.z,
     maxParticles: WEATHER_RAIN_COUNT,
   });
-  const { emitter: snow } = spawnEmitter(scene, world, 'WeatherSnow', mesh, material, graphs.snow, {
+  const { emitter: snow } = spawnEmitter(scene, world, 'WeatherSnow', mesh, materials.snow, graphs.snow, {
     x: CAMP.fire.x,
     y: ground + AIR_FLOOR,
     z: CAMP.fire.z,
@@ -72,17 +68,24 @@ export function spawnWeatherPrecip(
   });
   rain.enabled = false;
   snow.enabled = false;
-  let current: WeatherPrecip = 'none';
+  const amounts = { rain: 0, snow: 0 };
   let paused = false;
 
   const apply = (): void => {
-    rain.enabled = weatherPrecipPlaying('rain', paused) && current === 'rain';
-    snow.enabled = weatherPrecipPlaying('snow', paused) && current === 'snow';
+    rain.enabled = weatherPrecipPlaying(amounts.rain, paused);
+    snow.enabled = weatherPrecipPlaying(amounts.snow, paused);
+  };
+  const thin = (kind: 'rain' | 'snow', amount: number): void => {
+    if (amounts[kind] === amount) return;
+    amounts[kind] = amount;
+    materials[kind].properties.set('amount', amount);
+    resourceManager.updateMaterialUniforms(materials[kind]);
   };
 
   return {
-    setPrecip(precip) {
-      current = precip;
+    setAmounts(rainShare, snowShare) {
+      thin('rain', rainShare);
+      thin('snow', snowShare);
       apply();
     },
     setPaused(next) {
@@ -90,6 +93,17 @@ export function spawnWeatherPrecip(
       apply();
     },
   };
+}
+
+function fallMaterial(resourceManager: ResourceManager, name: string): Material {
+  const options = createCampFireParticleMaterialOptions(particleLookGraph('weather_fall_look', 0));
+  const material = new Material({
+    ...options,
+    name: `Weather${name}Particle`,
+    properties: { ...options.properties, amount: 0 },
+  });
+  resourceManager.uploadMaterial(material);
+  return material;
 }
 
 function rainGraph(): ParticleGraph {

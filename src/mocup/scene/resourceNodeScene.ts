@@ -9,11 +9,13 @@ import {
 import { vec3 } from 'gl-matrix';
 import { seasonForDay, type Season } from '../../game/clock';
 import type { Colony } from '../../game/colony';
-import type { ResourceNodeKind } from '../../game/model/resourceNodes';
+import type { ResourceNodeInstance, ResourceNodeKind } from '../../game/model/resourceNodes';
 import { createValleyResourceNodes } from '../../game/model/valleyNodesPreset';
+import { ownShare, seasonLookAt, type SeasonLook } from '../../gameView/seasonLook';
 import { MEADOW_SCATTER_STRIDE, packMeadowScatterInstances } from '../blockout/meadowScatter';
 import { loadUploadedProp, propPlacement } from '../blockout/propModels';
 import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
+import { stepped } from './seasonScene';
 
 const INSTANCE_BUFFER_USAGE =
   typeof GPUBufferUsage !== 'undefined' ? GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST : 0x28;
@@ -26,17 +28,17 @@ type VisualSpec = {
   id: string;
   height: number;
   castShadow: boolean;
-  foliage?: 'tree' | 'bush';
+  foliage?: 'tree' | 'evergreen' | 'bareTree' | 'bush';
 };
 
-type NodeEntry = {
-  id: string;
-  kind: ResourceNodeKind;
-  position: { x: number; z: number };
-  yaw: number;
+type NodeEntry = Pick<ResourceNodeInstance, 'id' | 'kind' | 'position' | 'yaw' | 'remaining' | 'growth' | 'diedOn'> & {
   scale?: number;
-  remaining: number;
 };
+
+/** Un modèle à dessiner pour un gisement. Un arbre qui perd ses feuilles en a deux, le vert et le nu. */
+type NodeVisual = NodeEntry & { size: number; color: readonly [number, number, number] };
+
+type VisualGroup = { spec: VisualSpec; instances: NodeVisual[] };
 
 export type ResourceNodeBatch = {
   node: SceneNode;
@@ -71,7 +73,7 @@ const NODE_MODELS: Record<ResourceNodeKind, VisualSpec> = {
     id: 'r8-v8',
     height: 3.2,
     castShadow: true,
-    foliage: 'tree',
+    foliage: 'evergreen',
   },
   stone_boulder: {
     url: '/models/r8-r1-gros-bloc.glb',
@@ -132,7 +134,7 @@ const WINTER_TREE: VisualSpec = {
   id: 'r8-v12',
   height: 3.2,
   castShadow: true,
-  foliage: 'tree',
+  foliage: 'bareTree',
 };
 
 export async function spawnResourceNodes(
@@ -159,7 +161,8 @@ export async function spawnResourceNodes(
     device,
     field,
     createValleyResourceNodes(),
-    'lateSummer'
+    'lateSummer',
+    seasonLookAt(1, 0)
   );
   return handle;
 }
@@ -171,7 +174,8 @@ export async function syncResourceNodes(
   resourceManager: ResourceManager,
   device: GPUDevice,
   field: ValleyHeightfield,
-  colony: Colony
+  colony: Colony,
+  look: SeasonLook = seasonLookAt(colony.day, colony.hour)
 ): Promise<void> {
   await applyResourceNodeBatches(
     handle,
@@ -181,7 +185,8 @@ export async function syncResourceNodes(
     device,
     field,
     colony.resourceNodes,
-    seasonForDay(colony.day)
+    seasonForDay(colony.day),
+    look
   );
 }
 
@@ -193,9 +198,10 @@ async function applyResourceNodeBatches(
   device: GPUDevice,
   field: ValleyHeightfield,
   nodes: readonly NodeEntry[],
-  season: Season
+  season: Season,
+  look: SeasonLook
 ): Promise<void> {
-  const desired = groupNodesByVisual(nodes, season);
+  const desired = groupNodesByVisual(nodes, season, look);
   const signature = sceneSignature(desired);
   if (signature === handle.appliedSignature && handle.pendingSyncs === 0) return;
 
@@ -227,26 +233,23 @@ async function applyResourceNodeBatches(
   }
 }
 
-function groupNodesByVisual(
-  nodes: readonly NodeEntry[],
-  season: Season
-): Map<string, { spec: VisualSpec; instances: NodeEntry[] }> {
-  const grouped = new Map<string, { spec: VisualSpec; instances: NodeEntry[] }>();
-  for (const instance of nodes) {
-    const spec = visualModel(instance.kind, instance.remaining, season);
-    let group = grouped.get(spec.url);
-    if (!group) {
-      group = { spec, instances: [] };
-      grouped.set(spec.url, group);
-    }
-    if (nodeVisible(instance.kind, instance.remaining, season)) {
-      group.instances.push(instance);
+function groupNodesByVisual(nodes: readonly NodeEntry[], season: Season, look: SeasonLook): Map<string, VisualGroup> {
+  const grouped = new Map<string, VisualGroup>();
+  for (const node of nodes) {
+    const visible = nodeVisible(node, season);
+    for (const { spec, color } of visualsOf(node, season, look)) {
+      let group = grouped.get(spec.url);
+      if (!group) {
+        group = { spec, instances: [] };
+        grouped.set(spec.url, group);
+      }
+      if (visible) group.instances.push({ ...node, size: sizeOf(node), color });
     }
   }
   return grouped;
 }
 
-function sceneSignature(grouped: Map<string, { spec: VisualSpec; instances: NodeEntry[] }>): string {
+function sceneSignature(grouped: Map<string, VisualGroup>): string {
   const parts: string[] = [];
   for (const [url, { instances }] of grouped) {
     if (instances.length === 0) continue;
@@ -255,9 +258,9 @@ function sceneSignature(grouped: Map<string, { spec: VisualSpec; instances: Node
   return parts.sort().join('|');
 }
 
-function batchSignature(instances: readonly NodeEntry[]): string {
+function batchSignature(instances: readonly NodeVisual[]): string {
   return instances
-    .map((entry) => `${entry.id}@${entry.position.x},${entry.position.z},${entry.yaw},${entry.scale ?? 1}`)
+    .map((entry) => `${entry.id}@${entry.position.x},${entry.position.z},${entry.yaw},${entry.size},${entry.color}`)
     .join(';');
 }
 
@@ -334,7 +337,7 @@ function updateBatchInstances(
   device: GPUDevice,
   field: ValleyHeightfield,
   batch: ResourceNodeBatch,
-  instances: readonly NodeEntry[]
+  instances: readonly NodeVisual[]
 ): void {
   const nextSignature = batchSignature(instances);
   if (batch.signature === nextSignature) return;
@@ -354,17 +357,10 @@ function updateBatchInstances(
     batch.capacity = nextCapacity;
   }
 
-  const poses = instances.map((instance) =>
-    propPlacement({
-      groundY: sampleValleyHeight(field, instance.position.x, instance.position.z),
-      minY: batch.loaded.parsed.min[1],
-      maxY: batch.loaded.parsed.max[1],
-      targetHeight: batch.spec.height * (instance.scale ?? 1),
-      x: instance.position.x,
-      z: instance.position.z,
-      yaw: instance.yaw,
-    })
-  );
+  const poses = instances.map((instance) => ({
+    ...nodePose(field, batch.loaded, batch.spec, instance),
+    color: instance.color,
+  }));
   const packed = packMeadowScatterInstances(poses);
   if (packed.byteLength > 0) {
     device.queue.writeBuffer(
@@ -379,6 +375,18 @@ function updateBatchInstances(
   batch.signature = nextSignature;
 }
 
+function nodePose(field: ValleyHeightfield, loaded: LoadedProp, spec: VisualSpec, node: NodeEntry) {
+  return propPlacement({
+    groundY: sampleValleyHeight(field, node.position.x, node.position.z),
+    minY: loaded.parsed.min[1],
+    maxY: loaded.parsed.max[1],
+    targetHeight: spec.height * sizeOf(node),
+    x: node.position.x,
+    z: node.position.z,
+    yaw: node.yaw,
+  });
+}
+
 function createInstanceBuffer(device: GPUDevice, id: string, capacity: number): GPUBuffer {
   return device.createBuffer({
     label: `ResourceNodes-${id}`,
@@ -387,17 +395,45 @@ function createInstanceBuffer(device: GPUDevice, id: string, capacity: number): 
   });
 }
 
-function visualModel(kind: ResourceNodeKind, remaining: number, season: Season): VisualSpec {
-  if (kind === 'broadleaf_tree' && season === 'winter') return WINTER_TREE;
-  if (kind === 'berry_bush' && (remaining <= 0 || season === 'winter' || season === 'spring')) {
-    return EMPTY_BUSH;
+const HEALTHY = [1, 1, 1] as const;
+/** Une plante morte : plus de vigueur pour les feuillages, une teinte fanée pour les autres. */
+const DEAD_LIFE = [0, 1, 1] as const;
+const WITHERED = [0.45, 0.33, 0.24] as const;
+const SMALLEST = 0.22;
+
+function visualsOf(node: NodeEntry, season: Season, look: SeasonLook): Array<{ spec: VisualSpec; color: NodeVisual['color'] }> {
+  const { kind, remaining } = node;
+  const own = ownHue(node);
+  const dead = node.diedOn !== null;
+  if (kind === 'broadleaf_tree') {
+    const leaves = dead ? 0 : stepped(ownShare(look.leaves, own));
+    const bare = { spec: WINTER_TREE, color: [dead ? 0 : 1, 0, own] as const };
+    if (leaves <= 0) return [bare];
+    const leafy = { spec: NODE_MODELS[kind], color: [1, leaves, own] as const };
+    return leaves >= 1 ? [leafy] : [leafy, bare];
   }
-  if (kind === 'nest' && (remaining < 1 || season === 'winter' || season === 'spring')) return EMPTY_NEST;
-  return NODE_MODELS[kind];
+  if (kind === 'fir_tree') return [{ spec: NODE_MODELS[kind], color: dead ? DEAD_LIFE : HEALTHY }];
+  const resting = season === 'winter' || season === 'spring';
+  if (kind === 'berry_bush') {
+    return [{ spec: remaining <= 0 || resting ? EMPTY_BUSH : NODE_MODELS[kind], color: [1, 1, own] }];
+  }
+  if (kind === 'nest' && (remaining < 1 || resting)) return [{ spec: EMPTY_NEST, color: HEALTHY }];
+  return [{ spec: NODE_MODELS[kind], color: dead ? WITHERED : HEALTHY }];
 }
 
-function nodeVisible(kind: ResourceNodeKind, remaining: number, season: Season): boolean {
-  if (kind === 'mushroom_patch') return remaining > 0 && season === 'autumn';
+function sizeOf(node: NodeEntry): number {
+  return (node.scale ?? 1) * (SMALLEST + (1 - SMALLEST) * node.growth);
+}
+
+/** La nuance d’automne d’une plante, la même toute la partie. */
+function ownHue(node: NodeEntry): number {
+  const value = Math.sin(node.position.x * 127.1 + node.position.z * 311.7) * 43758.5453;
+  return stepped(value - Math.floor(value), 100);
+}
+
+function nodeVisible(node: NodeEntry, season: Season): boolean {
+  const { kind, remaining } = node;
+  if (kind === 'mushroom_patch') return remaining > 0 && (season === 'autumn' || node.diedOn !== null);
   if (kind === 'berry_bush') return true;
   return remaining > 0;
 }
@@ -444,19 +480,11 @@ export function resolveResourceNodeOutline(
   const instance = colony.resourceNodes.find((entry) => entry.id === id);
   if (!instance) return null;
   const season = seasonForDay(colony.day);
-  if (!nodeVisible(instance.kind, instance.remaining, season)) return null;
-  const spec = visualModel(instance.kind, instance.remaining, season);
+  if (!nodeVisible(instance, season)) return null;
+  const { spec } = visualsOf(instance, season, seasonLookAt(colony.day, colony.hour))[0]!;
   const loaded = handle.props.get(spec.url);
   if (!loaded) return null;
-  const pose = propPlacement({
-    groundY: sampleValleyHeight(field, instance.position.x, instance.position.z),
-    minY: loaded.parsed.min[1],
-    maxY: loaded.parsed.max[1],
-    targetHeight: spec.height * (instance.scale ?? 1),
-    x: instance.position.x,
-    z: instance.position.z,
-    yaw: instance.yaw,
-  });
+  const pose = nodePose(field, loaded, spec, instance);
   return {
     key: `node:${id}:${spec.id}@${pose.x},${pose.z},${pose.yaw},${pose.scale}`,
     mesh: loaded.mesh,

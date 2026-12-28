@@ -7,13 +7,16 @@ import {
 } from '@naanouff/w3dts-core';
 import { CAMP } from '../layout';
 import { parsePropGlb, type HutGlbMesh } from './hutGlb';
-import { foliageMaterial, lilyMaterial, propMaterial, type FoliageKind } from './materials';
+import { foliageMaterial, lilyMaterial, outdoorMaterial, propMaterial, type FoliageKind } from './materials';
 import { fetchModelBuffer } from './modelPrefetch';
 import { spawnMesh } from './spawn';
 import { uploadGlbTexture } from './uploadGlbTexture';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 export const PROP_GROUND_SINK = 0.04;
+
+/** `lily` flotte sur l’eau, `sheltered` ne prend jamais la neige. */
+export type PropSurface = 'lily' | 'sheltered';
 
 export type PropModelRef = {
   id: string;
@@ -135,7 +138,7 @@ export async function loadUploadedProp(
   device: GPUDevice,
   model: PropModelRef,
   foliage?: FoliageKind,
-  surface?: 'lily'
+  surface?: PropSurface
 ): Promise<{ parsed: HutGlbMesh; mesh: Mesh; material: ReturnType<typeof propMaterial> }> {
   const key = `${model.url}|${foliage ?? ''}|${surface ?? ''}`;
   const cached = uploadedProps.get(key);
@@ -155,7 +158,7 @@ async function uploadProp(
   device: GPUDevice,
   model: PropModelRef,
   foliage?: FoliageKind,
-  surface?: 'lily'
+  surface?: PropSurface
 ): Promise<{ parsed: HutGlbMesh; mesh: Mesh; material: ReturnType<typeof propMaterial> }> {
   const parsed = await loadPropModel(model.url);
   const mesh = new Mesh(parsed.vertices, parsed.indices, model.id);
@@ -173,7 +176,9 @@ async function uploadProp(
             parsed.min[1],
             Math.max(parsed.max[1] - parsed.min[1], 1e-5)
           )
-        : propMaterial(resourceManager, model.id, texture, parsed.doubleSided);
+        : surface === 'sheltered'
+          ? propMaterial(resourceManager, model.id, texture, parsed.doubleSided)
+          : outdoorMaterial(resourceManager, model.id, texture, parsed.doubleSided);
   return { parsed, mesh, material };
 }
 

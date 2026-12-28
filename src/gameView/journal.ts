@@ -1,8 +1,9 @@
 import { seasonForDay, isWorkHour } from '../game/clock';
 import { JOBS, stocksOf, storageCapacityOf, fireOf, type Colony, type HealthCause, type Job, type Person } from '../game/colony';
-import type { DomainEvent, StockReason } from '../game/kernel/events';
+import type { DomainEvent, StockReason, VegetationChange } from '../game/kernel/events';
 import type { GameCommand } from '../game/kernel/system';
 import { ANIMAL_DEFS } from '../game/model/animals';
+import { resourceNodeDef } from '../game/model/resourceNodes';
 import { FOOD_IDS, rationsIn, RESOURCE_IDS, type ResourceId, type Stocks } from '../game/model/resources';
 import { structureDef } from '../game/model/structures';
 import { outdoorTempC } from '../game/systems/climate';
@@ -56,6 +57,13 @@ export const CAUSE_LABELS: Record<HealthCause, string> = {
   thirst: 'soif',
   cold: 'froid',
   heat: 'chaleur',
+};
+
+const VEGETATION_LABELS: Record<VegetationChange, string> = {
+  sprouted: 'nouvelle pousse',
+  died: 'mort de vieillesse',
+  fell: 'tombé',
+  froze: 'gelé',
 };
 
 const PLACEMENT_LABELS: Record<string, string> = {
@@ -123,6 +131,10 @@ export function createJournal(colony: Colony): Journal {
         if (event.type === 'huntEnded') {
           const prey = ANIMAL_DEFS[event.animal].label;
           add(after, 'info', event.hit ? `Chasse : ${prey} abattu, ${event.meat} viande` : `Chasse : ${prey} manqué, il fuit`);
+        }
+        if (event.type === 'vegetationChanged') {
+          const { label } = resourceNodeDef(event.kind);
+          add(after, 'info', `Végétation : ${label}, ${VEGETATION_LABELS[event.change]} (${event.count})`);
         }
         if (event.type === 'personDied') {
           const person = after.people.find((entry) => entry.id === event.personId);

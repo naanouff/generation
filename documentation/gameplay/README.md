@@ -29,6 +29,7 @@ Une partie va de la fin de l’été au premier jour du printemps. Le joueur aff
 - Départ à deux, feu, puits, eau et trajets : [depart-couple.md](depart-couple.md) (livré, à relire en jeu).
 - Journal de partie, survie de l’hiver et réglages : [journal-partie.md](journal-partie.md) (livré, à relire en jeu).
 - Locomotion, sommeil sur le dos, pluie et neige : [locomotion-sommeil-precipitations.md](locomotion-sommeil-precipitations.md) (livré, à relire en jeu).
+- Saisons, neige, croissance et mort des plantes : [saisons-vegetation.md](saisons-vegetation.md) (livré, à relire en jeu).
 - Outils, gestes, glace et vraies ressources : [outils-glace-ressources.md](outils-glace-ressources.md) (livré, à relire en jeu).
 - Gibier, aliments, statistiques et ciel : [chasse-aliments-statistiques.md](chasse-aliments-statistiques.md) (livré, à relire en jeu).
 
@@ -37,7 +38,7 @@ Une partie va de la fin de l’été au premier jour du printemps. Le joueur aff
 - Étape 3 : scénario et lore, une fois la boucle jouable.
 - Sauvegarde, liens familiaux, zone de déboisement dessinée : idées consignées, hors de cette passe.
 - Santé complète : travail excessif, nourriture avariée ou trop peu diversifiée, environnement, maladies. Consigné, hors règle figée de cette maquette.
-- Spike d’enveloppe gproc, champs, reboisement, palissades, végétation de saison : [camp-organique.md](camp-organique.md). Hors `VAB`, sous la DA actuelle, instancing GPU conservé.
+- Spike d’enveloppe gproc, champs, reboisement, palissades : [camp-organique.md](camp-organique.md). Hors `VAB`, sous la DA actuelle, instancing GPU conservé.
 - Zone d’habitat peinte, morphing de huttes, kit de pièces, monuments : hors tranche, consignés dans [../idees.md](../idees.md).
 
 ## Rendu

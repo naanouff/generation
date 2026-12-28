@@ -43,7 +43,7 @@ La simulation est en TypeScript, déterministe, testée. Aucun fichier de `src/g
 - Un jour de jeu dure 60 secondes à vitesse x1. Vitesses : pause, x1, x2, x4. Raccourcis : Espace, 1, 2, 3.
 - Calendrier : 5 jours de fin d’été, 10 jours d’automne, 10 jours d’hiver. La partie se gagne au jour 26, le premier jour du printemps.
 - Le travail se fait de 7 h à 19 h. La nuit, un habitant logé rentre dans sa hutte ; s’il n’a pas de place, il revient au feu.
-- L’horloge du ciel suit l’horloge de jeu. La météo suit la saison : neige en hiver, pluie possible en automne.
+- L’horloge du ciel suit l’horloge de jeu. La météo suit la saison : neige en hiver, pluie en automne, avec des éclaircies. Une saison glisse vers la suivante ([gameplay/saisons-vegetation.md](gameplay/saisons-vegetation.md)).
 - Le jeu se met en pause tout seul à l’annonce d’un événement et à un décès.
 - La pause fige l’horloge, les habitants et la pluie ou la neige.
 
@@ -143,7 +143,7 @@ Un clic dans la vallée sélectionne un habitant, un bâtiment, un poste ou un g
 - La marche, les virages, les déblocages et l’animation des habitants suivent la vitesse de l’horloge, pour que la nuit reste assez longue à x4 pour rentrer dans les huttes.
 - Un habitant mort disparaît de la scène.
 - Un clic sélectionne un habitant visible, un bâtiment, un poste ou un gisement. La nuit, un habitant caché dans sa hutte se sélectionne par la hutte. Un poste se sélectionne depuis la fiche d’un habitant.
-- Les gisements se vident, disparaissent ou restent nus selon leur contrat. En hiver, les feuillus encore debout passent à `r8-v12-arbre-hiver.glb`.
+- Les gisements se vident, disparaissent ou restent nus selon leur contrat. Les arbres poussent, meurent et tombent. Les feuillus perdent leurs feuilles en automne et passent à `r8-v12-arbre-hiver.glb`, puis se couvrent de neige.
 
 ## Critères de validation
 
@@ -163,7 +163,7 @@ Le sprint `PLG` est livré. Le détail est dans [gameplay/placement-gisements.md
 
 Le camp organique est spécifié dans [gameplay/camp-organique.md](gameplay/camp-organique.md). La variété d’abris `VAB` est spécifiée, code en attente : [gameplay/variete-abris.md](gameplay/variete-abris.md), sprint [gameplay/sprint-variete-abris.md](gameplay/sprint-variete-abris.md). Tant que `VAB` n’est pas livré, toute hutte posée charge encore `r8-h2`.
 
-La zone de déboisement dessinée attend une idée plus tard. Les champs, le reboisement, les palissades et la végétation de saison procédurale restent des horizons, sous la DA actuelle.
+La zone de déboisement dessinée attend une idée plus tard. Les champs, le reboisement, et les palissades restent des horizons, sous la DA actuelle.
 
 `MGP-6` reste ouvert. Une passe de look ne remplace pas une décision de jeu.
 
@@ -171,7 +171,7 @@ Tout arbre, buisson et rocher de la vallée se récolte, un gué mène à l’au
 
 ## Hors spécification
 
-Sauvegarde, liens familiaux, zone de déboisement dessinée, ères, lore, assets finaux, équilibrage fin. Spike d’enveloppe gproc, champs, reboisement, palissades et végétation de saison : horizons de [gameplay/camp-organique.md](gameplay/camp-organique.md). Zone d’habitat peinte, morphing, kit de pièces, monuments : hors tranche. Le blocking gris des systèmes reste l’étape 4. Les assets finaux restent l’étape 5. Les USDZ de cette passe (entrepôt, flore, arbre d’hiver) servent la maquette jouable, pas le livrable d’étape 5.
+Sauvegarde, liens familiaux, zone de déboisement dessinée, ères, lore, assets finaux, équilibrage fin. Spike d’enveloppe gproc, champs, reboisement et palissades : horizons de [gameplay/camp-organique.md](gameplay/camp-organique.md). Zone d’habitat peinte, morphing, kit de pièces, monuments : hors tranche. Le blocking gris des systèmes reste l’étape 4. Les assets finaux restent l’étape 5. Les USDZ de cette passe (entrepôt, flore, arbre d’hiver) servent la maquette jouable, pas le livrable d’étape 5.
 
 La santé n’a pas encore sa gestion complète. Restent des propositions, sans règle figée :
 

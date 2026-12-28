@@ -30,6 +30,7 @@ import {
   type TimeOfDay,
 } from './lighting';
 import { DEFAULT_MOCKUP_SETTINGS, type MockupSettings } from './mockupSettings';
+import { createSeasonScene, syncSeasonScene } from './scene/seasonScene';
 import { VALLEY_LIT_GRAPH_PATH } from './renderGraph';
 import type { WeatherMode } from './weather';
 import {
@@ -73,6 +74,7 @@ import {
   initializeValleyRenderer,
   setValleyCyclePaused,
   setValleyEnvironmentWeather,
+  settleValleyWeather,
   setValleyLightMode,
   setValleySkyHour,
   spawnValleyLights,
@@ -98,6 +100,7 @@ export class ValleyProject extends LitAbstractProject {
   private presentedVisible: boolean[] = [];
   private draft: (BuildDraft & { valid: boolean }) | null = null;
   private decalOutput: DecalSystemOutput | null = null;
+  private season = createSeasonScene();
   private readonly heatZone = createHeatZoneOverlay();
 
   constructor() {
@@ -105,8 +108,10 @@ export class ValleyProject extends LitAbstractProject {
   }
 
   public applyMockupSettings(settings: MockupSettings): void {
-    this.settings = settings;
-    this.env.settings = settings;
+    // En partie, le temps qu’il fait vient de la colonie, pas des réglages.
+    this.settings = this.env.gameOwnsClock ? { ...settings, weather: this.settings.weather } : settings;
+    this.env.settings = this.settings;
+    if (!this.env.gameOwnsClock) settleValleyWeather(this.env);
     this.env.clock = clockFromSettings(settings);
     applyValleyLighting(this.env);
     this.applyGrassSettings();
@@ -221,7 +226,7 @@ export class ValleyProject extends LitAbstractProject {
   public override update(deltaTime: number, _totalTime: number): void {
     clampValleyCamera(this.cameraParams);
     syncValleyGrassLod(this.env.engine, this.grassLod);
-    tickValleyEnvironment(this.env, deltaTime);
+    tickValleyEnvironment(this.env, deltaTime, this.colonyPace());
     if (this.env.engine) this.updateTime(this.env.clock.hour);
     else applyReadableSun(this.env);
   }
@@ -241,6 +246,11 @@ export class ValleyProject extends LitAbstractProject {
     this.scene.campFire.follow(view.fire);
     followFireLight(this.env, this.scene.field, view.fire);
     if (this.settings.weather !== view.weather) this.setWeather(view.weather);
+    const seasonLook = syncSeasonScene(this.season, colony, performance.now(), {
+      resourceManager: this.env.resourceManager,
+      meadow: this.scene.meadowScatter,
+      river: this.scene.riverLife,
+    });
     if (this.navRuntime && this.scene.woodHandle && this.scene.foodHandle) {
       const followed = followColonyScene(
         {
@@ -256,6 +266,7 @@ export class ValleyProject extends LitAbstractProject {
           resourceManager: this.env.resourceManager,
           weatherPrecip: this.scene.weatherPrecip,
           resourceNodes: this.scene.resourceNodes,
+          seasonLook,
           dynamicStructures: this.scene.dynamicStructures,
           wildlife: this.scene.wildlife,
           scene: this.scene.scene,
@@ -410,7 +421,7 @@ export class ValleyProject extends LitAbstractProject {
     this.navRuntime = this.scene.navRuntime;
     this.env.weatherPrecip = this.scene.weatherPrecip;
     this.env.rainPuddles = this.scene.rainPuddles;
-    this.env.riverLife = this.scene.riverLife;
+    this.season = createSeasonScene();
     spawnValleyLights(this.env, params);
     this.cameraParams = params;
     configureValleyCamera(this.cameraParams, 'management');

@@ -21,6 +21,9 @@ import { animalPose, animalStop, type AnimalPose } from '../game/systems/wildlif
 /** Le chasseur bande son arc dans les dernières heures de piste : le temps d’un tir animé. */
 const AIMING_DAYS = 0.15;
 
+/** Une éclaircie tous les quatre jours ; brume avant l’automne et l’hiver, grand beau pour le dégel. */
+const BRIGHT_SPELL_DAYS = 4;
+
 export type WeatherView = 'clear' | 'rain' | 'fog' | 'snow';
 
 export type PersonActivity = Job | 'idle' | 'sleep' | 'hidden';
@@ -173,10 +176,13 @@ function workIntent(colony: Colony, job: Job): PersonIntent {
 function weatherFor(colony: Colony): WeatherView {
   const override = resolveModifiers(colony).weatherOverride;
   if (override) return override;
-  const season = seasonForDay(colony.day);
-  if (season === 'winter') return 'snow';
-  if (season === 'autumn') return 'rain';
-  return 'clear';
+  const { day } = colony;
+  const season = seasonForDay(day);
+  const lastDay = seasonForDay(day + 1) !== season;
+  const brightSpell = day % BRIGHT_SPELL_DAYS === 0;
+  if (season === 'winter') return lastDay || brightSpell ? 'clear' : 'snow';
+  if (season === 'autumn') return lastDay ? 'fog' : brightSpell ? 'clear' : 'rain';
+  return lastDay ? 'fog' : 'clear';
 }
 
 function stockScale(amount: number, start: number): number {

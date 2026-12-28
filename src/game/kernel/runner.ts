@@ -12,6 +12,7 @@ import { refreshSeasonalNodes, regrowNodes, stepHarvesting } from '../systems/ha
 import { returnAnimals, stepHunting } from '../systems/hunting';
 import { announceDueEvents, applyEventChoice, pendingDilemma } from '../systems/events';
 import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../systems/needs';
+import { growVegetation } from '../systems/vegetation';
 import { springBirth, tickOutcome } from '../systems/outcome';
 import {
   burnFire,
@@ -145,6 +146,7 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     next = returnAnimals(regrowNodes({ ...next, day: before.day + step + 1 }));
     const season = seasonForDay(next.day);
     if (season !== previousSeason) next = refreshSeasonalNodes(next, season);
+    next = growVegetation(next, queue.emit);
     next = tickOutcome(next);
     next = announceDueEvents(next, queue.emit);
     if (next.outcome !== 'playing') break;

@@ -1,6 +1,7 @@
 import { BALANCE } from '../balance';
 import type { Season } from '../clock';
 import type { Job } from './inhabitants';
+import { plantLife } from './plants';
 import type { ResourceId } from './resources';
 import type { WorldPoint } from './structures';
 
@@ -44,6 +45,10 @@ export type ResourceNodeInstance = {
   readonly farBank?: boolean;
   readonly remaining: number;
   readonly active: boolean;
+  /** De 0 à 1 : une plante grandit, le reste vaut toujours 1. */
+  readonly growth: number;
+  /** Le jour de sa mort, tant qu’elle tient encore debout. */
+  readonly diedOn: number | null;
 };
 
 export const RESOURCE_NODE_DEFS: Record<ResourceNodeKind, ResourceNodeArchetype> = {
@@ -132,6 +137,7 @@ export function resourceNodeDef(kind: ResourceNodeKind): ResourceNodeArchetype {
 
 export function nodeIsHarvestable(node: ResourceNodeInstance, season: Season): boolean {
   if (!node.active || node.remaining <= 0) return false;
+  if (node.diedOn === null && node.growth < (plantLife(node.kind)?.ripeAt ?? 0)) return false;
   const def = resourceNodeDef(node.kind);
   if (def.regrowth === 'none') {
     if (def.job === 'gathering' && season === 'winter') return false;

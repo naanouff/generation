@@ -94,7 +94,11 @@ describe('colony view mapping', () => {
   it('follows the season for weather, and covers the cold snap with snow', () => {
     const colony = createSettledColony(1);
     expect(colonyView({ ...colony, day: 2 }).weather).toBe('clear');
-    expect(colonyView({ ...colony, day: 8 }).weather).toBe('rain');
+    expect(colonyView({ ...colony, day: 5 }).weather).toBe('fog');
+    expect(colonyView({ ...colony, day: 7 }).weather).toBe('rain');
+    expect(colonyView({ ...colony, day: 8 }).weather).toBe('clear');
+    expect(colonyView({ ...colony, day: 15 }).weather).toBe('fog');
+    expect(colonyView({ ...colony, day: 25 }).weather).toBe('clear');
     expect(colonyView({ ...colony, day: 18 }).weather).toBe('snow');
     expect(
       colonyView({

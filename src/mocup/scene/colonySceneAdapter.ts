@@ -3,6 +3,7 @@ import type { Colony } from '../../game/colony';
 import { applyValleyPresentation } from '../../gameView/applyValleyPresentation';
 import type { BuildDraft } from '../../gameView/buildPlacement';
 import { colonyView, type ColonyView } from '../../gameView/colonyView';
+import type { SeasonLook } from '../../gameView/seasonLook';
 import type { CampGhostHandle } from '../blockout/campGhost';
 import { syncDraftHelper, type DraftHelperHandle } from '../blockout/draftHelper';
 import type { ValleyHeightfield } from '../blockout/valleyHeight';
@@ -33,6 +34,7 @@ export type ColonySceneHandles = {
   resourceManager: ResourceManager;
   weatherPrecip: WeatherPrecipHandle | null;
   resourceNodes: ResourceNodeSceneHandle;
+  seasonLook: SeasonLook;
   dynamicStructures: DynamicStructureHandle;
   wildlife: WildlifeHandle;
   scene: import('@naanouff/w3dts-core').Scene;
@@ -49,7 +51,8 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
     handles.resourceManager,
     handles.device,
     handles.field,
-    colony
+    colony,
+    handles.seasonLook
   );
   void syncDynamicStructures(
     handles.dynamicStructures,

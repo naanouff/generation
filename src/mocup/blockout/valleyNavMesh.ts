@@ -1,5 +1,6 @@
 import { TriangleNavMesh } from '@naanouff/w3dts-navmesh';
 import type { Colony } from '../../game/colony';
+import { blocksTheWay } from '../../game/model/plants';
 import { RESOURCE_NODE_DEFS } from '../../game/model/resourceNodes';
 import { createValleyResourceNodes } from '../../game/model/valleyNodesPreset';
 import { structureDef } from '../../game/model/structures';
@@ -159,7 +160,7 @@ export function adoptCampNavBake(bake: CampNavMeshBake, colony: Colony): void {
 
 export function navObstacleKey(colony: Colony): string {
   const nodes = colony.resourceNodes
-    .filter((node) => node.kind.includes('tree') || node.kind.includes('stone'))
+    .filter(blocksTheWay)
     .map((node) => node.id)
     .join(',');
   const builds = colony.structures
@@ -206,7 +207,7 @@ function searchCampNavPoint(x: number, z: number): { x: number; z: number } {
 
 function defaultHarvestObstacles(): CampObstacle[] {
   return createValleyResourceNodes()
-    .filter((node) => node.kind.includes('tree') || node.kind.includes('stone'))
+    .filter(blocksTheWay)
     .map((node) => ({
       x: node.position.x,
       z: node.position.z,
@@ -216,7 +217,7 @@ function defaultHarvestObstacles(): CampObstacle[] {
 
 function obstaclesFromColony(colony: Colony): CampObstacle[] {
   const nodes = colony.resourceNodes
-    .filter((node) => node.kind.includes('tree') || node.kind.includes('stone'))
+    .filter(blocksTheWay)
     .map((node) => ({
       x: node.position.x,
       z: node.position.z,

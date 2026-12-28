@@ -5,7 +5,7 @@ import type { ShaderGraph } from '@naanouff/w3dts-core';
 import valleyGroundGraph from '../public/shader-graphs/ValleyGroundPBR.json';
 import valleyGrassGraph from '../public/shader-graphs/ValleyGrassPBR.json';
 import valleyLitGraph from '../public/graphs/ValleyLitGraph.json';
-import { weatherLook } from '../src/mocup/weather';
+import { blendWeatherLook, weatherLook } from '../src/mocup/weather';
 import { DEFAULT_MOCKUP_SETTINGS, clampMockupSettings } from '../src/mocup/mockupSettings';
 import { VALLEY_WORLD_SIZE } from '../src/mocup/blockout/valleyGraph';
 import {
@@ -28,13 +28,11 @@ describe('valley weather tests', () => {
 
     expect(clear.fogDensity).toBe(0);
     expect(clear.wetness).toBe(0);
-    expect(clear.snow).toBe(0);
     expect(clear.precip).toBe('none');
-    expect(clear.caustics).toBe(true);
-    expect(rain.caustics).toBe(false);
-    expect(fog.caustics).toBe(false);
-    expect(snow.caustics).toBe(false);
-    expect([clear.ice, rain.ice, fog.ice, snow.ice]).toEqual([false, false, false, true]);
+    expect(clear.caustics).toBe(1);
+    expect(rain.caustics).toBe(0);
+    expect(fog.caustics).toBe(0);
+    expect(snow.caustics).toBe(0);
 
     expect(rain.wetness).toBeGreaterThan(0.4);
     expect(rain.precip).toBe('rain');
@@ -43,7 +41,6 @@ describe('valley weather tests', () => {
     expect(fog.fogDensity).toBeGreaterThan(rain.fogDensity);
     expect(fog.precip).toBe('none');
 
-    expect(snow.snow).toBeGreaterThan(0.5);
     expect(snow.precip).toBe('snow');
     expect(snow.wetness).toBeLessThan(rain.wetness);
 
@@ -62,9 +59,9 @@ describe('valley weather tests', () => {
     const passNames = valleyLitGraph.passes.map((pass) => pass.name);
 
     expect(ground.properties.weatherWet).toBeDefined();
-    expect(ground.properties.weatherSnow).toBeDefined();
+    expect(ground.properties.season).toBeDefined();
     expect(grass.properties.weatherWet).toBeDefined();
-    expect(grass.properties.weatherSnow).toBeDefined();
+    expect(grass.properties.season).toBeDefined();
     expect(passNames).toContain('04e_Fog');
     expect(passNames.indexOf('04e_Fog')).toBeGreaterThan(passNames.indexOf('04_Transparents'));
     expect(passNames.indexOf('05_ToneMapping')).toBeGreaterThan(passNames.indexOf('04e_Fog'));
@@ -92,11 +89,21 @@ describe('valley weather tests', () => {
   });
 
   it('stops rain and snow while the colony is paused', () => {
-    expect(weatherPrecipPlaying('rain', false)).toBe(true);
-    expect(weatherPrecipPlaying('snow', false)).toBe(true);
-    expect(weatherPrecipPlaying('rain', true)).toBe(false);
-    expect(weatherPrecipPlaying('snow', true)).toBe(false);
-    expect(weatherPrecipPlaying('none', false)).toBe(false);
+    expect(weatherPrecipPlaying(1, false)).toBe(true);
+    expect(weatherPrecipPlaying(0.2, false)).toBe(true);
+    expect(weatherPrecipPlaying(1, true)).toBe(false);
+    expect(weatherPrecipPlaying(0, false)).toBe(false);
+  });
+
+  it('turns from one weather to the next, the rain thinning out while the snow comes', () => {
+    const [rain, snow] = [weatherLook('rain'), weatherLook('snow')];
+    const half = blendWeatherLook(rain, snow, 0.5);
+    expect(half.rain).toBeCloseTo(0.5);
+    expect(half.snowfall).toBeCloseTo(0.5);
+    expect(half.fogDensity).toBeCloseTo((rain.fogDensity + snow.fogDensity) / 2);
+    expect(half.clouds.density).toBeCloseTo((rain.clouds.density + snow.clouds.density) / 2);
+    expect(half.precip).toBe('snow');
+    expect(blendWeatherLook(rain, snow, 1)).toBe(snow);
   });
 });
 

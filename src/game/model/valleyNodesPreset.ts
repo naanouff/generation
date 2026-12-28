@@ -6,6 +6,8 @@ type NodeSeed = {
   z: number;
   yaw: number;
   scale?: number;
+  growth?: number;
+  farBank?: boolean;
 };
 
 const CAMP_BANK_NODES: readonly NodeSeed[] = [
@@ -107,15 +109,29 @@ const FAR_BANK_NODES: readonly NodeSeed[] = [
   { kind: 'stone_boulder', x: -13.34, z: 12.18, yaw: 4.56, scale: 0.69 },
 ];
 
+/** Les jeunes arbres du départ : trop petits pour être abattus, ils grandissent pendant la partie. */
+const YOUNG_TREES: readonly NodeSeed[] = [
+  { kind: 'broadleaf_tree', x: 13.2, z: -6, yaw: 0.9, growth: 0.3 },
+  { kind: 'fir_tree', x: 20.6, z: 2.9, yaw: 2.3, growth: 0.2 },
+  { kind: 'broadleaf_tree', x: 16.6, z: 7, yaw: 1.5, growth: 0.4 },
+  { kind: 'fir_tree', x: 22.4, z: -12.6, yaw: 0.4, growth: 0.35 },
+  { kind: 'fir_tree', x: 17, z: -15, yaw: 1.9, growth: 0.45 },
+  { kind: 'broadleaf_tree', x: 10.2, z: 19, yaw: 2.8, growth: 0.2 },
+  { kind: 'broadleaf_tree', x: -20, z: -10.6, yaw: 0.6, growth: 0.35, farBank: true },
+];
+
 export function createValleyResourceNodes(): ResourceNodeInstance[] {
-  return [...CAMP_BANK_NODES, ...FAR_BANK_NODES].map((seed, index) => ({
+  const seeds = [...CAMP_BANK_NODES, ...FAR_BANK_NODES.map((seed) => ({ ...seed, farBank: true })), ...YOUNG_TREES];
+  return seeds.map((seed, index) => ({
     id: `node:${seed.kind}:${index}`,
     kind: seed.kind,
     position: { x: seed.x, z: seed.z },
     yaw: seed.yaw,
     scale: seed.scale ?? 1,
-    farBank: index >= CAMP_BANK_NODES.length,
-    remaining: RESOURCE_NODE_DEFS[seed.kind].maxAmount,
+    farBank: seed.farBank ?? false,
+    remaining: RESOURCE_NODE_DEFS[seed.kind].maxAmount * (seed.growth ?? 1),
     active: true,
+    growth: seed.growth ?? 1,
+    diedOn: null,
   }));
 }

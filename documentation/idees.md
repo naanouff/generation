@@ -127,6 +127,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Survie de l’hiver : la cueillette s’arrêtait au premier buisson vidé | livré, à relire — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
 | P0 | Un geste et un outil modélisé par métier, vraies ressources sur les deux rives, gué, rivière gelée | livré, à relire — [gameplay/outils-glace-ressources.md](gameplay/outils-glace-ressources.md) |
 | P0 | Locomotion à états, sommeil sur le dos, pluie et neige continues | livré, à relire — [gameplay/locomotion-sommeil-precipitations.md](gameplay/locomotion-sommeil-precipitations.md) |
+| P0 | Saisons qui glissent, végétation aux quatre saisons, neige sur les bâtiments, croissance et mort des plantes | livré, à relire — [gameplay/saisons-vegetation.md](gameplay/saisons-vegetation.md) |
 | P1 | Eau en hiver : casser la glace ou faire fondre la neige au feu, au lieu de puiser comme en été | à décider |
 | P0 | Journal de partie exportable, cause des morts, réglages intégrés à la grille du HUD | livré, à relire — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
 | P0 | Gibier dans la vallée et vraie chasse | livré, à relire — [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md) |
@@ -177,7 +178,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P2 | Champs dessinés, procéduraux, calés sur le terrain : terre peinte, plants `r8` instanciés | plus tard — sédentarisation ; [gameplay/camp-organique.md](gameplay/camp-organique.md) |
 | P2 | Zone de reboisement dessinée, jeunes arbres instanciés sur le relief | plus tard — même geste que le déboisement dessiné ; [gameplay/camp-organique.md](gameplay/camp-organique.md) |
 | P2 | Palissades, murets et murs procéduraux suivant une polyligne et le heightfield | plus tard — ères ; pieu d’auteur au palier DA, pas un cylindre gris ; [gameplay/camp-organique.md](gameplay/camp-organique.md) |
-| P2 | Végétation et ressources qui suivent saisons et météo, sans perdre l’instancing GPU | plus tard — lots déjà en place, herbe et météo encore partielles ; [gameplay/camp-organique.md](gameplay/camp-organique.md) |
+| P2 | Végétation et ressources qui suivent saisons et météo, sans perdre l’instancing GPU | livré, à relire — [gameplay/saisons-vegetation.md](gameplay/saisons-vegetation.md) |
 | P2 | Zone d’habitat peinte, fondations posées par les habitants | hors tranche — pas l’étape 2 ; pose joueur conservée |
 | P2 | Morphing de volume entre huttes voisines, kit de pièces, outil monuments | hors tranche — kit éventuel en étape 4 ou 5 |
 | P2 | Habitat qui change d’aspect avec la densité ou le rang | hors tranche — hors étape 2 |

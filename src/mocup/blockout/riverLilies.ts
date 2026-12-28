@@ -7,6 +7,7 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import { vec3 } from 'gl-matrix';
+import { ownShare } from '../../gameView/seasonLook';
 import { RIVER, RIVER_SPLINE } from '../layout';
 import { packMeadowScatterInstances } from './meadowScatter';
 import { loadUploadedProp, type PropModelRef } from './propModels';
@@ -116,10 +117,14 @@ export async function spawnRiverLilies(
     size: capacity * 36 * 4,
     usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
   });
-  const packed = packMeadowScatterInstances(instances);
-  if (packed.byteLength > 0) {
-    device.queue.writeBuffer(buffer, 0, packed.buffer as ArrayBuffer, packed.byteOffset, packed.byteLength);
-  }
+  const write = (bloom: number): void => {
+    const shown = instances.map((lily, index) => ({ ...lily, scale: lily.scale * ownShare(bloom, hash(index, 3.7)) }));
+    const packed = packMeadowScatterInstances(shown);
+    if (packed.byteLength > 0) {
+      device.queue.writeBuffer(buffer, 0, packed.buffer as ArrayBuffer, packed.byteOffset, packed.byteLength);
+    }
+  };
+  write(1);
 
   const node = new SceneNode('RiverLilies', world);
   scene.add(node);
@@ -144,8 +149,9 @@ export async function spawnRiverLilies(
   world.addComponent(node.entityId, instanced);
 
   return {
-    setFrozen(frozen) {
-      instanced.instanceCount = frozen ? 0 : instances.length;
+    setSeason(bloom) {
+      write(bloom);
+      instanced.instanceCount = bloom > 0 ? instances.length : 0;
     },
   };
 }

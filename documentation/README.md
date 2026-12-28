@@ -58,6 +58,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Journal de partie, survie de l’hiver et réglages](gameplay/journal-partie.md) — cause des morts, journal exportable, interface en une grille.
 - [Gibier, aliments, statistiques et ciel](gameplay/chasse-aliments-statistiques.md) — vraie chasse, apport par aliment, panneau de statistiques.
 - [Locomotion, sommeil sur le dos, pluie et neige](gameplay/locomotion-sommeil-precipitations.md) — états, foulée commune, chute continue.
+- [Saisons et végétation](gameplay/saisons-vegetation.md) — passage d’une saison à l’autre, neige, croissance et mort des plantes.
 - [Outils, gestes, glace et vraies ressources](gameplay/outils-glace-ressources.md) — un geste par métier, gué, rivière gelée.
 
 ## Sprints

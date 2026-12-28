@@ -2282,3 +2282,18 @@ Décisions :
 - Chaque goutte a sa place dans une chute sans fin, au lieu de naître et mourir avec les autres.
 
 Détail : [gameplay/locomotion-sommeil-precipitations.md](gameplay/locomotion-sommeil-precipitations.md).
+
+## 2026-12-28 — Saisons et végétation
+
+Quatre propositions de l’auteur : passage d’une saison à l’autre, végétation aux quatre saisons, version d’hiver des rochers et des bâtiments, croissance et mort des plantes.
+
+Décisions :
+
+- Toute l’image suit des parts qui glissent avec le jour et l’heure. La neige au sol ne dépend plus du temps du jour.
+- La neige se pose dans le matériau, sans dupliquer de modèle. Elle vaut pour tout bâtiment à venir.
+- Les arbres poussent, meurent, sèchent et tombent. L’équilibre reste le même sur 40 parties simulées.
+- Le printemps gagne la partie, mais l’image continue jusqu’à la vallée reverdie.
+
+Trouvé en chemin : le modèle d’arbre d’hiver était décentré de 1,7 m, corrigé dans le fichier.
+
+Détail : [gameplay/saisons-vegetation.md](gameplay/saisons-vegetation.md).

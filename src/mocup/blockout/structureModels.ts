@@ -1,14 +1,14 @@
 import type { Mesh, ResourceManager } from '@naanouff/w3dts-core';
 import type { HutGlbMesh } from './hutGlb';
 import { hutModelForShelter, HUT_GROUND_SINK, HUT_WORLD_HEIGHT } from './hutModels';
-import { loadUploadedProp, PROP_GROUND_SINK, type PropModelRef } from './propModels';
+import { loadUploadedProp, PROP_GROUND_SINK, type PropModelRef, type PropSurface } from './propModels';
 import type { propMaterial } from './materials';
 
-export type StructureModel = PropModelRef & { height: number; sink: number };
+export type StructureModel = PropModelRef & { height: number; sink: number; surface?: PropSurface };
 
 const STRUCTURE_MODELS: Record<string, StructureModel> = {
   hut: { ...hutModelForShelter(2), height: HUT_WORLD_HEIGHT, sink: HUT_GROUND_SINK },
-  campfire: { id: 'r8-f1', url: '/models/r8-f1-foyer.glb', height: 0.48, sink: PROP_GROUND_SINK },
+  campfire: { id: 'r8-f1', url: '/models/r8-f1-foyer.glb', height: 0.48, sink: PROP_GROUND_SINK, surface: 'sheltered' },
   well: { id: 'r8-s9', url: '/models/r8-s9-puits.glb', height: 1.9, sink: PROP_GROUND_SINK },
   dryer: { id: 'r8-s5', url: '/models/r8-s5-sechoir.glb', height: 1.6, sink: PROP_GROUND_SINK },
   warehouse: { id: 'r8-s8', url: '/models/r8-s8-entrepot.glb', height: 2.8, sink: PROP_GROUND_SINK },
@@ -42,5 +42,5 @@ export function loadStructureModel(
   device: GPUDevice,
   model: StructureModel
 ): Promise<{ parsed: HutGlbMesh; mesh: Mesh; material: ReturnType<typeof propMaterial> }> {
-  return loadUploadedProp(resourceManager, device, model);
+  return loadUploadedProp(resourceManager, device, model, undefined, model.surface);
 }

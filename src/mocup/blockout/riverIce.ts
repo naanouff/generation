@@ -3,8 +3,8 @@ import { RIVER } from '../layout';
 import { sampleRiverHit, sampleRiverWaterHeight } from './valleyElevation';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
-/** Ce que la glace arrête : les nénuphars disparaissent, la source ne gicle plus. */
-export type RiverLifeHandle = { setFrozen: (frozen: boolean) => void };
+/** Ce que l’hiver retire à la rivière : les nénuphars se fanent, la source prise par la glace ne gicle plus. */
+export type RiverLifeHandle = { setSeason: (bloom: number, frozen: boolean) => void };
 
 const ICE_REACH = RIVER.bankHalfWidth;
 /** Le plan d’eau est posé à cette hauteur au-dessus du niveau de la rivière. */

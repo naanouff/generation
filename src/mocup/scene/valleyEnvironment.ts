@@ -13,11 +13,9 @@ import { quat, vec3 } from 'gl-matrix';
 import {
   setFoliageWind,
   setValleyWaterCaustics,
-  setValleyWaterIce,
   setValleyWeather,
 } from '../blockout/materials';
 import type { RainPuddleHandle } from '../blockout/rainPuddles';
-import type { RiverLifeHandle } from '../blockout/riverIce';
 import { attachEntityToScene } from '../blockout/spawn';
 import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
 import type { WeatherPrecipHandle } from '../blockout/weatherPrecip';
@@ -41,9 +39,11 @@ import {
   HBAO_PARAMS_ON,
 } from '../renderGraph';
 import { rampStops, skyGradientFor } from '../sky';
-import { weatherLook, type WeatherMode } from '../weather';
+import { blendWeatherLook, weatherLook, type WeatherLook, type WeatherMode } from '../weather';
 
 const FIRE_LIGHT_LIFT = 0.48;
+/** Durée d’un changement de temps, en secondes à vitesse normale. */
+const WEATHER_TURN_SECONDS = 7;
 
 export type ValleyEnvironment = {
   clock: SkyClock;
@@ -58,8 +58,9 @@ export type ValleyEnvironment = {
   fireLit: boolean;
   weatherPrecip: WeatherPrecipHandle | null;
   rainPuddles: RainPuddleHandle | null;
-  riverLife: RiverLifeHandle | null;
   settings: MockupSettings;
+  /** Le temps montré, en route vers celui des réglages. */
+  weather: { shown: WeatherLook; from: WeatherLook; share: number };
 };
 
 export function createValleyEnvironment(settings: MockupSettings): ValleyEnvironment {
@@ -76,9 +77,14 @@ export function createValleyEnvironment(settings: MockupSettings): ValleyEnviron
     fireLit: false,
     weatherPrecip: null,
     rainPuddles: null,
-    riverLife: null,
     settings,
+    weather: settledWeather(settings.weather),
   };
+}
+
+function settledWeather(mode: WeatherMode): ValleyEnvironment['weather'] {
+  const look = weatherLook(mode);
+  return { shown: look, from: look, share: 1 };
 }
 
 export function spawnValleyLights(
@@ -90,14 +96,28 @@ export function spawnValleyLights(
   spawnFireLight(env, params);
 }
 
-export function tickValleyEnvironment(env: ValleyEnvironment, deltaTime: number): void {
+export function tickValleyEnvironment(env: ValleyEnvironment, deltaTime: number, pace = 1): void {
+  turnWeather(env, deltaTime * pace);
   if (!env.gameOwnsClock) env.clock = tickSkyClock(env.clock, deltaTime);
   env.rainPuddles?.update(deltaTime);
 }
 
+/** Pose le temps des réglages d’un coup, sans transition : au chargement. */
+export function settleValleyWeather(env: ValleyEnvironment): void {
+  env.weather = settledWeather(env.settings.weather);
+}
+
+function turnWeather(env: ValleyEnvironment, seconds: number): void {
+  const { weather } = env;
+  if (weather.share >= 1 || seconds <= 0) return;
+  weather.share = Math.min(1, weather.share + seconds / WEATHER_TURN_SECONDS);
+  weather.shown = blendWeatherLook(weather.from, weatherLook(env.settings.weather), weather.share);
+  applyValleyWeather(env);
+}
+
 export function applyValleyLighting(env: ValleyEnvironment): void {
   const lighting = lightingForHour(env.clock.hour);
-  const look = weatherLook(env.settings.weather);
+  const look = env.weather.shown;
   if (env.sunLight) {
     env.sunLight.intensity = lighting.sunIntensity * look.sunScale;
     vec3.set(env.sunLight.color, lighting.sunColor[0], lighting.sunColor[1], lighting.sunColor[2]);
@@ -135,7 +155,7 @@ export function applyReadableSun(env: ValleyEnvironment): void {
 
 export function applyValleySkyHour(env: ValleyEnvironment, hour: number): void {
   if (!env.engine) return;
-  const look = weatherLook(env.settings.weather);
+  const look = env.weather.shown;
   for (const graph of [env.engine.sceneRenderGraph, env.engine.gameRenderGraph]) {
     const sky = graph.getPasses().find((pass) => pass.name === '03_Skybox') as RasterPassConfig | undefined;
     if (!sky?.skyboxParams) continue;
@@ -146,14 +166,12 @@ export function applyValleySkyHour(env: ValleyEnvironment, hour: number): void {
 }
 
 export function applyValleyWeather(env: ValleyEnvironment): void {
-  const look = weatherLook(env.settings.weather);
-  env.weatherPrecip?.setPrecip(look.precip);
+  const look = env.weather.shown;
+  env.weatherPrecip?.setAmounts(look.rain, look.snowfall);
   env.rainPuddles?.setWeather(look.precip);
-  env.riverLife?.setFrozen(look.ice);
   if (env.resourceManager) {
-    setValleyWeather(env.resourceManager, look.wetness, look.snow);
+    setValleyWeather(env.resourceManager, look.wetness);
     setValleyWaterCaustics(env.resourceManager, look.caustics);
-    setValleyWaterIce(env.resourceManager, look.ice);
   }
   if (!env.engine) return;
   for (const graph of [env.engine.sceneRenderGraph, env.engine.gameRenderGraph]) {
@@ -196,8 +214,7 @@ export function initializeValleyRenderer(engine: Engine): void {
 
 export function setValleyEnvironmentWeather(env: ValleyEnvironment, weather: WeatherMode): void {
   env.settings = { ...env.settings, weather };
-  applyValleyWeather(env);
-  applyValleyLighting(env);
+  env.weather = { shown: env.weather.shown, from: env.weather.shown, share: 0 };
 }
 
 export function setValleyLightMode(env: ValleyEnvironment, mode: LightMode): void {

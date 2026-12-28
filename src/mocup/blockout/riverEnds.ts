@@ -128,7 +128,7 @@ export async function spawnRiverEnds(
   }
 
   return {
-    setFrozen(frozen) {
+    setSeason(_bloom, frozen) {
       for (const emitter of spray) emitter.enabled = !frozen;
     },
   };

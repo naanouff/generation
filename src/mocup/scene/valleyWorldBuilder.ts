@@ -160,9 +160,9 @@ export async function buildValleyWorld(
     weatherPrecip,
     rainPuddles,
     riverLife: {
-      setFrozen(frozen) {
-        lilies.setFrozen(frozen);
-        riverEnds.setFrozen(frozen);
+      setSeason(bloom, frozen) {
+        lilies.setSeason(bloom, frozen);
+        riverEnds.setSeason(bloom, frozen);
       },
     },
     woodHandle: props['r8-s2'] ?? null,
