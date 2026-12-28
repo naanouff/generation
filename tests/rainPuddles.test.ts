@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { ShaderGraph } from '@naanouff/w3dts-core';
+import type { Mesh, ShaderGraph } from '@naanouff/w3dts-core';
 import valleyPuddleGraph from '../public/shader-graphs/ValleyPuddlePBR.json';
 import puddleShader from '../public/shaders/shared/valley_puddle_functions.wgsl?raw';
 import { CAMP, RIVER } from '../src/mocup/layout';
@@ -8,13 +8,16 @@ import { grassReliefHeight } from '../src/mocup/blockout/grassRelief';
 import { createValleyPuddleMaterialOptions } from '../src/mocup/blockout/materials';
 import {
   RAIN_PUDDLE_COUNT,
+  RAIN_PUDDLE_LIFT,
   collectRainPuddleSites,
-  createPuddleQuadMesh,
+  createPuddleSheet,
   puddleLevel,
+  puddleWaterline,
   rainPuddlesVisible,
 } from '../src/mocup/blockout/rainPuddles';
 import { valleyGroundHoldsPuddle } from '../src/mocup/blockout/valleyGroundLook';
 import { sampleRiverHit } from '../src/mocup/blockout/valleyElevation';
+import { bakeValley, sampleValleyHeight } from '../src/mocup/blockout/valleyHeight';
 import { weatherLook } from '../src/mocup/weather';
 
 const RUN = { deltaTime: 1 / 60, paused: false, pace: 1 };
@@ -119,41 +122,72 @@ describe('rain puddle sites', () => {
     expect(time).toBeDefined();
   });
 
-  it('gives each puddle its own shape seed', () => {
-    const sites = collectRainPuddleSites();
-    const seeds = sites.map((site) => site.seed);
+  it('only wets the ground while rain falls: rings stop with the drops', () => {
+    const rain = valleyPuddleGraph.connections.find((edge) => edge.toNodeId === 'puddle_normal' && edge.toSocketId === 'rain');
+    expect(rain?.fromNodeId).toBe('rain_prop');
+  });
+});
 
-    expect(seeds.every((seed) => seed >= 0 && seed < 1)).toBe(true);
-    expect(new Set(seeds).size).toBe(seeds.length);
-    expect(collectRainPuddleSites().map((site) => site.seed)).toEqual(seeds);
+describe('rain puddle sheet', () => {
+  const field = bakeValley();
+  const sheet = createPuddleSheet(field);
+
+  it('lies on the ground everywhere, slopes included', () => {
+    const count = sheet.vertices.length / 20;
+    expect(count).toBeGreaterThan(500);
+    for (let index = 0; index < count; index += 1) {
+      const [x, y, z] = sheet.vertices.slice(index * 20, index * 20 + 3) as unknown as [number, number, number];
+      expect(Math.abs(y - RAIN_PUDDLE_LIFT - sampleValleyHeight(field, x, z))).toBeLessThan(0.02);
+    }
   });
 
-  it('stores the puddle seed on the mesh so one material can vary the silhouette', () => {
-    const mesh = createPuddleQuadMesh(0.37);
-
-    expect(mesh.vertices[16]).toBeCloseTo(0.37);
-    expect(mesh.vertices[36]).toBeCloseTo(0.37);
+  it('shows no water on dry ground, then spreads as the rain goes on', () => {
+    const wet = [0, 0.5, 0.75, 1].map((level) => pools(sheet, puddleWaterline(level)).wetVertices);
+    expect(wet[0]).toBe(0);
+    expect(wet[1]).toBeGreaterThan(0);
+    expect(wet[2]).toBeGreaterThan(wet[1]!);
+    expect(wet[3]).toBeGreaterThan(wet[2]!);
   });
 
-  it('varies the puddle silhouette from a seed and raises a normal-map rim', () => {
-    const graph = valleyPuddleGraph as unknown as ShaderGraph & {
-      nodes: Array<{
-        type: string;
-        data?: { functionName?: string };
-        inputs?: Array<{ id: string }>;
-      }>;
-    };
+  it('joins neighbouring puddles after a long rain', () => {
+    const apart = pools(sheet, puddleWaterline(0.7)).count;
+    const joined = pools(sheet, puddleWaterline(1)).count;
+    expect(apart).toBeGreaterThanOrEqual(8);
+    expect(joined).toBeLessThan(apart - 1);
+    expect(joined).toBeGreaterThan(2);
+  });
 
-    expect(puddleShader).toContain('seed: f32');
-    expect(puddleShader).toContain('valley_puddle_height');
-    expect(puddleShader).toContain('valley_puddle_rim');
-    expect(graph.nodes.some((node) => node.type === 'VertexColor')).toBe(true);
-    for (const name of ['valley_puddle_look', 'valley_puddle_opacity', 'valley_puddle_normal']) {
-      const node = graph.nodes.find((item) => item.data?.functionName === name);
-      expect(node?.inputs?.some((input) => input.id === 'seed')).toBe(true);
+  it('never floods the fire nor the meadow', () => {
+    for (let index = 0; index < sheet.vertices.length; index += 20) {
+      if (sheet.vertices[index + 16]! < puddleWaterline(1)) continue;
+      const x = sheet.vertices[index]!;
+      const z = sheet.vertices[index + 2]!;
+      expect(Math.hypot(x - CAMP.fire.x, z - CAMP.fire.z)).toBeGreaterThan(1.3);
+      const nearBareEarth = [0, 1, 2, 3, 4, 5, 6, 7].some((step) =>
+        valleyGroundHoldsPuddle(x + Math.cos(step * 0.785) * 0.3, z + Math.sin(step * 0.785) * 0.3)
+      );
+      expect(nearBareEarth).toBe(true);
     }
   });
 });
+
+/** Les étendues d’eau séparées, à une ligne d’eau donnée. */
+function pools({ vertices, indices }: Mesh, waterline: number): { count: number; wetVertices: number } {
+  const wet = (index: number): boolean => vertices[index * 20 + 16]! > waterline;
+  const parent = new Map<number, number>();
+  const root = (index: number): number => {
+    let at = index;
+    while (parent.get(at) !== at) at = parent.get(at)!;
+    return at;
+  };
+  for (let index = 0; index < vertices.length / 20; index += 1) if (wet(index)) parent.set(index, index);
+  for (let index = 0; index < indices.length; index += 3) {
+    const corners = [indices[index]!, indices[index + 1]!, indices[index + 2]!].filter(wet);
+    for (const corner of corners.slice(1)) parent.set(root(corner), root(corners[0]!));
+  }
+  const roots = new Set([...parent.keys()].map(root));
+  return { count: roots.size, wetVertices: parent.size };
+}
 
 function luma(color: unknown): number {
   if (!Array.isArray(color) || color.length < 3) return 1;

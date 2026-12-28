@@ -126,3 +126,5 @@ La passe tient si :
 ## Reprise du 2026-12-28
 
 Bords lisses, terre mouillée autour, ronds de pluie, remplissage et séchage progressifs : [../gameplay/outils-glace-ressources.md](../gameplay/outils-glace-ressources.md).
+
+Depuis, une seule nappe épouse le terrain et les flaques se rejoignent sous une longue pluie. Le semis et les meshes plats décrits plus haut n’existent plus : [../gameplay/animaux-pluie-riviere.md](../gameplay/animaux-pluie-riviere.md).

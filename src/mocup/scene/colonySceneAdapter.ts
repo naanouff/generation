@@ -18,6 +18,7 @@ import {
 } from '../navRuntime';
 import type { SceneNode } from '@naanouff/w3dts-core';
 import { syncDynamicStructures, type DynamicStructureHandle } from './dynamicStructures';
+import { collectRainSurfaces, rainSurfaceSignature } from './rainSurfaces';
 import { syncResourceNodes, type ResourceNodeSceneHandle } from './resourceNodeScene';
 import { syncWildlife, type WildlifeHandle } from './wildlifeScene';
 
@@ -86,8 +87,8 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
     handles.world,
     handles.field,
     view.animals,
-    view.hour,
-    colony.paused ? 0 : colony.speed,
+    { pace: colony.paused ? 0 : colony.speed, riverFrozen: handles.navRuntime.riverFrozen },
+    handles.resourceManager,
     performance.now()
   );
   setValleyInhabitantDrives(handles.navRuntime, presented.drives);
@@ -95,6 +96,7 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
   setValleyPace(handles.navRuntime, colony.speed, colony.paused);
   setValleyWalkSpeed(handles.world, colony.speed, colony.paused, handles.navRuntime);
   handles.weatherPrecip?.setPaused(colony.paused);
+  handles.weatherPrecip?.followSurfaces(rainSurfaceSignature(handles), () => collectRainSurfaces(handles));
   syncDraftHelper(handles.world, handles.field, handles.draftHelper, handles.draft);
   return { view, visible: presented.visible };
 }

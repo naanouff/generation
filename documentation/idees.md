@@ -134,7 +134,8 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Apport propre à chaque aliment : viande, œufs, légumes, fruits, séché | livré, à relire — [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md) |
 | P0 | Statistiques consultables en jeu | livré, à relire — [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md) |
 | P1 | Dormir au sol sans hutte, retirer les cercles de poste, ciel selon le temps | livré, à relire — [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md) |
-| P2 | Modèles d’auteur du gibier et du nid, à la place des assemblages provisoires | plus tard |
+| P0 | Animaux animés de l’auteur, éclaboussures, flaques qui se rejoignent, rivière en courbe qui reflète le ciel | livré, à relire — [gameplay/animaux-pluie-riviere.md](gameplay/animaux-pluie-riviere.md) |
+| P2 | Modèle d’auteur du nid, à la place de l’assemblage provisoire | plus tard |
 | P2 | Sélectionner une bête et la désigner au chasseur | plus tard |
 | P1 | Rattraper un repas manqué | livré, repas à 40 — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
 | P1 | Rendre « Rationner » vraiment intéressant face à « Tenir » | ouvert — [gameplay/journal-partie.md](gameplay/journal-partie.md) |

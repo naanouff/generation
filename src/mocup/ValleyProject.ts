@@ -226,7 +226,7 @@ export class ValleyProject extends LitAbstractProject {
   public override update(deltaTime: number, _totalTime: number): void {
     clampValleyCamera(this.cameraParams);
     syncValleyGrassLod(this.env.engine, this.grassLod);
-    tickValleyEnvironment(this.env, deltaTime, this.colonyPace());
+    tickValleyEnvironment(this.env, deltaTime, this.colonyPace(), this.isColonyPaused());
     if (this.env.engine) this.updateTime(this.env.clock.hour);
     else applyReadableSun(this.env);
   }

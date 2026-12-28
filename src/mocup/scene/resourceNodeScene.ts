@@ -12,7 +12,7 @@ import type { Colony } from '../../game/colony';
 import type { ResourceNodeInstance, ResourceNodeKind } from '../../game/model/resourceNodes';
 import { createValleyResourceNodes } from '../../game/model/valleyNodesPreset';
 import { ownShare, seasonLookAt, type SeasonLook } from '../../gameView/seasonLook';
-import { MEADOW_SCATTER_STRIDE, packMeadowScatterInstances } from '../blockout/meadowScatter';
+import { MEADOW_SCATTER_STRIDE, packMeadowScatterInstances, type PackedInstancePose } from '../blockout/meadowScatter';
 import { loadUploadedProp, propPlacement } from '../blockout/propModels';
 import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
 import { stepped } from './seasonScene';
@@ -48,6 +48,7 @@ export type ResourceNodeBatch = {
   buffer: GPUBuffer;
   capacity: number;
   signature: string;
+  poses: PackedInstancePose[];
 };
 
 export type ResourceNodeSceneHandle = {
@@ -328,6 +329,7 @@ async function createBatch(
     buffer,
     capacity,
     signature: '',
+    poses: [],
   };
   handle.batches.set(spec.url, batch);
   return batch;
@@ -345,6 +347,7 @@ function updateBatchInstances(
   if (instances.length === 0) {
     batch.instanced.instanceCount = 0;
     batch.signature = '';
+    batch.poses = [];
     return;
   }
 
@@ -372,6 +375,7 @@ function updateBatchInstances(
     );
   }
   batch.instanced.instanceCount = instances.length;
+  batch.poses = poses;
   batch.signature = nextSignature;
 }
 

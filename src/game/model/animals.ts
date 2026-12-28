@@ -1,6 +1,6 @@
 import type { WorldPoint } from './structures';
 
-export type AnimalKind = 'rabbit' | 'deer' | 'boar';
+export type AnimalKind = 'rabbit' | 'duck' | 'deer' | 'boar';
 
 export type AnimalDef = {
   readonly kind: AnimalKind;
@@ -14,26 +14,40 @@ export type AnimalDef = {
   /** Jours avant qu’une autre bête reprenne la place. */
   readonly returnDays: number;
   readonly roamRadius: number;
+  /** Mètres parcourus en une heure de jeu quand la bête flâne. */
+  readonly strollPerHour: number;
 };
 
 export const ANIMAL_DEFS: Record<AnimalKind, AnimalDef> = {
   rabbit: {
     kind: 'rabbit',
-    label: 'Lapin',
+    label: 'Lièvre',
     meat: 1,
     trackDays: 0.35,
     hitChance: 0.7,
     returnDays: 3,
     roamRadius: 2.6,
+    strollPerHour: 0.9,
+  },
+  duck: {
+    kind: 'duck',
+    label: 'Canard',
+    meat: 1,
+    trackDays: 0.4,
+    hitChance: 0.6,
+    returnDays: 4,
+    roamRadius: 2.2,
+    strollPerHour: 0.6,
   },
   deer: {
     kind: 'deer',
-    label: 'Chevreuil',
+    label: 'Biche',
     meat: 4,
     trackDays: 1.2,
     hitChance: 0.75,
     returnDays: 8,
     roamRadius: 4,
+    strollPerHour: 1.2,
   },
   boar: {
     kind: 'boar',
@@ -43,6 +57,7 @@ export const ANIMAL_DEFS: Record<AnimalKind, AnimalDef> = {
     hitChance: 0.8,
     returnDays: 12,
     roamRadius: 3.4,
+    strollPerHour: 0.9,
   },
 };
 
@@ -66,6 +81,10 @@ const CAMP_BANK_GAME: ReadonlyArray<readonly [AnimalKind, number, number]> = [
   ['deer', 9, 20.5],
   ['boar', 12, -22],
   ['boar', 14, 21.5],
+  // Au bord de l’eau : tantôt sur la berge, tantôt sur la rivière.
+  ['duck', -8.6, 8],
+  ['duck', -9.2, 11.5],
+  ['duck', -10.6, -13],
 ];
 
 export function createValleyAnimals(): AnimalInstance[] {

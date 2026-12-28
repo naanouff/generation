@@ -334,6 +334,26 @@ export function createMatteMaterialOptions(
   };
 }
 
+/** Ce qui flotte et ride la rivière : d’abord les nénuphars, puis les canards. */
+export const WATER_LILY_SLOTS = 8;
+const WATER_FLOATERS = 11;
+
+/** x, z, rayon, puis 0 pour un nénuphar, -1 pour un canard au repos, 10 + son cap pour un canard qui nage. */
+export type WaterFloater = readonly [number, number, number, number];
+
+export function setValleyWaterFloaters(
+  resourceManager: ResourceManager,
+  from: number,
+  floaters: readonly WaterFloater[]
+): void {
+  const material = cache.get('ValleyWater');
+  if (!material) return;
+  for (const [index, floater] of floaters.entries()) {
+    if (from + index < WATER_FLOATERS) material.properties.set(`floater${from + index}`, [...floater]);
+  }
+  resourceManager.updateMaterialUniforms(material);
+}
+
 export function createValleyWaterMaterialOptions(graph: ShaderGraph): MaterialOptions {
   return {
     name: 'ValleyWater',
@@ -354,6 +374,11 @@ export function createValleyWaterMaterialOptions(graph: ShaderGraph): MaterialOp
       transmissionFactor: 0.94,
       thicknessFactor: 0.16,
       weatherClear: 1,
+      weatherRain: 0,
+      skyHorizon: [0.6, 0.75, 0.9, 12],
+      skyZenith: [0.38, 0.64, 0.92, 0],
+      skyClouds: [0.5, 3.2, 0.012, 1.15],
+      ...Object.fromEntries(Array.from({ length: WATER_FLOATERS }, (_, index) => [`floater${index}`, [0, 0, 0, 0]])),
       weatherIce: 0,
       waveAmplitude: 1,
       emissiveColor: [0.03, 0.08, 0.12, 1],
@@ -395,6 +420,8 @@ export function createValleyPuddleMaterialOptions(graph: ShaderGraph): MaterialO
       opacity: 0.7,
       emissiveColor: [0, 0, 0, 1],
       pbrKhrExtensionFlags: { ...CORE_PBR_KHR_FLAGS },
+      waterline: 2,
+      weatherRain: 0,
       tag: 'transparent',
     },
   };
@@ -437,6 +464,44 @@ export function valleySourceWaterMaterial(resourceManager: ResourceManager): Mat
   resourceManager.uploadMaterial(material);
   cache.set('ValleySourceWater', material);
   return material;
+}
+
+export function setValleyPuddleWaterline(resourceManager: ResourceManager, waterline: number): void {
+  const material = cache.get('ValleyPuddle');
+  if (!material) return;
+  material.properties.set('waterline', waterline);
+  resourceManager.updateMaterialUniforms(material);
+}
+
+/** Part de pluie, de 0 à 1 : les ronds des gouttes sur la rivière et sur les flaques. */
+export function setValleyWaterRain(resourceManager: ResourceManager, share: number): void {
+  for (const name of ['ValleyWater', 'ValleyPuddle']) {
+    const material = cache.get(name);
+    if (!material) continue;
+    material.properties.set('weatherRain', share);
+    resourceManager.updateMaterialUniforms(material);
+  }
+}
+
+/** Le ciel du moment, que la rivière reflète : mêmes couleurs, même soleil, mêmes nuages qu’au-dessus. */
+export function setValleyWaterSky(
+  resourceManager: ResourceManager,
+  sky: {
+    hour: number;
+    horizon: readonly number[];
+    zenith: readonly number[];
+    clouds: { density: number; scale: number; speed: number; brightness: number };
+  }
+): void {
+  const { density, scale, speed, brightness } = sky.clouds;
+  for (const name of ['ValleyWater', 'ValleySourceWater']) {
+    const material = cache.get(name);
+    if (!material) continue;
+    material.properties.set('skyHorizon', [...sky.horizon, sky.hour]);
+    material.properties.set('skyZenith', [...sky.zenith, 0]);
+    material.properties.set('skyClouds', [density, scale, speed, brightness]);
+    resourceManager.updateMaterialUniforms(material);
+  }
 }
 
 export function setValleyWaterCaustics(resourceManager: ResourceManager, share: number): void {

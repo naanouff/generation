@@ -77,6 +77,18 @@ describe('wild animals', () => {
     }
   });
 
+  it('stroll by day, a few steps an hour, and sleep where they stopped', () => {
+    const colony = { ...createSettledColony(1), structures: [] };
+    for (const animal of colony.animals) {
+      const at = (day: number, hour: number) => animalPose({ ...colony, day, hour }, animal)!;
+      expect(at(3, 23).gait).toBe('sleep');
+      expect(at(4, 3)).toEqual(at(3, 23));
+      const hours = Array.from({ length: 24 }, (_, hour) => at(3, hour).gait);
+      expect(hours.filter((gait) => gait === 'walk').length).toBeGreaterThan(0);
+      expect(hours.filter((gait) => gait === 'graze').length).toBeGreaterThan(2);
+    }
+  });
+
   it('lie where they fell, then leave the view', () => {
     const colony = { ...createSettledColony(1), day: 2, hour: 10 };
     const animal = colony.animals[0]!;

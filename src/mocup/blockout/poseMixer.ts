@@ -6,6 +6,12 @@ import {
 import { quat, vec3 } from 'gl-matrix';
 import { isStrideClip, strideClipShare, type PoseLayer } from './locomotionPlayback';
 
+/** Part du clip à lire après tant de foulées, ou null si ce clip suit le temps. */
+export type StrideReader = (clip: string, strides: number) => number | null;
+
+const inhabitantStrides: StrideReader = (clip, strides) =>
+  isStrideClip(clip) ? strideClipShare(clip, strides) : null;
+
 type PoseSample = {
   translation: Map<number, vec3>;
   rotation: Map<number, quat>;
@@ -39,7 +45,10 @@ export class PoseMixer {
   private readonly rest: PoseSample;
   private readonly clips: ReadonlyMap<string, { clip: GltfAnimationClip; duration: number }>;
 
-  public constructor(clips: readonly GltfAnimationClip[]) {
+  public constructor(
+    clips: readonly GltfAnimationClip[],
+    private readonly strideShare: StrideReader = inhabitantStrides
+  ) {
     this.clips = new Map(clips.map((clip) => [clip.name, { clip, duration: clipDuration(clip) }]));
     this.rest = clips[0] ? sampleTracks(clips[0], 0) : { translation: new Map(), rotation: new Map() };
   }
@@ -109,12 +118,8 @@ export class PoseMixer {
     const entry = this.clips.get(name);
     if (!entry) throw new Error(`Le clip ${name} est absent du personnage.`);
     const { clip, duration } = entry;
-    const sample = sampleTracks(
-      clip,
-      isStrideClip(name)
-        ? strideClipShare(name, this.strides) * duration
-        : this.time % Math.max(duration, 1e-4)
-    );
+    const share = this.strideShare(name, this.strides);
+    const sample = sampleTracks(clip, share === null ? this.time % Math.max(duration, 1e-4) : share * duration);
     for (const [node, value] of this.rest.translation) {
       if (!sample.translation.has(node)) sample.translation.set(node, vec3.clone(value));
     }

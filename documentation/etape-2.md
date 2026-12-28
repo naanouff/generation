@@ -85,7 +85,7 @@ Postes, en unités par travailleur et par jour de rendement 1 :
 | Poste | Rendement |
 | ----- | --------- |
 | Cueillette | prélève les gisements de flore, dans la limite du stockage |
-| Chasse | suit une bête puis tire : lapin 1 viande, chevreuil 4, sanglier 6 |
+| Chasse | suit une bête puis tire : lièvre 1 viande, canard 1, biche 4, sanglier 6 |
 | Bois | prélève les arbres, dans la limite du stockage |
 | Pierre | prélève rochers et affleurements, dans la limite du stockage |
 | Eau | 6 à la rivière, 15 avec un puits |

@@ -2297,3 +2297,16 @@ Décisions :
 Trouvé en chemin : le modèle d’arbre d’hiver était décentré de 1,7 m, corrigé dans le fichier.
 
 Détail : [gameplay/saisons-vegetation.md](gameplay/saisons-vegetation.md).
+
+## 2026-12-28 — Animaux, pluie et rivière
+
+Remarques de l’auteur : animaux à mieux animer, avec quatre modèles fournis ; éclaboussures au sol et sur les objets ; flaques qui suivent le terrain et se rejoignent ; eau plus proche d’une rivière. Puis, en cours de route : tracé moins anguleux, écume autour des nénuphars et des canards, reflet du ciel, rides sans effet pixélisé.
+
+Décisions :
+
+- Les modèles de l’auteur remplacent les assemblages. Le canard rejoint le gibier.
+- Les flaques sont une seule nappe dont le niveau monte et descend.
+- Une seule courbe décrit la rivière, partout : lit, berges, eau, chemins.
+- L’eau reflète le ciel, calculé sur place. Arbres et berges restent hors du reflet.
+
+Détail : [gameplay/animaux-pluie-riviere.md](gameplay/animaux-pluie-riviere.md).

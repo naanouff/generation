@@ -59,6 +59,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Gibier, aliments, statistiques et ciel](gameplay/chasse-aliments-statistiques.md) — vraie chasse, apport par aliment, panneau de statistiques.
 - [Locomotion, sommeil sur le dos, pluie et neige](gameplay/locomotion-sommeil-precipitations.md) — états, foulée commune, chute continue.
 - [Saisons et végétation](gameplay/saisons-vegetation.md) — passage d’une saison à l’autre, neige, croissance et mort des plantes.
+- [Animaux, pluie et rivière](gameplay/animaux-pluie-riviere.md) — bêtes animées, éclaboussures, flaques, rivière en courbe.
 - [Outils, gestes, glace et vraies ressources](gameplay/outils-glace-ressources.md) — un geste par métier, gué, rivière gelée.
 
 ## Sprints

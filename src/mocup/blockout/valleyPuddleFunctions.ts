@@ -12,6 +12,6 @@ export async function registerValleyPuddleFunctions(engine: Engine): Promise<voi
   await compiler.functionLibrary.registerModule(
     'valley_puddle_functions',
     '/shaders/shared/valley_puddle_functions.wgsl',
-    ['valley_puddle_look', 'valley_puddle_opacity', 'valley_puddle_normal', 'valley_puddle_roughness']
+    ['valley_puddle_depth', 'valley_puddle_look', 'valley_puddle_opacity', 'valley_puddle_normal', 'valley_puddle_roughness']
   );
 }

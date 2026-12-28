@@ -1,91 +1,199 @@
 import type { AnimalKind } from '../../game/model/animals';
+import type { AnimalPose } from '../../game/systems/wildlife';
+import type { WaterFloater } from './materials';
+import type { MixerPose, StrideReader } from './poseMixer';
 
-type Gait = {
-  /** Mètres parcourus par cycle de pattes. */
-  stride: number;
-  swing: number;
-  hop: number;
-  grazePitch: number;
-  /** Demi-largeur du corps : hauteur de la bête couchée sur le flanc. */
+/** Mesures prises sur les modèles : longueurs en unités du fichier, multipliées par `scale` dans la scène. */
+type AnimalBody = {
+  scale: number;
+  /** Du centre du modèle à la plante des pieds. */
+  foot: number;
   halfWidth: number;
-  runSpeed: number;
+  halfLength: number;
+  /** Avance du corps pendant un cycle de pattes de chaque clip. */
+  walkStride: number;
+  runStride: number;
+  /** Au-delà, en m/s, la marche devient une course. */
+  walkTop: number;
+  topSpeed: number;
+  /** Durée du clip `Mange`, en secondes. */
+  mealSeconds: number;
+  /** Du centre du modèle à sa ligne de flottaison, pour qui sait nager. */
+  waterline?: number;
+  /** Rayon du corps à la surface de l’eau. */
+  floatRadius?: number;
 };
 
-const GAITS: Record<AnimalKind, Gait> = {
-  rabbit: { stride: 0.7, swing: 0.7, hop: 0.12, grazePitch: 0.55, halfWidth: 0.09, runSpeed: 5 },
-  deer: { stride: 1.3, swing: 0.5, hop: 0.02, grazePitch: 1.3, halfWidth: 0.16, runSpeed: 6 },
-  boar: { stride: 1, swing: 0.45, hop: 0.015, grazePitch: 0.5, halfWidth: 0.19, runSpeed: 5 },
+export const ANIMAL_BODIES: Record<AnimalKind, AnimalBody> = {
+  rabbit: { scale: 0.3, foot: 0.952, halfWidth: 0.25, halfLength: 0.5, walkStride: 0.5, runStride: 0.74, walkTop: 0.24, topSpeed: 1.8, mealSeconds: 3.2 },
+  duck: { scale: 0.27, foot: 0.951, halfWidth: 0.38, halfLength: 0.4, walkStride: 0.54, runStride: 0.95, walkTop: 0.4, topSpeed: 1.1, mealSeconds: 3.5, waterline: 0.4, floatRadius: 0.62 },
+  deer: { scale: 0.66, foot: 0.951, halfWidth: 0.26, halfLength: 0.6, walkStride: 0.47, runStride: 1.16, walkTop: 0.65, topSpeed: 2.6, mealSeconds: 4 },
+  boar: { scale: 0.7, foot: 0.657, halfWidth: 0.4, halfLength: 0.7, walkStride: 0.35, runStride: 0.9, walkTop: 0.5, topSpeed: 2.2, mealSeconds: 3.65 },
 };
 
 const TELEPORT_METERS = 14;
-const EASE_PER_SECOND = 6;
+const ACCELERATION = 2.5;
+const TURN_PER_SECOND = 3.2;
+/** Une bête arrivée ne repart que si sa halte s’éloigne vraiment : pas de piétinement. */
+const ARRIVED_METERS = 0.12;
+const LEAVING_METERS = 0.3;
+const LONGEST_STEP_SECONDS = 1 / 30;
+const MAX_STRIDES_PER_SECOND = 3;
+const PADDLES_PER_SECOND = 0.7;
+const FALL_PER_SECOND = 5;
 const LYING = Math.PI / 2;
+
+export type AnimalAct = 'stand' | 'eat' | 'walk' | 'run' | 'sleep' | 'down';
 
 export type AnimalMotion = {
   x: number;
   z: number;
   yaw: number;
-  phase: number;
-  /** 0 à l’arrêt, 1 en marche. */
-  pace: number;
-  headPitch: number;
+  /** Vitesse réelle au sol, en m/s. */
+  speed: number;
   roll: number;
+  act: AnimalAct;
+  /** Secondes passées dans l’attitude en cours. */
+  actSeconds: number;
+  /** Nombre d’attitudes prises depuis le début : numérote les poses et varie les pauses. */
+  acts: number;
 };
 
-export type AnimalTarget = { x: number; z: number; yaw: number; gait: 'graze' | 'walk' | 'down' };
+export type AnimalTarget = Pick<AnimalPose, 'x' | 'z' | 'yaw' | 'gait'>;
 
 export function startMotion(target: AnimalTarget): AnimalMotion {
-  const roll = target.gait === 'down' ? LYING : 0;
-  return { x: target.x, z: target.z, yaw: target.yaw, phase: 0, pace: 0, headPitch: 0, roll };
+  const down = target.gait === 'down';
+  return {
+    x: target.x,
+    z: target.z,
+    yaw: target.yaw,
+    speed: 0,
+    roll: down ? LYING : 0,
+    act: down ? 'down' : target.gait === 'sleep' ? 'sleep' : 'stand',
+    actSeconds: 0,
+    acts: 0,
+  };
 }
 
-/** Suit la position du jeu sans la dépasser : une bête manquée court vers sa nouvelle halte. */
+/** Avance vers la position du jeu : la bête accélère, vire en marchant et ralentit avant sa halte. */
 export function stepMotion(
   motion: AnimalMotion,
   kind: AnimalKind,
   target: AnimalTarget,
-  hour: number,
   seconds: number
 ): AnimalMotion {
   if (seconds <= 0) return motion;
-  const gait = GAITS[kind];
+  if (Math.hypot(target.x - motion.x, target.z - motion.z) > TELEPORT_METERS) return startMotion(target);
+  const steps = Math.ceil(seconds / LONGEST_STEP_SECONDS);
+  let next = motion;
+  for (let step = 0; step < steps; step += 1) next = stepOnce(next, kind, target, seconds / steps);
+  return next;
+}
+
+function stepOnce(motion: AnimalMotion, kind: AnimalKind, target: AnimalTarget, seconds: number): AnimalMotion {
+  const { topSpeed } = ANIMAL_BODIES[kind];
   const dx = target.x - motion.x;
   const dz = target.z - motion.z;
   const distance = Math.hypot(dx, dz);
-  if (distance > TELEPORT_METERS) return startMotion(target);
-  const step = Math.min(distance, gait.runSpeed * seconds);
-  const moving = distance > 0.002;
-  const ease = 1 - Math.exp(-EASE_PER_SECOND * seconds);
-  const heading = distance > 0.02 ? Math.atan2(dx, dz) : motion.yaw;
-  const down = target.gait === 'down' && distance - step < 0.05;
-  const grazing = target.gait === 'graze' && !moving && headIsLow(hour, target.x);
+  const going = distance > (motion.speed > 0 ? ARRIVED_METERS : LEAVING_METERS);
+  const turn = going ? turnBetween(motion.yaw, Math.atan2(dx, dz)) : 0;
+  const yaw = motion.yaw + clamp(turn, TURN_PER_SECOND * seconds);
+  const facing = Math.max(0, Math.cos(turn));
+  const wanted = going ? Math.min(topSpeed, distance * 1.6) * facing : 0;
+  const speed = going ? motion.speed + clamp(wanted - motion.speed, ACCELERATION * seconds) : 0;
+  const fallen = target.gait === 'down' && !going;
+  const act = actOf(motion, kind, target, going, speed);
+  const changed = act !== motion.act;
   return {
-    x: moving ? motion.x + (dx / distance) * step : motion.x,
-    z: moving ? motion.z + (dz / distance) * step : motion.z,
-    yaw: motion.yaw + turnBetween(motion.yaw, heading) * ease,
-    phase: motion.phase + (step / gait.stride) * Math.PI * 2,
-    pace: motion.pace + ((moving ? 1 : 0) - motion.pace) * ease,
-    headPitch: motion.headPitch + ((grazing ? gait.grazePitch : 0) - motion.headPitch) * ease * 0.4,
-    roll: motion.roll + ((down ? LYING : 0) - motion.roll) * ease,
+    x: motion.x + Math.sin(yaw) * speed * seconds,
+    z: motion.z + Math.cos(yaw) * speed * seconds,
+    yaw,
+    speed,
+    roll: motion.roll + clamp((fallen ? LYING : 0) - motion.roll, FALL_PER_SECOND * seconds),
+    act,
+    actSeconds: changed ? 0 : motion.actSeconds + seconds,
+    acts: motion.acts + (changed ? 1 : 0),
   };
 }
 
-/** Rotation d’une patte autour de sa hanche. */
-export function legSwing(motion: AnimalMotion, kind: AnimalKind, part: string): number {
-  const { swing } = GAITS[kind];
-  const hind = part.startsWith('hind');
-  const right = part.endsWith('R');
-  const offset = kind === 'rabbit' ? (hind ? Math.PI : 0) : hind === right ? 0 : Math.PI;
-  return Math.sin(motion.phase + offset) * swing * motion.pace;
+function actOf(
+  motion: AnimalMotion,
+  kind: AnimalKind,
+  target: AnimalTarget,
+  going: boolean,
+  speed: number
+): AnimalAct {
+  const { walkTop, mealSeconds } = ANIMAL_BODIES[kind];
+  if (going) return speed > walkTop * (motion.act === 'run' ? 0.8 : 1.1) ? 'run' : 'walk';
+  if (target.gait === 'down') return 'down';
+  if (target.gait === 'sleep') return 'sleep';
+  if (motion.act === 'eat') return motion.actSeconds < mealSeconds ? 'eat' : 'stand';
+  if (motion.act !== 'stand') return 'stand';
+  return motion.actSeconds < 0.8 + 2.4 * pick(motion) ? 'stand' : 'eat';
 }
 
-export function bodyLift(motion: AnimalMotion, kind: AnimalKind): number {
-  const { hop, halfWidth } = GAITS[kind];
-  return Math.abs(Math.sin(motion.phase / 2)) * hop * motion.pace + Math.sin(motion.roll) * halfWidth;
+/** Le clip à jouer. La première image de `Mange` montre la bête debout : elle sert d’attente. */
+export function animalClipPose(motion: AnimalMotion, kind: AnimalKind, afloat: boolean, pace: number): MixerPose {
+  const { scale, walkStride, runStride } = ANIMAL_BODIES[kind];
+  const pose = (clip: string, transition: number, rate = 1, strideRate = 0): MixerPose => ({
+    poseId: motion.acts,
+    transition,
+    layers: [{ clip, weight: 1 }],
+    rate,
+    strideRate,
+  });
+  const strides = (length: number): number =>
+    afloat ? PADDLES_PER_SECOND : Math.min(motion.speed / (length * scale), MAX_STRIDES_PER_SECOND / Math.max(1, pace));
+  switch (motion.act) {
+    case 'walk':
+      return pose('Marche', 0.35, 1, strides(walkStride));
+    case 'run':
+      return pose(afloat ? 'Marche' : 'Court', 0.25, 1, strides(runStride));
+    case 'eat':
+      return pose('Mange', 0.3);
+    case 'sleep':
+      return pose('Dort', 1.4);
+    case 'down':
+      return pose('Mange', 0.25, 0);
+    default:
+      return pose('Mange', 0.4, 0);
+  }
 }
 
-function headIsLow(hour: number, seed: number): boolean {
-  return (((hour * 1.3 + seed) % 1) + 1) % 1 < 0.7;
+/** Marche et course suivent le sol parcouru, les autres clips suivent le temps. */
+export const animalStrides: StrideReader = (clip, strides) =>
+  clip === 'Marche' || clip === 'Court' ? strides - Math.floor(strides) : null;
+
+/** Hauteur du centre du modèle : debout sur ses pattes, couchée sur le flanc, ou portée par l’eau. */
+export function bodyHeight(
+  motion: AnimalMotion,
+  kind: AnimalKind,
+  size: number,
+  groundY: number,
+  waterY: number | null
+): { y: number; afloat: boolean } {
+  const { scale, foot, halfWidth, waterline } = ANIMAL_BODIES[kind];
+  const standing = groundY + (Math.cos(motion.roll) * foot + Math.sin(motion.roll) * halfWidth) * scale * size;
+  if (waterline === undefined || waterY === null) return { y: standing, afloat: false };
+  const floating = waterY + Math.cos(motion.roll) * waterline * scale * size;
+  return floating > standing ? { y: floating, afloat: true } : { y: standing, afloat: false };
+}
+
+/** Les rides d’un nageur : autour de lui au repos, derrière lui quand il avance. */
+export function swimmerRipple(motion: AnimalMotion, kind: AnimalKind, size: number, afloat: boolean): WaterFloater {
+  const { floatRadius, scale } = ANIMAL_BODIES[kind];
+  if (!afloat || !floatRadius) return [0, 0, 0, 0];
+  const heading = Math.atan2(Math.sin(motion.yaw), Math.cos(motion.yaw));
+  return [motion.x, motion.z, floatRadius * scale * size, motion.speed > 0 ? 10 + heading : -1];
+}
+
+function pick(motion: AnimalMotion): number {
+  const value = Math.sin(motion.acts * 12.9898 + motion.x * 78.233) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+function clamp(value: number, limit: number): number {
+  return Math.min(limit, Math.max(-limit, value));
 }
 
 function turnBetween(from: number, to: number): number {

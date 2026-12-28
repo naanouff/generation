@@ -9,6 +9,7 @@ import {
 import { vec3 } from 'gl-matrix';
 import { ownShare } from '../../gameView/seasonLook';
 import { RIVER, RIVER_SPLINE } from '../layout';
+import { setValleyWaterFloaters, WATER_LILY_SLOTS } from './materials';
 import { packMeadowScatterInstances } from './meadowScatter';
 import { loadUploadedProp, type PropModelRef } from './propModels';
 import type { RiverLifeHandle } from './riverIce';
@@ -83,7 +84,7 @@ export function collectRiverLilies(field: ValleyHeightfield): RiverLilyInstance[
       scale: 0.82 + hash(point.x + 3.2, point.z) * 0.36,
     });
     nextAt += 7.6 + hash(point.x, point.z + 2.4) * 2.8;
-    if (lilies.length >= 8) break;
+    if (lilies.length >= WATER_LILY_SLOTS) break;
   }
 
   return lilies;
@@ -119,6 +120,11 @@ export async function spawnRiverLilies(
   });
   const write = (bloom: number): void => {
     const shown = instances.map((lily, index) => ({ ...lily, scale: lily.scale * ownShare(bloom, hash(index, 3.7)) }));
+    setValleyWaterFloaters(
+      resourceManager,
+      0,
+      placed.map((lily, index) => [lily.x, lily.z, lilyRadius(lily) * ownShare(bloom, hash(index, 3.7)), 0])
+    );
     const packed = packMeadowScatterInstances(shown);
     if (packed.byteLength > 0) {
       device.queue.writeBuffer(buffer, 0, packed.buffer as ArrayBuffer, packed.byteOffset, packed.byteLength);
@@ -154,6 +160,10 @@ export async function spawnRiverLilies(
       instanced.instanceCount = bloom > 0 ? instances.length : 0;
     },
   };
+}
+
+function lilyRadius({ scale }: RiverLilyInstance): number {
+  return (scale * LILY_TARGET_WIDTH) / 2;
 }
 
 function hash(x: number, z: number): number {

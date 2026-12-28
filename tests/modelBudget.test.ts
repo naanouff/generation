@@ -46,9 +46,10 @@ const TIER_512 = [
   'r8-v11-carotte-sauvage.glb',
   'r8-v13-nid.glb',
   'r8-v14-nid-vide.glb',
-  'r8-a1-lapin.glb',
-  'r8-a2-chevreuil.glb',
-  'r8-a3-sanglier.glb',
+  'animal-lievre.glb',
+  'animal-canard.glb',
+  'animal-biche.glb',
+  'animal-sanglier.glb',
   'r8-o1-outils.glb',
 ] as const;
 
@@ -141,7 +142,7 @@ function readGlb(path: string): {
     bytes.byteOffset,
     bytes.byteOffset + bytes.byteLength
   ) as ArrayBuffer;
-  if (path.includes('corps-')) {
+  if (/(corps|animal)-/.test(path)) {
     const parsed = parseSkinnedGlb(arrayBuffer);
     return { triangles: parsed.indexCount / 3, min: parsed.min, max: parsed.max };
   }

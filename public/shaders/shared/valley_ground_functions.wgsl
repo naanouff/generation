@@ -46,66 +46,33 @@ fn valley_tache(value: f32, threshold: f32, softness: f32) -> f32 {
     return valley_smoothstep(threshold, threshold + softness, value);
 }
 
+// The river bed as a smooth curve: x of its centre at a given z, and its slope there.
+// Same curve as RIVER_COURSE in riverCourse.ts.
+fn valley_river_center(z: f32) -> vec2<f32> {
+    var za = array<f32, 7>(-36.0, -22.0, -10.0, 0.0, 12.0, 24.0, 36.0);
+    var xa = array<f32, 7>(-10.0, -13.0, -11.0, -9.0, -11.0, -7.0, -3.0);
+    var sa = array<f32, 7>(-0.214286, -0.038462, 0.181818, 0.0, 0.083333, 0.333333, 0.333333);
+    var i = 0;
+    for (var k = 1; k < 6; k = k + 1) {
+        if (z >= za[k]) { i = k; }
+    }
+    let h = za[i + 1] - za[i];
+    let t = clamp((z - za[i]) / h, 0.0, 1.0);
+    let t2 = t * t;
+    let t3 = t2 * t;
+    let x = (2.0 * t3 - 3.0 * t2 + 1.0) * xa[i] + (t3 - 2.0 * t2 + t) * h * sa[i]
+        + (3.0 * t2 - 2.0 * t3) * xa[i + 1] + (t3 - t2) * h * sa[i + 1];
+    let slope = (6.0 * t2 - 6.0 * t) / h * (xa[i] - xa[i + 1])
+        + (3.0 * t2 - 4.0 * t + 1.0) * sa[i] + (3.0 * t2 - 2.0 * t) * sa[i + 1];
+    return vec2<f32>(x, slope);
+}
+
+// x: distance to the river centre, y: share of the way downstream.
 fn valley_river_hit(p: vec2<f32>) -> vec2<f32> {
-    var best = 1e6;
-    var best_t = 0.0;
-    var traveled = 0.0;
-    let total = 74.145;
-
-    var ab = vec2<f32>(-3.0, 14.0);
-    var u = clamp(dot(p - vec2<f32>(-10.0, -36.0), ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
-    var dist = length(p - (vec2<f32>(-10.0, -36.0) + ab * u));
-    if (dist < best) {
-        best = dist;
-        best_t = (traveled + 14.318 * u) / total;
-    }
-    traveled = traveled + 14.318;
-
-    ab = vec2<f32>(2.0, 12.0);
-    u = clamp(dot(p - vec2<f32>(-13.0, -22.0), ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
-    dist = length(p - (vec2<f32>(-13.0, -22.0) + ab * u));
-    if (dist < best) {
-        best = dist;
-        best_t = (traveled + 12.166 * u) / total;
-    }
-    traveled = traveled + 12.166;
-
-    ab = vec2<f32>(2.0, 10.0);
-    u = clamp(dot(p - vec2<f32>(-11.0, -10.0), ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
-    dist = length(p - (vec2<f32>(-11.0, -10.0) + ab * u));
-    if (dist < best) {
-        best = dist;
-        best_t = (traveled + 10.198 * u) / total;
-    }
-    traveled = traveled + 10.198;
-
-    ab = vec2<f32>(-2.0, 12.0);
-    u = clamp(dot(p - vec2<f32>(-9.0, 0.0), ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
-    dist = length(p - (vec2<f32>(-9.0, 0.0) + ab * u));
-    if (dist < best) {
-        best = dist;
-        best_t = (traveled + 12.166 * u) / total;
-    }
-    traveled = traveled + 12.166;
-
-    ab = vec2<f32>(4.0, 12.0);
-    u = clamp(dot(p - vec2<f32>(-11.0, 12.0), ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
-    dist = length(p - (vec2<f32>(-11.0, 12.0) + ab * u));
-    if (dist < best) {
-        best = dist;
-        best_t = (traveled + 12.649 * u) / total;
-    }
-    traveled = traveled + 12.649;
-
-    ab = vec2<f32>(4.0, 12.0);
-    u = clamp(dot(p - vec2<f32>(-7.0, 24.0), ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
-    dist = length(p - (vec2<f32>(-7.0, 24.0) + ab * u));
-    if (dist < best) {
-        best = dist;
-        best_t = (traveled + 12.649 * u) / total;
-    }
-
-    return vec2<f32>(best, best_t);
+    let z = clamp(p.y, -36.0, 36.0);
+    let center = valley_river_center(z);
+    let across = (p.x - center.x) / sqrt(1.0 + center.y * center.y);
+    return vec2<f32>(length(vec2<f32>(across, p.y - z)), (z + 36.0) / 72.0);
 }
 
 fn valley_river_dist(p: vec2<f32>) -> f32 {

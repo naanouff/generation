@@ -30,8 +30,9 @@ Six constats de l’auteur, après plusieurs parties : dormir au sol sans hutte 
 
 | Gibier | Têtes | Viande | Piste, un adulte | Réussite | Retour |
 | ------ | ----- | ------ | ---------------- | -------- | ------ |
-| Lapin | 4 | 1 | 0,35 jour | 70 % | 3 jours |
-| Chevreuil | 3 | 4 | 1,2 jour | 75 % | 8 jours |
+| Lièvre | 4 | 1 | 0,35 jour | 70 % | 3 jours |
+| Canard | 3 | 1 | 0,4 jour | 60 % | 4 jours |
+| Biche | 3 | 4 | 1,2 jour | 75 % | 8 jours |
 | Sanglier | 2 | 6 | 1,8 jour | 80 % | 12 jours |
 
 - Le chasseur suit une bête, s’en approche, bande son arc, tire. Touchée, elle tombe et la viande entre au stock. Manquée, elle fuit et il en suit une autre.
@@ -40,7 +41,7 @@ Six constats de l’auteur, après plusieurs parties : dormir au sol sans hutte 
 - Sans place au garde-manger, personne ne tire.
 - Le tirage suit la graine : même partie, même chasse, à toute vitesse d’horloge.
 
-Règles : `src/game/model/animals.ts`, `src/game/systems/hunting.ts`, `src/game/systems/wildlife.ts`. Les modèles sortent de `scripts/build-wildlife-models.py` ; ce sont des assemblages provisoires.
+Règles : `src/game/model/animals.ts`, `src/game/systems/hunting.ts`, `src/game/systems/wildlife.ts`. Modèles animés : [animaux-pluie-riviere.md](animaux-pluie-riviere.md).
 
 ## Statistiques
 

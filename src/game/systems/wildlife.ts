@@ -2,9 +2,12 @@ import type { Colony } from '../colony';
 import { ANIMAL_DEFS, type AnimalInstance } from '../model/animals';
 import { structureDef, type WorldPoint } from '../model/structures';
 
-/** Une bête change de place toutes les trois heures, puis broute. */
-const STOP_HOURS = 3;
-const WALK_SHARE = 0.4;
+/** Une bête change de place deux fois par jour, chacune à son heure, puis broute là où elle s’est arrêtée. */
+const LEAVE_HOURS = [6, 14] as const;
+const LEAVE_SPREAD = 2;
+const LONGEST_WALK_HOURS = 6;
+const SLEEP_FROM = 21;
+const WAKE_AT = 5.5;
 /** Une prise reste au sol le temps d’être vue, puis disparaît. */
 const DOWN_HOURS = 3;
 const STRUCTURE_MARGIN = 1.2;
@@ -13,7 +16,7 @@ export type AnimalPose = {
   x: number;
   z: number;
   yaw: number;
-  gait: 'graze' | 'walk' | 'down';
+  gait: 'graze' | 'walk' | 'sleep' | 'down';
 };
 
 /** Où se trouve la bête à cette heure, ou null si elle a quitté la vallée. */
@@ -25,10 +28,15 @@ export function animalPose(colony: Colony, animal: AnimalInstance): AnimalPose |
     if (since > DOWN_HOURS) return null;
     return { x: downed.x, z: downed.z, yaw: stopOf(animal, downed.day, downed.hour).yaw, gait: 'down' };
   }
-  const { from, to, yaw, share } = stopOf(animal, day, hour);
-  const t = Math.min(1, share / WALK_SHARE);
+  const { from, to, yaw, hours } = stopOf(animal, day, hour);
+  const walk = Math.min(
+    LONGEST_WALK_HOURS,
+    Math.hypot(to.x - from.x, to.z - from.z) / ANIMAL_DEFS[animal.kind].strollPerHour
+  );
+  const t = walk > 0 ? Math.min(1, hours / walk) : 1;
   const at = clearOfStructures(colony, { x: from.x + (to.x - from.x) * t, z: from.z + (to.z - from.z) * t });
-  return { ...at, yaw, gait: t < 1 ? 'walk' : 'graze' };
+  if (t < 1) return { ...at, yaw, gait: 'walk' };
+  return { ...at, yaw, gait: hour >= SLEEP_FROM || hour < WAKE_AT ? 'sleep' : 'graze' };
 }
 
 /** La halte où la bête va brouter : c’est là que le chasseur la rejoint. */
@@ -52,12 +60,15 @@ function clearOfStructures(colony: Colony, point: WorldPoint): WorldPoint {
   return { x, z };
 }
 
+/** Le trajet en cours ou le dernier fini, et les heures écoulées depuis le départ. */
 function stopOf(animal: AnimalInstance, day: number, hour: number) {
-  const slots = (day * 24 + hour) / STOP_HOURS;
-  const slot = Math.floor(slots);
+  const own = hash(animal.id) * LEAVE_SPREAD;
+  const left = LEAVE_HOURS.filter((leave) => hour >= leave + own).length;
+  const slot = day * LEAVE_HOURS.length + left - 1;
   const from = stopAt(animal, slot - 1);
   const to = stopAt(animal, slot);
-  return { from, to, yaw: Math.atan2(to.x - from.x, to.z - from.z), share: slots - slot };
+  const leftAt = left > 0 ? LEAVE_HOURS[left - 1]! : LEAVE_HOURS[LEAVE_HOURS.length - 1]! - 24;
+  return { from, to, yaw: Math.atan2(to.x - from.x, to.z - from.z), hours: hour - leftAt - own };
 }
 
 function stopAt(animal: AnimalInstance, slot: number): WorldPoint {

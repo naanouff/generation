@@ -13,6 +13,8 @@ import { quat, vec3 } from 'gl-matrix';
 import {
   setFoliageWind,
   setValleyWaterCaustics,
+  setValleyWaterRain,
+  setValleyWaterSky,
   setValleyWeather,
 } from '../blockout/materials';
 import type { RainPuddleHandle } from '../blockout/rainPuddles';
@@ -96,10 +98,10 @@ export function spawnValleyLights(
   spawnFireLight(env, params);
 }
 
-export function tickValleyEnvironment(env: ValleyEnvironment, deltaTime: number, pace = 1): void {
+export function tickValleyEnvironment(env: ValleyEnvironment, deltaTime: number, pace = 1, paused = false): void {
   turnWeather(env, deltaTime * pace);
   if (!env.gameOwnsClock) env.clock = tickSkyClock(env.clock, deltaTime);
-  env.rainPuddles?.update(deltaTime);
+  if (!paused) env.rainPuddles?.update(deltaTime * pace);
 }
 
 /** Pose le temps des réglages d’un coup, sans transition : au chargement. */
@@ -156,11 +158,20 @@ export function applyReadableSun(env: ValleyEnvironment): void {
 export function applyValleySkyHour(env: ValleyEnvironment, hour: number): void {
   if (!env.engine) return;
   const look = env.weather.shown;
+  const gradient = skyGradientFor(hour, look.skyMute);
+  if (env.resourceManager) {
+    setValleyWaterSky(env.resourceManager, {
+      hour,
+      horizon: gradient[1]!.color,
+      zenith: gradient[gradient.length - 1]!.color,
+      clouds: look.clouds,
+    });
+  }
   for (const graph of [env.engine.sceneRenderGraph, env.engine.gameRenderGraph]) {
     const sky = graph.getPasses().find((pass) => pass.name === '03_Skybox') as RasterPassConfig | undefined;
     if (!sky?.skyboxParams) continue;
     sky.skyboxParams.timeOfDay = hour;
-    sky.skyboxParams.gradientStops = rampStops(skyGradientFor(hour, look.skyMute));
+    sky.skyboxParams.gradientStops = rampStops(gradient);
     sky.skyboxParams.clouds = { ...look.clouds };
   }
 }
@@ -172,6 +183,7 @@ export function applyValleyWeather(env: ValleyEnvironment): void {
   if (env.resourceManager) {
     setValleyWeather(env.resourceManager, look.wetness);
     setValleyWaterCaustics(env.resourceManager, look.caustics);
+    setValleyWaterRain(env.resourceManager, look.rain);
   }
   if (!env.engine) return;
   for (const graph of [env.engine.sceneRenderGraph, env.engine.gameRenderGraph]) {

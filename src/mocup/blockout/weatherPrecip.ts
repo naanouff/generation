@@ -14,6 +14,7 @@ import {
   spawnParticleEmitter as spawnEmitter,
 } from './particleEmitters';
 import { PRECIPITATION_NODE, registerPrecipitationNode, type PrecipitationFall } from './precipitationNode';
+import { spawnRainSplashes, type RainSplashHandle } from './rainSplashes';
 import { VALLEY_WORLD_SIZE } from './valleyGraph';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
@@ -34,6 +35,8 @@ export type WeatherPrecipHandle = {
   /** Densité de la pluie et de la neige, de 0 à 1 : les deux se croisent quand le temps change. */
   setAmounts: (rain: number, snow: number) => void;
   setPaused: (paused: boolean) => void;
+  /** Où la pluie éclabousse : suit les arbres, les rochers et les constructions. */
+  followSurfaces: RainSplashHandle['follow'];
 };
 
 export function weatherPrecipGraphs(): { rain: ParticleGraph; snow: ParticleGraph } {
@@ -47,6 +50,7 @@ export function spawnWeatherPrecip(
   scene: Scene,
   world: World,
   resourceManager: ResourceManager,
+  device: GPUDevice,
   field: ValleyHeightfield
 ): WeatherPrecipHandle {
   const ground = sampleValleyHeight(field, CAMP.fire.x, CAMP.fire.z);
@@ -68,12 +72,14 @@ export function spawnWeatherPrecip(
   });
   rain.enabled = false;
   snow.enabled = false;
+  const splashes = spawnRainSplashes(scene, world, resourceManager, device, field);
   const amounts = { rain: 0, snow: 0 };
   let paused = false;
 
   const apply = (): void => {
     rain.enabled = weatherPrecipPlaying(amounts.rain, paused);
     snow.enabled = weatherPrecipPlaying(amounts.snow, paused);
+    splashes.setAmount(paused ? 0 : amounts.rain);
   };
   const thin = (kind: 'rain' | 'snow', amount: number): void => {
     if (amounts[kind] === amount) return;
@@ -92,6 +98,7 @@ export function spawnWeatherPrecip(
       paused = next;
       apply();
     },
+    followSurfaces: splashes.follow,
   };
 }
 
