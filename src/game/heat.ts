@@ -1,1 +1,1 @@
-export { feltTempC, fireWarmthC, hutIndexOf, hutSlotOf } from './systems/thermal';
+export { feltTempC, fireWarmthC, hutIndexOf, hutSlotOf, jobPlace, rallyPoint } from './systems/thermal';

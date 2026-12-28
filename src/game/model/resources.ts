@@ -1,26 +1,16 @@
 import { BALANCE } from '../balance';
 
-export type ResourceId = 'fresh' | 'dried' | 'wood' | 'stone';
-export type ResourceCategory = 'food' | 'material';
-
-export type ResourceAmounts = {
-  fresh: number;
-  dried: number;
-  wood: number;
-  stone: number;
-};
-
-export type Stocks = ResourceAmounts;
+export type ResourceCategory = 'food' | 'drink' | 'material';
 
 export type ResourceDef = {
-  readonly id: ResourceId;
+  readonly id: string;
   readonly category: ResourceCategory;
   readonly rationValue: number;
   readonly spoilRatePerDay: number;
   readonly mealPriority: number | null;
 };
 
-export const RESOURCE_DEFS: Record<ResourceId, ResourceDef> = {
+const DEFS = {
   fresh: {
     id: 'fresh',
     category: 'food',
@@ -49,10 +39,22 @@ export const RESOURCE_DEFS: Record<ResourceId, ResourceDef> = {
     spoilRatePerDay: 0,
     mealPriority: null,
   },
-};
+  water: {
+    id: 'water',
+    category: 'drink',
+    rationValue: 0,
+    spoilRatePerDay: 0,
+    mealPriority: null,
+  },
+} as const satisfies Record<string, ResourceDef>;
 
-export const RESOURCE_IDS: readonly ResourceId[] = ['fresh', 'dried', 'wood', 'stone'];
+export type ResourceId = keyof typeof DEFS;
+export type ResourceAmounts = Record<ResourceId, number>;
+export type Stocks = ResourceAmounts;
+
+export const RESOURCE_DEFS: Record<ResourceId, ResourceDef> = DEFS;
+export const RESOURCE_IDS = Object.keys(DEFS) as readonly ResourceId[];
 
 export function emptyStocks(): Stocks {
-  return { fresh: 0, dried: 0, wood: 0, stone: 0 };
+  return Object.fromEntries(RESOURCE_IDS.map((id) => [id, 0])) as Stocks;
 }

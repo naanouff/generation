@@ -112,7 +112,9 @@ export function activeConstructionSite(colony: Colony): ConstructionSite | null 
 }
 
 export function fireOf(colony: Colony): StructureInstance | undefined {
-  return colony.structures.find((structure) => structureDef(structure.kind)?.heatSource);
+  return colony.structures.find(
+    (structure) => structure.state === 'standing' && structureDef(structure.kind)?.heatSource
+  );
 }
 
 export function fireLitOf(colony: Colony): boolean {

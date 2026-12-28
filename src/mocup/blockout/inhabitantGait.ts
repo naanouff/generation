@@ -76,20 +76,25 @@ export function stepInhabitantGait(input: InhabitantGaitInput): InhabitantGaitRe
     return { position, yaw, pathIndex, translating: false };
   }
 
-  const next = input.path[pathIndex]!;
-  const dx = next[0] - position[0];
-  const dy = next[1] - position[1];
-  const dz = next[2] - position[2];
-  const distance = Math.hypot(dx, dy, dz);
-  if (distance <= 1e-5) {
-    return { position, yaw, pathIndex: pathIndex + 1, translating: false };
+  let remaining = input.speed * input.deltaTime;
+  let translating = false;
+  for (let index = pathIndex; remaining > 1e-6 && index < input.path.length; index += 1) {
+    const next = input.path[index]!;
+    const dx = next[0] - position[0];
+    const dy = next[1] - position[1];
+    const dz = next[2] - position[2];
+    const distance = Math.hypot(dx, dy, dz);
+    if (distance > 1e-5) {
+      const step = Math.min(1, remaining / distance);
+      position[0] += dx * step;
+      position[1] += dy * step;
+      position[2] += dz * step;
+      translating = true;
+    }
+    if (distance >= remaining) break;
+    remaining -= distance;
   }
-
-  const step = Math.min(1, (input.speed * input.deltaTime) / distance);
-  position[0] += dx * step;
-  position[1] += dy * step;
-  position[2] += dz * step;
-  return { position, yaw, pathIndex, translating: true };
+  return { position, yaw, pathIndex, translating };
 }
 
 export function stepWalkBlendSpeed(input: WalkBlendInput): number {

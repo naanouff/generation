@@ -4,16 +4,16 @@ import { GAME_DAY_SECONDS } from '../../src/game/clock';
 import {
   activeConstructionSite,
   assignJob,
-  createColony,
   standingCount,
   stocksOf,
   structureById,
   withStocks,
 } from '../../src/game/colony';
 import { advanceConstruction, cancelConstruction, startConstruction } from '../../src/game/construction';
-import { applyCommand, createGame, tickGame } from '../../src/game/step';
+import { applyCommand, tickGame } from '../../src/game/step';
 import { resolveModifiers } from '../../src/game/kernel/modifiers';
 import { setPlacementTerrain } from '../../src/game/systems/placement';
+import { createSettledColony, createSettledGame } from '../support/settledCamp';
 
 const pose = { x: -7.5, z: -8.5, yaw: 0 };
 const dryerPose = { x: -9.2, z: 8.4, yaw: 0 };
@@ -31,7 +31,7 @@ describe('camp construction', () => {
     expect(BALANCE.dryerPoints).toBe(3);
 
     setPlacementTerrain(flatBank);
-    const colony = createColony(1);
+    const colony = createSettledColony(1);
     expect(stocksOf(colony).wood).toBe(25);
     expect(standingCount(colony, 'hut')).toBe(2);
     expect(structureById(colony, 'dryer')).toBeUndefined();
@@ -53,7 +53,7 @@ describe('camp construction', () => {
 
   it('raises the site with builder points, then places the hut', () => {
     setPlacementTerrain(flatBank);
-    let colony = startConstruction(createColony(1), 'hut', pose);
+    let colony = startConstruction(createSettledColony(1), 'hut', pose);
     colony = assignJob(colony, 'building', 2);
     colony = advanceConstruction(colony);
     expect(activeConstructionSite(colony)?.points).toBe(2);
@@ -75,7 +75,7 @@ describe('camp construction', () => {
 
   it('unlocks the dryer workshop job only after the dryer plot stands', () => {
     setPlacementTerrain(flatBank);
-    let colony = startConstruction(createColony(1), 'dryer', dryerPose);
+    let colony = startConstruction(createSettledColony(1), 'dryer', dryerPose);
     colony = assignJob(colony, 'building', 4);
     expect(resolveModifiers(colony).unlockedJobs.has('drying')).toBe(false);
 
@@ -86,7 +86,7 @@ describe('camp construction', () => {
 
   it('raises the site during the work day, before the night report', () => {
     setPlacementTerrain(flatBank);
-    let game = startConstruction(createGame(1), 'hut', pose);
+    let game = startConstruction(createSettledGame(1), 'hut', pose);
     game = assignJob(game, 'building', 2);
     game = tickGame(game, GAME_DAY_SECONDS * (6 / 24));
     expect(game.day).toBe(1);
@@ -97,7 +97,7 @@ describe('camp construction', () => {
 
   it('cancels an open hut site, refunds reserved wood, and leaves standing huts untouched', () => {
     setPlacementTerrain(flatBank);
-    const started = startConstruction(createColony(1), 'hut', pose);
+    const started = startConstruction(createSettledColony(1), 'hut', pose);
     const site = started.structures.find((structure) => structure.kind === 'hut' && structure.state === 'site');
     expect(site).toBeDefined();
     expect(stocksOf(started).wood).toBe(10);
@@ -111,7 +111,7 @@ describe('camp construction', () => {
 
   it('cancels a warehouse site and refunds both wood and stone', () => {
     setPlacementTerrain(flatBank);
-    let colony = withStocks(createColony(1), { wood: 25, stone: 8, fresh: 20, dried: 0 });
+    let colony = withStocks(createSettledColony(1), { wood: 25, stone: 8, fresh: 20, dried: 0 });
     colony = startConstruction(colony, 'warehouse', { x: -6.5, z: -9, yaw: 0 });
     expect(stocksOf(colony).wood).toBe(7);
     expect(stocksOf(colony).stone).toBe(0);
@@ -124,7 +124,7 @@ describe('camp construction', () => {
 
   it('assigns a collision-free hut id after a later site is cancelled and another hut is started', () => {
     setPlacementTerrain(flatBank);
-    let colony = withStocks(createColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
+    let colony = withStocks(createSettledColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
     colony = startConstruction(colony, 'hut', pose);
     colony = assignJob(colony, 'building', 2);
     colony = advanceConstruction(colony);
@@ -149,7 +149,7 @@ describe('camp construction', () => {
 
   it('advances the oldest open site while a second paid site stays waiting', () => {
     setPlacementTerrain(flatBank);
-    let colony = withStocks(createColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
+    let colony = withStocks(createSettledColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
     colony = startConstruction(colony, 'hut', pose);
     colony = startConstruction(colony, 'hut', dryerPose);
     colony = assignJob(colony, 'building', 2);
@@ -163,7 +163,7 @@ describe('camp construction', () => {
 
   it('never reuses a cancelled hut id when the same kind is started again', () => {
     setPlacementTerrain(flatBank);
-    let colony = withStocks(createColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
+    let colony = withStocks(createSettledColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
     colony = startConstruction(colony, 'hut', pose);
     const firstId = colony.structures.find((structure) => structure.state === 'site')?.id;
     expect(firstId).toBe('hut:2');
@@ -178,7 +178,7 @@ describe('camp construction', () => {
 
   it('applies cancelSite through the command dispatcher', () => {
     setPlacementTerrain(flatBank);
-    const started = applyCommand(createGame(1), { type: 'build', kind: 'hut', ...pose });
+    const started = applyCommand(createSettledGame(1), { type: 'build', kind: 'hut', ...pose });
     const siteId = started.structures.find((structure) => structure.state === 'site')?.id;
     const cancelled = applyCommand(started, { type: 'cancelSite', siteId });
     expect(cancelled.structures.some((structure) => structure.state === 'site')).toBe(false);

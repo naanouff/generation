@@ -1,7 +1,6 @@
 import { BALANCE } from '../game/balance';
 import { isWorkHour, seasonForDay } from '../game/clock';
 import {
-  fireLitOf,
   JOBS,
   standingHousing,
   structureById,
@@ -18,10 +17,8 @@ import { colonyView } from './colonyView';
 export type SelectionTarget =
   | { kind: 'agent'; id: string }
   | { kind: 'hut'; index: number; id?: string }
-  | { kind: 'dryer'; id: string }
-  | { kind: 'warehouse'; id: string }
+  | { kind: 'building'; id: string }
   | { kind: 'site'; id: string }
-  | { kind: 'fire' }
   | { kind: 'post'; job: Job }
   | { kind: 'node'; id: string };
 
@@ -32,6 +29,7 @@ export type InspectView =
       name: string;
       age: Colony['people'][number]['age'];
       hunger: number;
+      thirst: number;
       cold: number;
       health: number;
       feltTempC: number;
@@ -51,21 +49,18 @@ export type InspectView =
       canBuild: boolean;
     }
   | {
-      kind: 'dryer';
+      kind: 'building';
       id: string;
-      standing: boolean;
-      unlocksDrying: boolean;
-      woodCost: number;
-      points: number;
-      canBuild: boolean;
-    }
-  | {
-      kind: 'warehouse';
-      id: string;
-      standing: boolean;
-      capacity: number;
-      woodCost: number;
-      stoneCost: number;
+      building: string;
+      storageCapacity: number | null;
+      workshopJob: Job | null;
+      heat: {
+        lit: boolean;
+        woodCost: number;
+        radiusM: number;
+        warmthNearC: number;
+        warmthFarC: number;
+      } | null;
     }
   | {
       kind: 'site';
@@ -75,14 +70,6 @@ export type InspectView =
       woodReserved: number;
       stoneReserved: number;
       canCancel: boolean;
-    }
-  | {
-      kind: 'fire';
-      lit: boolean;
-      woodCost: number;
-      radiusM: number;
-      warmthNearC: number;
-      warmthFarC: number;
     }
   | {
       kind: 'post';
@@ -108,27 +95,8 @@ export type InspectView =
 export function targetId(target: SelectionTarget): string {
   if (target.kind === 'agent') return `agent:${target.id}`;
   if (target.kind === 'hut') return target.id ?? `hut:${target.index}`;
-  if (target.kind === 'dryer' || target.kind === 'warehouse' || target.kind === 'site') return target.id;
   if (target.kind === 'post') return `post:${target.job}`;
-  if (target.kind === 'node') return target.id;
-  return target.kind;
-}
-
-export function parseTargetId(id: string): SelectionTarget | null {
-  if (id.startsWith('agent:')) return { kind: 'agent', id: id.slice(6) };
-  if (id.startsWith('hut:')) {
-    const index = Number(id.slice(4));
-    return Number.isInteger(index) && index >= 0 ? { kind: 'hut', index, id } : { kind: 'site', id };
-  }
-  if (id.startsWith('dryer:') || id === 'dryer') return { kind: 'dryer', id };
-  if (id.startsWith('warehouse:') || id === 'warehouse') return { kind: 'warehouse', id };
-  if (id.startsWith('post:')) {
-    const job = id.slice(5);
-    return JOBS.includes(job as Job) ? { kind: 'post', job: job as Job } : null;
-  }
-  if (id.startsWith('node:')) return { kind: 'node', id };
-  if (id === 'fire') return { kind: 'fire' };
-  return null;
+  return target.id;
 }
 
 export function selectableTargets(colony: Colony): SelectionTarget[] {
@@ -140,15 +108,9 @@ export function selectableTargets(colony: Colony): SelectionTarget[] {
     if (hutSelectable(colony, index)) targets.push({ kind: 'hut', index, id: hut.id });
   });
   for (const structure of colony.structures) {
-    if (structure.state === 'standing' && structure.kind === 'dryer') {
-      targets.push({ kind: 'dryer', id: structure.id });
-    }
-    if (structure.state === 'standing' && structure.kind === 'warehouse') {
-      targets.push({ kind: 'warehouse', id: structure.id });
-    }
+    if (isSelectableBuilding(structure)) targets.push({ kind: 'building', id: structure.id });
     if (structure.state === 'site') targets.push({ kind: 'site', id: structure.id });
   }
-  targets.push({ kind: 'fire' });
   for (const job of JOBS) targets.push({ kind: 'post', job });
   for (const node of colony.resourceNodes) {
     if (nodeSelectable(colony, node.id)) targets.push({ kind: 'node', id: node.id });
@@ -166,10 +128,8 @@ export function selectInspectView(colony: Colony, target: SelectionTarget): Insp
   if (!isTargetSelectable(colony, target)) return null;
   if (target.kind === 'agent') return inspectAgent(colony, target.id);
   if (target.kind === 'hut') return inspectHut(colony, target.index);
-  if (target.kind === 'dryer') return inspectDryer(colony, target.id);
-  if (target.kind === 'warehouse') return inspectWarehouse(colony, target.id);
+  if (target.kind === 'building') return inspectBuilding(colony, target.id);
   if (target.kind === 'site') return inspectSite(colony, target.id);
-  if (target.kind === 'fire') return inspectFire(colony);
   if (target.kind === 'node') return inspectNode(colony, target.id);
   return inspectPost(colony, target.job);
 }
@@ -205,6 +165,7 @@ function inspectAgent(colony: Colony, id: string): InspectView | null {
     name: person.name,
     age: person.age,
     hunger: person.hunger,
+    thirst: person.thirst,
     cold: person.cold,
     health: person.health,
     feltTempC: feltTempC(colony, person),
@@ -232,32 +193,32 @@ function inspectHut(colony: Colony, index: number): InspectView {
   };
 }
 
-function inspectDryer(colony: Colony, id: string): InspectView | null {
-  const dryer = structureById(colony, id);
-  if (!dryer || dryer.kind !== 'dryer' || dryer.state !== 'standing') return null;
-  const def = structureDef('dryer');
-  return {
-    kind: 'dryer',
-    id: dryer.id,
-    standing: true,
-    unlocksDrying: true,
-    woodCost: def?.constructible?.cost.wood ?? BALANCE.dryerWood,
-    points: def?.constructible?.buildPoints ?? BALANCE.dryerPoints,
-    canBuild: false,
-  };
+function isSelectableBuilding(structure: Colony['structures'][number]): boolean {
+  const def = structureDef(structure.kind);
+  return structure.state === 'standing' && Boolean(def?.constructible) && !def?.housing;
 }
 
-function inspectWarehouse(colony: Colony, id: string): InspectView | null {
-  const warehouse = structureById(colony, id);
-  if (!warehouse || warehouse.kind !== 'warehouse' || warehouse.state !== 'standing') return null;
-  const def = structureDef('warehouse');
+function inspectBuilding(colony: Colony, id: string): InspectView | null {
+  const structure = structureById(colony, id);
+  if (!structure || !isSelectableBuilding(structure)) return null;
+  const def = structureDef(structure.kind)!;
+  const heat = def.heatSource;
   return {
-    kind: 'warehouse',
-    id: warehouse.id,
-    standing: true,
-    capacity: def?.storage?.capacity ?? BALANCE.warehouseCapacity,
-    woodCost: def?.constructible?.cost.wood ?? BALANCE.warehouseWood,
-    stoneCost: def?.constructible?.cost.stone ?? BALANCE.warehouseStone,
+    kind: 'building',
+    id,
+    building: structure.kind,
+    storageCapacity: def.storage?.capacity ?? null,
+    workshopJob: def.workshop?.job ?? null,
+    heat: heat
+      ? {
+          lit: structure.lit === true,
+          woodCost:
+            fireWoodCost(seasonForDay(colony.day), false) * resolveModifiers(colony).fireWoodFactor,
+          radiusM: heat.radiusM,
+          warmthNearC: heat.heatNearC,
+          warmthFarC: heat.heatFarC,
+        }
+      : null,
   };
 }
 
@@ -275,20 +236,6 @@ function inspectSite(colony: Colony, id: string): InspectView | null {
     woodReserved: def?.constructible?.cost.wood ?? 0,
     stoneReserved: def?.constructible?.cost.stone ?? 0,
     canCancel: true,
-  };
-}
-
-function inspectFire(colony: Colony): InspectView {
-  const modifiers = resolveModifiers(colony);
-  const fire = structureById(colony, 'fire');
-  const source = structureDef(fire?.kind ?? 'campfire')?.heatSource;
-  return {
-    kind: 'fire',
-    lit: fireLitOf(colony),
-    woodCost: fireWoodCost(seasonForDay(colony.day), false) * modifiers.fireWoodFactor,
-    radiusM: source?.radiusM ?? BALANCE.fireWarmthRadiusM,
-    warmthNearC: source?.heatNearC ?? BALANCE.fireWarmthNearC,
-    warmthFarC: source?.heatFarC ?? BALANCE.fireWarmthFarC,
   };
 }
 

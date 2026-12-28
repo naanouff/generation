@@ -1,7 +1,7 @@
 import { BALANCE, STARTING_PEOPLE } from './balance';
 import { createClock, type GameSpeed, type Season } from './clock';
 import { createInitialStructures } from './colonyState';
-import type { AgeClass, Job } from './model/inhabitants';
+import { JOBS, type AgeClass, type Job } from './model/inhabitants';
 import type { Stocks } from './model/resources';
 import type { StructureInstance } from './model/campPreset';
 import type { ResourceNodeInstance } from './model/resourceNodes';
@@ -9,6 +9,7 @@ import { createValleyResourceNodes } from './model/valleyNodesPreset';
 import { startColdSnapDay, type EventRuntime } from './systems/events';
 import { createRng, type Rng } from './rng';
 
+export { JOBS };
 export type { AgeClass, Job };
 export type { Stocks };
 export type { StructureInstance };
@@ -24,6 +25,7 @@ export type Person = {
   age: AgeClass;
   health: number;
   hunger: number;
+  thirst: number;
   cold: number;
   clothingWarmthC: number;
   alive: boolean;
@@ -64,10 +66,8 @@ export type Colony = {
   birth: boolean;
 };
 
-export const JOBS: readonly Job[] = ['gathering', 'hunting', 'wood', 'stone', 'drying', 'building'];
-
 export function emptyAssignments(): Assignments {
-  return { gathering: 0, hunting: 0, wood: 0, stone: 0, drying: 0, building: 0 };
+  return Object.fromEntries(JOBS.map((job) => [job, 0])) as Assignments;
 }
 
 export function createColony(seed: number): Colony {
@@ -86,13 +86,14 @@ export function createColony(seed: number): Colony {
       age: person.age,
       health: 100,
       hunger: 0,
+      thirst: 0,
       cold: 0,
       clothingWarmthC: BALANCE.underwearWarmthC,
       alive: true,
       job: null,
     })),
     structures: createInitialStructures(),
-    structureSerials: { hut: 1 },
+    structureSerials: {},
     resourceNodes: createValleyResourceNodes(),
     priorityNodeId: null,
     assignments: emptyAssignments(),

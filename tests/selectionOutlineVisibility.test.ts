@@ -13,13 +13,12 @@ import {
 } from '@naanouff/w3dts-core';
 import { describe, expect, it, vi } from 'vitest';
 import valleyFoliageGraph from '../public/shader-graphs/ValleyFoliagePBR.json';
-import { createColony, JOBS } from '../src/game/colony';
+import { JOBS } from '../src/game/colony';
 import {
   resetMaterialCache,
   setUnlitGraph,
   setValleyFoliageGraph,
 } from '../src/mocup/blockout/materials';
-import type { CampGhostHandle } from '../src/mocup/blockout/campGhost';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
 import { spawnResourceNodes, syncResourceNodes } from '../src/mocup/scene/resourceNodeScene';
 import {
@@ -27,6 +26,7 @@ import {
   spawnSelectionOutlines,
   syncSelectionOutlines,
 } from '../src/mocup/scene/selectionOutline';
+import { createSettledColony } from './support/settledCamp';
 
 vi.mock('../src/mocup/blockout/propModels', async () => {
   const actual = await vi.importActual<typeof import('../src/mocup/blockout/propModels')>(
@@ -72,14 +72,14 @@ describe('selection outline proxy visibility', () => {
 
   it('leaves world.generation unchanged when called repeatedly with the same selected and hovered targets', () => {
     const world = new World();
-    const fire = outlinePair(world, 'fire');
+    const post = outlinePair(world, 'post:gathering');
     const handle = {
-      proxies: new Map([['fire', fire]]),
+      proxies: new Map([['post:gathering', post]]),
       activeSelectionKey: null as string | null,
       activeHoverKey: null as string | null,
     };
-    const colony = { ...createColony(1), hour: 10 };
-    const selected = { kind: 'fire' } as const;
+    const colony = { ...createSettledColony(1), hour: 10 };
+    const selected = { kind: 'post', job: 'gathering' } as const;
 
     syncSelectionOutlines(world, handle, colony, [], selected, null);
     const generation = world.generation;
@@ -120,16 +120,12 @@ describe('selection outline proxy visibility', () => {
       resourceManager,
       device,
       field,
-      huts: [{ node: dummy('hut-0') }, { node: dummy('hut-1') }, { node: dummy('hut-2') }],
-      dryer: dummy('dryer'),
-      fire: dummy('fire'),
-      ghosts: { hut: dummy('ghost-hut'), dryer: dummy('ghost-dryer'), warehouse: dummy('ghost-warehouse') },
       posts,
       inhabitants: [],
       resourceNodes,
     });
 
-    const colony = { ...createColony(1), hour: 10 };
+    const colony = { ...createSettledColony(1), hour: 10 };
     const carrot = colony.resourceNodes.find((node) => node.kind === 'wild_carrot')!;
     const tree = colony.resourceNodes.find((node) => node.kind === 'broadleaf_tree')!;
     expect(handle.proxies.has(carrot.id)).toBe(false);
@@ -186,7 +182,7 @@ describe('selection outline proxy visibility', () => {
   });
 
   it.each([
-    { id: 'dryer:0', kind: 'dryer', built: { kind: 'dryer', id: 'dryer:0' } },
+    { id: 'dryer:0', kind: 'dryer', built: { kind: 'building', id: 'dryer:0' } },
     { id: 'hut:2', kind: 'hut', built: { kind: 'hut', index: 2, id: 'hut:2' } },
   ] as const)('moves the $id outline from its ghost to the finished building', ({ id, kind, built }) => {
     resetMaterialCache();
@@ -209,11 +205,7 @@ describe('selection outline proxy visibility', () => {
       } as unknown as ResourceManager,
       device: {} as GPUDevice,
       field: bakeValley(),
-      huts: [{ node: dummy('hut-0') }, { node: dummy('hut-1') }, { node: dummy('hut-2') }],
-      dryer: dummy('dryer'),
-      fire: dummy('fire'),
-      ghosts: { hut: dummy('ghost-hut'), dryer: dummy('ghost-dryer') },
-      ghostHandle: { siteGhosts } as unknown as CampGhostHandle,
+      ghosts: { siteGhosts },
       dynamicStructures: { nodes: dynamicNodes, inFlight: new Map(), applied: new Map() },
       posts: Object.fromEntries(JOBS.map((job) => [job, dummy(`post-${job}`)])) as Record<
         (typeof JOBS)[number],
@@ -221,7 +213,7 @@ describe('selection outline proxy visibility', () => {
       >,
       inhabitants: [],
     });
-    const base = { ...createColony(1), hour: 10 };
+    const base = { ...createSettledColony(1), hour: 10 };
     const colonyWith = (state: 'site' | 'standing') => ({
       ...base,
       structures: [

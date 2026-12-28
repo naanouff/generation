@@ -25,7 +25,7 @@ export function toolFor(input: {
     return null;
   }
   if (input.job === 'wood') return 'axe';
-  if (input.job === 'gathering') return 'basket';
+  if (input.job === 'gathering' || input.job === 'water') return 'basket';
   return null;
 }
 

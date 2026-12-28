@@ -14,7 +14,7 @@ import { CAMP_POINTS } from '../model/campPreset';
 import { structureDef } from '../model/structures';
 import { outdoorTempC } from './climate';
 
-const FIRE_RALLY = { x: 1.35, z: 1.45 };
+const FIRE_RALLY_OFFSET = { x: 1.35, z: 1.45 };
 const CAMP_IDLE = { x: 1.2, z: 1.1 };
 
 export function fireWarmthC(distanceM: number, fireLit: boolean): number {
@@ -69,11 +69,14 @@ function fireWarmthFrom(
 }
 
 function personPoint(colony: Colony, person: Person): { x: number; z: number } {
-  if (isWorkHour(colony.hour) && person.job) {
-    return structureById(colony, `post:${person.job}`)?.position ?? CAMP_POINTS.posts[person.job];
-  }
+  if (isWorkHour(colony.hour) && person.job) return jobPlace(colony, person.job);
   if (isWorkHour(colony.hour)) return CAMP_IDLE;
-  return FIRE_RALLY;
+  return rallyPoint(colony);
+}
+
+export function rallyPoint(colony: Colony): { x: number; z: number } {
+  const fire = fireOf(colony)?.position;
+  return fire ? { x: fire.x + FIRE_RALLY_OFFSET.x, z: fire.z + FIRE_RALLY_OFFSET.z } : CAMP_IDLE;
 }
 
 export function hutIndexOf(colony: Colony, person: Person): number | null {
@@ -99,6 +102,11 @@ export function hutSlotOf(colony: Colony, person: Person): number {
   return 0;
 }
 
-export function jobPostPosition(colony: Colony, job: Job): { x: number; z: number } {
+export function jobPlace(colony: Colony, job: Job): { x: number; z: number } {
+  const workshop = colony.structures.find((structure) => {
+    const contract = structureDef(structure.kind)?.workshop;
+    return structure.state === 'standing' && contract?.requiresStanding && contract.job === job;
+  });
+  if (workshop) return workshop.position;
   return structureById(colony, `post:${job}`)?.position ?? CAMP_POINTS.posts[job];
 }

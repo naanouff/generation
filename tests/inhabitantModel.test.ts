@@ -17,20 +17,11 @@ import { parseAnimBanque, parseSkinnedGlb } from '../src/mocup/blockout/skinnedG
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('inhabitant body models', () => {
-  it('replaces every blocking inhabitant with one of the six body models', () => {
-    const models = CAMP.inhabitants.map((person) => characterModelForPerson(person)?.id);
+  it('gives the starting woman and man their adult body models', () => {
+    const models = CAMP.inhabitants.map((person) => characterModelForPerson(person));
 
-    expect(CAMP.inhabitants).toHaveLength(6);
-    expect(models).toEqual([
-      'corps-f-adulte',
-      'corps-h-adolescent',
-      'corps-f-adolescente',
-      'corps-h-adulte',
-      'corps-h-enfant',
-      'corps-f-enfant',
-    ]);
-    expect(characterModelForPerson(CAMP.inhabitants[3]!)?.url).toBe('/models/corps-h-adulte.glb');
-    expect(characterModelForPerson(CAMP.inhabitants[5]!)?.url).toBe('/models/corps-f-enfant.glb');
+    expect(models.map((model) => model.id)).toEqual(['corps-f-adulte', 'corps-h-adulte']);
+    expect(models[1]?.url).toBe('/models/corps-h-adulte.glb');
   });
 
   it('stands each body on the former blocking spot and scales adolescents and children', () => {

@@ -1,5 +1,4 @@
 import {
-  Mesh,
   TransformComponent,
   type ResourceManager,
   type Scene,
@@ -7,14 +6,14 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import type { Colony } from '../../game/colony';
-import { parseHutGlb } from '../blockout/hutGlb';
-import { hutMaterial } from '../blockout/materials';
 import { applyMeshVisibility } from '../blockout/meshVisibility';
-import { fetchModelBuffer } from '../blockout/modelPrefetch';
-import { hutModelForShelter, hutPlacement } from '../blockout/hutModels';
-import { loadUploadedProp, propPlacement } from '../blockout/propModels';
 import { applyPose, spawnMesh } from '../blockout/spawn';
-import { uploadGlbTexture } from '../blockout/uploadGlbTexture';
+import {
+  loadStructureModel,
+  structureModel,
+  structurePlacement,
+  type StructureModel,
+} from '../blockout/structureModels';
 import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
 
 type StructureNode = {
@@ -46,14 +45,14 @@ export async function syncDynamicStructures(
   const keep = new Set<string>();
   for (const structure of colony.structures) {
     if (structure.state !== 'standing' && structure.state !== 'site') continue;
-    if (structure.kind === 'hut' && (structure.id === 'hut:0' || structure.id === 'hut:1')) continue;
-    if (structure.kind !== 'hut' && structure.kind !== 'dryer' && structure.kind !== 'warehouse') continue;
+    const model = structureModel(structure.kind);
+    if (!model) continue;
     keep.add(structure.id);
     let entry = handle.nodes.get(structure.id);
     if (!entry) {
-      entry = await ensureStructure(handle, scene, world, resourceManager, device, field, structure);
+      entry = await ensureStructure(handle, scene, world, resourceManager, device, field, structure, model);
     }
-    applyStructurePose(world, field, structure, entry);
+    applyStructurePose(world, field, structure, model, entry);
     const standing = structure.state === 'standing';
     applyStructureScale(handle, world, structure.id, entry, standing ? entry.scale : 0, standing);
   }
@@ -69,13 +68,14 @@ async function ensureStructure(
   resourceManager: ResourceManager,
   device: GPUDevice,
   field: ValleyHeightfield,
-  structure: Colony['structures'][number]
+  structure: Colony['structures'][number],
+  model: StructureModel
 ): Promise<StructureNode> {
   const existing = handle.nodes.get(structure.id);
   if (existing) return existing;
   const pending = handle.inFlight.get(structure.id);
   if (pending) return pending;
-  const task = spawnStructure(scene, world, resourceManager, device, field, structure).then((entry) => {
+  const task = spawnStructure(scene, world, resourceManager, device, field, structure, model).then((entry) => {
     handle.nodes.set(structure.id, entry);
     return entry;
   });
@@ -93,46 +93,12 @@ async function spawnStructure(
   resourceManager: ResourceManager,
   device: GPUDevice,
   field: ValleyHeightfield,
-  structure: Colony['structures'][number]
+  structure: Colony['structures'][number],
+  model: StructureModel
 ): Promise<StructureNode> {
-  if (structure.kind === 'hut') {
-    const model = hutModelForShelter(2);
-    const parsed = parseHutGlb(await fetchModelBuffer(model.url));
-    const mesh = new Mesh(parsed.vertices, parsed.indices, `${structure.id}-hut`);
-    const texture = await uploadGlbTexture(device, parsed.textureImage);
-    const material = hutMaterial(resourceManager, structure.id, texture, parsed.doubleSided);
-    const pose = hutPlacement({
-      groundY: sampleValleyHeight(field, structure.position.x, structure.position.z),
-      minY: parsed.min[1],
-      maxY: parsed.max[1],
-      x: structure.position.x,
-      z: structure.position.z,
-      yaw: structure.yaw ?? 0,
-    });
-    const node = spawnMesh(scene, world, resourceManager, structure.id, mesh, material, {
-      x: pose.x,
-      y: pose.y,
-      z: pose.z,
-      yaw: pose.yaw,
-      scale: [0, 0, 0],
-    });
-    applyMeshVisibility(world, node, false, false);
-    return { node, scale: pose.scale, minY: parsed.min[1], maxY: parsed.max[1] };
-  }
-  const prop =
-    structure.kind === 'warehouse'
-      ? { id: 'r8-s8', url: '/models/r8-s8-entrepot.glb', height: 2.8 }
-      : { id: 'r8-s5', url: '/models/r8-s5-sechoir.glb', height: 1.6 };
-  const loaded = await loadUploadedProp(resourceManager, device, { id: prop.id, url: prop.url });
-  const pose = propPlacement({
-    groundY: sampleValleyHeight(field, structure.position.x, structure.position.z),
-    minY: loaded.parsed.min[1],
-    maxY: loaded.parsed.max[1],
-    targetHeight: prop.height,
-    x: structure.position.x,
-    z: structure.position.z,
-    yaw: structure.yaw ?? 0,
-  });
+  const loaded = await loadStructureModel(resourceManager, device, model);
+  const bounds = { minY: loaded.parsed.min[1], maxY: loaded.parsed.max[1] };
+  const pose = placeStructure(field, structure, model, bounds);
   const node = spawnMesh(scene, world, resourceManager, structure.id, loaded.mesh, loaded.material, {
     x: pose.x,
     y: pose.y,
@@ -141,35 +107,32 @@ async function spawnStructure(
     scale: [0, 0, 0],
   });
   applyMeshVisibility(world, node, false, false);
-  return { node, scale: pose.scale, minY: loaded.parsed.min[1], maxY: loaded.parsed.max[1] };
+  return { node, scale: pose.scale, ...bounds };
+}
+
+function placeStructure(
+  field: ValleyHeightfield,
+  structure: Colony['structures'][number],
+  model: StructureModel,
+  bounds: { minY: number; maxY: number }
+): ReturnType<typeof structurePlacement> {
+  const { x, z } = structure.position;
+  return structurePlacement(model, bounds, {
+    x,
+    y: sampleValleyHeight(field, x, z),
+    z,
+    yaw: structure.yaw ?? 0,
+  });
 }
 
 function applyStructurePose(
   world: World,
   field: ValleyHeightfield,
   structure: Colony['structures'][number],
+  model: StructureModel,
   entry: StructureNode
 ): void {
-  const groundY = sampleValleyHeight(field, structure.position.x, structure.position.z);
-  const pose =
-    structure.kind === 'hut'
-      ? hutPlacement({
-          groundY,
-          minY: entry.minY,
-          maxY: entry.maxY,
-          x: structure.position.x,
-          z: structure.position.z,
-          yaw: structure.yaw ?? 0,
-        })
-      : propPlacement({
-          groundY,
-          minY: entry.minY,
-          maxY: entry.maxY,
-          targetHeight: structure.kind === 'warehouse' ? 2.8 : 1.6,
-          x: structure.position.x,
-          z: structure.position.z,
-          yaw: structure.yaw ?? 0,
-        });
+  const pose = placeStructure(field, structure, model, entry);
   applyPose(world, entry.node, { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw });
 }
 

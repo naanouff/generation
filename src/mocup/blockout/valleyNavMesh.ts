@@ -3,7 +3,6 @@ import type { Colony } from '../../game/colony';
 import { RESOURCE_NODE_DEFS } from '../../game/model/resourceNodes';
 import { createValleyResourceNodes } from '../../game/model/valleyNodesPreset';
 import { structureDef } from '../../game/model/structures';
-import { CAMP_POINTS } from '../../game/model/campPreset';
 import { CAMP, RIVER } from '../layout';
 import { collectMeadowScatter } from './meadowScatter';
 import {
@@ -21,8 +20,6 @@ export const CAMP_NAV_STEP = 0.25;
 export const CAMP_AGENT_RADIUS = 0.49;
 
 const WATER_CLEARANCE = RIVER.waterHalfWidth + 0.45;
-const FIRE_RADIUS = 0.85;
-const HUT_FOOTPRINTS = [1.99, 2.27, 2.26] as const;
 const WOOD_STOCK_RADIUS = 0.87;
 const FOOD_STOCK_RADIUS = 0.53;
 const STONE_STOCK_RADIUS = 0.7;
@@ -44,16 +41,14 @@ let cachedBake: CampNavMeshBake | null = null;
 let cachedMesh: TriangleNavMesh | null = null;
 let cachedGrid: NavSpatialGrid | null = null;
 let activeObstacles: CampObstacle[] = defaultHarvestObstacles();
-let activeHuts: CampObstacle[] = defaultHutObstacles();
 const approachCache = new Map<string, { x: number; z: number }>();
+const workSpotCache = new Map<string, Array<{ x: number; z: number }>>();
+const WORK_SPOT_REACH = 3;
+const WORK_SPOT_SPACING = CAMP_AGENT_RADIUS * 2;
 
 export function isCampWalkable(x: number, z: number): boolean {
   if (Math.hypot(x, z) > CAMP_NAV_RADIUS - CAMP_AGENT_RADIUS) return false;
   if (sampleRiverHit(x, z).dist < WATER_CLEARANCE + CAMP_AGENT_RADIUS) return false;
-  if (Math.hypot(x - CAMP.fire.x, z - CAMP.fire.z) < FIRE_RADIUS + CAMP_AGENT_RADIUS) return false;
-  for (const hut of activeHuts) {
-    if (Math.hypot(x - hut.x, z - hut.z) < hut.radius) return false;
-  }
   if (Math.hypot(x - CAMP.woodStock.x, z - CAMP.woodStock.z) < WOOD_STOCK_RADIUS + CAMP_AGENT_RADIUS) {
     return false;
   }
@@ -96,6 +91,30 @@ export function nearestCampNavPoint(x: number, z: number): { x: number; z: numbe
   return found;
 }
 
+export function campWorkSpot(x: number, z: number, slot: number): { x: number; z: number } {
+  const key = `${x},${z}`;
+  let spots = workSpotCache.get(key);
+  if (!spots) {
+    spots = searchWorkSpots(x, z);
+    workSpotCache.set(key, spots);
+  }
+  return spots[slot % spots.length]!;
+}
+
+function searchWorkSpots(x: number, z: number): Array<{ x: number; z: number }> {
+  const spots = [nearestCampNavPoint(x, z)];
+  for (let radius = CAMP_NAV_STEP; radius <= WORK_SPOT_REACH; radius += CAMP_NAV_STEP) {
+    for (let step = 0; step < 24; step += 1) {
+      const angle = (step / 24) * Math.PI * 2;
+      const spot = { x: x + Math.cos(angle) * radius, z: z + Math.sin(angle) * radius };
+      if (!isOnCampNavMesh(spot.x, spot.z)) continue;
+      if (spots.some((other) => Math.hypot(other.x - spot.x, other.z - spot.z) < WORK_SPOT_SPACING)) continue;
+      spots.push(spot);
+    }
+  }
+  return spots;
+}
+
 export function bakeCampNavMesh(field: ValleyHeightfield, colony?: Colony): CampNavMeshBake {
   activateObstacles(colony);
   const min = -CAMP_NAV_RADIUS;
@@ -130,7 +149,7 @@ export function bakeCampNavMesh(field: ValleyHeightfield, colony?: Colony): Camp
 
   const bake = {
     vertices: Float32Array.from(positions),
-    indices: Uint32Array.from(indices),
+    indices: Uint32Array.from(largestConnectedArea(indices, positions.length / 3)),
   };
   adoptBake(bake);
   return bake;
@@ -155,7 +174,6 @@ export function navObstacleKey(colony: Colony): string {
 
 function activateObstacles(colony?: Colony): void {
   activeObstacles = colony ? obstaclesFromColony(colony) : defaultHarvestObstacles();
-  activeHuts = colony ? hutObstaclesFromColony(colony) : defaultHutObstacles();
 }
 
 function adoptBake(bake: CampNavMeshBake): void {
@@ -163,6 +181,7 @@ function adoptBake(bake: CampNavMeshBake): void {
   cachedMesh = null;
   cachedGrid = null;
   approachCache.clear();
+  workSpotCache.clear();
 }
 
 function campNavGrid(): NavSpatialGrid {
@@ -209,48 +228,14 @@ function obstaclesFromColony(colony: Colony): CampObstacle[] {
     .filter(
       (structure) =>
         (structure.state === 'standing' || structure.state === 'site') &&
-        (structure.kind === 'dryer' || structure.kind === 'warehouse')
+        structureDef(structure.kind)?.constructible
     )
     .map((structure) => ({
       x: structure.position.x,
       z: structure.position.z,
-      radius: (structureDef(structure.kind)?.constructible?.footprintRadius ?? 1.6) + CAMP_AGENT_RADIUS,
+      radius: structureDef(structure.kind)!.constructible!.footprintRadius + CAMP_AGENT_RADIUS,
     }));
   return [...nodes, ...builds];
-}
-
-function defaultHutObstacles(): CampObstacle[] {
-  return [
-    {
-      x: CAMP_POINTS.huts[0]!.x,
-      z: CAMP_POINTS.huts[0]!.z,
-      radius: HUT_FOOTPRINTS[0] + CAMP_AGENT_RADIUS,
-    },
-    {
-      x: CAMP_POINTS.huts[1]!.x,
-      z: CAMP_POINTS.huts[1]!.z,
-      radius: HUT_FOOTPRINTS[1] + CAMP_AGENT_RADIUS,
-    },
-  ];
-}
-
-function hutObstaclesFromColony(colony: Colony): CampObstacle[] {
-  return colony.structures
-    .filter(
-      (structure) =>
-        structure.kind === 'hut' && (structure.state === 'standing' || structure.state === 'site')
-    )
-    .map((structure, index) => ({
-      x: structure.position.x,
-      z: structure.position.z,
-      radius: hutFootprint(structure.id, index) + CAMP_AGENT_RADIUS,
-    }));
-}
-
-function hutFootprint(id: string, index: number): number {
-  if (id === 'hut:0') return HUT_FOOTPRINTS[0];
-  if (id === 'hut:1') return HUT_FOOTPRINTS[1];
-  return HUT_FOOTPRINTS[index] ?? structureDef('hut')?.constructible?.footprintRadius ?? HUT_FOOTPRINTS[0];
 }
 
 function campBushes(): CampObstacle[] {
@@ -263,6 +248,36 @@ function campBushes(): CampObstacle[] {
       radius: BUSH_RADIUS + CAMP_AGENT_RADIUS,
     }));
   return cachedBushes;
+}
+
+function largestConnectedArea(indices: readonly number[], vertexCount: number): number[] {
+  const edgeOwner = new Map<number, number>();
+  const triangleCount = indices.length / 3;
+  const area = Int32Array.from({ length: triangleCount }, (_, index) => index);
+  const areaOf = (triangle: number): number => {
+    let root = triangle;
+    while (area[root] !== root) root = area[root] = area[area[root]!]!;
+    return root;
+  };
+  for (let triangle = 0; triangle < triangleCount; triangle += 1) {
+    for (let side = 0; side < 3; side += 1) {
+      const a = indices[triangle * 3 + side]!;
+      const b = indices[triangle * 3 + ((side + 1) % 3)]!;
+      const edge = Math.min(a, b) * vertexCount + Math.max(a, b);
+      const owner = edgeOwner.get(edge);
+      if (owner === undefined) edgeOwner.set(edge, triangle);
+      else area[areaOf(triangle)] = areaOf(owner);
+    }
+  }
+  const sizes = new Map<number, number>();
+  let largest = -1;
+  for (let triangle = 0; triangle < triangleCount; triangle += 1) {
+    const root = areaOf(triangle);
+    const size = (sizes.get(root) ?? 0) + 1;
+    sizes.set(root, size);
+    if (largest < 0 || size > sizes.get(largest)!) largest = root;
+  }
+  return indices.filter((_, index) => areaOf(Math.floor(index / 3)) === largest);
 }
 
 function pushWalkableTriangle(

@@ -62,7 +62,7 @@ describe('agent marks', () => {
   it('keeps a single mini-card, and prefers a selected inhabitant over a different hovered one', () => {
     const people = [
       person('awa', 'Awa', { activity: 'wood', intent: { kind: 'node', id: 'tree:0' }, job: 'wood' }),
-      person('tor', 'Tor', { activity: 'hunting', intent: { kind: 'post', job: 'hunting' }, job: 'hunting' }),
+      person('tor', 'Tor', { activity: 'hunting', intent: { kind: 'post', job: 'hunting', place: { x: 0, z: 0 } }, job: 'hunting' }),
     ];
     const marks = selectAgentMarks(people, { kind: 'agent', id: 'tor' }, { kind: 'agent', id: 'awa' });
     expect(marks.filter((mark) => mark.open).map((mark) => mark.id)).toEqual(['awa']);
@@ -87,11 +87,11 @@ describe('agent marks', () => {
       action: 'Construction',
       detail: 'vers le chantier',
     });
-    expect(agentActionCopy({ activity: 'hunting', intent: { kind: 'post', job: 'hunting' } })).toEqual({
+    expect(agentActionCopy({ activity: 'hunting', intent: { kind: 'post', job: 'hunting', place: { x: 0, z: 0 } } })).toEqual({
       action: 'Chasse',
       detail: 'au poste',
     });
-    expect(agentActionCopy({ activity: 'drying', intent: { kind: 'post', job: 'drying' } })).toEqual({
+    expect(agentActionCopy({ activity: 'drying', intent: { kind: 'post', job: 'drying', place: { x: 0, z: 0 } } })).toEqual({
       action: 'Séchoir',
       detail: 'au poste',
     });

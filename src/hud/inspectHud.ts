@@ -1,6 +1,7 @@
 import type { GameCommand } from '../game/step';
 import { JOB_LABELS } from '../gameView/jobLabels';
 import type { InspectView, SelectionTarget } from '../gameView/selection';
+import { structureLabel } from '../gameView/structureLabels';
 import { iconMarkup } from './icons';
 import { siteCancelCommand } from './draftHud';
 
@@ -9,12 +10,6 @@ const AGE_LABELS = {
   adolescent: 'adolescent',
   child: 'enfant',
 } as const;
-
-const BUILD_LABELS: Record<string, string> = {
-  hut: 'Hutte',
-  dryer: 'Séchoir',
-  warehouse: 'Entrepôt',
-};
 
 export function paintInspect(
   title: HTMLElement,
@@ -32,10 +27,8 @@ export function paintInspect(
 export function inspectStructureKey(view: InspectView): string {
   if (view.kind === 'agent') return `agent:${view.id}:${view.openPost ?? ''}`;
   if (view.kind === 'hut') return `hut:${view.index}:${view.standing}:${view.canBuild}`;
-  if (view.kind === 'dryer') return `${view.id}:${view.standing}:${view.canBuild}`;
-  if (view.kind === 'warehouse') return view.id;
+  if (view.kind === 'building') return view.id;
   if (view.kind === 'site') return `site:${view.siteId}:${view.building}`;
-  if (view.kind === 'fire') return 'fire';
   if (view.kind === 'node') return `node:${view.id}:${view.canPrioritize}`;
   return `post:${view.job}:${view.canIncrement}:${view.canDecrement}`;
 }
@@ -43,10 +36,8 @@ export function inspectStructureKey(view: InspectView): string {
 export function inspectTitleText(view: InspectView): string {
   if (view.kind === 'agent') return view.name;
   if (view.kind === 'hut') return view.standing ? `Hutte ${view.index + 1}` : 'Emplacement de hutte';
-  if (view.kind === 'dryer') return view.standing ? 'Séchoir' : 'Emplacement de séchoir';
-  if (view.kind === 'warehouse') return 'Entrepôt';
-  if (view.kind === 'site') return `Chantier · ${BUILD_LABELS[view.building] ?? view.building}`;
-  if (view.kind === 'fire') return 'Feu';
+  if (view.kind === 'building') return structureLabel(view.building).name;
+  if (view.kind === 'site') return `Chantier · ${structureLabel(view.building).name}`;
   if (view.kind === 'node') return view.label;
   return JOB_LABELS[view.job];
 }
@@ -56,7 +47,7 @@ export function inspectLines(view: InspectView): string[] {
     const job = view.job ? JOB_LABELS[view.job] : 'camp';
     return [
       `${AGE_LABELS[view.age]} · ${job}`,
-      `Faim ${Math.round(view.hunger)} · Froid ${Math.round(view.cold)} · Santé ${Math.round(view.health)}`,
+      `Faim ${Math.round(view.hunger)} · Soif ${Math.round(view.thirst)} · Froid ${Math.round(view.cold)} · Santé ${Math.round(view.health)}`,
       `Ressenti ${Math.round(view.feltTempC)} °C`,
     ];
   }
@@ -68,13 +59,7 @@ export function inspectLines(view: InspectView): string[] {
       `+${view.warmthC} °C la nuit`,
     ];
   }
-  if (view.kind === 'dryer') {
-    if (!view.standing) return [`${view.woodCost} bois · ${view.points} pts`];
-    return ['Poste de séchage ouvert'];
-  }
-  if (view.kind === 'warehouse') {
-    return [`Capacité ${view.capacity}`, `${view.woodCost} bois · ${view.stoneCost} pierre`];
-  }
+  if (view.kind === 'building') return buildingLines(view);
   if (view.kind === 'site') {
     const reserved = [`Avancement ${Math.round(view.progress * 100)} %`, `${view.woodReserved} bois réservés`];
     if (view.stoneReserved > 0) reserved.push(`${view.stoneReserved} pierre réservée`);
@@ -83,15 +68,22 @@ export function inspectLines(view: InspectView): string[] {
   if (view.kind === 'node') {
     return [`${formatQty(view.remaining)} / ${view.maxAmount} · ${view.label}`, view.hint];
   }
-  if (view.kind === 'fire') {
-    return [
-      view.lit ? 'Allumé' : 'Éteint',
-      `${formatQty(view.woodCost)} bois / jour`,
-      `${view.warmthNearC} °C → ${view.warmthFarC} °C jusqu’à ${view.radiusM} m`,
-    ];
-  }
   const state = view.locked ? 'fermé' : view.blocked ? 'bloqué' : 'ouvert';
   return [`${view.assigned} personnes · ${state}`, `Gain estimé ${formatQty(view.estimatedGain)}`];
+}
+
+function buildingLines(view: Extract<InspectView, { kind: 'building' }>): string[] {
+  const lines: string[] = [];
+  if (view.heat) {
+    lines.push(
+      view.heat.lit ? 'Allumé' : 'Éteint',
+      `${formatQty(view.heat.woodCost)} bois / jour`,
+      `${view.heat.warmthNearC} °C → ${view.heat.warmthFarC} °C jusqu’à ${view.heat.radiusM} m`
+    );
+  }
+  if (view.workshopJob) lines.push(`Poste ouvert : ${JOB_LABELS[view.workshopJob]}`);
+  if (view.storageCapacity !== null) lines.push(`Capacité ${view.storageCapacity}`);
+  return lines;
 }
 
 export function inspectLine(text: string): HTMLElement {
@@ -115,12 +107,6 @@ function inspectButtons(
     const button = actionButton('Construire', 'hammer');
     button.disabled = !view.canBuild;
     button.addEventListener('click', () => onCommand({ type: 'build', kind: 'hut' }));
-    return [button];
-  }
-  if (view.kind === 'dryer' && !view.standing) {
-    const button = actionButton('Construire', 'hammer');
-    button.disabled = !view.canBuild;
-    button.addEventListener('click', () => onCommand({ type: 'build', kind: 'dryer' }));
     return [button];
   }
   if (view.kind === 'node') {

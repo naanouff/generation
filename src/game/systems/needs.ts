@@ -22,7 +22,9 @@ export function workYield(person: Person): number {
   if (!person.alive) return 0;
   const age = AGE_CLASS_DEFS[person.age];
   if (!age.canWork) return 0;
-  return person.hunger > BALANCE.hungerYieldThreshold ? age.workYield / 2 : age.workYield;
+  const weakened =
+    person.hunger > BALANCE.hungerYieldThreshold || person.thirst > BALANCE.thirstYieldThreshold;
+  return weakened ? age.workYield / 2 : age.workYield;
 }
 
 export function applyNeedsForHours(colony: Colony, hours: number): Colony {
@@ -97,6 +99,25 @@ export function eatRations(colony: Colony, _days = 1): Colony {
   return takeStock(takeStock({ ...colony, people }, 'fresh', stocks.fresh - fresh), 'dried', stocks.dried - dried);
 }
 
+export function drinkWater(colony: Colony): Colony {
+  let water = stocksOf(colony).water;
+  const before = water;
+  const people = colony.people.map((person) => {
+    if (!person.alive) return person;
+    const need = AGE_CLASS_DEFS[person.age].dailyWater;
+    const taken = Math.min(water, need);
+    water -= taken;
+    const missing = 1 - taken / need;
+    const thirst = clampNeed(
+      missing > 1e-9
+        ? person.thirst + BALANCE.thirstRise * missing
+        : person.thirst - BALANCE.thirstRecover
+    );
+    return { ...person, thirst };
+  });
+  return takeStock({ ...colony, people }, 'water', before - water);
+}
+
 export function tickHealth(colony: Colony): Colony {
   return {
     ...colony,
@@ -104,8 +125,9 @@ export function tickHealth(colony: Colony): Colony {
       if (!person.alive) return person;
       let health = person.health;
       if (person.hunger >= BALANCE.hungerHealthThreshold) health -= BALANCE.hungerHealthLoss;
+      if (person.thirst >= BALANCE.thirstHealthThreshold) health -= BALANCE.thirstHealthLoss;
       if (person.cold > BALANCE.coldHealthThreshold) health -= BALANCE.coldHealthLoss;
-      if (person.hunger < BALANCE.recoverNeedCeiling && person.cold < BALANCE.recoverNeedCeiling) {
+      if (Math.max(person.hunger, person.thirst, person.cold) < BALANCE.recoverNeedCeiling) {
         health += BALANCE.healthRecover;
       }
       health = clampNeed(health);

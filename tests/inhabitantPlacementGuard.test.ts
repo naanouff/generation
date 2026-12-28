@@ -4,11 +4,12 @@ import { CAMP } from '../src/mocup/layout';
 import { restoreInhabitantPlacements } from '../src/mocup/blockout/inhabitantPlacementGuard';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
 import { CAMP_NAV_STEP, bakeCampNavMesh } from '../src/mocup/blockout/valleyNavMesh';
+import { SETTLED_SPOTS, createSettledColony } from './support/settledCamp';
 
 describe('inhabitant placement guard', () => {
   it('leaves an inhabitant already on a valid camp cell where they stand', () => {
     const mesh = campMesh();
-    const pose = CAMP.inhabitants[0]!;
+    const pose = SETTLED_SPOTS[0]!;
 
     const restored = restoreInhabitantPlacements(mesh, [{ x: pose.x, z: pose.z }]);
 
@@ -43,7 +44,7 @@ describe('inhabitant placement guard', () => {
 
   it('sees every inhabitant and restores only those pushed off the mesh', () => {
     const mesh = campMesh();
-    const onMesh = CAMP.inhabitants[3]!;
+    const onMesh = SETTLED_SPOTS[3]!;
     const placements = [
       { x: onMesh.x, z: onMesh.z },
       { x: CAMP.woodStock.x, z: CAMP.woodStock.z },
@@ -75,7 +76,7 @@ describe('inhabitant placement guard', () => {
 });
 
 function campMesh(): TriangleNavMesh {
-  const baked = bakeCampNavMesh(bakeValley());
+  const baked = bakeCampNavMesh(bakeValley(), createSettledColony(1));
   return new TriangleNavMesh(baked.vertices, baked.indices);
 }
 

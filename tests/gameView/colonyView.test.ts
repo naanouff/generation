@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   assignJob,
-  createColony,
   withConstructionSite,
   withStandingHuts,
   withStocks,
@@ -9,10 +8,11 @@ import {
 import { startConstruction } from '../../src/game/construction';
 import { setPlacementTerrain } from '../../src/game/systems/placement';
 import { colonyView } from '../../src/gameView/colonyView';
+import { createSettledColony } from '../support/settledCamp';
 
 describe('colony view mapping', () => {
   it('sends an assigned worker to the job post by day, and a housed inhabitant to their hut at night', () => {
-    let colony = createColony(1);
+    let colony = createSettledColony(1);
     colony = assignJob(colony, 'gathering', 1);
     const day = colonyView({ ...colony, hour: 10 });
     const worker = day.people.find((person) => person.job === 'gathering');
@@ -30,7 +30,7 @@ describe('colony view mapping', () => {
   });
 
   it('sends an unhoused inhabitant to the fire at night', () => {
-    const colony = createColony(1);
+    const colony = createSettledColony(1);
     const night = colonyView({
       ...withStandingHuts(colony, 1),
       hour: 21,
@@ -41,7 +41,7 @@ describe('colony view mapping', () => {
   });
 
   it('marks an idle day inhabitant as idle, and a dead inhabitant as hidden', () => {
-    const colony = createColony(1);
+    const colony = createSettledColony(1);
     const day = colonyView({ ...colony, hour: 10 });
     expect(day.people[0]?.activity).toBe('idle');
     expect(day.people[0]?.intent.kind).toBe('wander');
@@ -58,7 +58,7 @@ describe('colony view mapping', () => {
   });
 
   it('scales wood and food piles with the stock, shows a rising site, and hides a dead inhabitant', () => {
-    const colony = createColony(1);
+    const colony = createSettledColony(1);
     const empty = colonyView(withStocks(colony, { fresh: 0, dried: 0, wood: 0 }));
     const full = colonyView(withStocks(colony, { fresh: 40, dried: 10, wood: 50 }));
     expect(full.woodScale).toBeGreaterThan(empty.woodScale);
@@ -73,7 +73,7 @@ describe('colony view mapping', () => {
       riverDistance: () => 20,
       onCampBank: () => true,
     });
-    let twoSites = withStocks(createColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
+    let twoSites = withStocks(createSettledColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
     twoSites = startConstruction(twoSites, 'hut', { x: -7.5, z: -8.5, yaw: 0 });
     twoSites = startConstruction(twoSites, 'hut', { x: -9.2, z: 8.4, yaw: 0 });
     const queued = colonyView(twoSites);
@@ -92,7 +92,7 @@ describe('colony view mapping', () => {
   });
 
   it('follows the season for weather, and covers the cold snap with snow', () => {
-    const colony = createColony(1);
+    const colony = createSettledColony(1);
     expect(colonyView({ ...colony, day: 2 }).weather).toBe('clear');
     expect(colonyView({ ...colony, day: 8 }).weather).toBe('rain');
     expect(colonyView({ ...colony, day: 18 }).weather).toBe('snow');

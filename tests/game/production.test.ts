@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
-import { assignJob, createColony, stocksOf, withDryerBuilt, withStocks } from '../../src/game/colony';
+import { assignJob, stocksOf, withDryerBuilt, withStocks } from '../../src/game/colony';
 import {
   applyProduction,
   gatheringYield,
@@ -8,12 +8,13 @@ import {
   woodYield,
 } from '../../src/game/production';
 import { createRng } from '../../src/game/rng';
+import { createSettledColony } from '../support/settledCamp';
 
 describe('colony production', () => {
   it('loses 3 percent of fresh food a day, keeps dried food, and eats fresh food first', () => {
     const colony = {
-      ...withStocks(createColony(1), { fresh: 10, dried: 10, wood: 25 }),
-      assignments: { gathering: 0, hunting: 0, wood: 0, stone: 0, drying: 0, building: 0 },
+      ...withStocks(createSettledColony(1), { fresh: 10, dried: 10, wood: 25 }),
+      assignments: { gathering: 0, hunting: 0, wood: 0, stone: 0, water: 0, drying: 0, building: 0 },
     };
     const afterEat = applyProduction.consumeFood(colony);
     expect(stocksOf(afterEat).fresh).toBeCloseTo(10 - (4 * 1 + 2 * 0.6), 5);
@@ -29,7 +30,7 @@ describe('colony production', () => {
     expect(gatheringYield('autumn')).toBe(3);
     expect(gatheringYield('winter')).toBe(0);
 
-    let colony = createColony(1);
+    let colony = createSettledColony(1);
     colony = assignJob(colony, 'gathering', 1);
     const produced = applyProduction.gather(colony, 'lateSummer');
     expect(stocksOf(produced).fresh).toBeGreaterThan(stocksOf(colony).fresh);
@@ -45,13 +46,13 @@ describe('colony production', () => {
   });
 
   it('turns 4 fresh rations into 4 dried ones, and only after the dryer exists', () => {
-    let colony = withStocks(createColony(1), { fresh: 10, dried: 0, wood: 25 });
+    let colony = withStocks(createSettledColony(1), { fresh: 10, dried: 0, wood: 25 });
     colony = assignJob(colony, 'drying', 1);
-    const withoutDryer = applyProduction.dry(colony);
+    const withoutDryer = applyProduction.runWorkshops(colony);
     expect(stocksOf(withoutDryer).dried).toBe(0);
     expect(stocksOf(withoutDryer).fresh).toBe(10);
 
-    const withDryer = applyProduction.dry(withDryerBuilt(colony));
+    const withDryer = applyProduction.runWorkshops(withDryerBuilt(colony));
     expect(stocksOf(withDryer).dried).toBe(4);
     expect(stocksOf(withDryer).fresh).toBe(6);
   });

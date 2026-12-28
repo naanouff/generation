@@ -9,13 +9,14 @@ import {
 import { advanceConstruction, cancelConstruction, startConstruction } from '../systems/buildings';
 import { refreshSeasonalNodes, stepHarvesting } from '../systems/harvesting';
 import { announceDueEvents, applyEventChoice, pendingDilemma } from '../systems/events';
-import { applyCold, applyNeedsForHours, tickHealth } from '../systems/needs';
+import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../systems/needs';
 import { springBirth, tickOutcome } from '../systems/outcome';
 import {
   burnFire,
   consumeFood,
-  dry,
+  carryRiverWater,
   hunt,
+  runWorkshops,
   spoilFresh,
 } from '../systems/production';
 import { assignedYield } from '../systems/production';
@@ -155,10 +156,10 @@ function finishDay(colony: Colony): Colony {
   const modifiers = resolveModifiers(colony);
   let next = syncJobs(colony);
   next = hunt(next, season, modifiers.blockedJobs.has('hunting'));
-  next = dry(next);
+  next = runWorkshops(carryRiverWater(next));
   const burned = burnFire(next, modifiers.fireWoodFactor);
   next = burned.colony;
-  next = consumeFood(next);
+  next = drinkWater(consumeFood(next));
   next = spoilFresh(next);
   next = applyCold(next, burned.fireLit);
   next = tickHealth(next);

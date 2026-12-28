@@ -1,7 +1,8 @@
 import { TriangleNavMesh } from '@naanouff/w3dts-navmesh';
 import { pickWanderDestination } from './inhabitantWander';
 import { findMeshTriangleAtXZ } from './navSpatialGrid';
-import { filletNavPath, smoothNavPath, type NavPathPoint } from './navPath';
+import { filletNavPath, smoothNavPath, type NavPathPoint, type NavTriangleFilter } from './navPath';
+import { findNavRoute } from './navRouteSearch';
 import {
   PATH_CLEARANCE,
   distancePointToPath,
@@ -14,7 +15,7 @@ export type CampNavPlan = {
   path: NavPathPoint[];
 };
 
-const PLAN_ATTEMPTS = 16;
+const PLAN_ATTEMPTS = 6;
 
 export function createCampNavMesh(
   vertices: Float32Array | number[],
@@ -35,27 +36,35 @@ export function planCampRoute(
     return { destination, path: [] };
   }
 
-  const routeMesh = reserved.length > 0 ? meshAvoidingReserved(mesh, reserved, from, destination) : mesh;
+  const isOpen =
+    reserved.length > 0 ? openAroundReserved(mesh, reserved, from, destination) : undefined;
 
   for (let attempt = 0; attempt < PLAN_ATTEMPTS; attempt += 1) {
-    const goal = destination ?? pickClearDestination(routeMesh, from, random, reserved);
+    const goal = destination ?? pickClearDestination(mesh, from, random, reserved);
     if (!goal) {
       return { destination: null, path: [] };
     }
-    const raw = routeMesh.findPath(from, goal);
-    const path = filletNavPath(routeMesh, smoothNavPath(routeMesh, raw));
+    const path = routeBetween(mesh, from, goal, isOpen);
     if (path.length > 1 && pathClearsReserved(path, reserved)) {
       return { destination: goal, path };
     }
     if (destination) {
-      const fallbackRaw = mesh.findPath(from, goal);
-      const fallback = filletNavPath(mesh, smoothNavPath(mesh, fallbackRaw));
-      if (fallback.length > 1) return { destination: goal, path: fallback };
-      return { destination: goal, path: [] };
+      const fallback = isOpen ? routeBetween(mesh, from, goal) : path;
+      return { destination: goal, path: fallback.length > 1 ? fallback : [] };
     }
   }
 
   return { destination: null, path: [] };
+}
+
+function routeBetween(
+  mesh: TriangleNavMesh,
+  from: NavPathPoint,
+  goal: NavPathPoint,
+  isOpen?: NavTriangleFilter
+): NavPathPoint[] {
+  const raw = isOpen ? findNavRoute(mesh, from, goal, isOpen) : mesh.findPath(from, goal);
+  return filletNavPath(mesh, smoothNavPath(mesh, raw, isOpen), isOpen);
 }
 
 function pickClearDestination(
@@ -72,48 +81,32 @@ function pickClearDestination(
   return null;
 }
 
-function meshAvoidingReserved(
+function openAroundReserved(
   mesh: TriangleNavMesh,
   reserved: ReadonlyArray<ReadonlyArray<ArrayLike<number>>>,
   start: NavPathPoint,
   destination: NavPathPoint | null
-): TriangleNavMesh {
+): NavTriangleFilter {
   const startTriangle = findMeshTriangleAtXZ(mesh, start[0], start[2]);
   const goalTriangle = destination ? findMeshTriangleAtXZ(mesh, destination[0], destination[2]) : -1;
-  const startGap = reserved.reduce(
-    (best, path) => Math.min(best, distancePointToPath(start, path)),
-    Number.POSITIVE_INFINITY
-  );
-  const indices: number[] = [];
-
-  for (let triangle = 0; triangle < mesh.triangleCount; triangle += 1) {
-    if (triangle === startTriangle || triangle === goalTriangle) {
-      pushTriangle(indices, mesh, triangle);
-      continue;
-    }
-    const centre = mesh.getTriangleCenter(triangle);
-    const nearStart = Math.hypot(centre[0]! - start[0], centre[2]! - start[2]) <= PATH_CLEARANCE;
-    const gap = reserved.reduce(
-      (best, path) => Math.min(best, distancePointToPath(centre, path)),
+  const gapTo = (point: ArrayLike<number>): number =>
+    reserved.reduce(
+      (best, path) => Math.min(best, distancePointToPath(point, path)),
       Number.POSITIVE_INFINITY
     );
-    if (nearStart || gap >= PATH_CLEARANCE || gap + 1e-3 >= startGap) {
-      pushTriangle(indices, mesh, triangle);
-    }
-  }
+  const startGap = gapTo(start);
+  const known = new Int8Array(mesh.triangleCount);
 
-  if (indices.length < 3) {
-    return mesh;
-  }
-  return new TriangleNavMesh(mesh.vertices, indices);
-}
-
-function pushTriangle(indices: number[], mesh: TriangleNavMesh, triangle: number): void {
-  indices.push(
-    mesh.indices[triangle * 3]!,
-    mesh.indices[triangle * 3 + 1]!,
-    mesh.indices[triangle * 3 + 2]!
-  );
+  return (triangle) => {
+    if (triangle === startTriangle || triangle === goalTriangle) return true;
+    if (known[triangle] !== 0) return known[triangle] === 1;
+    const centre = mesh.getTriangleCenter(triangle);
+    const nearStart = Math.hypot(centre[0]! - start[0], centre[2]! - start[2]) <= PATH_CLEARANCE;
+    const gap = nearStart ? 0 : gapTo(centre);
+    const open = nearStart || gap >= PATH_CLEARANCE || gap + 1e-3 >= startGap;
+    known[triangle] = open ? 1 : -1;
+    return open;
+  };
 }
 
 function snapToMesh(

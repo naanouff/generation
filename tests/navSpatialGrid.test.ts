@@ -14,16 +14,17 @@ import {
   navObstacleKey,
 } from '../src/mocup/blockout/valleyNavMesh';
 import { CAMP } from '../src/mocup/layout';
+import { SETTLED_SPOTS, createSettledColony } from './support/settledCamp';
 
 describe('nav spatial grid', () => {
   it('finds the same containing triangle as TriangleNavMesh.findTriangleContainingXZ on walkable and obstacle points', () => {
-    const bake = bakeCampNavMesh(bakeValley());
+    const bake = bakeCampNavMesh(bakeValley(), createSettledColony(1));
     const mesh = new TriangleNavMesh(bake.vertices, bake.indices);
     const grid = createNavSpatialGrid(bake.vertices, bake.indices);
 
     const samples = [
       { x: 0, z: -4 },
-      { x: CAMP.inhabitants[0]!.x, z: CAMP.inhabitants[0]!.z },
+      { x: SETTLED_SPOTS[0]!.x, z: SETTLED_SPOTS[0]!.z },
       { x: CAMP.fire.x, z: CAMP.fire.z },
       { x: CAMP.shelters[0]!.x, z: CAMP.shelters[0]!.z },
       { x: 40, z: 0 },
@@ -44,7 +45,7 @@ describe('nav spatial grid', () => {
   });
 
   it('returns -1 for points outside the camp navmesh', () => {
-    const bake = bakeCampNavMesh(bakeValley());
+    const bake = bakeCampNavMesh(bakeValley(), createSettledColony(1));
     const grid = createNavSpatialGrid(bake.vertices, bake.indices);
 
     expect(findTriangleAtXZ(grid, CAMP.fire.x, CAMP.fire.z)).toBe(-1);

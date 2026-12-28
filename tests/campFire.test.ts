@@ -53,14 +53,14 @@ describe('campfire particles', () => {
     );
   });
 
-  it('places flame and smoke emitters on the camp fire stones', () => {
+  it('places flame and smoke emitters on the fire the player built', () => {
     const groundY = 4.2;
-    const poses = campFireEmitterPoses(groundY);
+    const poses = campFireEmitterPoses({ x: 5, y: groundY, z: -3 });
 
-    expect(poses.flame.x).toBe(CAMP.fire.x);
-    expect(poses.flame.z).toBe(CAMP.fire.z);
-    expect(poses.smoke.x).toBe(CAMP.fire.x);
-    expect(poses.smoke.z).toBe(CAMP.fire.z);
+    expect(poses.flame.x).toBe(5);
+    expect(poses.flame.z).toBe(-3);
+    expect(poses.smoke.x).toBe(5);
+    expect(poses.smoke.z).toBe(-3);
     expect(poses.flame.y).toBeGreaterThan(groundY);
     expect(poses.smoke.y).toBeGreaterThan(poses.flame.y);
     expect(CAMP_FIRE_FLAME_COUNT).toBeGreaterThan(32);

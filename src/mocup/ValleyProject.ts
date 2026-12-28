@@ -63,6 +63,7 @@ import {
   applyFoliageWind,
   applyReadableSun,
   applyValleyLighting,
+  followFireLight,
   applyValleyRenderSettings,
   applyValleySkyHour,
   applyValleyWeather,
@@ -234,6 +235,8 @@ export class ValleyProject extends LitAbstractProject {
       return;
     }
     const view = colonyView(colony);
+    this.scene.campFire.follow(view.fire);
+    followFireLight(this.env, this.scene.field, view.fire);
     if (this.settings.weather !== view.weather) this.setWeather(view.weather);
     if (this.navRuntime && this.scene.woodHandle && this.scene.foodHandle) {
       const followed = followColonyScene(
@@ -241,10 +244,8 @@ export class ValleyProject extends LitAbstractProject {
           world: this.scene.world,
           field: this.scene.field,
           inhabitantEntities: this.scene.inhabitantEntities,
-          huts: this.scene.hutHandles,
           wood: this.scene.woodHandle,
           food: this.scene.foodHandle,
-          dryer: this.scene.dryerHandle,
           ghost: this.scene.campGhost,
           draftHelper: this.scene.draftHelper,
           indoor: this.indoor,
@@ -400,7 +401,7 @@ export class ValleyProject extends LitAbstractProject {
     this.navRuntime = this.scene.navRuntime;
     this.env.weatherPrecip = this.scene.weatherPrecip;
     this.env.rainPuddles = this.scene.rainPuddles;
-    spawnValleyLights(this.env, params, this.scene.fireY);
+    spawnValleyLights(this.env, params);
     this.cameraParams = params;
     configureValleyCamera(this.cameraParams, 'management');
     syncValleyGrassLod(this.env.engine, this.grassLod);

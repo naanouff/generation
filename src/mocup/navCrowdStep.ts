@@ -9,6 +9,8 @@ import {
   stepFacingTurnBack,
   type FacingAgent,
 } from './blockout/inhabitantFacing';
+import { turnToward } from './blockout/inhabitantLook';
+import { yawToward } from './blockout/inhabitantWander';
 import { createStallWatch, stepStallWatch } from './blockout/inhabitantStall';
 import { restoreInhabitantPlacements } from './blockout/inhabitantPlacementGuard';
 import { AGENT_SEPARATION, separateInhabitantPositions } from './blockout/inhabitantSeparation';
@@ -36,6 +38,14 @@ export function createCampFollowSystem(
         z: transform.position[2],
       });
     }
+    const commuting = new Set<number>();
+    for (const [entity, [, agent]] of agents.iter()) {
+      if (isDrivenWalk(runtime, entity) && agent.pathIndex < agent.path.length) commuting.add(entity);
+    }
+    const bodiesToAvoid = (self: number) =>
+      isDrivenWalk(runtime, self)
+        ? []
+        : bodies.filter((body) => body.entity !== self && !commuting.has(body.entity));
     const mesh = runtime.registry.get(CAMP_NAV_MESH_KEY);
     const isWalkable = mesh
       ? (x: number, z: number) => findMeshTriangleAtXZ(mesh, x, z) >= 0
@@ -114,23 +124,22 @@ export function createCampFollowSystem(
         deltaTime,
         turnRate: navTurnRate(agent.speed),
       });
+      const lookAt = runtime.drives.get(entity)?.lookAt;
+      const arrived = gait.pathIndex >= agent.path.length;
       movers.push({
         entity,
         transform,
         from: { x: transform.position[0], z: transform.position[2] },
         intended: { x: gait.position[0], z: gait.position[2] },
         y: gait.position[1],
-        yaw: gait.yaw,
+        yaw: arrived && lookAt ? turnTowardPoint(transform, gait.yaw, lookAt, navTurnRate(agent.speed) * deltaTime) : gait.yaw,
         translating: gait.translating,
       });
       agent.pathIndex = gait.pathIndex;
     }
 
     for (const mover of movers) {
-      const others = bodies.filter((body) => {
-        if (body.entity === mover.entity) return false;
-        return !(isDrivenWalk(runtime, mover.entity) && isDrivenWalk(runtime, body.entity));
-      });
+      const others = bodiesToAvoid(mover.entity);
       const avoided = avoidInhabitantStep(
         mover.from,
         mover.intended,
@@ -158,10 +167,7 @@ export function createCampFollowSystem(
           const mover = movers.find((entry) => entry.entity === entity);
           const from = { x: transform.position[0], z: transform.position[2] };
           const target = crowd && mover ? mover.intended : from;
-          const others = bodies.filter((body) => {
-            if (body.entity === entity) return false;
-            return !(isDrivenWalk(runtime, entity) && isDrivenWalk(runtime, body.entity));
-          });
+          const others = bodiesToAvoid(entity);
           const avoided = avoidInhabitantStep(from, target, others, AGENT_SEPARATION, isWalkable);
           transform.position[0] = avoided.x;
           transform.position[2] = avoided.z;
@@ -302,6 +308,17 @@ function closeBodyPairCount(bodies: ReadonlyArray<{ x: number; z: number }>): nu
     }
   }
   return count;
+}
+
+function turnTowardPoint(
+  transform: TransformComponent,
+  yaw: number,
+  point: { x: number; z: number },
+  maxTurn: number
+): number {
+  const dx = point.x - transform.position[0];
+  const dz = point.z - transform.position[2];
+  return Math.hypot(dx, dz) < 0.3 ? yaw : turnToward(yaw, yawToward(dx, dz), maxTurn);
 }
 
 function yawFromRotation(rotation: ArrayLike<number>): number {

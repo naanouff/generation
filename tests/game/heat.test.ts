@@ -4,7 +4,7 @@ import { feltTempC, fireWarmthC, hutIndexOf } from '../../src/game/heat';
 import { outdoorTempC } from '../../src/game/climate';
 import { assignJob, homeAssignmentOf, withStandingHuts } from '../../src/game/colony';
 import { registerStructureDef, resetStructureDefs } from '../../src/game/model/structures';
-import { createGame } from '../../src/game/step';
+import { createSettledGame } from '../support/settledCamp';
 
 describe('heat bonuses', () => {
   afterEach(() => {
@@ -12,7 +12,7 @@ describe('heat bonuses', () => {
   });
 
   it('adds no clothing warmth while the inhabitants wear only a slip', () => {
-    const colony = createGame(5);
+    const colony = createSettledGame(5);
     expect(colony.people.every((person) => person.clothingWarmthC === 0)).toBe(true);
   });
 
@@ -29,7 +29,7 @@ describe('heat bonuses', () => {
   });
 
   it('makes a housed person at the night fire warmer than a gatherer at the post', () => {
-    let colony = createGame(5);
+    let colony = createSettledGame(5);
     colony = assignJob(colony, 'gathering', 1);
     const worker = colony.people.find((person) => person.job === 'gathering')!;
     const idle = colony.people.find((person) => person.job === null && person.age !== 'child')!;
@@ -43,7 +43,7 @@ describe('heat bonuses', () => {
   });
 
   it('gives no campfire warmth on a late-summer work day', () => {
-    const colony = createGame(5);
+    const colony = createSettledGame(5);
     const idle = colony.people[0]!;
     const day = feltTempC({ ...colony, day: 2, hour: 14 }, idle);
     const outdoor = outdoorTempC({ ...colony, day: 2, hour: 14 });
@@ -52,7 +52,7 @@ describe('heat bonuses', () => {
   });
 
   it('still warms by the campfire on a late-summer night', () => {
-    const colony = withStandingHuts(createGame(5), 0);
+    const colony = withStandingHuts(createSettledGame(5), 0);
     const idle = colony.people[0]!;
     const night = feltTempC({ ...colony, day: 2, hour: 22 }, idle);
     const outdoor = outdoorTempC({ ...colony, day: 2, hour: 22 });
@@ -61,7 +61,7 @@ describe('heat bonuses', () => {
   });
 
   it('keeps a housed late-summer night at or below 37 degrees', () => {
-    const colony = createGame(5);
+    const colony = createSettledGame(5);
     const idle = colony.people[0]!;
     const night = feltTempC({ ...colony, day: 2, hour: 22 }, idle);
 
@@ -69,7 +69,7 @@ describe('heat bonuses', () => {
   });
 
   it('assigns the first living inhabitants to the standing huts, three places each', () => {
-    const colony = createGame(5);
+    const colony = createSettledGame(5);
     expect(hutIndexOf(colony, colony.people[0]!)).toBe(0);
     expect(hutIndexOf(colony, colony.people[2]!)).toBe(0);
     expect(hutIndexOf(colony, colony.people[3]!)).toBe(1);
@@ -77,7 +77,7 @@ describe('heat bonuses', () => {
   });
 
   it('leaves an inhabitant without a hut when every place is taken', () => {
-    const colony = createGame(5);
+    const colony = createSettledGame(5);
     const crowded = {
       ...withStandingHuts(colony, 1),
       people: [
@@ -97,10 +97,10 @@ describe('heat bonuses', () => {
       constructible: { cost: { wood: 20 }, buildPoints: 6, maxCount: 1, footprintRadius: 2 },
     });
     const colony = {
-      ...createGame(5),
+      ...createSettledGame(5),
       day: 6,
       hour: 22,
-      structures: createGame(5).structures.map((structure) =>
+      structures: createSettledGame(5).structures.map((structure) =>
         structure.id === 'hut:1' ? { ...structure, kind: 'longhouse' } : structure
       ),
     };

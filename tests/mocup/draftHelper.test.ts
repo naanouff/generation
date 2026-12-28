@@ -156,19 +156,15 @@ describe('3D construction draft helper', () => {
     const field = bakeValley();
     const ghosts = await spawnCampGhosts(scene, world, fakeResources(), field);
 
-    ghosts.setSite({ kind: 'hut', progress: 0.2, x: 4, z: 4, yaw: 0 }, undefined, {
-      node: ghosts.dryer,
-      scale: 1,
-    });
+    ghosts.setSites([{ id: 'hut:0', kind: 'hut', progress: 0.2, x: 4, z: 4, yaw: 0 }]);
     ghosts.setDraft({ kind: 'hut', x: 8, z: 8, yaw: 0.4, valid: true }, field);
 
-    expect(world.getComponent(ghosts.hut.entityId, RenderableComponent)?.visible).toBe(true);
-    expect(ghosts.draftHut).toBeDefined();
-    expect(world.getComponent(ghosts.draftHut.entityId, RenderableComponent)?.visible).toBe(true);
+    expect(world.getComponent(ghosts.siteGhosts.get('hut:0')!.entityId, RenderableComponent)?.visible).toBe(true);
+    expect(world.getComponent(ghosts.drafts.get('hut')!.entityId, RenderableComponent)?.visible).toBe(true);
 
     ghosts.setDraft(null, field);
-    expect(world.getComponent(ghosts.draftHut.entityId, RenderableComponent)?.visible).toBe(false);
-    expect(world.getComponent(ghosts.hut.entityId, RenderableComponent)?.visible).toBe(true);
+    expect(world.getComponent(ghosts.drafts.get('hut')!.entityId, RenderableComponent)?.visible).toBe(false);
+    expect(world.getComponent(ghosts.siteGhosts.get('hut:0')!.entityId, RenderableComponent)?.visible).toBe(true);
   });
 
   it('shows a ghost for every open construction site', async () => {
@@ -179,11 +175,11 @@ describe('3D construction draft helper', () => {
     const ghosts = await spawnCampGhosts(scene, world, fakeResources(), field);
 
     ghosts.setSites([
-      { kind: 'hut', progress: 0.2, x: 4, z: 4, yaw: 0 },
-      { kind: 'hut', progress: 0, x: 8, z: -6, yaw: 0.3 },
+      { id: 'hut:0', kind: 'hut', progress: 0.2, x: 4, z: 4, yaw: 0 },
+      { id: 'hut:1', kind: 'hut', progress: 0, x: 8, z: -6, yaw: 0.3 },
     ]);
 
-    const visibleHuts = [ghosts.hut, ...ghosts.siteHuts].filter(
+    const visibleHuts = [...ghosts.siteGhosts.values()].filter(
       (node) => world.getComponent(node.entityId, RenderableComponent)?.visible
     );
     expect(visibleHuts).toHaveLength(2);

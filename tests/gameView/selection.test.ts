@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
-import { assignJob, createColony, withDryerBuilt, withStandingHuts } from '../../src/game/colony';
+import { assignJob, withDryerBuilt, withStandingHuts } from '../../src/game/colony';
 import { applyCommand } from '../../src/game/step';
 import { setPlacementTerrain } from '../../src/game/systems/placement';
 import {
@@ -9,12 +9,13 @@ import {
   selectableTargets,
   targetId,
 } from '../../src/gameView/selection';
+import { createSettledColony } from '../support/settledCamp';
 
 const hutPose = { x: -7.5, z: -8.5, yaw: 0 };
 
 describe('valley selection targets', () => {
   it('maps a living visible inhabitant, a standing hut, a job post, and a resource node, and ignores a dead inhabitant', () => {
-    const colony = createColony(1);
+    const colony = createSettledColony(1);
     const targets = selectableTargets({ ...colony, hour: 10 });
     const ids = targets.map(targetId);
     const nodeId = colony.resourceNodes[0]!.id;
@@ -22,7 +23,7 @@ describe('valley selection targets', () => {
     expect(ids).toContain('agent:awa');
     expect(ids).toContain('hut:0');
     expect(ids).toContain(nodeId);
-    expect(ids).toContain('fire');
+    expect(ids).toContain('campfire:0');
     expect(ids).toContain('post:gathering');
     expect(ids).toContain('post:drying');
     expect(ids).toContain('post:stone');
@@ -42,7 +43,7 @@ describe('valley selection targets', () => {
   });
 
   it('a housed inhabitant hidden at night is not a pick target, and the hut remains selectable', () => {
-    const colony = { ...createColony(1), hour: 21 };
+    const colony = { ...createSettledColony(1), hour: 21 };
     const ids = selectableTargets(colony).map(targetId);
 
     expect(ids).not.toContain('agent:awa');
@@ -52,7 +53,7 @@ describe('valley selection targets', () => {
   });
 
   it('keeps an unhoused night inhabitant selectable at the fire', () => {
-    const colony = { ...withStandingHuts(createColony(1), 1), hour: 21 };
+    const colony = { ...withStandingHuts(createSettledColony(1), 1), hour: 21 };
     expect(selectableTargets(colony).map(targetId)).toContain('agent:lina');
   });
 
@@ -62,7 +63,7 @@ describe('valley selection targets', () => {
       riverDistance: () => 20,
       onCampBank: () => true,
     });
-    const colony = applyCommand(createColony(1), { type: 'build', kind: 'hut', ...hutPose });
+    const colony = applyCommand(createSettledColony(1), { type: 'build', kind: 'hut', ...hutPose });
     const ids = selectableTargets({ ...colony, hour: 10 }).map(targetId);
 
     expect(ids).toContain('hut:2');
@@ -76,10 +77,10 @@ describe('valley selection targets', () => {
       onCampBank: () => true,
     });
     const colony = {
-      ...createColony(1),
+      ...createSettledColony(1),
       hour: 10,
       structures: [
-        ...createColony(1).structures,
+        ...createSettledColony(1).structures,
         {
           id: 'dryer:0',
           kind: 'dryer',
@@ -134,14 +135,14 @@ describe('valley selection targets', () => {
     expect(ids).toContain('warehouse:1');
     expect(ids).toContain('hut:2');
     expect(ids).toContain('hut:3');
-    expect(isTargetSelectable(colony, { kind: 'dryer', id: 'dryer:1' })).toBe(true);
+    expect(isTargetSelectable(colony, { kind: 'building', id: 'dryer:1' })).toBe(true);
     expect(isTargetSelectable(colony, { kind: 'site', id: 'hut:3' })).toBe(true);
   });
 });
 
 describe('inspect view projection', () => {
   it('projects agent gauges, building places or site progress, node remaining, and post assignment without a DOM', () => {
-    let colony = assignJob(createColony(2), 'gathering', 1);
+    let colony = assignJob(createSettledColony(2), 'gathering', 1);
     colony = { ...colony, hour: 10 };
     const agent = selectInspectView(colony, { kind: 'agent', id: 'awa' });
     expect(agent?.kind).toBe('agent');
@@ -170,11 +171,12 @@ describe('inspect view projection', () => {
       expect(inspectNode.canPrioritize).toBe(true);
     }
 
-    const fire = selectInspectView(colony, { kind: 'fire' });
-    expect(fire?.kind).toBe('fire');
-    if (fire?.kind === 'fire') {
-      expect(fire.radiusM).toBe(BALANCE.fireWarmthRadiusM);
-      expect(fire.woodCost).toBe(BALANCE.fireWoodSummer);
+    const fire = selectInspectView(colony, { kind: 'building', id: 'campfire:0' });
+    expect(fire?.kind).toBe('building');
+    if (fire?.kind === 'building') {
+      expect(fire.heat?.lit).toBe(true);
+      expect(fire.heat?.radiusM).toBe(BALANCE.fireWarmthRadiusM);
+      expect(fire.heat?.woodCost).toBe(BALANCE.fireWoodSummer);
     }
 
     const post = selectInspectView(colony, { kind: 'post', job: 'gathering' });
@@ -204,7 +206,7 @@ describe('inspect view projection', () => {
   });
 
   it('inspect actions reuse assign and build, and a locked or blocked drying post cannot increment', () => {
-    const locked = selectInspectView(createColony(3), { kind: 'post', job: 'drying' });
+    const locked = selectInspectView(createSettledColony(3), { kind: 'post', job: 'drying' });
     expect(locked?.kind).toBe('post');
     if (locked?.kind === 'post') {
       expect(locked.locked).toBe(true);
@@ -212,7 +214,7 @@ describe('inspect view projection', () => {
     }
 
     const dryingOpen = selectInspectView(
-      withDryerBuilt(createColony(3)),
+      withDryerBuilt(createSettledColony(3)),
       { kind: 'post', job: 'drying' }
     );
     expect(dryingOpen?.kind).toBe('post');
@@ -220,7 +222,7 @@ describe('inspect view projection', () => {
       expect(dryingOpen.locked).toBe(false);
     }
 
-    const colony = createColony(4);
+    const colony = createSettledColony(4);
     const blockedColony = {
       ...colony,
       day: colony.coldSnap.startDay,
@@ -240,10 +242,7 @@ describe('inspect view projection', () => {
       expect(blocked.canIncrement).toBe(false);
     }
 
-    const dryer = selectInspectView(withDryerBuilt(createColony(3)), { kind: 'dryer', id: 'dryer' });
-    expect(dryer?.kind).toBe('dryer');
-    if (dryer?.kind === 'dryer') {
-      expect(dryer.standing).toBe(true);
-    }
+    const dryer = selectInspectView(withDryerBuilt(createSettledColony(3)), { kind: 'building', id: 'dryer' });
+    expect(dryer).toMatchObject({ kind: 'building', building: 'dryer', workshopJob: 'drying' });
   });
 });

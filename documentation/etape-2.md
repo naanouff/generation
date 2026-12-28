@@ -1,6 +1,6 @@
 # Étape 2 — Spécification
 
-**Statut :** ouverte, saison jouable, `PLG` / `PFB` / `OCH` / `TCH` / `ICA` / `BAN` livrés, rejouabilité encore faible (`MGP-6`), gameplay trop contemplatif après la relecture du 28 déc. 2026  
+**Statut :** ouverte, saison jouable, `PLG` / `PFB` / `OCH` / `TCH` / `ICA` / `BAN` livrés, `VAB` spécifié, rejouabilité encore faible (`MGP-6`), gameplay trop contemplatif après la relecture du 28 déc. 2026  
 **Cadrage :** [cadrage.md](cadrage.md)  
 **Roadmap :** [roadmap.md](roadmap.md)  
 **Sprint :** [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md)  
@@ -12,6 +12,8 @@
 **Usure des chemins :** [gameplay/usure-chemins.md](gameplay/usure-chemins.md), sprint [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md)  
 **Icônes d’activité :** [gameplay/icones-activite.md](gameplay/icones-activite.md), sprint [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md)  
 **Banque d’animation :** [gameplay/banque-animation.md](gameplay/banque-animation.md), sprint [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md)  
+**Camp organique :** [gameplay/camp-organique.md](gameplay/camp-organique.md)  
+**Variété d’abris :** [gameplay/variete-abris.md](gameplay/variete-abris.md), sprint [gameplay/sprint-variete-abris.md](gameplay/sprint-variete-abris.md)  
 **Dossier :** [gameplay/](gameplay/README.md)
 
 La maquette DA de l’étape 1 est validée. Cette spécification dit quelles règles de jeu la maquette gameplay doit faire sentir. Les chiffres retenus vivent dans `src/game/balance.ts`. La faim redescend de 25 par jour quand la ration est couverte. Le froid redescend de 30. La chasse d’hiver tire entre 0 et 4.
@@ -47,9 +49,9 @@ La simulation est en TypeScript, déterministe, testée. Aucun fichier de `src/g
 
 ## Population
 
-Les six habitants actuels de la maquette, chacun avec un nom : deux adultes, deux adolescents, deux enfants.
+Une femme et un homme, Awa et Tor. Le détail du départ est dans [gameplay/depart-couple.md](gameplay/depart-couple.md).
 
-- Attributs : nom, classe d’âge, santé, faim, froid. Chaque jauge va de 0 à 100.
+- Attributs : nom, classe d’âge, santé, faim, soif, froid. Chaque jauge va de 0 à 100.
 - Rendement au travail : adulte 1, adolescent 0,75. Les enfants ne travaillent pas.
 - Croissance au bilan de printemps : une naissance si la colonie a au moins 2 adultes vivants, au moins 15 rations en stock, et une place libre dans les huttes. C’est la promesse « plus de monde ».
 
@@ -57,7 +59,9 @@ Les six habitants actuels de la maquette, chacun avec un nom : deux adultes, deu
 
 **Faim.** Chaque jour, un adulte ou un adolescent mange 1 ration, un enfant 0,6. La faim monte de 25 par jour, au fil des heures, même quand le stock tient. Le repas de fin de journée la fait redescendre de 25 si la ration est couverte. Sans ration, elle reste haute. Au-delà de 50, le rendement est divisé par deux. À 100, la santé perd 20 par jour.
 
-**Froid.** Le feu brûle du bois chaque jour : 2 en été, 3 en automne, 6 en hiver. La température extérieure suit la saison, l’heure et le coup de froid. La température ressentie ajoute les bonus de chaleur. Dans une hutte, il fait 10 °C de plus que dehors, la nuit, pour qui a une place. Le feu de camp, s’il est allumé, réchauffe de 20 °C à 0 m jusqu’à 4 °C à 20 m, puis plus rien au-delà. En fin d’été, le feu ne réchauffe que la nuit, et seulement hors hutte : un jour de travail au feu dépasserait 37 °C. Les vêtements ajoutent un bonus selon la matière et la façon ; au départ, chacun est en slip, bonus 0. Sous 14 °C ressentis, le froid monte selon l’écart. Au-dessus, le froid redescend. Au-delà de 50, la santé perd 10 par jour. Au-delà de 37 °C ressentis, la santé perd 2 points par degré et par jour.
+**Soif.** Un adulte boit 1 eau par jour, un enfant 0,6. Sans eau, la soif monte de 35 par jour. Au-delà de 50, le rendement est divisé par deux. À 100, la santé perd 25 par jour.
+
+**Froid.** Le feu, une fois construit, brûle du bois chaque jour : 1 en été, 2 en automne, 4 en hiver. La température extérieure suit la saison, l’heure et le coup de froid. La température ressentie ajoute les bonus de chaleur. Dans une hutte, il fait 10 °C de plus que dehors, la nuit, pour qui a une place. Le feu de camp, s’il est allumé, réchauffe de 20 °C à 0 m jusqu’à 4 °C à 20 m, puis plus rien au-delà. En fin d’été, le feu ne réchauffe que la nuit, et seulement hors hutte : un jour de travail au feu dépasserait 37 °C. Les vêtements ajoutent un bonus selon la matière et la façon ; au départ, chacun est en slip, bonus 0. Sous 14 °C ressentis, le froid monte selon l’écart. Au-dessus, le froid redescend. Au-delà de 50, la santé perd 10 par jour. Au-delà de 37 °C ressentis, la santé perd 2 points par degré et par jour.
 
 La faim redescend au repas si la ration est couverte. On se réchauffe dès que la température ressentie atteint 14 °C.
 
@@ -70,7 +74,7 @@ Un habitant meurt quand sa santé tombe à 0.
 
 ## Stocks et production
 
-Quatre stocks : nourriture fraîche, nourriture séchée, bois, pierre.
+Cinq stocks : nourriture fraîche, nourriture séchée, eau, bois, pierre.
 
 La nourriture fraîche perd 3 % par jour. La nourriture séchée ne se perd pas. On mange d’abord le frais.
 
@@ -84,20 +88,23 @@ Postes, en unités par travailleur et par jour de rendement 1 :
 | Chasse | en moyenne 3, tirage de 0 à 6 ; 2 en moyenne en hiver |
 | Bois | prélève les arbres, dans la limite du stockage |
 | Pierre | prélève rochers et affleurements, dans la limite du stockage |
+| Eau | 6 à la rivière, 15 avec un puits |
 | Séchoir | transforme 4 rations fraîches en 4 séchées, une fois le séchoir construit |
 | Construction | 1 point de chantier |
 
 ## Construction
 
-Le joueur pose hutte, séchoir et entrepôt au sol, avec rotation. Pas d’emplacement pré-posé. Plusieurs chantiers peuvent être ouverts.
+Le joueur pose feu, hutte, séchoir, entrepôt et puits au sol, avec rotation. Pas d’emplacement pré-posé. Plusieurs chantiers peuvent être ouverts.
 
-- **Hutte :** 3 places. Coûte 15 bois et 4 points de chantier. La partie commence avec 2 huttes debout.
+- **Feu de camp :** coûte 6 bois, 4 pierre et 1 point. Un seul. En toute logique, le premier chantier.
+- **Hutte :** 3 places. Coûte 15 bois et 4 points de chantier.
+- **Puits :** coûte 8 bois, 12 pierre et 4 points. Ajoute 30 de réserve d’eau.
 - **Séchoir :** coûte 10 bois et 3 points. Il débloque le poste de séchage. C’est la tension d’automne.
 - **Entrepôt :** coûte 18 bois, 8 pierre et 5 points. Capacité 120, perte du frais ralentie.
 
 Un chantier réserve son coût au lancement, puis avance avec les points des bâtisseurs pendant les heures de travail. Le détail est dans [gameplay/placement-gisements.md](gameplay/placement-gisements.md).
 
-Départ de partie : 20 rations fraîches, 25 bois, 0 pierre, pas de séchoir, pas d’entrepôt.
+Départ de partie : 20 rations fraîches, 25 bois, 4 pierre, 8 eau, aucun bâtiment.
 
 Le bois, la flore sauvage et la pierre se récoltent sur des gisements visibles. La chasse reste un rendement de poste.
 
@@ -116,10 +123,10 @@ Il dure 3 jours : le bois du feu est multiplié par 2, la chasse est impossible,
 
 Le HUD est en DOM, habillé avec Tailwind, icônes Lucide. Les icônes portent l’interface ; le texte reste sur les nombres, les noms, et les choix d’événement.
 
-- Barre du haut : saison, jour, heure, température extérieure, vitesse, les stocks `actuel / capacité` de frais, séché, bois et pierre.
+- Barre du haut : saison, jour, heure, température extérieure, vitesse, les stocks `actuel / capacité` de frais, séché, eau, bois et pierre.
 - Bas de l’écran : les postes, avec des boutons plus et moins, le nombre de personnes affectées, et le gain du jour estimé.
-- Panneau des habitants : nom, faim, froid, santé, température ressentie, poste actuel. L’âge reste dans l’infobulle.
-- Menu de construction : hutte, séchoir et entrepôt, avec le coût et les points. Un clic ouvre le fantôme ; `R` tourne de 45°.
+- Panneau des habitants : nom, faim, soif, froid, santé, température ressentie, poste actuel. L’âge reste dans l’infobulle.
+- Menu de construction : feu, hutte, séchoir, entrepôt et puits, avec le coût et les points. Un clic ouvre le fantôme ; `R` tourne de 45°.
 - Fenêtre d’événement. Écran de bilan : survivants, stocks, naissance. Bouton Rejouer.
 - L’atelier de relecture reste séparé et masquable.
 
@@ -154,11 +161,15 @@ La maquette est bonne si :
 
 Le sprint `PLG` est livré. Le détail est dans [gameplay/placement-gisements.md](gameplay/placement-gisements.md) et [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md). L’orientation via un helper 3D sur la carte et l’annulation de construction sont livrées dans [gameplay/orientation-chantier.md](gameplay/orientation-chantier.md) (sprint [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md), `OCH`). L’usure des chemins par les habitants est livrée dans [gameplay/usure-chemins.md](gameplay/usure-chemins.md) (sprint [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md), `TCH`). Les icônes d’activité au-dessus des habitants sont livrées dans [gameplay/icones-activite.md](gameplay/icones-activite.md) (sprint [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md), `ICA`). La banque d’animation, la locomotion à états et l’IK des mains sont livrées dans [gameplay/banque-animation.md](gameplay/banque-animation.md) (sprint [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md), `BAN`).
 
-La chasse reste un rendement de poste. La zone de déboisement dessinée attend une idée plus tard.
+Le camp organique est spécifié dans [gameplay/camp-organique.md](gameplay/camp-organique.md). La variété d’abris `VAB` est spécifiée, code en attente : [gameplay/variete-abris.md](gameplay/variete-abris.md), sprint [gameplay/sprint-variete-abris.md](gameplay/sprint-variete-abris.md). Tant que `VAB` n’est pas livré, toute hutte posée charge encore `r8-h2`.
+
+La chasse reste un rendement de poste. La zone de déboisement dessinée attend une idée plus tard. Les champs, le reboisement, les palissades et la végétation de saison procédurale restent des horizons, sous la DA actuelle.
+
+`MGP-6` reste ouvert. Une passe de look ne remplace pas une décision de jeu.
 
 ## Hors spécification
 
-Sauvegarde, liens familiaux, zone de déboisement dessinée, ères, lore, assets finaux, équilibrage fin. Le blocking gris des systèmes reste l’étape 4. Les assets finaux restent l’étape 5. Les USDZ de cette passe (entrepôt, flore, arbre d’hiver) servent la maquette jouable, pas le livrable d’étape 5.
+Sauvegarde, liens familiaux, zone de déboisement dessinée, ères, lore, assets finaux, équilibrage fin. Spike d’enveloppe gproc, champs, reboisement, palissades et végétation de saison : horizons de [gameplay/camp-organique.md](gameplay/camp-organique.md). Zone d’habitat peinte, morphing, kit de pièces, monuments : hors tranche. Le blocking gris des systèmes reste l’étape 4. Les assets finaux restent l’étape 5. Les USDZ de cette passe (entrepôt, flore, arbre d’hiver) servent la maquette jouable, pas le livrable d’étape 5.
 
 La santé n’a pas encore sa gestion complète. Restent des propositions, sans règle figée :
 

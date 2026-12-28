@@ -37,11 +37,7 @@ export const CAMP = {
   stoneStock: { x: 0.2, z: 3.4 },
   inhabitants: [
     { role: 'firekeeper', body: 'corps-f-adulte', x: 1.1, z: 1.0, yaw: 3.4, cloth: [0.72, 0.38, 0.22] },
-    { role: 'woodcarrier', body: 'corps-h-adolescent', x: -1.7, z: 0.95, yaw: 0.8, cloth: [0.28, 0.42, 0.62] },
-    { role: 'gatherer', body: 'corps-f-adolescente', x: 2.15, z: 1.45, yaw: -0.6, cloth: [0.78, 0.62, 0.24] },
     { role: 'hunter', body: 'corps-h-adulte', x: -2.9, z: -0.05, yaw: 1.2, cloth: [0.42, 0.5, 0.28] },
-    { role: 'child', body: 'corps-h-enfant', x: 1.6, z: -1.1, yaw: 2.2, cloth: [0.7, 0.32, 0.38] },
-    { role: 'child', body: 'corps-f-enfant', x: 1.75, z: -1.55, yaw: 2.6, cloth: [0.62, 0.42, 0.28] },
   ] as InhabitantLayout[],
 } as const;
 

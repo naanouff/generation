@@ -2173,3 +2173,42 @@ L’auteur demande de vérifier les correctifs de l’analyse, puis de corriger 
 ## État après ces échanges
 
 Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. Les quatre défauts de la relecture sont corrigés. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Camp organique, procédural sous DA
+
+L’auteur aime la construction organique de Foundation et demande si elle est réaliste dans Tison. Tranche retenue ensuite : look de huttes distinctes, implantation hors grille, chemins nés des trajets, joueur qui pose encore chaque chantier. Plus tard : champs, reboisement, palissades, murets et murs procéduraux calés sur le terrain ; végétation et ressources qui suivent météo et saisons, sans perdre l’instancing GPU. Tout procédural conserve la DA actuelle. L’auteur demande aussi comment transformer les GLB déjà existants en graphes procéduraux, puis de consigner le plan.
+
+Décisions consignées :
+
+- Tison n’a besoin ni du moteur Hurricane, ni d’une zone d’habitat peinte ;
+- `PLG`, `OCH` et `TCH` portent déjà le plan hors grille et les chemins d’usage ;
+- la prochaine passe de look est `VAB` : variante déterministe parmi `r8-h1` `r8-h2` `r8-h3`, fantôme aligné, abris de départ inchangés ;
+- `VAB` n’ajoute pas de décision de jeu ; `MGP-6` reste ouvert ;
+- un GLB `r8` ne se convertit pas en générateur : on l’enveloppe en `MeshAsset` ; le cook identité part des buffers `parseHutGlb` puis `meshToGeometrySet`, pas de `loadGlbToGeometrySet` tant que la capture diverge ;
+- `@naanouff/w3dts-gproc` n’entre pas dans le dépôt tant que le spike d’enveloppe n’est pas demandé ;
+- le code `VAB` attend un go d’implémentation.
+
+Consigné :
+
+- plan parent : [gameplay/camp-organique.md](gameplay/camp-organique.md) ;
+- plan `VAB` : [gameplay/variete-abris.md](gameplay/variete-abris.md) ;
+- sprint prêt, code en attente : [gameplay/sprint-variete-abris.md](gameplay/sprint-variete-abris.md) (`VAB-0` fait, `VAB-1` à `VAB-3` ouverts).
+
+## 2026-12-28 — Départ à deux, feu, puits et trajets
+
+Remarques de jeu de l’auteur : agents bloqués ; à x4, pas le temps d’arriver au travail ; départ avec un homme et une femme, sans hutte ni feu ; feu constructible, en premier, en bois et pierre ; entrepôt pour augmenter les stocks ; puits pour l’eau ; agents répartis sur un même lieu ; ressources et ateliers sont-ils modulaires ?
+
+Décisions consignées :
+
+- départ, feu et puits suivent la demande ; les chiffres sont une proposition, à relire en jeu ;
+- l’entrepôt existait déjà et garde ses règles ;
+- la consommation du feu baisse, elle était calée sur six habitants ;
+- les bâtiments, leurs modèles, leur sélection et les recettes d’atelier passent par des tables communes ;
+- le camp reste à deux toute la saison, sans arrivée ni naissance avant le bilan : choix confirmé par l’auteur ;
+- les abris de départ n’existent plus : `VAB` perd son exception `hut:0` et `hut:1`.
+
+Consigné : [gameplay/depart-couple.md](gameplay/depart-couple.md).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. Camp organique spécifié. `VAB` spécifié, code en attente. Départ à deux, feu constructible, puits et eau livrés, à relire. La vallée s’ouvre avec `pnpm dev`.

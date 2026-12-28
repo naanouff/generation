@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { assignJob, createColony, withDryerBuilt } from '../../src/game/colony';
-import { createGame } from '../../src/game/step';
+import { assignJob, withDryerBuilt } from '../../src/game/colony';
 import { selectHudView } from '../../src/hud/hudView';
+import { createSettledColony, createSettledGame } from '../support/settledCamp';
 
 describe('hud view projection', () => {
   it('projects clock, temperatures, stocks, DRY job gain estimates, inhabitant gauges, build eligibility, and generic dilemma choices without a DOM', () => {
-    let colony = createGame(5);
+    let colony = createSettledGame(5);
     colony = assignJob(colony, 'gathering', 1);
     const view = selectHudView(colony);
 
@@ -14,7 +14,9 @@ describe('hud view projection', () => {
     expect(view.seasonLabel).toBe('Fin d’été');
     expect(view.outdoorTempC).toBeGreaterThan(0);
     expect(view.stocks.fresh).toBe(20);
-    expect(view.stocks.stone).toBe(0);
+    expect(view.stocks.stone).toBe(4);
+    expect(view.stocks.water).toBe(8);
+    expect(view.capacities.water).toBe(12);
     expect(view.capacities.wood).toBe(45);
     expect(view.capacities.stone).toBe(25);
     expect(view.jobs.find((job) => job.id === 'stone')?.id).toBe('stone');
@@ -32,7 +34,7 @@ describe('hud view projection', () => {
   });
 
   it('shows the dryer job after the dryer exists, and a generic dilemma with choices when an event is announced', () => {
-    const colony = createColony(7);
+    const colony = createSettledColony(7);
     const announced = selectHudView({
       ...withDryerBuilt(colony),
       paused: true,

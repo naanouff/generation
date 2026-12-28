@@ -7,7 +7,6 @@ import { hutDoorPoint } from '../src/gameView/hutStay';
 import { jobPostPoint } from '../src/gameView/jobPosts';
 import { BODY_TURN_RATE } from '../src/mocup/blockout/inhabitantLook';
 import { bakeValley, sampleValleyHeight } from '../src/mocup/blockout/valleyHeight';
-import { CAMP } from '../src/mocup/layout';
 import {
   attachInhabitantAgents,
   createValleyNavRuntime,
@@ -22,6 +21,7 @@ import {
   setValleyWalkSpeed,
   spawnCampNavSurface,
 } from '../src/mocup/navRuntime';
+import { SETTLED_SPOTS } from './support/settledCamp';
 
 const STEP = 1 / 60;
 
@@ -32,7 +32,7 @@ describe('camp nav drive', () => {
     const world = new World();
     spawnCampNavSurface(world, field, runtime);
 
-    const start = CAMP.inhabitants[0]!;
+    const start = SETTLED_SPOTS[0]!;
     const walker = spawnAgent(world, field, start.x, start.z);
     attachInhabitantAgents(world, [walker]);
 
@@ -85,11 +85,11 @@ describe('camp nav drive', () => {
     const world = new World();
     spawnCampNavSurface(world, field, runtime);
 
-    const walkers = CAMP.inhabitants.slice(0, 3).map((person) => spawnAgent(world, field, person.x, person.z));
+    const walkers = SETTLED_SPOTS.slice(0, 3).map((person) => spawnAgent(world, field, person.x, person.z));
     attachInhabitantAgents(world, walkers);
 
     for (const [index, walker] of walkers.entries()) {
-      const start = CAMP.inhabitants[index]!;
+      const start = SETTLED_SPOTS[index]!;
       const wanderGoal = { x: 7.4 - index, z: -5.8 - index * 0.4 };
       const agent = world.getComponent(walker, NavAgentComponent)!;
       agent.destination = vec3.fromValues(
@@ -144,7 +144,7 @@ describe('camp nav drive', () => {
 
     const door = hutDoorPoint(0);
     const sleeper = spawnAgent(world, field, door.x, door.z);
-    const walkerStart = CAMP.inhabitants[3]!;
+    const walkerStart = SETTLED_SPOTS[3]!;
     const walker = spawnAgent(world, field, walkerStart.x, walkerStart.z);
     attachInhabitantAgents(world, [sleeper, walker]);
 
@@ -223,7 +223,7 @@ describe('camp nav drive', () => {
     const world = new World();
     spawnCampNavSurface(world, field, runtime);
 
-    const start = CAMP.inhabitants[0]!;
+    const start = SETTLED_SPOTS[0]!;
     const walker = spawnAgent(world, field, start.x, start.z);
     attachInhabitantAgents(world, [walker]);
     const door = hutDoorPoint(0);
@@ -242,7 +242,7 @@ describe('camp nav drive', () => {
     );
 
     const systems = createValleyNavSystems(runtime, null as unknown as Engine);
-    for (let frame = 0; frame < 30; frame += 1) {
+    for (let frame = 0; frame < 60; frame += 1) {
       for (const system of systems) system(world, STEP, frame * STEP);
     }
     const moving = positionOf(world, walker);
@@ -304,8 +304,8 @@ describe('camp nav drive', () => {
       jobPostPoint('wood'),
       jobPostPoint('hunting'),
       jobPostPoint('building'),
-      { x: CAMP.inhabitants[4]!.x, z: CAMP.inhabitants[4]!.z },
-      { x: CAMP.inhabitants[5]!.x, z: CAMP.inhabitants[5]!.z },
+      { x: SETTLED_SPOTS[4]!.x, z: SETTLED_SPOTS[4]!.z },
+      { x: SETTLED_SPOTS[5]!.x, z: SETTLED_SPOTS[5]!.z },
     ];
     const walkers = starts.map((start) => spawnAgent(world, field, start.x, start.z));
     attachInhabitantAgents(world, walkers);

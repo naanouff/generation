@@ -38,14 +38,6 @@ const ROCK_MODEL: PropModelRef = { id: 'r8-r1', url: '/models/r8-r1-gros-bloc.gl
 export function campPropModels(): CampPropPlacement[] {
   return [
     {
-      id: 'r8-f1',
-      url: '/models/r8-f1-foyer.glb',
-      x: CAMP.fire.x,
-      z: CAMP.fire.z,
-      yaw: 0,
-      targetHeight: 0.48,
-    },
-    {
       id: 'r8-s2',
       url: '/models/r8-s2-tas-buches.glb',
       x: CAMP.woodStock.x,
@@ -113,32 +105,6 @@ export async function spawnCampProps(
     spawned[prop.id] = await spawnLoadedProp(scene, world, resourceManager, device, field, prop, prop.id);
   }
   return spawned;
-}
-
-export async function spawnCampDryer(
-  scene: Scene,
-  world: World,
-  resourceManager: ResourceManager,
-  device: GPUDevice,
-  field: ValleyHeightfield,
-  site: { x: number; z: number }
-): Promise<{ node: SceneNode; scale: number }> {
-  return spawnLoadedProp(
-    scene,
-    world,
-    resourceManager,
-    device,
-    field,
-    {
-      id: 'r8-s5',
-      url: '/models/r8-s5-sechoir.glb',
-      x: site.x,
-      z: site.z,
-      yaw: 0.4,
-      targetHeight: 1.6,
-    },
-    'Dryer'
-  );
 }
 
 async function spawnLoadedProp(

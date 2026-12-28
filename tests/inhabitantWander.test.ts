@@ -1,6 +1,5 @@
 import { TriangleNavMesh } from '@naanouff/w3dts-navmesh';
 import { describe, expect, it } from 'vitest';
-import { CAMP } from '../src/mocup/layout';
 import {
   agentNeedsNewDestination,
   pickWanderDestination,
@@ -8,11 +7,12 @@ import {
 } from '../src/mocup/blockout/inhabitantWander';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
 import { bakeCampNavMesh, isCampWalkable } from '../src/mocup/blockout/valleyNavMesh';
+import { SETTLED_SPOTS, createSettledColony } from './support/settledCamp';
 
 describe('inhabitant wander', () => {
   it('picks a walkable destination distinct from the current pose', () => {
     const mesh = campMesh();
-    const from = CAMP.inhabitants[0]!;
+    const from = SETTLED_SPOTS[0]!;
     const destination = pickWanderDestination(mesh, from.x, from.z, sequenceRandom([0.17, 0.63, 0.41]));
 
     expect(destination).not.toBeNull();
@@ -101,7 +101,7 @@ describe('inhabitant wander', () => {
 });
 
 function campMesh(): TriangleNavMesh {
-  const baked = bakeCampNavMesh(bakeValley());
+  const baked = bakeCampNavMesh(bakeValley(), createSettledColony(1));
   return new TriangleNavMesh(baked.vertices, baked.indices);
 }
 

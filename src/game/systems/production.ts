@@ -3,6 +3,8 @@ import { seasonForDay, type Season } from '../clock';
 import {
   addStock,
   fireOf,
+  JOBS,
+  standingStructures,
   stocksOf,
   takeStock,
   withFireLit,
@@ -10,8 +12,8 @@ import {
   type Job,
 } from '../colony';
 import { resolveModifiers } from '../kernel/modifiers';
-import { RESOURCE_DEFS, type ResourceId } from '../model/resources';
-import { isStorageArchetype, structureDef } from '../model/structures';
+import { RESOURCE_DEFS, type ResourceAmounts, type ResourceId } from '../model/resources';
+import { isStorageArchetype, structureDef, type WorkshopRecipe } from '../model/structures';
 import { eatRations, workYield } from './needs';
 import { rngInt, type Rng } from '../rng';
 import { stepHarvesting } from './harvesting';
@@ -65,7 +67,10 @@ export function estimateJobDailyGain(colony: Colony, job: Job): number {
     const snow = season === 'winter' || modifiers.weatherOverride === 'snow';
     return (snow ? BALANCE.stoneYieldSnow : BALANCE.stoneYield) * yieldSum;
   }
-  if (job === 'drying') return dryerBatch(colony) * yieldSum;
+  if (job === 'drying') return (workshopRecipe(colony, job)?.outputs?.dried ?? 0) * yieldSum;
+  if (job === 'water') {
+    return (workshopRecipe(colony, job)?.outputs?.water ?? BALANCE.riverWater) * yieldSum;
+  }
   return yieldSum;
 }
 
@@ -89,11 +94,43 @@ export function chopWood(colony: Colony, _snow: boolean): Colony {
   return colony;
 }
 
-export function dry(colony: Colony): Colony {
-  if (!resolveModifiers(colony).unlockedJobs.has('drying')) return colony;
-  const batch = dryerBatch(colony) * assignedYield(colony, 'drying');
-  const converted = Math.min(stocksOf(colony).fresh, batch);
-  return addStock(takeStock(colony, 'fresh', converted), 'dried', converted);
+export function runWorkshops(colony: Colony): Colony {
+  let next = colony;
+  for (const job of JOBS) {
+    const recipe = workshopRecipe(next, job);
+    if (recipe) next = runRecipe(next, recipe, assignedYield(next, job));
+  }
+  return next;
+}
+
+export function carryRiverWater(colony: Colony): Colony {
+  if (workshopRecipe(colony, 'water')) return colony;
+  return addStock(colony, 'water', BALANCE.riverWater * assignedYield(colony, 'water'));
+}
+
+function runRecipe(colony: Colony, recipe: WorkshopRecipe, yieldSum: number): Colony {
+  const stocks = stocksOf(colony);
+  const inputs = amountsOf(recipe.inputs);
+  const runs = inputs.reduce(
+    (limit, [resource, amount]) => Math.min(limit, stocks[resource] / amount),
+    yieldSum
+  );
+  let next = colony;
+  for (const [resource, amount] of inputs) next = takeStock(next, resource, amount * runs);
+  for (const [resource, amount] of amountsOf(recipe.outputs)) next = addStock(next, resource, amount * runs);
+  return next;
+}
+
+function workshopRecipe(colony: Colony, job: Job): WorkshopRecipe | undefined {
+  for (const structure of standingStructures(colony)) {
+    const workshop = structureDef(structure.kind)?.workshop;
+    if (workshop?.job === job && workshop.recipe) return workshop.recipe;
+  }
+  return undefined;
+}
+
+function amountsOf(amounts: Partial<ResourceAmounts> = {}): Array<[ResourceId, number]> {
+  return (Object.entries(amounts) as Array<[ResourceId, number]>).filter(([, amount]) => amount > 0);
 }
 
 export function consumeFood(colony: Colony): Colony {
@@ -119,7 +156,8 @@ export function spoilFresh(colony: Colony): Colony {
 
 export function burnFire(colony: Colony, fireWoodFactor: number): { colony: Colony; fireLit: boolean } {
   const fire = fireOf(colony);
-  const fuel = (structureDef(fire?.kind ?? 'campfire')?.heatSource?.fuelResource ?? 'wood') as ResourceId;
+  if (!fire) return { colony, fireLit: false };
+  const fuel = (structureDef(fire.kind)?.heatSource?.fuelResource ?? 'wood') as ResourceId;
   const cost = fireWoodCost(seasonForDay(colony.day), false) * fireWoodFactor;
   if (stocksOf(colony)[fuel] + 1e-9 < cost) {
     return { colony: withFireLit(colony, false), fireLit: false };
@@ -136,15 +174,9 @@ export const applyProduction = {
   gather,
   hunt,
   chopWood,
-  dry,
+  runWorkshops,
   burnFire,
 };
-
-function dryerBatch(colony: Colony): number {
-  const dryer = colony.structures.find((structure) => structure.kind === 'dryer' && structure.state === 'standing');
-  const recipe = dryer ? structureDef(dryer.kind)?.workshop?.recipe : structureDef('dryer')?.workshop?.recipe;
-  return recipe?.outputs?.dried ?? BALANCE.dryerBatch;
-}
 
 function seasonalFuelFallback(season: Season): number {
   if (season === 'lateSummer') return BALANCE.fireWoodSummer;

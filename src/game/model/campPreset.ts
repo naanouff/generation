@@ -1,5 +1,5 @@
 import { BALANCE } from '../balance';
-import type { Job } from './inhabitants';
+import { JOBS, type Job } from './inhabitants';
 import type { ResourceAmounts } from './resources';
 import type { StructureState, WorldPoint } from './structures';
 
@@ -27,12 +27,14 @@ export const CAMP_POINTS = {
     hunting: { x: 2.4, z: 12.4 },
     wood: { x: -7.8, z: 1.8 },
     stone: { x: 8.2, z: -4.6 },
+    water: { x: -5.8, z: 5.2 },
     drying: { x: -3.8, z: 7.4 },
     building: { x: 3.6, z: 6.8 },
   } satisfies Record<Job, WorldPoint>,
   woodStock: { x: -2.6, z: 2.2 },
   foodStock: { x: 2.8, z: 2.4 },
   stoneStock: { x: 0.2, z: 3.4 },
+  waterStock: { x: 3.9, z: 2.9 },
 } as const;
 
 const POST_KINDS: Record<Job, string> = {
@@ -40,28 +42,14 @@ const POST_KINDS: Record<Job, string> = {
   hunting: 'hunting_post',
   wood: 'wood_post',
   stone: 'stone_post',
+  water: 'water_post',
   drying: 'drying_post',
   building: 'building_post',
 };
 
 export function createCampStructures(): StructureInstance[] {
   return [
-    hutInstance(0, 'standing'),
-    hutInstance(1, 'standing'),
-    {
-      id: 'fire',
-      kind: 'campfire',
-      position: CAMP_POINTS.fire,
-      yaw: 0,
-      state: 'standing',
-      lit: true,
-    },
-    postInstance('gathering'),
-    postInstance('hunting'),
-    postInstance('wood'),
-    postInstance('stone'),
-    postInstance('drying'),
-    postInstance('building'),
+    ...JOBS.map(postInstance),
     {
       id: 'storage:wood',
       kind: 'wood_pile',
@@ -86,17 +74,15 @@ export function createCampStructures(): StructureInstance[] {
       state: 'standing',
       stored: { stone: BALANCE.startStone },
     },
+    {
+      id: 'storage:water',
+      kind: 'water_jar',
+      position: CAMP_POINTS.waterStock,
+      yaw: 0,
+      state: 'standing',
+      stored: { water: BALANCE.startWater },
+    },
   ];
-}
-
-function hutInstance(index: 0 | 1, state: StructureState): StructureInstance {
-  return {
-    id: `hut:${index}`,
-    kind: 'hut',
-    position: CAMP_POINTS.huts[index]!,
-    yaw: index === 0 ? 0.4 : -0.5,
-    state,
-  };
 }
 
 function postInstance(job: Job): StructureInstance {

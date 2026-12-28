@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
-import { createColony, stocksOf, withStocks } from '../../src/game/colony';
+import { stocksOf, withStocks } from '../../src/game/colony';
 import { applyNeeds, dailyRationNeed, eatRations } from '../../src/game/needs';
 import { fireWoodCost } from '../../src/game/production';
 import { resolveDay } from '../../src/game/step';
+import { createSettledColony } from '../support/settledCamp';
 
 describe('colony needs', () => {
   it('feeds an adult 1 ration a day, a child 0.6, and raises hunger when the stock is empty', () => {
-    const colony = createColony(1);
+    const colony = createSettledColony(1);
     expect(dailyRationNeed(colony.people[0]!)).toBe(BALANCE.adultRation);
     expect(dailyRationNeed(colony.people[4]!)).toBe(BALANCE.childRation);
 
@@ -20,7 +21,7 @@ describe('colony needs', () => {
   });
 
   it('halves work yield when hunger is above 50, and drops health when hunger or cold stays high', () => {
-    const colony = createColony(1);
+    const colony = createSettledColony(1);
     const hungry = {
       ...colony,
       people: colony.people.map((person, index) =>
@@ -46,10 +47,10 @@ describe('colony needs', () => {
     expect(freezing.people[0]!.health).toBe(30);
   });
 
-  it('burns 2 wood in summer, 3 in autumn, 6 in winter, and twice that during the cold snap', () => {
-    expect(fireWoodCost('lateSummer', false)).toBe(2);
-    expect(fireWoodCost('autumn', false)).toBe(3);
-    expect(fireWoodCost('winter', false)).toBe(6);
-    expect(fireWoodCost('winter', true)).toBe(12);
+  it('burns 1 wood in summer, 2 in autumn, 4 in winter, and twice that during the cold snap', () => {
+    expect(fireWoodCost('lateSummer', false)).toBe(1);
+    expect(fireWoodCost('autumn', false)).toBe(2);
+    expect(fireWoodCost('winter', false)).toBe(4);
+    expect(fireWoodCost('winter', true)).toBe(8);
   });
 });

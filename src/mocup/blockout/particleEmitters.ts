@@ -41,7 +41,7 @@ export function spawnParticleEmitter(
   material: Material,
   graph: ParticleGraph,
   pose: { x: number; y: number; z: number; maxParticles: number }
-): ParticleEmitterComponent {
+): { emitter: ParticleEmitterComponent; node: SceneNode } {
   const sceneNode = new SceneNode(name, world);
   scene.add(sceneNode);
   const transform = world.getComponent(sceneNode.entityId, TransformComponent);
@@ -59,7 +59,7 @@ export function spawnParticleEmitter(
   emitter.material = material;
   emitter.castShadow = false;
   world.addComponent(sceneNode.entityId, emitter);
-  return emitter;
+  return { emitter, node: sceneNode };
 }
 
 function flowLinks(nodes: ParticleGraphNode[]): ParticleGraphLink[] {

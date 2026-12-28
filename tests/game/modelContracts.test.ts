@@ -71,28 +71,24 @@ describe('game data model contracts', () => {
     expect(def.housing?.heatBonusC).toBe(14);
   });
 
-  it('creates the starting camp instances for huts, dryer plot, fire, posts, and storage piles', () => {
+  it('starts the camp with posts and storage piles only, no hut and no fire', () => {
     const structures = createCampStructures();
     const ids = structures.map((structure) => structure.id);
 
     expect(ids).toEqual([
-      'hut:0',
-      'hut:1',
-      'fire',
       'post:gathering',
       'post:hunting',
       'post:wood',
       'post:stone',
+      'post:water',
       'post:drying',
       'post:building',
       'storage:wood',
       'storage:food',
       'storage:stone',
+      'storage:water',
     ]);
-    expect(structures.find((structure) => structure.id === 'hut:0')?.state).toBe('standing');
-    expect(structures.find((structure) => structure.id === 'hut:2')).toBeUndefined();
     expect(structures.find((structure) => structure.id === 'dryer')).toBeUndefined();
-    expect(structures.find((structure) => structure.id === 'fire')?.lit).toBe(true);
     expect(structures.find((structure) => structure.id === 'storage:wood')?.stored?.wood).toBe(
       BALANCE.startWood
     );

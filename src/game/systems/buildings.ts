@@ -2,7 +2,6 @@ import { BALANCE } from '../balance';
 import {
   addStock,
   replaceStructure,
-  standingCount,
   stocksOf,
   takeStock,
   type Colony,
@@ -59,7 +58,8 @@ export function contributeBuildingModifiers(colony: Colony): PartialColonyModifi
 export function canStartConstruction(colony: Colony, kind: string): boolean {
   const def = structureDef(kind);
   if (!def || !isConstructibleArchetype(def) || colony.outcome !== 'playing') return false;
-  if (def.constructible.maxCount !== null && standingCount(colony, kind) >= def.constructible.maxCount) {
+  const { maxCount } = def.constructible;
+  if (maxCount !== null && colony.structures.filter((structure) => structure.kind === kind).length >= maxCount) {
     return false;
   }
   return canAfford(colony, def.constructible.cost);
@@ -145,7 +145,12 @@ export function advanceConstruction(colony: Colony, dayFraction = 1, yieldSum = 
   if (points + 1e-9 < required) {
     return replaceStructure(colony, { ...site, buildPoints: points });
   }
-  return replaceStructure(colony, { ...site, state: 'standing', buildPoints: undefined });
+  return replaceStructure(colony, {
+    ...site,
+    state: 'standing',
+    buildPoints: undefined,
+    ...(def?.heatSource ? { lit: true } : {}),
+  });
 }
 
 function canAfford(colony: Colony, cost: Partial<Record<ResourceId, number>>): boolean {

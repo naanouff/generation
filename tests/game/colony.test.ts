@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
 import {
-  createColony,
   standingCount,
   stocksOf,
   structureById,
@@ -9,10 +8,11 @@ import {
   withStocks,
 } from '../../src/game/colony';
 import { springBirth, tickOutcome } from '../../src/game/step';
+import { createSettledColony } from '../support/settledCamp';
 
 describe('colony outcome', () => {
   it('starts with six named inhabitants, 20 fresh rations, 25 wood, 2 huts and no dryer', () => {
-    const colony = createColony(3);
+    const colony = createSettledColony(3);
     expect(colony.people).toHaveLength(6);
     expect(colony.people.every((person) => person.name.length > 0)).toBe(true);
     expect(colony.people.filter((person) => person.age === 'adult')).toHaveLength(2);
@@ -27,7 +27,7 @@ describe('colony outcome', () => {
   });
 
   it('fails below 2 survivors, and wins by reaching spring', () => {
-    const colony = createColony(3);
+    const colony = createSettledColony(3);
     const lost = tickOutcome({
       ...colony,
       people: colony.people.map((person, index) => ({ ...person, alive: index < 1, health: index < 1 ? 10 : 0 })),
@@ -39,7 +39,7 @@ describe('colony outcome', () => {
   });
 
   it('records a birth at the spring report only with 2 living adults, 15 rations, and a free hut place', () => {
-    const colony = createColony(3);
+    const colony = createSettledColony(3);
     expect(springBirth(colony).birth).toBe(false);
 
     const ready = springBirth(

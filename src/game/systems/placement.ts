@@ -85,8 +85,7 @@ function slopeUnder(ground: PlacementTerrain, x: number, z: number, radius: numb
 }
 
 function footprintOf(kind: string): number {
-  if (kind === 'campfire') return 0.9;
-  if (kind === 'wood_pile' || kind === 'food_cache' || kind === 'stone_pile') return 0.8;
+  if (kind === 'wood_pile' || kind === 'food_cache' || kind === 'stone_pile' || kind === 'water_jar') return 0.8;
   if (kind.endsWith('_post')) return 0.4;
   return 1.2;
 }

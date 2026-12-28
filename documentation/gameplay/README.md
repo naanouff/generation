@@ -24,12 +24,17 @@ Une partie va de la fin de l’été au premier jour du printemps. Le joueur aff
 - Usure des chemins par les habitants : [usure-chemins.md](usure-chemins.md). Sprint : [sprint-usure-chemins.md](sprint-usure-chemins.md) (`TCH` livré).
 - Icônes d’activité au-dessus des habitants : [icones-activite.md](icones-activite.md). Sprint : [sprint-icones-activite.md](sprint-icones-activite.md) (`ICA` livré).
 - Banque d’animation et locomotion des habitants : [banque-animation.md](banque-animation.md). Sprint : [sprint-banque-animation.md](sprint-banque-animation.md) (`BAN` livré). Catalogue des clips : [catalogue-animations.md](catalogue-animations.md).
+- Camp organique : [camp-organique.md](camp-organique.md) (spécifié). Tranche retenue, pipeline GLB `r8` → graphe gproc, horizons procéduraux sous DA.
+- Variété d’abris : [variete-abris.md](variete-abris.md). Sprint : [sprint-variete-abris.md](sprint-variete-abris.md) (`VAB` spécifié, code en attente).
+- Départ à deux, feu, puits, eau et trajets : [depart-couple.md](depart-couple.md) (livré, à relire en jeu).
 
 ## Plus tard
 
 - Étape 3 : scénario et lore, une fois la boucle jouable.
 - Sauvegarde, liens familiaux, zone de déboisement dessinée : idées consignées, hors de cette passe.
 - Santé complète : travail excessif, nourriture avariée ou trop peu diversifiée, environnement, maladies. Consigné, hors règle figée de cette maquette.
+- Spike d’enveloppe gproc, champs, reboisement, palissades, végétation de saison : [camp-organique.md](camp-organique.md). Hors `VAB`, sous la DA actuelle, instancing GPU conservé.
+- Zone d’habitat peinte, morphing de huttes, kit de pièces, monuments : hors tranche, consignés dans [../idees.md](../idees.md).
 
 ## Rendu
 

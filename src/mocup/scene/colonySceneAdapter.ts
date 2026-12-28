@@ -25,10 +25,8 @@ export type ColonySceneHandles = {
   world: World;
   field: ValleyHeightfield;
   inhabitantEntities: number[];
-  huts: Array<{ node: SceneNode; scale: number }>;
   wood: { node: SceneNode; scale: number };
   food: { node: SceneNode; scale: number };
-  dryer: { node: SceneNode; scale: number };
   ghost: CampGhostHandle;
   draftHelper: DraftHelperHandle;
   indoor: Map<string, boolean>;
@@ -69,10 +67,8 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
       world: handles.world,
       field: handles.field,
       inhabitantEntities: handles.inhabitantEntities,
-      huts: handles.huts,
       wood: handles.wood,
       food: handles.food,
-      dryer: handles.dryer,
       ghost: handles.ghost,
       indoor: handles.indoor,
       draft: handles.draft,
@@ -87,7 +83,7 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
   setValleyInhabitantDrives(handles.navRuntime, presented.drives);
   setValleyPaused(handles.navRuntime, colony.paused);
   setValleyPace(handles.navRuntime, colony.speed, colony.paused);
-  setValleyWalkSpeed(handles.world, colony.speed, colony.paused);
+  setValleyWalkSpeed(handles.world, colony.speed, colony.paused, handles.navRuntime);
   handles.weatherPrecip?.setPaused(colony.paused);
   syncDraftHelper(handles.world, handles.field, handles.draftHelper, handles.draft);
   return { view, visible: presented.visible };

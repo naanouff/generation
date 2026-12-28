@@ -6,6 +6,7 @@ import { BODY_TURN_RATE } from '../src/mocup/blockout/inhabitantLook';
 import { AGENT_SEPARATION, type InhabitantWalkable } from '../src/mocup/blockout/inhabitantSeparation';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
 import { bakeCampNavMesh } from '../src/mocup/blockout/valleyNavMesh';
+import { createSettledColony } from './support/settledCamp';
 
 const WALK_SPEED = 1.3;
 const ARRIVAL_RADIUS = 0.18;
@@ -83,6 +84,6 @@ describe('inhabitant mesh step', () => {
 });
 
 function campMesh(): TriangleNavMesh {
-  const baked = bakeCampNavMesh(bakeValley());
+  const baked = bakeCampNavMesh(bakeValley(), createSettledColony(1));
   return new TriangleNavMesh(baked.vertices, baked.indices);
 }

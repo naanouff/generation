@@ -41,9 +41,10 @@ import {
   createCampFollowSystem,
   createInhabitantPlacementGuardSystem,
   createInhabitantSeparationSystem,
+  isDrivenWalk,
   reservedPathsFor,
 } from './navCrowdStep';
-import { NAV_ARRIVAL_RADIUS, NAV_WALK_SPEED, navWalkSpeed } from './navPace';
+import { NAV_ARRIVAL_RADIUS, NAV_COMMUTE_FACTOR, NAV_WALK_SPEED, navWalkSpeed } from './navPace';
 import type { GrassLodHandle } from './blockout/grassField';
 import type { MeadowScatterHandle } from './blockout/meadowScatter';
 import { createGroundWearSystem } from './groundWearSystem';
@@ -57,10 +58,13 @@ export {
   navWalkSpeed,
 } from './navPace';
 
+const PLAN_TIMEOUT_SECONDS = 2.5;
+
 export type InhabitantDrive = {
   visible: boolean;
   destination: [number, number, number] | null;
   wander: boolean;
+  lookAt?: { x: number; z: number };
   workClip?: string | null;
   health?: number;
   body?: string;
@@ -128,11 +132,16 @@ export function setValleyInhabitantDrives(
   runtime.drives = new Map(drives);
 }
 
-export function setValleyWalkSpeed(world: World, gameSpeed: number, paused = false): void {
+export function setValleyWalkSpeed(
+  world: World,
+  gameSpeed: number,
+  paused = false,
+  runtime?: ValleyNavRuntime
+): void {
   const speed = navWalkSpeed(gameSpeed, paused);
   const agents = world.query<[NavAgentComponent]>([NavAgentComponent]);
-  for (const [, [agent]] of agents.iter()) {
-    agent.speed = speed;
+  for (const [entity, [agent]] of agents.iter()) {
+    agent.speed = runtime && isDrivenWalk(runtime, entity) ? speed * NAV_COMMUTE_FACTOR : speed;
   }
 }
 
@@ -295,9 +304,9 @@ function createWanderSystem(runtime: ValleyNavRuntime): System {
     const planner = runtime.planner;
     if (!planner) return;
     const paceDelta = deltaTime * runtime.pace;
-    runtime.planClock += paceDelta;
+    runtime.planClock += deltaTime;
     for (const [entity, since] of runtime.pendingSince) {
-      if (runtime.planClock - since > 2.5) {
+      if (runtime.planClock - since > PLAN_TIMEOUT_SECONDS) {
         runtime.pendingPlans.delete(entity);
         runtime.pendingSince.delete(entity);
       }
@@ -361,15 +370,17 @@ function createWanderSystem(runtime: ValleyNavRuntime): System {
             });
       waits.set(entity, pause.waitRemaining);
       ready.set(entity, pause.ready);
-      if (!pause.pickNext || runtime.pendingPlans.size > 0) continue;
+      const awaitingPlan = runtime.pendingPlans.has(entity) && !driveChanged;
+      if (!pause.pickNext || awaitingPlan) continue;
+      if (!driveDestination && wanderPlanPending(runtime)) continue;
       runtime.driveKeys.set(entity, driveKey);
 
-      const destination = drive && !drive.wander ? drive.destination : null;
+      const reserved = driveDestination && !stalled ? [] : reservedPathsFor(runtime, agents, entity);
       const requestId = planner.requestPlan(
         entity,
         [transform.position[0], transform.position[1], transform.position[2]],
-        reservedPathsFor(runtime, agents, entity),
-        destination
+        reserved,
+        driveDestination
       );
       runtime.pendingPlans.set(entity, requestId);
       runtime.pendingSince.set(entity, runtime.planClock);
@@ -381,4 +392,11 @@ function createWanderSystem(runtime: ValleyNavRuntime): System {
       agent.pathIndex = 0;
     }
   };
+}
+
+function wanderPlanPending(runtime: ValleyNavRuntime): boolean {
+  for (const entity of runtime.pendingPlans.keys()) {
+    if (!isDrivenWalk(runtime, entity)) return true;
+  }
+  return false;
 }

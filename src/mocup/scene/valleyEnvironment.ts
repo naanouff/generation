@@ -17,6 +17,7 @@ import {
 } from '../blockout/materials';
 import { rainPuddlesVisible, type RainPuddleHandle } from '../blockout/rainPuddles';
 import { attachEntityToScene } from '../blockout/spawn';
+import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
 import type { WeatherPrecipHandle } from '../blockout/weatherPrecip';
 import {
   applySkyClockMode,
@@ -40,6 +41,8 @@ import {
 import { skyClouds } from '../sky';
 import { weatherLook, type WeatherMode } from '../weather';
 
+const FIRE_LIGHT_LIFT = 0.48;
+
 export type ValleyEnvironment = {
   clock: SkyClock;
   gameOwnsClock: boolean;
@@ -49,6 +52,8 @@ export type ValleyEnvironment = {
   sunLight: DirectionalLightComponent | null;
   sunEntity: number | null;
   fireLight: PointLightComponent | null;
+  fireEntity: number | null;
+  fireLit: boolean;
   weatherPrecip: WeatherPrecipHandle | null;
   rainPuddles: RainPuddleHandle | null;
   settings: MockupSettings;
@@ -64,6 +69,8 @@ export function createValleyEnvironment(settings: MockupSettings): ValleyEnviron
     sunLight: null,
     sunEntity: null,
     fireLight: null,
+    fireEntity: null,
+    fireLit: false,
     weatherPrecip: null,
     rainPuddles: null,
     settings,
@@ -72,12 +79,11 @@ export function createValleyEnvironment(settings: MockupSettings): ValleyEnviron
 
 export function spawnValleyLights(
   env: ValleyEnvironment,
-  params: ProjectLoadParams,
-  fireY: number
+  params: ProjectLoadParams
 ): void {
   env.world = params.world;
   spawnSun(env, params);
-  spawnFireLight(env, params, fireY);
+  spawnFireLight(env, params);
 }
 
 export function tickValleyEnvironment(env: ValleyEnvironment, deltaTime: number): void {
@@ -92,9 +98,25 @@ export function applyValleyLighting(env: ValleyEnvironment): void {
     vec3.set(env.sunLight.color, lighting.sunColor[0], lighting.sunColor[1], lighting.sunColor[2]);
   }
   if (env.fireLight) {
-    env.fireLight.intensity = lighting.fireIntensity;
+    env.fireLight.intensity = env.fireLit ? lighting.fireIntensity : 0;
     vec3.set(env.fireLight.color, lighting.fireColor[0], lighting.fireColor[1], lighting.fireColor[2]);
   }
+}
+
+export function followFireLight(
+  env: ValleyEnvironment,
+  field: ValleyHeightfield,
+  fire: { x: number; z: number } | null
+): void {
+  const transform =
+    env.fireEntity === null ? null : env.world?.getComponent(env.fireEntity, TransformComponent);
+  if (fire && transform) {
+    vec3.set(transform.position, fire.x, sampleValleyHeight(field, fire.x, fire.z) + FIRE_LIGHT_LIFT, fire.z);
+    transform.updateLocalTransform();
+  }
+  if (env.fireLit === (fire !== null)) return;
+  env.fireLit = fire !== null;
+  applyValleyLighting(env);
 }
 
 export function applyReadableSun(env: ValleyEnvironment): void {
@@ -241,13 +263,11 @@ function spawnSun(env: ValleyEnvironment, params: ProjectLoadParams): void {
   env.sunEntity = entity;
 }
 
-function spawnFireLight(env: ValleyEnvironment, params: ProjectLoadParams, fireY: number): void {
+function spawnFireLight(env: ValleyEnvironment, params: ProjectLoadParams): void {
   const entity = params.world.createEntity();
   const transform = new TransformComponent();
-  vec3.set(transform.position, 0, fireY, 0);
-  transform.updateLocalTransform();
   const light = new PointLightComponent({
-    intensity: lightingForHour(env.clock.hour).fireIntensity,
+    intensity: 0,
     range: 14,
     shadowsEnabled: false,
   });
@@ -256,6 +276,7 @@ function spawnFireLight(env: ValleyEnvironment, params: ProjectLoadParams, fireY
   params.world.addComponent(entity, new NameComponent('FireLight'));
   attachEntityToScene(params.scene, params.world, entity);
   env.fireLight = light;
+  env.fireEntity = entity;
 }
 
 function mixChannel(from: number, to: number, t: number): number {

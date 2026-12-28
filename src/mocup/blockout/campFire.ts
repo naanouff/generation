@@ -1,14 +1,15 @@
 import {
   Material,
   PrimitiveFactory,
+  TransformComponent,
   type ResourceManager,
   type Scene,
+  type SceneNode,
   type ShaderGraph,
   type World,
 } from '@naanouff/w3dts-core';
 import { type ParticleGraph, type ParticleGraphNode } from '@naanouff/w3dts-particles';
 import { vec3 } from 'gl-matrix';
-import { CAMP } from '../layout';
 import { particleFlowGraph, particleNode as node, spawnParticleEmitter } from './particleEmitters';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
@@ -30,13 +31,13 @@ export function campFireGraphs(): { flame: ParticleGraph; smoke: ParticleGraph }
   };
 }
 
-export function campFireEmitterPoses(groundY: number): {
+export function campFireEmitterPoses(fire: CampFireEmitterPose): {
   flame: CampFireEmitterPose;
   smoke: CampFireEmitterPose;
 } {
   return {
-    flame: { x: CAMP.fire.x, y: groundY + CAMP_FIRE_FLAME_LIFT, z: CAMP.fire.z },
-    smoke: { x: CAMP.fire.x, y: groundY + CAMP_FIRE_SMOKE_LIFT, z: CAMP.fire.z },
+    flame: { x: fire.x, y: fire.y + CAMP_FIRE_FLAME_LIFT, z: fire.z },
+    smoke: { x: fire.x, y: fire.y + CAMP_FIRE_SMOKE_LIFT, z: fire.z },
   };
 }
 
@@ -60,29 +61,51 @@ export function createCampFireParticleMaterialOptions(graph: ShaderGraph) {
   };
 }
 
+export type CampFireHandle = {
+  follow: (fire: { x: number; z: number } | null) => void;
+};
+
 export function spawnCampFire(
   scene: Scene,
   world: World,
   resourceManager: ResourceManager,
   graph: ShaderGraph,
   field: ValleyHeightfield
-): void {
-  const ground = sampleValleyHeight(field, CAMP.fire.x, CAMP.fire.z);
-  const poses = campFireEmitterPoses(ground);
+): CampFireHandle {
   const graphs = campFireGraphs();
   const mesh = PrimitiveFactory.createQuad();
   resourceManager.uploadMesh(mesh);
   const material = new Material(createCampFireParticleMaterialOptions(graph));
   resourceManager.uploadMaterial(material);
-
-  spawnParticleEmitter(scene, world, 'CampFireFlame', mesh, material, graphs.flame, {
-    ...poses.flame,
+  const start = campFireEmitterPoses({ x: 0, y: 0, z: 0 });
+  const flame = spawnParticleEmitter(scene, world, 'CampFireFlame', mesh, material, graphs.flame, {
+    ...start.flame,
     maxParticles: CAMP_FIRE_FLAME_COUNT,
   });
-  spawnParticleEmitter(scene, world, 'CampFireSmoke', mesh, material, graphs.smoke, {
-    ...poses.smoke,
+  const smoke = spawnParticleEmitter(scene, world, 'CampFireSmoke', mesh, material, graphs.smoke, {
+    ...start.smoke,
     maxParticles: CAMP_FIRE_SMOKE_COUNT,
   });
+  flame.emitter.enabled = false;
+  smoke.emitter.enabled = false;
+
+  return {
+    follow(fire) {
+      flame.emitter.enabled = fire !== null;
+      smoke.emitter.enabled = fire !== null;
+      if (!fire) return;
+      const poses = campFireEmitterPoses({ ...fire, y: sampleValleyHeight(field, fire.x, fire.z) });
+      moveNode(world, flame.node, poses.flame);
+      moveNode(world, smoke.node, poses.smoke);
+    },
+  };
+}
+
+function moveNode(world: World, node: SceneNode, to: CampFireEmitterPose): void {
+  const transform = world.getComponent(node.entityId, TransformComponent);
+  if (!transform) return;
+  vec3.set(transform.position, to.x, to.y, to.z);
+  transform.updateLocalTransform();
 }
 
 function flameGraph(): ParticleGraph {

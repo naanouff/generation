@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_DAY_SECONDS } from '../../src/game/clock';
-import { assignJob, createColony, stocksOf, withStocks } from '../../src/game/colony';
+import { assignJob, stocksOf, withStocks } from '../../src/game/colony';
 import { dispatchCommand, stepGame } from '../../src/game/kernel/runner';
 import { startConstruction } from '../../src/game/construction';
 import { setPlacementTerrain } from '../../src/game/systems/placement';
-import { createGame, tickGame } from '../../src/game/step';
+import { tickGame } from '../../src/game/step';
+import { createSettledColony, createSettledGame } from '../support/settledCamp';
 
 describe('simulation kernel', () => {
   it('emits personDied and pauses with death when a tick kills an inhabitant', () => {
     const colony = {
-      ...createGame(4),
-      people: createGame(4).people.map((person, index) =>
+      ...createSettledGame(4),
+      people: createSettledGame(4).people.map((person, index) =>
         index === 0 ? { ...person, health: 0.4, hunger: 40, cold: 40 } : person
       ),
     };
@@ -26,8 +27,9 @@ describe('simulation kernel', () => {
   });
 
   it('emits dilemmaAnnounced and pauses with event when the cold snap is announced', () => {
-    const colony = createGame(7);
-    const announceDay = colony.coldSnap.startDay - 1;
+    const start = createSettledGame(7);
+    const announceDay = start.coldSnap.startDay - 1;
+    const colony = { ...start, day: announceDay - 1 };
     const hoursToAnnounce = (announceDay - colony.day) * 24 + (24 - colony.hour);
     const seconds = GAME_DAY_SECONDS * (hoursToAnnounce / 24);
 
@@ -42,7 +44,7 @@ describe('simulation kernel', () => {
   });
 
   it('keeps tickGame as a facade over stepGame', () => {
-    const colony = createGame(11);
+    const colony = createSettledGame(11);
     const ticked = tickGame(colony, GAME_DAY_SECONDS);
     const stepped = stepGame(colony, GAME_DAY_SECONDS);
 
@@ -51,7 +53,7 @@ describe('simulation kernel', () => {
   });
 
   it('starts a new seed when restart is requested without a seed', () => {
-    const colony = createGame(7);
+    const colony = createSettledGame(7);
     const restarted = dispatchCommand(colony, { type: 'restart' }).colony;
 
     expect(restarted.seed).not.toBe(colony.seed);
@@ -59,7 +61,7 @@ describe('simulation kernel', () => {
   });
 
   it('replays the same seed when restart is given that seed', () => {
-    const colony = createGame(7);
+    const colony = createSettledGame(7);
     const restarted = dispatchCommand({ ...colony, day: 12 }, { type: 'restart', seed: 7 }).colony;
 
     expect(restarted.seed).toBe(7);
@@ -72,7 +74,7 @@ describe('simulation kernel', () => {
       riverDistance: () => 20,
       onCampBank: () => true,
     });
-    let colony = withStocks(createGame(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
+    let colony = withStocks(createSettledGame(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
     colony = startConstruction(colony, 'hut', { x: -7.5, z: -8.5, yaw: 0 });
     colony = startConstruction(colony, 'hut', { x: -9.2, z: 8.4, yaw: 0 });
     colony = assignJob(colony, 'building', 4);
@@ -98,7 +100,7 @@ describe('simulation kernel', () => {
 
   it('ignores a speed command while a dilemma is waiting for a choice', () => {
     const colony = {
-      ...createColony(7),
+      ...createSettledColony(7),
       paused: true,
       pauseReason: 'event' as const,
       coldSnap: { startDay: 8, announced: true, choice: null },
@@ -112,7 +114,7 @@ describe('simulation kernel', () => {
   });
 
   it('applies an eventChoice command and resumes after a dilemma', () => {
-    let colony = createColony(7);
+    let colony = createSettledColony(7);
     colony = {
       ...colony,
       day: colony.coldSnap.startDay - 1,

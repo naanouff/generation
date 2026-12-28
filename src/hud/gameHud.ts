@@ -1,6 +1,8 @@
 import type { GameCommand } from '../game/step';
 import type { Colony } from '../game/colony';
+import { RESOURCE_IDS } from '../game/model/resources';
 import { JOB_ICONS, JOB_LABELS } from '../gameView/jobLabels';
+import { structureLabel } from '../gameView/structureLabels';
 import { selectInspectView, type SelectionTarget } from '../gameView/selection';
 import { iconMarkup, paintIcons } from './icons';
 import { selectHudView, type HudView } from './hudView';
@@ -37,18 +39,6 @@ const AGE_LABELS = {
   child: 'enfant',
 } as const;
 
-const BUILD_ICONS: Record<string, string> = {
-  hut: 'house',
-  dryer: 'package',
-  warehouse: 'warehouse',
-};
-
-const BUILD_LABELS: Record<string, string> = {
-  hut: 'Hutte',
-  dryer: 'Séchoir',
-  warehouse: 'Entrepôt',
-};
-
 export function mountGameHud(
   onCommand: (command: GameCommand) => void,
   onSelection: (target: SelectionTarget | null) => void = () => undefined,
@@ -62,10 +52,7 @@ export function mountGameHud(
   const day = required<HTMLElement>('#hud-day-label');
   const hour = required<HTMLElement>('#hud-hour-label');
   const temp = required<HTMLElement>('#hud-temp-label');
-  const fresh = required<HTMLElement>('#hud-fresh');
-  const dried = required<HTMLElement>('#hud-dried');
-  const wood = required<HTMLElement>('#hud-wood');
-  const stone = required<HTMLElement>('#hud-stone');
+  const stocks = new Map(RESOURCE_IDS.map((id) => [id, required<HTMLElement>(`#hud-${id}`)]));
   const jobs = required<HTMLElement>('#hud-jobs');
   const people = required<HTMLElement>('#hud-people');
   const build = required<HTMLElement>('#hud-build');
@@ -92,10 +79,7 @@ export function mountGameHud(
   let lastDay = '';
   let lastHour = '';
   let lastTemp = '';
-  let lastWood = '';
-  let lastStone = '';
-  let lastFresh = '';
-  let lastDried = '';
+  const lastStocks = new Map<string, string>();
   let lastSpeed = '';
   let lastDraftActions = '';
 
@@ -141,18 +125,12 @@ export function mountGameHud(
         lastTemp = value;
       });
       temp.parentElement?.setAttribute('title', `Dehors ${Math.round(view.outdoorTempC)} °C`);
-      setText(wood, `${formatQty(view.stocks.wood)} / ${formatQty(view.capacities.wood)}`, lastWood, (value) => {
-        lastWood = value;
-      });
-      setText(stone, `${formatQty(view.stocks.stone)} / ${formatQty(view.capacities.stone)}`, lastStone, (value) => {
-        lastStone = value;
-      });
-      setText(fresh, `${formatQty(view.stocks.fresh)} / ${formatQty(view.capacities.fresh)}`, lastFresh, (value) => {
-        lastFresh = value;
-      });
-      setText(dried, `${formatQty(view.stocks.dried)} / ${formatQty(view.capacities.dried)}`, lastDried, (value) => {
-        lastDried = value;
-      });
+      for (const [id, node] of stocks) {
+        const label = `${formatQty(view.stocks[id])} / ${formatQty(view.capacities[id])}`;
+        setText(node, label, lastStocks.get(id) ?? '', (value) => {
+          lastStocks.set(id, value);
+        });
+      }
 
       const speedKey = `${view.paused}:${view.speed}`;
       if (speedKey !== lastSpeed) {
@@ -174,7 +152,7 @@ export function mountGameHud(
       const peopleKey = view.people
         .map((person) =>
           person.alive
-            ? `${person.id}:${Math.round(person.hunger)}:${Math.round(person.cold)}:${Math.round(person.health)}:${Math.round(person.feltTempC)}:${person.job}`
+            ? `${person.id}:${Math.round(person.hunger)}:${Math.round(person.thirst)}:${Math.round(person.cold)}:${Math.round(person.health)}:${Math.round(person.feltTempC)}:${person.job}`
             : `${person.id}:dead`
         )
         .join('|');
@@ -273,6 +251,7 @@ function personRow(person: HudView['people'][number]): HTMLElement {
     </div>
     <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink/80">
       <span class="inline-flex items-center gap-0.5" title="Faim">${iconMarkup('utensils', 'size-3.5')}${Math.round(person.hunger)}</span>
+      <span class="inline-flex items-center gap-0.5" title="Soif">${iconMarkup('droplet', 'size-3.5')}${Math.round(person.thirst)}</span>
       <span class="inline-flex items-center gap-0.5" title="Froid">${iconMarkup('snowflake', 'size-3.5')}${Math.round(person.cold)}</span>
       <span class="inline-flex items-center gap-0.5" title="Santé">${iconMarkup('heart', 'size-3.5')}${Math.round(person.health)}</span>
       <span class="inline-flex items-center gap-0.5" title="Température ressentie">${iconMarkup('thermometer', 'size-3.5')}${Math.round(person.feltTempC)}°</span>
@@ -315,12 +294,12 @@ function buildButton(
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'hud-btn w-full justify-start gap-1.5 px-2';
-  const label = BUILD_LABELS[building.kind] ?? building.kind;
+  const { name: label, icon } = structureLabel(building.kind);
   const stone = building.stoneCost > 0 ? ` · ${building.stoneCost} pierre` : '';
   button.title = `${label} · ${building.woodCost} bois${stone} · ${building.points} pts`;
   button.setAttribute('aria-label', button.title);
   button.setAttribute('aria-pressed', active ? 'true' : 'false');
-  button.innerHTML = `${iconMarkup(BUILD_ICONS[building.kind] ?? 'hammer')}<span class="inline-flex items-center gap-0.5">${iconMarkup('tree-pine', 'size-3.5')}${building.woodCost}</span>${
+  button.innerHTML = `${iconMarkup(icon)}<span class="inline-flex items-center gap-0.5">${iconMarkup('tree-pine', 'size-3.5')}${building.woodCost}</span>${
     building.stoneCost > 0
       ? `<span class="inline-flex items-center gap-0.5">${iconMarkup('mountain', 'size-3.5')}${building.stoneCost}</span>`
       : ''

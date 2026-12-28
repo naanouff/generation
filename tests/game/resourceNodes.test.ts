@@ -3,7 +3,6 @@ import { BALANCE } from '../../src/game/balance';
 import {
   addStock,
   assignJob,
-  createColony,
   stocksOf,
   withStocks,
 } from '../../src/game/colony';
@@ -11,13 +10,14 @@ import { GAME_DAY_SECONDS } from '../../src/game/clock';
 import { RESOURCE_DEFS } from '../../src/game/model/resources';
 import { RESOURCE_NODE_DEFS } from '../../src/game/model/resourceNodes';
 import { createValleyResourceNodes } from '../../src/game/model/valleyNodesPreset';
-import { createGame, tickGame } from '../../src/game/step';
+import { tickGame } from '../../src/game/step';
 import {
   harvestNode,
   refreshSeasonalNodes,
   selectHarvestTarget,
   stepHarvesting,
 } from '../../src/game/systems/harvesting';
+import { createSettledColony, createSettledGame } from '../support/settledCamp';
 
 describe('resource node contracts', () => {
   it('exposes stone as a non-food material and catalogues trees, stone, berries, mushrooms, and carrots', () => {
@@ -39,7 +39,7 @@ describe('resource node contracts', () => {
   });
 
   it('creates a camp-bank harvest layout with remaining amounts and capped starting piles', () => {
-    const colony = createColony(4);
+    const colony = createSettledColony(4);
     const nodes = colony.resourceNodes;
     expect(nodes.filter((node) => node.kind === 'broadleaf_tree' || node.kind === 'fir_tree').length).toBeGreaterThanOrEqual(15);
     expect(nodes.filter((node) => node.kind === 'berry_bush').length).toBeGreaterThanOrEqual(6);
@@ -50,15 +50,15 @@ describe('resource node contracts', () => {
     expect(createValleyResourceNodes()).toHaveLength(nodes.length);
 
     expect(colony.structures.find((structure) => structure.id === 'storage:wood')?.kind).toBe('wood_pile');
-    expect(colony.structures.find((structure) => structure.id === 'storage:stone')?.stored?.stone ?? 0).toBe(0);
-    expect(stocksOf(colony).stone).toBe(0);
+    expect(colony.structures.find((structure) => structure.id === 'storage:stone')?.stored?.stone).toBe(BALANCE.startStone);
+    expect(stocksOf(colony).stone).toBe(BALANCE.startStone);
     expect(stocksOf(colony).wood).toBe(BALANCE.startWood);
   });
 });
 
 describe('spatial harvesting', () => {
   it('depletes a tree to 0 wood and removes it, and removes a carrot patch the same way', () => {
-    let colony = createColony(1);
+    let colony = createSettledColony(1);
     const tree = colony.resourceNodes.find((node) => node.kind === 'broadleaf_tree')!;
     colony = harvestNode(colony, tree.id, 15);
     expect(colony.resourceNodes.find((node) => node.id === tree.id)).toBeUndefined();
@@ -70,7 +70,7 @@ describe('spatial harvesting', () => {
   });
 
   it('leaves a harvested berry bush in place at 0 and refills it at the next late summer', () => {
-    let colony = createColony(1);
+    let colony = createSettledColony(1);
     const bush = colony.resourceNodes.find((node) => node.kind === 'berry_bush')!;
     colony = harvestNode(colony, bush.id, 8);
     const emptied = colony.resourceNodes.find((node) => node.id === bush.id);
@@ -85,7 +85,7 @@ describe('spatial harvesting', () => {
   });
 
   it('keeps a harvested berry bush empty on the next late-summer day of the same season', () => {
-    let colony = createGame(1);
+    let colony = createSettledGame(1);
     const bush = colony.resourceNodes.find((node) => node.kind === 'berry_bush')!;
     colony = harvestNode(colony, bush.id, 8);
     colony = tickGame(colony, GAME_DAY_SECONDS);
@@ -94,7 +94,7 @@ describe('spatial harvesting', () => {
   });
 
   it('makes mushrooms gatherable only in autumn and refills them then', () => {
-    let colony = createColony(1);
+    let colony = createSettledColony(1);
     colony = refreshSeasonalNodes(colony, 'lateSummer');
     const patch = colony.resourceNodes.find((node) => node.kind === 'mushroom_patch')!;
     expect(selectHarvestTarget(colony, 'gathering', 'lateSummer')?.kind).not.toBe('mushroom_patch');
@@ -110,7 +110,7 @@ describe('spatial harvesting', () => {
   });
 
   it('prefers the priority node when it matches the job, otherwise the nearest valid node', () => {
-    let colony = createColony(2);
+    let colony = createSettledColony(2);
     const trees = colony.resourceNodes.filter((node) => node.kind === 'broadleaf_tree' || node.kind === 'fir_tree');
     const nearest = selectHarvestTarget(colony, 'wood', 'lateSummer');
     expect(nearest).not.toBeNull();
@@ -121,7 +121,7 @@ describe('spatial harvesting', () => {
   });
 
   it('stops harvesting a resource when storage for that resource is full', () => {
-    let colony = withStocks(createColony(1), { wood: 45, fresh: 20, dried: 0, stone: 0 });
+    let colony = withStocks(createSettledColony(1), { wood: 45, fresh: 20, dried: 0, stone: 0 });
     colony = assignJob(colony, 'wood', 1);
     const before = colony.resourceNodes.find((node) => node.kind === 'broadleaf_tree')!.remaining;
     colony = stepHarvesting(colony, 1);

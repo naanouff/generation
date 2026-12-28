@@ -69,18 +69,18 @@ describe('construction ghost', () => {
     const topY = bottomY + HUT_WORLD_HEIGHT;
 
     ghosts.setDraft({ kind: 'hut', x, z, yaw: 0, valid: false }, field);
-    ghosts.setSite({ kind: 'hut', progress: 0, x, z, yaw: 0 }, undefined, { node: ghosts.dryer, scale: 1 });
+    ghosts.setSites([{ id: 'hut:0', kind: 'hut', progress: 0, x, z, yaw: 0 }]);
 
-    const hutMat = world.getComponent(ghosts.hut.entityId, RenderableComponent)?.material;
+    const hutMat = world.getComponent(ghosts.siteGhosts.get('hut:0')!.entityId, RenderableComponent)?.material;
     expect(hutMat?.properties.get('fillY')).toBeCloseTo(bottomY + HUT_WORLD_HEIGHT * 0.08);
     expect(hutMat?.properties.get('baseColor')).toEqual([0.96, 0.88, 0.7, 0.46]);
 
-    ghosts.setSite({ kind: 'hut', progress: 1, x, z, yaw: 0 }, undefined, { node: ghosts.dryer, scale: 1 });
+    ghosts.setSites([{ id: 'hut:0', kind: 'hut', progress: 1, x, z, yaw: 0 }]);
     expect(hutMat?.properties.get('fillY')).toBeCloseTo(topY);
 
-    ghosts.setSite(null, undefined, { node: ghosts.dryer, scale: 1 });
+    ghosts.setSites([]);
     ghosts.setDraft({ kind: 'hut', x, z, yaw: 0, valid: true }, field);
-    const draftMat = world.getComponent(ghosts.draftHut.entityId, RenderableComponent)?.material;
+    const draftMat = world.getComponent(ghosts.drafts.get('hut')!.entityId, RenderableComponent)?.material;
     expect(draftMat?.properties.get('fillY')).toBe(999);
   });
 });

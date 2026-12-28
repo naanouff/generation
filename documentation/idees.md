@@ -121,6 +121,14 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Relier la terre du terrain aux chemins fortement empruntés par les habitants | livré — `TCH`, [gameplay/usure-chemins.md](gameplay/usure-chemins.md), [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md) |
 | P1 | Remplacer le prisme de poste par une icône, et ouvrir une mini-fiche au survol ou à la sélection | livré — `ICA`, [gameplay/icones-activite.md](gameplay/icones-activite.md), [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md) |
 | P1 | Banque d’animation commune et locomotion à états : marche, course, virage, attentes, gestes de cueillette et de bois | livré — `BAN`, [gameplay/banque-animation.md](gameplay/banque-animation.md), [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md) |
+| P0 | Nouveau départ : une femme et un homme, sans hutte ni feu ; feu constructible en bois et pierre | livré, à relire — [gameplay/depart-couple.md](gameplay/depart-couple.md) |
+| P0 | Besoin en eau : ressource, soif, poste, puits | livré, à relire — [gameplay/depart-couple.md](gameplay/depart-couple.md) |
+| P0 | Agents bloqués, trajets trop longs à x4, travailleurs superposés | livré, à relire — [gameplay/depart-couple.md](gameplay/depart-couple.md) |
+| P1 | Faire grandir le camp pendant la saison : arrivées ou naissances avant le bilan | écarté le 28 déc. 2026 — le camp reste à deux jusqu’au bilan de printemps |
+| P2 | Clairière de départ sans la trace des anciennes huttes | plus tard |
+| P2 | Modèle d’auteur du puits, à la place de l’assemblage provisoire | plus tard |
+| P1 | Variété d’abris : chaque hutte posée prend `r8-h1`, `r8-h2` ou `r8-h3`, fantôme aligné, abris de départ inchangés | spécifié — `VAB`, code en attente, [gameplay/variete-abris.md](gameplay/variete-abris.md), [gameplay/sprint-variete-abris.md](gameplay/sprint-variete-abris.md) ; plan parent [gameplay/camp-organique.md](gameplay/camp-organique.md) |
+| P2 | Spike d’enveloppe gproc : un GLB `r8` en graphe identité (`MeshAsset`), capture DA indiscernable, sans MeshLOD | plus tard — après `VAB` ; pas d’ajout de `@naanouff/w3dts-gproc` tant que le spike n’est pas demandé ; [gameplay/camp-organique.md](gameplay/camp-organique.md) |
 | P1 | Synchroniser la lecture des clips de marche et de course avec la vitesse au sol, sans changer la nav | livré — foulée calée sur le déplacement, [gameplay/banque-animation.md](gameplay/banque-animation.md) |
 | P1 | Couche IK des mains pour tenir hache et panier, outils provisoires | livré — dans `BAN`, [gameplay/banque-animation.md](gameplay/banque-animation.md) |
 | P1 | Stocks physiquement portés par les marcheurs, avec capacité individuelle | plus tard — hors `ICA` ; la mini-fiche lira le portage quand la règle existera |
@@ -153,6 +161,13 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Sauvegarde d’une partie longue | plus tard |
 | P1 | Territoire local à organiser : champs, bois, pierre, implantation | en partie dans `PLG` — implantation libre, bois, pierre, flore sauvage ; champs et pêche plus tard |
 | P1 | Zone de déboisement ou de récolte dessinée à la main | plus tard — `selectHarvestTarget` prépare le branchement ; hors sprint `PLG` |
+| P2 | Champs dessinés, procéduraux, calés sur le terrain : terre peinte, plants `r8` instanciés | plus tard — sédentarisation ; [gameplay/camp-organique.md](gameplay/camp-organique.md) |
+| P2 | Zone de reboisement dessinée, jeunes arbres instanciés sur le relief | plus tard — même geste que le déboisement dessiné ; [gameplay/camp-organique.md](gameplay/camp-organique.md) |
+| P2 | Palissades, murets et murs procéduraux suivant une polyligne et le heightfield | plus tard — ères ; pieu d’auteur au palier DA, pas un cylindre gris ; [gameplay/camp-organique.md](gameplay/camp-organique.md) |
+| P2 | Végétation et ressources qui suivent saisons et météo, sans perdre l’instancing GPU | plus tard — lots déjà en place, herbe et météo encore partielles ; [gameplay/camp-organique.md](gameplay/camp-organique.md) |
+| P2 | Zone d’habitat peinte, fondations posées par les habitants | hors tranche — pas l’étape 2 ; pose joueur conservée |
+| P2 | Morphing de volume entre huttes voisines, kit de pièces, outil monuments | hors tranche — kit éventuel en étape 4 ou 5 |
+| P2 | Habitat qui change d’aspect avec la densité ou le rang | hors tranche — hors étape 2 |
 | P2 | Placement libre des bâtiments | livré — `PLG` |
 | P2 | Pêche, peaux, métiers au-delà des postes | plus tard |
 

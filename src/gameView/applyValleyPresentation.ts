@@ -1,13 +1,12 @@
 import { TransformComponent, type World } from '@naanouff/w3dts-core';
 import type { SceneNode } from '@naanouff/w3dts-core';
 import type { ColonyView } from './colonyView';
-import { fireRallyPoint, jobPostPoint } from './jobPosts';
+import type { GroundPoint } from './jobPosts';
 import { hutDoorFromHome, hutDoorPoint, nightStay } from './hutStay';
-import { nearestCampNavPoint } from '../mocup/blockout/valleyNavMesh';
+import { campWorkSpot } from '../mocup/blockout/valleyNavMesh';
 import type { InhabitantDrive } from '../mocup/navRuntime';
 import { CAMP } from '../mocup/layout';
 import { characterScaleForModel } from '../mocup/blockout/inhabitantModels';
-import { applyMeshVisibility } from '../mocup/blockout/meshVisibility';
 import { sampleValleyHeight, type ValleyHeightfield } from '../mocup/blockout/valleyHeight';
 import { workClipFor } from './inhabitantClip';
 import { InhabitantIkComponent } from '../mocup/blockout/inhabitantIk';
@@ -17,18 +16,11 @@ export type ValleyPresentationHandles = {
   world: World;
   field: ValleyHeightfield;
   inhabitantEntities: readonly number[];
-  huts: ReadonlyArray<{ node: SceneNode; scale: number }>;
   wood: { node: SceneNode; scale: number };
   food: { node: SceneNode; scale: number };
-  dryer: { node: SceneNode; scale: number };
   ghost: {
-    setSite?: (
-      site: ColonyView['site'],
-      hut: { node: SceneNode; scale: number } | undefined,
-      dryer: { node: SceneNode; scale: number }
-    ) => void;
-    setSites?: (sites: ColonyView['sites']) => void;
-    setDraft?: (
+    setSites: (sites: ColonyView['sites']) => void;
+    setDraft: (
       draft: { kind: string; x: number; z: number; yaw: number; valid: boolean } | null,
       field: ValleyHeightfield
     ) => void;
@@ -43,16 +35,14 @@ export function applyValleyPresentation(
   handles: ValleyPresentationHandles,
   view: ColonyView
 ): { drives: Map<number, InhabitantDrive>; visible: boolean[] } {
-  setShown(handles.world, handles.huts[2], false);
-  setShown(handles.world, handles.dryer, false);
   scaleProp(handles.world, handles.wood, view.woodScale);
   scaleProp(handles.world, handles.food, view.foodScale);
-  if (handles.ghost.setSites) handles.ghost.setSites(view.sites);
-  else handles.ghost.setSite?.(view.site, handles.huts[2], handles.dryer);
-  handles.ghost.setDraft?.(handles.draft ?? null, handles.field);
+  handles.ghost.setSites(view.sites);
+  handles.ghost.setDraft(handles.draft ?? null, handles.field);
 
   const drives = new Map<number, InhabitantDrive>();
   const visible: boolean[] = [];
+  const takenSpots = new Map<string, number>();
   view.people.forEach((person, index) => {
     const entity = handles.inhabitantEntities[index];
     if (entity === undefined) {
@@ -113,20 +103,12 @@ export function applyValleyPresentation(
       showDriveTool(handles.world, entity, drive);
       return;
     }
-    const point =
-      person.intent.kind === 'hut'
-        ? home
-          ? hutDoorFromHome(home, person.hutSlot, person.intent.hutIndex)
-          : hutDoorPoint(person.intent.hutIndex, person.hutSlot)
-        : person.intent.kind === 'fire'
-          ? fireRallyPoint()
-          : person.intent.kind === 'node'
-            ? nodePoint(handles, person.intent.id)
-            : person.intent.kind === 'site' && view.site
-              ? nearestCampNavPoint(view.site.x, view.site.z)
-              : person.intent.kind === 'post'
-                ? jobPostPoint(person.intent.job)
-                : fireRallyPoint();
+    const place = person.intent.kind === 'hut' ? null : workPlace(handles, view, person.intent);
+    const point = place
+      ? nextSpot(takenSpots, place)
+      : home
+        ? hutDoorFromHome(home, person.hutSlot, homeIndex ?? 0)
+        : hutDoorPoint(homeIndex ?? 0, person.hutSlot);
     const drive = liveDrive(
       handles,
       person,
@@ -134,6 +116,7 @@ export function applyValleyPresentation(
       [point.x, sampleValleyHeight(handles.field, point.x, point.z), point.z],
       false
     );
+    if (place) drive.lookAt = place;
     drives.set(entity, drive);
     showDriveTool(handles.world, entity, drive);
   });
@@ -192,23 +175,22 @@ function liveDrive(
   };
 }
 
-function nodePoint(
+function workPlace(
   handles: ValleyPresentationHandles,
-  id: string
-): { x: number; z: number } {
-  const point = handles.nodePoint?.(id);
-  if (!point) return fireRallyPoint();
-  return nearestCampNavPoint(point.x, point.z);
+  view: ColonyView,
+  intent: ColonyView['people'][number]['intent']
+): GroundPoint {
+  if (intent.kind === 'node') return handles.nodePoint?.(intent.id) ?? view.rally;
+  if (intent.kind === 'site' && view.site) return { x: view.site.x, z: view.site.z };
+  if (intent.kind === 'post') return intent.place;
+  return view.rally;
 }
 
-function setShown(
-  world: World,
-  prop: { node: SceneNode; scale: number } | undefined,
-  visible: boolean
-): void {
-  if (!prop) return;
-  scaleProp(world, prop, visible ? 1 : 0);
-  applyMeshVisibility(world, prop.node, visible);
+function nextSpot(taken: Map<string, number>, place: GroundPoint): GroundPoint {
+  const key = `${place.x},${place.z}`;
+  const slot = taken.get(key) ?? 0;
+  taken.set(key, slot + 1);
+  return campWorkSpot(place.x, place.z, slot);
 }
 
 function scaleProp(

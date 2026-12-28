@@ -11,7 +11,7 @@ import {
 import { outdoorTempC } from '../game/climate';
 import { feltTempC } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
-import type { Stocks } from '../game/model/resources';
+import { RESOURCE_IDS, type Stocks } from '../game/model/resources';
 import { isConstructibleArchetype, STRUCTURE_DEFS } from '../game/model/structures';
 import { canStartConstruction } from '../game/systems/buildings';
 import { pendingDilemma } from '../game/systems/events';
@@ -31,6 +31,7 @@ export type HudPersonView = {
   alive: boolean;
   job: Job | null;
   hunger: number;
+  thirst: number;
   cold: number;
   health: number;
   feltTempC: number;
@@ -98,12 +99,9 @@ export function selectHudView(colony: Colony): HudView {
     paused: colony.paused,
     speed: colony.speed,
     stocks: stocksOf(colony),
-    capacities: {
-      fresh: storageCapacityOf(colony, 'fresh'),
-      dried: storageCapacityOf(colony, 'dried'),
-      wood: storageCapacityOf(colony, 'wood'),
-      stone: storageCapacityOf(colony, 'stone'),
-    },
+    capacities: Object.fromEntries(
+      RESOURCE_IDS.map((id) => [id, storageCapacityOf(colony, id)])
+    ) as Stocks,
     jobs: JOBS.filter((job) => modifiers.unlockedJobs.has(job)).map((job) => ({
       id: job,
       assigned: colony.assignments[job],
@@ -117,6 +115,7 @@ export function selectHudView(colony: Colony): HudView {
       alive: person.alive,
       job: person.job,
       hunger: person.hunger,
+      thirst: person.thirst,
       cold: person.cold,
       health: person.health,
       feltTempC: feltTempC(colony, person),

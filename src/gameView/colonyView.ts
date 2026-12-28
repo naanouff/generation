@@ -1,5 +1,7 @@
 import { isWorkHour, seasonForDay } from '../game/clock';
 import {
+  fireLitOf,
+  fireOf,
   standingCount,
   standingHousing,
   stocksOf,
@@ -7,7 +9,7 @@ import {
   type Job,
   type Person,
 } from '../game/colony';
-import { hutIndexOf, hutSlotOf } from '../game/heat';
+import { hutIndexOf, hutSlotOf, jobPlace, rallyPoint } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
 import { structureDef } from '../game/model/structures';
 import { selectHarvestTarget } from '../game/systems/harvesting';
@@ -17,7 +19,7 @@ export type WeatherView = 'clear' | 'rain' | 'fog' | 'snow';
 export type PersonActivity = Job | 'idle' | 'sleep' | 'hidden';
 
 export type PersonIntent =
-  | { kind: 'post'; job: Job }
+  | { kind: 'post'; job: Job; place: { x: number; z: number } }
   | { kind: 'node'; id: string }
   | { kind: 'site' }
   | { kind: 'fire' }
@@ -41,8 +43,8 @@ export type ColonyView = {
   woodScale: number;
   foodScale: number;
   hutCount: number;
-  dryerBuilt: boolean;
-  warehouseBuilt: boolean;
+  fire: { x: number; z: number } | null;
+  rally: { x: number; z: number };
   site: { id: string; kind: string; progress: number; x: number; z: number; yaw: number } | null;
   sites: Array<{ id: string; kind: string; progress: number; x: number; z: number; yaw: number }>;
   homes: Array<{ x: number; z: number; yaw: number }>;
@@ -71,8 +73,8 @@ export function colonyView(colony: Colony): ColonyView {
     woodScale: stockScale(stocks.wood, 25),
     foodScale: stockScale(stocks.fresh + stocks.dried, 20),
     hutCount: standingCount(colony, 'hut'),
-    dryerBuilt: standingCount(colony, 'dryer') > 0,
-    warehouseBuilt: standingCount(colony, 'warehouse') > 0,
+    fire: fireLitOf(colony) ? fireOf(colony)!.position : null,
+    rally: rallyPoint(colony),
     site: sites[0] ?? null,
     sites,
     homes: standingHousing(colony).map((home) => ({
@@ -143,7 +145,7 @@ function workIntent(colony: Colony, job: Job): PersonIntent {
   if (job === 'building' && colony.structures.some((structure) => structure.state === 'site')) {
     return { kind: 'site' };
   }
-  return { kind: 'post', job };
+  return { kind: 'post', job, place: jobPlace(colony, job) };
 }
 
 function weatherFor(colony: Colony): WeatherView {

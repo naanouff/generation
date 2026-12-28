@@ -63,13 +63,13 @@ export function spawnWeatherPrecip(
   });
   resourceManager.uploadMaterial(material);
   const graphs = weatherPrecipGraphs();
-  const rain = spawnEmitter(scene, world, 'WeatherRain', mesh, material, graphs.rain, {
+  const { emitter: rain } = spawnEmitter(scene, world, 'WeatherRain', mesh, material, graphs.rain, {
     x: CAMP.fire.x,
     y: ground + 12,
     z: CAMP.fire.z,
     maxParticles: WEATHER_RAIN_COUNT,
   });
-  const snow = spawnEmitter(scene, world, 'WeatherSnow', mesh, material, graphs.snow, {
+  const { emitter: snow } = spawnEmitter(scene, world, 'WeatherSnow', mesh, material, graphs.snow, {
     x: CAMP.fire.x,
     y: ground + 11,
     z: CAMP.fire.z,

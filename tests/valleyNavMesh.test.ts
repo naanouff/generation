@@ -1,5 +1,5 @@
 import { TriangleNavMesh } from '@naanouff/w3dts-navmesh';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { CAMP, RIVER } from '../src/mocup/layout';
 import { sampleRiverHit } from '../src/mocup/blockout/valleyElevation';
 import { collectMeadowScatter } from '../src/mocup/blockout/meadowScatter';
@@ -14,8 +14,25 @@ import {
   bakeCampNavMesh,
   isCampWalkable,
 } from '../src/mocup/blockout/valleyNavMesh';
+import { SETTLED_SPOTS, createSettledColony } from './support/settledCamp';
 
 describe('camp navmesh', () => {
+  beforeEach(() => {
+    bakeCampNavMesh(bakeValley(), createSettledColony(1));
+  });
+
+  it('opens the whole clearing on a new start, then blocks the fire where the player built it', () => {
+    const colony = createColony(1);
+    bakeCampNavMesh(bakeValley(), colony);
+    expect(isCampWalkable(CAMP.fire.x, CAMP.fire.z)).toBe(true);
+    expect(isCampWalkable(CAMP.shelters[0]!.x, CAMP.shelters[0]!.z)).toBe(true);
+
+    const fire = { id: 'campfire:0', kind: 'campfire', position: { x: 4, z: -5 }, yaw: 0, state: 'standing' } as const;
+    bakeCampNavMesh(bakeValley(), { ...colony, structures: [...colony.structures, fire] });
+    expect(isCampWalkable(4, -5)).toBe(false);
+    expect(isCampWalkable(CAMP.fire.x, CAMP.fire.z)).toBe(true);
+  });
+
   it('keeps water, the hearth, a hut and a stock off the walkable camp', () => {
     expect(isCampWalkable(-9, 0)).toBe(false);
     expect(isCampWalkable(CAMP.fire.x, CAMP.fire.z)).toBe(false);
@@ -28,8 +45,8 @@ describe('camp navmesh', () => {
     expect(isCampWalkable(0, -4)).toBe(true);
   });
 
-  it('leaves the unused third camp shelter walkable on a new game', () => {
-    const colony = createColony(1);
+  it('leaves the free third shelter spot walkable beside two huts', () => {
+    const colony = createSettledColony(1);
     expect(colony.structures.filter((structure) => structure.kind === 'hut')).toHaveLength(2);
     expect(isCampWalkable(1.4, 4.4)).toBe(true);
   });
@@ -40,7 +57,7 @@ describe('camp navmesh', () => {
       riverDistance: () => 20,
       onCampBank: () => true,
     });
-    const colony = startConstruction(createColony(1), 'hut', { x: -7.5, z: -8.5, yaw: 0 });
+    const colony = startConstruction(createSettledColony(1), 'hut', { x: -7.5, z: -8.5, yaw: 0 });
     bakeCampNavMesh(bakeValley(), colony);
     expect(isCampWalkable(-7.5, -8.5)).toBe(false);
   });
@@ -85,7 +102,7 @@ describe('camp navmesh', () => {
   it('keeps every current inhabitant pose on the camp navmesh', () => {
     const mesh = campMesh();
 
-    for (const person of CAMP.inhabitants) {
+    for (const person of SETTLED_SPOTS) {
       expect(isCampWalkable(person.x, person.z)).toBe(true);
       expect(mesh.findTriangleContainingXZ(person.x, person.z)).toBeGreaterThanOrEqual(0);
     }
@@ -93,8 +110,8 @@ describe('camp navmesh', () => {
 
   it('finds a camp path that stays on the mesh and out of the water', () => {
     const mesh = campMesh();
-    const start = CAMP.inhabitants[3]!;
-    const goal = CAMP.inhabitants[2]!;
+    const start = SETTLED_SPOTS[3]!;
+    const goal = SETTLED_SPOTS[2]!;
     const path = mesh.findPath([start.x, 0, start.z], [goal.x, 0, goal.z]);
 
     expect(path.length).toBeGreaterThan(1);
@@ -106,6 +123,6 @@ describe('camp navmesh', () => {
 });
 
 function campMesh(): TriangleNavMesh {
-  const baked = bakeCampNavMesh(bakeValley());
+  const baked = bakeCampNavMesh(bakeValley(), createSettledColony(1));
   return new TriangleNavMesh(baked.vertices, baked.indices);
 }

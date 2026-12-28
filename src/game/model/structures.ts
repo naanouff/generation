@@ -75,21 +75,14 @@ export interface ConstructibleArchetype extends StructureArchetype {
 }
 
 const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
-  hut: {
-    kind: 'hut',
-    constructible: {
-      cost: { wood: BALANCE.hutWood },
-      buildPoints: BALANCE.hutPoints,
-      maxCount: null,
-      footprintRadius: 2.3,
-    },
-    housing: {
-      capacity: BALANCE.hutPlaces,
-      heatBonusC: BALANCE.hutWarmthC,
-    },
-  },
   campfire: {
     kind: 'campfire',
+    constructible: {
+      cost: { wood: BALANCE.fireWood, stone: BALANCE.fireStone },
+      buildPoints: BALANCE.firePoints,
+      maxCount: 1,
+      footprintRadius: 0.9,
+    },
     heatSource: {
       radiusM: BALANCE.fireWarmthRadiusM,
       heatNearC: BALANCE.fireWarmthNearC,
@@ -102,6 +95,19 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
         spring: BALANCE.fireWoodWinter,
       },
       nightOnlySeasons: ['lateSummer'],
+    },
+  },
+  hut: {
+    kind: 'hut',
+    constructible: {
+      cost: { wood: BALANCE.hutWood },
+      buildPoints: BALANCE.hutPoints,
+      maxCount: null,
+      footprintRadius: 2.3,
+    },
+    housing: {
+      capacity: BALANCE.hutPlaces,
+      heatBonusC: BALANCE.hutWarmthC,
     },
   },
   dryer: {
@@ -136,10 +142,31 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
       spoilFactor: BALANCE.warehouseSpoilFactor,
     },
   },
+  well: {
+    kind: 'well',
+    constructible: {
+      cost: { wood: BALANCE.wellWood, stone: BALANCE.wellStone },
+      buildPoints: BALANCE.wellPoints,
+      maxCount: null,
+      footprintRadius: 1.1,
+    },
+    workshop: {
+      job: 'water',
+      workerSlots: null,
+      requiresStanding: true,
+      recipe: { outputs: { water: BALANCE.wellWater } },
+    },
+    storage: {
+      acceptedResources: ['water'],
+      capacity: BALANCE.wellCapacity,
+      spoilFactor: 1,
+    },
+  },
   gathering_post: workshopPost('gathering_post', 'gathering'),
   hunting_post: workshopPost('hunting_post', 'hunting'),
   wood_post: workshopPost('wood_post', 'wood'),
   stone_post: workshopPost('stone_post', 'stone'),
+  water_post: workshopPost('water_post', 'water'),
   drying_post: workshopPost('drying_post', 'drying'),
   building_post: workshopPost('building_post', 'building'),
   wood_pile: {
@@ -155,6 +182,14 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
     storage: {
       acceptedResources: ['fresh', 'dried'],
       capacity: BALANCE.foodCacheCapacity,
+      spoilFactor: 1,
+    },
+  },
+  water_jar: {
+    kind: 'water_jar',
+    storage: {
+      acceptedResources: ['water'],
+      capacity: BALANCE.waterJarCapacity,
       spoilFactor: 1,
     },
   },

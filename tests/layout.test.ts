@@ -4,11 +4,10 @@ import { distanceToRiver } from '../src/mocup/blockout/valleyHeight';
 import { CAMP, RIVER } from '../src/mocup/layout';
 
 describe('camp budget', () => {
-  it('keeps two or three shelters and four to six inhabitants', () => {
+  it('keeps two or three shelter spots and starts with a woman and a man', () => {
     expect(CAMP.shelters.length).toBeGreaterThanOrEqual(2);
     expect(CAMP.shelters.length).toBeLessThanOrEqual(3);
-    expect(CAMP.inhabitants.length).toBeGreaterThanOrEqual(4);
-    expect(CAMP.inhabitants.length).toBeLessThanOrEqual(6);
+    expect(CAMP.inhabitants.map((person) => person.body)).toEqual(['corps-f-adulte', 'corps-h-adulte']);
   });
 
   it('keeps a small forest count, below the density of r8', () => {

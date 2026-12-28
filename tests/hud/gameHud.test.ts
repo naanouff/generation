@@ -5,7 +5,7 @@ import {
   draftActionsVisible,
   siteCancelCommand,
 } from '../../src/hud/draftHud';
-import { inspectStructureKey } from '../../src/hud/inspectHud';
+import { inspectLines, inspectStructureKey, inspectTitleText } from '../../src/hud/inspectHud';
 
 describe('construction draft hud state', () => {
   it('marks the active build button and shows cancel while a draft is open', () => {
@@ -35,27 +35,19 @@ describe('construction draft hud state', () => {
     ).toEqual({ type: 'cancelSite', siteId: 'hut:2' });
   });
 
-  it('keys a dryer or warehouse inspect panel by structure id', () => {
-    expect(
-      inspectStructureKey({
-        kind: 'dryer',
-        id: 'dryer:1',
-        standing: true,
-        unlocksDrying: true,
-        woodCost: 10,
-        points: 3,
-        canBuild: false,
-      })
-    ).toBe('dryer:1:true:false');
-    expect(
-      inspectStructureKey({
-        kind: 'warehouse',
-        id: 'warehouse:0',
-        standing: true,
-        capacity: 40,
-        woodCost: 18,
-        stoneCost: 8,
-      })
-    ).toBe('warehouse:0');
+  it('keys a building inspect panel by structure id', () => {
+    const building = { kind: 'building', workshopJob: null, storageCapacity: null, heat: null } as const;
+    expect(inspectStructureKey({ ...building, id: 'dryer:1', building: 'dryer' })).toBe('dryer:1');
+    expect(inspectStructureKey({ ...building, id: 'warehouse:0', building: 'warehouse' })).toBe('warehouse:0');
+  });
+
+  it('tells the state of a fire and the capacity of a well', () => {
+    const heat = { lit: false, woodCost: 1, radiusM: 6, warmthNearC: 12, warmthFarC: 3 };
+    const fire = { kind: 'building', id: 'campfire:0', building: 'campfire', workshopJob: null, storageCapacity: null, heat } as const;
+    const well = { kind: 'building', id: 'well:0', building: 'well', workshopJob: 'water', storageCapacity: 30, heat: null } as const;
+    expect(inspectTitleText(fire)).toBe('Feu de camp');
+    expect(inspectLines(fire)[0]).toBe('Éteint');
+    expect(inspectTitleText(well)).toBe('Puits');
+    expect(inspectLines(well)).toEqual(['Poste ouvert : Eau', 'Capacité 30']);
   });
 });

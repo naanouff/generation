@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
 import { GAME_DAY_SECONDS } from '../../src/game/clock';
 import { assignJob, fireLitOf, stocksOf, withFireLit, withStocks } from '../../src/game/colony';
-import { createGame, resolveDay, tickGame } from '../../src/game/step';
+import { resolveDay, tickGame } from '../../src/game/step';
+import { createSettledGame } from '../support/settledCamp';
 
 describe('inhabitant stats after a day', () => {
   it('raises hunger when the colony ends the day without rations', () => {
-    const game = withStocks(createGame(4), { fresh: 0, dried: 0, wood: 25 });
+    const game = withStocks(createSettledGame(4), { fresh: 0, dried: 0, wood: 25 });
 
     const next = resolveDay(game);
 
@@ -15,7 +16,7 @@ describe('inhabitant stats after a day', () => {
 
   it('raises cold in autumn when the fire has no wood', () => {
     const game = {
-      ...withFireLit(withStocks(assignJob(createGame(4), 'gathering', 1), { fresh: 20, dried: 0, wood: 0 }), false),
+      ...withFireLit(withStocks(assignJob(createSettledGame(4), 'gathering', 1), { fresh: 20, dried: 0, wood: 0 }), false),
       day: 6,
     };
 
@@ -25,7 +26,7 @@ describe('inhabitant stats after a day', () => {
   });
 
   it('raises hunger during the day even when rations remain in stock', () => {
-    const game = createGame(4);
+    const game = createSettledGame(4);
     expect(stocksOf(game).fresh).toBeGreaterThan(0);
 
     const next = tickGame(game, GAME_DAY_SECONDS / 2);
@@ -37,7 +38,7 @@ describe('inhabitant stats after a day', () => {
   it('drops hunger after the day-end meal when the colony is fed', () => {
     const hoursToMidnight = 24 - BALANCE.startHour;
     const secondsToMidnight = GAME_DAY_SECONDS * (hoursToMidnight / 24);
-    let game = tickGame(createGame(4), secondsToMidnight - 0.05);
+    let game = tickGame(createSettledGame(4), secondsToMidnight - 0.05);
     const beforeMeal = game.people[0]!.hunger;
 
     expect(game.day).toBe(1);
@@ -51,11 +52,11 @@ describe('inhabitant stats after a day', () => {
 
   it('raises cold faster on a winter day than on a late-summer day', () => {
     const summer = tickGame(
-      { ...assignJob(createGame(4), 'gathering', 1), day: 2, hour: 7 },
+      { ...assignJob(createSettledGame(4), 'gathering', 1), day: 2, hour: 7 },
       GAME_DAY_SECONDS / 2
     );
     const winter = tickGame(
-      { ...assignJob(createGame(4), 'gathering', 1), day: 18, hour: 7 },
+      { ...assignJob(createSettledGame(4), 'gathering', 1), day: 18, hour: 7 },
       GAME_DAY_SECONDS / 2
     );
 
@@ -64,10 +65,10 @@ describe('inhabitant stats after a day', () => {
 
   it('drops cold at night by the fire when everyone is housed', () => {
     let game = {
-      ...assignJob(createGame(4), 'gathering', 1),
+      ...assignJob(createSettledGame(4), 'gathering', 1),
       day: 18,
       hour: 21,
-      people: assignJob(createGame(4), 'gathering', 1).people.map((person) => ({
+      people: assignJob(createSettledGame(4), 'gathering', 1).people.map((person) => ({
         ...person,
         cold: 40,
       })),
@@ -81,11 +82,11 @@ describe('inhabitant stats after a day', () => {
   });
 
   it('drops health when felt temperature stays above 37', () => {
-    const mild = tickGame(createGame(4), GAME_DAY_SECONDS / 2);
+    const mild = tickGame(createSettledGame(4), GAME_DAY_SECONDS / 2);
     const hot = tickGame(
       {
-        ...createGame(4),
-        people: createGame(4).people.map((person) => ({ ...person, clothingWarmthC: 20 })),
+        ...createSettledGame(4),
+        people: createSettledGame(4).people.map((person) => ({ ...person, clothingWarmthC: 20 })),
       },
       GAME_DAY_SECONDS / 2
     );
@@ -94,7 +95,7 @@ describe('inhabitant stats after a day', () => {
   });
 
   it('drops health during the day as hunger rises', () => {
-    const game = createGame(4);
+    const game = createSettledGame(4);
     expect(game.people.every((person) => person.health === 100)).toBe(true);
 
     const next = tickGame(game, GAME_DAY_SECONDS / 2);
@@ -105,7 +106,7 @@ describe('inhabitant stats after a day', () => {
   it('recovers health after the day-end meal when hunger and cold stay low', () => {
     const hoursToMidnight = 24 - BALANCE.startHour;
     const secondsToMidnight = GAME_DAY_SECONDS * (hoursToMidnight / 24);
-    let game = tickGame(createGame(4), secondsToMidnight - 0.05);
+    let game = tickGame(createSettledGame(4), secondsToMidnight - 0.05);
     const beforeRest = game.people[0]!.health;
 
     expect(game.day).toBe(1);

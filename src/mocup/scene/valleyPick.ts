@@ -5,7 +5,6 @@ import {
   structureById,
   type Colony,
 } from '../../game/colony';
-import { CAMP_POINTS } from '../../game/model/campPreset';
 import { draftAnchorHeight, draftFootprintRadius } from '../../gameView/buildPlacement';
 import { jobPostPoint } from '../../gameView/jobPosts';
 import { resourceNodeDef } from '../../game/model/resourceNodes';
@@ -125,19 +124,15 @@ export function targetWorldPoint(
     return [transform.position[0], transform.position[1] + 1, transform.position[2]];
   }
   if (target.kind === 'hut') {
-    const shelter = standingHousing(colony)[target.index]?.position ?? CAMP_POINTS.huts[target.index];
+    const shelter = standingHousing(colony)[target.index]?.position;
     if (!shelter) return null;
     return groundPoint(scene.field, shelter.x, shelter.z, 1.2);
   }
-  if (target.kind === 'dryer' || target.kind === 'warehouse' || target.kind === 'site') {
+  if (target.kind === 'building' || target.kind === 'site') {
     const structure = structureById(colony, target.id);
     if (!structure) return null;
-    const height = target.kind === 'warehouse' || structure.kind === 'warehouse' ? 1.1 : structure.kind === 'dryer' ? 0.8 : 1.2;
-    return groundPoint(scene.field, structure.position.x, structure.position.z, height);
-  }
-  if (target.kind === 'fire') {
-    const fire = structureById(colony, 'fire')?.position ?? CAMP_POINTS.fire;
-    return groundPoint(scene.field, fire.x, fire.z, 0.6);
+    const lift = Math.min(1.2, draftAnchorHeight(structure.kind) / 2);
+    return groundPoint(scene.field, structure.position.x, structure.position.z, lift);
   }
   if (target.kind === 'node') {
     return resourceNodeWorldPoint(scene.field, colony, target.id);
@@ -203,19 +198,19 @@ function buildingPickVolume(
     return {
       x: site.position.x,
       z: site.position.z,
-      half: Math.max(HUT_PICK_HALF, draftFootprintRadius(site.kind)),
+      half: draftFootprintRadius(site.kind),
       height: draftAnchorHeight(site.kind),
     };
   }
-  if (target.kind === 'dryer') {
-    const dryer = structureById(colony, target.id);
-    if (!dryer || dryer.state !== 'standing') return null;
-    return { x: dryer.position.x, z: dryer.position.z, half: 1.5, height: 1.8 };
-  }
-  if (target.kind === 'warehouse') {
-    const warehouse = structureById(colony, target.id);
-    if (!warehouse || warehouse.state !== 'standing') return null;
-    return { x: warehouse.position.x, z: warehouse.position.z, half: 1.6, height: 2.4 };
+  if (target.kind === 'building') {
+    const building = structureById(colony, target.id);
+    if (!building || building.state !== 'standing') return null;
+    return {
+      x: building.position.x,
+      z: building.position.z,
+      half: Math.min(HUT_PICK_HALF, draftFootprintRadius(building.kind)),
+      height: draftAnchorHeight(building.kind),
+    };
   }
   if (target.kind === 'node') {
     const node = colony.resourceNodes.find((entry) => entry.id === target.id);

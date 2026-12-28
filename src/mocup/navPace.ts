@@ -1,6 +1,7 @@
 import { BODY_TURN_RATE } from './blockout/inhabitantLook';
 
 export const NAV_WALK_SPEED = 1.3;
+export const NAV_COMMUTE_FACTOR = 1.85;
 export const NAV_ARRIVAL_RADIUS = 0.18;
 
 export function navWalkSpeed(gameSpeed: number, paused = false): number {

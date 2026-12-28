@@ -1,16 +1,11 @@
 import { structureDef } from '../game/model/structures';
+import { structureLabel } from './structureLabels';
 
 export const BUILD_YAW_STEP = Math.PI / 4;
 export const DRAFT_HELPER_PAD_M = 0.65;
 export const DRAFT_RING_BAND_M = 0.65;
 export const DRAFT_HANDLE_RADIUS_M = 0.95;
 const DRAFT_HANDLE_REACH = 1.22;
-
-const DRAFT_ANCHOR_HEIGHTS: Record<string, number> = {
-  hut: 2.8,
-  dryer: 2.0,
-  warehouse: 3.1,
-};
 
 export type BuildDraft = {
   kind: string;
@@ -55,7 +50,7 @@ export function draftHelperRadius(kind: string): number {
 }
 
 export function draftAnchorHeight(kind: string): number {
-  return DRAFT_ANCHOR_HEIGHTS[kind] ?? 2.6;
+  return structureLabel(kind).height;
 }
 
 export function pickDraftZone(draft: BuildDraft, ground: { x: number; z: number }): DraftZone {
