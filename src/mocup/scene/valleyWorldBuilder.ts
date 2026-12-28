@@ -116,13 +116,7 @@ export async function buildValleyWorld(
     field,
     particleGraph
   );
-  const campFire = spawnCampFire(
-    params.scene,
-    params.world,
-    params.resourceManager,
-    particleGraph,
-    field
-  );
+  const campFire = spawnCampFire(params.scene, params.world, params.resourceManager, field);
   const weatherPrecip = spawnWeatherPrecip(
     params.scene,
     params.world,

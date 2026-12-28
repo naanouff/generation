@@ -9,6 +9,7 @@
     "windStrength": { "type": "f32", "defaultValue": 0.22, "name": "Wind Strength" },
     "weatherWet": { "type": "f32", "defaultValue": 0.0, "name": "Weather Wet" },
     "weatherSnow": { "type": "f32", "defaultValue": 0.0, "name": "Weather Snow" },
+    "heatZone": { "type": "vec4f", "defaultValue": [0, 0, 0, 0], "name": "Heat Zone" },
     "pathMaskTexture": { "type": "texture_2d", "defaultValue": null, "name": "Path Mask" },
     "trampler0": { "type": "vec4f", "defaultValue": [0, 0, 0, 0], "name": "Trampler 0" },
     "trampler1": { "type": "vec4f", "defaultValue": [0, 0, 0, 0], "name": "Trampler 1" },
@@ -213,6 +214,47 @@
       "stage": "fragment",
       "inputs": [],
       "outputs": [{ "id": "norm", "name": "Normal", "dataType": "vec3f" }]
+    },
+    {
+      "id": "heat_time",
+      "type": "Time",
+      "stage": "common",
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+    },
+    {
+      "id": "heat_zone_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "heatZone" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec4f" }]
+    },
+    {
+      "id": "heat_albedo_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": { "functionName": "valley_heat_albedo" },
+      "inputs": [
+        { "id": "ground", "name": "Base", "dataType": "vec4f" },
+        { "id": "pos", "name": "Position", "dataType": "vec3f" },
+        { "id": "zone", "name": "Heat Zone", "dataType": "vec4f" },
+        { "id": "time", "name": "Time", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec4f" }]
+    },
+    {
+      "id": "heat_glow_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": { "functionName": "valley_heat_glow" },
+      "inputs": [
+        { "id": "base", "name": "Base", "dataType": "vec4f" },
+        { "id": "pos", "name": "Position", "dataType": "vec3f" },
+        { "id": "zone", "name": "Heat Zone", "dataType": "vec4f" },
+        { "id": "time", "name": "Time", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec4f" }]
     },
     {
       "id": "ground_fn",
@@ -536,10 +578,18 @@
     { "fromNodeId": "split_wear", "fromSocketId": "r", "toNodeId": "ground_n_fn", "toSocketId": "wear" },
     { "fromNodeId": "split_wear_x", "fromSocketId": "r", "toNodeId": "ground_n_fn", "toSocketId": "wear_x" },
     { "fromNodeId": "split_wear_z", "fromSocketId": "r", "toNodeId": "ground_n_fn", "toSocketId": "wear_z" },
-    { "fromNodeId": "ground_fn", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "albedo" },
+    { "fromNodeId": "ground_fn", "fromSocketId": "out", "toNodeId": "heat_albedo_fn", "toSocketId": "ground" },
+    { "fromNodeId": "world_pos", "fromSocketId": "pos", "toNodeId": "heat_albedo_fn", "toSocketId": "pos" },
+    { "fromNodeId": "heat_zone_prop", "fromSocketId": "out", "toNodeId": "heat_albedo_fn", "toSocketId": "zone" },
+    { "fromNodeId": "heat_time", "fromSocketId": "out", "toNodeId": "heat_albedo_fn", "toSocketId": "time" },
+    { "fromNodeId": "heat_albedo_fn", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "albedo" },
     { "fromNodeId": "ground_n_fn", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "normal" },
     { "fromNodeId": "opacity_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "opacity" },
-    { "fromNodeId": "emis_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "emission" },
+    { "fromNodeId": "emis_prop", "fromSocketId": "out", "toNodeId": "heat_glow_fn", "toSocketId": "base" },
+    { "fromNodeId": "world_pos", "fromSocketId": "pos", "toNodeId": "heat_glow_fn", "toSocketId": "pos" },
+    { "fromNodeId": "heat_zone_prop", "fromSocketId": "out", "toNodeId": "heat_glow_fn", "toSocketId": "zone" },
+    { "fromNodeId": "heat_time", "fromSocketId": "out", "toNodeId": "heat_glow_fn", "toSocketId": "time" },
+    { "fromNodeId": "heat_glow_fn", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "emission" },
     { "fromNodeId": "rough_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "roughness_factor" },
     { "fromNodeId": "metal_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "metallic_factor" }
   ]

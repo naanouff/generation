@@ -311,7 +311,7 @@ export function createMatteMaterialOptions(
           }
         : {}),
       ...(name === 'ValleyGround' || name === 'ValleyGrass'
-        ? { weatherWet: 0, weatherSnow: 0, pathMaskTexture: null }
+        ? { weatherWet: 0, weatherSnow: 0, heatZone: [0, 0, 0, 0], pathMaskTexture: null }
         : {}),
     },
   };
@@ -453,6 +453,20 @@ export function setValleyWeather(
     if (!material) continue;
     material.properties.set('weatherWet', wetness);
     material.properties.set('weatherSnow', snow);
+    resourceManager.updateMaterialUniforms(material);
+  }
+}
+
+export function setValleyHeatZone(
+  resourceManager: ResourceManager,
+  zone: readonly [number, number, number, number]
+): void {
+  for (const name of ['ValleyGround', 'ValleyGrass'] as const) {
+    const material = cache.get(name);
+    if (!material) continue;
+    const current = material.properties.get('heatZone') as readonly number[] | undefined;
+    if (current && zone.every((value, index) => value === current[index])) continue;
+    material.properties.set('heatZone', [...zone]);
     resourceManager.updateMaterialUniforms(material);
   }
 }

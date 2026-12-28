@@ -20,6 +20,7 @@ La saison se joue, et `MGP-6` dit que la boucle reste trop contemplative. La val
 - Le picking 3D reste dans w3dts. `src/game/` continue d’ignorer le moteur.
 - Les postes n’ont pas encore de corps visible. Cette passe pose une marque au sol, cliquable, au point de chaque poste.
 - La cible sélectionnée porte un contour doré autour de sa silhouette. Le survol teinte l’objet et pose un contour clair. Un objet déjà sélectionné garde le contour de sélection.
+- Un feu allumé et sélectionné peint sa portée de chaleur sur le sol et l’herbe, en dégradé du jaune au violet. Un trait marque chaque quart de la portée, un bord net marque sa fin. Un feu éteint ne peint rien.
 - Le contour mesure un pixel d’écran. Sa largeur reste la même au zoom camp et à la vue de gestion.
 - Une hutte se sélectionne sur tout son corps visible, toit compris. Un habitant devant la hutte reste prioritaire s’il est plus proche du clic.
 
@@ -51,6 +52,7 @@ La projection `selectInspectView(colony, target)` vit dans `src/gameView/`. Elle
 - `src/gameView/selection.ts` — ids de cible, existence d’une cible, fiche pure.
 - `src/gameView/selectionOutline.ts` — silhouette à contourner, survol distinct de la sélection.
 - `src/hud/gameHud.ts` — panneau de fiche, actions, sélection courante hors `Colony`.
+- `src/gameView/heatZone.ts` — portée de chaleur du feu sélectionné, lue dans la définition du bâtiment.
 - `src/mocup/scene/valleyPick.ts` — rayon canvas, seuil clic / orbite, entité ou marque → cible.
 - `src/mocup/scene/selectionMark.ts` — marques de poste.
 - `src/mocup/scene/selectionOutline.ts` — proxies de silhouette pour le masque de contour.

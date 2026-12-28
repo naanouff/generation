@@ -3,10 +3,12 @@ import { compileParticleGraph, validateParticleGraph } from '@naanouff/w3dts-par
 import particleGraph from '../public/shader-graphs/CampFireParticleGraph.json';
 import { CAMP } from '../src/mocup/layout';
 import {
-  CAMP_FIRE_FLAME_COUNT,
   CAMP_FIRE_SMOKE_COUNT,
+  CAMP_FIRE_SPARK_COUNT,
+  FIRE_LIFE_NODE,
   campFireEmitterPoses,
   campFireGraphs,
+  campFireShaderGraph,
   createCampFireParticleMaterialOptions,
 } from '../src/mocup/blockout/campFire';
 import type { ShaderGraph } from '@naanouff/w3dts-core';
@@ -28,48 +30,56 @@ function graphUsesVertexAlpha(graph: ShaderGraph): boolean {
 }
 
 describe('campfire particles', () => {
-  it('drives a slow cartoon flame and a slow smoke column with stateful graphs', () => {
+  it('drives sparks and a slow smoke column with stateful graphs', () => {
     const graphs = campFireGraphs();
 
-    expect(graphs.flame.id).toBe('camp-fire-flame');
+    expect(graphs.sparks.id).toBe('camp-fire-sparks');
     expect(graphs.smoke.id).toBe('camp-fire-smoke');
-    expect(graphs.flame.nodes.some((node) => node.type === 'EmitPoint')).toBe(true);
-    expect(graphs.smoke.nodes.some((node) => node.type === 'EmitPoint')).toBe(true);
-    expect(graphs.flame.nodes.some((node) => node.type === 'ColorOverLife')).toBe(false);
-    expect(graphs.smoke.nodes.some((node) => node.type === 'ColorOverLife')).toBe(false);
-    expect(validateParticleGraph(graphs.flame).ok).toBe(true);
-    expect(validateParticleGraph(graphs.smoke).ok).toBe(true);
-    expect(compileParticleGraph(graphs.flame).simMode).toBe('stateful');
-    expect(compileParticleGraph(graphs.smoke).simMode).toBe('stateful');
-    expect(nodeProperty(graphs.flame, 'EmitPoint', 'life')).toBeGreaterThan(1.2);
+    for (const graph of [graphs.sparks, graphs.smoke]) {
+      expect(validateParticleGraph(graph).ok).toBe(true);
+      expect(compileParticleGraph(graph).simMode).toBe('stateful');
+      expect(graph.nodes.some((node) => node.type === 'EmitPoint')).toBe(true);
+    }
     expect(nodeProperty(graphs.smoke, 'EmitPoint', 'life')).toBeGreaterThan(4);
-    expect(nodeProperty(graphs.flame, 'EmitPoint', 'speed')).toBeLessThan(0.5);
-    expect(nodeProperty(graphs.smoke, 'EmitPoint', 'speed')).toBeLessThan(0.2);
-    expect(nodeProperty(graphs.flame, 'ForceTurbulence', 'frequency')).toBeLessThan(1);
+    expect(nodeProperty(graphs.smoke, 'EmitPoint', 'speed')).toBeLessThan(0.5);
     expect(nodeProperty(graphs.smoke, 'ForceTurbulence', 'frequency')).toBeLessThan(0.35);
-    expect(nodeProperty(graphs.flame, 'SizeOverLife', 'startSize')).toBeGreaterThan(0.16);
-    expect(nodeProperty(graphs.smoke, 'SizeOverLife', 'startSize')).toBeGreaterThan(
-      nodeProperty(graphs.flame, 'SizeOverLife', 'startSize')
+  });
+
+  it('lets smoke puffs swell while sparks shrink as they age', () => {
+    const { smoke, sparks } = campFireGraphs();
+
+    expect(nodeProperty(smoke, FIRE_LIFE_NODE, 'endSize')).toBeGreaterThan(
+      nodeProperty(smoke, FIRE_LIFE_NODE, 'startSize')
+    );
+    expect(nodeProperty(sparks, FIRE_LIFE_NODE, 'endSize')).toBeLessThan(
+      nodeProperty(sparks, FIRE_LIFE_NODE, 'startSize')
     );
   });
 
-  it('places flame and smoke emitters on the fire the player built', () => {
+  it('hands each particle age to the shader so it can fade and cool', () => {
+    const { wgsl } = compileParticleGraph(campFireGraphs().smoke);
+
+    expect(wgsl).toMatch(/p\.color = vec4<f32>\(life_t, life_seed/);
+  });
+
+  it('places flame, sparks and smoke on the fire the player built', () => {
     const groundY = 4.2;
     const poses = campFireEmitterPoses({ x: 5, y: groundY, z: -3 });
 
     expect(poses.flame.x).toBe(5);
     expect(poses.flame.z).toBe(-3);
+    expect(poses.sparks).toMatchObject({ x: 5, z: -3 });
     expect(poses.smoke.x).toBe(5);
     expect(poses.smoke.z).toBe(-3);
     expect(poses.flame.y).toBeGreaterThan(groundY);
-    expect(poses.smoke.y).toBeGreaterThan(poses.flame.y);
-    expect(CAMP_FIRE_FLAME_COUNT).toBeGreaterThan(32);
+    expect(poses.sparks.y).toBeGreaterThan(groundY);
+    expect(poses.smoke.y).toBeGreaterThan(poses.sparks.y);
+    expect(CAMP_FIRE_SPARK_COUNT).toBeLessThan(64);
     expect(CAMP_FIRE_SMOKE_COUNT).toBeGreaterThan(16);
-    expect(CAMP_FIRE_FLAME_COUNT).toBeLessThan(160);
     expect(CAMP_FIRE_SMOKE_COUNT).toBeLessThan(80);
   });
 
-  it('draws campfire particles as blended cylindrical billboards after the skybox', () => {
+  it('draws shared particles as blended cylindrical billboards after the skybox', () => {
     const graph = particleGraph as unknown as ShaderGraph;
     const options = createCampFireParticleMaterialOptions(graph);
 
@@ -84,5 +94,19 @@ describe('campfire particles', () => {
     expect(options.doubleSided).toBe(true);
     expect(options.properties?.cylindricalBillboard).toBe(true);
     expect(options.properties?.tag).toBe('transparent');
+  });
+
+  it('shades flame, sparks and smoke with their own look, wired to age and time', () => {
+    for (const look of ['camp_flame_look', 'camp_spark_look', 'camp_smoke_look'] as const) {
+      const graph = campFireShaderGraph(look);
+      const node = graph.nodes.find((entry) => entry.type === 'CustomFunction');
+
+      expect(node?.data).toEqual({ functionName: look });
+      const wired = graph.connections
+        .filter((connection) => connection.toNodeId === node?.id)
+        .map((connection) => connection.toSocketId);
+      expect(wired).toEqual(['uv', 'life', 'time']);
+      expect(graph.connections.some((connection) => connection.toSocketId === 'alpha')).toBe(true);
+    }
   });
 });

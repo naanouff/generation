@@ -15,6 +15,7 @@ import type { GrassLodHandle } from './blockout/grassField';
 import type { CameraPreset } from './camera';
 import type { Colony } from '../game/colony';
 import { colonyView } from '../gameView/colonyView';
+import { heatZoneOf } from '../gameView/heatZone';
 import type { SelectionTarget } from '../gameView/selection';
 import {
   draftAnchorHeight,
@@ -39,6 +40,7 @@ import {
 import type { NavDebugFlags } from './navDebug';
 import { followColonyScene } from './scene/colonySceneAdapter';
 import { projectColonyAgentMarks } from './scene/agentMarkAnchor';
+import { createHeatZoneOverlay, syncHeatZoneOverlay } from './scene/heatZoneOverlay';
 import { syncSelectionOutlines } from './scene/selectionOutline';
 import {
   cameraViewProjection,
@@ -96,6 +98,7 @@ export class ValleyProject extends LitAbstractProject {
   private presentedVisible: boolean[] = [];
   private draft: (BuildDraft & { valid: boolean }) | null = null;
   private decalOutput: DecalSystemOutput | null = null;
+  private readonly heatZone = createHeatZoneOverlay();
 
   constructor() {
     super('ValleyProject');
@@ -264,6 +267,12 @@ export class ValleyProject extends LitAbstractProject {
       );
       this.presentedVisible = followed.visible;
     }
+    syncHeatZoneOverlay(
+      this.env.resourceManager,
+      this.heatZone,
+      heatZoneOf(colony, this.selected),
+      performance.now()
+    );
     syncSelectionOutlines(
       this.scene.world,
       this.scene.selectionOutlines,

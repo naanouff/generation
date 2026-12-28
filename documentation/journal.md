@@ -2212,3 +2212,15 @@ Consigné : [gameplay/depart-couple.md](gameplay/depart-couple.md).
 ## État après ces échanges
 
 Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. Camp organique spécifié. `VAB` spécifié, code en attente. Départ à deux, feu constructible, puits et eau livrés, à relire. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Feu de camp et portée de chaleur
+
+L’auteur demande un meilleur rendu du feu : flammes, fumée, et portée de chaleur en dégradé sur le terrain à la sélection.
+
+Livré :
+
+- flamme : une carte face caméra, trois langues, quatre aplats du rouge au jaune clair, bord rongé par un bruit lent ;
+- étincelles et fumée : particules w3dts ; un nœud `FireLife` transmet l’âge au shader, les volutes grossissent, s’effilochent et s’assombrissent la nuit ;
+- chaleur : le sol et l’herbe peignent la portée du feu sélectionné, lue dans `heatSource` ; rien si le feu est éteint.
+
+Relecture de l’auteur attendue.

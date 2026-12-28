@@ -8,15 +8,26 @@ import {
   type ShaderGraph,
   type World,
 } from '@naanouff/w3dts-core';
-import { type ParticleGraph, type ParticleGraphNode } from '@naanouff/w3dts-particles';
+import type { ParticleGraph } from '@naanouff/w3dts-particles';
 import { vec3 } from 'gl-matrix';
+import { FIRE_LIFE_NODE, registerFireLifeNode } from './fireLifeNode';
+import { applyMeshVisibility } from './meshVisibility';
 import { particleFlowGraph, particleNode as node, spawnParticleEmitter } from './particleEmitters';
+import { spawnMesh } from './spawn';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
-export const CAMP_FIRE_FLAME_COUNT = 72;
-export const CAMP_FIRE_SMOKE_COUNT = 36;
-export const CAMP_FIRE_FLAME_LIFT = 0.38;
-export const CAMP_FIRE_SMOKE_LIFT = 0.88;
+registerFireLifeNode();
+
+export { FIRE_LIFE_NODE };
+
+export const CAMP_FIRE_SPARK_COUNT = 28;
+export const CAMP_FIRE_SMOKE_COUNT = 56;
+
+const FLAME_WIDTH = 1.3;
+const FLAME_HEIGHT = 1.6;
+const FLAME_FOOT = 0.06;
+const SPARK_LIFT = 0.45;
+const SMOKE_LIFT = 0.95;
 
 export type CampFireEmitterPose = {
   x: number;
@@ -24,20 +35,97 @@ export type CampFireEmitterPose = {
   z: number;
 };
 
-export function campFireGraphs(): { flame: ParticleGraph; smoke: ParticleGraph } {
+export type CampFireLook = 'camp_flame_look' | 'camp_spark_look' | 'camp_smoke_look';
+
+export function campFireGraphs(): { sparks: ParticleGraph; smoke: ParticleGraph } {
   return {
-    flame: flameGraph(),
+    sparks: sparksGraph(),
     smoke: smokeGraph(),
   };
 }
 
 export function campFireEmitterPoses(fire: CampFireEmitterPose): {
   flame: CampFireEmitterPose;
+  sparks: CampFireEmitterPose;
   smoke: CampFireEmitterPose;
 } {
   return {
-    flame: { x: fire.x, y: fire.y + CAMP_FIRE_FLAME_LIFT, z: fire.z },
-    smoke: { x: fire.x, y: fire.y + CAMP_FIRE_SMOKE_LIFT, z: fire.z },
+    flame: { x: fire.x, y: fire.y + FLAME_FOOT + FLAME_HEIGHT / 2, z: fire.z },
+    sparks: { x: fire.x, y: fire.y + SPARK_LIFT, z: fire.z },
+    smoke: { x: fire.x, y: fire.y + SMOKE_LIFT, z: fire.z },
+  };
+}
+
+export function campFireShaderGraph(look: CampFireLook): ShaderGraph {
+  const position = { x: 0, y: 0 };
+  return {
+    id: `CampFire_${look}`,
+    properties: {},
+    nodes: [
+      { id: 'uv', type: 'GetUV', position, stage: 'fragment', inputs: [], outputs: [{ id: 'uv', name: 'UV', dataType: 'vec2f' }] },
+      { id: 'life', type: 'VertexColor', position, stage: 'fragment', inputs: [], outputs: [{ id: 'color', name: 'Color', dataType: 'vec4f' }] },
+      { id: 'time', type: 'Time', position, stage: 'common', inputs: [], outputs: [{ id: 'out', name: 'Out', dataType: 'f32' }] },
+      {
+        id: 'look',
+        type: 'CustomFunction',
+        position,
+        stage: 'fragment',
+        data: { functionName: look },
+        inputs: [
+          { id: 'uv', name: 'UV', dataType: 'vec2f' },
+          { id: 'life', name: 'Life', dataType: 'vec4f' },
+          { id: 'time', name: 'Time', dataType: 'f32' },
+        ],
+        outputs: [{ id: 'out', name: 'Look', dataType: 'vec4f' }],
+      },
+      {
+        id: 'split',
+        type: 'SplitVec4',
+        position,
+        stage: 'fragment',
+        inputs: [{ id: 'in', name: 'In', dataType: 'vec4f' }],
+        outputs: [
+          { id: 'x', name: 'R', dataType: 'f32' },
+          { id: 'y', name: 'G', dataType: 'f32' },
+          { id: 'z', name: 'B', dataType: 'f32' },
+          { id: 'w', name: 'A', dataType: 'f32' },
+        ],
+      },
+      {
+        id: 'rgb',
+        type: 'CombineVec3',
+        position,
+        stage: 'fragment',
+        inputs: [
+          { id: 'x', name: 'X', dataType: 'f32' },
+          { id: 'y', name: 'Y', dataType: 'f32' },
+          { id: 'z', name: 'Z', dataType: 'f32' },
+        ],
+        outputs: [{ id: 'out', name: 'Out', dataType: 'vec3f' }],
+      },
+      {
+        id: 'master',
+        type: 'UnlitMasterNode',
+        position,
+        stage: 'fragment',
+        inputs: [
+          { id: 'albedo', name: 'Albedo', dataType: 'vec3f' },
+          { id: 'alpha', name: 'Alpha', dataType: 'f32' },
+        ],
+        outputs: [],
+      },
+    ],
+    connections: [
+      { fromNodeId: 'uv', fromSocketId: 'uv', toNodeId: 'look', toSocketId: 'uv' },
+      { fromNodeId: 'life', fromSocketId: 'color', toNodeId: 'look', toSocketId: 'life' },
+      { fromNodeId: 'time', fromSocketId: 'out', toNodeId: 'look', toSocketId: 'time' },
+      { fromNodeId: 'look', fromSocketId: 'out', toNodeId: 'split', toSocketId: 'in' },
+      { fromNodeId: 'split', fromSocketId: 'x', toNodeId: 'rgb', toSocketId: 'x' },
+      { fromNodeId: 'split', fromSocketId: 'y', toNodeId: 'rgb', toSocketId: 'y' },
+      { fromNodeId: 'split', fromSocketId: 'z', toNodeId: 'rgb', toSocketId: 'z' },
+      { fromNodeId: 'rgb', fromSocketId: 'out', toNodeId: 'master', toSocketId: 'albedo' },
+      { fromNodeId: 'split', fromSocketId: 'w', toNodeId: 'master', toSocketId: 'alpha' },
+    ],
   };
 }
 
@@ -69,36 +157,65 @@ export function spawnCampFire(
   scene: Scene,
   world: World,
   resourceManager: ResourceManager,
-  graph: ShaderGraph,
   field: ValleyHeightfield
 ): CampFireHandle {
   const graphs = campFireGraphs();
   const mesh = PrimitiveFactory.createQuad();
   resourceManager.uploadMesh(mesh);
-  const material = new Material(createCampFireParticleMaterialOptions(graph));
-  resourceManager.uploadMaterial(material);
   const start = campFireEmitterPoses({ x: 0, y: 0, z: 0 });
-  const flame = spawnParticleEmitter(scene, world, 'CampFireFlame', mesh, material, graphs.flame, {
-    ...start.flame,
-    maxParticles: CAMP_FIRE_FLAME_COUNT,
-  });
-  const smoke = spawnParticleEmitter(scene, world, 'CampFireSmoke', mesh, material, graphs.smoke, {
-    ...start.smoke,
-    maxParticles: CAMP_FIRE_SMOKE_COUNT,
-  });
-  flame.emitter.enabled = false;
-  smoke.emitter.enabled = false;
+  const flame = spawnMesh(
+    scene,
+    world,
+    resourceManager,
+    'CampFireFlame',
+    mesh,
+    fireMaterial(resourceManager, 'camp_flame_look'),
+    { ...start.flame, scale: [FLAME_WIDTH, FLAME_HEIGHT, 1] }
+  );
+  const smoke = spawnParticleEmitter(
+    scene,
+    world,
+    'CampFireSmoke',
+    mesh,
+    fireMaterial(resourceManager, 'camp_smoke_look'),
+    graphs.smoke,
+    { ...start.smoke, maxParticles: CAMP_FIRE_SMOKE_COUNT }
+  );
+  const sparks = spawnParticleEmitter(
+    scene,
+    world,
+    'CampFireSparks',
+    mesh,
+    fireMaterial(resourceManager, 'camp_spark_look'),
+    graphs.sparks,
+    { ...start.sparks, maxParticles: CAMP_FIRE_SPARK_COUNT }
+  );
+  const setLit = (lit: boolean): void => {
+    applyMeshVisibility(world, flame, lit, false);
+    sparks.emitter.enabled = lit;
+    smoke.emitter.enabled = lit;
+  };
+  setLit(false);
 
   return {
     follow(fire) {
-      flame.emitter.enabled = fire !== null;
-      smoke.emitter.enabled = fire !== null;
+      setLit(fire !== null);
       if (!fire) return;
       const poses = campFireEmitterPoses({ ...fire, y: sampleValleyHeight(field, fire.x, fire.z) });
-      moveNode(world, flame.node, poses.flame);
+      moveNode(world, flame, poses.flame);
+      moveNode(world, sparks.node, poses.sparks);
       moveNode(world, smoke.node, poses.smoke);
     },
   };
+}
+
+function fireMaterial(resourceManager: ResourceManager, look: CampFireLook): Material {
+  const material = new Material({
+    ...createCampFireParticleMaterialOptions(campFireShaderGraph(look)),
+    name: `CampFire_${look}`,
+  });
+  resourceManager.uploadMaterial(material);
+  return material;
 }
 
 function moveNode(world: World, node: SceneNode, to: CampFireEmitterPose): void {
@@ -108,55 +225,32 @@ function moveNode(world: World, node: SceneNode, to: CampFireEmitterPose): void 
   transform.updateLocalTransform();
 }
 
-function flameGraph(): ParticleGraph {
-  const life = 2.3;
-  return campFireGraph('camp-fire-flame', [
-    node('emit', 'EmitPoint', {
-      rate: 28,
-      speed: 0.22,
-      life,
-      spread: 0.16,
-      lateral: 0.04,
-      colorR: 1,
-      colorG: 0.48,
-      colorB: 0.06,
-      colorA: 0.88,
-    }),
+function sparksGraph(): ParticleGraph {
+  const life = 1.9;
+  return particleFlowGraph('camp-fire-sparks', 'campfire', [
+    node('emit', 'EmitPoint', { rate: 9, speed: 0.55, life, spread: 0.26, lateral: 0.7 }),
     node('integrate', 'IntegrateEuler'),
-    node('turbulence', 'ForceTurbulence', { strength: 0.06, frequency: 0.4 }),
-    node('rise', 'ForceConstant', { ax: 0, ay: 0.08, az: 0, gustAmp: 0.04, gustFreq: 0.2 }),
+    node('turbulence', 'ForceTurbulence', { strength: 0.55, frequency: 1.3 }),
+    node('rise', 'ForceConstant', { ax: 0.06, ay: 0.3, az: 0.04 }),
     node('kill', 'KillByAge', { maxAge: life }),
-    node('size', 'SizeOverLife', { startSize: 0.46, shrink: 0.38 }),
-    node('billboard', 'BillboardOutput', { flutter: 0.03 }),
+    node('life', FIRE_LIFE_NODE, { startSize: 0.085, endSize: 0.03 }),
+    node('billboard', 'BillboardOutput'),
     node('out', 'ParticleOutput'),
   ]);
 }
 
 function smokeGraph(): ParticleGraph {
-  const life = 8.2;
-  return campFireGraph('camp-fire-smoke', [
-    node('emit', 'EmitPoint', {
-      rate: 5,
-      speed: 0.05,
-      life,
-      spread: 0.12,
-      lateral: 0.03,
-      colorR: 0.72,
-      colorG: 0.7,
-      colorB: 0.68,
-      colorA: 0.38,
-    }),
+  const life = 7.5;
+  return particleFlowGraph('camp-fire-smoke', 'campfire', [
+    node('emit', 'EmitPoint', { rate: 5, speed: 0.48, life, spread: 0.16, lateral: 0.35 }),
     node('integrate', 'IntegrateEuler'),
-    node('drag', 'ForceDrag', { drag: 0.18 }),
-    node('turbulence', 'ForceTurbulence', { strength: 0.07, frequency: 0.12 }),
-    node('rise', 'ForceConstant', { ax: 0.01, ay: 0.03, az: 0, gustAmp: 0.06, gustFreq: 0.1 }),
+    node('drag', 'ForceDrag', { drag: 0.05 }),
+    node('turbulence', 'ForceTurbulence', { strength: 0.05, frequency: 0.2 }),
+    // Same heading as the grass wind.
+    node('drift', 'ForceConstant', { ax: 0.041, ay: 0.03, az: 0.028, gustAmp: 0.5, gustFreq: 0.4 }),
     node('kill', 'KillByAge', { maxAge: life }),
-    node('size', 'SizeOverLife', { startSize: 0.52, shrink: 0.16 }),
-    node('billboard', 'BillboardOutput', { flutter: 0.02 }),
+    node('life', FIRE_LIFE_NODE, { startSize: 0.34, endSize: 1.35 }),
+    node('billboard', 'BillboardOutput'),
     node('out', 'ParticleOutput'),
   ]);
-}
-
-function campFireGraph(id: string, nodes: ParticleGraphNode[]): ParticleGraph {
-  return particleFlowGraph(id, 'campfire', nodes);
 }
