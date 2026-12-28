@@ -1,5 +1,6 @@
 import {
   HiddenComponent,
+  InstancedMeshComponent,
   RenderableComponent,
   Scene,
   TransformComponent,
@@ -112,7 +113,7 @@ vi.mock('../src/mocup/blockout/materials', async () => {
 });
 
 describe('resource node scene sync', () => {
-  it('spawns only one SceneNode per resource instance when concurrent syncs overlap a pending load', async () => {
+  it('renders collectable resource nodes through InstancedMeshComponent batches with zero per-node RenderableComponents', async () => {
     const runtime = sceneRuntime();
     const colony = createColony(1);
     const handle = await spawnResourceNodes(
@@ -122,7 +123,118 @@ describe('resource node scene sync', () => {
       runtime.device,
       runtime.field
     );
-    const spawned = renderableCount(runtime.world);
+
+    expect(renderableCount(runtime.world)).toBe(0);
+    expect(instancedTotal(runtime.world)).toBe(
+      colony.resourceNodes.filter((node) => node.kind !== 'mushroom_patch').length
+    );
+
+    const mushrooms = handle.batches.get('/models/r8-v10-champignons.glb');
+    const carrots = handle.batches.get('/models/r8-v11-carotte-sauvage.glb');
+    const broadleaf = handle.batches.get('/models/r8-v1-arbre.glb');
+
+    expect(mushrooms?.instanced.instanceCount).toBe(0);
+    expect(mushrooms?.instanced.castShadow).toBe(false);
+    expect(carrots?.instanced.instanceCount).toBe(6);
+    expect(carrots?.instanced.castShadow).toBe(false);
+    expect(broadleaf?.instanced.instanceCount).toBe(8);
+    expect(broadleaf?.instanced.castShadow).toBe(true);
+  });
+
+  it('updates only affected instance batches on depletion or season swap and skips GPU writes while remaining stays positive', async () => {
+    const runtime = sceneRuntime();
+    const colony = createColony(1);
+    const handle = await spawnResourceNodes(
+      runtime.scene,
+      runtime.world,
+      runtime.resourceManager,
+      runtime.device,
+      runtime.field
+    );
+    await syncResourceNodes(
+      handle,
+      runtime.scene,
+      runtime.world,
+      runtime.resourceManager,
+      runtime.device,
+      runtime.field,
+      colony
+    );
+
+    runtime.writeBuffer.mockClear();
+    const tree = colony.resourceNodes.find((node) => node.kind === 'broadleaf_tree')!;
+    await syncResourceNodes(
+      handle,
+      runtime.scene,
+      runtime.world,
+      runtime.resourceManager,
+      runtime.device,
+      runtime.field,
+      {
+        ...colony,
+        resourceNodes: colony.resourceNodes.map((node) =>
+          node.id === tree.id ? { ...node, remaining: node.remaining * 0.5 } : node
+        ),
+      }
+    );
+    expect(runtime.writeBuffer).not.toHaveBeenCalled();
+
+    await syncResourceNodes(
+      handle,
+      runtime.scene,
+      runtime.world,
+      runtime.resourceManager,
+      runtime.device,
+      runtime.field,
+      {
+        ...colony,
+        resourceNodes: colony.resourceNodes.filter((node) => node.id !== tree.id),
+      }
+    );
+    expect(runtime.writeBuffer).toHaveBeenCalledTimes(1);
+    expect(handle.batches.get('/models/r8-v1-arbre.glb')?.instanced.instanceCount).toBe(7);
+
+    const bush = colony.resourceNodes.find((node) => node.kind === 'berry_bush')!;
+    await syncResourceNodes(
+      handle,
+      runtime.scene,
+      runtime.world,
+      runtime.resourceManager,
+      runtime.device,
+      runtime.field,
+      {
+        ...colony,
+        resourceNodes: colony.resourceNodes.map((node) =>
+          node.id === bush.id ? { ...node, remaining: 0 } : node
+        ),
+      }
+    );
+    expect(handle.batches.get('/models/r8-v9-buisson-baies.glb')?.instanced.instanceCount).toBe(6);
+    expect(handle.batches.get('/models/r8-v2-buisson.glb')?.instanced.instanceCount).toBe(1);
+
+    const autumn = { ...colony, day: BALANCE.lateSummerDays + 1 };
+    await syncResourceNodes(
+      handle,
+      runtime.scene,
+      runtime.world,
+      runtime.resourceManager,
+      runtime.device,
+      runtime.field,
+      autumn
+    );
+    expect(handle.batches.get('/models/r8-v10-champignons.glb')?.instanced.instanceCount).toBe(6);
+  });
+
+  it('spawns only one InstancedMeshComponent batch per seasonal visual when concurrent syncs overlap a pending load', async () => {
+    const runtime = sceneRuntime();
+    const colony = createColony(1);
+    const handle = await spawnResourceNodes(
+      runtime.scene,
+      runtime.world,
+      runtime.resourceManager,
+      runtime.device,
+      runtime.field
+    );
 
     loadGate.hold();
     const winter = { ...colony, day: BALANCE.lateSummerDays + BALANCE.autumnDays + 1 };
@@ -148,53 +260,12 @@ describe('resource node scene sync', () => {
     loadGate.release();
     await Promise.all([first, second]);
 
-    const swapped = colony.resourceNodes.filter(
-      (node) => node.kind === 'broadleaf_tree' || node.kind === 'berry_bush'
-    ).length;
-    expect(handle.nodes.size).toBe(colony.resourceNodes.length);
-    expect(renderableCount(runtime.world)).toBe(spawned + swapped);
-  });
-
-  it('hides out-of-season mushrooms with RenderableComponent.visible false and skips their shadows', async () => {
-    const runtime = sceneRuntime();
-    const colony = createColony(1);
-    const handle = await spawnResourceNodes(
-      runtime.scene,
-      runtime.world,
-      runtime.resourceManager,
-      runtime.device,
-      runtime.field
-    );
-    await syncResourceNodes(
-      handle,
-      runtime.scene,
-      runtime.world,
-      runtime.resourceManager,
-      runtime.device,
-      runtime.field,
-      colony
-    );
-
-    const mushroom = colony.resourceNodes.find((node) => node.kind === 'mushroom_patch');
-    const carrot = colony.resourceNodes.find((node) => node.kind === 'wild_carrot');
-    expect(mushroom).toBeDefined();
-    expect(carrot).toBeDefined();
-
-    const mushroomView = runtime.world.getComponent(
-      handle.nodes.get(mushroom!.id)!.node.entityId,
-      RenderableComponent
-    );
-    const carrotView = runtime.world.getComponent(
-      handle.nodes.get(carrot!.id)!.node.entityId,
-      RenderableComponent
-    );
-
-    expect(mushroomView?.visible).toBe(false);
-    expect(mushroomView?.castShadow).toBe(false);
-    expect(worldHasHidden(runtime.world, handle.nodes.get(mushroom!.id)!.node.entityId)).toBe(true);
-    expect(carrotView?.visible).toBe(true);
-    expect(carrotView?.castShadow).toBe(false);
-    expect(worldHasHidden(runtime.world, handle.nodes.get(carrot!.id)!.node.entityId)).toBe(false);
+    expect(renderableCount(runtime.world)).toBe(0);
+    expect(instancedBatchCount(runtime.world)).toBe(handle.batches.size);
+    expect(handle.batches.get('/models/r8-v1-arbre.glb')?.instanced.instanceCount).toBe(0);
+    expect(handle.batches.get('/models/r8-v12-arbre-hiver.glb')?.instanced.instanceCount).toBe(8);
+    expect(handle.batches.get('/models/r8-v9-buisson-baies.glb')?.instanced.instanceCount).toBe(0);
+    expect(handle.batches.get('/models/r8-v2-buisson.glb')?.instanced.instanceCount).toBe(7);
   });
 
   it('keeps the solid extra hut hidden while the construction site is a ghost and shows it once standing', async () => {
@@ -310,17 +381,38 @@ describe('resource node scene sync', () => {
 function sceneRuntime() {
   const world = new World();
   const scene = new Scene(world);
+  const writeBuffer = vi.fn();
+  const createBuffer = vi.fn((desc: GPUBufferDescriptor) => ({
+    size: desc.size,
+    destroy: vi.fn(),
+  }));
   return {
     world,
     scene,
     field: bakeValley(),
-    device: {} as GPUDevice,
+    writeBuffer,
+    createBuffer,
+    device: {
+      createBuffer,
+      queue: { writeBuffer },
+    } as unknown as GPUDevice,
     resourceManager: { uploadMesh() {} } as unknown as ResourceManager,
   };
 }
 
 function renderableCount(world: World): number {
   return [...world.query<[RenderableComponent]>([RenderableComponent]).iter()].length;
+}
+
+function instancedBatchCount(world: World): number {
+  return [...world.query<[InstancedMeshComponent]>([InstancedMeshComponent]).iter()].length;
+}
+
+function instancedTotal(world: World): number {
+  return [...world.query<[InstancedMeshComponent]>([InstancedMeshComponent]).iter()].reduce(
+    (sum, [, [instanced]]) => sum + instanced.instanceCount,
+    0
+  );
 }
 
 function worldHasHidden(world: World, entityId: number): boolean {

@@ -15,11 +15,13 @@ let pbrGraph: ShaderGraph | null = null;
 let valleyGroundGraph: ShaderGraph | null = null;
 let valleyGrassGraph: ShaderGraph | null = null;
 let valleyFoliageGraph: ShaderGraph | null = null;
+let valleyFoliageMaskGraph: ShaderGraph | null = null;
 let valleyWaterGraph: ShaderGraph | null = null;
 let valleyLilyGraph: ShaderGraph | null = null;
 let valleyPuddleGraph: ShaderGraph | null = null;
 let constructionGhostGraph: ShaderGraph | null = null;
 let unlitGraph: ShaderGraph | null = null;
+let foliageWindEnabled = true;
 
 export type FoliageKind = 'flower' | 'bush' | 'tree' | 'iris' | 'rush';
 
@@ -49,6 +51,118 @@ export function setValleyGrassGraph(graph: ShaderGraph): void {
 
 export function setValleyFoliageGraph(graph: ShaderGraph): void {
   valleyFoliageGraph = graph;
+  valleyFoliageMaskGraph = graph.nodes.length > 0 ? createFoliageMaskGraph(graph) : null;
+}
+
+export function createFoliageMaskGraph(source: ShaderGraph): ShaderGraph {
+  const keep = new Set<string>(['v_master']);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const edge of source.connections) {
+      if (keep.has(edge.toNodeId) && !keep.has(edge.fromNodeId)) {
+        keep.add(edge.fromNodeId);
+        changed = true;
+      }
+    }
+  }
+  const vertexNodes = source.nodes.filter((node) => keep.has(node.id));
+  const vertexConnections = source.connections.filter(
+    (edge) => keep.has(edge.fromNodeId) && keep.has(edge.toNodeId)
+  );
+  return {
+    id: 'ValleyFoliageMask',
+    properties: {
+      baseColor: { type: 'vec3f', defaultValue: [1, 1, 1], name: 'Color' },
+      alpha: { type: 'f32', defaultValue: 1, name: 'Alpha' },
+      alphaCutoff: { type: 'f32', defaultValue: 0.5, name: 'Alpha Cutoff' },
+      windStrength: { type: 'f32', defaultValue: 0.16, name: 'Wind Strength' },
+      foliageMinY: { type: 'f32', defaultValue: -0.5, name: 'Foliage Min Y' },
+      foliageHeight: { type: 'f32', defaultValue: 1, name: 'Foliage Height' },
+    },
+    nodes: [
+      ...vertexNodes,
+      {
+        id: 'mask_color_prop',
+        type: 'Property',
+        position: { x: 0, y: 0 },
+        stage: 'common',
+        data: { propertyName: 'baseColor' },
+        inputs: [],
+        outputs: [{ id: 'out', name: 'Out', dataType: 'vec3f' }],
+      },
+      {
+        id: 'mask_alpha_prop',
+        type: 'Property',
+        position: { x: 0, y: 0 },
+        stage: 'common',
+        data: { propertyName: 'alpha' },
+        inputs: [],
+        outputs: [{ id: 'out', name: 'Out', dataType: 'f32' }],
+      },
+      {
+        id: 'mask_cutoff_prop',
+        type: 'Property',
+        position: { x: 0, y: 0 },
+        stage: 'common',
+        data: { propertyName: 'alphaCutoff' },
+        inputs: [],
+        outputs: [{ id: 'out', name: 'Out', dataType: 'f32' }],
+      },
+      {
+        id: 'master',
+        type: 'UnlitMasterNode',
+        position: { x: 0, y: 0 },
+        stage: 'fragment',
+        inputs: [
+          { id: 'albedo', name: 'Albedo', dataType: 'vec3f' },
+          { id: 'alpha', name: 'Alpha', dataType: 'f32' },
+          { id: 'alpha_cutoff', name: 'Cutoff', dataType: 'f32' },
+        ],
+        outputs: [],
+      },
+    ],
+    connections: [
+      ...vertexConnections,
+      { fromNodeId: 'mask_color_prop', fromSocketId: 'out', toNodeId: 'master', toSocketId: 'albedo' },
+      { fromNodeId: 'mask_alpha_prop', fromSocketId: 'out', toNodeId: 'master', toSocketId: 'alpha' },
+      { fromNodeId: 'mask_cutoff_prop', fromSocketId: 'out', toNodeId: 'master', toSocketId: 'alpha_cutoff' },
+    ],
+  };
+}
+
+export function foliageMaskMaterial(
+  resourceManager: ResourceManager,
+  name: string,
+  tag: 'hover' | 'selection',
+  kind: FoliageKind,
+  foliageMinY: number,
+  foliageHeight: number
+): Material {
+  const cached = cache.get(name);
+  if (cached) return cached;
+  if (!valleyFoliageMaskGraph) {
+    return maskMaterial(resourceManager, name, tag);
+  }
+  const material = new Material({
+    name,
+    shadingModel: 'unlit',
+    shaderGraph: valleyFoliageMaskGraph,
+    doubleSided: true,
+    properties: {
+      baseColor: [1, 1, 1],
+      alpha: 1,
+      alphaCutoff: 0.5,
+      windStrength: foliageWindStrength(kind, foliageWindEnabled),
+      foliageMinY,
+      foliageHeight,
+      tag,
+    },
+  });
+  resourceManager.uploadMaterial(material);
+  cache.set(name, material);
+  foliageMaterials.push({ material, kind });
+  return material;
 }
 
 export function setValleyWaterGraph(graph: ShaderGraph): void {
@@ -423,6 +537,7 @@ export function foliageMaterial(
 }
 
 export function setFoliageWind(resourceManager: ResourceManager, enabled: boolean): void {
+  foliageWindEnabled = enabled;
   for (const entry of foliageMaterials) {
     entry.material.properties.set('windStrength', foliageWindStrength(entry.kind, enabled));
     resourceManager.updateMaterialUniforms(entry.material);
@@ -560,4 +675,5 @@ export function hutMaterial(
 export function resetMaterialCache(): void {
   cache.clear();
   foliageMaterials.length = 0;
+  foliageWindEnabled = true;
 }

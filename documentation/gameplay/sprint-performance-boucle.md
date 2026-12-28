@@ -98,12 +98,13 @@ Hors TDD : mesure live FPS / frame-time / draws dans `pnpm dev`.
 - [x] Écrire les tests d’idempotence concurrente et de `RenderableComponent.visible` / `castShadow` (`tests/resourceNodeScene.test.ts`).
 - [x] Mettre en cache les promesses de `loadUploadedProp` dans `propModels.ts` (purgé par `resetUploadedPropCache`, appelé depuis `ValleyProject.initializeScene` après `resetMaterialCache`).
 - [x] Persister le cache, les verrous `inFlight` et le dernier état appliqué dans `resourceNodeScene.ts` et `dynamicStructures.ts`.
-- [x] Couper `RenderableComponent.visible = false` sur les gisements cachés/épuisés, les fantômes inactifs (`campGhost.ts`), `huts[2]`, `dryer` et les `activityMarks` masqués ; passer `castShadow = false` sur `mushroom_patch`, `wild_carrot` et les fantômes.
+- [x] Passer les gisements collectables (`resourceNodeScene.ts`) en GPU instancing dynamique (`InstancedMeshComponent` par variante visuelle `r8-*`), avec signature par lot pour éviter toute réécriture de `GPUBuffer` tant que `remaining > 0` sans changement d’état ou de saison.
+- [x] Couper `RenderableComponent.visible = false` sur les fantômes inactifs (`campGhost.ts`), `huts[2]`, `dryer` et les `activityMarks` masqués ; passer `castShadow = false` sur les lots `mushroom_patch`, `wild_carrot` et les fantômes.
 
 ### PFB-3 — Contours sans churn `HiddenComponent`
 
-- [x] Étendre `tests/selectionOutlineVisibility.test.ts` : `world.generation` constant sur appels répétés à état identique, et partage du mesh de disque entre gisements.
-- [x] Différencier `activeSelectionKey` / `activeHoverKey` dans `src/mocup/scene/selectionOutline.ts` et mutualiser mesh + matériaux des disques de gisements.
+- [x] Étendre `tests/selectionOutlineVisibility.test.ts` : `world.generation` constant sur appels répétés à état identique, et highlight/sélection 3D sur les gisements avec deux seuls proxys réutilisables.
+- [x] Différencier `activeSelectionKey` / `activeHoverKey` dans `src/mocup/scene/selectionOutline.ts`, supprimer les 86 disques de gisements au sol au profit de 2 proxys 3D réutilisables (`Hover-resource-node`, `Select-resource-node`), et dériver `ValleyFoliageMask` depuis `ValleyFoliagePBR` pour synchroniser le vent sur les arbres et buissons.
 
 ### PFB-4 — Survol et DOM par image
 
@@ -121,7 +122,6 @@ Hors TDD : mesure live FPS / frame-time / draws dans `pnpm dev`.
 
 - Modification de `src/game/` ou des règles d’équilibrage.
 - Modification des paquets `@naanouff/w3dts-*`.
-- Instancing dynamique des gisements récoltables.
 - Déport de `bakeCampNavMesh` dans un Web Worker dédié : résidu consigné, le rebake à `0,25 m` dépasse encore une image.
 
 ## Ordre d’exécution

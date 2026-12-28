@@ -195,6 +195,7 @@ export async function buildValleyWorld(
     ghosts: { hut: campGhost.hut, dryer: campGhost.dryer, warehouse: campGhost.warehouse },
     posts: selectionMarks.posts,
     inhabitants: inhabitantEntities,
+    resourceNodes,
   });
   return {
     scene: params.scene,

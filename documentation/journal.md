@@ -1878,6 +1878,18 @@ Corrigé :
 
 Vérifié : tests TDD sur le masquage du bâtiment plein en chantier et l’ancrage bas de `fillY`, `pnpm check`, 376 tests Vitest, session `pnpm dev` (`0 %`, mi-chantier, `100 %`).
 
+## 2026-12-28 — Gisements collectables en GPU instancing
+
+L’auteur demande de passer les gisements collectables en GPU instancing, comme l’herbe et le décor, pour soulager le budget de rendu.
+
+Livré :
+
+- `src/mocup/scene/resourceNodeScene.ts` remplace les `SceneNode` individuels (43 entités au départ, jusqu’à 57 après bascules saisonnières) par un `InstancedMeshComponent` par variante visuelle (`r8-v1`, `r8-v8`, `r8-r1`, `r8-l3`, `r8-v9`, `r8-v2`, `r8-v10`, `r8-v11`, `r8-v12`), avec `castShadow = false` sur `mushroom_patch` et `wild_carrot` ;
+- signature globale et par lot : tant qu’un gisement perd du `remaining` au-dessus de `0` sans changer de visibilité ni de variante saisonnière, `syncResourceNodes` ne refait aucun calcul de matrice ni `device.queue.writeBuffer` ; seuls les lots affectés sont réécrits à l’abattage, à l’épuisement d’un buisson ou au changement de saison ;
+- sélection, contour et highlight portés directement par le maillage 3D du gisement via seulement 2 proxys réutilisables (`Hover-resource-node` et `Select-resource-node` dans `selectionOutline.ts`, soit 84 entités ECS en moins par rapport aux anciens disques au sol), avec graphe `ValleyFoliageMask` dérivé de `ValleyFoliagePBR` pour suivre exactement l’oscillation du vent sur les arbres et buissons.
+
+Vérifié : tests TDD `tests/resourceNodeScene.test.ts`, `tests/foliageWind.test.ts` et `tests/selectionOutlineVisibility.test.ts`, `pnpm check`, 378 tests Vitest, `pnpm build`, session `pnpm dev` mesurée à `~100 FPS` avec survol et sélection 3D sur arbres, buissons et blocs rocheux.
+
 ## État après ces échanges
 
-Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` livré. La vallée s’ouvre avec `pnpm dev`.
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. La vallée s’ouvre avec `pnpm dev`.

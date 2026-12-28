@@ -1,10 +1,15 @@
-import { describe, expect, it } from 'vitest';
-import type { ShaderGraph } from '@naanouff/w3dts-core';
+import { describe, expect, it, vi } from 'vitest';
+import { validateShaderGraphShape, type ResourceManager, type ShaderGraph } from '@naanouff/w3dts-core';
 import valleyFoliageGraph from '../public/shader-graphs/ValleyFoliagePBR.json';
 import {
   FOLIAGE_WIND,
+  createFoliageMaskGraph,
   createFoliageMaterialOptions,
+  foliageMaskMaterial,
   foliageWindStrength,
+  resetMaterialCache,
+  setFoliageWind,
+  setValleyFoliageGraph,
 } from '../src/mocup/blockout/materials';
 import { meadowScatterSways } from '../src/mocup/blockout/meadowScatter';
 
@@ -67,5 +72,33 @@ describe('valley foliage wind', () => {
     expect(options.properties?.windStrength).toBe(FOLIAGE_WIND.flower);
     expect(options.properties?.foliageMinY).toBe(-0.29);
     expect(options.properties?.foliageHeight).toBe(0.59);
+  });
+
+  it('builds a valid w3dts foliage mask shader graph that keeps vertex wind sway and syncs wind toggle', () => {
+    resetMaterialCache();
+    const maskGraph = createFoliageMaskGraph(valleyFoliageGraph as unknown as ShaderGraph);
+    const validation = validateShaderGraphShape(maskGraph);
+
+    expect(validation.valid).toBe(true);
+    expect(maskGraph.id).toBe('ValleyFoliageMask');
+    expect(maskGraph.nodes.some((node) => node.type === 'VertexMasterNode')).toBe(true);
+    expect(maskGraph.nodes.some((node) => node.type === 'UnlitMasterNode')).toBe(true);
+    expect(maskGraph.nodes.some((node) => node.type === 'PBRMasterNode')).toBe(false);
+    expect(maskGraph.nodes.some((node) => node.type === 'TextureSample')).toBe(false);
+
+    const updateMaterialUniforms = vi.fn();
+    const resourceManager = {
+      uploadMaterial() {},
+      updateMaterialUniforms,
+    } as unknown as ResourceManager;
+    setValleyFoliageGraph(valleyFoliageGraph as unknown as ShaderGraph);
+
+    const mat = foliageMaskMaterial(resourceManager, 'MaskTreeHover', 'hover', 'tree', -0.5, 1);
+    expect(mat.properties.get('tag')).toBe('hover');
+    expect(mat.properties.get('windStrength')).toBe(FOLIAGE_WIND.tree);
+
+    setFoliageWind(resourceManager, false);
+    expect(mat.properties.get('windStrength')).toBe(0);
+    expect(updateMaterialUniforms).toHaveBeenCalledWith(mat);
   });
 });

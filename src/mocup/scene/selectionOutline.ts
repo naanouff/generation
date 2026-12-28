@@ -5,7 +5,6 @@ import {
   RenderableComponent,
   SceneNode,
   SkinnedMeshComponent,
-  TransformComponent,
   type ResourceManager,
   type Scene,
   type World,
@@ -14,12 +13,15 @@ import type { Colony } from '../../game/colony';
 import { JOBS } from '../../game/colony';
 import { outlinePasses, type OutlineSubject } from '../../gameView/selectionOutline';
 import type { SelectionTarget } from '../../gameView/selection';
-import { createValleyResourceNodes } from '../../game/model/valleyNodesPreset';
-import { maskMaterial } from '../blockout/materials';
-import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
-import { createDiscMesh, type SelectionMarkHandle } from './selectionMark';
-
-const PLOT_SCALE: [number, number, number] = [2.1, 0.08, 2.1];
+import { foliageMaskMaterial, maskMaterial } from '../blockout/materials';
+import { applyPose } from '../blockout/spawn';
+import type { ValleyHeightfield } from '../blockout/valleyHeight';
+import {
+  resolveResourceNodeOutline,
+  type ResourceNodeOutlineResolved,
+  type ResourceNodeSceneHandle,
+} from './resourceNodeScene';
+import type { SelectionMarkHandle } from './selectionMark';
 
 type OutlineProxy = {
   hover: SceneNode;
@@ -30,6 +32,11 @@ export type SelectionOutlineHandle = {
   proxies: Map<string, OutlineProxy>;
   activeSelectionKey: string | null;
   activeHoverKey: string | null;
+  nodeHover?: SceneNode;
+  nodeSelection?: SceneNode;
+  resourceNodes?: ResourceNodeSceneHandle;
+  resourceManager?: ResourceManager;
+  field?: ValleyHeightfield;
 };
 
 export type OutlineSpawn = {
@@ -44,6 +51,7 @@ export type OutlineSpawn = {
   ghosts: { hut: SceneNode; dryer: SceneNode; warehouse?: SceneNode };
   posts: SelectionMarkHandle['posts'];
   inhabitants: readonly number[];
+  resourceNodes?: ResourceNodeSceneHandle;
 };
 
 export function spawnSelectionOutlines(spawn: OutlineSpawn): SelectionOutlineHandle {
@@ -64,24 +72,26 @@ export function spawnSelectionOutlines(spawn: OutlineSpawn): SelectionOutlineHan
   spawn.inhabitants.forEach((entity, index) => {
     attachSkinnedProxy(spawn, proxies, `agent-index:${index}`, entity);
   });
-  const plotMesh = createDiscMesh();
-  spawn.resourceManager.uploadMesh(plotMesh);
-  const plotHover = maskMaterial(spawn.resourceManager, 'PlotHover', 'hover');
-  const plotSelection = maskMaterial(spawn.resourceManager, 'PlotSelection', 'selection');
-  for (const node of createValleyResourceNodes()) {
-    spawnPlotProxy(
-      spawn,
-      proxies,
-      node.id,
-      node.position.x,
-      node.position.z,
-      plotMesh,
-      plotHover,
-      plotSelection
-    );
-  }
+
+  const placeholderMesh = new Mesh(new Float32Array(0), new Uint32Array(0), 'NodeOutlineEmpty');
+  const nodeHover = spawnReusableNodeProxy(spawn, placeholderMesh, 'Hover-resource-node', 'hover');
+  const nodeSelection = spawnReusableNodeProxy(
+    spawn,
+    placeholderMesh,
+    'Select-resource-node',
+    'selection'
+  );
   hideAll(spawn.world, proxies);
-  return { proxies, activeSelectionKey: null, activeHoverKey: null };
+  return {
+    proxies,
+    activeSelectionKey: null,
+    activeHoverKey: null,
+    nodeHover,
+    nodeSelection,
+    resourceNodes: spawn.resourceNodes,
+    resourceManager: spawn.resourceManager,
+    field: spawn.field,
+  };
 }
 
 export function syncSelectionOutlines(
@@ -93,14 +103,30 @@ export function syncSelectionOutlines(
   hovered: SelectionTarget | null
 ): void {
   const passes = outlinePasses(colony, selected, hovered);
-  const selectionKey = passes.selection ? subjectKey(passes.selection, inhabitantIds) : null;
-  const hoverKey = passes.hover ? subjectKey(passes.hover, inhabitantIds) : null;
+  const selectionNode =
+    passes.selection?.kind === 'node' ? resolveNodeSubject(handle, colony, passes.selection.id) : null;
+  const hoverNode =
+    passes.hover?.kind === 'node' ? resolveNodeSubject(handle, colony, passes.hover.id) : null;
+
+  const selectionKey =
+    passes.selection?.kind === 'node'
+      ? selectionNode?.key ?? null
+      : passes.selection
+        ? subjectKey(passes.selection, inhabitantIds)
+        : null;
+  const hoverKey =
+    passes.hover?.kind === 'node'
+      ? hoverNode?.key ?? null
+      : passes.hover
+        ? subjectKey(passes.hover, inhabitantIds)
+        : null;
+
   if (handle.activeSelectionKey === selectionKey && handle.activeHoverKey === hoverKey) return;
 
   hidePass(world, handle, handle.activeSelectionKey, 'selection');
   hidePass(world, handle, handle.activeHoverKey, 'hover');
-  showKey(world, handle, selectionKey, 'selection');
-  showKey(world, handle, hoverKey, 'hover');
+  showKey(world, handle, selectionKey, 'selection', selectionNode);
+  showKey(world, handle, hoverKey, 'hover', hoverNode);
   handle.activeSelectionKey = selectionKey;
   handle.activeHoverKey = hoverKey;
 }
@@ -120,6 +146,32 @@ export function setOutlineProxyVisible(world: World, node: SceneNode, visible: b
   if (!world.hasComponent(node.entityId, HiddenComponent)) {
     world.addComponent(node.entityId, new HiddenComponent());
   }
+}
+
+function resolveNodeSubject(
+  handle: SelectionOutlineHandle,
+  colony: Colony,
+  id: string
+): ResourceNodeOutlineResolved | null {
+  if (!handle.resourceNodes || !handle.field) return null;
+  return resolveResourceNodeOutline(handle.resourceNodes, handle.field, colony, id);
+}
+
+function spawnReusableNodeProxy(
+  spawn: OutlineSpawn,
+  mesh: Mesh,
+  name: string,
+  tag: 'hover' | 'selection'
+): SceneNode {
+  const node = new SceneNode(
+    name,
+    spawn.world,
+    mesh,
+    maskMaterial(spawn.resourceManager, name, tag)
+  );
+  spawn.scene.add(node);
+  hideNode(spawn.world, node);
+  return node;
 }
 
 function attachMeshProxy(
@@ -150,23 +202,6 @@ function attachSkinnedProxy(
   proxies.set(key, {
     hover: childSkinnedProxy(spawn, meshEntity, source.mesh, skin, `Hover-${key}`, 'hover'),
     selection: childSkinnedProxy(spawn, meshEntity, source.mesh, skin, `Select-${key}`, 'selection'),
-  });
-}
-
-function spawnPlotProxy(
-  spawn: OutlineSpawn,
-  proxies: Map<string, OutlineProxy>,
-  key: string,
-  x: number,
-  z: number,
-  mesh: Mesh,
-  hoverMaterial: ReturnType<typeof maskMaterial>,
-  selectionMaterial: ReturnType<typeof maskMaterial>
-): void {
-  const y = sampleValleyHeight(spawn.field, x, z) + 0.05;
-  proxies.set(key, {
-    hover: plotNode(spawn, mesh, hoverMaterial, `Hover-${key}`, x, y, z),
-    selection: plotNode(spawn, mesh, selectionMaterial, `Select-${key}`, x, y, z),
   });
 }
 
@@ -211,31 +246,6 @@ function childSkinnedProxy(
   return node;
 }
 
-function plotNode(
-  spawn: OutlineSpawn,
-  mesh: Mesh,
-  material: ReturnType<typeof maskMaterial>,
-  name: string,
-  x: number,
-  y: number,
-  z: number
-): SceneNode {
-  const node = new SceneNode(name, spawn.world, mesh, material);
-  spawn.scene.add(node);
-  const transform = spawn.world.getComponent(node.entityId, TransformComponent);
-  if (transform) {
-    transform.position[0] = x;
-    transform.position[1] = y;
-    transform.position[2] = z;
-    transform.scale[0] = PLOT_SCALE[0];
-    transform.scale[1] = PLOT_SCALE[1];
-    transform.scale[2] = PLOT_SCALE[2];
-    transform.updateLocalTransform();
-  }
-  hideNode(spawn.world, node);
-  return node;
-}
-
 function parentNode(world: World, entity: number): SceneNode {
   return new SceneNode(undefined, world, undefined, undefined, undefined, entity);
 }
@@ -257,12 +267,48 @@ function showKey(
   world: World,
   handle: SelectionOutlineHandle,
   key: string | null,
-  pass: 'hover' | 'selection'
+  pass: 'hover' | 'selection',
+  nodeResolved: ResourceNodeOutlineResolved | null
 ): void {
   if (!key) return;
+  if (key.startsWith('node:')) {
+    showResourceNodeProxy(world, handle, pass, nodeResolved);
+    return;
+  }
   const proxy = handle.proxies.get(key);
   if (!proxy) return;
   showNode(world, pass === 'hover' ? proxy.hover : proxy.selection);
+}
+
+function showResourceNodeProxy(
+  world: World,
+  handle: SelectionOutlineHandle,
+  pass: 'hover' | 'selection',
+  resolved: ResourceNodeOutlineResolved | null
+): void {
+  const proxyNode = pass === 'hover' ? handle.nodeHover : handle.nodeSelection;
+  if (!proxyNode || !resolved || !handle.resourceManager) return;
+  const renderable = world.getComponent(proxyNode.entityId, RenderableComponent);
+  if (!renderable) return;
+  renderable.mesh = resolved.mesh;
+  renderable.material = resolved.spec.foliage
+    ? foliageMaskMaterial(
+        handle.resourceManager,
+        `NodeMask-${pass}-${resolved.spec.id}`,
+        pass,
+        resolved.spec.foliage,
+        resolved.minY,
+        resolved.height
+      )
+    : maskMaterial(handle.resourceManager, `NodeMask-${pass}-static`, pass);
+  applyPose(world, proxyNode, {
+    x: resolved.pose.x,
+    y: resolved.pose.y,
+    z: resolved.pose.z,
+    yaw: resolved.pose.yaw,
+    scale: [resolved.pose.scale, resolved.pose.scale, resolved.pose.scale],
+  });
+  showNode(world, proxyNode);
 }
 
 function hidePass(
@@ -272,6 +318,11 @@ function hidePass(
   pass: 'hover' | 'selection'
 ): void {
   if (!key) return;
+  if (key.startsWith('node:')) {
+    const proxyNode = pass === 'hover' ? handle.nodeHover : handle.nodeSelection;
+    if (proxyNode) hideNode(world, proxyNode);
+    return;
+  }
   const proxy = handle.proxies.get(key);
   if (!proxy) return;
   hideNode(world, pass === 'hover' ? proxy.hover : proxy.selection);

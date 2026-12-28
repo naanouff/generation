@@ -211,6 +211,33 @@ export class ValleyProject extends LitAbstractProject {
     }
     const view = colonyView(colony);
     if (this.settings.weather !== view.weather) this.setWeather(view.weather);
+    if (this.navRuntime && this.scene.woodHandle && this.scene.foodHandle) {
+      followColonyScene(
+        {
+          world: this.scene.world,
+          field: this.scene.field,
+          inhabitantEntities: this.scene.inhabitantEntities,
+          huts: this.scene.hutHandles,
+          wood: this.scene.woodHandle,
+          food: this.scene.foodHandle,
+          dryer: this.scene.dryerHandle,
+          ghost: this.scene.campGhost,
+          indoor: this.indoor,
+          activityMarks: this.scene.activityMarks,
+          navRuntime: this.navRuntime,
+          resourceManager: this.env.resourceManager,
+          weatherPrecip: this.scene.weatherPrecip,
+          resourceNodes: this.scene.resourceNodes,
+          dynamicStructures: this.scene.dynamicStructures,
+          valleyTrees: this.scene.valleyTrees,
+          scene: this.scene.scene,
+          device: this.env.engine!.webGPUContext.device,
+          draft: this.draft,
+        },
+        colony,
+        view
+      );
+    }
     syncSelectionOutlines(
       this.scene.world,
       this.scene.selectionOutlines,
@@ -218,34 +245,6 @@ export class ValleyProject extends LitAbstractProject {
       colony.people.map((person) => person.id),
       this.selected,
       this.hovered
-    );
-    if (!this.navRuntime || !this.scene.woodHandle || !this.scene.foodHandle) {
-      return;
-    }
-    followColonyScene(
-      {
-        world: this.scene.world,
-        field: this.scene.field,
-        inhabitantEntities: this.scene.inhabitantEntities,
-        huts: this.scene.hutHandles,
-        wood: this.scene.woodHandle,
-        food: this.scene.foodHandle,
-        dryer: this.scene.dryerHandle,
-        ghost: this.scene.campGhost,
-        indoor: this.indoor,
-        activityMarks: this.scene.activityMarks,
-        navRuntime: this.navRuntime,
-        resourceManager: this.env.resourceManager,
-        weatherPrecip: this.scene.weatherPrecip,
-        resourceNodes: this.scene.resourceNodes,
-        dynamicStructures: this.scene.dynamicStructures,
-        valleyTrees: this.scene.valleyTrees,
-        scene: this.scene.scene,
-        device: this.env.engine!.webGPUContext.device,
-        draft: this.draft,
-      },
-      colony,
-      view
     );
   }
 
