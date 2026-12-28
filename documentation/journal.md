@@ -2118,3 +2118,45 @@ Décisions :
 ## État après ces échanges
 
 Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Catalogue des animations des habitants
+
+L’auteur demande la liste des clips, rangée par catégorie, puis sa consigne dans la documentation.
+
+Consigne : [gameplay/catalogue-animations.md](gameplay/catalogue-animations.md). La source Meshy compte 35 clips. La banque runtime en garde 21, plus `Walking` natif. Quatorze clips de la source restent hors banque : `Walking` source, root motion, arc, combo, charge, et `Alert_Quick_Turn_Right`.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. Le catalogue des clips est dans [gameplay/catalogue-animations.md](gameplay/catalogue-animations.md). La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Panier et bras des cueilleurs
+
+L’auteur montre un cueilleur dont le bras mouline pendant la marche, puis un bras cassé, et demande si le panier en est la cause.
+
+Le panier est déjà parenté à la main droite. L’IK du bras droit visait ce panier : la cible fuyait avec la main, le bras se tendait sur le côté. Les deux bras du cueilleur restent ceux du clip. La hache garde l’IK de la main gauche vers la prise secondaire.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. Le panier ne pilote plus l’IK du bras droit. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Marche synchronisée avec le déplacement
+
+L’auteur remarque que les habitants glissent : le corps avance sans que les pas suivent la même cadence.
+
+La vitesse de nav reste la vérité de jeu. Chaque clip de locomotion joue à `vitesse au sol / (foulée d’auteur × échelle du corps)`. Idle et travail restent à cadence 1. La nav n’est pas recalée sur un clip.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. Les pas suivent la vitesse au sol. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Bras du bûcheron et marche lisible
+
+L’auteur montre encore un bras cassé : bûcheron à l’arrêt, bras gauche plié contre le torse.
+
+La hache est portée dès l’affectation, y compris en marche. L’IK de la main gauche visait la prise secondaire dès que la hache était visible, sur une pose de marche ou d’idle. Les transforms monde n’étaient pas rafraîchis entre l’épaule et l’avant-bras, donc la main n’atteignait pas la prise. Hors `Work`, les bras restent ceux du clip. En `Attack`, l’IK pose la main gauche après un rafraîchissement monde.
+
+`Confident_Strut` plie les coudes au-delà de 100° et ramène les mains près de la poitrine. Il reste dans la banque, hors tirage de marche.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. Le bûcheron ne pose la main gauche sur la hache qu’en `Attack`. `Confident_Strut` n’est plus une marche. La vallée s’ouvre avec `pnpm dev`.

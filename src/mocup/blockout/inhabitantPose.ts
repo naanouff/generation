@@ -14,7 +14,9 @@ import { headingTowardPath } from './inhabitantGait';
 import {
   createLocomotionMachine,
   type LocomotionBlend,
+  type LocomotionOutput,
 } from './inhabitantLocomotion';
+import { locomotionPlaybackRate } from './locomotionPlayback';
 import { wrapAngle } from './navPath';
 import { NAV_ARRIVAL_RADIUS } from '../navPace';
 import type { InhabitantDrive } from '../navRuntime';
@@ -37,7 +39,9 @@ export function applyInhabitantLocomotion(input: {
   drive: InhabitantDrive | undefined;
   translating: boolean;
   deltaTime: number;
-}): void {
+  pace?: number;
+  bodyScale?: number;
+}): LocomotionOutput {
   const body = input.drive?.body ?? 'corps-h-adulte';
   let machine = machines.get(input.entity);
   if (!machine) {
@@ -89,7 +93,19 @@ export function applyInhabitantLocomotion(input: {
     pose.clip === 'Injured_Walk' && pose.state === 'Locomote'
       ? { idle: 0, walk: 1, run: 0 }
       : pose.blend;
-  mixer.setPose(pose.clip, blend, pose.fade, pose.state === 'Locomote');
+  const locomoting = pose.state === 'Locomote';
+  mixer.setPose(pose.clip, blend, pose.fade, locomoting);
+  const pace = Math.max(1, input.pace ?? 1);
+  const groundSpeed = input.translating ? (input.agent?.speed ?? 0) / pace : 0;
+  mixer.setRates(
+    locomotionChannelRates({
+      groundSpeed,
+      clip: pose.clip,
+      locomoting,
+      bodyScale: input.bodyScale ?? 1,
+    })
+  );
+  return pose;
 }
 
 const RUN_CLIP_NAMES = new Set(['Running', 'Run_02', 'Run_03', 'run_fast_5_inplace']);
@@ -102,8 +118,34 @@ export function locomotionBlendClipNames(clip: string): { idle: string; walk: st
   return { idle, walk: clip, run: 'Running' };
 }
 
+export function locomotionChannelRates(input: {
+  groundSpeed: number;
+  clip: string;
+  locomoting: boolean;
+  bodyScale: number;
+}): { idle: number; walk: number; run: number } {
+  if (!input.locomoting || input.groundSpeed <= 0) return { idle: 1, walk: 1, run: 1 };
+  const names = locomotionBlendClipNames(input.clip);
+  return {
+    idle: 1,
+    walk: locomotionPlaybackRate({
+      groundSpeed: input.groundSpeed,
+      clip: names.walk,
+      bodyScale: input.bodyScale,
+    }),
+    run: locomotionPlaybackRate({
+      groundSpeed: input.groundSpeed,
+      clip: names.run,
+      bodyScale: input.bodyScale,
+    }),
+  };
+}
+
 export class LocomotionMixer {
   public speed = 1;
+  private idleRate = 1;
+  private walkRate = 1;
+  private runRate = 1;
   private idleTime = 0;
   private walkTime = 0;
   private runTime = 0;
@@ -133,17 +175,23 @@ export class LocomotionMixer {
     this.locomoting = locomoting;
   }
 
+  public setRates(rates: { idle: number; walk: number; run: number }): void {
+    this.idleRate = rates.idle;
+    this.walkRate = rates.walk;
+    this.runRate = rates.run;
+  }
+
   public advance(deltaSeconds: number): void {
     const dt = deltaSeconds * this.speed;
     const clip = this.clipByName(this.clip);
     const duration = clip ? clipDuration(clip) : 0;
-    this.idleTime += dt;
+    this.idleTime += dt * this.idleRate;
     if (duration > 0 && this.idleTime >= duration - 1e-3) {
       this.ended = true;
       this.idleTime %= duration;
     }
-    this.walkTime += dt;
-    this.runTime += dt;
+    this.walkTime += dt * this.walkRate;
+    this.runTime += dt * this.runRate;
   }
 
   public apply(params: {

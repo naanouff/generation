@@ -23,7 +23,7 @@ Une partie va de la fin de l’été au premier jour du printemps. Le joueur aff
 - Orientation sur la carte et annulation des chantiers : [orientation-chantier.md](orientation-chantier.md). Sprint : [sprint-orientation-chantier.md](sprint-orientation-chantier.md) (`OCH` livré).
 - Usure des chemins par les habitants : [usure-chemins.md](usure-chemins.md). Sprint : [sprint-usure-chemins.md](sprint-usure-chemins.md) (`TCH` livré).
 - Icônes d’activité au-dessus des habitants : [icones-activite.md](icones-activite.md). Sprint : [sprint-icones-activite.md](sprint-icones-activite.md) (`ICA` livré).
-- Banque d’animation et locomotion des habitants : [banque-animation.md](banque-animation.md). Sprint : [sprint-banque-animation.md](sprint-banque-animation.md) (`BAN` livré).
+- Banque d’animation et locomotion des habitants : [banque-animation.md](banque-animation.md). Sprint : [sprint-banque-animation.md](sprint-banque-animation.md) (`BAN` livré). Catalogue des clips : [catalogue-animations.md](catalogue-animations.md).
 
 ## Plus tard
 

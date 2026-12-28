@@ -24,7 +24,7 @@ Critère de sortie :
 - pierre, chasse, séchoir et construction arrêtés restent en Wait ;
 - départ, arrêt, virage et changement d’allure se fondent ; x1 → x4 traverse marche puis course ;
 - une allure reste stable pendant un trajet ; les attentes s’enchaînent ;
-- un bûcheron affecté tient une hache, main gauche en prise secondaire ; un cueilleur affecté tient un panier ; enfants, nuit et inactifs n’ont pas d’outil ;
+- un bûcheron affecté tient une hache ; la main gauche ne prend la prise secondaire qu’en `Attack` à l’arrêt ; un cueilleur affecté tient un panier ; enfants, nuit et inactifs n’ont pas d’outil ;
 - pause figée ; x2 / x4 suivent l’horloge comme aujourd’hui ;
 - `src/game/**/*.ts` reste sans import `@naanouff/w3dts-*`, aucun fichier ne dépasse ~500 lignes, et `pnpm check`, Vitest, `pnpm build` et une session `pnpm dev` valident le flux.
 

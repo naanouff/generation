@@ -6,6 +6,7 @@
 **Sprint :** [sprint-banque-animation.md](sprint-banque-animation.md)  
 **Navmesh habitants :** [../mocup/navmesh-habitants.md](../mocup/navmesh-habitants.md)  
 **Modèles :** [../mocup/models/README.md](../mocup/models/README.md)  
+**Catalogue :** [catalogue-animations.md](catalogue-animations.md)  
 **Dossier :** [README.md](README.md)
 
 Les six corps types marchent et respirent. Un travailleur arrive au gisement et rejoue l’idle. Un virage pivote tout le corps, sans clip. Cette passe pose une banque de clips Meshy, retargetable sur les six binds, une locomotion à états avec mélange et fondus, et une couche IK minimale pour tenir un outil, pour que le camp se lise en mouvement. Les graphismes provisoires restent acceptés. Les meshes d’habitants ne changent pas.
@@ -36,9 +37,11 @@ Les six corps types marchent et respirent. Un travailleur arrive au gisement et 
 
 ## Mapping des clips joués
 
+Le catalogue complet, joués et hors lecture, est dans [catalogue-animations.md](catalogue-animations.md).
+
 | Famille | Clips | Quand |
 | ------- | ----- | ----- |
-| Marche | `Walking` natif, `Casual_Walk`, `Confident_Strut`, `Proud_Strut` | locomotion, vitesse de marche |
+| Marche | `Walking` natif, `Casual_Walk`, `Proud_Strut` | locomotion, vitesse de marche |
 | Marche féminine | aussi `Walking_Woman` | corps `corps-f-*` |
 | Marche enfant | `Walking` natif, `Skip_Forward` | corps enfant |
 | Marche blessée | `Injured_Walk` | santé sous 50, pas de course de confort |
@@ -87,6 +90,8 @@ Transitions fondues ~`0,22–0,28 s`, dans la famille de `WALK_BLEND_SECONDS`. U
 
 Entre deux seuils, les poids somment à 1. Un changement x1 → x4 traverse donc marche puis course. La variante d’allure reste stable pendant un trajet. Le cycle des jambes n’est pas synchronisé d’une variante à l’autre : le fondu masque le changement.
 
+La vitesse de nav reste `1,3 m/s` à x1. Chaque clip de marche ou de course joue à `vitesse au sol / (vitesse d’auteur × échelle du corps)`, pour que la foulée suive le déplacement. Les vitesses d’auteur viennent de la foulée mesurée sur les pieds, à l’échelle adulte.
+
 Pause : machine et clips figés. x2 / x4 accélèrent déjà via `navAnimDelta`.
 
 ## Couche IK
@@ -101,8 +106,8 @@ flowchart LR
 ```
 
 - Chaîne droite : `RightArm`, `RightForeArm`, `RightHand`. Chaîne gauche : `LeftArm`, `LeftForeArm`, `LeftHand`.
-- Hache : la main droite suit la prise du clip `Attack` ; la main gauche atteint la prise secondaire du manche.
-- Panier : une main tient l’anse ; l’autre bras reste celui du clip.
+- Hache : hors Work, les deux bras restent ceux du clip. En Work `Attack`, la main droite suit la prise du clip ; la main gauche atteint la prise secondaire du manche. Les transforms monde sont rafraîchis entre l’épaule et l’avant-bras.
+- Panier : parenté à la main droite. Les deux bras restent ceux du clip. L’IK ne vise pas un panier déjà tenu par la même main.
 - Cible trop loin : `reached` faux, la main s’arrête à l’extension, sans casser le coude.
 - Module : [`src/mocup/blockout/inhabitantIk.ts`](../../src/mocup/blockout/inhabitantIk.ts) pour la conversion positions → rotations, et [`src/mocup/blockout/inhabitantTools.ts`](../../src/mocup/blockout/inhabitantTools.ts) pour le mesh provisoire et le parentage. Le spawn mémorise les os de bras comme il mémorise déjà `neck` et `Head`.
 
@@ -131,7 +136,7 @@ flowchart LR
 
 - Animator générique, layers, masks, root motion.
 - Synchroniser le cycle de pas entre deux variantes de marche.
-- Recaler la vitesse de nav sur la cadence réelle de chaque clip.
+- Recaler la vitesse de nav sur la cadence réelle de chaque clip. La lecture des clips suit déjà la vitesse au sol.
 - Changer les meshes d’habitants. Portage simulé de stocks.
 - IK des pieds, IK des doigts, outils de pierre, chasse, séchoir et construction.
 - Assets d’outils d’étape 5 : hache et panier restent provisoires.

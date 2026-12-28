@@ -108,6 +108,25 @@ describe('inhabitant locomotion machine', () => {
     ).toBe('Injured_Walk');
   });
 
+  it('does not pick Confident_Strut, whose bent arms read as broken while walking', () => {
+    const clips = new Set<string>();
+    for (const body of ['corps-h-adulte', 'corps-h-adolescent', 'corps-f-adulte', 'corps-f-adolescente']) {
+      for (let seed = 0; seed < 32; seed += 1) {
+        clips.add(
+          createLocomotionMachine({ seed, body }).step(
+            { ...idleInput(), translating: true, speed: 1.3, hasPath: true, tripId: `${body}-${seed}` },
+            0.016
+          ).clip
+        );
+      }
+    }
+
+    expect(clips.has('Confident_Strut')).toBe(false);
+    expect([...clips].some((clip) => clip === 'Walking' || clip === 'Casual_Walk' || clip === 'Proud_Strut')).toBe(
+      true
+    );
+  });
+
   it('keeps stone, hunting, drying and building in Wait when they stop without a work clip', () => {
     const machine = createLocomotionMachine({ seed: 7, body: 'corps-h-adulte' });
     expect(machine.step({ ...idleInput(), arrived: true, workClip: null }, 0.016).state).toBe('Wait');

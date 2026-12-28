@@ -42,7 +42,7 @@ const WAIT_CLIPS = [
   'Short_Breathe_and_Look_Around',
 ] as const;
 
-const MALE_WALKS = ['Walking', 'Casual_Walk', 'Confident_Strut', 'Proud_Strut'] as const;
+const MALE_WALKS = ['Walking', 'Casual_Walk', 'Proud_Strut'] as const;
 const FEMALE_WALKS = [...MALE_WALKS, 'Walking_Woman'] as const;
 const CHILD_WALKS = ['Walking', 'Skip_Forward'] as const;
 const RUN_CLIPS = ['Running', 'Run_02', 'Run_03', 'run_fast_5_inplace'] as const;

@@ -121,6 +121,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Relier la terre du terrain aux chemins fortement empruntés par les habitants | livré — `TCH`, [gameplay/usure-chemins.md](gameplay/usure-chemins.md), [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md) |
 | P1 | Remplacer le prisme de poste par une icône, et ouvrir une mini-fiche au survol ou à la sélection | livré — `ICA`, [gameplay/icones-activite.md](gameplay/icones-activite.md), [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md) |
 | P1 | Banque d’animation commune et locomotion à états : marche, course, virage, attentes, gestes de cueillette et de bois | livré — `BAN`, [gameplay/banque-animation.md](gameplay/banque-animation.md), [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md) |
+| P1 | Synchroniser la lecture des clips de marche et de course avec la vitesse au sol, sans changer la nav | livré — foulée calée sur le déplacement, [gameplay/banque-animation.md](gameplay/banque-animation.md) |
 | P1 | Couche IK des mains pour tenir hache et panier, outils provisoires | livré — dans `BAN`, [gameplay/banque-animation.md](gameplay/banque-animation.md) |
 | P1 | Stocks physiquement portés par les marcheurs, avec capacité individuelle | plus tard — hors `ICA` ; la mini-fiche lira le portage quand la règle existera |
 | P1 | Déporter `bakeCampNavMesh` hors du thread principal : la pose d’un chantier a encore mesuré ~`580 ms` à pas `0,25 m` | livré — sommets évalués une fois, clé sans état, bake dans le worker |

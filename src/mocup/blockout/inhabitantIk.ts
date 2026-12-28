@@ -2,9 +2,11 @@ import { solveTwoBoneIk, type TwoBoneIkResult } from '@naanouff/w3dts-animation'
 import {
   HierarchyComponent,
   TransformComponent,
+  createTransformSystem,
   type World,
 } from '@naanouff/w3dts-core';
 import { mat4, quat, vec3 } from 'gl-matrix';
+
 export type InhabitantTool = 'axe' | 'basket' | null;
 
 export type ArmIkMask = {
@@ -24,7 +26,8 @@ export class InhabitantIkComponent {
     public rightHand: number,
     public axe: number,
     public basket: number,
-    public tool: InhabitantTool
+    public tool: InhabitantTool,
+    public twoHandGrip = false
   ) {}
 }
 
@@ -38,19 +41,17 @@ export function reachHandTarget(input: {
 }
 
 export function armIkForTool(tool: InhabitantTool): ArmIkMask {
-  if (tool === 'basket') return { left: false, right: true };
   if (tool === 'axe') return { left: true, right: false };
   return { left: false, right: false };
 }
+
+const refreshWorldTransforms = createTransformSystem();
 
 export function applyInhabitantIk(world: World): void {
   const holders = world.query<[InhabitantIkComponent]>([InhabitantIkComponent]);
   for (const [, [ik]] of holders.iter()) {
     const mask = armIkForTool(ik.tool);
-    if (mask.right) {
-      poseArm(world, ik.rightArm, ik.rightForeArm, ik.rightHand, worldPoint(world, ik.basket));
-    }
-    if (mask.left) {
+    if (mask.left && ik.twoHandGrip) {
       poseArm(world, ik.leftArm, ik.leftForeArm, ik.leftHand, secondaryGrip(world, ik.rightHand));
     }
   }
@@ -68,7 +69,9 @@ function poseArm(
   const end = worldPoint(world, hand);
   const solved = reachHandTarget({ root, mid, end, target });
   rotateToward(world, arm, mid, solved.mid);
+  refreshWorldTransforms(world);
   rotateToward(world, foreArm, worldPoint(world, hand), solved.end);
+  refreshWorldTransforms(world);
 }
 
 function rotateToward(

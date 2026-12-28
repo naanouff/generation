@@ -42,7 +42,7 @@ Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et gard
 
 À l’arrêt, les attentes de la banque s’enchaînent. En marche, `Walking` natif reste une variante parmi les clips retargetés. Les GLB runtime des cinq autres corps ne gardent que `Walking`. Les GLB sortent tous vers 1,9 m : l’échelle rattrape l’âge. Copies runtime : `public/models/`.
 
-La source Meshy est [friendly-3d-character-animate.glb](friendly-3d-character-animate.glb). Le runtime [`public/models/anim-banque.glb`](../../../public/models/anim-banque.glb) ne garde ni mesh ni texture Friendly, seulement les clips joués. Les six corps types restent les meshes. Plan : [../../gameplay/banque-animation.md](../../gameplay/banque-animation.md). Sprint : [`BAN`](../../gameplay/sprint-banque-animation.md).
+La source Meshy est [friendly-3d-character-animate.glb](friendly-3d-character-animate.glb). Le runtime [`public/models/anim-banque.glb`](../../../public/models/anim-banque.glb) ne garde ni mesh ni texture Friendly, seulement les clips de la banque. Les six corps types restent les meshes. Plan : [../../gameplay/banque-animation.md](../../gameplay/banque-animation.md). Catalogue : [../../gameplay/catalogue-animations.md](../../gameplay/catalogue-animations.md). Sprint : [`BAN`](../../gameplay/sprint-banque-animation.md).
 
 Cible peinte : [../illustrations/README.md](../illustrations/README.md).  
 Budget runtime : [../illustrations/runtime/README.md](../illustrations/runtime/README.md).  

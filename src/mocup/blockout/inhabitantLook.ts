@@ -1,5 +1,6 @@
 import {
   TransformComponent,
+  createTransformSystem,
   type Scheduler,
   type System,
   type World,
@@ -52,6 +53,8 @@ export function createInhabitantLookSystem(): System {
   };
 }
 
+const refreshWorldTransforms = createTransformSystem();
+
 export function installInhabitantLook(
   scheduler: Scheduler,
   isPaused: () => boolean = () => false,
@@ -67,7 +70,9 @@ export function installInhabitantLook(
   systems[index] = (world, deltaTime, totalTime) => {
     if (isPaused()) return;
     animation(world, deltaTime * Math.max(1, pace()), totalTime);
+    refreshWorldTransforms(world);
     applyInhabitantLook(world);
+    refreshWorldTransforms(world);
     applyInhabitantIk(world);
   };
 }

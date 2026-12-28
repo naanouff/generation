@@ -49,6 +49,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Icônes d’activité au-dessus des habitants](gameplay/icones-activite.md) — icône Lucide du poste, mini-fiche au survol ou à la sélection.
 - [Sprint icônes d’activité](gameplay/sprint-icones-activite.md) — tickets `ICA`.
 - [Banque d’animation et locomotion](gameplay/banque-animation.md) — clips Meshy retargetés, machine Wait / Turn / Locomote / Work, blend, fondus, IK des mains.
+- [Catalogue des animations](gameplay/catalogue-animations.md) — clips joués et clips hors banque, rangés par catégorie.
 - [Sprint banque d’animation](gameplay/sprint-banque-animation.md) — tickets `BAN`.
 
 ## Sprints

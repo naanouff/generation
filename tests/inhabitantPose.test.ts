@@ -4,6 +4,7 @@ import {
   LocomotionMixer,
   locomotionBlendClipNames,
 } from '../src/mocup/blockout/inhabitantPose';
+import { locomotionPlaybackRate } from '../src/mocup/blockout/locomotionPlayback';
 
 describe('inhabitant pose mixer', () => {
   it('signals a wait clip end once per loop, instead of staying ended after the first cycle', () => {
@@ -34,6 +35,29 @@ describe('inhabitant pose mixer', () => {
       run: 'Running',
     });
   });
+
+  it('advances a locomotion clip at the ground-matched playback rate instead of sliding at rate 1', () => {
+    const mixer = new LocomotionMixer([
+      timedTranslationClip('Short_Breathe_and_Look_Around', 1),
+      timedTranslationClip('Walking', 1),
+      timedTranslationClip('Running', 1),
+    ]);
+    const rate = locomotionPlaybackRate({ groundSpeed: 1.3, clip: 'Walking', bodyScale: 1 });
+    mixer.setPose('Walking', { idle: 0, walk: 1, run: 0 }, 1, true);
+    mixer.setRates({ idle: 1, walk: rate, run: 1 });
+    mixer.advance(0.25);
+
+    let z = 0;
+    mixer.apply({
+      setTranslation: (_node, value) => {
+        z = value[2] ?? 0;
+      },
+      setRotation: () => undefined,
+      setScale: () => undefined,
+    });
+    expect(z).toBeCloseTo(0.25 * rate, 5);
+    expect(z).not.toBeCloseTo(0.25, 5);
+  });
 });
 
 function timedClip(name: string, duration: number): GltfAnimationClip {
@@ -45,6 +69,20 @@ function timedClip(name: string, duration: number): GltfAnimationClip {
         interpolation: 'LINEAR',
         input: new Float32Array([0, duration]),
         output: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1]),
+      },
+    ],
+  };
+}
+
+function timedTranslationClip(name: string, duration: number): GltfAnimationClip {
+  return {
+    name,
+    channels: [{ samplerIndex: 0, targetNodeIndex: 0, path: 'translation' }],
+    samplers: [
+      {
+        interpolation: 'LINEAR',
+        input: new Float32Array([0, duration]),
+        output: new Float32Array([0, 0, 0, 0, 0, duration]),
       },
     ],
   };
