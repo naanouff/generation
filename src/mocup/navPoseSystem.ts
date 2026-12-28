@@ -8,6 +8,7 @@ import { NavAgentComponent } from '@naanouff/w3dts-ai-agents';
 import { ADULT_GROUND_SINK, characterScaleForModel } from './blockout/inhabitantModels';
 import type { InhabitantBody } from './layout';
 import { InhabitantIkComponent, armIkForTool } from './blockout/inhabitantIk';
+import { isGrounded } from './blockout/inhabitantLocomotion';
 import { applyInhabitantLocomotion } from './blockout/inhabitantPose';
 import { emptyGrassTramplers, type GrassTrampler } from './blockout/grassTrample';
 import { setValleyGrassTramplers } from './blockout/materials';
@@ -43,10 +44,9 @@ export function createGrassTrampleSystem(
   };
 }
 
-export function createInhabitantPoseSystem(
-  runtime: ValleyNavRuntime,
-  translating: Map<number, boolean>
-): System {
+const GRIP_SECONDS = 0.35;
+
+export function createInhabitantPoseSystem(runtime: ValleyNavRuntime): System {
   return (world, deltaTime) => {
     if (runtime.paused) return;
     const field = runtime.field;
@@ -55,24 +55,29 @@ export function createInhabitantPoseSystem(
       GltfAnimationPlayerComponent,
       NavAgentComponent,
     ]);
-    for (const [entity, [transform, player, agent]] of agents.iter()) {
+    for (const [entity, [transform, player]] of agents.iter()) {
       const groundY = walkHeight(field, transform.position[0], transform.position[2], runtime.riverFrozen);
       transform.position[1] = groundY - ADULT_GROUND_SINK;
+      const animDelta = navAnimDelta(deltaTime, runtime.pace);
       const pose = applyInhabitantLocomotion({
         entity,
         transform,
         player,
-        agent,
         drive: runtime.drives.get(entity),
-        translating: translating.get(entity) === true,
-        deltaTime: navAnimDelta(deltaTime, runtime.pace),
+        deltaTime: animDelta,
         pace: runtime.pace,
         bodyScale: characterScaleForModel(
           (runtime.drives.get(entity)?.body ?? 'corps-h-adulte') as InhabitantBody
         ),
       });
       const ik = world.getComponent(entity, InhabitantIkComponent);
-      if (ik) ik.twoHandGrip = pose.state === 'Work' && armIkForTool(ik.tool).left;
+      if (ik) {
+        const gripping = pose.state === 'Work' && armIkForTool(ik.tool).left;
+        const step = animDelta / GRIP_SECONDS;
+        ik.gripWeight = Math.min(1, Math.max(0, ik.gripWeight + (gripping ? step : -step)));
+      }
+      if (isGrounded(pose.state)) runtime.grounded.add(entity);
+      else runtime.grounded.delete(entity);
       transform.updateLocalTransform();
     }
   };

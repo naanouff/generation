@@ -38,6 +38,8 @@ Les six corps types marchent et respirent. Un travailleur arrive au gisement et 
 
 ## Mapping des clips joués
 
+> Allures à jour : [locomotion-sommeil-precipitations.md](locomotion-sommeil-precipitations.md).
+
 Le catalogue complet, joués et hors lecture, est dans [catalogue-animations.md](catalogue-animations.md).
 
 | Famille | Clips | Quand |
@@ -56,6 +58,8 @@ Le catalogue complet, joués et hors lecture, est dans [catalogue-animations.md]
 Les enfants ne travaillent pas. Les clips de travail sont quand même retargetés sur les six binds.
 
 ## Machine de locomotion
+
+> **Remplacée le 2026-12-28.** États, foulée commune, fondus et allures : [locomotion-sommeil-precipitations.md](locomotion-sommeil-precipitations.md). La suite décrit la version du sprint.
 
 Module pur [`src/mocup/blockout/inhabitantLocomotion.ts`](../../src/mocup/blockout/inhabitantLocomotion.ts). Pas de w3dts. Entrées : vitesse de nav, `translating`, écart de cap, action de travail, pace, santé, corps, fin de clip one-shot. Sortie : état, clip ou famille, poids de blend, fondu.
 

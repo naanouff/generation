@@ -28,6 +28,7 @@ Une partie va de la fin de l’été au premier jour du printemps. Le joueur aff
 - Variété d’abris : [variete-abris.md](variete-abris.md). Sprint : [sprint-variete-abris.md](sprint-variete-abris.md) (`VAB` spécifié, code en attente).
 - Départ à deux, feu, puits, eau et trajets : [depart-couple.md](depart-couple.md) (livré, à relire en jeu).
 - Journal de partie, survie de l’hiver et réglages : [journal-partie.md](journal-partie.md) (livré, à relire en jeu).
+- Locomotion, sommeil sur le dos, pluie et neige : [locomotion-sommeil-precipitations.md](locomotion-sommeil-precipitations.md) (livré, à relire en jeu).
 - Outils, gestes, glace et vraies ressources : [outils-glace-ressources.md](outils-glace-ressources.md) (livré, à relire en jeu).
 - Gibier, aliments, statistiques et ciel : [chasse-aliments-statistiques.md](chasse-aliments-statistiques.md) (livré, à relire en jeu).
 

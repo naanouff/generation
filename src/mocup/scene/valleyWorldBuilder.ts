@@ -113,7 +113,6 @@ export async function buildValleyWorld(
     params.scene,
     params.world,
     params.resourceManager,
-    particleGraph,
     field
   );
   const rainPuddles = spawnRainPuddles(params.scene, params.world, params.resourceManager, field);

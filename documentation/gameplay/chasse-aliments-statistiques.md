@@ -54,7 +54,7 @@ Bouton dans la barre du haut, touche `T`. Le panneau partage la colonne de droit
 
 ## Nuit et sol
 
-- Sans hutte, chacun se couche au sol près du feu, en chien de fusil.
+- Sans hutte, chacun se couche au sol près du feu, sur le dos ([locomotion-sommeil-precipitations.md](locomotion-sommeil-precipitations.md)).
 - Les cercles de poste ont disparu. Un poste se sélectionne depuis la fiche d’un habitant.
 
 ## Ciel

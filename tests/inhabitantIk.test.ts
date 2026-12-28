@@ -125,7 +125,7 @@ describe('inhabitant hand IK', () => {
     applyInhabitantIk(world);
 
     const after = world.getComponent(leftArm.entityId, TransformComponent)!.rotation;
-    expect(ik.twoHandGrip).toBe(false);
+    expect(ik.gripWeight).toBe(0);
     expect(after[0]).toBeCloseTo(before[0]!, 5);
     expect(after[1]).toBeCloseTo(before[1]!, 5);
     expect(after[2]).toBeCloseTo(before[2]!, 5);
@@ -154,7 +154,7 @@ describe('inhabitant hand IK', () => {
       toolEntities(axe.entityId, basket.entityId),
       'axe'
     );
-    ik.twoHandGrip = true;
+    ik.gripWeight = 1;
     world.addComponent(root.entityId, ik);
     createTransformSystem()(world);
     const before = quat.clone(world.getComponent(leftArm.entityId, TransformComponent)!.rotation);
@@ -192,7 +192,7 @@ describe('inhabitant hand IK', () => {
       toolEntities(axe.entityId, basket.entityId),
       'axe'
     );
-    ik.twoHandGrip = true;
+    ik.gripWeight = 1;
     world.addComponent(root.entityId, ik);
     const refresh = createTransformSystem();
     refresh(world);

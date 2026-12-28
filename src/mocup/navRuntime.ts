@@ -31,6 +31,7 @@ import {
   navObstacleKey,
   type CampNavMeshBake,
 } from './blockout/valleyNavMesh';
+import { INJURED_HEALTH } from './blockout/inhabitantLocomotion';
 import { isRiverFrozen } from './blockout/riverIce';
 import type { ValleyHeightfield } from './blockout/valleyHeight';
 import {
@@ -45,7 +46,7 @@ import {
   isDrivenWalk,
   reservedPathsFor,
 } from './navCrowdStep';
-import { NAV_ARRIVAL_RADIUS, NAV_COMMUTE_FACTOR, NAV_WALK_SPEED, navWalkSpeed } from './navPace';
+import { NAV_ARRIVAL_RADIUS, NAV_WALK_SPEED, navGaitFactor, navWalkSpeed } from './navPace';
 import type { GrassLodHandle } from './blockout/grassField';
 import type { MeadowScatterHandle } from './blockout/meadowScatter';
 import { createGroundWearSystem } from './groundWearSystem';
@@ -88,6 +89,10 @@ export type ValleyNavRuntime = {
   facingYields: Map<number, FacingYield>;
   stallWatches: Map<number, StallWatchState>;
   stalled: Set<number>;
+  /** Élan de chacun, de 0 (arrêté) à 1 (à pleine allure). */
+  strides: Map<number, number>;
+  /** Couchés ou en train de se lever : ils ne bougent pas encore. */
+  grounded: Set<number>;
   drives: Map<number, InhabitantDrive>;
   driveKeys: Map<number, string>;
   paused: boolean;
@@ -116,6 +121,8 @@ export function createValleyNavRuntime(field: ValleyHeightfield): ValleyNavRunti
     facingYields: new Map(),
     stallWatches: new Map(),
     stalled: new Set(),
+    strides: new Map(),
+    grounded: new Set(),
     drives: new Map(),
     driveKeys: new Map(),
     paused: false,
@@ -144,7 +151,13 @@ export function setValleyWalkSpeed(
   const speed = navWalkSpeed(gameSpeed, paused);
   const agents = world.query<[NavAgentComponent]>([NavAgentComponent]);
   for (const [entity, [agent]] of agents.iter()) {
-    agent.speed = runtime && isDrivenWalk(runtime, entity) ? speed * NAV_COMMUTE_FACTOR : speed;
+    if (!runtime) {
+      agent.speed = speed;
+      continue;
+    }
+    const health = runtime.drives.get(entity)?.health ?? 100;
+    agent.speed =
+      speed * navGaitFactor({ commuting: isDrivenWalk(runtime, entity), injured: health < INJURED_HEALTH });
   }
 }
 
@@ -225,17 +238,16 @@ export function createValleyNavSystems(
     meadowScatter?: MeadowScatterHandle | null;
   }
 ): System[] {
-  const translating = new Map<number, boolean>();
   if (!runtime.planner) runtime.planner = createCampNavPlanner();
   if (runtime.mesh) runtime.planner.start(runtime.mesh);
   return [
     createNavMeshSystem(runtime.registry),
     createApplyCampNavPlanSystem(runtime),
     createWanderSystem(runtime),
-    createCampFollowSystem(runtime, translating),
+    createCampFollowSystem(runtime),
     createInhabitantSeparationSystem(runtime),
     createInhabitantPlacementGuardSystem(runtime),
-    createInhabitantPoseSystem(runtime, translating),
+    createInhabitantPoseSystem(runtime),
     createGrassTrampleSystem(runtime, resourceManager ?? null),
     createGroundWearSystem(
       runtime,

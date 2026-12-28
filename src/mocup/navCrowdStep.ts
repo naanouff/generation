@@ -1,7 +1,7 @@
 import { TransformComponent, type System, type World } from '@naanouff/w3dts-core';
 import { NavAgentComponent } from '@naanouff/w3dts-ai-agents';
 import { quat } from 'gl-matrix';
-import { stepInhabitantGait } from './blockout/inhabitantGait';
+import { brakingDistance, stepInhabitantGait, stepStride } from './blockout/inhabitantGait';
 import { avoidInhabitantStep } from './blockout/inhabitantAvoidance';
 import {
   refreshFacingYields,
@@ -19,10 +19,7 @@ import { CAMP_NAV_MESH_KEY } from './blockout/valleyNavMesh';
 import { navTurnRate } from './navPace';
 import type { ValleyNavRuntime } from './navRuntime';
 
-export function createCampFollowSystem(
-  runtime: ValleyNavRuntime,
-  translating: Map<number, boolean>
-): System {
+export function createCampFollowSystem(runtime: ValleyNavRuntime): System {
   return (world, deltaTime) => {
     if (runtime.paused) return;
     const agents = world.query<[TransformComponent, NavAgentComponent]>([
@@ -58,7 +55,6 @@ export function createCampFollowSystem(
       intended: { x: number; z: number };
       y: number;
       yaw: number;
-      translating: boolean;
     }> = [];
 
     const facing: FacingAgent[] = [];
@@ -79,8 +75,18 @@ export function createCampFollowSystem(
     refreshFacingYields(facing, runtime.facingYields, deltaTime * runtime.pace);
 
     for (const [entity, [transform, agent]] of agents.iter()) {
-      if (isHiddenDrive(runtime, entity) || !agent.destination || runtime.pendingPlans.has(entity)) {
-        translating.set(entity, false);
+      const stopped =
+        isHiddenDrive(runtime, entity) ||
+        runtime.grounded.has(entity) ||
+        !agent.destination ||
+        runtime.pendingPlans.has(entity);
+      const stride = stepStride({
+        stride: runtime.strides.get(entity) ?? 0,
+        distance: stopped ? 0 : brakingDistance(transform.position, agent.path, agent.pathIndex),
+        deltaTime: deltaTime * runtime.pace,
+      });
+      runtime.strides.set(entity, stride);
+      if (stopped) {
         runtime.stallWatches.delete(entity);
         continue;
       }
@@ -109,7 +115,6 @@ export function createCampFollowSystem(
           intended: next,
           y: transform.position[1],
           yaw: turned.yaw,
-          translating: turned.translating && !blocked,
         });
         continue;
       }
@@ -119,7 +124,7 @@ export function createCampFollowSystem(
         yaw: yawFromRotation(transform.rotation),
         path: agent.path,
         pathIndex: agent.pathIndex,
-        speed: agent.speed,
+        speed: agent.speed * stride,
         arrivalRadius: agent.arrivalRadius,
         deltaTime,
         turnRate: navTurnRate(agent.speed),
@@ -133,7 +138,6 @@ export function createCampFollowSystem(
         intended: { x: gait.position[0], z: gait.position[2] },
         y: gait.position[1],
         yaw: arrived && lookAt ? turnTowardPoint(transform, gait.yaw, lookAt, navTurnRate(agent.speed) * deltaTime) : gait.yaw,
-        translating: gait.translating,
       });
       agent.pathIndex = gait.pathIndex;
     }
@@ -182,12 +186,6 @@ export function createCampFollowSystem(
 
     for (const mover of movers) {
       quat.fromEuler(mover.transform.rotation, 0, (mover.yaw * 180) / Math.PI, 0);
-      translating.set(
-        mover.entity,
-        mover.translating ||
-          mover.transform.position[0] !== mover.from.x ||
-          mover.transform.position[2] !== mover.from.z
-      );
       mover.transform.updateLocalTransform();
     }
 

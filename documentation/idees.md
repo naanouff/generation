@@ -126,6 +126,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Agents bloqués, trajets trop longs à x4, travailleurs superposés | livré, à relire — [gameplay/depart-couple.md](gameplay/depart-couple.md) |
 | P0 | Survie de l’hiver : la cueillette s’arrêtait au premier buisson vidé | livré, à relire — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
 | P0 | Un geste et un outil modélisé par métier, vraies ressources sur les deux rives, gué, rivière gelée | livré, à relire — [gameplay/outils-glace-ressources.md](gameplay/outils-glace-ressources.md) |
+| P0 | Locomotion à états, sommeil sur le dos, pluie et neige continues | livré, à relire — [gameplay/locomotion-sommeil-precipitations.md](gameplay/locomotion-sommeil-precipitations.md) |
 | P1 | Eau en hiver : casser la glace ou faire fondre la neige au feu, au lieu de puiser comme en été | à décider |
 | P0 | Journal de partie exportable, cause des morts, réglages intégrés à la grille du HUD | livré, à relire — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
 | P0 | Gibier dans la vallée et vraie chasse | livré, à relire — [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md) |

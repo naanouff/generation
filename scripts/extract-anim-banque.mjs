@@ -8,15 +8,12 @@ const RUNTIME = join(ROOT, 'public', 'models');
 
 const PLAYED_CLIPS = [
   'Casual_Walk',
-  'Confident_Strut',
-  'Proud_Strut',
   'Walking_Woman',
   'Skip_Forward',
   'Injured_Walk',
   'Running',
   'Run_02',
   'Run_03',
-  'run_fast_5_inplace',
   'Idle_Turn_Left',
   'Idle_Turn_Right',
   'Idle_3',
@@ -31,7 +28,7 @@ const PLAYED_CLIPS = [
   'Archery_Shot',
 ];
 
-const WORK_CLIPS = ['coupe_arbre_hache', 'Heavy_Hammer_Swing'];
+const WORK_CLIPS = ['coupe_arbre_hache', 'Heavy_Hammer_Swing', 'Sleep_Normally'];
 
 extractBank('friendly-3d-character-animate.glb', PLAYED_CLIPS, 'anim-banque.glb');
 extractBank('caveman_adult_male.glb', WORK_CLIPS, 'anim-metiers.glb');

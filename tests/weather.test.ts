@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { compileParticleGraph, validateParticleGraph } from '@naanouff/w3dts-particles';
+import { PRECIPITATION_NODE } from '../src/mocup/blockout/precipitationNode';
 import type { ShaderGraph } from '@naanouff/w3dts-core';
 import valleyGroundGraph from '../public/shader-graphs/ValleyGroundPBR.json';
 import valleyGrassGraph from '../public/shader-graphs/ValleyGrassPBR.json';
@@ -7,9 +9,6 @@ import { weatherLook } from '../src/mocup/weather';
 import { DEFAULT_MOCKUP_SETTINGS, clampMockupSettings } from '../src/mocup/mockupSettings';
 import { VALLEY_WORLD_SIZE } from '../src/mocup/blockout/valleyGraph';
 import {
-  WEATHER_RAIN_COUNT,
-  WEATHER_SNOW_COUNT,
-  weatherPrecipEmitChance,
   weatherPrecipGraphs,
   weatherPrecipPlaying,
 } from '../src/mocup/blockout/weatherPrecip';
@@ -71,20 +70,25 @@ describe('valley weather tests', () => {
     expect(passNames.indexOf('05_ToneMapping')).toBeGreaterThan(passNames.indexOf('04e_Fog'));
   });
 
-  it('emits rain and snow across the valley instead of a camp strip', () => {
-    const graphs = weatherPrecipGraphs();
-    const cases = [
-      { graph: graphs.rain, count: WEATHER_RAIN_COUNT },
-      { graph: graphs.snow, count: WEATHER_SNOW_COUNT },
-    ];
-
-    for (const { graph, count } of cases) {
-      const emit = graph.nodes.find((node) => node.type === 'EmitPoint');
-      const spread = emitNumber(emit?.properties, 'spread');
-      const rate = emitNumber(emit?.properties, 'rate');
-      expect(spread).toBeGreaterThanOrEqual(VALLEY_WORLD_SIZE / 2);
-      expect(weatherPrecipEmitChance(rate, count)).toBeGreaterThanOrEqual(1);
+  it('keeps rain and snow falling evenly over the whole valley, never born or dying in waves', () => {
+    const { rain, snow } = weatherPrecipGraphs();
+    for (const graph of [rain, snow]) {
+      const fall = graph.nodes.find((node) => node.type === PRECIPITATION_NODE);
+      expect(emitNumber(fall?.properties, 'spread')).toBeGreaterThanOrEqual(VALLEY_WORLD_SIZE / 2);
+      expect(graph.nodes.some((node) => node.type === 'EmitPoint' || node.type === 'KillByAge')).toBe(false);
+      expect(validateParticleGraph(graph).ok).toBe(true);
+      // Chaque goutte part de sa propre place dans la chute et tourne d’après l’horloge.
+      expect(compileParticleGraph(graph).wgsl).toMatch(/turns = sim\.time \* pace \/ [\d.]+ \+ own\.x/);
     }
+  });
+
+  it('draws rain as thin streaks and snow as slow round flakes', () => {
+    const { rain, snow } = weatherPrecipGraphs();
+    const of = (graph: typeof rain, key: string) => emitNumber(graph.nodes[0]!.properties, key);
+    expect(of(rain, 'length')).toBeGreaterThan(of(rain, 'width') * 10);
+    expect(of(snow, 'length')).toBe(of(snow, 'width'));
+    expect(of(snow, 'speed')).toBeLessThan(of(rain, 'speed') / 5);
+    expect(of(snow, 'sway')).toBeGreaterThan(0);
   });
 
   it('stops rain and snow while the colony is paused', () => {

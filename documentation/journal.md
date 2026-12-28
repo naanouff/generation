@@ -2269,3 +2269,16 @@ Décisions :
 - Un chemin bien marqué tient environ trois semaines au lieu de trois jours.
 
 Détail : [gameplay/outils-glace-ressources.md](gameplay/outils-glace-ressources.md).
+
+## 2026-12-28 — Locomotion, sommeil sur le dos, pluie et neige
+
+Trois remarques de l’auteur : animations pas toujours jolies et machine de locomotion limitée, pluie et neige par paquets, sommeil sur le côté à remplacer par un sommeil sur le dos.
+
+Décisions :
+
+- La machine lit le mouvement réel du corps et gagne trois états : se coucher, dormir, se lever.
+- Marche et course partagent une foulée commune. On trotte vers son poste, on flâne au camp, et chacun garde sa démarche.
+- Le clip `Sleep_Normally` remplace la pose fabriquée sur le côté.
+- Chaque goutte a sa place dans une chute sans fin, au lieu de naître et mourir avec les autres.
+
+Détail : [gameplay/locomotion-sommeil-precipitations.md](gameplay/locomotion-sommeil-precipitations.md).

@@ -15,6 +15,11 @@ export async function registerCampFireFunctions(engine: Engine): Promise<void> {
     ['camp_flame_look', 'camp_spark_look', 'camp_smoke_look']
   );
   await functionLibrary.registerModule(
+    'weather_fall_functions',
+    '/shaders/shared/weather_fall_functions.wgsl',
+    ['weather_fall_look']
+  );
+  await functionLibrary.registerModule(
     'valley_heat_functions',
     '/shaders/shared/valley_heat_functions.wgsl',
     ['valley_heat_albedo', 'valley_heat_glow']

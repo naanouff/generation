@@ -27,7 +27,8 @@ export class InhabitantIkComponent {
     public rightHand: number,
     public tools: Record<ToolName, number>,
     public tool: InhabitantTool,
-    public twoHandGrip = false
+    /** Emprise de la seconde main sur le manche, de 0 à 1. */
+    public gripWeight = 0
   ) {}
 }
 
@@ -49,9 +50,12 @@ const refreshWorldTransforms = createTransformSystem();
 export function applyInhabitantIk(world: World): void {
   const holders = world.query<[InhabitantIkComponent]>([InhabitantIkComponent]);
   for (const [, [ik]] of holders.iter()) {
-    const grip = ik.tool && ik.twoHandGrip ? TOOL_GRIPS[ik.tool].secondHand : undefined;
+    const grip = ik.tool && ik.gripWeight > 0 ? TOOL_GRIPS[ik.tool].secondHand : undefined;
     if (grip) {
-      poseArm(world, ik.leftArm, ik.leftForeArm, ik.leftHand, secondaryGrip(world, ik.rightHand, grip));
+      const free = worldPoint(world, ik.leftHand);
+      const held = secondaryGrip(world, ik.rightHand, grip);
+      const target = vec3.lerp(vec3.create(), free, held, ik.gripWeight) as [number, number, number];
+      poseArm(world, ik.leftArm, ik.leftForeArm, ik.leftHand, target);
     }
   }
 }

@@ -57,6 +57,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Départ à deux, feu, puits et eau](gameplay/depart-couple.md) — nouveau départ, besoin en eau, trajets, modularité.
 - [Journal de partie, survie de l’hiver et réglages](gameplay/journal-partie.md) — cause des morts, journal exportable, interface en une grille.
 - [Gibier, aliments, statistiques et ciel](gameplay/chasse-aliments-statistiques.md) — vraie chasse, apport par aliment, panneau de statistiques.
+- [Locomotion, sommeil sur le dos, pluie et neige](gameplay/locomotion-sommeil-precipitations.md) — états, foulée commune, chute continue.
 - [Outils, gestes, glace et vraies ressources](gameplay/outils-glace-ressources.md) — un geste par métier, gué, rivière gelée.
 
 ## Sprints

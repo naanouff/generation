@@ -6,23 +6,21 @@
 **Modèles :** [../mocup/models/README.md](../mocup/models/README.md)  
 **Dossier :** [README.md](README.md)
 
-Inventaire des clips. La source Meshy [`friendly-3d-character-animate.glb`](../mocup/models/friendly-3d-character-animate.glb) compte 35 clips. La banque runtime [`public/models/anim-banque.glb`](../../public/models/anim-banque.glb) en garde 21, en place. La lecture en joue 20 ; `Confident_Strut` reste dans la banque, écarté parce que les bras pliés se lisent comme cassés. Chaque corps ajoute son `Walking` natif. Le mapping de lecture reste dans [banque-animation.md](banque-animation.md).
+Inventaire des clips. La source Meshy [`friendly-3d-character-animate.glb`](../mocup/models/friendly-3d-character-animate.glb) compte 35 clips. La banque runtime [`public/models/anim-banque.glb`](../../public/models/anim-banque.glb) en garde 19, en place, toutes jouées. Chaque corps ajoute son `Walking` natif. Le mapping de lecture reste dans [banque-animation.md](banque-animation.md).
 
 ## Vue d’ensemble
 
 ```mermaid
 flowchart TB
   Source["Source Meshy — 35 clips"]
-  Banque["Banque runtime — 21 clips en place"]
+  Banque["Banque runtime — 19 clips en place"]
   Natif["Walking natif — six corps"]
-  Hors["Absents de la banque — 14 clips"]
-  Ecarte["Écarté à la lecture — Confident_Strut"]
+  Hors["Absents de la banque — 16 clips"]
 
   Source --> Banque
   Source --> Hors
   Natif --> Lecture["Lecture dans la vallée"]
   Banque --> Lecture
-  Banque --> Ecarte
 
   Banque --> Marche["Marche"]
   Banque --> Course["Course"]
@@ -45,14 +43,13 @@ flowchart TB
 | --------- | ---- | ----- |
 | Marche | `Walking` | variante native, six corps |
 | Marche | `Casual_Walk` | locomotion, vitesse de marche |
-| Marche | `Proud_Strut` | locomotion, vitesse de marche |
 | Marche féminine | `Walking_Woman` | corps `corps-f-*` |
 | Marche enfant | `Skip_Forward` | corps enfant, avec `Walking` |
 | Marche blessée | `Injured_Walk` | santé sous 50 |
 | Course | `Running` | locomotion, vitesse de course |
 | Course | `Run_02` | locomotion, vitesse de course |
 | Course | `Run_03` | locomotion, vitesse de course |
-| Course | `run_fast_5_inplace` | locomotion, vitesse de course |
+| Sommeil | `Sleep_Normally` | couché sur le dos, banque des métiers |
 | Virage | `Idle_Turn_Left` | pivot sur place |
 | Virage | `Idle_Turn_Right` | pivot sur place |
 | Attente | `Idle_3` | Wait, enchaînée en fin de clip |
@@ -74,7 +71,6 @@ flowchart LR
   subgraph Marche
     Walking["Walking natif"]
     Casual_Walk
-    Proud_Strut
     Walking_Woman
     Skip_Forward
     Injured_Walk
@@ -84,7 +80,6 @@ flowchart LR
     Running
     Run_02
     Run_03
-    run_fast_5_inplace
   end
 
   subgraph Virage
@@ -110,7 +105,7 @@ flowchart LR
 
 ## Clips hors lecture
 
-Présents dans la source, absents de la banque runtime. `Walking` source cède la place au `Walking` natif de chaque corps. Les treize autres restent hors lecture. `Confident_Strut` est dans la banque, hors lecture : les coudes pliés se lisent comme un bras cassé.
+Présents dans la source, absents de la banque runtime. `Walking` source cède la place au `Walking` natif de chaque corps. Les autres restent hors lecture. `Confident_Strut`, `Proud_Strut` et `run_fast_5_inplace` en sont sortis : bras pliés ou buste raide.
 
 | Catégorie | Clip | Motif |
 | --------- | ---- | ----- |
@@ -128,7 +123,9 @@ Présents dans la source, absents de la banque runtime. `Walking` source cède l
 | Hors ton | `Weapon_Combo_2` | combo d’arme |
 | Hors ton | `Standard_Forward_Charge_inplace` | charge |
 | Retarget | `Alert_Quick_Turn_Right` | un seul côté, non joué |
-| Lecture | `Confident_Strut` | dans la banque, bras pliés lus comme cassés |
+| Écarté | `Confident_Strut` | bras pliés lus comme cassés |
+| Écarté | `Proud_Strut` | buste raide, foulée trop lente |
+| Écarté | `run_fast_5_inplace` | course trop accroupie |
 
 `Running` existe aussi dans la source et se lit depuis la banque.
 
@@ -162,5 +159,7 @@ flowchart TB
 
   subgraph LectureEcartee["Écarté à la lecture"]
     Confident_Strut
+    Proud_Strut
+    run_fast_5_inplace
   end
 ```

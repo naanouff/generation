@@ -37,6 +37,8 @@ export type CampFireEmitterPose = {
 
 export type CampFireLook = 'camp_flame_look' | 'camp_spark_look' | 'camp_smoke_look';
 
+export type ParticleLook = CampFireLook | 'weather_fall_look';
+
 export function campFireGraphs(): { sparks: ParticleGraph; smoke: ParticleGraph } {
   return {
     sparks: sparksGraph(),
@@ -56,10 +58,10 @@ export function campFireEmitterPoses(fire: CampFireEmitterPose): {
   };
 }
 
-export function campFireShaderGraph(look: CampFireLook): ShaderGraph {
+export function particleLookGraph(look: ParticleLook): ShaderGraph {
   const position = { x: 0, y: 0 };
   return {
-    id: `CampFire_${look}`,
+    id: `ParticleLook_${look}`,
     properties: {},
     nodes: [
       { id: 'uv', type: 'GetUV', position, stage: 'fragment', inputs: [], outputs: [{ id: 'uv', name: 'UV', dataType: 'vec2f' }] },
@@ -211,7 +213,7 @@ export function spawnCampFire(
 
 function fireMaterial(resourceManager: ResourceManager, look: CampFireLook): Material {
   const material = new Material({
-    ...createCampFireParticleMaterialOptions(campFireShaderGraph(look)),
+    ...createCampFireParticleMaterialOptions(particleLookGraph(look)),
     name: `CampFire_${look}`,
   });
   resourceManager.uploadMaterial(material);

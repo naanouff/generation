@@ -21,7 +21,9 @@ export class InhabitantLookComponent {
 
   public constructor(
     public neckEntity: number,
-    public headEntity: number
+    public headEntity: number,
+    /** Angle du regard à l’écran, qui rejoint sa cible en douceur. */
+    public yaw = 0
   ) {}
 }
 
@@ -48,8 +50,8 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 export function createInhabitantLookSystem(): System {
-  return (world) => {
-    applyInhabitantLook(world);
+  return (world, deltaTime) => {
+    applyInhabitantLook(world, deltaTime);
   };
 }
 
@@ -69,36 +71,44 @@ export function installInhabitantLook(
   const animation = systems[index]!;
   systems[index] = (world, deltaTime, totalTime) => {
     if (isPaused()) return;
-    animation(world, deltaTime * Math.max(1, pace()), totalTime);
+    const animDelta = deltaTime * Math.max(1, pace());
+    animation(world, animDelta, totalTime);
     refreshWorldTransforms(world);
-    applyInhabitantLook(world);
+    applyInhabitantLook(world, animDelta);
     refreshWorldTransforms(world);
     applyInhabitantIk(world);
   };
 }
 
-export function applyInhabitantLook(world: World): void {
+const LOOK_SMOOTHING_SECONDS = 0.18;
+
+export function applyInhabitantLook(world: World, deltaTime: number): void {
   const agents = world.query<[TransformComponent, NavAgentComponent, InhabitantLookComponent]>([
     TransformComponent,
     NavAgentComponent,
     InhabitantLookComponent,
   ]);
+  const share = 1 - Math.exp(-deltaTime / LOOK_SMOOTHING_SECONDS);
   for (const [, [transform, agent, look]] of agents.iter()) {
-    if (agent.destination === null || agent.pathIndex >= agent.path.length) continue;
-    const target = lookAheadPoint(
-      [transform.position[0], transform.position[1], transform.position[2]],
-      agent.path,
-      agent.pathIndex,
-      LOOK_AHEAD_DISTANCE
-    );
-    if (!target) continue;
-
-    const bodyYaw = yawFromRotation(transform.rotation);
-    const lookYaw = yawToward(target[0] - transform.position[0], target[2] - transform.position[2]);
-    const split = splitLookYaw(wrapAngle(lookYaw - bodyYaw));
+    look.yaw += (pathLookYaw(transform, agent) - look.yaw) * share;
+    const split = splitLookYaw(look.yaw);
     applyLocalYaw(world, look.neckEntity, split.neck);
     applyLocalYaw(world, look.headEntity, split.head);
   }
+}
+
+function pathLookYaw(transform: TransformComponent, agent: NavAgentComponent): number {
+  if (agent.destination === null || agent.pathIndex >= agent.path.length) return 0;
+  const target = lookAheadPoint(
+    [transform.position[0], transform.position[1], transform.position[2]],
+    agent.path,
+    agent.pathIndex,
+    LOOK_AHEAD_DISTANCE
+  );
+  if (!target) return 0;
+  const lookYaw = yawToward(target[0] - transform.position[0], target[2] - transform.position[2]);
+  const reach = NECK_YAW_MAX + HEAD_YAW_MAX;
+  return clamp(wrapAngle(lookYaw - yawFromRotation(transform.rotation)), -reach, reach);
 }
 
 function applyLocalYaw(world: World, entity: number, yaw: number): void {

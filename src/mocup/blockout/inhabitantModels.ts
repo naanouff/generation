@@ -13,14 +13,16 @@ import {
 import { quat, vec3 } from 'gl-matrix';
 import type { InhabitantBody, InhabitantLayout, InhabitantRole } from '../layout';
 import { skinnedPropMaterial } from './materials';
-import { buildSleepClip } from './sleepClip';
+import { SLEEP_CLIP } from '../../gameView/inhabitantClip';
+import { isStrideClip } from './locomotionPlayback';
+import { groundSleepClip, kneelClip, sitClip } from './sleepClip';
 import { retargetClip, retargetIdleClip } from './retargetIdleClip';
 import { parseAnimBanque, parseSkinnedGlb, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
 import { InhabitantLookComponent } from './inhabitantLook';
 import { InhabitantIkComponent } from './inhabitantIk';
 import { spawnInhabitantTools } from './inhabitantTools';
 import { loadToolModels, type ToolModels } from './toolModels';
-import { loopWorkClip } from './workClips';
+import { closeLoop, loopWorkClip } from './workClips';
 import { applyPose } from './spawn';
 import { fetchModelBuffer } from './modelPrefetch';
 import { uploadGlbTexture } from './uploadGlbTexture';
@@ -132,17 +134,22 @@ export async function spawnCharacterInhabitants(
       model.id === MALE_MODEL.id
         ? idleClipFrom(loaded.parsed.clips, MALE_IDLE_CLIP)
         : retargetIdleClip(maleSource.parsed.nodes, maleIdle, loaded.parsed.nodes);
-    const bankClips = bank.clips.map((clip) =>
-      retargetClip(bank.nodes, clip, loaded.parsed.nodes, {
+    const { nodes } = loaded.parsed;
+    const bankClips = bank.clips.map((clip) => {
+      const fitted = retargetClip(bank.nodes, clip, nodes, {
         dropHipsRotation: TURN_CLIPS.has(clip.name),
-      })
-    );
+      });
+      return isStrideClip(clip.name) ? closeLoop(fitted) : fitted;
+    });
+    const tradeClips = workBank.clips.map((clip) => {
+      const fitted = retargetClip(workBank.nodes, clip, nodes);
+      return clip.name === SLEEP_CLIP ? groundSleepClip(fitted, nodes) : loopWorkClip(fitted, nodes);
+    });
     const clips = assembleCharacterClips(model.id, loaded.parsed.clips, idleClip, [
       ...bankClips,
-      ...workBank.clips.map((clip) =>
-        loopWorkClip(retargetClip(workBank.nodes, clip, loaded.parsed.nodes), loaded.parsed.nodes)
-      ),
-      buildSleepClip(loaded.parsed.nodes, idleClip),
+      ...tradeClips,
+      sitClip(clipNamed(tradeClips, SLEEP_CLIP), nodes),
+      kneelClip(clipNamed(bankClips, 'Pull_Radish')),
     ]);
 
     const pose = characterPlacement({

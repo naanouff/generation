@@ -1,5 +1,9 @@
-/** Clip fabriqué au chargement des corps : dormir à même le sol. */
-export const SLEEP_CLIP = 'Sleep_Ground';
+/** Dormir sur le dos, à même le sol. */
+export const SLEEP_CLIP = 'Sleep_Normally';
+
+/** Poses fabriquées au chargement des corps : à genoux puis assis, avant de s’allonger ou de se relever. */
+export const KNEEL_CLIP = 'Kneel';
+export const SIT_CLIP = 'Sit_Ground';
 
 export const AIM_CLIP = 'Archery_Shot';
 

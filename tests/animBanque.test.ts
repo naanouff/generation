@@ -10,15 +10,12 @@ const RUNTIME = join(ROOT, 'public', 'models', 'anim-banque.glb');
 
 const PLAYED_CLIPS = [
   'Casual_Walk',
-  'Confident_Strut',
-  'Proud_Strut',
   'Walking_Woman',
   'Skip_Forward',
   'Injured_Walk',
   'Running',
   'Run_02',
   'Run_03',
-  'run_fast_5_inplace',
   'Idle_Turn_Left',
   'Idle_Turn_Right',
   'Idle_3',
@@ -34,6 +31,9 @@ const PLAYED_CLIPS = [
 ] as const;
 
 const OMITTED_CLIPS = [
+  'Confident_Strut',
+  'Proud_Strut',
+  'run_fast_5_inplace',
   'Limping_Walk',
   'run_fast_5',
   'Walk_Turn_Left',

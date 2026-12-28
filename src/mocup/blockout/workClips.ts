@@ -1,3 +1,4 @@
+import { quat } from 'gl-matrix';
 import type { SkinnedGlbClip, SkinnedGlbNode } from './skinnedGlb';
 
 export const LOOP_RETURN_SECONDS = 0.45;
@@ -23,6 +24,37 @@ export function loopWorkClip(clip: SkinnedGlbClip, nodes: readonly SkinnedGlbNod
     return { ...sampler, input, output };
   });
   return { ...clip, samplers };
+}
+
+const SEAM_SECONDS = 0.25;
+
+/** Une marche dont la dernière pose ne rejoint pas la première : l’écart se rattrape sur la fin du clip. */
+export function closeLoop(clip: SkinnedGlbClip): SkinnedGlbClip {
+  const samplers = clip.samplers.map((sampler, index) => {
+    const channel = clip.channels.find((entry) => entry.samplerIndex === index);
+    if (channel?.path !== 'rotation') return sampler;
+    const { input } = sampler;
+    const output = new Float32Array(sampler.output);
+    const end = input[input.length - 1]!;
+    const gap = quat.multiply(
+      quat.create(),
+      keyAt(output, 0),
+      quat.conjugate(quat.create(), keyAt(output, input.length - 1))
+    );
+    quat.normalize(gap, gap);
+    for (let key = 0; key < input.length; key += 1) {
+      const share = 1 - (end - input[key]!) / SEAM_SECONDS;
+      if (share <= 0) continue;
+      const partial = quat.slerp(quat.create(), quat.create(), gap, share);
+      output.set(quat.multiply(partial, partial, keyAt(output, key)), key * 4);
+    }
+    return { ...sampler, output };
+  });
+  return { ...clip, samplers };
+}
+
+function keyAt(output: Float32Array, key: number): quat {
+  return quat.clone(output.subarray(key * 4, key * 4 + 4) as unknown as quat);
 }
 
 function centreOnBody(output: Float32Array, rest: readonly [number, number, number]): void {

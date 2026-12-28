@@ -1,11 +1,10 @@
-import { blend1DWeights } from '@naanouff/w3dts-animation';
 import { describe, expect, it } from 'vitest';
 import {
   WALK_ALIGN_RADIANS,
-  WALK_BLEND_SECONDS,
+  brakingDistance,
   canWalkAlongHeading,
   stepInhabitantGait,
-  stepWalkBlendSpeed,
+  stepStride,
 } from '../src/mocup/blockout/inhabitantGait';
 import { BODY_TURN_RATE } from '../src/mocup/blockout/inhabitantLook';
 
@@ -51,29 +50,38 @@ describe('inhabitant gait', () => {
     expect(gait.position[0]).toBeCloseTo(0, 5);
   });
 
-  it('ramps the walk blend up after a step and down after a stop', () => {
-    const starting = stepWalkBlendSpeed({
-      speed: 0,
-      translating: true,
-      deltaTime: 0.1,
-      blendSeconds: WALK_BLEND_SECONDS,
-      walkSpeed: WALK_SPEED,
-    });
-    const stopping = stepWalkBlendSpeed({
-      speed: WALK_SPEED,
-      translating: false,
-      deltaTime: 0.1,
-      blendSeconds: WALK_BLEND_SECONDS,
-      walkSpeed: WALK_SPEED,
-    });
-    const mid = blend1DWeights(starting, WALK_SPEED);
+  it('slows down and rounds a corner instead of stopping to pivot', () => {
+    const step = (yaw: number) =>
+      stepInhabitantGait({
+        position: [0, 0, 0],
+        yaw,
+        path: [[0, 0, 2]],
+        pathIndex: 0,
+        speed: WALK_SPEED,
+        arrivalRadius: 0.18,
+        deltaTime: 0.02,
+        turnRate: BODY_TURN_RATE,
+      });
 
-    expect(starting).toBeGreaterThan(0);
-    expect(starting).toBeLessThan(WALK_SPEED);
-    expect(stopping).toBeGreaterThan(0);
-    expect(stopping).toBeLessThan(WALK_SPEED);
-    expect(mid.idle).toBeGreaterThan(0);
-    expect(mid.walk).toBeGreaterThan(0);
-    expect(mid.idle + mid.walk).toBeCloseTo(1, 5);
+    expect(step(0.8).translating).toBe(true);
+    expect(step(0.8).position[2]).toBeLessThan(step(0).position[2] * 0.7);
+    expect(step(0.8).yaw).toBeLessThan(0.8);
+    expect(step(1.5).translating).toBe(false);
+  });
+
+  it('gathers speed on departure, brakes near the goal, and still reaches it', () => {
+    let stride = 0;
+    for (let frame = 0; frame < 6; frame += 1) stride = stepStride({ stride, distance: 5, deltaTime: 1 / 60 });
+    expect(stride).toBeGreaterThan(0.1);
+    expect(stride).toBeLessThan(0.4);
+    expect(stepStride({ stride: 1, distance: 5, deltaTime: 1 / 60 })).toBe(1);
+    expect(stepStride({ stride: 1, distance: 0.45, deltaTime: 1 / 60 })).toBeCloseTo(0.5, 5);
+    expect(stepStride({ stride: 1, distance: 0.01, deltaTime: 1 / 60 })).toBeGreaterThan(0.2);
+    expect(stepStride({ stride: 0.05, distance: 0, deltaTime: 1 / 60 })).toBe(0);
+  });
+
+  it('measures the braking distance along the path, not as the crow flies', () => {
+    expect(brakingDistance([0, 0, 0], [[0.3, 0, 0], [0.3, 0, 0.3]], 0)).toBeCloseTo(0.6, 5);
+    expect(brakingDistance([0, 0, 0], [[0.3, 0, 0]], 1)).toBe(0);
   });
 });
