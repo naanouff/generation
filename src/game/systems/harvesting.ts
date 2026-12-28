@@ -34,9 +34,11 @@ export function harvestNode(colony: Colony, nodeId: string, amount: number): Col
   const space = storageSpaceOf(colony, def.resource);
   const taken = Math.min(amount, node.remaining, space);
   if (taken <= 0) return colony;
-  const remaining = node.remaining - taken;
+  // A float residue would keep an emptied bush harvestable, and hold every gatherer on it.
+  const left = node.remaining - taken;
+  const remaining = left <= 1e-9 ? 0 : left;
   const stocked = addStock(colony, def.resource, taken);
-  if (remaining <= 1e-9 && (def.regrowth === 'none' || def.regrowth.hideWhenEmpty)) {
+  if (remaining === 0 && (def.regrowth === 'none' || def.regrowth.hideWhenEmpty)) {
     return {
       ...stocked,
       resourceNodes: stocked.resourceNodes.filter((entry) => entry.id !== nodeId),

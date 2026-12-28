@@ -25,6 +25,10 @@ describe('a season for two', () => {
     expect(end.day).toBeLessThan(16);
   });
 
+  it('survives the winter whatever the seed for a player who covers the basic needs', () => {
+    for (const seed of [2, 5, 7, 8]) expect(play(createGame(seed), steer).outcome, `seed ${seed}`).toBe('won');
+  });
+
   it('reaches spring with a fire, a hut and a well for a player who covers the basic needs', () => {
     const end = play(createGame(1), steer);
     expect(end.outcome).toBe('won');

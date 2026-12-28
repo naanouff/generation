@@ -17,7 +17,7 @@ export const BALANCE = {
   hungerHealthLoss: 20,
   coldHealthThreshold: 50,
   coldHealthLoss: 10,
-  hungerRecover: 25,
+  hungerRecover: 40,
   coldRecover: 30,
   comfortTempC: 14,
   hutWarmthC: 10,

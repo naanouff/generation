@@ -124,6 +124,10 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Nouveau départ : une femme et un homme, sans hutte ni feu ; feu constructible en bois et pierre | livré, à relire — [gameplay/depart-couple.md](gameplay/depart-couple.md) |
 | P0 | Besoin en eau : ressource, soif, poste, puits | livré, à relire — [gameplay/depart-couple.md](gameplay/depart-couple.md) |
 | P0 | Agents bloqués, trajets trop longs à x4, travailleurs superposés | livré, à relire — [gameplay/depart-couple.md](gameplay/depart-couple.md) |
+| P0 | Survie de l’hiver : la cueillette s’arrêtait au premier buisson vidé | livré, à relire — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
+| P0 | Journal de partie exportable, cause des morts, réglages intégrés à la grille du HUD | livré, à relire — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
+| P1 | Rattraper un repas manqué | livré, repas à 40 — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
+| P1 | Rendre « Rationner » vraiment intéressant face à « Tenir » | ouvert — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
 | P1 | Faire grandir le camp pendant la saison : arrivées ou naissances avant le bilan | écarté le 28 déc. 2026 — le camp reste à deux jusqu’au bilan de printemps |
 | P2 | Clairière de départ sans la trace des anciennes huttes | plus tard |
 | P2 | Modèle d’auteur du puits, à la place de l’assemblage provisoire | plus tard |

@@ -55,6 +55,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Variété d’abris](gameplay/variete-abris.md) — trois silhouettes `r8` pour les huttes posées, fantôme aligné.
 - [Sprint variété d’abris](gameplay/sprint-variete-abris.md) — tickets `VAB`.
 - [Départ à deux, feu, puits et eau](gameplay/depart-couple.md) — nouveau départ, besoin en eau, trajets, modularité.
+- [Journal de partie, survie de l’hiver et réglages](gameplay/journal-partie.md) — cause des morts, journal exportable, interface en une grille.
 
 ## Sprints
 

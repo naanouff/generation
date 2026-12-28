@@ -1,0 +1,426 @@
+import { seasonForDay, isWorkHour } from '../game/clock';
+import { JOBS, stocksOf, storageCapacityOf, fireOf, type Colony, type HealthCause, type Job, type Person } from '../game/colony';
+import type { DomainEvent, StockReason } from '../game/kernel/events';
+import type { GameCommand } from '../game/kernel/system';
+import { RESOURCE_IDS, type ResourceId, type Stocks } from '../game/model/resources';
+import { structureDef } from '../game/model/structures';
+import { outdoorTempC } from '../game/systems/climate';
+import { EVENT_DEFS } from '../game/systems/events';
+import { mainHealthCause } from '../game/systems/needs';
+import { placementTerrain, validateStructurePlacement } from '../game/systems/placement';
+import { feltTempC } from '../game/systems/thermal';
+import { JOB_LABELS } from './jobLabels';
+import { SEASON_LABELS } from './seasonLabels';
+import { structureLabel } from './structureLabels';
+
+export type JournalKind = 'start' | 'order' | 'refused' | 'info' | 'warning' | 'death' | 'day' | 'end';
+
+export type JournalEntry = {
+  day: number;
+  hour: number;
+  kind: JournalKind;
+  text: string;
+  details: string[];
+};
+
+export type Journal = {
+  readonly entries: readonly JournalEntry[];
+  recordCommand: (command: GameCommand, before: Colony, after: Colony) => void;
+  recordStep: (before: Colony, after: Colony, events: readonly DomainEvent[]) => void;
+};
+
+type Range = { min: number; max: number };
+
+/** What happened since the last settled day. */
+type DayTally = {
+  opening: Colony;
+  flows: Map<string, number>;
+  jobHours: Map<string, Map<Job, number>>;
+  felt: Map<string, Range>;
+  outdoor: Range;
+  sampledHour: number;
+};
+
+export const CAUSE_LABELS: Record<HealthCause, string> = {
+  hunger: 'faim',
+  thirst: 'soif',
+  cold: 'froid',
+  heat: 'chaleur',
+};
+
+const RESOURCE_LABELS: Record<ResourceId, string> = {
+  fresh: 'frais',
+  dried: 'séché',
+  wood: 'bois',
+  stone: 'pierre',
+  water: 'eau',
+};
+
+const REASON_LABELS: Record<StockReason, string> = {
+  harvest: 'récolte',
+  hunt: 'chasse',
+  workshop: 'atelier',
+  fire: 'feu',
+  meal: 'repas',
+  drink: 'bue',
+  spoil: 'gâté',
+};
+
+const PLACEMENT_LABELS: Record<string, string> = {
+  bank: 'hors de la rive du camp',
+  river: 'trop près de la rivière',
+  slope: 'pente trop forte',
+  overlap: 'chevauche une construction',
+  node: 'chevauche un gisement',
+  door: 'entrée inaccessible',
+};
+
+const STOCK_LINES: ReadonlyArray<{ label: string; ids: readonly ResourceId[] }> = [
+  { label: 'nourriture', ids: ['fresh', 'dried'] },
+  { label: 'eau', ids: ['water'] },
+  { label: 'bois', ids: ['wood'] },
+  { label: 'pierre', ids: ['stone'] },
+];
+
+type NeedThreshold = { need: 'hunger' | 'thirst' | 'cold'; at: number; effect: string };
+
+const NEED_THRESHOLDS: readonly NeedThreshold[] = [
+  { need: 'hunger', at: 51, effect: 'travaille moitié moins' },
+  { need: 'hunger', at: 100, effect: 'perd de la santé chaque jour' },
+  { need: 'thirst', at: 51, effect: 'travaille moitié moins' },
+  { need: 'thirst', at: 100, effect: 'perd de la santé chaque jour' },
+  { need: 'cold', at: 51, effect: 'perd de la santé chaque jour' },
+];
+
+const HEALTH_THRESHOLDS = [50, 25] as const;
+
+export function createJournal(colony: Colony): Journal {
+  const entries: JournalEntry[] = [];
+  let tally = openTally(colony);
+
+  const add = (at: Colony, kind: JournalKind, text: string, details: string[] = []): void => {
+    entries.push({ day: at.day, hour: at.hour, kind, text, details });
+  };
+
+  add(colony, 'start', `Début de partie, graine ${colony.seed}`, [
+    `Stocks : ${stockSummary(colony)}`,
+    `Habitants : ${colony.people.map((person) => person.name).join(', ')}`,
+  ]);
+
+  return {
+    entries,
+    recordCommand(command, before, after) {
+      const line = commandLine(command, before, after);
+      if (line) add(before, line.kind, line.text);
+    },
+    recordStep(before, after, events) {
+      if (before === after) return;
+      sample(tally, before, after);
+      for (const event of events) {
+        if (event.type === 'stockMoved') {
+          const key = flowKey(event.resource, event.reason);
+          tally.flows.set(key, (tally.flows.get(key) ?? 0) + event.amount);
+        }
+        if (event.type === 'buildingCompleted') {
+          add(after, 'info', `Terminé : ${structureLabel(event.kind).name}`);
+        }
+        if (event.type === 'personDied') {
+          const person = after.people.find((entry) => entry.id === event.personId);
+          if (person) add(after, 'death', deathLine(person), [`Santé perdue depuis le début : ${tollText(person.toll)}`]);
+        }
+        if (event.type === 'daySettled') {
+          entries.push({
+            day: event.day,
+            hour: 24,
+            kind: 'day',
+            text: dayTitle(event.day, tally, after),
+            details: dayDetails(tally, after),
+          });
+          tally = openTally(after);
+          const season = seasonForDay(event.day + 1);
+          if (season !== seasonForDay(event.day)) add(after, 'info', `Saison : ${SEASON_LABELS[season]}`);
+        }
+        if (event.type === 'dilemmaAnnounced') {
+          const def = EVENT_DEFS.find((entry) => entry.id === event.eventId);
+          if (def) add(after, 'info', def.dilemmaText(after));
+        }
+      }
+      for (const warning of warningsBetween(before, after)) add(after, 'warning', warning);
+      if (before.outcome === 'playing' && after.outcome !== 'playing') {
+        add(after, 'end', outcomeText(after), [`Stocks : ${stockSummary(after)}`]);
+      }
+    },
+  };
+}
+
+/** The whole run as plain text, made to be pasted in a message or saved to a file. */
+export function journalText(journal: Journal, colony: Colony): string {
+  const head = [
+    `Journal Tison · graine ${colony.seed} · jour ${colony.day}, ${clockLabel(colony.hour)} · ${outcomeText(colony)}`,
+    `Constructions : ${structuresText(colony)}`,
+    '',
+  ];
+  const body = journal.entries.flatMap((entry) => [
+    `J${entry.day} ${clockLabel(entry.hour)} [${KIND_LABELS[entry.kind]}] ${entry.text}`,
+    ...entry.details.map((detail) => `    ${detail}`),
+  ]);
+  return [...head, ...body, ''].join('\n');
+}
+
+const KIND_LABELS: Record<JournalKind, string> = {
+  start: 'départ',
+  order: 'ordre',
+  refused: 'refus',
+  info: 'info',
+  warning: 'alerte',
+  death: 'mort',
+  day: 'bilan',
+  end: 'fin',
+};
+
+export function clockLabel(hour: number): string {
+  const minutes = Math.floor(hour * 60 + 1e-6);
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+}
+
+function openTally(colony: Colony): DayTally {
+  const outdoor = outdoorTempC(colony);
+  return {
+    opening: colony,
+    flows: new Map(),
+    jobHours: new Map(),
+    felt: new Map(),
+    outdoor: { min: outdoor, max: outdoor },
+    sampledHour: -1,
+  };
+}
+
+function sample(tally: DayTally, before: Colony, after: Colony): void {
+  const hours = (after.day - before.day) * 24 + after.hour - before.hour;
+  if (hours > 0 && isWorkHour(before.hour)) {
+    for (const person of before.people) {
+      if (!person.job) continue;
+      const worked = tally.jobHours.get(person.id) ?? new Map<Job, number>();
+      worked.set(person.job, (worked.get(person.job) ?? 0) + hours);
+      tally.jobHours.set(person.id, worked);
+    }
+  }
+  const hour = Math.floor(before.hour);
+  if (hour === tally.sampledHour) return;
+  tally.sampledHour = hour;
+  widen(tally.outdoor, outdoorTempC(before));
+  for (const person of before.people) {
+    if (!person.alive) continue;
+    const felt = feltTempC(before, person);
+    const range = tally.felt.get(person.id);
+    if (range) widen(range, felt);
+    else tally.felt.set(person.id, { min: felt, max: felt });
+  }
+}
+
+function widen(range: Range, value: number): void {
+  range.min = Math.min(range.min, value);
+  range.max = Math.max(range.max, value);
+}
+
+function warningsBetween(before: Colony, after: Colony): string[] {
+  const warnings: string[] = [];
+  const fireBefore = fireOf(before);
+  const fireAfter = fireOf(after);
+  if (fireBefore?.lit && fireAfter && !fireAfter.lit) {
+    warnings.push(`Le feu s’éteint, il reste ${qty(stocksOf(after).wood)} bois`);
+  }
+  if (fireBefore && !fireBefore.lit && fireAfter?.lit) warnings.push('Le feu reprend');
+  after.people.forEach((person, index) => {
+    const previous = before.people[index];
+    if (!previous || !person.alive || previous === person) return;
+    for (const { need, at, effect } of NEED_THRESHOLDS) {
+      if (previous[need] < at && person[need] >= at) {
+        warnings.push(`${person.name} : ${CAUSE_LABELS[need]} ${Math.round(person[need])}, ${effect}`);
+      }
+    }
+    for (const at of HEALTH_THRESHOLDS) {
+      if (previous.health > at && person.health <= at) {
+        const cause = mainHealthCause(person);
+        warnings.push(`${person.name} : santé ${Math.round(person.health)}${cause ? `, surtout ${CAUSE_LABELS[cause]}` : ''}`);
+      }
+    }
+  });
+  return warnings;
+}
+
+function commandLine(
+  command: GameCommand,
+  before: Colony,
+  after: Colony
+): { kind: 'order' | 'refused'; text: string } | null {
+  switch (command.type) {
+    case 'speed':
+    case 'togglePause':
+      if (before.paused === after.paused && before.speed === after.speed) return null;
+      return { kind: 'order', text: after.paused ? 'Pause' : `Vitesse x${after.speed}` };
+    case 'assign': {
+      const from = before.assignments[command.job];
+      const to = after.assignments[command.job];
+      const label = JOB_LABELS[command.job];
+      if (from === to) return { kind: 'refused', text: `Refusé : ${label}, personne à déplacer` };
+      const names = after.people.filter((person) => person.job === command.job).map((person) => person.name);
+      return { kind: 'order', text: `${label} : ${from} → ${to} (${names.join(', ') || 'personne'})` };
+    }
+    case 'build': {
+      const label = structureLabel(command.kind).name;
+      const site = after.structures.find((structure) => !before.structures.some((old) => old.id === structure.id));
+      if (site) {
+        return {
+          kind: 'order',
+          text: `Chantier ouvert : ${label} en ${qty(site.position.x)}, ${qty(site.position.z)}, coût ${costText(command.kind)}`,
+        };
+      }
+      return { kind: 'refused', text: `Refusé : ${label}, ${buildRefusal(command, before)}` };
+    }
+    case 'cancelSite': {
+      const site = before.structures.find((structure) => !after.structures.some((kept) => kept.id === structure.id));
+      return site ? { kind: 'order', text: `Chantier annulé : ${structureLabel(site.kind).name}` } : null;
+    }
+    case 'prioritizeNode':
+      return { kind: 'order', text: `Gisement prioritaire : ${command.nodeId ?? 'aucun'}` };
+    case 'coldSnap':
+      return eventLine('coldSnap', command.choice, before, after);
+    case 'eventChoice':
+      return eventLine(command.eventId, command.choiceId, before, after);
+    case 'restart':
+      return null;
+  }
+}
+
+function eventLine(
+  eventId: string,
+  choiceId: string,
+  before: Colony,
+  after: Colony
+): { kind: 'order'; text: string } | null {
+  if (before === after) return null;
+  const choice = EVENT_DEFS.find((def) => def.id === eventId)?.choices.find((entry) => entry.id === choiceId);
+  return { kind: 'order', text: `Choix : ${choice?.label ?? choiceId}` };
+}
+
+function buildRefusal(command: Extract<GameCommand, { type: 'build' }>, colony: Colony): string {
+  const contract = structureDef(command.kind)?.constructible;
+  if (!contract) return 'bâtiment inconnu';
+  const stocks = stocksOf(colony);
+  const missing = RESOURCE_IDS.filter((id) => (contract.cost[id] ?? 0) > stocks[id] + 1e-9);
+  if (missing.length > 0) {
+    return missing
+      .map((id) => `il manque ${qty((contract.cost[id] ?? 0) - stocks[id])} ${RESOURCE_LABELS[id]}`)
+      .join(', ');
+  }
+  if (command.x === undefined || command.z === undefined) return 'aucun emplacement';
+  const pose = { x: command.x, z: command.z, yaw: command.yaw ?? 0 };
+  const check = validateStructurePlacement(colony, placementTerrain(), command.kind, pose);
+  return check.ok ? 'nombre maximum atteint' : (PLACEMENT_LABELS[check.reason] ?? check.reason);
+}
+
+function costText(kind: string): string {
+  const cost = structureDef(kind)?.constructible?.cost ?? {};
+  return RESOURCE_IDS.filter((id) => cost[id])
+    .map((id) => `${cost[id]} ${RESOURCE_LABELS[id]}`)
+    .join(', ');
+}
+
+function dayTitle(day: number, tally: DayTally, after: Colony): string {
+  const fire = fireOf(after);
+  const fireText = fire ? (fire.lit ? 'feu allumé' : 'feu éteint') : 'pas de feu';
+  return `${SEASON_LABELS[seasonForDay(day)]}, dehors ${degrees(tally.outdoor)}, ${fireText}`;
+}
+
+function dayDetails(tally: DayTally, after: Colony): string[] {
+  const stocks = STOCK_LINES.map(({ label, ids }) => {
+    const moves = (Object.keys(REASON_LABELS) as StockReason[]).flatMap((reason) => {
+      const amount = ids.reduce((sum, id) => sum + (tally.flows.get(flowKey(id, reason)) ?? 0), 0);
+      return Math.abs(amount) >= 0.05 ? [`${REASON_LABELS[reason]} ${signed(amount)}`] : [];
+    });
+    return `${stockLine(label, ids, after)}${moves.length > 0 ? ` (${moves.join(', ')})` : ''}`;
+  });
+  const people = after.people
+    .filter((person) => tally.opening.people.some((before) => before.id === person.id && before.alive))
+    .map((person) => personDay(person, tally));
+  return [...stocks, ...people];
+}
+
+function personDay(person: Person, tally: DayTally): string {
+  const opening = tally.opening.people.find((entry) => entry.id === person.id)!;
+  const worked = tally.jobHours.get(person.id);
+  const jobs = JOBS.filter((job) => (worked?.get(job) ?? 0) >= 0.5).map(
+    (job) => `${JOB_LABELS[job]} ${Math.round(worked!.get(job)!)} h`
+  );
+  const lost = tollText({
+    hunger: person.toll.hunger - opening.toll.hunger,
+    thirst: person.toll.thirst - opening.toll.thirst,
+    cold: person.toll.cold - opening.toll.cold,
+    heat: person.toll.heat - opening.toll.heat,
+  });
+  const felt = tally.felt.get(person.id);
+  return [
+    `${person.name} : ${jobs.join(' + ') || 'sans poste'}`,
+    `santé ${Math.round(opening.health)} → ${Math.round(person.health)}${lost ? ` (perdu : ${lost})` : ''}`,
+    `faim ${Math.round(person.hunger)}`,
+    `soif ${Math.round(person.thirst)}`,
+    `froid ${Math.round(person.cold)}`,
+    ...(felt ? [`ressenti ${degrees(felt)}`] : []),
+  ].join(' · ');
+}
+
+function deathLine(person: Person): string {
+  const cause = mainHealthCause(person);
+  return `${person.name} meurt : ${cause ? CAUSE_LABELS[cause] : 'cause inconnue'}`;
+}
+
+function tollText(toll: Record<HealthCause, number>): string {
+  return (Object.entries(toll) as Array<[HealthCause, number]>)
+    .filter(([, amount]) => amount >= 0.05)
+    .sort((left, right) => right[1] - left[1])
+    .map(([cause, amount]) => `${CAUSE_LABELS[cause]} ${qty(amount)}`)
+    .join(', ');
+}
+
+function outcomeText(colony: Colony): string {
+  if (colony.outcome === 'playing') return 'partie en cours';
+  return colony.outcome === 'won' ? 'printemps atteint' : 'partie perdue';
+}
+
+function structuresText(colony: Colony): string {
+  const built = colony.structures.filter((structure) => structureDef(structure.kind)?.constructible);
+  if (built.length === 0) return 'aucune';
+  return built
+    .map(({ kind, position, state }) => {
+      const place = `${structureLabel(kind).name} (${qty(position.x)}, ${qty(position.z)})`;
+      return state === 'site' ? `${place} en chantier` : place;
+    })
+    .join(', ');
+}
+
+function stockSummary(colony: Colony): string {
+  return STOCK_LINES.map(({ label, ids }) => stockLine(label, ids, colony)).join(', ');
+}
+
+function stockLine(label: string, ids: readonly ResourceId[], colony: Colony): string {
+  const stocks: Stocks = stocksOf(colony);
+  const total = ids.reduce((sum, id) => sum + stocks[id], 0);
+  return `${label} ${qty(total)}/${qty(storageCapacityOf(colony, ids[0]!))}`;
+}
+
+function flowKey(resource: ResourceId, reason: StockReason): string {
+  return `${resource}:${reason}`;
+}
+
+function degrees(range: Range): string {
+  return `${Math.round(range.min)}° à ${Math.round(range.max)}°`;
+}
+
+function signed(value: number): string {
+  return value < 0 ? `−${qty(-value)}` : `+${qty(value)}`;
+}
+
+function qty(value: number): string {
+  return (Math.round(value * 10) / 10).toString();
+}

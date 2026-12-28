@@ -6,6 +6,7 @@ import {
   stocksOf,
   storageCapacityOf,
   type Colony,
+  type HealthCause,
   type Job,
 } from '../game/colony';
 import { outdoorTempC } from '../game/climate';
@@ -15,6 +16,8 @@ import { RESOURCE_IDS, type Stocks } from '../game/model/resources';
 import { isConstructibleArchetype, STRUCTURE_DEFS } from '../game/model/structures';
 import { canStartConstruction } from '../game/systems/buildings';
 import { pendingDilemma } from '../game/systems/events';
+import { mainHealthCause } from '../game/systems/needs';
+import { SEASON_LABELS } from '../gameView/seasonLabels';
 import { estimateJobDailyGain } from '../game/production';
 
 export type HudJobView = {
@@ -54,6 +57,7 @@ export type HudDilemmaView = {
 export type HudReportView = {
   outcome: 'won' | 'lost';
   survivors: number;
+  deaths: Array<{ name: string; cause: HealthCause | null }>;
   rations: number;
   wood: number;
   birth: boolean;
@@ -74,13 +78,6 @@ export type HudView = {
   buildings: HudBuildingView[];
   activeDilemma: HudDilemmaView | null;
   report: HudReportView | null;
-};
-
-const SEASON_LABELS: Record<Season, string> = {
-  lateSummer: 'Fin d’été',
-  autumn: 'Automne',
-  winter: 'Hiver',
-  spring: 'Printemps',
 };
 
 export function selectHudView(colony: Colony): HudView {
@@ -142,6 +139,9 @@ export function selectHudView(colony: Colony): HudView {
         : {
             outcome: colony.outcome,
             survivors: livingPeople(colony).length,
+            deaths: colony.people
+              .filter((person) => !person.alive)
+              .map((person) => ({ name: person.name, cause: mainHealthCause(person) })),
             rations: stocksOf(colony).fresh + stocksOf(colony).dried,
             wood: stocksOf(colony).wood,
             birth: colony.birth,

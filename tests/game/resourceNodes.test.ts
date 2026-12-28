@@ -3,14 +3,15 @@ import { BALANCE } from '../../src/game/balance';
 import {
   addStock,
   assignJob,
+  type Colony,
   stocksOf,
   withStocks,
 } from '../../src/game/colony';
 import { GAME_DAY_SECONDS } from '../../src/game/clock';
 import { RESOURCE_DEFS } from '../../src/game/model/resources';
-import { RESOURCE_NODE_DEFS } from '../../src/game/model/resourceNodes';
+import { resourceNodeDef, RESOURCE_NODE_DEFS } from '../../src/game/model/resourceNodes';
 import { createValleyResourceNodes } from '../../src/game/model/valleyNodesPreset';
-import { tickGame } from '../../src/game/step';
+import { createGame, tickGame } from '../../src/game/step';
 import {
   harvestNode,
   refreshSeasonalNodes,
@@ -129,3 +130,19 @@ describe('spatial harvesting', () => {
     expect(colony.resourceNodes.find((node) => node.kind === 'broadleaf_tree')!.remaining).toBe(before);
   });
 });
+
+describe('gathering across days', () => {
+  it('moves on to the next bush once one is empty, instead of returning to a crumb forever', () => {
+    let game = assignJob(assignJob(createGame(3), 'gathering', 1), 'water', 1);
+    const before = gatherable(game);
+    while (game.day < 9) game = tickGame(game, 0.25);
+    // Five summer days at 4, then three autumn days at 3, minus the first morning.
+    expect(before - gatherable(game)).toBeGreaterThan(28);
+  });
+});
+
+function gatherable(colony: Colony): number {
+  return colony.resourceNodes
+    .filter((node) => resourceNodeDef(node.kind).job === 'gathering')
+    .reduce((sum, node) => sum + node.remaining, 0);
+}

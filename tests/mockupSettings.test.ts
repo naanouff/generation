@@ -21,8 +21,8 @@ describe('atelier mockup settings', () => {
     expect(DEFAULT_MOCKUP_SETTINGS.grassWind).toBe(true);
     expect(DEFAULT_MOCKUP_SETTINGS.shadows).toBe(true);
     expect(DEFAULT_MOCKUP_SETTINGS.hbao).toBe(true);
-    expect(DEFAULT_MOCKUP_SETTINGS.panelOpen).toBe(true);
-    expect(DEFAULT_MOCKUP_SETTINGS.debugVisible).toBe(true);
+    expect(DEFAULT_MOCKUP_SETTINGS.panelOpen).toBe(false);
+    expect(DEFAULT_MOCKUP_SETTINGS.debugVisible).toBe(false);
     expect(DEFAULT_MOCKUP_SETTINGS.navMeshVisible).toBe(false);
     expect(DEFAULT_MOCKUP_SETTINGS.agentVisionVisible).toBe(false);
     expect(DEFAULT_MOCKUP_SETTINGS.agentWaypointsVisible).toBe(false);

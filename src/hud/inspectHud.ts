@@ -141,7 +141,6 @@ export function actionButton(label: string, icon: string): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'hud-btn gap-1.5 px-2';
-  button.title = label;
   button.innerHTML = `${iconMarkup(icon)}<span>${label}</span>`;
   return button;
 }

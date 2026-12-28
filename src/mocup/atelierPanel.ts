@@ -1,4 +1,5 @@
 import { iconMarkup, paintIcons } from '../hud/icons';
+import { setTip } from '../hud/tooltip';
 import { formatSkyHour, type LightMode } from './lighting';
 import { isWeatherMode } from './weather';
 import {
@@ -13,7 +14,6 @@ import type { CameraPreset } from './camera';
 export type AtelierPanel = {
   sync: (settings: MockupSettings, project: ValleyProject) => void;
   tickDebug: () => void;
-  setHidden: (hidden: boolean) => void;
 };
 
 type PanelHandlers = {
@@ -30,7 +30,6 @@ export function mountAtelierPanel(
   },
   handlers: PanelHandlers
 ): AtelierPanel {
-  const root = required<HTMLElement>('#atelier');
   const openButton = required<HTMLButtonElement>('#atelier-open');
   const panel = required<HTMLElement>('#atelier-panel');
   const hideButton = required<HTMLButtonElement>('#atelier-hide');
@@ -62,7 +61,7 @@ export function mountAtelierPanel(
     handlers.onChange(patch);
   };
 
-  openButton.addEventListener('click', () => emit({ panelOpen: true }));
+  openButton.addEventListener('click', () => emit({ panelOpen: panel.hidden }));
   hideButton.addEventListener('click', () => emit({ panelOpen: false }));
 
   for (const button of modeButtons) {
@@ -136,18 +135,17 @@ export function mountAtelierPanel(
     emit({ panelOpen: panel.hidden });
   });
 
-  root.hidden = false;
-  paintIcons(root);
+  paintIcons(panel);
   let lastPause: boolean | null = null;
   let lastClosedKey = '';
 
   return {
     sync(settings, liveProject) {
       const clock = liveProject.getSkyClock();
-      root.dataset.open = settings.panelOpen ? 'true' : 'false';
       panel.hidden = !settings.panelOpen;
-      openButton.hidden = settings.panelOpen;
-      debug.hidden = !settings.panelOpen || !settings.debugVisible;
+      openButton.setAttribute('aria-expanded', String(settings.panelOpen));
+      openButton.setAttribute('aria-pressed', String(settings.panelOpen));
+      debug.hidden = !settings.debugVisible;
       if (!settings.panelOpen) {
         const closedKey = `${clock.mode}:${clock.paused}:${clock.hour}:${settings.weather}:${settings.debugVisible}`;
         if (closedKey === lastClosedKey) return;
@@ -166,8 +164,7 @@ export function mountAtelierPanel(
       pauseButton.setAttribute('aria-pressed', clock.paused ? 'true' : 'false');
       if (lastPause !== clock.paused) {
         lastPause = clock.paused;
-        pauseButton.title = clock.paused ? 'Reprendre' : 'Pause';
-        pauseButton.setAttribute('aria-label', pauseButton.title);
+        setTip(pauseButton, clock.paused ? 'Reprendre' : 'Pause');
         pauseButton.innerHTML = iconMarkup(clock.paused ? 'play' : 'pause');
         paintIcons(pauseButton);
       }
@@ -204,10 +201,6 @@ export function mountAtelierPanel(
       if (debug.hidden) return;
       const sample = readFrameDebug(monitor);
       debug.textContent = `${sample.fps} · ${sample.frameMs} · ${sample.drawCalls}`;
-    },
-    setHidden(hidden: boolean) {
-      root.hidden = hidden;
-      debug.hidden = hidden || debug.hidden;
     },
   };
 }

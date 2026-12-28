@@ -16,7 +16,7 @@
 **Variété d’abris :** [gameplay/variete-abris.md](gameplay/variete-abris.md), sprint [gameplay/sprint-variete-abris.md](gameplay/sprint-variete-abris.md)  
 **Dossier :** [gameplay/](gameplay/README.md)
 
-La maquette DA de l’étape 1 est validée. Cette spécification dit quelles règles de jeu la maquette gameplay doit faire sentir. Les chiffres retenus vivent dans `src/game/balance.ts`. La faim redescend de 25 par jour quand la ration est couverte. Le froid redescend de 30. La chasse d’hiver tire entre 0 et 4.
+La maquette DA de l’étape 1 est validée. Cette spécification dit quelles règles de jeu la maquette gameplay doit faire sentir. Les chiffres retenus vivent dans `src/game/balance.ts`. La faim redescend de 40 par jour quand la ration est couverte. Le froid redescend de 30. La chasse d’hiver tire entre 0 et 4.
 
 ![Maquette w3dts : zoom camp](mocup/ingame/03-camp-jour.jpg)
 
@@ -57,7 +57,7 @@ Une femme et un homme, Awa et Tor. Le détail du départ est dans [gameplay/depa
 
 ## Besoins
 
-**Faim.** Chaque jour, un adulte ou un adolescent mange 1 ration, un enfant 0,6. La faim monte de 25 par jour, au fil des heures, même quand le stock tient. Le repas de fin de journée la fait redescendre de 25 si la ration est couverte. Sans ration, elle reste haute. Au-delà de 50, le rendement est divisé par deux. À 100, la santé perd 20 par jour.
+**Faim.** Chaque jour, un adulte ou un adolescent mange 1 ration, un enfant 0,6. La faim monte de 25 par jour, au fil des heures, même quand le stock tient. Le repas de fin de journée la fait redescendre de 40, en proportion de la part mangée. Sans ration, elle reste haute. Au-delà de 50, le rendement est divisé par deux. À 100, la santé perd 20 par jour.
 
 **Soif.** Un adulte boit 1 eau par jour, un enfant 0,6. Sans eau, la soif monte de 35 par jour. Au-delà de 50, le rendement est divisé par deux. À 100, la santé perd 25 par jour.
 
@@ -124,11 +124,11 @@ Il dure 3 jours : le bois du feu est multiplié par 2, la chasse est impossible,
 Le HUD est en DOM, habillé avec Tailwind, icônes Lucide. Les icônes portent l’interface ; le texte reste sur les nombres, les noms, et les choix d’événement.
 
 - Barre du haut : saison, jour, heure, température extérieure, vitesse, les stocks `actuel / capacité` de frais, séché, eau, bois et pierre.
-- Bas de l’écran : les postes, avec des boutons plus et moins, le nombre de personnes affectées, et le gain du jour estimé.
+- Barre du bas : les postes, avec des boutons plus et moins, le nombre de personnes affectées, et le gain du jour estimé.
 - Panneau des habitants : nom, faim, soif, froid, santé, température ressentie, poste actuel. L’âge reste dans l’infobulle.
-- Menu de construction : feu, hutte, séchoir, entrepôt et puits, avec le coût et les points. Un clic ouvre le fantôme ; `R` tourne de 45°.
-- Fenêtre d’événement. Écran de bilan : survivants, stocks, naissance. Bouton Rejouer.
-- L’atelier de relecture reste séparé et masquable.
+- Menu de construction, dans la barre du bas : feu, hutte, séchoir, entrepôt et puits, avec le coût et les points. Un clic ouvre le fantôme ; `R` tourne de 45°.
+- Fenêtre d’événement. Écran de bilan : survivants, stocks, naissance, cause des morts. Boutons Rejouer et Voir le journal.
+- Réglages et journal s’ouvrent à droite depuis la barre du haut, un seul à la fois. Détail : [gameplay/journal-partie.md](gameplay/journal-partie.md).
 
 Le HUD lit l’état et envoie des commandes : affecter, construire, choisir, régler la vitesse. Il ne calcule aucune règle.
 

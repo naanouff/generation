@@ -19,6 +19,10 @@ export type PauseReason = 'event' | 'death' | null;
 export type ColdSnapChoice = 'ration' | 'hold';
 export type BuildingKind = string;
 
+/** Health lost since the start, by cause: the journal and the balancing read it. */
+export type HealthCause = 'hunger' | 'thirst' | 'cold' | 'heat';
+export type HealthToll = Record<HealthCause, number>;
+
 export type Person = {
   id: string;
   name: string;
@@ -30,6 +34,7 @@ export type Person = {
   clothingWarmthC: number;
   alive: boolean;
   job: Job | null;
+  toll: HealthToll;
 };
 
 export type Assignments = Record<Job, number>;
@@ -91,6 +96,7 @@ export function createColony(seed: number): Colony {
       clothingWarmthC: BALANCE.underwearWarmthC,
       alive: true,
       job: null,
+      toll: { hunger: 0, thirst: 0, cold: 0, heat: 0 },
     })),
     structures: createInitialStructures(),
     structureSerials: {},

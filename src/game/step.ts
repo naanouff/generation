@@ -27,4 +27,4 @@ export function resolveDay(colony: Colony): Colony {
   return resolveSimDay(colony);
 }
 
-export { springBirth, tickOutcome };
+export { dispatchCommand, springBirth, stepGame, tickOutcome };

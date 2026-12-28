@@ -1,10 +1,12 @@
 import type { GameCommand } from '../game/step';
 import type { Colony } from '../game/colony';
 import { RESOURCE_IDS } from '../game/model/resources';
+import { CAUSE_LABELS } from '../gameView/journal';
 import { JOB_ICONS, JOB_LABELS } from '../gameView/jobLabels';
 import { structureLabel } from '../gameView/structureLabels';
 import { selectInspectView, type SelectionTarget } from '../gameView/selection';
 import { iconMarkup, paintIcons } from './icons';
+import { setTip } from './tooltip';
 import { selectHudView, type HudView } from './hudView';
 import { buildDraftHud, draftActionsPosition, draftActionsVisible } from './draftHud';
 import type { BuildDraft } from '../gameView/buildPlacement';
@@ -32,6 +34,9 @@ const SEASON_ICONS = {
   winter: 'snowflake',
   spring: 'flower-2',
 } as const;
+
+/** Past the middle of a gauge, a need starts to cost work or health. */
+const ALERT_LEVEL = 50;
 
 const AGE_LABELS = {
   adult: 'adulte',
@@ -109,7 +114,6 @@ export function mountGameHud(
       const view = selectHudView(colony);
       if (view.season !== lastSeason) {
         lastSeason = view.season;
-        season.title = view.seasonLabel;
         seasonLabel.textContent = view.seasonLabel;
         season.querySelector('svg, i')?.replaceWith(iconNode(SEASON_ICONS[view.season]));
         paintIcons(season);
@@ -124,7 +128,7 @@ export function mountGameHud(
       setText(temp, tempLabel, lastTemp, (value) => {
         lastTemp = value;
       });
-      temp.parentElement?.setAttribute('title', `Dehors ${Math.round(view.outdoorTempC)} °C`);
+      temp.parentElement?.setAttribute('data-tip', `Dehors ${Math.round(view.outdoorTempC)} °C`);
       for (const [id, node] of stocks) {
         const label = `${formatQty(view.stocks[id])} / ${formatQty(view.capacities[id])}`;
         setText(node, label, lastStocks.get(id) ?? '', (value) => {
@@ -198,10 +202,13 @@ export function mountGameHud(
 
       report.hidden = !view.report;
       if (view.report) {
+        const deaths = view.report.deaths
+          .map(({ name, cause }) => `${name}, ${cause ? CAUSE_LABELS[cause] : 'cause inconnue'}`)
+          .join(' ; ');
         report.querySelector('p')!.textContent =
           view.report.outcome === 'won'
             ? `Printemps. ${view.report.survivors} survivants. Stocks : ${formatQty(view.report.rations)} rations, ${formatQty(view.report.wood)} bois. ${view.report.birth ? 'Une naissance.' : 'Pas de naissance.'}`
-            : `La lignée s’arrête. ${view.report.survivors} survivant${view.report.survivors > 1 ? 's' : ''}.`;
+            : `La lignée s’arrête. ${view.report.survivors} survivant${view.report.survivors > 1 ? 's' : ''}. Cause des morts : ${deaths}.`;
       }
 
       const inspectView = selection ? selectInspectView(colony, selection) : null;
@@ -237,51 +244,55 @@ function personRow(person: HudView['people'][number]): HTMLElement {
   row.className = 'rounded-xl bg-ink/5 px-2 py-1.5';
   if (!person.alive) {
     row.innerHTML = `<span class="inline-flex items-center gap-1">${iconMarkup('skull')}<span>${person.name}</span></span>`;
-    row.title = `${person.name} · mort`;
+    row.dataset.tip = `${person.name} · mort`;
     return row;
   }
   const job = person.job ? JOB_LABELS[person.job] : 'camp';
-  row.title = `${person.name} · ${AGE_LABELS[person.age]} · ${job}`;
+  row.dataset.tip = `${person.name} · ${AGE_LABELS[person.age]} · ${job}`;
   row.innerHTML = `
     <div class="flex items-center justify-between gap-2">
       <span class="font-medium">${person.name}</span>
-      <span class="inline-flex items-center gap-1" title="${job}">
+      <span class="inline-flex items-center gap-1" data-tip="${job}">
         ${iconMarkup(person.job ? JOB_ICONS[person.job] : 'house')}
       </span>
     </div>
     <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink/80">
-      <span class="inline-flex items-center gap-0.5" title="Faim">${iconMarkup('utensils', 'size-3.5')}${Math.round(person.hunger)}</span>
-      <span class="inline-flex items-center gap-0.5" title="Soif">${iconMarkup('droplet', 'size-3.5')}${Math.round(person.thirst)}</span>
-      <span class="inline-flex items-center gap-0.5" title="Froid">${iconMarkup('snowflake', 'size-3.5')}${Math.round(person.cold)}</span>
-      <span class="inline-flex items-center gap-0.5" title="Santé">${iconMarkup('heart', 'size-3.5')}${Math.round(person.health)}</span>
-      <span class="inline-flex items-center gap-0.5" title="Température ressentie">${iconMarkup('thermometer', 'size-3.5')}${Math.round(person.feltTempC)}°</span>
+      ${needGauge('Faim', 'utensils', person.hunger, person.hunger > ALERT_LEVEL)}
+      ${needGauge('Soif', 'droplet', person.thirst, person.thirst > ALERT_LEVEL)}
+      ${needGauge('Froid', 'snowflake', person.cold, person.cold > ALERT_LEVEL)}
+      ${needGauge('Santé', 'heart', person.health, person.health <= ALERT_LEVEL)}
+      <span class="inline-flex items-center gap-0.5" data-tip="Température ressentie"><span class="sr-only">Température ressentie</span>${iconMarkup('thermometer', 'size-3.5')}${Math.round(person.feltTempC)}°</span>
     </div>
   `;
   return row;
 }
 
+function needGauge(label: string, icon: string, value: number, alert: boolean): string {
+  return `<span class="inline-flex items-center gap-0.5${alert ? ' hud-alert' : ''}" data-tip="${label}"><span class="sr-only">${label}</span>${iconMarkup(icon, 'size-3.5')}${Math.round(value)}</span>`;
+}
+
 function jobRow(job: HudView['jobs'][number], onCommand: (command: GameCommand) => void): HTMLElement {
   const row = document.createElement('div');
   row.className = 'hud-job inline-flex items-center gap-1';
-  row.title = JOB_LABELS[job.id];
+  row.dataset.tip = JOB_LABELS[job.id];
   const minus = document.createElement('button');
   minus.type = 'button';
   minus.className = 'hud-btn';
-  minus.title = `Retirer ${JOB_LABELS[job.id]}`;
-  minus.setAttribute('aria-label', minus.title);
+  setTip(minus, `Retirer ${JOB_LABELS[job.id]}`);
   minus.innerHTML = iconMarkup('minus');
   minus.addEventListener('click', () => onCommand({ type: 'assign', job: job.id, delta: -1 }));
   const plus = document.createElement('button');
   plus.type = 'button';
   plus.className = 'hud-btn';
-  plus.title = `Ajouter ${JOB_LABELS[job.id]}`;
-  plus.setAttribute('aria-label', plus.title);
+  setTip(plus, `Ajouter ${JOB_LABELS[job.id]}`);
   plus.innerHTML = iconMarkup('plus');
   plus.disabled = !job.canIncrement;
   plus.addEventListener('click', () => onCommand({ type: 'assign', job: job.id, delta: 1 }));
   const label = document.createElement('span');
   label.className = 'inline-flex items-center gap-1 text-sm';
-  label.innerHTML = `${iconMarkup(JOB_ICONS[job.id])}<span>${job.assigned}</span><span class="text-ink/70">${formatQty(job.estimatedGain)}</span>`;
+  label.innerHTML = `${iconMarkup(JOB_ICONS[job.id])}<span>${job.assigned}</span>${
+    job.assigned > 0 ? `<span class="text-ink/70" data-tip="Gain estimé par jour">+${formatQty(job.estimatedGain)}</span>` : ''
+  }`;
   row.append(minus, label, plus);
   return row;
 }
@@ -293,11 +304,10 @@ function buildButton(
 ): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'hud-btn w-full justify-start gap-1.5 px-2';
+  button.className = 'hud-btn gap-1.5 px-2';
   const { name: label, icon } = structureLabel(building.kind);
   const stone = building.stoneCost > 0 ? ` · ${building.stoneCost} pierre` : '';
-  button.title = `${label} · ${building.woodCost} bois${stone} · ${building.points} pts`;
-  button.setAttribute('aria-label', button.title);
+  setTip(button, `${label} · ${building.woodCost} bois${stone} · ${building.points} pts`);
   button.setAttribute('aria-pressed', active ? 'true' : 'false');
   button.innerHTML = `${iconMarkup(icon)}<span class="inline-flex items-center gap-0.5">${iconMarkup('tree-pine', 'size-3.5')}${building.woodCost}</span>${
     building.stoneCost > 0
@@ -311,7 +321,7 @@ function buildButton(
 
 function cancelDraftButton(onCancelDraft: () => void): HTMLButtonElement {
   const button = actionButton('Annuler', 'x');
-  button.className = 'hud-btn w-full justify-start gap-1.5 px-2';
+  button.className = 'hud-btn gap-1.5 px-2';
   button.addEventListener('click', () => onCancelDraft());
   return button;
 }
@@ -350,7 +360,6 @@ function dilemmaButton(
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'hud-btn gap-1.5 px-3';
-  button.title = label;
   button.innerHTML = `${iconMarkup(choiceId === 'ration' ? 'wheat' : 'flame')}<span>${label}</span>`;
   button.addEventListener('click', () => onCommand({ type: 'eventChoice', eventId, choiceId }));
   return button;

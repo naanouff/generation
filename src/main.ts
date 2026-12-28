@@ -4,7 +4,8 @@ import { createParticleSystem } from '@naanouff/w3dts-particles';
 import { installInhabitantLook } from './mocup/blockout/inhabitantLook';
 import { ValleyProject } from './mocup/ValleyProject';
 import { mountAtelierPanel } from './mocup/atelierPanel';
-import { applyCommand, createGame, tickGame } from './game/step';
+import { createGame, dispatchCommand, stepGame, type GameCommand } from './game/step';
+import { createJournal } from './gameView/journal';
 import { colonyView } from './gameView/colonyView';
 import { selectAgentMarks } from './gameView/agentMarks';
 import { isTargetSelectable, type SelectionTarget } from './gameView/selection';
@@ -12,6 +13,8 @@ import { createDraftController, type BuildCommand } from './gameView/draftContro
 import { placementTerrain, validateStructurePlacement } from './game/systems/placement';
 import { paintAgentMarks } from './hud/agentMarksHud';
 import { bindGameHudEvents, mountGameHud } from './hud/gameHud';
+import { mountJournalPanel } from './hud/journalPanel';
+import { mountTooltip } from './hud/tooltip';
 import { paintIcons } from './hud/icons';
 import {
   loadMockupSettings,
@@ -30,15 +33,13 @@ const emptyLoader: IModelLoaderService = {
 async function boot(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>('#viewport');
   const status = document.querySelector<HTMLElement>('#status');
-  const atelier = document.querySelector<HTMLElement>('#atelier');
   const debug = document.querySelector<HTMLElement>('#frame-debug');
-  if (!canvas || !status || !atelier || !debug) return;
+  if (!canvas || !status || !debug) return;
 
   if (!isWebGpuAvailable()) {
     status.hidden = false;
     status.textContent = WEBGPU_MISSING_MESSAGE;
     canvas.hidden = true;
-    atelier.hidden = true;
     debug.hidden = true;
     return;
   }
@@ -70,6 +71,10 @@ async function boot(): Promise<void> {
     panel.sync(settings, project);
   };
 
+  const journalPanel = mountJournalPanel(localStorage, () => {
+    if (settings.panelOpen) persist({ ...settings, panelOpen: false });
+  });
+
   const panel = mountAtelierPanel(project, engine.perfMonitor, {
     onChange(patch) {
       const next = { ...settings, ...patch };
@@ -98,6 +103,7 @@ async function boot(): Promise<void> {
           agentFootprintVisible: next.agentFootprintVisible,
         });
       }
+      if (patch.panelOpen) journalPanel.setOpen(false);
       persist(next);
     },
     onCamera(preset) {
@@ -108,16 +114,22 @@ async function boot(): Promise<void> {
   panel.sync(settings, project);
 
   let colony = createGame(Date.now() >>> 0);
+  let journal = createJournal(colony);
+  const dispatch = (command: GameCommand): void => {
+    const before = colony;
+    colony = dispatchCommand(before, command).colony;
+    if (command.type === 'restart') journal = createJournal(colony);
+    else journal.recordCommand(command, before, colony);
+  };
   let selected: SelectionTarget | null = null;
   let hovered: SelectionTarget | null = null;
   const draftInput = createDraftController();
   const applyBuild = (command: BuildCommand | null): void => {
-    if (!command) return;
-    colony = applyCommand(colony, command);
+    if (command) dispatch(command);
   };
   const hud = mountGameHud(
     (command) => {
-      colony = applyCommand(colony, command);
+      dispatch(command);
       if (command.type === 'cancelSite') selected = null;
     },
     (target) => {
@@ -152,17 +164,18 @@ async function boot(): Promise<void> {
     draftInput,
     applyBuild
   );
-  bindGameHudEvents((command) => {
-    colony = applyCommand(colony, command);
-  });
+  bindGameHudEvents(dispatch);
   paintIcons(document);
+  mountTooltip();
   hud.sync(colony);
   project.followColony(colony);
 
   let lastTick = performance.now();
   const follow = (): void => {
     const now = performance.now();
-    colony = tickGame(colony, Math.min(0.1, (now - lastTick) / 1000));
+    const step = stepGame(colony, Math.min(0.1, (now - lastTick) / 1000));
+    journal.recordStep(colony, step.colony, step.events);
+    colony = step.colony;
     lastTick = now;
     selectionInput.resolveHover();
     if (selected && !isTargetSelectable(colony, selected)) selected = null;
@@ -182,6 +195,7 @@ async function boot(): Promise<void> {
     const projected = project.projectDraftAnchor(canvas);
     const anchor = projected ? { x: projected.x + bounds.left, y: projected.y + bounds.top } : null;
     hud.sync(colony, selected, draftView, anchor);
+    journalPanel.sync(journal, colony);
     project.followColony(colony);
     paintColonyAgentMarks(canvas, colony, selected, hovered, project);
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
-import { stocksOf, withStocks } from '../../src/game/colony';
+import { stocksOf, withStocks, type Colony } from '../../src/game/colony';
 import { applyNeeds, dailyRationNeed, eatRations } from '../../src/game/needs';
+import { mainHealthCause } from '../../src/game/systems/needs';
 import { fireWoodCost } from '../../src/game/production';
 import { resolveDay } from '../../src/game/step';
 import { createSettledColony } from '../support/settledCamp';
@@ -18,6 +19,42 @@ describe('colony needs', () => {
 
     const starved = resolveDay(withStocks(colony, { fresh: 0, dried: 0, wood: stocksOf(colony).wood }));
     expect(starved.people.every((person) => person.hunger === BALANCE.hungerWhenStarving)).toBe(true);
+  });
+
+  it('relieves hunger in proportion to a partial meal instead of eating the food for nothing', () => {
+    const colony = createSettledColony(1);
+    const hungry = {
+      ...withStocks(colony, { fresh: 0.6, dried: 0, wood: 0 }),
+      people: colony.people.slice(0, 1).map((person) => ({ ...person, hunger: 60 })),
+    };
+    const fed = eatRations(hungry, 1);
+    expect(stocksOf(fed).fresh).toBeCloseTo(0, 5);
+    expect(fed.people[0]!.hunger).toBeCloseTo(60 - BALANCE.hungerRecover * 0.6, 5);
+  });
+
+  it('makes up for one missed meal within two fed days', () => {
+    const stocked = (fresh: number) => (colony: Colony) => withStocks(colony, { fresh, dried: 0, wood: 40, water: 12 });
+    let colony = resolveDay(stocked(0)(createSettledColony(1)));
+    expect(colony.people[0]!.hunger).toBe(BALANCE.hungerWhenStarving);
+    colony = resolveDay(stocked(30)(colony));
+    colony = resolveDay(stocked(30)(colony));
+    expect(colony.people[0]!.hunger).toBe(0);
+  });
+
+  it('counts the health each need takes, so a death can name its cause', () => {
+    const colony = createSettledColony(1);
+    const starving = applyNeeds.tickHealth({
+      ...colony,
+      people: colony.people.map((person) => ({ ...person, hunger: 100, cold: 60 })),
+    });
+    expect(starving.people[0]!.toll).toEqual({
+      hunger: BALANCE.hungerHealthLoss,
+      thirst: 0,
+      cold: BALANCE.coldHealthLoss,
+      heat: 0,
+    });
+    expect(mainHealthCause(starving.people[0]!)).toBe('hunger');
+    expect(mainHealthCause(colony.people[0]!)).toBeNull();
   });
 
   it('halves work yield when hunger is above 50, and drops health when hunger or cold stays high', () => {

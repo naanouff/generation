@@ -3,6 +3,7 @@ import {
   changeAssignment,
   createColony,
   livingPeople,
+  stocksOf,
   syncJobs,
   type Colony,
 } from '../colony';
@@ -20,7 +21,8 @@ import {
   spoilFresh,
 } from '../systems/production';
 import { assignedYield } from '../systems/production';
-import { createEventQueue, type DomainEvent } from './events';
+import { RESOURCE_IDS } from '../model/resources';
+import { createEventQueue, type DomainEvent, type StockReason } from './events';
 import { resolveModifiers } from './modifiers';
 import type { GameCommand } from './system';
 
@@ -106,7 +108,12 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     workHoursBetween(before, after) / workDayHours(),
     assignedYield(next, 'building')
   );
-  next = stepHarvesting(next, workHoursBetween(before, after) / workDayHours());
+  next = moveStocks(
+    next,
+    (current) => stepHarvesting(current, workHoursBetween(before, after) / workDayHours()),
+    'harvest',
+    queue.emit
+  );
   emitDeaths(colony, next, queue.emit);
   for (const site of colony.structures.filter((structure) => structure.state === 'site')) {
     const after = next.structures.find((structure) => structure.id === site.id);
@@ -125,7 +132,7 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
   const crossed = daysCrossed(before, after);
   for (let step = 0; step < crossed; step += 1) {
     const dayBefore = next;
-    next = finishDay({ ...next, day: before.day + step });
+    next = finishDay({ ...next, day: before.day + step }, queue.emit);
     emitDeaths(dayBefore, next, queue.emit);
     queue.emit({ type: 'daySettled', day: before.day + step });
     const previousSeason = seasonForDay(before.day + step);
@@ -150,18 +157,43 @@ export function createPlayedColony(seed: number): Colony {
 
 export { springBirth, tickOutcome };
 
-function finishDay(colony: Colony): Colony {
+type Emit = (event: DomainEvent) => void;
+
+/** Applies a rule, and tells what it did to each stock. */
+function moveStocks(colony: Colony, rule: (colony: Colony) => Colony, reason: StockReason, emit: Emit): Colony {
+  const next = rule(colony);
+  if (next.structures === colony.structures) return next;
+  const before = stocksOf(colony);
+  const after = stocksOf(next);
+  for (const resource of RESOURCE_IDS) {
+    const amount = after[resource] - before[resource];
+    if (Math.abs(amount) > 1e-9) emit({ type: 'stockMoved', resource, amount, reason, day: colony.day });
+  }
+  return next;
+}
+
+function finishDay(colony: Colony, emit: Emit = () => undefined): Colony {
   if (colony.outcome !== 'playing') return colony;
   const season = seasonForDay(colony.day);
   const modifiers = resolveModifiers(colony);
   let next = syncJobs(colony);
-  next = hunt(next, season, modifiers.blockedJobs.has('hunting'));
-  next = runWorkshops(carryRiverWater(next));
-  const burned = burnFire(next, modifiers.fireWoodFactor);
-  next = burned.colony;
-  next = drinkWater(consumeFood(next));
-  next = spoilFresh(next);
-  next = applyCold(next, burned.fireLit);
+  next = moveStocks(next, (current) => hunt(current, season, modifiers.blockedJobs.has('hunting')), 'hunt', emit);
+  next = moveStocks(next, (current) => runWorkshops(carryRiverWater(current)), 'workshop', emit);
+  let fireLit = false;
+  next = moveStocks(
+    next,
+    (current) => {
+      const burned = burnFire(current, modifiers.fireWoodFactor);
+      fireLit = burned.fireLit;
+      return burned.colony;
+    },
+    'fire',
+    emit
+  );
+  next = moveStocks(next, consumeFood, 'meal', emit);
+  next = moveStocks(next, drinkWater, 'drink', emit);
+  next = moveStocks(next, spoilFresh, 'spoil', emit);
+  next = applyCold(next, fireLit);
   next = tickHealth(next);
   const died = livingPeople(colony).length > livingPeople(next).length;
   next = syncJobs(next);
@@ -178,7 +210,7 @@ function pauseOnDeath(before: Colony, next: Colony): Colony {
   return next;
 }
 
-function emitDeaths(before: Colony, after: Colony, emit: (event: DomainEvent) => void): void {
+function emitDeaths(before: Colony, after: Colony, emit: Emit): void {
   for (const person of after.people) {
     const previous = before.people.find((entry) => entry.id === person.id);
     if (previous?.alive && !person.alive) {

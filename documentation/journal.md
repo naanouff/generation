@@ -2224,3 +2224,20 @@ Livré :
 - chaleur : le sol et l’herbe peignent la portée du feu sélectionné, lue dans `heatSource` ; rien si le feu est éteint.
 
 Relecture de l’auteur attendue.
+
+## 2026-12-28 — Survie de l’hiver, journal de partie et réglages
+
+L’auteur constate que les deux habitants meurent et que l’hiver semble infranchissable. Il demande une interface réorganisée, des réglages mieux intégrés, et un journal de partie à fournir pour l’équilibrage.
+
+Constats et livraisons :
+
+- cause : un buisson vidé gardait une miette et bloquait la cueillette vers le jour 7 ; corrigé et figé en test ;
+- un repas incomplet soulage maintenant en proportion ;
+- journal exportable, avec bilan quotidien et cause de chaque mort ;
+- interface en une seule grille, réglages nommés et rangés en quatre sections.
+
+Décision de l’auteur : un repas complet enlève 40 de faim au lieu de 25, un repas manqué se rattrape en deux jours. « Rationner » ne tue plus en simulation.
+
+Ouvert : « Rationner » reste un peu moins bon que « Tenir ».
+
+Consigné : [gameplay/journal-partie.md](gameplay/journal-partie.md). Relecture de l’auteur attendue.

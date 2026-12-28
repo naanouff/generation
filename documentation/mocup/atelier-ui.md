@@ -10,6 +10,8 @@ Sprint : [sprint-atelier-ui.md](sprint-atelier-ui.md).
 Sol : [details-sol.md](details-sol.md).  
 Herbe : [herbe-perf.md](herbe-perf.md).
 
+Depuis le 28 déc. 2026, ce panneau s’appelle « Réglages » et vit dans la grille du HUD : [../gameplay/journal-partie.md](../gameplay/journal-partie.md).
+
 ## État actuel
 
 Le panneau d’atelier est posé dans la maquette. `MUI-5` est validé.
