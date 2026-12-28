@@ -1,6 +1,6 @@
 # Étape 2 — Spécification
 
-**Statut :** ouverte, saison jouable, sélection livrée (`SEL`), modèle de données livré (`MOD`), placement libre et gisements livrés (`PLG`), correctif de performance spécifié (`PFB` prêt à lancer), rejouabilité encore faible (`MGP-6`)  
+**Statut :** ouverte, saison jouable, sélection livrée (`SEL`), modèle de données livré (`MOD`), placement libre et gisements livrés (`PLG`), correctif de performance livré (`PFB`), rejouabilité encore faible (`MGP-6`)  
 **Cadrage :** [cadrage.md](cadrage.md)  
 **Roadmap :** [roadmap.md](roadmap.md)  
 **Sprint :** [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md)  

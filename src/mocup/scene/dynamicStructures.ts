@@ -7,9 +7,9 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import type { Colony } from '../../game/colony';
-import { structureDef } from '../../game/model/structures';
 import { parseHutGlb } from '../blockout/hutGlb';
 import { hutMaterial } from '../blockout/materials';
+import { applyMeshVisibility } from '../blockout/meshVisibility';
 import { fetchModelBuffer } from '../blockout/modelPrefetch';
 import { hutModelForShelter, hutPlacement } from '../blockout/hutModels';
 import { loadUploadedProp, propPlacement } from '../blockout/propModels';
@@ -19,10 +19,12 @@ import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHe
 
 export type DynamicStructureHandle = {
   nodes: Map<string, { node: SceneNode; scale: number }>;
+  inFlight: Map<string, Promise<{ node: SceneNode; scale: number }>>;
+  applied: Map<string, number>;
 };
 
 export function createDynamicStructures(): DynamicStructureHandle {
-  return { nodes: new Map() };
+  return { nodes: new Map(), inFlight: new Map(), applied: new Map() };
 }
 
 export async function syncDynamicStructures(
@@ -42,16 +44,38 @@ export async function syncDynamicStructures(
     keep.add(structure.id);
     let entry = handle.nodes.get(structure.id);
     if (!entry) {
-      entry = await spawnStructure(scene, world, resourceManager, device, field, structure);
-      handle.nodes.set(structure.id, entry);
+      entry = await ensureStructure(handle, scene, world, resourceManager, device, field, structure);
     }
-    const required = structureDef(structure.kind)?.constructible?.buildPoints ?? 1;
-    const progress =
-      structure.state === 'site' ? Math.min(1, Math.max(0.12, (structure.buildPoints ?? 0) / required)) : 1;
-    setScale(world, entry.node, entry.scale * progress);
+    const standing = structure.state === 'standing';
+    applyStructureScale(handle, world, structure.id, entry, standing ? entry.scale : 0, standing);
   }
   for (const [id, entry] of handle.nodes) {
-    if (!keep.has(id)) setScale(world, entry.node, 0);
+    if (!keep.has(id)) applyStructureScale(handle, world, id, entry, 0, false);
+  }
+}
+
+async function ensureStructure(
+  handle: DynamicStructureHandle,
+  scene: Scene,
+  world: World,
+  resourceManager: ResourceManager,
+  device: GPUDevice,
+  field: ValleyHeightfield,
+  structure: Colony['structures'][number]
+): Promise<{ node: SceneNode; scale: number }> {
+  const existing = handle.nodes.get(structure.id);
+  if (existing) return existing;
+  const pending = handle.inFlight.get(structure.id);
+  if (pending) return pending;
+  const task = spawnStructure(scene, world, resourceManager, device, field, structure).then((entry) => {
+    handle.nodes.set(structure.id, entry);
+    return entry;
+  });
+  handle.inFlight.set(structure.id, task);
+  try {
+    return await task;
+  } finally {
+    handle.inFlight.delete(structure.id);
   }
 }
 
@@ -82,8 +106,9 @@ async function spawnStructure(
       y: pose.y,
       z: pose.z,
       yaw: pose.yaw,
-      scale: [pose.scale, pose.scale, pose.scale],
+      scale: [0, 0, 0],
     });
+    applyMeshVisibility(world, node, false, false);
     return { node, scale: pose.scale };
   }
   const prop =
@@ -105,9 +130,24 @@ async function spawnStructure(
     y: pose.y,
     z: pose.z,
     yaw: pose.yaw,
-    scale: [pose.scale, pose.scale, pose.scale],
+    scale: [0, 0, 0],
   });
+  applyMeshVisibility(world, node, false, false);
   return { node, scale: pose.scale };
+}
+
+function applyStructureScale(
+  handle: DynamicStructureHandle,
+  world: World,
+  id: string,
+  entry: { node: SceneNode; scale: number },
+  scale: number,
+  visible: boolean
+): void {
+  if (handle.applied.get(id) === scale) return;
+  setScale(world, entry.node, scale);
+  applyMeshVisibility(world, entry.node, visible, visible);
+  handle.applied.set(id, scale);
 }
 
 function setScale(world: World, node: SceneNode, scale: number): void {

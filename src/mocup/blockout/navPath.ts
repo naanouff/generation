@@ -1,4 +1,5 @@
 import { type TriangleNavMesh } from '@naanouff/w3dts-navmesh';
+import { findMeshTriangleAtXZ } from './navSpatialGrid';
 
 export const PATH_SIGHT_STEP = 0.15;
 export const PATH_SHARP_TURN = 0.35;
@@ -88,7 +89,7 @@ export function hasNavLineOfSight(
     const t = step / steps;
     const x = from[0] + (to[0] - from[0]) * t;
     const z = from[2] + (to[2] - from[2]) * t;
-    if (mesh.findTriangleContainingXZ(x, z) < 0) return false;
+    if (findMeshTriangleAtXZ(mesh, x, z) < 0) return false;
   }
   return true;
 }
@@ -125,7 +126,7 @@ function cornerFillet(
   for (let step = 0; step <= samples; step += 1) {
     const t = step / samples;
     const point = quadraticPoint(start, current, end, t);
-    if (mesh.findTriangleContainingXZ(point[0], point[2]) < 0) return null;
+    if (findMeshTriangleAtXZ(mesh, point[0], point[2]) < 0) return null;
     points.push(point);
   }
   return points;

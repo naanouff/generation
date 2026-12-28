@@ -139,6 +139,7 @@ export function mountAtelierPanel(
   root.hidden = false;
   paintIcons(root);
   let lastPause: boolean | null = null;
+  let lastClosedKey = '';
 
   return {
     sync(settings, liveProject) {
@@ -147,6 +148,14 @@ export function mountAtelierPanel(
       panel.hidden = !settings.panelOpen;
       openButton.hidden = settings.panelOpen;
       debug.hidden = !settings.panelOpen || !settings.debugVisible;
+      if (!settings.panelOpen) {
+        const closedKey = `${clock.mode}:${clock.paused}:${clock.hour}:${settings.weather}:${settings.debugVisible}`;
+        if (closedKey === lastClosedKey) return;
+        lastClosedKey = closedKey;
+        document.body.dataset.tod = liveProject.getTimeOfDay();
+        return;
+      }
+      lastClosedKey = '';
 
       for (const button of modeButtons) {
         button.setAttribute('aria-pressed', button.dataset.lightMode === clock.mode ? 'true' : 'false');

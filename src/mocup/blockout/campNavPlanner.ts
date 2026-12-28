@@ -1,5 +1,6 @@
 import { TriangleNavMesh } from '@naanouff/w3dts-navmesh';
 import { pickWanderDestination } from './inhabitantWander';
+import { findMeshTriangleAtXZ } from './navSpatialGrid';
 import { filletNavPath, smoothNavPath, type NavPathPoint } from './navPath';
 import {
   PATH_CLEARANCE,
@@ -77,8 +78,8 @@ function meshAvoidingReserved(
   start: NavPathPoint,
   destination: NavPathPoint | null
 ): TriangleNavMesh {
-  const startTriangle = mesh.findTriangleContainingXZ(start[0], start[2]);
-  const goalTriangle = destination ? mesh.findTriangleContainingXZ(destination[0], destination[2]) : -1;
+  const startTriangle = findMeshTriangleAtXZ(mesh, start[0], start[2]);
+  const goalTriangle = destination ? findMeshTriangleAtXZ(mesh, destination[0], destination[2]) : -1;
   const startGap = reserved.reduce(
     (best, path) => Math.min(best, distancePointToPath(start, path)),
     Number.POSITIVE_INFINITY
@@ -121,7 +122,7 @@ function snapToMesh(
   y: number,
   z: number
 ): NavPathPoint | null {
-  if (mesh.findTriangleContainingXZ(x, z) >= 0) return [x, y, z];
+  if (findMeshTriangleAtXZ(mesh, x, z) >= 0) return [x, y, z];
   let best: NavPathPoint | null = null;
   let bestDistance = Number.POSITIVE_INFINITY;
   for (let index = 0; index < mesh.triangleCount; index += 1) {

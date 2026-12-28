@@ -12,6 +12,7 @@ import {
 import { createStallWatch, stepStallWatch } from './blockout/inhabitantStall';
 import { restoreInhabitantPlacements } from './blockout/inhabitantPlacementGuard';
 import { AGENT_SEPARATION, separateInhabitantPositions } from './blockout/inhabitantSeparation';
+import { findMeshTriangleAtXZ } from './blockout/navSpatialGrid';
 import { CAMP_NAV_MESH_KEY } from './blockout/valleyNavMesh';
 import { navTurnRate } from './navPace';
 import type { ValleyNavRuntime } from './navRuntime';
@@ -37,7 +38,7 @@ export function createCampFollowSystem(
     }
     const mesh = runtime.registry.get(CAMP_NAV_MESH_KEY);
     const isWalkable = mesh
-      ? (x: number, z: number) => mesh.findTriangleContainingXZ(x, z) >= 0
+      ? (x: number, z: number) => findMeshTriangleAtXZ(mesh, x, z) >= 0
       : undefined;
 
     const movers: Array<{
@@ -228,10 +229,10 @@ export function createInhabitantSeparationSystem(runtime: ValleyNavRuntime): Sys
     }
     if (entries.length < 2) return;
 
-    const separated = separateDrivenAware(runtime, entries, (x, z) => mesh.findTriangleContainingXZ(x, z) >= 0);
+    const separated = separateDrivenAware(runtime, entries, (x, z) => findMeshTriangleAtXZ(mesh, x, z) >= 0);
     for (const [index, entry] of entries.entries()) {
       const next = separated[index]!;
-      if (mesh.findTriangleContainingXZ(next.x, next.z) < 0) continue;
+      if (findMeshTriangleAtXZ(mesh, next.x, next.z) < 0) continue;
       entry.transform.position[0] = next.x;
       entry.transform.position[2] = next.z;
       entry.transform.updateLocalTransform();

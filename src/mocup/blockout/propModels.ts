@@ -171,7 +171,36 @@ async function spawnLoadedProp(
   return { node, scale: pose.scale };
 }
 
+const uploadedProps = new Map<
+  string,
+  Promise<{ parsed: HutGlbMesh; mesh: Mesh; material: ReturnType<typeof propMaterial> }>
+>();
+
+export function resetUploadedPropCache(): void {
+  uploadedProps.clear();
+}
+
 export async function loadUploadedProp(
+  resourceManager: ResourceManager,
+  device: GPUDevice,
+  model: PropModelRef,
+  foliage?: FoliageKind,
+  surface?: 'lily'
+): Promise<{ parsed: HutGlbMesh; mesh: Mesh; material: ReturnType<typeof propMaterial> }> {
+  const key = `${model.url}|${foliage ?? ''}|${surface ?? ''}`;
+  const cached = uploadedProps.get(key);
+  if (cached) return cached;
+  const pending = uploadProp(resourceManager, device, model, foliage, surface);
+  uploadedProps.set(key, pending);
+  try {
+    return await pending;
+  } catch (error) {
+    uploadedProps.delete(key);
+    throw error;
+  }
+}
+
+async function uploadProp(
   resourceManager: ResourceManager,
   device: GPUDevice,
   model: PropModelRef,

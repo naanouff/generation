@@ -8,6 +8,7 @@ import {
 } from '@naanouff/w3dts-core';
 import { initializeParticleEmitters } from '@naanouff/w3dts-particles';
 import { resetMaterialCache } from './blockout/materials';
+import { resetUploadedPropCache } from './blockout/propModels';
 import type { GrassLodHandle } from './blockout/grassField';
 import type { CameraPreset } from './camera';
 import type { Colony } from '../game/colony';
@@ -201,7 +202,6 @@ export class ValleyProject extends LitAbstractProject {
   public followColony(colony: Colony): void {
     this.env.gameOwnsClock = true;
     const viewHour = colony.hour;
-    if (this.settings.weather !== colonyWeather(colony)) this.setWeather(colonyWeather(colony));
     if (Math.abs(this.env.clock.hour - viewHour) > 0.01) {
       this.env.clock = { mode: 'auto', paused: false, hour: viewHour };
       this.syncHour();
@@ -209,6 +209,8 @@ export class ValleyProject extends LitAbstractProject {
     if (!this.scene || !this.env.resourceManager) {
       return;
     }
+    const view = colonyView(colony);
+    if (this.settings.weather !== view.weather) this.setWeather(view.weather);
     syncSelectionOutlines(
       this.scene.world,
       this.scene.selectionOutlines,
@@ -242,7 +244,8 @@ export class ValleyProject extends LitAbstractProject {
         device: this.env.engine!.webGPUContext.device,
         draft: this.draft,
       },
-      colony
+      colony,
+      view
     );
   }
 
@@ -306,6 +309,7 @@ export class ValleyProject extends LitAbstractProject {
   protected override async initializeScene(params: ProjectLoadParams): Promise<void> {
     await super.initializeScene(params);
     resetMaterialCache();
+    resetUploadedPropCache();
     this.env.engine = params.engine as Engine;
     this.env.resourceManager = params.resourceManager;
     const particleGraph = await loadValleyShaderGraphs(this.env.engine);
@@ -385,6 +389,3 @@ function clockFromSettings(settings: MockupSettings): SkyClock {
   };
 }
 
-function colonyWeather(colony: Colony): WeatherMode {
-  return colonyView(colony).weather;
-}

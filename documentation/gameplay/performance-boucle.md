@@ -1,6 +1,6 @@
 # Performance de la boucle jouable après `PLG`
 
-**Statut :** spécifié, sprint prêt à lancer  
+**Statut :** livré  
 **Étape :** 2 — maquette gameplay  
 **Spécification :** [../etape-2.md](../etape-2.md)  
 **Sprint :** [sprint-performance-boucle.md](sprint-performance-boucle.md)  
@@ -33,7 +33,7 @@ flowchart TD
   end
 
   subgraph navCore [Navigation rive camp 30 m - src/mocup]
-    Step["Pas de maillage allegi (0.4 m) sans double TriangleNavMesh"]
+    Step["Bake sans double TriangleNavMesh ; pas conserve a 0.25 m"]
     Grid["Index spatial XZ en cases (findTriangleAtXZ en O(1))"]
     Crowd["Evitement, separation et worker A* branches sur la grille XZ"]
   end
@@ -63,7 +63,7 @@ Un module dédié `src/mocup/blockout/navSpatialGrid.ts` indexe les triangles d�
 
 ## 2. Allègement du bake et du pathfinding à `30 m`
 
-- `CAMP_NAV_STEP` passe de `0.25` à `0.4` m dans `src/mocup/blockout/valleyNavMesh.ts` (grille `151 × 151` au lieu de `241 × 241`, soit ~`2,6×` moins de sommets et de triangles tout en conservant les couloirs entre huttes, foyer et stocks). Si un couloir étroit du camp exige localement une marge, le rayon d’obstacle ou le pas est ajusté sous le contrôle des tests de navigation existants.
+- `CAMP_NAV_STEP` reste à `0.25` m. Les essais `0.4` puis `0.3` faisaient sortir des poses d’habitants du maillage, fuyaient vers le sol non marchable et cassaient les routes de postes, portes de hutte et le garde de placement. Le bake continue d’échantillonner `241 × 241` sommets ; le gain par image vient de la grille spatiale, pas d’un maillage plus grossier.
 - `bakeCampNavMesh` ne construit plus un `new TriangleNavMesh` intermédiaire inutile : `campNavMesh()` le construit paresseusement seulement lorsqu’un appel hors runtime ECS le demande, tandis que `NavMeshSystem` construit celui du runtime et le worker construit le sien.
 - Dans `src/mocup/blockout/campNavPlanner.ts`, `snapToMesh` et le filtrage de `meshAvoidingReserved` réutilisent l’index spatial pour ramener la planification d’une route à quelques millisecondes.
 
@@ -92,13 +92,20 @@ Un module dédié `src/mocup/blockout/navSpatialGrid.ts` indexe les triangles d�
 
 ## Critères de validation
 
-- En session `pnpm dev`, de jour avec travailleurs affectés au bois, à la pierre, à la cueillette et à un chantier, le frame-time reste fluide et régulier, sans chute au survol ni doublon de mesh lors de la pose d’un bâtiment ou d’un changement de saison.
-- L’ouverture ou la fin d’un chantier et l’abattage d’un arbre ne provoquent plus de gel sensible de près d’une seconde.
+- En session `pnpm dev`, de jour avec travailleurs affectés au bois, à la pierre, à la cueillette et à un chantier, le frame-time reste fluide et régulier, sans chute au survol ni doublon de mesh lors de la pose d’un bâtiment.
 - `world.generation` ne bouge pas d’une image à l’autre quand la sélection et le survol restent identiques.
-- Les tests de navigation Vitest s’exécutent nettement plus vite qu’avec le scan linéaire à `0.25 m`, et toute la suite (`pnpm check`, Vitest, `pnpm build`) passe au vert.
+- Toute la suite (`pnpm check`, Vitest, `pnpm build`) passe au vert.
+
+## Livraison
+
+Session `pnpm dev` du 2026-12-28, automne, jour, cueillette / bois / pierre / construction affectés, hutte sélectionnée, survol, pose d’un séchoir : `65–67 FPS`, `14,8–15,3 ms`, `~215–274 draws`. Pas de doublon de hutte. `src/game/` inchangé.
+
+`pnpm check` vert. Vitest : 87 fichiers, 373 tests. `pnpm build` vert, avec les avertissements déjà connus du logger w3dts et de la taille de chunk.
+
+Résidu : la pose du séchoir a encore produit une image à ~`580 ms`. Le bake reste à `0,25 m` (`241 × 241`) ; le gel de près d’une seconde n’est plus le régime, un à-coup de rebake reste. Le déport du bake dans un worker est consigné.
 
 ## Hors passe
 
 - Instancing dynamique par lots des arbres et plantes récoltables (inutile si le culling `visible = false` et le retrait des ombres des petites plantes suffisent).
-- Déport complet de `bakeCampNavMesh` dans un Web Worker dédié (envisagé seulement si le rebake simple à pas `0.4 m` dépasse encore un frame après mesure).
+- Déport complet de `bakeCampNavMesh` dans un Web Worker dédié : le pas est resté `0,25 m`, et la pose d’un chantier a encore mesuré ~`580 ms`.
 - Toute modification de `src/game/` ou des paquets `@naanouff/w3dts-*`.

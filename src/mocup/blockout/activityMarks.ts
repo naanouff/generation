@@ -10,6 +10,7 @@ import {
 import { activityMark } from '../../gameView/activityMarks';
 import type { PersonView } from '../../gameView/colonyView';
 import { matteMaterial } from './materials';
+import { applyMeshVisibility } from './meshVisibility';
 import { spawnMesh } from './spawn';
 
 const MARK_HEIGHT = 2.35;
@@ -29,14 +30,14 @@ export function spawnActivityMarks(
   const nodes: SceneNode[] = [];
   for (let index = 0; index < count; index += 1) {
     const material = matteMaterial(resourceManager, `ActivityMark${index}`, [1, 1, 1], [0.35, 0.35, 0.35]);
-    nodes.push(
-      spawnMesh(scene, world, resourceManager, `ActivityMark${index}`, mesh, material, {
-        x: 0,
-        y: 0,
-        z: 0,
-        scale: [0, 0, 0],
-      })
-    );
+    const node = spawnMesh(scene, world, resourceManager, `ActivityMark${index}`, mesh, material, {
+      x: 0,
+      y: 0,
+      z: 0,
+      scale: [0, 0, 0],
+    });
+    applyMeshVisibility(world, node, false);
+    nodes.push(node);
   }
   return { nodes };
 }
@@ -62,6 +63,7 @@ export function syncActivityMarks(
       markTransform.scale[1] = 0;
       markTransform.scale[2] = 0;
       markTransform.updateLocalTransform();
+      applyMeshVisibility(world, node, false);
       return;
     }
     const renderable = world.getComponent(node.entityId, RenderableComponent);
@@ -80,6 +82,7 @@ export function syncActivityMarks(
     markTransform.scale[1] = MARK_SCALE[1];
     markTransform.scale[2] = MARK_SCALE[2];
     markTransform.updateLocalTransform();
+    applyMeshVisibility(world, node, true, false);
   });
 }
 

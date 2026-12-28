@@ -121,7 +121,7 @@ async function boot(): Promise<void> {
       draft = startBuildDraft(kind);
     }
   );
-  bindValleySelection(
+  const selectionInput = bindValleySelection(
     canvas,
     () => colony,
     project,
@@ -153,6 +153,7 @@ async function boot(): Promise<void> {
     const now = performance.now();
     colony = tickGame(colony, Math.min(0.1, (now - lastTick) / 1000));
     lastTick = now;
+    selectionInput.resolveHover();
     if (selected && !isTargetSelectable(colony, selected)) selected = null;
     if (hovered && !isTargetSelectable(colony, hovered)) hovered = null;
     project.setSelection(selected);
@@ -189,8 +190,10 @@ function bindValleySelection(
   draftOf: () => BuildDraft | null,
   setDraft: (next: BuildDraft | null) => void,
   colonySetter: (command: { type: 'build'; kind: string; x: number; z: number; yaw: number }) => void
-): void {
+): { resolveHover: () => void } {
   let start: { x: number; y: number } | null = null;
+  let hoverPoint: { x: number; y: number } | null = null;
+  let hoverDirty = false;
   canvas.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
     start = { x: event.clientX, y: event.clientY };
@@ -238,12 +241,28 @@ function bindValleySelection(
   });
   canvas.addEventListener('pointermove', (event) => {
     if (event.buttons !== 0) return;
-    const point = project.clickPoint(canvas, event);
-    onHover(project.pickAt(canvas, colonyOf(), point));
+    hoverPoint = { x: event.clientX, y: event.clientY };
+    hoverDirty = true;
   });
   canvas.addEventListener('pointerleave', () => {
+    hoverPoint = null;
+    hoverDirty = false;
     onHover(null);
   });
+
+  return {
+    resolveHover() {
+      if (draftOf() || !hoverDirty || !hoverPoint) return;
+      hoverDirty = false;
+      const bounds = canvas.getBoundingClientRect();
+      onHover(
+        project.pickAt(canvas, colonyOf(), {
+          x: hoverPoint.x - bounds.left,
+          y: hoverPoint.y - bounds.top,
+        })
+      );
+    },
+  };
 }
 
 void boot().catch((error: unknown) => {

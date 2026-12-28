@@ -7,6 +7,7 @@ import { nearestCampNavPoint } from '../mocup/blockout/valleyNavMesh';
 import type { InhabitantDrive } from '../mocup/navRuntime';
 import { CAMP } from '../mocup/layout';
 import { characterScaleForModel } from '../mocup/blockout/inhabitantModels';
+import { applyMeshVisibility } from '../mocup/blockout/meshVisibility';
 import { sampleValleyHeight, type ValleyHeightfield } from '../mocup/blockout/valleyHeight';
 
 export type ValleyPresentationHandles = {
@@ -140,6 +141,7 @@ function setShown(
 ): void {
   if (!prop) return;
   scaleProp(world, prop, visible ? 1 : 0);
+  applyMeshVisibility(world, prop.node, visible);
 }
 
 function scaleProp(

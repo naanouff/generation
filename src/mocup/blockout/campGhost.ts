@@ -10,6 +10,7 @@ import { constructionFillHeight, siteGhostPose } from '../../gameView/siteGhost'
 import type { BuildDraft } from '../../gameView/buildPlacement';
 import { parseHutGlb, parsePropGlb } from './hutGlb';
 import { ghostMaterial, setConstructionGhostFill, setGhostDraftTint } from './materials';
+import { applyMeshVisibility } from './meshVisibility';
 import { fetchModelBuffer } from './modelPrefetch';
 import { hutModelForShelter, hutPlacement } from './hutModels';
 import { propPlacement } from './propModels';
@@ -20,6 +21,7 @@ type GhostProp = {
   node: SceneNode;
   scale: number;
   groundOffset: number;
+  minYOffset: number;
   height: number;
   material: string;
 };
@@ -60,65 +62,60 @@ export async function spawnCampGhosts(
     warehouse: warehouse.node,
     setSite(site, _builtHut, _builtDryer) {
       const pose = siteGhostPose(site?.progress ?? null);
-      const hutOn = pose.ghostVisible && site?.kind === 'hut';
-      const dryerOn = pose.ghostVisible && site?.kind === 'dryer';
-      const warehouseOn = pose.ghostVisible && site?.kind === 'warehouse';
-      if (site) {
-        placeGhost(world, field, hut, site, hutOn);
-        placeGhost(world, field, dryer, site, dryerOn);
-        placeGhost(world, field, warehouse, site, warehouseOn);
-      } else {
-        setGhostVisible(world, hut, false);
-        setGhostVisible(world, dryer, false);
-        setGhostVisible(world, warehouse, false);
-      }
-      if (hutOn) {
-        setConstructionGhostFill(
-          resourceManager,
-          hut.material,
-          constructionFillHeight(
-            sampleValleyHeight(field, site.x, site.z) + hut.groundOffset,
-            sampleValleyHeight(field, site.x, site.z) + hut.groundOffset + hut.height,
-            pose.fill
-          )
-        );
-      }
-      if (dryerOn) {
-        setConstructionGhostFill(
-          resourceManager,
-          dryer.material,
-          constructionFillHeight(
-            sampleValleyHeight(field, site.x, site.z) + dryer.groundOffset,
-            sampleValleyHeight(field, site.x, site.z) + dryer.groundOffset + dryer.height,
-            pose.fill
-          )
-        );
-      }
-      if (warehouseOn) {
-        setConstructionGhostFill(
-          resourceManager,
-          warehouse.material,
-          constructionFillHeight(
-            sampleValleyHeight(field, site.x, site.z) + warehouse.groundOffset,
-            sampleValleyHeight(field, site.x, site.z) + warehouse.groundOffset + warehouse.height,
-            pose.fill
-          )
-        );
-      }
+      syncSiteGhost(world, resourceManager, field, hut, site, pose.fill, pose.ghostVisible && site?.kind === 'hut');
+      syncSiteGhost(world, resourceManager, field, dryer, site, pose.fill, pose.ghostVisible && site?.kind === 'dryer');
+      syncSiteGhost(
+        world,
+        resourceManager,
+        field,
+        warehouse,
+        site,
+        pose.fill,
+        pose.ghostVisible && site?.kind === 'warehouse'
+      );
     },
     setDraft(draft, draftField) {
-      const hutOn = draft?.kind === 'hut';
-      const dryerOn = draft?.kind === 'dryer';
-      const warehouseOn = draft?.kind === 'warehouse';
       if (!draft) return;
-      if (hutOn) placeGhost(world, draftField, hut, draft, true);
-      if (dryerOn) placeGhost(world, draftField, dryer, draft, true);
-      if (warehouseOn) placeGhost(world, draftField, warehouse, draft, true);
-      if (hutOn) setGhostDraftTint(resourceManager, hut.material, draft.valid);
-      if (dryerOn) setGhostDraftTint(resourceManager, dryer.material, draft.valid);
-      if (warehouseOn) setGhostDraftTint(resourceManager, warehouse.material, draft.valid);
+      if (draft.kind === 'hut') syncDraftGhost(world, resourceManager, draftField, hut, draft);
+      if (draft.kind === 'dryer') syncDraftGhost(world, resourceManager, draftField, dryer, draft);
+      if (draft.kind === 'warehouse') syncDraftGhost(world, resourceManager, draftField, warehouse, draft);
     },
   };
+}
+
+function syncSiteGhost(
+  world: World,
+  resourceManager: ResourceManager,
+  field: ValleyHeightfield,
+  ghost: GhostProp,
+  site: { x: number; z: number; yaw: number } | null,
+  fill: number,
+  active: boolean
+): void {
+  if (!site || !active) {
+    setGhostVisible(world, ghost, false);
+    return;
+  }
+  placeGhost(world, field, ghost, site, true);
+  const bottomY = sampleValleyHeight(field, site.x, site.z) + ghost.minYOffset;
+  setGhostDraftTint(resourceManager, ghost.material, true);
+  setConstructionGhostFill(
+    resourceManager,
+    ghost.material,
+    constructionFillHeight(bottomY, bottomY + ghost.height, fill)
+  );
+}
+
+function syncDraftGhost(
+  world: World,
+  resourceManager: ResourceManager,
+  field: ValleyHeightfield,
+  ghost: GhostProp,
+  draft: BuildDraft & { valid: boolean }
+): void {
+  placeGhost(world, field, ghost, draft, true);
+  setGhostDraftTint(resourceManager, ghost.material, draft.valid);
+  setConstructionGhostFill(resourceManager, ghost.material, 999);
 }
 
 async function spawnGhostHut(
@@ -131,8 +128,9 @@ async function spawnGhostHut(
   const parsed = parseHutGlb(await fetchModelBuffer(model.url));
   const mesh = new Mesh(parsed.vertices, parsed.indices, `${model.id}-ghost`);
   const material = ghostMaterial(resourceManager, 'HutGhost', [0.96, 0.88, 0.7], 0.46);
+  const groundY = sampleValleyHeight(field, 0, 0);
   const pose = hutPlacement({
-    groundY: sampleValleyHeight(field, 0, 0),
+    groundY,
     minY: parsed.min[1],
     maxY: parsed.max[1],
     x: 0,
@@ -146,7 +144,8 @@ async function spawnGhostHut(
     yaw: pose.yaw,
     scale: [0, 0, 0],
   });
-  return ghostProp(node, pose, sampleValleyHeight(field, 0, 0), parsed.min[1], parsed.max[1], 'HutGhost');
+  applyMeshVisibility(world, node, false);
+  return ghostProp(node, pose, groundY, parsed.min[1], parsed.max[1], 'HutGhost');
 }
 
 async function spawnGhostProp(
@@ -161,8 +160,9 @@ async function spawnGhostProp(
   const parsed = parsePropGlb(await fetchModelBuffer(url));
   const mesh = new Mesh(parsed.vertices, parsed.indices, `${name}-mesh`);
   const material = ghostMaterial(resourceManager, name, [0.96, 0.88, 0.7], 0.46);
+  const groundY = sampleValleyHeight(field, 0, 0);
   const pose = propPlacement({
-    groundY: sampleValleyHeight(field, 0, 0),
+    groundY,
     minY: parsed.min[1],
     maxY: parsed.max[1],
     targetHeight: height,
@@ -177,7 +177,8 @@ async function spawnGhostProp(
     yaw: pose.yaw,
     scale: [0, 0, 0],
   });
-  return ghostProp(node, pose, sampleValleyHeight(field, 0, 0), parsed.min[1], parsed.max[1], name);
+  applyMeshVisibility(world, node, false);
+  return ghostProp(node, pose, groundY, parsed.min[1], parsed.max[1], name);
 }
 
 function placeGhost(
@@ -198,6 +199,7 @@ function placeGhost(
     yaw: pose.yaw,
     scale: [ghost.scale, ghost.scale, ghost.scale],
   });
+  applyMeshVisibility(world, ghost.node, true, false);
 }
 
 function ghostProp(
@@ -208,10 +210,12 @@ function ghostProp(
   localMaxY: number,
   material: string
 ): GhostProp {
+  const groundOffset = pose.y - groundY;
   return {
     node,
     scale: pose.scale,
-    groundOffset: pose.y - groundY,
+    groundOffset,
+    minYOffset: groundOffset + localMinY * pose.scale,
     height: (localMaxY - localMinY) * pose.scale,
     material,
   };
@@ -225,4 +229,5 @@ function setGhostVisible(world: World, ghost: GhostProp, visible: boolean): void
   transform.scale[1] = scale;
   transform.scale[2] = scale;
   transform.updateLocalTransform();
+  applyMeshVisibility(world, ghost.node, visible, false);
 }

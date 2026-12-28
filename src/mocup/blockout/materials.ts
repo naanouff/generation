@@ -110,6 +110,8 @@ export function setGhostDraftTint(
   const material = cache.get(name);
   if (!material) return;
   const color = draftGhostColor(valid);
+  const prev = material.properties.get('baseColor') as number[] | undefined;
+  if (prev && prev[0] === color[0] && prev[1] === color[1] && prev[2] === color[2] && prev[3] === 0.46) return;
   material.properties.set('baseColor', [color[0], color[1], color[2], 0.46]);
   resourceManager.updateMaterialUniforms(material);
 }
@@ -120,7 +122,7 @@ export function setConstructionGhostFill(
   fillY: number
 ): void {
   const material = cache.get(name);
-  if (!material) return;
+  if (!material || material.properties.get('fillY') === fillY) return;
   material.properties.set('fillY', fillY);
   resourceManager.updateMaterialUniforms(material);
 }

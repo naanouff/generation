@@ -3,7 +3,7 @@ import { seasonForDay } from '../../game/clock';
 import type { Colony } from '../../game/colony';
 import { applyValleyPresentation } from '../../gameView/applyValleyPresentation';
 import type { BuildDraft } from '../../gameView/buildPlacement';
-import { colonyView } from '../../gameView/colonyView';
+import { colonyView, type ColonyView } from '../../gameView/colonyView';
 import { syncActivityMarks, type ActivityMarkHandle } from '../blockout/activityMarks';
 import type { CampGhostHandle } from '../blockout/campGhost';
 import type { ValleyHeightfield } from '../blockout/valleyHeight';
@@ -43,8 +43,7 @@ export type ColonySceneHandles = {
   draft: (BuildDraft & { valid: boolean }) | null;
 };
 
-export function followColonyScene(handles: ColonySceneHandles, colony: Colony) {
-  const view = colonyView(colony);
+export function followColonyScene(handles: ColonySceneHandles, colony: Colony, view: ColonyView = colonyView(colony)) {
   rebakeValleyNav(handles.world, handles.field, handles.navRuntime, colony);
   void syncValleyTreeSeason(handles.valleyTrees, seasonForDay(colony.day));
   void syncResourceNodes(

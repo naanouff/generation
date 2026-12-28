@@ -5,6 +5,11 @@ import { createValleyResourceNodes } from '../../game/model/valleyNodesPreset';
 import { structureDef } from '../../game/model/structures';
 import { CAMP, RIVER } from '../layout';
 import { collectMeadowScatter } from './meadowScatter';
+import {
+  createNavSpatialGrid,
+  findTriangleAtXZ,
+  type NavSpatialGrid,
+} from './navSpatialGrid';
 import { sampleRiverHit } from './valleyElevation';
 import { bakeValley, sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 import { collectValleyRocks } from './valleyTrees';
@@ -34,8 +39,11 @@ type CampObstacle = {
 };
 
 let cachedBushes: CampObstacle[] | null = null;
+let cachedBake: CampNavMeshBake | null = null;
 let cachedMesh: TriangleNavMesh | null = null;
+let cachedGrid: NavSpatialGrid | null = null;
 let activeObstacles: CampObstacle[] = defaultHarvestObstacles();
+const approachCache = new Map<string, { x: number; z: number }>();
 
 export function isCampWalkable(x: number, z: number): boolean {
   if (Math.hypot(x, z) > CAMP_NAV_RADIUS - CAMP_AGENT_RADIUS) return false;
@@ -69,31 +77,29 @@ export function isCampWalkable(x: number, z: number): boolean {
 
 export function campNavMesh(): TriangleNavMesh {
   if (cachedMesh) return cachedMesh;
-  const bake = bakeCampNavMesh(bakeValley());
+  const bake = cachedBake ?? bakeCampNavMesh(bakeValley());
   cachedMesh = new TriangleNavMesh(bake.vertices, bake.indices);
   return cachedMesh;
 }
 
 export function isOnCampNavMesh(x: number, z: number): boolean {
-  return campNavMesh().findTriangleContainingXZ(x, z) >= 0;
+  return findTriangleAtXZ(campNavGrid(), x, z) >= 0;
 }
 
 export function nearestCampNavPoint(x: number, z: number): { x: number; z: number } {
-  if (isOnCampNavMesh(x, z)) return { x, z };
-  for (let radius = CAMP_NAV_STEP; radius <= 6; radius += CAMP_NAV_STEP) {
-    for (let step = 0; step < 24; step += 1) {
-      const angle = (step / 24) * Math.PI * 2;
-      const nx = x + Math.cos(angle) * radius;
-      const nz = z + Math.sin(angle) * radius;
-      if (isOnCampNavMesh(nx, nz)) return { x: nx, z: nz };
-    }
-  }
-  return { x: CAMP.inhabitants[0]!.x, z: CAMP.inhabitants[0]!.z };
+  const key = `${x},${z}`;
+  const cached = approachCache.get(key);
+  if (cached) return cached;
+  const found = searchCampNavPoint(x, z);
+  approachCache.set(key, found);
+  return found;
 }
 
 export function bakeCampNavMesh(field: ValleyHeightfield, colony?: Colony): CampNavMeshBake {
   activeObstacles = colony ? obstaclesFromColony(colony) : defaultHarvestObstacles();
   cachedMesh = null;
+  cachedGrid = null;
+  approachCache.clear();
   const min = -CAMP_NAV_RADIUS;
   const steps = Math.round((CAMP_NAV_RADIUS * 2) / CAMP_NAV_STEP);
   const stride = steps + 1;
@@ -123,7 +129,8 @@ export function bakeCampNavMesh(field: ValleyHeightfield, colony?: Colony): Camp
     vertices: Float32Array.from(positions),
     indices: Uint32Array.from(indices),
   };
-  cachedMesh = new TriangleNavMesh(bake.vertices, bake.indices);
+  cachedBake = bake;
+  cachedGrid = createNavSpatialGrid(bake.vertices, bake.indices);
   return bake;
 }
 
@@ -137,6 +144,28 @@ export function navObstacleKey(colony: Colony): string {
     .map((structure) => `${structure.id}:${structure.state}`)
     .join(',');
   return `${nodes}|${builds}`;
+}
+
+function campNavGrid(): NavSpatialGrid {
+  if (cachedGrid) return cachedGrid;
+  if (!cachedBake) bakeCampNavMesh(bakeValley());
+  if (!cachedGrid) {
+    cachedGrid = createNavSpatialGrid(cachedBake!.vertices, cachedBake!.indices);
+  }
+  return cachedGrid;
+}
+
+function searchCampNavPoint(x: number, z: number): { x: number; z: number } {
+  if (isOnCampNavMesh(x, z)) return { x, z };
+  for (let radius = CAMP_NAV_STEP; radius <= 6; radius += CAMP_NAV_STEP) {
+    for (let step = 0; step < 24; step += 1) {
+      const angle = (step / 24) * Math.PI * 2;
+      const nx = x + Math.cos(angle) * radius;
+      const nz = z + Math.sin(angle) * radius;
+      if (isOnCampNavMesh(nx, nz)) return { x: nx, z: nz };
+    }
+  }
+  return { x: CAMP.inhabitants[0]!.x, z: CAMP.inhabitants[0]!.z };
 }
 
 function defaultHarvestObstacles(): CampObstacle[] {

@@ -1,7 +1,7 @@
 # Sprint — Performance de la boucle jouable (`PFB`)
 
-**Statut :** prêt à lancer (`PFB-0` fait, `PFB-1` à `PFB-5` ouverts)  
-**Date :** 2026-12-27  
+**Statut :** livré (`PFB-0` à `PFB-5`)  
+**Date :** 2026-12-28  
 **Branche :** `feature/etape-2-gameplay`  
 **Étape :** 2 — correctif de performance post-`PLG`
 
@@ -74,11 +74,11 @@ Hors TDD : mesure live FPS / frame-time / draws dans `pnpm dev`.
 | Id | Titre | Dépend | Statut |
 | -- | ----- | ------ | ------ |
 | **PFB-0** | Consigne analyse, plan, sprint, index, journal, idées | — | ✅ |
-| **PFB-1** | TDD grille spatiale XZ du navmesh, cache `nearestCampNavPoint` et allègement du bake/pathfinding | PFB-0 | ⬜ |
-| **PFB-2** | TDD verrous async, cache de props et visibilité GPU (`visible` + `castShadow`) sur gisements, structures et fantômes | PFB-0 | ⬜ |
-| **PFB-3** | TDD stabilisation de `syncSelectionOutlines` (`world.generation`) et mutualisation des disques de gisements | PFB-0 | ⬜ |
-| **PFB-4** | Survol différé `1x/frame`, déduplication de `colonyView` et réduction des écritures DOM HUD/atelier | PFB-1, PFB-2, PFB-3 | ⬜ |
-| **PFB-5** | Non-régression (`check`, Vitest, `build`), mesure live sous `pnpm dev` et bilan documentaire | PFB-4 | ⬜ |
+| **PFB-1** | TDD grille spatiale XZ du navmesh, cache `nearestCampNavPoint` et allègement du bake/pathfinding | PFB-0 | ✅ |
+| **PFB-2** | TDD verrous async, cache de props et visibilité GPU (`visible` + `castShadow`) sur gisements, structures et fantômes | PFB-0 | ✅ |
+| **PFB-3** | TDD stabilisation de `syncSelectionOutlines` (`world.generation`) et mutualisation des disques de gisements | PFB-0 | ✅ |
+| **PFB-4** | Survol différé `1x/frame`, déduplication de `colonyView` et réduction des écritures DOM HUD/atelier | PFB-1, PFB-2, PFB-3 | ✅ |
+| **PFB-5** | Non-régression (`check`, Vitest, `build`), mesure live sous `pnpm dev` et bilan documentaire | PFB-4 | ✅ |
 
 ## Détail
 
@@ -86,47 +86,47 @@ Hors TDD : mesure live FPS / frame-time / draws dans `pnpm dev`.
 
 - [x] Analyse et plan : [performance-boucle.md](performance-boucle.md)
 - [x] Ce sprint : `sprint-performance-boucle.md`, prêt à lancer sur `feature/etape-2-gameplay`
-- [x] Index documentation, dossier gameplay, spécification d’étape 2, roadmap, idées, journal
 
 ### PFB-1 — Navmesh spatial `O(1)` et allègement du bake
 
-- [ ] Écrire `tests/navSpatialGrid.test.ts` (parité avec `findTriangleContainingXZ`, points hors maillage, cache `nearestCampNavPoint` invalidé par `navObstacleKey`).
-- [ ] Créer `src/mocup/blockout/navSpatialGrid.ts` et brancher `isOnCampNavMesh`, `nearestCampNavPoint`, `navCrowdStep`, `campNavPlanner`, `navPath` et `inhabitantPlacementGuard`.
-- [ ] Retirer le `new TriangleNavMesh` redondant de `bakeCampNavMesh` et ajuster `CAMP_NAV_STEP` (`0.4 m`) en gardant verts tous les tests `valleyNavMesh`, `campNavDrive`, `campNavStall`, `inhabitantPlacementGuard` et `jobPosts`.
+- [x] Écrire `tests/navSpatialGrid.test.ts` (parité avec `findTriangleContainingXZ`, points hors maillage, cache `nearestCampNavPoint` invalidé par `navObstacleKey`).
+- [x] Créer `src/mocup/blockout/navSpatialGrid.ts` et brancher `isOnCampNavMesh`, `nearestCampNavPoint`, `navCrowdStep`, `campNavPlanner`, `navPath` et `inhabitantPlacementGuard`.
+- [x] Retirer le `new TriangleNavMesh` redondant de `bakeCampNavMesh` et garder `CAMP_NAV_STEP` à `0.25 m` : les essais `0.4` puis `0.3` cassaient les tests `valleyNavMesh`, `campNavDrive`, `campNavStall`, `inhabitantPlacementGuard` et `jobPosts`.
 
 ### PFB-2 — Syncs async sans course et visibilité GPU réelle
 
-- [ ] Écrire les tests d’idempotence concurrente et de `RenderableComponent.visible` / `castShadow` (`tests/resourceNodeScene.test.ts`).
-- [ ] Mettre en cache les promesses de `loadUploadedProp` dans `propModels.ts` (purgé par `resetMaterialCache`).
-- [ ] Persister le cache, les verrous `inFlight` et le dernier état appliqué dans `resourceNodeScene.ts` et `dynamicStructures.ts`.
-- [ ] Couper `RenderableComponent.visible = false` sur les gisements cachés/épuisés, les fantômes inactifs (`campGhost.ts`), `huts[2]`, `dryer` et les `activityMarks` masqués ; passer `castShadow = false` sur `mushroom_patch`, `wild_carrot` et les fantômes.
+- [x] Écrire les tests d’idempotence concurrente et de `RenderableComponent.visible` / `castShadow` (`tests/resourceNodeScene.test.ts`).
+- [x] Mettre en cache les promesses de `loadUploadedProp` dans `propModels.ts` (purgé par `resetUploadedPropCache`, appelé depuis `ValleyProject.initializeScene` après `resetMaterialCache`).
+- [x] Persister le cache, les verrous `inFlight` et le dernier état appliqué dans `resourceNodeScene.ts` et `dynamicStructures.ts`.
+- [x] Couper `RenderableComponent.visible = false` sur les gisements cachés/épuisés, les fantômes inactifs (`campGhost.ts`), `huts[2]`, `dryer` et les `activityMarks` masqués ; passer `castShadow = false` sur `mushroom_patch`, `wild_carrot` et les fantômes.
 
 ### PFB-3 — Contours sans churn `HiddenComponent`
 
-- [ ] Étendre `tests/selectionOutlineVisibility.test.ts` : `world.generation` constant sur appels répétés à état identique, et partage du mesh de disque entre gisements.
-- [ ] Différencier `activeSelectionKey` / `activeHoverKey` dans `src/mocup/scene/selectionOutline.ts` et mutualiser mesh + matériaux des disques de gisements.
+- [x] Étendre `tests/selectionOutlineVisibility.test.ts` : `world.generation` constant sur appels répétés à état identique, et partage du mesh de disque entre gisements.
+- [x] Différencier `activeSelectionKey` / `activeHoverKey` dans `src/mocup/scene/selectionOutline.ts` et mutualiser mesh + matériaux des disques de gisements.
 
 ### PFB-4 — Survol et DOM par image
 
-- [ ] Dans `src/main.ts`, différer `pickAt` au `requestAnimationFrame` uniquement si le pointeur a bougé et qu’aucun `draft` n’est actif.
-- [ ] Dans `ValleyProject.ts`, calculer `colonyView(colony)` une seule fois par `followColony`.
-- [ ] Dans `atelierPanel.ts` et `gameHud.ts`, éviter les écritures DOM inchangées (panneau fermé, compteurs stables, mise à jour texte d’inspection sans `paintIcons` tant que les actions ne changent pas).
+- [x] Dans `src/main.ts`, différer `pickAt` au `requestAnimationFrame` uniquement si le pointeur a bougé et qu’aucun `draft` n’est actif.
+- [x] Dans `ValleyProject.ts`, calculer `colonyView(colony)` une seule fois par `followColony`.
+- [x] Dans `atelierPanel.ts` et `gameHud.ts`, éviter les écritures DOM inchangées (panneau fermé, compteurs stables, mise à jour texte d’inspection sans `paintIcons` tant que les actions ne changent pas).
 
 ### PFB-5 — Validation et mesure
 
-- [ ] Lancer `pnpm check`, la suite Vitest complète (noter le gain de durée sur les tests navmesh) et `pnpm build`.
-- [ ] Mesurer en session `pnpm dev` (jour, travailleurs affectés au bois, à la pierre, à la cueillette et à un chantier, survol, pose de bâtiment) : FPS, temps d’image, draws, absence de gel et de doublon.
-- [ ] Mettre à jour ce sprint, [performance-boucle.md](performance-boucle.md), [../README.md](../README.md), [../etape-2.md](../etape-2.md), [../roadmap.md](../roadmap.md), [../idees.md](../idees.md) et [../journal.md](../journal.md).
+- [x] Lancer `pnpm check`, la suite Vitest complète (87 fichiers, 373 tests, ~75 s avec `--maxWorkers=2` pendant `pnpm dev`) et `pnpm build`.
+- [x] Mesurer en session `pnpm dev` (jour, travailleurs affectés au bois, à la pierre, à la cueillette et à un chantier, survol, pose de séchoir) : `65–67 FPS`, `14,8–15,3 ms`, `~215–274 draws`, pas de gel d’image continue, pas de doublon de hutte. La pose du séchoir a encore produit une image à ~`580 ms` (rebake `0,25 m`).
+- [x] Mettre à jour ce sprint, [performance-boucle.md](performance-boucle.md), [../README.md](../README.md), [../etape-2.md](../etape-2.md), [../roadmap.md](../roadmap.md), [../idees.md](../idees.md) et [../journal.md](../journal.md).
 
 ## Hors sprint
 
 - Modification de `src/game/` ou des règles d’équilibrage.
 - Modification des paquets `@naanouff/w3dts-*`.
-- Instancing dynamique des gisements récoltables ou worker de bake dédié (sauf si la mesure de `PFB-5` montre un résidu).
+- Instancing dynamique des gisements récoltables.
+- Déport de `bakeCampNavMesh` dans un Web Worker dédié : résidu consigné, le rebake à `0,25 m` dépasse encore une image.
 
 ## Ordre d’exécution
 
 1. `PFB-0`, consigne documentaire. Fait.
-2. `PFB-1`, `PFB-2` et `PFB-3`, indépendants, chacun en TDD.
-3. `PFB-4`, survol et allègement DOM.
-4. `PFB-5`, non-régression, mesure live et bilan.
+2. `PFB-1`, `PFB-2` et `PFB-3`, indépendants, chacun en TDD. Fait.
+3. `PFB-4`, survol et allègement DOM. Fait.
+4. `PFB-5`, non-régression, mesure live et bilan. Fait.

@@ -1850,3 +1850,34 @@ Consigné :
 ## État après ces échanges
 
 Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` spécifié, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Livraison du correctif de performance de la boucle
+
+L’auteur demande de committer la consigne `PFB`, puis d’implémenter le sprint sur `feature/etape-2-gameplay`. Les deux commits de consigne sont `a52d9f6` (`PLG`) et `e51f765` (analyse et sprint `PFB`). L’implémentation reste non committée.
+
+Livré :
+
+- grille spatiale XZ `1,0 m` et cache de `nearestCampNavPoint` invalidé par `navObstacleKey` ;
+- `bakeCampNavMesh` sans `TriangleNavMesh` intermédiaire ; `CAMP_NAV_STEP` reste `0,25 m` après échec des essais `0,4` et `0,3` ;
+- cache de props, verrous `inFlight`, masquage `visible = false` et `castShadow = false` sur les petits gisements et les fantômes ;
+- `syncSelectionOutlines` sans churn de `world.generation`, disques de gisements mutualisés ;
+- survol au plus une fois par image hors `draft`, un seul `colonyView` par `followColony`, HUD et atelier sans réécriture DOM inchangée ;
+- `src/game/` inchangé.
+
+Vérifié : `pnpm check`, 373 tests Vitest, `pnpm build`, session `pnpm dev` (jour, postes affectés, survol, sélection de hutte, pose de séchoir) à `65–67 FPS` et `~15 ms`. Résidu : une image à ~`580 ms` à la pose du chantier, consignée pour un bake hors thread principal.
+
+## 2026-12-28 — Chantier : fantôme seul avec masque du bas vers le haut
+
+L’auteur relève une régression introduite avec `PLG` : pendant la construction, un maillage plein apparaissait dans le fantôme, et le masque vertical du fantôme partait du pivot centré du GLB au lieu de sa base.
+
+Corrigé :
+
+- pendant `state === 'site'`, seul le fantôme translucide est visible ; le GLB plein est préchargé caché (`scale = 0`, `setEntityLocallyVisible(..., false)`) et n’apparaît qu’une fois `state === 'standing'` ;
+- `fillY` du shader `ConstructionGhostPBR` s’ancre sur le bas réel du maillage (`groundOffset + localMinY * scale`), si bien que le fantôme monte progressivement du sol jusqu’au sommet entre `0 %` et `100 %`, avec remise à zéro propre des uniformes entre `setDraft` et `setSite` ;
+- le masquage d’entité passe par `setEntityLocallyVisible`, ce qui retire bien `HiddenComponent` au passage `site -> standing`.
+
+Vérifié : tests TDD sur le masquage du bâtiment plein en chantier et l’ancrage bas de `fillY`, `pnpm check`, 376 tests Vitest, session `pnpm dev` (`0 %`, mi-chantier, `100 %`).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` livré. La vallée s’ouvre avec `pnpm dev`.

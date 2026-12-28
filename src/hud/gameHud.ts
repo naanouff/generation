@@ -87,6 +87,15 @@ export function mountGameHud(
   let lastSeason: HudView['season'] | null = null;
   let lastDilemma = '';
   let lastInspect = '';
+  let lastInspectBody = '';
+  let lastDay = '';
+  let lastHour = '';
+  let lastTemp = '';
+  let lastWood = '';
+  let lastStone = '';
+  let lastFresh = '';
+  let lastDried = '';
+  let lastSpeed = '';
 
   inspectClose.addEventListener('click', () => {
     onSelection(null);
@@ -119,20 +128,39 @@ export function mountGameHud(
         season.querySelector('svg, i')?.replaceWith(iconNode(SEASON_ICONS[view.season]));
         paintIcons(season);
       }
-      day.textContent = String(view.day);
-      hour.textContent = view.hourLabel;
-      temp.textContent = `${Math.round(view.outdoorTempC)}°`;
-      temp.parentElement?.setAttribute('title', `Dehors ${Math.round(view.outdoorTempC)} °C`);
-      wood.textContent = `${formatQty(view.stocks.wood)} / ${formatQty(view.capacities.wood)}`;
-      stone.textContent = `${formatQty(view.stocks.stone)} / ${formatQty(view.capacities.stone)}`;
-      fresh.textContent = `${formatQty(view.stocks.fresh)} / ${formatQty(view.capacities.fresh)}`;
-      dried.textContent = `${formatQty(view.stocks.dried)} / ${formatQty(view.capacities.dried)}`;
-
-      root.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((button) => {
-        const speed = Number(button.dataset.speed);
-        const active = speed === 0 ? view.paused : !view.paused && view.speed === speed;
-        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      setText(day, String(view.day), lastDay, (value) => {
+        lastDay = value;
       });
+      setText(hour, view.hourLabel, lastHour, (value) => {
+        lastHour = value;
+      });
+      const tempLabel = `${Math.round(view.outdoorTempC)}°`;
+      setText(temp, tempLabel, lastTemp, (value) => {
+        lastTemp = value;
+      });
+      temp.parentElement?.setAttribute('title', `Dehors ${Math.round(view.outdoorTempC)} °C`);
+      setText(wood, `${formatQty(view.stocks.wood)} / ${formatQty(view.capacities.wood)}`, lastWood, (value) => {
+        lastWood = value;
+      });
+      setText(stone, `${formatQty(view.stocks.stone)} / ${formatQty(view.capacities.stone)}`, lastStone, (value) => {
+        lastStone = value;
+      });
+      setText(fresh, `${formatQty(view.stocks.fresh)} / ${formatQty(view.capacities.fresh)}`, lastFresh, (value) => {
+        lastFresh = value;
+      });
+      setText(dried, `${formatQty(view.stocks.dried)} / ${formatQty(view.capacities.dried)}`, lastDried, (value) => {
+        lastDried = value;
+      });
+
+      const speedKey = `${view.paused}:${view.speed}`;
+      if (speedKey !== lastSpeed) {
+        lastSpeed = speedKey;
+        root.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((button) => {
+          const speed = Number(button.dataset.speed);
+          const active = speed === 0 ? view.paused : !view.paused && view.speed === speed;
+          button.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
 
       const jobsKey = view.jobs.map((job) => `${job.id}:${job.assigned}:${job.estimatedGain}:${job.canIncrement}`).join('|');
       if (jobsKey !== lastJobs) {
@@ -187,13 +215,22 @@ export function mountGameHud(
 
       const inspectView = selection ? selectInspectView(colony, selection) : null;
       inspect.hidden = !inspectView;
-      const inspectKey = inspectView ? JSON.stringify(inspectView) : '';
+      const inspectKey = inspectView ? inspectStructureKey(inspectView) : '';
+      const inspectBodyKey = inspectView ? inspectLines(inspectView).join('\n') : '';
       if (inspectView && inspectKey !== lastInspect) {
         lastInspect = inspectKey;
+        lastInspectBody = inspectBodyKey;
         paintInspect(inspectTitle, inspectBody, inspectActions, inspectView, onCommand, onSelection);
         paintIcons(inspect);
+      } else if (inspectView && inspectBodyKey !== lastInspectBody) {
+        lastInspectBody = inspectBodyKey;
+        inspectTitle.textContent = inspectTitleText(inspectView);
+        inspectBody.replaceChildren(...inspectLines(inspectView).map((line) => inspectLine(line)));
       }
-      if (!inspectView) lastInspect = '';
+      if (!inspectView) {
+        lastInspect = '';
+        lastInspectBody = '';
+      }
     },
   };
 }
@@ -309,12 +346,23 @@ function paintInspect(
   onCommand: (command: GameCommand) => void,
   onSelect: (target: SelectionTarget) => void
 ): void {
-  title.textContent = inspectTitle(view);
+  title.textContent = inspectTitleText(view);
   body.replaceChildren(...inspectLines(view).map((line) => inspectLine(line)));
   actions.replaceChildren(...inspectButtons(view, onCommand, onSelect));
 }
 
-function inspectTitle(view: InspectView): string {
+function inspectStructureKey(view: InspectView): string {
+  if (view.kind === 'agent') return `agent:${view.id}:${view.openPost ?? ''}`;
+  if (view.kind === 'hut') return `hut:${view.index}:${view.standing}:${view.canBuild}`;
+  if (view.kind === 'dryer') return `dryer:${view.standing}:${view.canBuild}`;
+  if (view.kind === 'warehouse') return 'warehouse';
+  if (view.kind === 'site') return `site:${view.building}`;
+  if (view.kind === 'fire') return 'fire';
+  if (view.kind === 'node') return `node:${view.id}:${view.canPrioritize}`;
+  return `post:${view.job}:${view.canIncrement}:${view.canDecrement}`;
+}
+
+function inspectTitleText(view: InspectView): string {
   if (view.kind === 'agent') return view.name;
   if (view.kind === 'hut') return view.standing ? `Hutte ${view.index + 1}` : 'Emplacement de hutte';
   if (view.kind === 'dryer') return view.standing ? 'Séchoir' : 'Emplacement de séchoir';
@@ -424,6 +472,17 @@ function actionButton(label: string, icon: string): HTMLButtonElement {
 
 function formatQty(value: number): string {
   return (Math.round(value * 10) / 10).toString();
+}
+
+function setText(
+  node: HTMLElement,
+  next: string,
+  previous: string,
+  remember: (value: string) => void
+): void {
+  if (next === previous) return;
+  node.textContent = next;
+  remember(next);
 }
 
 function required<T extends HTMLElement>(selector: string): T {

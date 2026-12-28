@@ -1,4 +1,5 @@
 import { type TriangleNavMesh } from '@naanouff/w3dts-navmesh';
+import { findMeshTriangleAtXZ } from './navSpatialGrid';
 
 export const WANDER_MIN_DISTANCE = 0.6;
 export const WANDER_PAUSE_SECONDS = 1.4;
@@ -42,7 +43,7 @@ export function pickWanderDestination(
     const x = center[0];
     const z = center[2];
     if (Math.hypot(x - fromX, z - fromZ) < WANDER_MIN_DISTANCE) continue;
-    if (mesh.findTriangleContainingXZ(x, z) < 0) continue;
+    if (findMeshTriangleAtXZ(mesh, x, z) < 0) continue;
     return [x, mesh.heightOnTriangle(triangle, x, z), z];
   }
 
