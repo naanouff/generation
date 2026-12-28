@@ -19,6 +19,7 @@ Une partie va de la fin de l’été au premier jour du printemps. Le joueur aff
 - Sélection dans la vallée : [selection.md](selection.md). Sprint : [sprint-selection.md](sprint-selection.md) (`SEL` livré, contour d’un pixel d’écran et survol).
 - Modèle de données par contrats et instances : [modele-donnees.md](modele-donnees.md). Sprint : [sprint-modele-donnees.md](sprint-modele-donnees.md) (`MOD` livré).
 - Placement libre, gisements et entrepôt primitif : [placement-gisements.md](placement-gisements.md). Sprint : [sprint-placement-gisements.md](sprint-placement-gisements.md) (`PLG` livré).
+- Performance de la boucle jouable après `PLG` : [performance-boucle.md](performance-boucle.md). Sprint : [sprint-performance-boucle.md](sprint-performance-boucle.md) (`PFB` prêt à lancer).
 
 ## Plus tard
 

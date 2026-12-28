@@ -1828,3 +1828,25 @@ Vérifié : `pnpm check`, 365 tests Vitest, `pnpm build`, session `pnpm dev` (po
 ## État après ces échanges
 
 Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Analyse des chutes de performance après `PLG`
+
+L’auteur signale de grosses chutes de performance en session et demande d’analyser le problème, de consigner le diagnostic et le plan dans la documentation, puis de préparer le sprint.
+
+Diagnostic relevé dans le code :
+
+- `CAMP_NAV_RADIUS` à `30 m` (`CAMP_NAV_STEP = 0.25`) porte le navmesh à ~`50 000` triangles, parcourus linéairement par `TriangleNavMesh.findTriangleContainingXZ` ; chaque travailleur affecté à un arbre, un rocher ou un chantier appelle `nearestCampNavPoint` à chaque image sur un centre creusé hors maillage (`145` à `289` scans complets, jusqu’à ~`38` millions de tests de triangles par image) ;
+- `rebakeValleyNav` échantillonne `58 081` sommets et instancie deux fois `TriangleNavMesh` sur le thread principal lors d’un changement d’obstacle (~`400–900 ms` de gel) ;
+- `syncResourceNodes` et `syncDynamicStructures` sont appelés en `void` à chaque image sans verrou `inFlight` ni cache persistant, ce qui duplique textures WebGPU et `SceneNode` pendant les `await` ;
+- `syncSelectionOutlines` ajoute puis retire `HiddenComponent` à chaque image dès qu’une cible est sélectionnée ou survolée, incrémentant `world._generation` et invalidant tous les caches de requêtes ECS et le batching de `w3dts-core` ;
+- les gisements/fantômes masqués par `scale = 0` gardent `RenderableComponent.visible = true` et `castShadow = true` (dont `32 700` triangles de champignons hors automne et `17 107` triangles d’entrepôt fantôme) ;
+- le picking de survol tourne à chaque `pointermove` brut et le HUD / l’atelier réécrivent le DOM sans filtrer toutes les valeurs inchangées.
+
+Consigné :
+
+- analyse et plan : [gameplay/performance-boucle.md](gameplay/performance-boucle.md) ;
+- sprint prêt à lancer sur `feature/etape-2-gameplay` : [gameplay/sprint-performance-boucle.md](gameplay/sprint-performance-boucle.md) (`PFB-0` fait, `PFB-1` à `PFB-5` ouverts).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` spécifié, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
