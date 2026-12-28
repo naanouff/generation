@@ -1,10 +1,8 @@
 import { BALANCE } from '../game/balance';
 import { isWorkHour, seasonForDay } from '../game/clock';
 import {
-  activeConstructionSite,
   fireLitOf,
   JOBS,
-  standingCount,
   standingHousing,
   structureById,
   type Colony,
@@ -19,10 +17,10 @@ import { colonyView } from './colonyView';
 
 export type SelectionTarget =
   | { kind: 'agent'; id: string }
-  | { kind: 'hut'; index: number }
-  | { kind: 'dryer' }
-  | { kind: 'warehouse' }
-  | { kind: 'site' }
+  | { kind: 'hut'; index: number; id?: string }
+  | { kind: 'dryer'; id: string }
+  | { kind: 'warehouse'; id: string }
+  | { kind: 'site'; id: string }
   | { kind: 'fire' }
   | { kind: 'post'; job: Job }
   | { kind: 'node'; id: string };
@@ -54,6 +52,7 @@ export type InspectView =
     }
   | {
       kind: 'dryer';
+      id: string;
       standing: boolean;
       unlocksDrying: boolean;
       woodCost: number;
@@ -62,6 +61,7 @@ export type InspectView =
     }
   | {
       kind: 'warehouse';
+      id: string;
       standing: boolean;
       capacity: number;
       woodCost: number;
@@ -107,7 +107,8 @@ export type InspectView =
 
 export function targetId(target: SelectionTarget): string {
   if (target.kind === 'agent') return `agent:${target.id}`;
-  if (target.kind === 'hut') return `hut:${target.index}`;
+  if (target.kind === 'hut') return target.id ?? `hut:${target.index}`;
+  if (target.kind === 'dryer' || target.kind === 'warehouse' || target.kind === 'site') return target.id;
   if (target.kind === 'post') return `post:${target.job}`;
   if (target.kind === 'node') return target.id;
   return target.kind;
@@ -117,14 +118,16 @@ export function parseTargetId(id: string): SelectionTarget | null {
   if (id.startsWith('agent:')) return { kind: 'agent', id: id.slice(6) };
   if (id.startsWith('hut:')) {
     const index = Number(id.slice(4));
-    return Number.isInteger(index) && index >= 0 ? { kind: 'hut', index } : null;
+    return Number.isInteger(index) && index >= 0 ? { kind: 'hut', index, id } : { kind: 'site', id };
   }
+  if (id.startsWith('dryer:') || id === 'dryer') return { kind: 'dryer', id };
+  if (id.startsWith('warehouse:') || id === 'warehouse') return { kind: 'warehouse', id };
   if (id.startsWith('post:')) {
     const job = id.slice(5);
     return JOBS.includes(job as Job) ? { kind: 'post', job: job as Job } : null;
   }
   if (id.startsWith('node:')) return { kind: 'node', id };
-  if (id === 'dryer' || id === 'warehouse' || id === 'site' || id === 'fire') return { kind: id };
+  if (id === 'fire') return { kind: 'fire' };
   return null;
 }
 
@@ -133,12 +136,18 @@ export function selectableTargets(colony: Colony): SelectionTarget[] {
   for (const person of colony.people) {
     if (agentSelectable(colony, person.id)) targets.push({ kind: 'agent', id: person.id });
   }
-  standingHousing(colony).forEach((_, index) => {
-    if (hutSelectable(colony, index)) targets.push({ kind: 'hut', index });
+  standingHousing(colony).forEach((hut, index) => {
+    if (hutSelectable(colony, index)) targets.push({ kind: 'hut', index, id: hut.id });
   });
-  if (standingCount(colony, 'dryer') > 0) targets.push({ kind: 'dryer' });
-  if (standingCount(colony, 'warehouse') > 0) targets.push({ kind: 'warehouse' });
-  if (activeConstructionSite(colony)) targets.push({ kind: 'site' });
+  for (const structure of colony.structures) {
+    if (structure.state === 'standing' && structure.kind === 'dryer') {
+      targets.push({ kind: 'dryer', id: structure.id });
+    }
+    if (structure.state === 'standing' && structure.kind === 'warehouse') {
+      targets.push({ kind: 'warehouse', id: structure.id });
+    }
+    if (structure.state === 'site') targets.push({ kind: 'site', id: structure.id });
+  }
   targets.push({ kind: 'fire' });
   for (const job of JOBS) targets.push({ kind: 'post', job });
   for (const node of colony.resourceNodes) {
@@ -148,16 +157,18 @@ export function selectableTargets(colony: Colony): SelectionTarget[] {
 }
 
 export function isTargetSelectable(colony: Colony, target: SelectionTarget): boolean {
-  return selectableTargets(colony).some((entry) => targetId(entry) === targetId(target));
+  return selectableTargets(colony).some(
+    (entry) => entry.kind === target.kind && targetId(entry) === targetId(target)
+  );
 }
 
 export function selectInspectView(colony: Colony, target: SelectionTarget): InspectView | null {
   if (!isTargetSelectable(colony, target)) return null;
   if (target.kind === 'agent') return inspectAgent(colony, target.id);
   if (target.kind === 'hut') return inspectHut(colony, target.index);
-  if (target.kind === 'dryer') return inspectDryer(colony);
-  if (target.kind === 'warehouse') return inspectWarehouse(colony);
-  if (target.kind === 'site') return inspectSite(colony);
+  if (target.kind === 'dryer') return inspectDryer(colony, target.id);
+  if (target.kind === 'warehouse') return inspectWarehouse(colony, target.id);
+  if (target.kind === 'site') return inspectSite(colony, target.id);
   if (target.kind === 'fire') return inspectFire(colony);
   if (target.kind === 'node') return inspectNode(colony, target.id);
   return inspectPost(colony, target.job);
@@ -221,40 +232,46 @@ function inspectHut(colony: Colony, index: number): InspectView {
   };
 }
 
-function inspectDryer(colony: Colony): InspectView {
+function inspectDryer(colony: Colony, id: string): InspectView | null {
+  const dryer = structureById(colony, id);
+  if (!dryer || dryer.kind !== 'dryer' || dryer.state !== 'standing') return null;
   const def = structureDef('dryer');
-  const standing = standingCount(colony, 'dryer') > 0;
   return {
     kind: 'dryer',
-    standing,
-    unlocksDrying: standing,
+    id: dryer.id,
+    standing: true,
+    unlocksDrying: true,
     woodCost: def?.constructible?.cost.wood ?? BALANCE.dryerWood,
     points: def?.constructible?.buildPoints ?? BALANCE.dryerPoints,
     canBuild: false,
   };
 }
 
-function inspectWarehouse(colony: Colony): InspectView {
+function inspectWarehouse(colony: Colony, id: string): InspectView | null {
+  const warehouse = structureById(colony, id);
+  if (!warehouse || warehouse.kind !== 'warehouse' || warehouse.state !== 'standing') return null;
   const def = structureDef('warehouse');
   return {
     kind: 'warehouse',
-    standing: standingCount(colony, 'warehouse') > 0,
+    id: warehouse.id,
+    standing: true,
     capacity: def?.storage?.capacity ?? BALANCE.warehouseCapacity,
     woodCost: def?.constructible?.cost.wood ?? BALANCE.warehouseWood,
     stoneCost: def?.constructible?.cost.stone ?? BALANCE.warehouseStone,
   };
 }
 
-function inspectSite(colony: Colony): InspectView | null {
-  const site = colony.structures.find((structure) => structure.state === 'site');
-  const active = activeConstructionSite(colony);
-  if (!site || !active) return null;
+function inspectSite(colony: Colony, id: string): InspectView | null {
+  const site = structureById(colony, id);
+  if (!site || site.state !== 'site') return null;
   const def = structureDef(site.kind);
+  const required = def?.constructible?.buildPoints ?? 0;
+  const points = site.buildPoints ?? 0;
   return {
     kind: 'site',
     siteId: site.id,
     building: site.kind,
-    progress: active.required > 0 ? active.points / active.required : 0,
+    progress: required > 0 ? points / required : 0,
     woodReserved: def?.constructible?.cost.wood ?? 0,
     stoneReserved: def?.constructible?.cost.stone ?? 0,
     canCancel: true,

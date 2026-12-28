@@ -8,6 +8,7 @@ import { NavAgentComponent } from '@naanouff/w3dts-ai-agents';
 import { quat } from 'gl-matrix';
 import { lookAheadPoint, wrapAngle } from './navPath';
 import { yawToward } from './inhabitantWander';
+import { applyInhabitantIk } from './inhabitantIk';
 
 export const NECK_YAW_MAX = 0.55;
 export const HEAD_YAW_MAX = 0.7;
@@ -67,6 +68,7 @@ export function installInhabitantLook(
     if (isPaused()) return;
     animation(world, deltaTime * Math.max(1, pace()), totalTime);
     applyInhabitantLook(world);
+    applyInhabitantIk(world);
   };
 }
 

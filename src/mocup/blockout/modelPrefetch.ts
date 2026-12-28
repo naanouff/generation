@@ -32,6 +32,7 @@ const CAMP_MODEL_URLS = [
   '/models/corps-f-adolescente.glb',
   '/models/corps-h-enfant.glb',
   '/models/corps-f-enfant.glb',
+  '/models/anim-banque.glb',
 ] as const;
 
 export function campModelUrls(): string[] {

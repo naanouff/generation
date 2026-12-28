@@ -5,6 +5,7 @@ import {
   draftActionsVisible,
   siteCancelCommand,
 } from '../../src/hud/draftHud';
+import { inspectStructureKey } from '../../src/hud/inspectHud';
 
 describe('construction draft hud state', () => {
   it('marks the active build button and shows cancel while a draft is open', () => {
@@ -32,5 +33,29 @@ describe('construction draft hud state', () => {
         canCancel: true,
       })
     ).toEqual({ type: 'cancelSite', siteId: 'hut:2' });
+  });
+
+  it('keys a dryer or warehouse inspect panel by structure id', () => {
+    expect(
+      inspectStructureKey({
+        kind: 'dryer',
+        id: 'dryer:1',
+        standing: true,
+        unlocksDrying: true,
+        woodCost: 10,
+        points: 3,
+        canBuild: false,
+      })
+    ).toBe('dryer:1:true:false');
+    expect(
+      inspectStructureKey({
+        kind: 'warehouse',
+        id: 'warehouse:0',
+        standing: true,
+        capacity: 40,
+        woodCost: 18,
+        stoneCost: 8,
+      })
+    ).toBe('warehouse:0');
   });
 });

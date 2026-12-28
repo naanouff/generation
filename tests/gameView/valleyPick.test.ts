@@ -134,7 +134,7 @@ describe('valley pick gestures', () => {
       colony,
       edgeScreen
     );
-    expect(picked).toEqual({ kind: 'site' });
+    expect(picked).toEqual({ kind: 'site', id: 'dryer:0' });
   });
 
   it('hides an agent mark behind the camera or outside the canvas, and places a child lower than an adult', () => {

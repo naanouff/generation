@@ -311,7 +311,7 @@ export function createMatteMaterialOptions(
           }
         : {}),
       ...(name === 'ValleyGround' || name === 'ValleyGrass'
-        ? { weatherWet: 0, weatherSnow: 0 }
+        ? { weatherWet: 0, weatherSnow: 0, pathMaskTexture: null }
         : {}),
     },
   };

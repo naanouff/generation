@@ -376,6 +376,73 @@ describe('resource node scene sync', () => {
     expect(handle.nodes.size).toBe(1);
     expect(renderableCount(runtime.world)).toBe(1);
   });
+
+  it('moves a reused standing structure id to its new position', async () => {
+    const runtime = sceneRuntime();
+    const colony = createColony(1);
+    const handle = createDynamicStructures();
+    const firstPose = {
+      ...colony,
+      structures: [
+        ...colony.structures,
+        {
+          id: 'hut:2',
+          kind: 'hut',
+          position: { x: 6, z: 6 },
+          yaw: 0,
+          state: 'standing' as const,
+        },
+      ],
+    };
+
+    await syncDynamicStructures(
+      handle,
+      runtime.scene,
+      runtime.world,
+      runtime.resourceManager,
+      runtime.device,
+      runtime.field,
+      firstPose
+    );
+    const spawned = handle.nodes.get('hut:2');
+    expect(spawned).toBeDefined();
+
+    await syncDynamicStructures(
+      handle,
+      runtime.scene,
+      runtime.world,
+      runtime.resourceManager,
+      runtime.device,
+      runtime.field,
+      colony
+    );
+    await syncDynamicStructures(
+      handle,
+      runtime.scene,
+      runtime.world,
+      runtime.resourceManager,
+      runtime.device,
+      runtime.field,
+      {
+        ...colony,
+        structures: [
+          ...colony.structures,
+          {
+            id: 'hut:2',
+            kind: 'hut',
+            position: { x: -7.5, z: -8.5 },
+            yaw: 0.4,
+            state: 'standing' as const,
+          },
+        ],
+      }
+    );
+
+    const moved = handle.nodes.get('hut:2');
+    const transform = runtime.world.getComponent(moved!.node.entityId, TransformComponent);
+    expect(transform?.position[0]).toBeCloseTo(-7.5);
+    expect(transform?.position[2]).toBeCloseTo(-8.5);
+  });
 });
 
 function sceneRuntime() {

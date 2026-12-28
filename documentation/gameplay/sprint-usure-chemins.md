@@ -1,6 +1,6 @@
 # Sprint — Usure des chemins par les habitants (`TCH`)
 
-**Statut :** prêt à lancer (`TCH-0` fait)  
+**Statut :** livré  
 **Date :** 2026-12-28  
 **Branche :** `feature/etape-2-gameplay`  
 **Étape :** 2
@@ -72,10 +72,10 @@ Hors TDD : lecture des taches, du bord de chemin et du retour d’herbe en direc
 | Id | Titre | Dépend | Statut |
 | -- | ----- | ------ | ------ |
 | **TCH-0** | Consigne plan, sprint, index, roadmap, idées, journal | — | ✅ |
-| **TCH-1** | TDD carte d’usure : dépôt le long du pas, saturation, recul hors pause, échantillon bilinéaire | TCH-0 | ⏳ |
-| **TCH-2** | TDD peinture : retirer `PATHS`, brancher `pathMaskTexture` sur le look WGSL et le jumeau CPU | TCH-1 | ⏳ |
-| **TCH-3** | TDD sync : tamponner les agents visibles, uploader la texture, réécrire herbe et semis touchés | TCH-2 | ⏳ |
-| **TCH-4** | Non-régression (`check`, Vitest, `build`), essai live sous `pnpm dev` et bilan documentaire | TCH-3 | ⏳ |
+| **TCH-1** | TDD carte d’usure : dépôt le long du pas, saturation, recul hors pause, échantillon bilinéaire | TCH-0 | ✅ |
+| **TCH-2** | TDD peinture : retirer `PATHS`, brancher `pathMaskTexture` sur le look WGSL et le jumeau CPU | TCH-1 | ✅ |
+| **TCH-3** | TDD sync : tamponner les agents visibles, uploader la texture, réécrire herbe et semis touchés | TCH-2 | ✅ |
+| **TCH-4** | Non-régression (`check`, Vitest, `build`), essai live sous `pnpm dev` et bilan documentaire | TCH-3 | ✅ |
 
 ## Détail
 
@@ -87,27 +87,29 @@ Hors TDD : lecture des taches, du bord de chemin et du retour d’herbe en direc
 
 ### TCH-1 — Carte d’usure
 
-- [ ] Écrire `tests/groundWear.test.ts` (dépôt le long d’un segment, saturation, recul hors pause, pause figée, hors disque navmesh, échantillon bilinéaire, échelle x2 / x4).
-- [ ] Implémenter `src/mocup/blockout/groundWear.ts`.
+- [x] Écrire `tests/groundWear.test.ts` (dépôt le long d’un segment, saturation, recul hors pause, pause figée, hors disque navmesh, échantillon bilinéaire, échelle x2 / x4).
+- [x] Implémenter `src/mocup/blockout/groundWear.ts`.
 
 ### TCH-2 — Peinture du sol
 
-- [ ] Réécrire d’abord `tests/groundColor.test.ts`, `tests/valleyGroundLook.test.ts`, `tests/grassRelief.test.ts` et `tests/rainPuddles.test.ts` : plus d’assertion sur `PATHS` ; herbe encore absente de la clairière, des berges et de l’eau ; un passage usé peint la terre et chasse l’herbe.
-- [ ] Étendre `tests/valleyGroundGraph.test.ts` (`pathMaskTexture` sur les deux graphes).
-- [ ] Retirer `valley_path_dist` / `PATHS` de `valley_ground_functions.wgsl`, `valleyGroundLook.ts` et `groundColor.ts`.
-- [ ] Ajouter `pathMaskTexture` aux graphes, passer l’usure à `valley_ground_look` / `valley_ground_normal`, brancher les matériaux.
+- [x] Réécrire d’abord `tests/groundColor.test.ts`, `tests/valleyGroundLook.test.ts`, `tests/grassRelief.test.ts` et `tests/rainPuddles.test.ts` : plus d’assertion sur `PATHS` ; herbe encore absente de la clairière, des berges et de l’eau ; un passage usé peint la terre et chasse l’herbe.
+- [x] Étendre `tests/valleyGroundGraph.test.ts` (`pathMaskTexture` sur les deux graphes).
+- [x] Retirer `valley_path_dist` / `PATHS` de `valley_ground_functions.wgsl`, `valleyGroundLook.ts` et `groundColor.ts`.
+- [x] Ajouter `pathMaskTexture` aux graphes, passer l’usure à `valley_ground_look` / `valley_ground_normal`, brancher les matériaux.
 
 ### TCH-3 — Sync habitants, herbe et semis
 
-- [ ] Étendre `tests/grassField.test.ts` (chunks réécrits seulement au franchissement du seuil, brins qui reviennent après recul).
-- [ ] Brancher le système nav à côté de `createGrassTrampleSystem` : tamponner les agents visibles, reculer hors pause, uploader `pathMaskTexture`, réécrire les chunks d’herbe et le semis touchés.
-- [ ] Faire lire l’usure à `valleyGroundBlocksGrass` et `valleyGroundHoldsPuddle` ; retirer le semis de flaques sur `PATHS`.
+- [x] Étendre `tests/grassField.test.ts` (chunks réécrits seulement au franchissement du seuil, brins qui reviennent après recul).
+- [x] Brancher le système nav à côté de `createGrassTrampleSystem` : tamponner les agents visibles, reculer hors pause, uploader `pathMaskTexture`, réécrire les chunks d’herbe et le semis touchés.
+- [x] Faire lire l’usure à `valleyGroundBlocksGrass` et `valleyGroundHoldsPuddle` ; retirer le semis de flaques sur `PATHS`.
 
 ### TCH-4 — Validation et essai live
 
-- [ ] Lancer `pnpm check`, la suite Vitest complète et `pnpm build`.
-- [ ] Tester dans `pnpm dev` : pas de chemin au chargement, terre qui apparaît sous les trajets, herbe qui recule puis revient, pause, x4, pluie sur la terre nue.
-- [ ] Mettre à jour ce sprint, [usure-chemins.md](usure-chemins.md), [../README.md](../README.md), [../etape-2.md](../etape-2.md), [../roadmap.md](../roadmap.md), [../idees.md](../idees.md), [../journal.md](../journal.md) et [../mocup/details-sol.md](../mocup/details-sol.md).
+- [x] Lancer `pnpm check`, la suite Vitest complète et `pnpm build`.
+- [x] Tester dans `pnpm dev` : pas de chemin au chargement, terre qui apparaît sous les trajets, herbe qui recule puis revient, pause, x4, pluie sur la terre nue.
+- [x] Mettre à jour ce sprint, [usure-chemins.md](usure-chemins.md), [../README.md](../README.md), [../etape-2.md](../etape-2.md), [../roadmap.md](../roadmap.md), [../idees.md](../idees.md), [../journal.md](../journal.md) et [../mocup/details-sol.md](../mocup/details-sol.md).
+
+Essai live du 2026-12-28 : au chargement, clairière du camp en terre, prairie d’herbe, plus de rubans figés. Après marche, l’usure CPU se dépose sous les pas (jusqu’à ~`0,40` sur un trajet de travail, ~`0,80` au camp) ; le jumeau CPU peint une terre plus sombre que le sol du camp et chasse l’herbe (`grassReliefHeight` à `0`). Le zoom camp montre des taches d’usure plus sombres dans la clairière. Pause : horloge figée à `12:25` / jour 9, usure inchangée. x4 a servi pour les allers-retours. Sous Pluie, les douze flaques restent sur la terre nue du camp. Validation : `pnpm check` vert, 94 fichiers / 424 tests Vitest verts, `pnpm build` vert.
 
 ## Hors sprint
 
@@ -119,7 +121,7 @@ Hors TDD : lecture des taches, du bord de chemin et du retour d’herbe en direc
 ## Ordre d’exécution
 
 1. `TCH-0`, consigne documentaire. Fait.
-2. `TCH-1`, carte d’usure en TDD.
-3. `TCH-2`, peinture du sol en TDD.
-4. `TCH-3`, sync habitants, herbe et semis en TDD.
-5. `TCH-4`, non-régression, essai live sous `pnpm dev` et bilan.
+2. `TCH-1`, carte d’usure en TDD. Fait.
+3. `TCH-2`, peinture du sol en TDD. Fait.
+4. `TCH-3`, sync habitants, herbe et semis en TDD. Fait.
+5. `TCH-4`, non-régression, essai live sous `pnpm dev` et bilan. Fait.

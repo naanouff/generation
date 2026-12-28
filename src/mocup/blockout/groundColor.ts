@@ -1,6 +1,7 @@
 import FastNoiseLite from 'fastnoise-lite';
-import { CAMP, PATHS } from '../layout';
+import { CAMP } from '../layout';
 import { PALETTE, type Rgb } from '../palette';
+import { sampleGroundWear } from './groundWear';
 import { sampleRiverHit } from './valleyElevation';
 
 const noise = createNoise();
@@ -22,7 +23,7 @@ export function sampleGroundColor(x: number, z: number): Rgb {
   const village = villageMask(x, z, hit.dist, warp, fine);
   color = mix(color, earthColor(x, z), village);
 
-  const path = pathMask(x, z, warp, fine);
+  const path = pathMask(x, z);
   color = mix(color, pathColor(x, z), path);
 
   return color;
@@ -88,13 +89,12 @@ function lobe(x: number, z: number, cx: number, cz: number, radius: number, bite
   return 1 - smoothstep((dist - radius) / 0.7);
 }
 
-function pathMask(x: number, z: number, warp: number, fine: number): number {
-  let nearest = Number.POSITIVE_INFINITY;
-  for (const path of PATHS) {
-    nearest = Math.min(nearest, distanceToPolyline(x, z, path));
-  }
-  const width = 0.42 + 0.30 * fireWear(x, z) + 0.16 * doorWear(x, z) + warp * 0.10 + fine * 0.16;
-  const ribbon = 1 - smoothstep((nearest - width) / 0.10);
+function pathMask(x: number, z: number): number {
+  const wear = Math.min(
+    1,
+    sampleGroundWear(x, z) * (1 + 0.90 * fireWear(x, z) + 0.2 * doorWear(x, z))
+  );
+  const ribbon = smoothstep((wear - 0.16) / 0.12);
   const stain = 0.78 + 0.22 * tache(patchNoise.GetNoise(x * 1.15, z * 1.15), -0.08, 0.15);
   return ribbon * stain;
 }
@@ -116,36 +116,6 @@ function doorWear(x: number, z: number): number {
 
 function tache(value: number, threshold: number, softness: number): number {
   return smoothstep((value - threshold) / Math.max(softness, 1e-5));
-}
-
-function distanceToPolyline(
-  x: number,
-  z: number,
-  points: readonly { x: number; z: number }[]
-): number {
-  let best = Number.POSITIVE_INFINITY;
-  for (let i = 0; i < points.length - 1; i += 1) {
-    const a = points[i];
-    const b = points[i + 1];
-    if (!a || !b) continue;
-    best = Math.min(best, distanceToSegment(x, z, a.x, a.z, b.x, b.z));
-  }
-  return best;
-}
-
-function distanceToSegment(
-  px: number,
-  pz: number,
-  ax: number,
-  az: number,
-  bx: number,
-  bz: number
-): number {
-  const abx = bx - ax;
-  const abz = bz - az;
-  const lengthSq = abx * abx + abz * abz;
-  const t = lengthSq === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * abx + (pz - az) * abz) / lengthSq));
-  return Math.hypot(px - (ax + abx * t), pz - (az + abz * t));
 }
 
 function mix(a: Rgb, b: Rgb, t: number): Rgb {

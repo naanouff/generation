@@ -1,6 +1,7 @@
 import {
   Mesh,
   TransformComponent,
+  type Material,
   type ResourceManager,
   type Scene,
   type SceneNode,
@@ -23,7 +24,11 @@ type GhostProp = {
   minYOffset: number;
   height: number;
   material: string;
+  mesh: Mesh;
+  gpuMaterial: Material;
 };
+
+type SiteGhost = { id?: string; kind: string; progress: number; x: number; z: number; yaw: number };
 
 export type CampGhostHandle = {
   hut: SceneNode;
@@ -32,11 +37,14 @@ export type CampGhostHandle = {
   draftHut: SceneNode;
   draftDryer: SceneNode;
   draftWarehouse: SceneNode;
+  siteHuts: SceneNode[];
+  siteGhosts: Map<string, SceneNode>;
   setSite: (
-    site: { kind: string; progress: number; x: number; z: number; yaw: number } | null,
+    site: SiteGhost | null,
     hut: { node: SceneNode; scale: number } | undefined,
     dryer: { node: SceneNode; scale: number }
   ) => void;
+  setSites: (sites: readonly SiteGhost[]) => void;
   setDraft: (
     draft: { kind: string; x: number; z: number; yaw: number; valid: boolean } | null,
     field: ValleyHeightfield
@@ -80,6 +88,45 @@ export async function spawnCampGhosts(
     2.8
   );
 
+  const hutPool = [hut];
+  const dryerPool = [dryer];
+  const warehousePool = [warehouse];
+  const siteHuts: SceneNode[] = [];
+  const siteGhosts = new Map<string, SceneNode>();
+
+  const ghostPool = (kind: string): GhostProp[] => {
+    if (kind === 'dryer') return dryerPool;
+    if (kind === 'warehouse') return warehousePool;
+    return hutPool;
+  };
+
+  const ensureGhost = (kind: string, index: number): GhostProp => {
+    const pool = ghostPool(kind);
+    while (pool.length <= index) {
+      const template = pool[0]!;
+      const name = `${kind}SiteGhost${pool.length}`;
+      pool.push(cloneGhost(scene, world, resourceManager, field, template, name));
+      if (kind === 'hut') siteHuts.push(pool[pool.length - 1]!.node);
+    }
+    return pool[index]!;
+  };
+
+  const setSites = (sites: readonly SiteGhost[]) => {
+    for (const ghost of [...hutPool, ...dryerPool, ...warehousePool]) {
+      setGhostVisible(world, ghost, false);
+    }
+    siteGhosts.clear();
+    const used = { hut: 0, dryer: 0, warehouse: 0 };
+    for (const site of sites) {
+      const kind = site.kind === 'dryer' || site.kind === 'warehouse' ? site.kind : 'hut';
+      const ghost = ensureGhost(kind, used[kind]);
+      used[kind] += 1;
+      const pose = siteGhostPose(site.progress);
+      syncSiteGhost(world, resourceManager, field, ghost, site, pose.fill, pose.ghostVisible);
+      if (site.id) siteGhosts.set(site.id, ghost.node);
+    }
+  };
+
   return {
     hut: hut.node,
     dryer: dryer.node,
@@ -87,20 +134,12 @@ export async function spawnCampGhosts(
     draftHut: draftHut.node,
     draftDryer: draftDryer.node,
     draftWarehouse: draftWarehouse.node,
+    siteHuts,
+    siteGhosts,
     setSite(site, _builtHut, _builtDryer) {
-      const pose = siteGhostPose(site?.progress ?? null);
-      syncSiteGhost(world, resourceManager, field, hut, site, pose.fill, pose.ghostVisible && site?.kind === 'hut');
-      syncSiteGhost(world, resourceManager, field, dryer, site, pose.fill, pose.ghostVisible && site?.kind === 'dryer');
-      syncSiteGhost(
-        world,
-        resourceManager,
-        field,
-        warehouse,
-        site,
-        pose.fill,
-        pose.ghostVisible && site?.kind === 'warehouse'
-      );
+      setSites(site ? [site] : []);
     },
+    setSites,
     setDraft(draft, draftField) {
       syncDraftGhost(world, resourceManager, draftField, draftHut, draft, 'hut');
       syncDraftGhost(world, resourceManager, draftField, draftDryer, draft, 'dryer');
@@ -177,7 +216,7 @@ async function spawnGhostHut(
     scale: [0, 0, 0],
   });
   applyMeshVisibility(world, node, false);
-  return ghostProp(node, pose, groundY, parsed.min[1], parsed.max[1], name);
+  return ghostProp(node, pose, groundY, parsed.min[1], parsed.max[1], name, mesh, material);
 }
 
 async function spawnGhostProp(
@@ -210,7 +249,33 @@ async function spawnGhostProp(
     scale: [0, 0, 0],
   });
   applyMeshVisibility(world, node, false);
-  return ghostProp(node, pose, groundY, parsed.min[1], parsed.max[1], name);
+  return ghostProp(node, pose, groundY, parsed.min[1], parsed.max[1], name, mesh, material);
+}
+
+function cloneGhost(
+  scene: Scene,
+  world: World,
+  resourceManager: ResourceManager,
+  field: ValleyHeightfield,
+  template: GhostProp,
+  name: string
+): GhostProp {
+  const material = ghostMaterial(resourceManager, name, [0.96, 0.88, 0.7], 0.46);
+  const groundY = sampleValleyHeight(field, 0, 0);
+  const node = spawnMesh(scene, world, resourceManager, name, template.mesh, material, {
+    x: 0,
+    y: groundY + template.groundOffset,
+    z: 0,
+    yaw: 0,
+    scale: [0, 0, 0],
+  });
+  applyMeshVisibility(world, node, false);
+  return {
+    ...template,
+    node,
+    material: name,
+    gpuMaterial: material,
+  };
 }
 
 function placeGhost(
@@ -240,7 +305,9 @@ function ghostProp(
   groundY: number,
   localMinY: number,
   localMaxY: number,
-  material: string
+  material: string,
+  mesh: Mesh,
+  gpuMaterial: Material
 ): GhostProp {
   const groundOffset = pose.y - groundY;
   return {
@@ -250,6 +317,8 @@ function ghostProp(
     minYOffset: groundOffset + localMinY * pose.scale,
     height: (localMaxY - localMinY) * pose.scale,
     material,
+    mesh,
+    gpuMaterial,
   };
 }
 

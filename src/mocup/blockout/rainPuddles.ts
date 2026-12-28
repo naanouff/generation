@@ -5,7 +5,7 @@ import {
   type Scene,
   type World,
 } from '@naanouff/w3dts-core';
-import { PATHS, RIVER, RIVER_SPLINE } from '../layout';
+import { RIVER, RIVER_SPLINE } from '../layout';
 import type { WeatherPrecip } from '../weather';
 import { valleyPuddleMaterial } from './materials';
 import { spawnMesh } from './spawn';
@@ -106,17 +106,6 @@ function puddleCandidates(): RainPuddleSite[] {
   for (let z = -7.2; z <= 7.2; z += 0.48) {
     for (let x = -7.2; x <= 7.2; x += 0.48) {
       sites.push(makeSite(x, z));
-    }
-  }
-
-  for (const path of PATHS) {
-    for (let i = 0; i < path.length - 1; i += 1) {
-      const a = path[i];
-      const b = path[i + 1];
-      if (!a || !b) continue;
-      for (let t = 0.2; t <= 0.8; t += 0.3) {
-        sites.push(makeSite(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t));
-      }
     }
   }
 

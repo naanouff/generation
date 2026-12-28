@@ -1,9 +1,21 @@
-import { describe, expect, it } from 'vitest';
-import { sampleValleyGroundLook, sampleValleyGroundWetLook } from '../src/mocup/blockout/valleyGroundLook';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { resetGroundWear, stampGroundWearSegment } from '../src/mocup/blockout/groundWear';
+import {
+  sampleValleyGroundLook,
+  sampleValleyGroundWetLook,
+  valleyGroundBlocksGrass,
+  valleyGroundHoldsPuddle,
+} from '../src/mocup/blockout/valleyGroundLook';
 import { sampleRiverWaterHeight, sampleValleyElevation } from '../src/mocup/blockout/valleyElevation';
 import { PALETTE } from '../src/mocup/palette';
 
+const RUN = { deltaTime: 1 / 60, paused: false, pace: 1 };
+
 describe('valley ground live look', () => {
+  beforeEach(() => {
+    resetGroundWear();
+  });
+
   it('paints a meadow far from the camp as olive grass', () => {
     const [r, g, b] = sampleValleyGroundLook(18, 18);
 
@@ -48,6 +60,21 @@ describe('valley ground live look', () => {
     expect(luma(wetBank)).toBeLessThan(luma(dryBank) - 0.06);
     expect(dryBank).toEqual(dryLook);
     expect(meadow).toEqual(sampleValleyGroundLook(18, 18));
+  });
+
+  it('paints a worn passage darker than the camp floor and blocks grass there', () => {
+    for (let pass = 0; pass < 14; pass += 1) {
+      stampGroundWearSegment(10, 8, 14, 8, RUN);
+    }
+    const path = sampleValleyGroundLook(12, 8);
+    const camp = sampleValleyGroundLook(0, 0);
+    const meadow = sampleValleyGroundLook(12, 10.6);
+
+    expect(path[0]).toBeGreaterThan(path[1]);
+    expect(path[0]).toBeLessThan(camp[0]);
+    expect(meadow[1]).toBeGreaterThan(meadow[0]);
+    expect(valleyGroundBlocksGrass(12, 8)).toBe(true);
+    expect(valleyGroundHoldsPuddle(12, 8)).toBe(true);
   });
 });
 

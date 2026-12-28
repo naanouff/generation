@@ -6,7 +6,7 @@ Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.m
 
 ## Étape 2 — maquette gameplay
 
-La maquette jouable s’ouvre avec `pnpm dev`. `MGP-6` : la saison tient, y compris l’échec sans intervention. La rejouabilité ne donne pas encore envie de relancer. Le gameplay reste trop contemplatif.
+La maquette jouable s’ouvre avec `pnpm dev`. `MGP-6` : la saison tient, y compris l’échec sans intervention. Relue le 27 et le 28 déc. 2026, y compris après `BAN` : six survivants, 0 ration, pas de naissance. La rejouabilité ne donne pas encore envie de relancer. Le gameplay reste trop contemplatif.
 
 Une partie va de la fin de l’été au premier jour du printemps. Le joueur affecte, produit, construit, et tient le camp. La simulation reste hors w3dts. L’affichage 3D reste dans la vallée. Le HUD montre la température dehors et la température ressentie. Tailwind et Lucide allègent l’interface : les icônes portent les commandes, les nombres restent lisibles. Dans la vallée, un habitant logé dort dans sa hutte, l’icône Lucide du poste dit le travail, le survol ou la sélection ouvre une mini-fiche, et un chantier se lit comme un fantôme à taille réelle, masqué du bas vers le haut.
 
@@ -21,8 +21,9 @@ Une partie va de la fin de l’été au premier jour du printemps. Le joueur aff
 - Placement libre, gisements et entrepôt primitif : [placement-gisements.md](placement-gisements.md). Sprint : [sprint-placement-gisements.md](sprint-placement-gisements.md) (`PLG` livré).
 - Performance de la boucle jouable après `PLG` : [performance-boucle.md](performance-boucle.md). Sprint : [sprint-performance-boucle.md](sprint-performance-boucle.md) (`PFB` livré).
 - Orientation sur la carte et annulation des chantiers : [orientation-chantier.md](orientation-chantier.md). Sprint : [sprint-orientation-chantier.md](sprint-orientation-chantier.md) (`OCH` livré).
-- Usure des chemins par les habitants : [usure-chemins.md](usure-chemins.md). Sprint : [sprint-usure-chemins.md](sprint-usure-chemins.md) (`TCH`, prêt à lancer).
+- Usure des chemins par les habitants : [usure-chemins.md](usure-chemins.md). Sprint : [sprint-usure-chemins.md](sprint-usure-chemins.md) (`TCH` livré).
 - Icônes d’activité au-dessus des habitants : [icones-activite.md](icones-activite.md). Sprint : [sprint-icones-activite.md](sprint-icones-activite.md) (`ICA` livré).
+- Banque d’animation et locomotion des habitants : [banque-animation.md](banque-animation.md). Sprint : [sprint-banque-animation.md](sprint-banque-animation.md) (`BAN` livré).
 
 ## Plus tard
 

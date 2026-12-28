@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { ShaderGraph } from '@naanouff/w3dts-core';
 import valleyPuddleGraph from '../public/shader-graphs/ValleyPuddlePBR.json';
 import puddleShader from '../public/shaders/shared/valley_puddle_functions.wgsl?raw';
 import { CAMP, RIVER } from '../src/mocup/layout';
+import { resetGroundWear, stampGroundWearSegment } from '../src/mocup/blockout/groundWear';
 import { grassReliefHeight } from '../src/mocup/blockout/grassRelief';
 import { createValleyPuddleMaterialOptions } from '../src/mocup/blockout/materials';
 import {
@@ -15,7 +16,13 @@ import { valleyGroundHoldsPuddle } from '../src/mocup/blockout/valleyGroundLook'
 import { sampleRiverHit } from '../src/mocup/blockout/valleyElevation';
 import { weatherLook } from '../src/mocup/weather';
 
+const RUN = { deltaTime: 1 / 60, paused: false, pace: 1 };
+
 describe('rain puddle sites', () => {
+  beforeEach(() => {
+    resetGroundWear();
+  });
+
   it('places every puddle on bare earth, off grass, water, fire and huts', () => {
     const sites = collectRainPuddleSites();
 
@@ -41,17 +48,23 @@ describe('rain puddle sites', () => {
     );
   });
 
-  it('covers village earth, a worn path and a river bank', () => {
+  it('covers village earth and a river bank without seeding frozen paths', () => {
     const sites = collectRainPuddleSites();
     const village = sites.filter((site) => Math.hypot(site.x, site.z) < 6.5);
-    const path = sites.filter((site) => valleyGroundHoldsPuddle(site.x, site.z) && isNearPath(site));
     const bank = sites.filter(
       (site) => sampleRiverHit(site.x, site.z).dist < RIVER.bankHalfWidth
     );
 
     expect(village.length).toBeGreaterThan(0);
-    expect(path.length).toBeGreaterThan(0);
     expect(bank.length).toBeGreaterThan(0);
+  });
+
+  it('lets a worn meadow passage hold a puddle on bare earth', () => {
+    expect(valleyGroundHoldsPuddle(12, 8)).toBe(false);
+    for (let pass = 0; pass < 14; pass += 1) {
+      stampGroundWearSegment(10, 8, 14, 8, RUN);
+    }
+    expect(valleyGroundHoldsPuddle(12, 8)).toBe(true);
   });
 
   it('keeps the puddle scatter stable across calls', () => {
@@ -119,14 +132,6 @@ describe('rain puddle sites', () => {
     }
   });
 });
-
-function isNearPath(site: { x: number; z: number }): boolean {
-  return (
-    Math.hypot(site.x + 2.6, site.z + 1.5) < 1.2 ||
-    Math.hypot(site.x - 2.8, site.z + 1.2) < 1.2 ||
-    Math.hypot(site.x + 5.4, site.z - 0.1) < 1.4
-  );
-}
 
 function luma(color: unknown): number {
   if (!Array.isArray(color) || color.length < 3) return 1;

@@ -1,6 +1,5 @@
 import { daysCrossed, seasonForDay, setClockPaused, setClockSpeed, tickClock, workDayHours, workHoursBetween } from '../clock';
 import {
-  activeConstructionSite,
   changeAssignment,
   createColony,
   livingPeople,
@@ -34,7 +33,7 @@ export type StepResult = {
 export function dispatchCommand(colony: Colony, command: GameCommand): StepResult {
   const queue = createEventQueue();
   if (command.type === 'restart') {
-    return { colony: createPlayedColony(command.seed ?? colony.seed), events: [] };
+    return { colony: createPlayedColony(command.seed ?? nextSeed(colony.seed)), events: [] };
   }
   if (command.type === 'coldSnap') {
     return {
@@ -50,6 +49,7 @@ export function dispatchCommand(colony: Colony, command: GameCommand): StepResul
   }
   if (colony.outcome !== 'playing') return { colony, events: [] };
   if (command.type === 'speed') {
+    if (pendingDilemma(colony)) return { colony, events: [] };
     return {
       colony: {
         ...colony,
@@ -107,14 +107,16 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
   );
   next = stepHarvesting(next, workHoursBetween(before, after) / workDayHours());
   emitDeaths(colony, next, queue.emit);
-  const previousSite = activeConstructionSite(colony);
-  if (activeConstructionSite(next) === null && previousSite) {
-    queue.emit({
-      type: 'buildingCompleted',
-      kind: previousSite.kind,
-      day: next.day,
-      hour: next.hour,
-    });
+  for (const site of colony.structures.filter((structure) => structure.state === 'site')) {
+    const after = next.structures.find((structure) => structure.id === site.id);
+    if (after?.state === 'standing') {
+      queue.emit({
+        type: 'buildingCompleted',
+        kind: site.kind,
+        day: next.day,
+        hour: next.hour,
+      });
+    }
   }
   next = { ...next, day: after.day, hour: after.hour, speed: after.speed, paused: after.paused };
   next = pauseOnDeath(colony, next);
@@ -182,6 +184,11 @@ function emitDeaths(before: Colony, after: Colony, emit: (event: DomainEvent) =>
       emit({ type: 'personDied', personId: person.id, day: after.day, hour: after.hour });
     }
   }
+}
+
+function nextSeed(previous: number): number {
+  const mixed = (Math.imul(previous, 1664525) + Date.now()) >>> 0;
+  return mixed === previous ? previous + 1 : mixed;
 }
 
 function clockOf(colony: Colony) {

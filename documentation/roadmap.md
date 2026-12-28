@@ -15,7 +15,7 @@ flowchart TD
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 2. Maquette gameplay jouable. `MGP-6` : la saison tient, la rejouabilité ne donne pas encore envie de relancer. Sprints `PLG`, `PFB`, `OCH` et `ICA` livrés ; sprint `TCH` prêt à lancer. État courant : [README.md](README.md).
+**Maintenant :** étape 2. Maquette gameplay jouable. `MGP-6` : la saison tient, la rejouabilité ne donne pas encore envie de relancer. Relecture du 28 déc. 2026 après `BAN` : le gameplay reste trop contemplatif. Sprints `PLG`, `PFB`, `OCH`, `ICA`, `TCH` et `BAN` livrés. État courant : [README.md](README.md).
 
 ## Étape 1 — Définition, spécification, maquette DA
 
@@ -70,13 +70,14 @@ Plan : [mocup/optimisation.md](mocup/optimisation.md). Sprint : [mocup/sprint-op
 - Placement libre, gisements et entrepôt : [gameplay/placement-gisements.md](gameplay/placement-gisements.md). Sprint : [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md) (`PLG` livré).
 - Correctif de performance de la boucle jouable : [gameplay/performance-boucle.md](gameplay/performance-boucle.md). Sprint : [gameplay/sprint-performance-boucle.md](gameplay/sprint-performance-boucle.md) (`PFB` livré).
 - Orientation sur la carte et annulation des chantiers : [gameplay/orientation-chantier.md](gameplay/orientation-chantier.md). Sprint : [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md) (`OCH` livré).
-- Usure des chemins par les habitants : [gameplay/usure-chemins.md](gameplay/usure-chemins.md). Sprint : [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md) (`TCH` prêt à lancer).
+- Usure des chemins par les habitants : [gameplay/usure-chemins.md](gameplay/usure-chemins.md). Sprint : [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md) (`TCH` livré).
 - Icônes d’activité au-dessus des habitants : [gameplay/icones-activite.md](gameplay/icones-activite.md). Sprint : [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md) (`ICA` livré).
-- Maquette jouable : affecter, produire, construire, survivre une saison. Graphismes provisoires acceptés. Posée. Saison relue : elle tient. Rejouabilité encore faible.
+- Banque d’animation et locomotion des habitants : [gameplay/banque-animation.md](gameplay/banque-animation.md). Sprint : [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md) (`BAN` livré).
+- Maquette jouable : affecter, produire, construire, survivre une saison. Graphismes provisoires acceptés. Posée. Saison relue le 27 et le 28 déc. 2026 : elle tient. Rejouabilité encore faible. Gameplay trop contemplatif.
 
 **Critère de passage :** une saison se joue, et la boucle donne envie d’en lancer une autre.
 
-**État :** ouverte. Saison jouable. Rejouabilité encore faible. Sprints `PLG`, `PFB`, `OCH` et `ICA` livrés ; sprint `TCH` prêt à lancer.
+**État :** ouverte. Saison jouable. Rejouabilité encore faible. Gameplay trop contemplatif après la relecture du 28 déc. 2026. Sprints `PLG`, `PFB`, `OCH`, `ICA`, `TCH` et `BAN` livrés.
 
 ## Étape 3 — Scénario et lore
 

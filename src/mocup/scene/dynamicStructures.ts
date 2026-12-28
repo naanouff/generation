@@ -13,13 +13,20 @@ import { applyMeshVisibility } from '../blockout/meshVisibility';
 import { fetchModelBuffer } from '../blockout/modelPrefetch';
 import { hutModelForShelter, hutPlacement } from '../blockout/hutModels';
 import { loadUploadedProp, propPlacement } from '../blockout/propModels';
-import { spawnMesh } from '../blockout/spawn';
+import { applyPose, spawnMesh } from '../blockout/spawn';
 import { uploadGlbTexture } from '../blockout/uploadGlbTexture';
 import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
 
+type StructureNode = {
+  node: SceneNode;
+  scale: number;
+  minY: number;
+  maxY: number;
+};
+
 export type DynamicStructureHandle = {
-  nodes: Map<string, { node: SceneNode; scale: number }>;
-  inFlight: Map<string, Promise<{ node: SceneNode; scale: number }>>;
+  nodes: Map<string, StructureNode>;
+  inFlight: Map<string, Promise<StructureNode>>;
   applied: Map<string, number>;
 };
 
@@ -46,6 +53,7 @@ export async function syncDynamicStructures(
     if (!entry) {
       entry = await ensureStructure(handle, scene, world, resourceManager, device, field, structure);
     }
+    applyStructurePose(world, field, structure, entry);
     const standing = structure.state === 'standing';
     applyStructureScale(handle, world, structure.id, entry, standing ? entry.scale : 0, standing);
   }
@@ -62,7 +70,7 @@ async function ensureStructure(
   device: GPUDevice,
   field: ValleyHeightfield,
   structure: Colony['structures'][number]
-): Promise<{ node: SceneNode; scale: number }> {
+): Promise<StructureNode> {
   const existing = handle.nodes.get(structure.id);
   if (existing) return existing;
   const pending = handle.inFlight.get(structure.id);
@@ -86,7 +94,7 @@ async function spawnStructure(
   device: GPUDevice,
   field: ValleyHeightfield,
   structure: Colony['structures'][number]
-): Promise<{ node: SceneNode; scale: number }> {
+): Promise<StructureNode> {
   if (structure.kind === 'hut') {
     const model = hutModelForShelter(2);
     const parsed = parseHutGlb(await fetchModelBuffer(model.url));
@@ -109,7 +117,7 @@ async function spawnStructure(
       scale: [0, 0, 0],
     });
     applyMeshVisibility(world, node, false, false);
-    return { node, scale: pose.scale };
+    return { node, scale: pose.scale, minY: parsed.min[1], maxY: parsed.max[1] };
   }
   const prop =
     structure.kind === 'warehouse'
@@ -133,14 +141,43 @@ async function spawnStructure(
     scale: [0, 0, 0],
   });
   applyMeshVisibility(world, node, false, false);
-  return { node, scale: pose.scale };
+  return { node, scale: pose.scale, minY: loaded.parsed.min[1], maxY: loaded.parsed.max[1] };
+}
+
+function applyStructurePose(
+  world: World,
+  field: ValleyHeightfield,
+  structure: Colony['structures'][number],
+  entry: StructureNode
+): void {
+  const groundY = sampleValleyHeight(field, structure.position.x, structure.position.z);
+  const pose =
+    structure.kind === 'hut'
+      ? hutPlacement({
+          groundY,
+          minY: entry.minY,
+          maxY: entry.maxY,
+          x: structure.position.x,
+          z: structure.position.z,
+          yaw: structure.yaw ?? 0,
+        })
+      : propPlacement({
+          groundY,
+          minY: entry.minY,
+          maxY: entry.maxY,
+          targetHeight: structure.kind === 'warehouse' ? 2.8 : 1.6,
+          x: structure.position.x,
+          z: structure.position.z,
+          yaw: structure.yaw ?? 0,
+        });
+  applyPose(world, entry.node, { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw });
 }
 
 function applyStructureScale(
   handle: DynamicStructureHandle,
   world: World,
   id: string,
-  entry: { node: SceneNode; scale: number },
+  entry: StructureNode,
   scale: number,
   visible: boolean
 ): void {

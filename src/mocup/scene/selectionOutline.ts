@@ -16,6 +16,8 @@ import type { SelectionTarget } from '../../gameView/selection';
 import { foliageMaskMaterial, maskMaterial } from '../blockout/materials';
 import { applyPose } from '../blockout/spawn';
 import type { ValleyHeightfield } from '../blockout/valleyHeight';
+import type { CampGhostHandle } from '../blockout/campGhost';
+import type { DynamicStructureHandle } from './dynamicStructures';
 import {
   resolveResourceNodeOutline,
   type ResourceNodeOutlineResolved,
@@ -37,6 +39,9 @@ export type SelectionOutlineHandle = {
   resourceNodes?: ResourceNodeSceneHandle;
   resourceManager?: ResourceManager;
   field?: ValleyHeightfield;
+  spawn?: OutlineSpawn;
+  dynamicStructures?: DynamicStructureHandle;
+  ghosts?: CampGhostHandle;
 };
 
 export type OutlineSpawn = {
@@ -49,6 +54,8 @@ export type OutlineSpawn = {
   dryer: SceneNode;
   fire: SceneNode;
   ghosts: { hut: SceneNode; dryer: SceneNode; warehouse?: SceneNode };
+  ghostHandle?: CampGhostHandle;
+  dynamicStructures?: DynamicStructureHandle;
   posts: SelectionMarkHandle['posts'];
   inhabitants: readonly number[];
   resourceNodes?: ResourceNodeSceneHandle;
@@ -91,6 +98,9 @@ export function spawnSelectionOutlines(spawn: OutlineSpawn): SelectionOutlineHan
     resourceNodes: spawn.resourceNodes,
     resourceManager: spawn.resourceManager,
     field: spawn.field,
+    spawn,
+    dynamicStructures: spawn.dynamicStructures,
+    ghosts: spawn.ghostHandle,
   };
 }
 
@@ -107,6 +117,9 @@ export function syncSelectionOutlines(
     passes.selection?.kind === 'node' ? resolveNodeSubject(handle, colony, passes.selection.id) : null;
   const hoverNode =
     passes.hover?.kind === 'node' ? resolveNodeSubject(handle, colony, passes.hover.id) : null;
+
+  if (passes.selection) ensureSubjectProxy(world, handle, colony, passes.selection);
+  if (passes.hover) ensureSubjectProxy(world, handle, colony, passes.hover);
 
   const selectionKey =
     passes.selection?.kind === 'node'
@@ -334,10 +347,66 @@ function subjectKey(subject: OutlineSubject, inhabitantIds: readonly string[]): 
     return index >= 0 ? `agent-index:${index}` : null;
   }
   if (subject.kind === 'hut') return `hut:${subject.index}`;
-  if (subject.kind === 'ghost') return `ghost:${subject.building}`;
+  if (subject.kind === 'ghost') return subject.id;
+  if (subject.kind === 'dryer' || subject.kind === 'warehouse') return subject.id;
   if (subject.kind === 'post') return `post:${subject.job}`;
   if (subject.kind === 'node') return subject.id;
   return subject.kind;
+}
+
+function ensureSubjectProxy(
+  world: World,
+  handle: SelectionOutlineHandle,
+  colony: Colony,
+  subject: OutlineSubject
+): void {
+  if (!handle.spawn) return;
+  if (subject.kind === 'dryer' || subject.kind === 'warehouse') {
+    if (handle.proxies.has(subject.id)) return;
+    const dynamic = handle.dynamicStructures?.nodes.get(subject.id);
+    const fallback = subject.kind === 'dryer' ? handle.spawn.dryer : undefined;
+    const entity = dynamic?.node.entityId ?? fallback?.entityId;
+    if (entity === undefined) return;
+    attachMeshProxy(handle.spawn, handle.proxies, subject.id, entity);
+    return;
+  }
+  if (subject.kind === 'ghost') {
+    if (handle.proxies.has(subject.id)) return;
+    const ghost = ghostNodeForSite(handle, colony, subject.id, subject.building);
+    if (!ghost) return;
+    attachMeshProxy(handle.spawn, handle.proxies, subject.id, ghost.entityId);
+    return;
+  }
+  if (subject.kind === 'hut' && subject.index >= 2) {
+    const hut = colony.structures.filter((structure) => structure.kind === 'hut' && structure.state === 'standing')[
+      subject.index
+    ];
+    if (!hut || handle.proxies.has(`hut:${subject.index}`)) return;
+    const dynamic = handle.dynamicStructures?.nodes.get(hut.id);
+    if (!dynamic) return;
+    attachMeshProxy(handle.spawn, handle.proxies, `hut:${subject.index}`, dynamic.node.entityId);
+  }
+}
+
+function ghostNodeForSite(
+  handle: SelectionOutlineHandle,
+  colony: Colony,
+  siteId: string,
+  building: string
+): SceneNode | undefined {
+  const mapped = handle.ghosts?.siteGhosts.get(siteId);
+  if (mapped) return mapped;
+  const sites = colony.structures.filter((structure) => structure.state === 'site' && structure.kind === building);
+  const index = sites.findIndex((structure) => structure.id === siteId);
+  if (index < 0) return undefined;
+  if (building === 'dryer') {
+    return index === 0 ? handle.ghosts?.dryer ?? handle.spawn?.ghosts.dryer : undefined;
+  }
+  if (building === 'warehouse') {
+    return index === 0 ? handle.ghosts?.warehouse ?? handle.spawn?.ghosts.warehouse : undefined;
+  }
+  if (index === 0) return handle.ghosts?.hut ?? handle.spawn?.ghosts.hut;
+  return handle.ghosts?.siteHuts[index - 1];
 }
 
 function hideAll(world: World, proxies: Map<string, OutlineProxy>): void {

@@ -1,16 +1,28 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { collectGrassInstances } from '../src/mocup/blockout/grassField';
+import {
+  GROUND_WEAR_DISK,
+  resetGroundWear,
+  stampGroundWearSegment,
+} from '../src/mocup/blockout/groundWear';
 import { grassCover } from '../src/mocup/blockout/grassRelief';
 import {
   MEADOW_SCATTER_KINDS,
   collectMeadowScatter,
+  liveMeadowScatter,
   meadowScatterModel,
   packMeadowScatterInstances,
 } from '../src/mocup/blockout/meadowScatter';
 import { sampleValleyGroundLook } from '../src/mocup/blockout/valleyGroundLook';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
 
+const RUN = { deltaTime: 1 / 60, paused: false, pace: 1 };
+
 describe('valley meadow scatter', () => {
+  beforeEach(() => {
+    resetGroundWear();
+  });
+
   it('maps pebbles, bushes, stones and flowers to the r8 scatter models', () => {
     expect(MEADOW_SCATTER_KINDS).toEqual(['pebble', 'bush', 'stone', 'flower']);
     expect(meadowScatterModel('pebble').url).toBe('/models/r8-r2-cailloux.glb');
@@ -31,14 +43,17 @@ describe('valley meadow scatter', () => {
     }
   });
 
-  it('plants scatter only on meadow grass, never on dirt, paths or the river', () => {
+  it('plants scatter only on meadow grass, never on dirt, worn passages or the river', () => {
+    for (let pass = 0; pass < 14; pass += 1) {
+      stampGroundWearSegment(10, 8, 14, 8, RUN);
+    }
     const scatter = collectMeadowScatter(bakeValley());
     const near = (x: number, z: number) =>
       scatter.some((instance) => Math.hypot(instance.x - x, instance.z - z) < 0.35);
 
     expect(near(0, 0)).toBe(false);
     expect(near(-9, 0)).toBe(false);
-    expect(near(-2.6, -1.5)).toBe(false);
+    expect(near(12, 8)).toBe(false);
 
     for (const instance of scatter) {
       expect(grassCover(instance.x, instance.z)).toBeGreaterThan(0);
@@ -60,5 +75,24 @@ describe('valley meadow scatter', () => {
     expect(packed[5]).toBeCloseTo(0.8, 5);
     expect(packed[10]).toBeCloseTo(0.8, 5);
     expect(packed[35]).toBeCloseTo(1, 5);
+  });
+
+  it('filters cached meadow scatter by wear without rescanning the valley', () => {
+    const field = bakeValley();
+    const placed = collectMeadowScatter(field);
+    const target = placed.find((instance) => {
+      const radius = Math.hypot(instance.x, instance.z);
+      return radius > 10 && radius < GROUND_WEAR_DISK - 2;
+    });
+    expect(target).toBeDefined();
+
+    for (let pass = 0; pass < 14; pass += 1) {
+      stampGroundWearSegment(target!.x - 2, target!.z, target!.x + 2, target!.z, RUN);
+    }
+
+    const live = liveMeadowScatter(placed);
+    expect(live.length).toBeLessThan(placed.length);
+    expect(live.some((instance) => instance === target)).toBe(false);
+    expect(live.every((instance) => placed.includes(instance))).toBe(true);
   });
 });

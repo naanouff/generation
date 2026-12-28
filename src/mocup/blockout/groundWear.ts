@@ -1,0 +1,203 @@
+import { VALLEY_ORIGIN } from './valleyGraph';
+
+export const GROUND_WEAR_DISK = 30;
+const GRASS_CHUNK_SIZE = 10;
+export const GROUND_WEAR_ORIGIN = -GROUND_WEAR_DISK;
+export const GROUND_WEAR_CELL = 0.5;
+export const GROUND_WEAR_TEXTURE_SIZE = Math.round((GROUND_WEAR_DISK * 2) / GROUND_WEAR_CELL) + 1;
+export const GROUND_WEAR_RADIUS = 0.7;
+export const GROUND_WEAR_GRASS_THRESHOLD = 0.12;
+export const GROUND_WEAR_GRASS_RETURN = 0.06;
+export const GROUND_WEAR_UPLOAD_INTERVAL = 0.25;
+export const GROUND_WEAR_CHUNKS_PER_FRAME = 2;
+
+const DEPOSIT_PER_METER = 0.11;
+const DECAY_PER_SECOND = 1 / 180;
+const STAMP_STEP = GROUND_WEAR_CELL * 0.5;
+
+export type GroundWearClock = {
+  deltaTime: number;
+  paused: boolean;
+  pace: number;
+};
+
+const cells = new Float32Array(GROUND_WEAR_TEXTURE_SIZE * GROUND_WEAR_TEXTURE_SIZE);
+let dirty = false;
+let active = false;
+const dirtyChunks = new Set<string>();
+const grassBlocked = new Uint8Array(cells.length);
+let uploadAge = GROUND_WEAR_UPLOAD_INTERVAL;
+
+export function resetGroundWear(): void {
+  cells.fill(0);
+  grassBlocked.fill(0);
+  dirtyChunks.clear();
+  dirty = false;
+  active = false;
+  uploadAge = GROUND_WEAR_UPLOAD_INTERVAL;
+}
+
+export function sampleGroundWear(x: number, z: number): number {
+  if (!active) return 0;
+  if (Math.hypot(x, z) > GROUND_WEAR_DISK) return 0;
+  const gx = (x - GROUND_WEAR_ORIGIN) / GROUND_WEAR_CELL;
+  const gz = (z - GROUND_WEAR_ORIGIN) / GROUND_WEAR_CELL;
+  const x0 = Math.floor(gx);
+  const z0 = Math.floor(gz);
+  const x1 = x0 + 1;
+  const z1 = z0 + 1;
+  const tx = gx - x0;
+  const tz = gz - z0;
+  const a = cellAt(x0, z0);
+  const b = cellAt(x1, z0);
+  const c = cellAt(x0, z1);
+  const d = cellAt(x1, z1);
+  return mix(mix(a, b, tx), mix(c, d, tx), tz);
+}
+
+export function stampGroundWearSegment(
+  fromX: number,
+  fromZ: number,
+  toX: number,
+  toZ: number,
+  clock: GroundWearClock
+): void {
+  if (clock.paused) return;
+  const dist = Math.hypot(toX - fromX, toZ - fromZ);
+  if (dist < 1e-5) return;
+  const steps = Math.max(1, Math.ceil(dist / STAMP_STEP));
+  const amount = (DEPOSIT_PER_METER * dist) / steps;
+  for (let step = 0; step <= steps; step += 1) {
+    const t = step / steps;
+    stampDisk(fromX + (toX - fromX) * t, fromZ + (toZ - fromZ) * t, amount);
+  }
+}
+
+export function stepGroundWear(clock: GroundWearClock): boolean {
+  if (clock.paused || !active) return dirty;
+  const decay = DECAY_PER_SECOND * Math.max(0, clock.deltaTime) * Math.max(1, clock.pace);
+  if (decay <= 0) return dirty;
+  let changed = false;
+  for (let index = 0; index < cells.length; index += 1) {
+    const wear = cells[index] ?? 0;
+    if (wear <= 0) continue;
+    const next = Math.max(0, wear - decay);
+    if (next === wear) continue;
+    cells[index] = next;
+    changed = true;
+    markDirtyCell(index);
+  }
+  if (changed) dirty = true;
+  if (changed && cells.every((wear) => wear <= 0)) active = false;
+  return dirty;
+}
+
+export function packGroundWearTexture(): Uint8Array {
+  const packed = new Uint8Array(cells.length * 4);
+  for (let index = 0; index < cells.length; index += 1) {
+    const value = Math.round(Math.max(0, Math.min(1, cells[index] ?? 0)) * 255);
+    const offset = index * 4;
+    packed[offset] = value;
+    packed[offset + 1] = value;
+    packed[offset + 2] = value;
+    packed[offset + 3] = 255;
+  }
+  dirty = false;
+  return packed;
+}
+
+export function groundWearDirty(): boolean {
+  return dirty;
+}
+
+export function consumeGroundWearUpload(deltaTime: number): boolean {
+  uploadAge += Math.max(0, deltaTime);
+  if (!dirty || uploadAge < GROUND_WEAR_UPLOAD_INTERVAL) return false;
+  uploadAge = 0;
+  return true;
+}
+
+export function groundWearBlocksGrass(x: number, z: number): boolean {
+  if (!active) return false;
+  if (Math.hypot(x, z) > GROUND_WEAR_DISK) return false;
+  const ix = Math.round((x - GROUND_WEAR_ORIGIN) / GROUND_WEAR_CELL);
+  const iz = Math.round((z - GROUND_WEAR_ORIGIN) / GROUND_WEAR_CELL);
+  if (ix < 0 || iz < 0 || ix >= GROUND_WEAR_TEXTURE_SIZE || iz >= GROUND_WEAR_TEXTURE_SIZE) return false;
+  return (grassBlocked[iz * GROUND_WEAR_TEXTURE_SIZE + ix] ?? 0) === 1;
+}
+
+export function takeDirtyGrassChunks(
+  limit = Number.POSITIVE_INFINITY
+): Array<{ ix: number; iz: number }> {
+  const chunks: Array<{ ix: number; iz: number }> = [];
+  for (const key of dirtyChunks) {
+    if (chunks.length >= limit) break;
+    dirtyChunks.delete(key);
+    const [ixText, izText] = key.split(':');
+    chunks.push({ ix: Number(ixText), iz: Number(izText) });
+  }
+  return chunks;
+}
+
+function stampDisk(x: number, z: number, amount: number): void {
+  const radius = GROUND_WEAR_RADIUS;
+  const minX = Math.max(0, Math.floor((x - radius - GROUND_WEAR_ORIGIN) / GROUND_WEAR_CELL));
+  const maxX = Math.min(
+    GROUND_WEAR_TEXTURE_SIZE - 1,
+    Math.ceil((x + radius - GROUND_WEAR_ORIGIN) / GROUND_WEAR_CELL)
+  );
+  const minZ = Math.max(0, Math.floor((z - radius - GROUND_WEAR_ORIGIN) / GROUND_WEAR_CELL));
+  const maxZ = Math.min(
+    GROUND_WEAR_TEXTURE_SIZE - 1,
+    Math.ceil((z + radius - GROUND_WEAR_ORIGIN) / GROUND_WEAR_CELL)
+  );
+
+  for (let iz = minZ; iz <= maxZ; iz += 1) {
+    for (let ix = minX; ix <= maxX; ix += 1) {
+      const px = GROUND_WEAR_ORIGIN + ix * GROUND_WEAR_CELL;
+      const pz = GROUND_WEAR_ORIGIN + iz * GROUND_WEAR_CELL;
+      if (Math.hypot(px, pz) > GROUND_WEAR_DISK) continue;
+      const dist = Math.hypot(px - x, pz - z);
+      if (dist >= radius) continue;
+      const falloff = 1 - dist / radius;
+      const index = iz * GROUND_WEAR_TEXTURE_SIZE + ix;
+      const next = Math.min(1, (cells[index] ?? 0) + amount * falloff);
+      if (next === cells[index]) continue;
+      cells[index] = next;
+      dirty = true;
+      active = true;
+      markDirtyCell(index);
+    }
+  }
+}
+
+function markDirtyCell(index: number): void {
+  const wear = cells[index] ?? 0;
+  const wasBlocked = (grassBlocked[index] ?? 0) === 1;
+  const blocked = wasBlocked
+    ? wear > GROUND_WEAR_GRASS_RETURN
+      ? 1
+      : 0
+    : wear > GROUND_WEAR_GRASS_THRESHOLD
+      ? 1
+      : 0;
+  if (blocked === grassBlocked[index]) return;
+  grassBlocked[index] = blocked;
+  const ix = index % GROUND_WEAR_TEXTURE_SIZE;
+  const iz = Math.floor(index / GROUND_WEAR_TEXTURE_SIZE);
+  const worldX = GROUND_WEAR_ORIGIN + ix * GROUND_WEAR_CELL;
+  const worldZ = GROUND_WEAR_ORIGIN + iz * GROUND_WEAR_CELL;
+  dirtyChunks.add(`${Math.floor((worldX - VALLEY_ORIGIN) / GRASS_CHUNK_SIZE)}:${Math.floor((worldZ - VALLEY_ORIGIN) / GRASS_CHUNK_SIZE)}`);
+}
+
+function cellAt(ix: number, iz: number): number {
+  if (ix < 0 || iz < 0 || ix >= GROUND_WEAR_TEXTURE_SIZE || iz >= GROUND_WEAR_TEXTURE_SIZE) return 0;
+  const x = GROUND_WEAR_ORIGIN + ix * GROUND_WEAR_CELL;
+  const z = GROUND_WEAR_ORIGIN + iz * GROUND_WEAR_CELL;
+  if (Math.hypot(x, z) > GROUND_WEAR_DISK) return 0;
+  return cells[iz * GROUND_WEAR_TEXTURE_SIZE + ix] ?? 0;
+}
+
+function mix(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}

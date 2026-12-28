@@ -1,6 +1,8 @@
 import { TriangleNavMesh } from '@naanouff/w3dts-navmesh';
 import { describe, expect, it } from 'vitest';
 import { createColony } from '../src/game/colony';
+import { World } from '@naanouff/w3dts-core';
+import { createValleyNavRuntime, spawnCampNavSurface } from '../src/mocup/navRuntime';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
 import {
   createNavSpatialGrid,
@@ -71,5 +73,42 @@ describe('nav spatial grid', () => {
     const after = nearestCampNavPoint(tree!.position.x, tree!.position.z);
     expect(after).not.toBe(first);
     expect(nearestCampNavPoint(tree!.position.x, tree!.position.z)).toBe(after);
+  });
+
+  it('keeps the same nav obstacle key when a construction site becomes standing', () => {
+    const colony = createColony(1);
+    const site = {
+      ...colony,
+      structures: [
+        ...colony.structures,
+        {
+          id: 'hut:2',
+          kind: 'hut',
+          position: { x: -7.5, z: -8.5 },
+          yaw: 0,
+          state: 'site' as const,
+          buildPoints: 1,
+        },
+      ],
+    };
+    const standing = {
+      ...site,
+      structures: site.structures.map((structure) =>
+        structure.id === 'hut:2' ? { ...structure, state: 'standing' as const, buildPoints: undefined } : structure
+      ),
+    };
+
+    expect(navObstacleKey(standing)).toBe(navObstacleKey(site));
+  });
+
+  it('records the opening obstacle key so the first follow does not rebake the camp mesh', () => {
+    const field = bakeValley();
+    const colony = createColony(1);
+    const world = new World();
+    const runtime = createValleyNavRuntime(field);
+    spawnCampNavSurface(world, field, runtime, colony);
+
+    expect(runtime.obstacleKey).toBe(navObstacleKey(colony));
+    expect(runtime.mesh).not.toBeNull();
   });
 });

@@ -54,6 +54,7 @@ export type Colony = {
   pauseReason: PauseReason;
   people: Person[];
   structures: StructureInstance[];
+  structureSerials: Record<string, number>;
   resourceNodes: ResourceNodeInstance[];
   priorityNodeId: string | null;
   assignments: Assignments;
@@ -91,6 +92,7 @@ export function createColony(seed: number): Colony {
       job: null,
     })),
     structures: createInitialStructures(),
+    structureSerials: { hut: 1 },
     resourceNodes: createValleyResourceNodes(),
     priorityNodeId: null,
     assignments: emptyAssignments(),

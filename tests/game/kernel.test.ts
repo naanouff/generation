@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_DAY_SECONDS } from '../../src/game/clock';
-import { createColony, stocksOf } from '../../src/game/colony';
+import { assignJob, createColony, stocksOf, withStocks } from '../../src/game/colony';
 import { dispatchCommand, stepGame } from '../../src/game/kernel/runner';
+import { startConstruction } from '../../src/game/construction';
+import { setPlacementTerrain } from '../../src/game/systems/placement';
 import { createGame, tickGame } from '../../src/game/step';
 
 describe('simulation kernel', () => {
@@ -46,6 +48,67 @@ describe('simulation kernel', () => {
 
     expect(ticked.day).toBe(stepped.colony.day);
     expect(stocksOf(ticked).fresh).toBeCloseTo(stocksOf(stepped.colony).fresh, 5);
+  });
+
+  it('starts a new seed when restart is requested without a seed', () => {
+    const colony = createGame(7);
+    const restarted = dispatchCommand(colony, { type: 'restart' }).colony;
+
+    expect(restarted.seed).not.toBe(colony.seed);
+    expect(restarted.day).toBe(colony.day);
+  });
+
+  it('replays the same seed when restart is given that seed', () => {
+    const colony = createGame(7);
+    const restarted = dispatchCommand({ ...colony, day: 12 }, { type: 'restart', seed: 7 }).colony;
+
+    expect(restarted.seed).toBe(7);
+    expect(restarted.coldSnap.startDay).toBe(colony.coldSnap.startDay);
+  });
+
+  it('emits buildingCompleted when the first of two open sites stands', () => {
+    setPlacementTerrain({
+      heightAt: () => 1,
+      riverDistance: () => 20,
+      onCampBank: () => true,
+    });
+    let colony = withStocks(createGame(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
+    colony = startConstruction(colony, 'hut', { x: -7.5, z: -8.5, yaw: 0 });
+    colony = startConstruction(colony, 'hut', { x: -9.2, z: 8.4, yaw: 0 });
+    colony = assignJob(colony, 'building', 4);
+    colony = {
+      ...colony,
+      structures: colony.structures.map((structure) =>
+        structure.id === 'hut:2' ? { ...structure, buildPoints: 3.9 } : structure
+      ),
+    };
+
+    const result = stepGame(colony, GAME_DAY_SECONDS * (1 / 24));
+    const standing = result.colony.structures.filter(
+      (structure) => structure.kind === 'hut' && structure.state === 'standing'
+    );
+    const remaining = result.colony.structures.filter((structure) => structure.state === 'site');
+
+    expect(standing).toHaveLength(3);
+    expect(remaining).toHaveLength(1);
+    expect(result.events.some((event) => event.type === 'buildingCompleted' && event.kind === 'hut')).toBe(
+      true
+    );
+  });
+
+  it('ignores a speed command while a dilemma is waiting for a choice', () => {
+    const colony = {
+      ...createColony(7),
+      paused: true,
+      pauseReason: 'event' as const,
+      coldSnap: { startDay: 8, announced: true, choice: null },
+    };
+
+    const result = dispatchCommand(colony, { type: 'speed', speed: 4 });
+
+    expect(result.colony.paused).toBe(true);
+    expect(result.colony.speed).toBe(colony.speed);
+    expect(result.colony.pauseReason).toBe('event');
   });
 
   it('applies an eventChoice command and resumes after a dilemma', () => {

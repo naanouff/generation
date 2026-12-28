@@ -46,13 +46,6 @@ fn valley_tache(value: f32, threshold: f32, softness: f32) -> f32 {
     return valley_smoothstep(threshold, threshold + softness, value);
 }
 
-fn valley_dist_seg(p: vec2<f32>, a: vec2<f32>, b: vec2<f32>) -> f32 {
-    let ab = b - a;
-    let denom = max(dot(ab, ab), 1e-6);
-    let t = clamp(dot(p - a, ab) / denom, 0.0, 1.0);
-    return length(p - (a + ab * t));
-}
-
 fn valley_river_hit(p: vec2<f32>) -> vec2<f32> {
     var best = 1e6;
     var best_t = 0.0;
@@ -123,21 +116,9 @@ fn valley_river_water_height(p: vec2<f32>) -> f32 {
     return mix(2.28, 1.92, valley_river_hit(p).y);
 }
 
-fn valley_path_dist(p: vec2<f32>) -> f32 {
-    var best = 1e6;
-    best = min(best, valley_dist_seg(p, vec2<f32>(-1.2, -0.6), vec2<f32>(-2.6, -1.5)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(-2.6, -1.5), vec2<f32>(-4.2, -2.4)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(1.2, -0.5), vec2<f32>(2.8, -1.2)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(2.8, -1.2), vec2<f32>(4.6, -1.8)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(0.4, 1.3), vec2<f32>(0.9, 2.8)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(0.9, 2.8), vec2<f32>(1.4, 4.4)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(-1.15, 0.95), vec2<f32>(-1.3, 1.1)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(-1.3, 1.1), vec2<f32>(-2.6, 2.2)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(1.15, 0.95), vec2<f32>(1.9, 1.6)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(1.9, 1.6), vec2<f32>(2.8, 2.4)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(-1.4, 0.15), vec2<f32>(-3.4, 0.2)));
-    best = min(best, valley_dist_seg(p, vec2<f32>(-3.4, 0.2), vec2<f32>(-5.4, 0.1)));
-    return best;
+fn valley_wear_uv(world_pos: vec3<f32>) -> vec2<f32> {
+    let cell = (world_pos.xz + vec2<f32>(30.0, 30.0)) / 0.5;
+    return clamp((cell + vec2<f32>(0.5, 0.5)) / 121.0, vec2<f32>(0.0, 0.0), vec2<f32>(1.0, 1.0));
 }
 
 fn valley_lobe(p: vec2<f32>, center: vec2<f32>, radius: f32, bite: f32) -> f32 {
@@ -159,7 +140,7 @@ fn valley_door_wear(p: vec2<f32>) -> f32 {
     return 1.0 - valley_smoothstep(0.35, 1.50, nearest);
 }
 
-fn valley_ground_masks(p: vec2<f32>) -> ValleyGroundMasks {
+fn valley_ground_masks(p: vec2<f32>, wear: f32) -> ValleyGroundMasks {
     let warp = valley_fbm(p * 0.11);
     let fine_n = valley_fbm(p * 0.27);
     let patch_n = valley_fbm(p * 0.82);
@@ -189,15 +170,15 @@ fn valley_ground_masks(p: vec2<f32>) -> ValleyGroundMasks {
     masks.village = worn * away_from_bank * (1.0 - grass_in_clearing * (1.0 - fire_core) * 0.94);
     masks.earth_stain = valley_tache(valley_fbm((p + vec2<f32>(-1.0, 2.0)) * 0.82), 0.06, 0.12);
 
-    let path_width = 0.42 + 0.30 * valley_fire_wear(p) + 0.16 * valley_door_wear(p) + warp * 0.10 + fine_n * 0.16;
-    let ribbon = 1.0 - valley_smoothstep(path_width, path_width + 0.10, valley_path_dist(p));
+    let boosted = min(1.0, wear * (1.0 + 0.90 * valley_fire_wear(p) + 0.20 * valley_door_wear(p)));
+    let ribbon = valley_smoothstep(0.16, 0.28, boosted);
     let path_stain = 0.78 + 0.22 * valley_tache(valley_fbm(p * 0.53), -0.08, 0.15);
     masks.path = ribbon * path_stain;
     return masks;
 }
 
-fn valley_ground_height(p: vec2<f32>) -> f32 {
-    let masks = valley_ground_masks(p);
+fn valley_ground_height(p: vec2<f32>, wear: f32) -> f32 {
+    let masks = valley_ground_masks(p, wear);
     var height = 0.0;
     height = height + masks.dark_tache * 0.024;
     height = height + masks.light_tache * (1.0 - masks.dark_tache) * 0.036;
@@ -208,9 +189,9 @@ fn valley_ground_height(p: vec2<f32>) -> f32 {
     return height;
 }
 
-fn valley_ground_look(world_pos: vec3<f32>, weather_wet: f32, weather_snow: f32) -> vec4<f32> {
+fn valley_ground_look(world_pos: vec3<f32>, weather_wet: f32, weather_snow: f32, wear: f32) -> vec4<f32> {
     let p = world_pos.xz;
-    let masks = valley_ground_masks(p);
+    let masks = valley_ground_masks(p, wear);
     let macro_n = valley_fbm(p * 0.055);
     let fine_n = valley_fbm(p * 0.27);
 
@@ -254,12 +235,12 @@ fn valley_ground_look(world_pos: vec3<f32>, weather_wet: f32, weather_snow: f32)
     return vec4<f32>(color, 1.0);
 }
 
-fn valley_ground_normal(world_pos: vec3<f32>, base_normal: vec3<f32>) -> vec3<f32> {
+fn valley_ground_normal(world_pos: vec3<f32>, base_normal: vec3<f32>, wear: f32, wear_x: f32, wear_z: f32) -> vec3<f32> {
     let p = world_pos.xz;
     let eps = 0.05;
-    let height = valley_ground_height(p);
-    let height_x = valley_ground_height(p + vec2<f32>(eps, 0.0));
-    let height_z = valley_ground_height(p + vec2<f32>(0.0, eps));
+    let height = valley_ground_height(p, wear);
+    let height_x = valley_ground_height(p + vec2<f32>(eps, 0.0), wear_x);
+    let height_z = valley_ground_height(p + vec2<f32>(0.0, eps), wear_z);
     let bump = normalize(vec3<f32>(-(height_x - height) / eps, 1.0, -(height_z - height) / eps));
     let geo = normalize(base_normal);
     return normalize(mix(geo, normalize(geo + bump - vec3<f32>(0.0, 1.0, 0.0)), 0.94));

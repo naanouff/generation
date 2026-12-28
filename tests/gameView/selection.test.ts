@@ -65,8 +65,77 @@ describe('valley selection targets', () => {
     const colony = applyCommand(createColony(1), { type: 'build', kind: 'hut', ...hutPose });
     const ids = selectableTargets({ ...colony, hour: 10 }).map(targetId);
 
-    expect(ids).toContain('site');
-    expect(ids).not.toContain('hut:2');
+    expect(ids).toContain('hut:2');
+    expect(ids).not.toContain('site');
+  });
+
+  it('selects every standing dryer, warehouse and open site by structure id', () => {
+    setPlacementTerrain({
+      heightAt: () => 1,
+      riverDistance: () => 20,
+      onCampBank: () => true,
+    });
+    const colony = {
+      ...createColony(1),
+      hour: 10,
+      structures: [
+        ...createColony(1).structures,
+        {
+          id: 'dryer:0',
+          kind: 'dryer',
+          position: { x: -9.2, z: 8.4 },
+          yaw: 0,
+          state: 'standing' as const,
+        },
+        {
+          id: 'dryer:1',
+          kind: 'dryer',
+          position: { x: 8.2, z: 7.6 },
+          yaw: 0,
+          state: 'standing' as const,
+        },
+        {
+          id: 'warehouse:0',
+          kind: 'warehouse',
+          position: { x: -6.5, z: -9 },
+          yaw: 0,
+          state: 'standing' as const,
+        },
+        {
+          id: 'warehouse:1',
+          kind: 'warehouse',
+          position: { x: 7.4, z: -8.8 },
+          yaw: 0,
+          state: 'standing' as const,
+        },
+        {
+          id: 'hut:2',
+          kind: 'hut',
+          position: { x: -7.5, z: -8.5 },
+          yaw: 0,
+          state: 'site' as const,
+          buildPoints: 0,
+        },
+        {
+          id: 'hut:3',
+          kind: 'hut',
+          position: { x: 6.8, z: -10.4 },
+          yaw: 0,
+          state: 'site' as const,
+          buildPoints: 0,
+        },
+      ],
+    };
+    const ids = selectableTargets(colony).map(targetId);
+
+    expect(ids).toContain('dryer:0');
+    expect(ids).toContain('dryer:1');
+    expect(ids).toContain('warehouse:0');
+    expect(ids).toContain('warehouse:1');
+    expect(ids).toContain('hut:2');
+    expect(ids).toContain('hut:3');
+    expect(isTargetSelectable(colony, { kind: 'dryer', id: 'dryer:1' })).toBe(true);
+    expect(isTargetSelectable(colony, { kind: 'site', id: 'hut:3' })).toBe(true);
   });
 });
 
@@ -122,7 +191,7 @@ describe('inspect view projection', () => {
       onCampBank: () => true,
     });
     const building = applyCommand(colony, { type: 'build', kind: 'hut', ...hutPose });
-    const site = selectInspectView(building, { kind: 'site' });
+    const site = selectInspectView(building, { kind: 'site', id: 'hut:2' });
     expect(site?.kind).toBe('site');
     if (site?.kind === 'site') {
       expect(site.building).toBe('hut');
@@ -171,7 +240,7 @@ describe('inspect view projection', () => {
       expect(blocked.canIncrement).toBe(false);
     }
 
-    const dryer = selectInspectView(withDryerBuilt(createColony(3)), { kind: 'dryer' });
+    const dryer = selectInspectView(withDryerBuilt(createColony(3)), { kind: 'dryer', id: 'dryer' });
     expect(dryer?.kind).toBe('dryer');
     if (dryer?.kind === 'dryer') {
       expect(dryer.standing).toBe(true);

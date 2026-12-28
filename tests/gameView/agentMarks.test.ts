@@ -25,6 +25,7 @@ function person(
       job: view.activity === 'idle' || view.activity === 'sleep' || view.activity === 'hidden' ? null : view.activity,
       hutIndex: null,
       hutSlot: 0,
+      health: 100,
       ...view,
     },
   };

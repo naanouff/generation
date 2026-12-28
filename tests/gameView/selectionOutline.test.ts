@@ -31,7 +31,40 @@ describe('valley selection outline subjects', () => {
       onCampBank: () => true,
     });
     const building = applyCommand(colony, { type: 'build', kind: 'hut', x: -7.5, z: -8.5, yaw: 0 });
-    expect(outlineSubject(building, { kind: 'site' })).toEqual({ kind: 'ghost', building: 'hut' });
+    expect(outlineSubject(building, { kind: 'site', id: 'hut:2' })).toEqual({
+      kind: 'ghost',
+      building: 'hut',
+      id: 'hut:2',
+    });
+
+    const twoDryers = {
+      ...colony,
+      structures: [
+        ...colony.structures,
+        {
+          id: 'dryer:0',
+          kind: 'dryer',
+          position: { x: -9.2, z: 8.4 },
+          yaw: 0,
+          state: 'site' as const,
+          buildPoints: 0,
+        },
+        {
+          id: 'dryer:1',
+          kind: 'dryer',
+          position: { x: 8.2, z: 7.6 },
+          yaw: 0,
+          state: 'site' as const,
+          buildPoints: 0,
+        },
+      ],
+    };
+    expect(outlineSubject(twoDryers, { kind: 'site', id: 'dryer:1' })).toEqual({
+      kind: 'ghost',
+      building: 'dryer',
+      id: 'dryer:1',
+    });
+    expect(outlineSubject(twoDryers, { kind: 'dryer', id: 'dryer:1' })).toBeNull();
   });
 
   it('keeps the selected stroke when the same object is hovered, and highlights a different hover', () => {

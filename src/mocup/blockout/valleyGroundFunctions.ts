@@ -21,7 +21,7 @@ export async function registerValleyGroundFunctions(engine: Engine): Promise<voi
   await compiler.functionLibrary.registerModule(
     'valley_ground_functions',
     '/shaders/shared/valley_ground_functions.wgsl',
-    ['valley_ground_look', 'valley_ground_normal']
+    ['valley_ground_look', 'valley_ground_normal', 'valley_wear_uv']
   );
   await compiler.functionLibrary.registerModule(
     'valley_grass_trample',

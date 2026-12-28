@@ -6,7 +6,7 @@ import { spawnDraftHelper, type DraftHelperHandle } from '../blockout/draftHelpe
 import { type GrassLodHandle } from '../blockout/grassField';
 import { spawnCampHuts } from '../blockout/hutModels';
 import { buildInhabitants } from '../blockout/inhabitants';
-import { spawnMeadowScatter } from '../blockout/meadowScatter';
+import { spawnMeadowScatter, type MeadowScatterHandle } from '../blockout/meadowScatter';
 import { prefetchCampModels } from '../blockout/modelPrefetch';
 import { spawnCampDryer, spawnCampProps } from '../blockout/propModels';
 import { spawnRainPuddles, type RainPuddleHandle } from '../blockout/rainPuddles';
@@ -36,6 +36,7 @@ export type ValleySceneHandles = {
   world: World;
   field: ValleyHeightfield;
   grassLod: GrassLodHandle;
+  meadowScatter: MeadowScatterHandle;
   navRuntime: ValleyNavRuntime;
   weatherPrecip: WeatherPrecipHandle;
   rainPuddles: RainPuddleHandle;
@@ -84,7 +85,7 @@ export async function buildValleyWorld(
     params.engine.webGPUContext.device,
     field
   );
-  await spawnMeadowScatter(
+  const meadowScatter = await spawnMeadowScatter(
     params.scene,
     params.world,
     params.resourceManager,
@@ -178,6 +179,7 @@ export async function buildValleyWorld(
   if (!fireHandle) {
     throw new Error('Le foyer du camp est introuvable.');
   }
+  const dynamicStructures = createDynamicStructures();
   const selectionOutlines = spawnSelectionOutlines({
     scene: params.scene,
     world: params.world,
@@ -188,6 +190,8 @@ export async function buildValleyWorld(
     dryer: dryerHandle.node,
     fire: fireHandle.node,
     ghosts: { hut: campGhost.hut, dryer: campGhost.dryer, warehouse: campGhost.warehouse },
+    ghostHandle: campGhost,
+    dynamicStructures,
     posts: selectionMarks.posts,
     inhabitants: inhabitantEntities,
     resourceNodes,
@@ -197,6 +201,7 @@ export async function buildValleyWorld(
     world: params.world,
     field,
     grassLod: valley.grass,
+    meadowScatter,
     navRuntime,
     weatherPrecip,
     rainPuddles,
@@ -211,7 +216,7 @@ export async function buildValleyWorld(
     inhabitantEntities,
     fireY: camp.fireY,
     resourceNodes,
-    dynamicStructures: createDynamicStructures(),
+    dynamicStructures,
     valleyTrees,
   };
 }

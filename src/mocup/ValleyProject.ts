@@ -7,6 +7,8 @@ import {
   type System,
 } from '@naanouff/w3dts-core';
 import { initializeParticleEmitters } from '@naanouff/w3dts-particles';
+import { resetGroundWear } from './blockout/groundWear';
+import { resetValleyPathMask } from './blockout/groundWearGpu';
 import { resetMaterialCache } from './blockout/materials';
 import { resetUploadedPropCache } from './blockout/propModels';
 import type { GrassLodHandle } from './blockout/grassField';
@@ -192,7 +194,10 @@ export class ValleyProject extends LitAbstractProject {
 
   public createNavSystems(engine: Engine): System[] {
     if (!this.navRuntime) return [];
-    return createValleyNavSystems(this.navRuntime, engine, this.env.resourceManager);
+    return createValleyNavSystems(this.navRuntime, engine, this.env.resourceManager, {
+      grassLod: this.grassLod,
+      meadowScatter: this.scene?.meadowScatter ?? null,
+    });
   }
 
   public isColonyPaused(): boolean {
@@ -385,6 +390,8 @@ export class ValleyProject extends LitAbstractProject {
     await super.initializeScene(params);
     resetMaterialCache();
     resetUploadedPropCache();
+    resetGroundWear();
+    resetValleyPathMask();
     this.env.engine = params.engine as Engine;
     this.env.resourceManager = params.resourceManager;
     const particleGraph = await loadValleyShaderGraphs(this.env.engine);

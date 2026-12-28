@@ -170,4 +170,47 @@ describe('3D construction draft helper', () => {
     expect(world.getComponent(ghosts.draftHut.entityId, RenderableComponent)?.visible).toBe(false);
     expect(world.getComponent(ghosts.hut.entityId, RenderableComponent)?.visible).toBe(true);
   });
+
+  it('shows a ghost for every open construction site', async () => {
+    setConstructionGhostGraph({ id: 'ConstructionGhostPBR', nodes: [], connections: [] } as unknown as ShaderGraph);
+    const world = new World();
+    const scene = new Scene(world);
+    const field = bakeValley();
+    const ghosts = await spawnCampGhosts(scene, world, fakeResources(), field);
+
+    ghosts.setSites([
+      { kind: 'hut', progress: 0.2, x: 4, z: 4, yaw: 0 },
+      { kind: 'hut', progress: 0, x: 8, z: -6, yaw: 0.3 },
+    ]);
+
+    const visibleHuts = [ghosts.hut, ...ghosts.siteHuts].filter(
+      (node) => world.getComponent(node.entityId, RenderableComponent)?.visible
+    );
+    expect(visibleHuts).toHaveLength(2);
+    expect(world.getComponent(visibleHuts[0]!.entityId, TransformComponent)?.position[0]).toBeCloseTo(4);
+    expect(world.getComponent(visibleHuts[1]!.entityId, TransformComponent)?.position[0]).toBeCloseTo(8);
+  });
+
+  it('keeps a distinct ghost for each open dryer site, addressed by structure id', async () => {
+    setConstructionGhostGraph({ id: 'ConstructionGhostPBR', nodes: [], connections: [] } as unknown as ShaderGraph);
+    const world = new World();
+    const scene = new Scene(world);
+    const field = bakeValley();
+    const ghosts = await spawnCampGhosts(scene, world, fakeResources(), field);
+
+    ghosts.setSites([
+      { id: 'dryer:0', kind: 'dryer', progress: 0.1, x: 3, z: 3, yaw: 0 },
+      { id: 'dryer:1', kind: 'dryer', progress: 0, x: 9, z: -4, yaw: 0.2 },
+    ]);
+
+    const first = ghosts.siteGhosts.get('dryer:0');
+    const second = ghosts.siteGhosts.get('dryer:1');
+    expect(first).toBeDefined();
+    expect(second).toBeDefined();
+    expect(first).not.toBe(second);
+    expect(world.getComponent(first!.entityId, RenderableComponent)?.visible).toBe(true);
+    expect(world.getComponent(second!.entityId, RenderableComponent)?.visible).toBe(true);
+    expect(world.getComponent(first!.entityId, TransformComponent)?.position[0]).toBeCloseTo(3);
+    expect(world.getComponent(second!.entityId, TransformComponent)?.position[0]).toBeCloseTo(9);
+  });
 });

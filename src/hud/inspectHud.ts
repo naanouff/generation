@@ -32,8 +32,8 @@ export function paintInspect(
 export function inspectStructureKey(view: InspectView): string {
   if (view.kind === 'agent') return `agent:${view.id}:${view.openPost ?? ''}`;
   if (view.kind === 'hut') return `hut:${view.index}:${view.standing}:${view.canBuild}`;
-  if (view.kind === 'dryer') return `dryer:${view.standing}:${view.canBuild}`;
-  if (view.kind === 'warehouse') return 'warehouse';
+  if (view.kind === 'dryer') return `${view.id}:${view.standing}:${view.canBuild}`;
+  if (view.kind === 'warehouse') return view.id;
   if (view.kind === 'site') return `site:${view.siteId}:${view.building}`;
   if (view.kind === 'fire') return 'fire';
   if (view.kind === 'node') return `node:${view.id}:${view.canPrioritize}`;

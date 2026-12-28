@@ -1,6 +1,6 @@
 # Étape 2 — Spécification
 
-**Statut :** ouverte, saison jouable, sélection livrée (`SEL`), modèle de données livré (`MOD`), placement libre et gisements livrés (`PLG`), correctif de performance livré (`PFB`), orientation des chantiers livrée (`OCH`), rejouabilité encore faible (`MGP-6`)  
+**Statut :** ouverte, saison jouable, `PLG` / `PFB` / `OCH` / `TCH` / `ICA` / `BAN` livrés, rejouabilité encore faible (`MGP-6`), gameplay trop contemplatif après la relecture du 28 déc. 2026  
 **Cadrage :** [cadrage.md](cadrage.md)  
 **Roadmap :** [roadmap.md](roadmap.md)  
 **Sprint :** [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md)  
@@ -11,6 +11,7 @@
 **Orientation des chantiers :** [gameplay/orientation-chantier.md](gameplay/orientation-chantier.md), sprint [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md)  
 **Usure des chemins :** [gameplay/usure-chemins.md](gameplay/usure-chemins.md), sprint [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md)  
 **Icônes d’activité :** [gameplay/icones-activite.md](gameplay/icones-activite.md), sprint [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md)  
+**Banque d’animation :** [gameplay/banque-animation.md](gameplay/banque-animation.md), sprint [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md)  
 **Dossier :** [gameplay/](gameplay/README.md)
 
 La maquette DA de l’étape 1 est validée. Cette spécification dit quelles règles de jeu la maquette gameplay doit faire sentir. Les chiffres retenus vivent dans `src/game/balance.ts`. La faim redescend de 25 par jour quand la ration est couverte. Le froid redescend de 30. La chasse d’hiver tire entre 0 et 4.
@@ -151,7 +152,7 @@ La maquette est bonne si :
 
 ## Placement libre et gisements
 
-Le sprint `PLG` est livré. Le détail est dans [gameplay/placement-gisements.md](gameplay/placement-gisements.md) et [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md). L’orientation via un helper 3D sur la carte et l’annulation de construction sont livrées dans [gameplay/orientation-chantier.md](gameplay/orientation-chantier.md) (sprint [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md), `OCH`). L’usure des chemins par les habitants est spécifiée dans [gameplay/usure-chemins.md](gameplay/usure-chemins.md) (sprint [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md), `TCH`). Les icônes d’activité au-dessus des habitants sont livrées dans [gameplay/icones-activite.md](gameplay/icones-activite.md) (sprint [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md), `ICA`).
+Le sprint `PLG` est livré. Le détail est dans [gameplay/placement-gisements.md](gameplay/placement-gisements.md) et [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md). L’orientation via un helper 3D sur la carte et l’annulation de construction sont livrées dans [gameplay/orientation-chantier.md](gameplay/orientation-chantier.md) (sprint [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md), `OCH`). L’usure des chemins par les habitants est livrée dans [gameplay/usure-chemins.md](gameplay/usure-chemins.md) (sprint [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md), `TCH`). Les icônes d’activité au-dessus des habitants sont livrées dans [gameplay/icones-activite.md](gameplay/icones-activite.md) (sprint [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md), `ICA`). La banque d’animation, la locomotion à états et l’IK des mains sont livrées dans [gameplay/banque-animation.md](gameplay/banque-animation.md) (sprint [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md), `BAN`).
 
 La chasse reste un rendement de poste. La zone de déboisement dessinée attend une idée plus tard.
 

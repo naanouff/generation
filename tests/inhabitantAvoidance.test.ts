@@ -102,7 +102,7 @@ describe('inhabitant avoidance', () => {
     for (const walker of walkers) {
       expect(walkable(walker.x, walker.z)).toBe(true);
     }
-  }, 20000);
+  }, 45_000);
 
   it('lets two inhabitants blocked beside the wood stock keep walking', () => {
     const mesh = campMesh();

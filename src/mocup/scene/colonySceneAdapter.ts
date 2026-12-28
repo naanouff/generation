@@ -80,6 +80,7 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
         const node = colony.resourceNodes.find((entry) => entry.id === id);
         return node ? node.position : null;
       },
+      nodeKind: (id) => colony.resourceNodes.find((entry) => entry.id === id)?.kind ?? null,
     },
     view
   );

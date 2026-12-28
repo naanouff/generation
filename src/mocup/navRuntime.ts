@@ -43,6 +43,9 @@ import {
   reservedPathsFor,
 } from './navCrowdStep';
 import { NAV_ARRIVAL_RADIUS, NAV_WALK_SPEED, navWalkSpeed } from './navPace';
+import type { GrassLodHandle } from './blockout/grassField';
+import type { MeadowScatterHandle } from './blockout/meadowScatter';
+import { createGroundWearSystem } from './groundWearSystem';
 import { createGrassTrampleSystem, createInhabitantPoseSystem } from './navPoseSystem';
 
 export {
@@ -57,6 +60,11 @@ export type InhabitantDrive = {
   visible: boolean;
   destination: [number, number, number] | null;
   wander: boolean;
+  workClip?: string | null;
+  health?: number;
+  body?: string;
+  job?: string | null;
+  activity?: string;
 };
 
 export type ValleyNavRuntime = {
@@ -66,6 +74,7 @@ export type ValleyNavRuntime = {
   mesh: CampNavMeshBake | null;
   surfaceEntity: number | null;
   obstacleKey: string;
+  bakePending: string | null;
   planner: CampNavPlanner | null;
   pendingPlans: Map<number, number>;
   pendingSince: Map<number, number>;
@@ -92,6 +101,7 @@ export function createValleyNavRuntime(field: ValleyHeightfield): ValleyNavRunti
     mesh: null,
     surfaceEntity: null,
     obstacleKey: '',
+    bakePending: null,
     planner: null,
     pendingPlans: new Map(),
     pendingSince: new Map(),
@@ -132,10 +142,14 @@ export function setValleyPace(runtime: ValleyNavRuntime, gameSpeed: number, paus
 export function spawnCampNavSurface(
   world: World,
   field: ValleyHeightfield,
-  runtime?: ValleyNavRuntime
+  runtime?: ValleyNavRuntime,
+  colony?: import('../game/colony').Colony
 ): void {
-  const baked = bakeCampNavMesh(field);
-  if (runtime) runtime.mesh = baked;
+  const baked = bakeCampNavMesh(field, colony);
+  if (runtime) {
+    runtime.mesh = baked;
+    if (colony) runtime.obstacleKey = navObstacleKey(colony);
+  }
   const entity = world.createEntity();
   world.addComponent(entity, new TransformComponent());
   world.addComponent(
@@ -152,16 +166,19 @@ export function rebakeValleyNav(
   colony: import('../game/colony').Colony
 ): void {
   const key = navObstacleKey(colony);
+  applyPendingNavBake(world, runtime);
   if (key === runtime.obstacleKey && runtime.mesh) return;
-  runtime.obstacleKey = key;
-  const baked = bakeCampNavMesh(field, colony);
-  runtime.mesh = baked;
-  runtime.planner?.start(baked);
-  if (runtime.surfaceEntity === null) return;
-  const surface = world.getComponent(runtime.surfaceEntity, NavMeshSurfaceComponent);
-  if (!surface) return;
-  surface.vertices = baked.vertices;
-  surface.indices = baked.indices;
+  if (!runtime.obstacleKey && runtime.mesh) {
+    runtime.obstacleKey = key;
+    return;
+  }
+  if (runtime.bakePending === key) return;
+  runtime.bakePending = key;
+  if (runtime.planner?.requestBake) {
+    runtime.planner.requestBake(colony);
+    return;
+  }
+  applyNavBake(world, runtime, key, bakeCampNavMesh(field, colony));
 }
 
 export function attachInhabitantAgents(world: World, entities: readonly number[]): void {
@@ -181,8 +198,12 @@ export function setValleyNavDebug(
 
 export function createValleyNavSystems(
   runtime: ValleyNavRuntime,
-  _engine: Engine,
-  resourceManager?: ResourceManager | null
+  engine: Engine,
+  resourceManager?: ResourceManager | null,
+  wear?: {
+    grassLod?: GrassLodHandle | null;
+    meadowScatter?: MeadowScatterHandle | null;
+  }
 ): System[] {
   const translating = new Map<number, boolean>();
   if (!runtime.planner) runtime.planner = createCampNavPlanner();
@@ -196,8 +217,38 @@ export function createValleyNavSystems(
     createInhabitantPlacementGuardSystem(runtime),
     createInhabitantPoseSystem(runtime, translating),
     createGrassTrampleSystem(runtime, resourceManager ?? null),
+    createGroundWearSystem(
+      runtime,
+      resourceManager ?? null,
+      engine?.webGPUContext?.device ?? null,
+      wear?.grassLod ?? null,
+      wear?.meadowScatter ?? null
+    ),
     createNavDebugDrawSystem(() => runtime.debug, () => runtime.mesh),
   ];
+}
+
+function applyPendingNavBake(world: World, runtime: ValleyNavRuntime): void {
+  const baked = runtime.planner?.drainBake?.();
+  if (!baked || !runtime.bakePending) return;
+  applyNavBake(world, runtime, runtime.bakePending, baked);
+}
+
+function applyNavBake(
+  world: World,
+  runtime: ValleyNavRuntime,
+  key: string,
+  baked: CampNavMeshBake
+): void {
+  runtime.obstacleKey = key;
+  runtime.bakePending = null;
+  runtime.mesh = baked;
+  runtime.planner?.start(baked);
+  if (runtime.surfaceEntity === null) return;
+  const surface = world.getComponent(runtime.surfaceEntity, NavMeshSurfaceComponent);
+  if (!surface) return;
+  surface.vertices = baked.vertices;
+  surface.indices = baked.indices;
 }
 
 function createApplyCampNavPlanSystem(runtime: ValleyNavRuntime): System {

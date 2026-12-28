@@ -114,14 +114,21 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | -------- | ---- | ---- |
 | P0 | Spécifier population, besoins, stocks, construction, temps, pause, un événement | figée — [etape-2.md](etape-2.md), `src/game/balance.ts` |
 | P0 | Maquette gameplay : affecter, produire, construire, survivre une saison | saison ok — `MGP-6`, rejouabilité encore faible, [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md) |
-| P0 | Rendre la saison moins contemplative, pour donner envie de relancer | ouvert — relecture 2026-12-27 : le gameplay est trop contemplatif |
+| P0 | Rendre la saison moins contemplative, pour donner envie de relancer | ouvert — relectures 2026-12-27 et 2026-12-28 : le gameplay est trop contemplatif, y compris après `BAN` |
 | P0 | Placement libre des chantiers, gisements quantitatifs, pierre et entrepôt primitif | livré — `PLG`, [gameplay/placement-gisements.md](gameplay/placement-gisements.md), [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md) |
 | P0 | Corriger les chutes de FPS et les freezes post-`PLG` (navmesh `30 m`, syncs async, contours `world.generation`, masquage GPU) | livré — `PFB`, [gameplay/performance-boucle.md](gameplay/performance-boucle.md), [gameplay/sprint-performance-boucle.md](gameplay/sprint-performance-boucle.md) |
 | P1 | Helper 3D d’orientation sur la carte, validation et annulation des chantiers (clavier `R` / `Échap` en fallback) | livré — `OCH`, [gameplay/orientation-chantier.md](gameplay/orientation-chantier.md), [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md) |
-| P1 | Relier la terre du terrain aux chemins fortement empruntés par les habitants | spécifié — `TCH`, [gameplay/usure-chemins.md](gameplay/usure-chemins.md), [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md) |
+| P1 | Relier la terre du terrain aux chemins fortement empruntés par les habitants | livré — `TCH`, [gameplay/usure-chemins.md](gameplay/usure-chemins.md), [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md) |
 | P1 | Remplacer le prisme de poste par une icône, et ouvrir une mini-fiche au survol ou à la sélection | livré — `ICA`, [gameplay/icones-activite.md](gameplay/icones-activite.md), [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md) |
+| P1 | Banque d’animation commune et locomotion à états : marche, course, virage, attentes, gestes de cueillette et de bois | livré — `BAN`, [gameplay/banque-animation.md](gameplay/banque-animation.md), [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md) |
+| P1 | Couche IK des mains pour tenir hache et panier, outils provisoires | livré — dans `BAN`, [gameplay/banque-animation.md](gameplay/banque-animation.md) |
 | P1 | Stocks physiquement portés par les marcheurs, avec capacité individuelle | plus tard — hors `ICA` ; la mini-fiche lira le portage quand la règle existera |
-| P1 | Déporter `bakeCampNavMesh` hors du thread principal : la pose d’un chantier a encore mesuré ~`580 ms` à pas `0,25 m` | consigné — résidu `PFB`, hors de cette passe |
+| P1 | Déporter `bakeCampNavMesh` hors du thread principal : la pose d’un chantier a encore mesuré ~`580 ms` à pas `0,25 m` | livré — sommets évalués une fois, clé sans état, bake dans le worker |
+| P1 | Alléger l’usure du sol : cache d’herbe et de semis, hystérésis, envois de texture regroupés | livré — correctif `TCH` avant commit |
+| P1 | Corriger les cinq bugs hors tests : rejouer, ids, chantiers multiples, vitesse pendant un dilemme, hutte fantôme du navmesh | livré — analyse du 28 déc. 2026 |
+| P1 | Désigner chaque bâtiment par son id dans la sélection, les contours et la scène | livré — séchoir, entrepôt et chantier multiples |
+| P2 | Trajets qui évitent les autres habitants : coût pendant la recherche, délai en temps réel | plus tard — `P3` de l’analyse du 28 déc. 2026 |
+| P2 | `colonyView` et logements une fois par état, une seule vue par image | plus tard — `P4`, pas urgent à six habitants |
 | P0 | Sélectionner un habitant, un bâtiment ou un poste dans la vallée, lire sa fiche, agir | livré — `SEL`, contour d’un pixel d’écran et survol, [gameplay/selection.md](gameplay/selection.md), [gameplay/sprint-selection.md](gameplay/sprint-selection.md) |
 | P1 | Sélectionner les tas de bois et de nourriture | plus tard — hors première passe de sélection |
 | P0 | Ségréguer les systèmes et les rendre interopérables sur toute la pile avant l’ajout de systèmes complexes | livré — `MAS`, [gameplay/architecture-systemes.md](gameplay/architecture-systemes.md), [gameplay/sprint-architecture-systemes.md](gameplay/sprint-architecture-systemes.md) |

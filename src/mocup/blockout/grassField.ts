@@ -11,6 +11,7 @@ import { mat4, quat, vec3 } from 'gl-matrix';
 import { type Rgb } from '../palette';
 import { VALLEY_ORIGIN, VALLEY_WORLD_SIZE } from './valleyGraph';
 import { createGrassTuftMesh } from './grassMesh';
+import { groundWearBlocksGrass } from './groundWear';
 import { grassReliefHeight } from './grassRelief';
 import { sampleValleyGroundLook } from './valleyGroundLook';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
@@ -48,15 +49,21 @@ export type GrassLodHandle = {
   setDensity: (density: number) => void;
   setDrawDistance: (distance: number) => void;
   setWind: (enabled: boolean) => void;
+  syncWear: (chunks?: ReadonlyArray<{ ix: number; iz: number }>) => void;
 };
 
 type ChunkBatches = {
   chunk: GrassChunk;
+  source: GrassInstance[];
   near: InstancedMeshComponent;
   far: InstancedMeshComponent;
   nearBuffer: GPUBuffer;
   farBuffer: GPUBuffer;
 };
+
+export function liveGrassInstances(source: readonly GrassInstance[]): GrassInstance[] {
+  return source.filter((instance) => !groundWearBlocksGrass(instance.x, instance.z));
+}
 
 export function collectGrassInstances(field: ValleyHeightfield): GrassInstance[] {
   const instances: GrassInstance[] = [];
@@ -234,6 +241,7 @@ export function spawnGrassField(
     );
     batches.push({
       chunk,
+      source: chunk.instances,
       near: near.instanced,
       far: far.instanced,
       nearBuffer: near.buffer,
@@ -241,7 +249,10 @@ export function spawnGrassField(
     });
   }
 
+  const liveInstances = (batch: ChunkBatches): GrassInstance[] => liveGrassInstances(batch.source);
+
   const writeBatch = (batch: ChunkBatches): void => {
+    batch.chunk.instances = liveInstances(batch);
     const nearInstances = visible ? thinGrassInstances(batch.chunk.instances, density) : [];
     const farInstances = farGrassInstances(nearInstances);
     writeInstances(device, batch.nearBuffer, batch.near, nearInstances);
@@ -280,6 +291,15 @@ export function spawnGrassField(
     setWind(enabled: boolean) {
       material.properties.set('windStrength', grassWindStrength(enabled));
       resourceManager.updateMaterialUniforms(material);
+    },
+    syncWear(chunks) {
+      const keys = chunks
+        ? new Set(chunks.map((chunk) => `${chunk.ix}:${chunk.iz}`))
+        : null;
+      for (const batch of batches) {
+        if (keys && !keys.has(`${batch.chunk.ix}:${batch.chunk.iz}`)) continue;
+        writeBatch(batch);
+      }
     },
   };
   handle.syncLod(24);

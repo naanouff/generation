@@ -1,8 +1,6 @@
 import { TransformComponent, type Engine, type World } from '@naanouff/w3dts-core';
 import { mat4, vec4 } from 'gl-matrix';
 import {
-  activeConstructionSite,
-  standingCount,
   standingHousing,
   structureById,
   type Colony,
@@ -131,20 +129,11 @@ export function targetWorldPoint(
     if (!shelter) return null;
     return groundPoint(scene.field, shelter.x, shelter.z, 1.2);
   }
-  if (target.kind === 'dryer' || (target.kind === 'site' && activeConstructionSite(colony)?.kind === 'dryer')) {
-    const dryer = colony.structures.find((structure) => structure.kind === 'dryer');
-    if (!dryer) return null;
-    return groundPoint(scene.field, dryer.position.x, dryer.position.z, 0.8);
-  }
-  if (target.kind === 'warehouse' || (target.kind === 'site' && activeConstructionSite(colony)?.kind === 'warehouse')) {
-    const warehouse = colony.structures.find((structure) => structure.kind === 'warehouse');
-    if (!warehouse) return null;
-    return groundPoint(scene.field, warehouse.position.x, warehouse.position.z, 1.1);
-  }
-  if (target.kind === 'site') {
-    const site = colony.structures.find((structure) => structure.state === 'site');
-    if (!site) return null;
-    return groundPoint(scene.field, site.position.x, site.position.z, 1.2);
+  if (target.kind === 'dryer' || target.kind === 'warehouse' || target.kind === 'site') {
+    const structure = structureById(colony, target.id);
+    if (!structure) return null;
+    const height = target.kind === 'warehouse' || structure.kind === 'warehouse' ? 1.1 : structure.kind === 'dryer' ? 0.8 : 1.2;
+    return groundPoint(scene.field, structure.position.x, structure.position.z, height);
   }
   if (target.kind === 'fire') {
     const fire = structureById(colony, 'fire')?.position ?? CAMP_POINTS.fire;
@@ -209,8 +198,8 @@ function buildingPickVolume(
     return { x: hut.position.x, z: hut.position.z, half: HUT_PICK_HALF, height: HUT_PICK_HEIGHT };
   }
   if (target.kind === 'site') {
-    const site = colony.structures.find((structure) => structure.state === 'site');
-    if (!site) return null;
+    const site = structureById(colony, target.id);
+    if (!site || site.state !== 'site') return null;
     return {
       x: site.position.x,
       z: site.position.z,
@@ -218,14 +207,14 @@ function buildingPickVolume(
       height: draftAnchorHeight(site.kind),
     };
   }
-  if (target.kind === 'dryer' && standingCount(colony, 'dryer') > 0) {
-    const dryer = colony.structures.find((structure) => structure.kind === 'dryer' && structure.state === 'standing');
-    if (!dryer) return null;
+  if (target.kind === 'dryer') {
+    const dryer = structureById(colony, target.id);
+    if (!dryer || dryer.state !== 'standing') return null;
     return { x: dryer.position.x, z: dryer.position.z, half: 1.5, height: 1.8 };
   }
-  if (target.kind === 'warehouse' && standingCount(colony, 'warehouse') > 0) {
-    const warehouse = colony.structures.find((structure) => structure.kind === 'warehouse' && structure.state === 'standing');
-    if (!warehouse) return null;
+  if (target.kind === 'warehouse') {
+    const warehouse = structureById(colony, target.id);
+    if (!warehouse || warehouse.state !== 'standing') return null;
     return { x: warehouse.position.x, z: warehouse.position.z, half: 1.6, height: 2.4 };
   }
   if (target.kind === 'node') {

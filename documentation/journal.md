@@ -1975,6 +1975,27 @@ Validation : `pnpm check` vert, 91 fichiers / 401 tests Vitest verts, `pnpm buil
 
 Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. Icônes d’activité `ICA` spécifiées, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
 
+## 2026-12-28 — Spécification et préparation du sprint de banque d’animation (`BAN`)
+
+L’auteur dépose un rig Meshy de l’homme adulte, d’abord `Meshy_AI_Friendly_3D_Character_20261225_animate (1).glb`, puis `(2)` avec demi-tours, marches, courses et attentes. Décisions retenues ensuite : banque commune aux six corps, lecture dans la vallée, mapping bois = `Attack` et cueillette = `Collect_Object` / `Pull_Radish`, locomotion à états plutôt qu’un Animator Unity générique.
+
+Décisions consignées :
+
+- source `(2)`, même squelette de 56 os que les corps types ; le mesh Friendly ne remplace pas la DA ;
+- runtime sans mesh ni texture, clips en place seulement ; root motion, arc, combo et charge hors lecture ;
+- machine Wait / Turn / Locomote / Work, blend 1D selon la vitesse réelle, fondus ~`0,22–0,28 s` ;
+- travail à l’arrêt : `Attack`, `Collect_Object`, `Pull_Radish` ; pierre, chasse, séchoir, construction restent en Wait ;
+- `src/game/` inchangé ; tout le visuel reste dans w3dts.
+
+Consigné :
+
+- plan : [gameplay/banque-animation.md](gameplay/banque-animation.md) ;
+- sprint prêt à lancer sur `feature/etape-2-gameplay` : [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md) (`BAN-0` fait, `BAN-1` à `BAN-5` ouverts).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. Icônes d’activité `ICA` livrées. Banque d’animation `BAN` spécifiée, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
 ## 2026-12-28 — Livraison du sprint d’icônes d’activité (`ICA`)
 
 Livraison en TDD de `ICA-1` à `ICA-4` sur `feature/etape-2-gameplay`. Le prisme 3D disparaît. Un travailleur visible porte l’icône Lucide du poste, teintée. Le survol ou la sélection ouvre une mini-fiche : nom et action en cours. `src/game/` reste inchangé. Le portage attend toujours une passe de règle.
@@ -1992,4 +2013,108 @@ Validation : `pnpm check` vert, 93 fichiers / 410 tests Vitest verts, `pnpm buil
 
 ## État après ces échanges
 
-Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. Icônes d’activité `ICA` livrées. La vallée montre l’icône du poste à la place du repère de couleur. La vallée s’ouvre avec `pnpm dev`.
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. Icônes d’activité `ICA` livrées. Banque d’animation `BAN` spécifiée, sprint prêt à lancer. La vallée montre l’icône du poste à la place du repère de couleur. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Couche IK des mains dans le sprint `BAN`
+
+L’auteur ajoute une couche IK sur les avatars, a minima pour tenir un outil : hache, panier.
+
+Décisions consignées :
+
+- IK après le clip et le regard ; `solveTwoBoneIk` puis conversion en rotations d’os ;
+- bois : hache à deux mains ; cueillette : panier à une main ; enfants, nuit, inactifs, pierre, chasse, séchoir, construction : pas d’outil ;
+- outils provisoires d’étape 2 ; le portage simulé reste hors règle ;
+- ticket `BAN-5` ; la validation passe en `BAN-6`.
+
+Consigné : [gameplay/banque-animation.md](gameplay/banque-animation.md), [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. Icônes d’activité `ICA` livrées. Banque d’animation `BAN` spécifiée, sprint prêt à lancer, IK des mains comprise. La vallée montre l’icône du poste à la place du repère de couleur. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Livraison du sprint d’usure des chemins (`TCH`)
+
+Livraison en TDD de `TCH-1` à `TCH-4` sur `feature/etape-2-gameplay`. Les six rubans `PATHS` disparaissent. Au chargement, le camp garde sa clairière. Un passage visible dépose de la terre plus sombre que le sol du camp, chasse brins et semis, et recule si plus personne ne passe. La pause fige dépôt et recul. x2 / x4 suivent l’horloge comme la marche. `src/game/` reste inchangé.
+
+Livré :
+
+- carte : `src/mocup/blockout/groundWear.ts`, grille `0,5 m` sur le disque navmesh `30 m`, dépôt `0,11 / m`, rayon `0,70 m`, recul `1/180` par seconde × rythme ;
+- peinture : `pathMaskTexture` sur `ValleyGroundPBR` et `ValleyGrassPBR`, jumeau CPU dans `valleyGroundLook.ts` et `groundColor.ts` ;
+- sync : `src/mocup/groundWearSystem.ts` à côté du piétinement d’herbe ; herbe et semis réécrits au franchissement du seuil ;
+- flaques : semis plus sur d’anciens rubans, toujours sur la terre nue du camp.
+
+Essai live sous `pnpm dev` : plus de rubans au chargement ; usure sous les trajets ; herbe absente des cellules usées ; pause figée ; x4 ; pluie sur la terre nue du camp.
+
+Validation : `pnpm check` vert, 94 fichiers / 424 tests Vitest verts, `pnpm build` vert.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` livrée. Icônes d’activité `ICA` livrées. Banque d’animation `BAN` spécifiée, sprint prêt à lancer, IK des mains comprise. La vallée montre l’icône du poste à la place du repère de couleur. La terre d’usage suit les trajets des habitants. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Correctifs de l’analyse technique avant commit de `TCH`
+
+L’auteur demande de suivre l’ordre du rapport : usure du sol, cinq bugs, maillage de navigation, identité des bâtiments. Livraison en TDD sur `feature/etape-2-gameplay`, sans commit.
+
+- `P1` : matrices d’herbe et semis filtrés depuis un cache ; hystérésis `0,12` / `0,06` ; texture d’usure au plus toutes les `0,25 s` ; deux carrés d’herbe par image.
+- `B1` : Rejouer sans graine en ouvre une nouvelle ; une graine explicite rejoue la même partie.
+- `B2` : les ids de bâtiments ne sont plus réutilisés ; la scène replace un modèle dont l’id revient.
+- `B3` : plusieurs chantiers restent ouverts, le plus ancien avance, chaque fantôme s’affiche, `buildingCompleted` part dès qu’un chantier se dresse.
+- `B4` : une commande de vitesse ne relance plus le temps tant qu’un dilemme attend.
+- `B5` : le navmesh ne bloque plus la troisième hutte de `CAMP.shelters` ; les obstacles viennent des huttes de `Colony`.
+- `P2` : `navObstacleKey` ignore l’état site/standing ; la clé d’ouverture évite un second bake ; chaque sommet n’est testé qu’une fois ; le rebake suivant part dans le worker.
+- `A1` : séchoir, entrepôt et chantier se sélectionnent et se contourent par id. Chaque chantier ouvert a son fantôme ; la fiche d’inspection suit l’id du bâtiment.
+
+`P3` et `P4` restent consignés. `BAN` n’est pas commencé.
+
+Validation : `pnpm check` vert, 94 fichiers / 443 tests Vitest verts. Essai live sous `pnpm dev` : vallée à ~95 FPS, clic sur la hutte 1 ouvre la fiche.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` livrée, avec le correctif d’usure du sol. Icônes d’activité `ICA` livrées. Banque d’animation `BAN` spécifiée, sprint prêt à lancer, IK des mains comprise. Les bugs `B1` à `B5`, le maillage `P2` et l’identité des bâtiments `A1` sont corrigés. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Livraison du sprint de banque d’animation (`BAN`)
+
+Livraison en TDD de `BAN-1` à `BAN-6` sur `feature/etape-2-gameplay`, sans commit. Les six corps types restent les meshes. La banque Meshy est retargetée : marches, courses, virages, attentes, `Attack`, `Collect_Object`, `Pull_Radish`. La machine Wait / Turn / Locomote / Work mélange idle, marche et course, avec fondus. Un cueilleur affecté tient un panier ; un bûcheron affecté tient une hache. Enfants, nuit, inactifs et pierre n’ont pas d’outil. `src/game/` reste inchangé.
+
+Livré :
+
+- banque : source `documentation/mocup/models/friendly-3d-character-animate.glb`, runtime `public/models/anim-banque.glb` sans mesh ni texture, clips en place seulement ;
+- retarget : `retargetClip` sur les six binds, virages sans rotation `Hips`, `Walking` natif conservé ;
+- locomotion : `inhabitantLocomotion.ts`, blend 1D, fondu `0,25 s`, `Injured_Walk` sous santé 50 ;
+- vue : `PersonView.health`, `workClipFor`, drive avec action et `kind` de gisement, prefetch de la banque ;
+- pose : machine par habitant, mixer blend + fondu, pause figée ;
+- IK et outils : os de bras mémorisés au spawn, `solveTwoBoneIk` après le regard, primitives provisoires parentées à la main.
+
+Essai live sous `pnpm dev` : vallée à ~86–100 FPS ; six silhouettes des corps types ; cueilleur avec panier, enfants sans outil ; stocks de nourriture et de bois qui montent après affectation ; x4 puis pause figée ; clic hutte encore ouvert. `P3`, `P4` et `A2`–`A5` restent consignés.
+
+Validation : `pnpm check` vert, 100 fichiers / 464 tests Vitest verts, `pnpm build` vert.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` livrée, avec le correctif d’usure du sol. Icônes d’activité `ICA` livrées. Banque d’animation `BAN` livrée, IK des mains comprise. Les bugs `B1` à `B5`, le maillage `P2` et l’identité des bâtiments `A1` sont corrigés. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Relecture MGP-6 après BAN : la saison tient encore, trop contemplative
+
+Une saison a été jouée dans la vallée après `TCH`, `ICA` et `BAN`. Quatre postes dès le départ, x4, séchoir posé en automne, séchage, chasse d’hiver, ration au coup de froid, bois plutôt que séchoir quand le frais est vide.
+
+Bilan : printemps, six survivants, 0 ration, 3,4 bois, pas de naissance. Les enfants finissent faim 100 et santé 28. Même fin que le 27 décembre.
+
+Constats :
+
+- après l’affectation des quatre postes, la partie se regarde jusqu’au séchoir ;
+- le frais reste autour du stock de départ, puis tombe à 0 en hiver ;
+- la chasse d’hiver peut tirer 0, et le tas de nourriture ne se reconstitue pas ;
+- la santé baisse sans changer le travail ;
+- `BAN`, `ICA` et `TCH` rendent la vallée plus lisible, sans ajouter de décision.
+
+Décisions :
+
+- la boucle de saison tient encore ;
+- la rejouabilité ne donne toujours pas envie de relancer ;
+- le gameplay reste trop contemplatif ;
+- l’étape 2 reste ouverte ;
+- aucun système nouveau n’est codé sans choix de l’auteur.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. La vallée s’ouvre avec `pnpm dev`.

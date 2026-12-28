@@ -40,7 +40,9 @@ Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et gard
 - [corps-h-enfant.glb](corps-h-enfant.glb) — garçon enfant, échelle 0,72 ;
 - [corps-f-enfant.glb](corps-f-enfant.glb) — fille enfant, échelle 0,72.
 
-À l’arrêt, tous jouent `Short_Breathe_and_Look_Around`. En marche, `Walking`. Le clip de l’homme adulte est retargeté sur les cinq autres corps. Les GLB runtime des cinq autres corps ne gardent que `Walking`. Les GLB sortent tous vers 1,9 m : l’échelle rattrape l’âge. Copies runtime : `public/models/`.
+À l’arrêt, les attentes de la banque s’enchaînent. En marche, `Walking` natif reste une variante parmi les clips retargetés. Les GLB runtime des cinq autres corps ne gardent que `Walking`. Les GLB sortent tous vers 1,9 m : l’échelle rattrape l’âge. Copies runtime : `public/models/`.
+
+La source Meshy est [friendly-3d-character-animate.glb](friendly-3d-character-animate.glb). Le runtime [`public/models/anim-banque.glb`](../../../public/models/anim-banque.glb) ne garde ni mesh ni texture Friendly, seulement les clips joués. Les six corps types restent les meshes. Plan : [../../gameplay/banque-animation.md](../../gameplay/banque-animation.md). Sprint : [`BAN`](../../gameplay/sprint-banque-animation.md).
 
 Cible peinte : [../illustrations/README.md](../illustrations/README.md).  
 Budget runtime : [../illustrations/runtime/README.md](../illustrations/runtime/README.md).  

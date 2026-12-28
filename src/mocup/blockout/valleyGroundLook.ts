@@ -1,5 +1,6 @@
-import { CAMP, PATHS, RIVER } from '../layout';
+import { CAMP, RIVER } from '../layout';
 import { PALETTE, type Rgb } from '../palette';
+import { groundWearBlocksGrass, sampleGroundWear } from './groundWear';
 import { sampleRiverHit, sampleRiverWaterHeight } from './valleyElevation';
 
 const LIGHT_GRASS: Rgb = [0.40, 0.50, 0.16];
@@ -58,7 +59,13 @@ function valleyWetEarth(x: number, y: number, z: number): number {
 
 export function valleyGroundBlocksGrass(x: number, z: number): boolean {
   const masks = valleyGroundMasks(x, z);
-  return masks.clearing > 0.02 || masks.path > 0.12 || masks.bank > 0.22 || inCampPad(x, z);
+  return (
+    masks.clearing > 0.02 ||
+    masks.path > 0.12 ||
+    masks.bank > 0.22 ||
+    inCampPad(x, z) ||
+    groundWearBlocksGrass(x, z)
+  );
 }
 
 export function valleyGroundHoldsPuddle(x: number, z: number): boolean {
@@ -120,9 +127,11 @@ function valleyGroundMasks(x: number, z: number): ValleyGroundMasks {
   const clearing = worn * awayFromBank;
   const village = clearing * (1 - grassInClearing * (1 - fireCore) * 0.94);
 
-  const pathWidth =
-    0.42 + 0.30 * fireWear(x, z) + 0.16 * doorWear(x, z) + warp * 0.10 + fine * 0.16;
-  const ribbon = 1 - smoothstepRange(pathWidth, pathWidth + 0.10, pathDistance(x, z));
+  const wear = Math.min(
+    1,
+    sampleGroundWear(x, z) * (1 + 0.90 * fireWear(x, z) + 0.20 * doorWear(x, z))
+  );
+  const ribbon = smoothstepRange(0.16, 0.28, wear);
   const pathStain = 0.78 + 0.22 * tache(valleyFbm(x * 0.53, z * 0.53), -0.08, 0.15);
 
   return {
@@ -187,34 +196,6 @@ function doorWear(x: number, z: number): number {
   nearest = Math.min(nearest, Math.hypot(x - CAMP.foodStock.x, z - CAMP.foodStock.z));
   nearest = Math.min(nearest, Math.hypot(x - RIVER_LANDING.x, z - RIVER_LANDING.z));
   return 1 - smoothstepRange(0.35, 1.50, nearest);
-}
-
-function pathDistance(x: number, z: number): number {
-  let best = Number.POSITIVE_INFINITY;
-  for (const path of PATHS) {
-    for (let i = 0; i < path.length - 1; i += 1) {
-      const a = path[i];
-      const b = path[i + 1];
-      if (!a || !b) continue;
-      best = Math.min(best, distanceToSegment(x, z, a.x, a.z, b.x, b.z));
-    }
-  }
-  return best;
-}
-
-function distanceToSegment(
-  px: number,
-  pz: number,
-  ax: number,
-  az: number,
-  bx: number,
-  bz: number
-): number {
-  const abx = bx - ax;
-  const abz = bz - az;
-  const lengthSq = abx * abx + abz * abz;
-  const t = lengthSq === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * abx + (pz - az) * abz) / lengthSq));
-  return Math.hypot(px - (ax + abx * t), pz - (az + abz * t));
 }
 
 function tache(value: number, threshold: number, softness: number): number {

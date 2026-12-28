@@ -29,9 +29,9 @@ La saison se joue, et `MGP-6` dit que la boucle reste trop contemplative. La val
 | -- | ------- | ----------------- | ----- | ------ |
 | `agent:<id>` | Habitant | vivant et visible | nom, âge, faim, froid, santé, température ressentie, poste, activité | s’il a un poste, ouvrir ce poste |
 | `hut:0` `hut:1` … | Bâtiment | hutte debout | places, occupants, chaleur de hutte | aucune |
-| `dryer` | Bâtiment | séchoir debout | poste débloqué | aucune |
-| `warehouse` | Bâtiment | entrepôt debout | capacité, coût | aucune |
-| `site` | Bâtiment | chantier ouvert | type, avancement, bois déjà réservé | aucune ; la fiche lit l’avancement |
+| `dryer` `dryer:0` … | Bâtiment | chaque séchoir debout, par son id | poste débloqué | aucune |
+| `warehouse:0` … | Bâtiment | chaque entrepôt debout, par son id | capacité, coût | aucune |
+| id du chantier (`hut:2`, `dryer:0`…) | Bâtiment | chaque chantier ouvert, par son id | type, avancement, bois déjà réservé | aucune ; la fiche lit l’avancement |
 | `fire` | Bâtiment | toujours | bois du jour, rayon de chaleur | aucune |
 | `post:<job>` | Poste | poste débloqué, ou encore fermé pour le séchoir | personnes affectées, gain estimé, bloqué ou fermé | `+` / `−` comme dans le HUD |
 | `node:<kind>:<index>` | Gisement | gisement encore sélectionnable | restant / max, contrat de repousse | **Cibler en priorité** |

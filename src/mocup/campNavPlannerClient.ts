@@ -1,4 +1,6 @@
-import type { CampNavMeshBake } from './blockout/valleyNavMesh';
+import type { Colony } from '../game/colony';
+import { bakeCampNavMesh, type CampNavMeshBake } from './blockout/valleyNavMesh';
+import { bakeValley } from './blockout/valleyHeight';
 import { createCampNavMesh, planCampRoute } from './blockout/campNavPlanner';
 import type { NavPathPoint } from './blockout/navPath';
 
@@ -11,6 +13,8 @@ export type CampNavPlanReply = {
 
 export type CampNavPlanner = {
   start: (bake: CampNavMeshBake) => void;
+  requestBake?: (colony: Colony) => void;
+  drainBake?: () => CampNavMeshBake | null;
   requestPlan: (
     entity: number,
     start: NavPathPoint,
@@ -66,10 +70,19 @@ function createSyncCampNavPlanner(): CampNavPlanner {
   const queue = createCampNavPlanQueue();
   let mesh: ReturnType<typeof createCampNavMesh> | null = null;
   let nextRequestId = 1;
+  let baked: CampNavMeshBake | null = null;
 
   return {
     start(bake) {
       mesh = createCampNavMesh(bake.vertices, bake.indices);
+    },
+    requestBake(colony) {
+      baked = bakeCampNavMesh(bakeValley(), colony);
+    },
+    drainBake() {
+      const next = baked;
+      baked = null;
+      return next;
     },
     requestPlan(entity, start, reserved = [], destination = null) {
       const requestId = nextRequestId;
@@ -96,9 +109,14 @@ function createWorkerCampNavPlanner(): CampNavPlanner {
   const queue = createCampNavPlanQueue();
   const worker = new Worker(new URL('./navWorker.ts', import.meta.url), { type: 'module' });
   let nextRequestId = 1;
+  let baked: CampNavMeshBake | null = null;
 
-  worker.addEventListener('message', (event: MessageEvent<CampNavPlanReply>) => {
-    queue.push(event.data);
+  worker.addEventListener('message', (event: MessageEvent<CampNavPlanReply | { type: 'bake'; bake: CampNavMeshBake }>) => {
+    if ('type' in event.data && event.data.type === 'bake') {
+      baked = event.data.bake;
+      return;
+    }
+    queue.push(event.data as CampNavPlanReply);
   });
 
   return {
@@ -108,6 +126,14 @@ function createWorkerCampNavPlanner(): CampNavPlanner {
         vertices: bake.vertices,
         indices: bake.indices,
       });
+    },
+    requestBake(colony) {
+      worker.postMessage({ type: 'bake', colony });
+    },
+    drainBake() {
+      const next = baked;
+      baked = null;
+      return next;
     },
     requestPlan(entity, start, reserved = [], destination = null) {
       const requestId = nextRequestId;

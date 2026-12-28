@@ -1,8 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { resetGroundWear, stampGroundWearSegment } from '../src/mocup/blockout/groundWear';
 import { grassReliefHeight } from '../src/mocup/blockout/grassRelief';
 import { sampleValleyGroundLook } from '../src/mocup/blockout/valleyGroundLook';
 
+const RUN = { deltaTime: 1 / 60, paused: false, pace: 1 };
+
 describe('valley grass relief', () => {
+  beforeEach(() => {
+    resetGroundWear();
+  });
+
   it('grows taller grass where the meadow paint is darker', () => {
     const samples: Array<{ height: number; green: number }> = [];
 
@@ -25,10 +32,15 @@ describe('valley grass relief', () => {
     expect(darkest.height).toBeGreaterThan(lightest.height);
   });
 
-  it('keeps grass off the village earth, the paths and the river', () => {
+  it('keeps grass off the village earth, the river and a worn passage', () => {
     expect(grassReliefHeight(0, 0)).toBe(0);
     expect(grassReliefHeight(-9, 0)).toBe(0);
-    expect(grassReliefHeight(-2.6, -1.5)).toBe(0);
+    expect(grassReliefHeight(12, 8)).toBeGreaterThan(0);
+
+    for (let pass = 0; pass < 14; pass += 1) {
+      stampGroundWearSegment(10, 8, 14, 8, RUN);
+    }
+    expect(grassReliefHeight(12, 8)).toBe(0);
   });
 
   it('keeps grass out of the water where the river meets the banks', () => {
@@ -51,7 +63,6 @@ describe('valley grass relief', () => {
       [0.4, -2.4],
       [-4.2, -2.4],
       [4.6, -1.8],
-      [-3.4, 0.2],
       [-6.7, 0],
     ] as const) {
       const color = sampleValleyGroundLook(x, z);

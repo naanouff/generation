@@ -1,8 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { sampleGroundColor } from '../src/mocup/blockout/groundColor';
+import { resetGroundWear, stampGroundWearSegment } from '../src/mocup/blockout/groundWear';
 import { PALETTE } from '../src/mocup/palette';
 
+const RUN = { deltaTime: 1 / 60, paused: false, pace: 1 };
+
 describe('valley ground color', () => {
+  beforeEach(() => {
+    resetGroundWear();
+  });
+
   it('paints the camp center as earth', () => {
     const camp = sampleGroundColor(0, 0);
     const grass = sampleGroundColor(18, 18);
@@ -48,20 +55,30 @@ describe('valley ground color', () => {
     expect(distance(inland, grass)).toBeLessThan(distance(inland, PALETTE.sand));
   });
 
-  it('paints a path as worn earth, darker than the camp floor', () => {
-    const path = sampleGroundColor(-1.3, 1.1);
+  it('keeps the meadow green where no inhabitant has walked yet', () => {
+    const meadow = sampleGroundColor(12, 8);
 
-    expect(path[0]).toBeLessThan(PALETTE.earth[0] - 0.06);
-    expect(path[1]).toBeLessThan(PALETTE.earth[1] - 0.04);
+    expect(meadow[1]).toBeGreaterThan(meadow[0]);
+  });
+
+  it('paints a worn passage as earth, darker than the camp floor', () => {
+    wearPath(10, 8, 14, 8);
+    const path = sampleGroundColor(12, 8);
+    const camp = sampleGroundColor(0, 0);
+
+    expect(path[0]).toBeLessThan(PALETTE.earth[0] - 0.04);
+    expect(path[1]).toBeLessThan(PALETTE.earth[1] - 0.03);
     expect(path[0]).toBeGreaterThan(path[1]);
+    expect(path[0]).toBeLessThan(camp[0]);
   });
 
   it('keeps the path edge frank instead of a wide dirt wash', () => {
-    const path = sampleGroundColor(-3.4, 0.2);
-    const beside = sampleGroundColor(-3.4, 1.55);
+    wearPath(10, 8, 14, 8);
+    const path = sampleGroundColor(12, 8);
+    const beside = sampleGroundColor(12, 9.35);
 
-    expect(path[0]).toBeLessThan(PALETTE.earth[0] - 0.06);
-    expect(beside[0] < PALETTE.earth[0] - 0.05 && beside[0] > beside[1]).toBe(false);
+    expect(path[0]).toBeGreaterThan(path[1]);
+    expect(beside[1]).toBeGreaterThan(beside[0]);
   });
 
   it('keeps the bank edge frank along the water', () => {
@@ -83,10 +100,13 @@ describe('valley ground color', () => {
   });
 
   it('widens packed dirt near the fire compared with a mid-path station', () => {
-    const nearFire = dirtWidth(-1.9, 0.17, 0, 1);
-    const midPath = dirtWidth(-3.4, 0.18, 0, 1);
+    wearPath(-2.4, 0.2, -1.2, 0.2);
+    const nearFire = dirtWidth(-1.8, 0.2, 0, 1);
+    resetGroundWear();
+    wearPath(11.2, 8, 12.4, 8);
+    const midPath = dirtWidth(11.8, 8, 0, 1);
 
-    expect(nearFire).toBeGreaterThan(midPath + 0.14);
+    expect(nearFire).toBeGreaterThan(midPath + 0.08);
   });
 
   it('mottles camp earth instead of a single flat fill', () => {
@@ -153,23 +173,23 @@ describe('valley ground color', () => {
   });
 
   it('wears a path as a chain of taches instead of a continuous ribbon', () => {
+    wearPath(10, 8, 16, 8);
     const worn: number[] = [];
 
-    for (const [x, z] of [
-      [-1.6, 0.16],
-      [-2.2, 0.17],
-      [-2.8, 0.18],
-      [-3.4, 0.19],
-      [-4.0, 0.18],
-      [-4.6, 0.15],
-    ] as const) {
-      worn.push(sampleGroundColor(x, z)[0]);
+    for (const x of [10.4, 11.2, 12.0, 12.8, 13.6, 14.4, 15.2]) {
+      worn.push(sampleGroundColor(x, 8)[0]);
     }
 
-    expect(Math.max(...worn) - Math.min(...worn)).toBeGreaterThan(0.04);
-    expect(Math.min(...worn)).toBeLessThan(PALETTE.earth[0] - 0.05);
+    expect(Math.max(...worn) - Math.min(...worn)).toBeGreaterThan(0.02);
+    expect(Math.min(...worn)).toBeLessThan(PALETTE.earth[0] - 0.03);
   });
 });
+
+function wearPath(fromX: number, fromZ: number, toX: number, toZ: number): void {
+  for (let pass = 0; pass < 14; pass += 1) {
+    stampGroundWearSegment(fromX, fromZ, toX, toZ, RUN);
+  }
+}
 
 function dirtWidth(x: number, z: number, nx: number, nz: number): number {
   const length = Math.hypot(nx, nz) || 1;

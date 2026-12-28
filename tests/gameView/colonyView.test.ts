@@ -6,6 +6,8 @@ import {
   withStandingHuts,
   withStocks,
 } from '../../src/game/colony';
+import { startConstruction } from '../../src/game/construction';
+import { setPlacementTerrain } from '../../src/game/systems/placement';
 import { colonyView } from '../../src/gameView/colonyView';
 
 describe('colony view mapping', () => {
@@ -43,6 +45,7 @@ describe('colony view mapping', () => {
     const day = colonyView({ ...colony, hour: 10 });
     expect(day.people[0]?.activity).toBe('idle');
     expect(day.people[0]?.intent.kind).toBe('wander');
+    expect(day.people[0]?.health).toBe(colony.people[0]?.health);
 
     const dead = colonyView({
       ...colony,
@@ -64,6 +67,20 @@ describe('colony view mapping', () => {
     const building = colonyView(withConstructionSite(colony, 'hut', 2));
     expect(building.site?.progress).toBe(0.5);
     expect(building.hutCount).toBe(2);
+
+    setPlacementTerrain({
+      heightAt: () => 1,
+      riverDistance: () => 20,
+      onCampBank: () => true,
+    });
+    let twoSites = withStocks(createColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
+    twoSites = startConstruction(twoSites, 'hut', { x: -7.5, z: -8.5, yaw: 0 });
+    twoSites = startConstruction(twoSites, 'hut', { x: -9.2, z: 8.4, yaw: 0 });
+    const queued = colonyView(twoSites);
+    expect(queued.sites).toHaveLength(2);
+    expect(queued.sites.map((site) => `${site.x},${site.z}`)).toEqual(['-7.5,-8.5', '-9.2,8.4']);
+    expect(queued.sites.map((site) => site.id)).toEqual(['hut:2', 'hut:3']);
+    expect(queued.site?.x).toBe(-7.5);
 
     const dead = colonyView({
       ...colony,

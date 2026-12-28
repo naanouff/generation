@@ -97,6 +97,12 @@ export function collectMeadowScatter(field: ValleyHeightfield): MeadowScatterIns
   return instances;
 }
 
+export function liveMeadowScatter(
+  placed: readonly MeadowScatterInstance[]
+): MeadowScatterInstance[] {
+  return placed.filter((instance) => grassCover(instance.x, instance.z) > 0);
+}
+
 export type PackedInstancePose = {
   x: number;
   y: number;
@@ -133,13 +139,26 @@ export function packMeadowScatterInstances(instances: readonly PackedInstancePos
   return packed;
 }
 
+export type MeadowScatterHandle = {
+  syncWear: () => void;
+};
+
+type ScatterBatch = {
+  spec: ScatterSpec;
+  meshHeight: number;
+  minY: number;
+  instanced: InstancedMeshComponent;
+  buffer: GPUBuffer;
+};
+
 export async function spawnMeadowScatter(
   scene: Scene,
   world: World,
   resourceManager: ResourceManager,
   device: GPUDevice,
   field: ValleyHeightfield
-): Promise<void> {
+): Promise<MeadowScatterHandle> {
+  const batches: ScatterBatch[] = [];
   const placed = collectMeadowScatter(field);
 
   for (const spec of SCATTER) {
@@ -151,18 +170,62 @@ export async function spawnMeadowScatter(
     );
     resourceManager.uploadMesh(loaded.mesh);
     const meshHeight = Math.max(loaded.parsed.max[1] - loaded.parsed.min[1], 1e-5);
-    const instances = placed
-      .filter((instance) => instance.kind === spec.kind)
-      .map((instance) => {
-        const scale = instance.scale * (spec.targetHeight / meshHeight);
-        return {
-          ...instance,
-          y: instance.y - loaded.parsed.min[1] * scale - PROP_GROUND_SINK,
-          scale,
-        };
-      });
-    spawnScatterBatch(scene, world, device, loaded.mesh, loaded.material, instances, spec);
+    const instances = scatterInstances(placed, spec, meshHeight, loaded.parsed.min[1]);
+    batches.push(
+      spawnScatterBatch(
+        scene,
+        world,
+        device,
+        loaded.mesh,
+        loaded.material,
+        instances,
+        spec,
+        meshHeight,
+        loaded.parsed.min[1]
+      )
+    );
   }
+
+  return {
+    syncWear() {
+      const live = liveMeadowScatter(placed);
+      for (const batch of batches) {
+        const instances = scatterInstances(live, batch.spec, batch.meshHeight, batch.minY).slice(
+          0,
+          Math.floor(batch.buffer.size / (MEADOW_SCATTER_STRIDE * 4))
+        );
+        const packed = packMeadowScatterInstances(instances);
+        if (packed.byteLength > 0) {
+          device.queue.writeBuffer(
+            batch.buffer,
+            0,
+            packed.buffer as ArrayBuffer,
+            packed.byteOffset,
+            packed.byteLength
+          );
+        }
+        batch.instanced.instanceCount = instances.length;
+      }
+    },
+  };
+}
+
+function scatterInstances(
+  placed: readonly MeadowScatterInstance[],
+  spec: ScatterSpec,
+  meshHeight: number,
+  minY: number
+): MeadowScatterInstance[] {
+  return placed
+    .filter((instance) => instance.kind === spec.kind)
+    .map((instance) => {
+      const scale = instance.scale * (spec.targetHeight / meshHeight);
+      return {
+        ...instance,
+        y: instance.y - minY * scale - PROP_GROUND_SINK,
+        scale,
+      };
+    });
 }
 
 function collectKind(field: ValleyHeightfield, spec: ScatterSpec): MeadowScatterInstance[] {
@@ -199,8 +262,10 @@ function spawnScatterBatch(
   mesh: Mesh,
   material: Material,
   instances: readonly MeadowScatterInstance[],
-  spec: ScatterSpec
-): void {
+  spec: ScatterSpec,
+  meshHeight: number,
+  minY: number
+): ScatterBatch {
   const capacity = Math.max(instances.length, 1);
   const buffer = device.createBuffer({
     label: `MeadowScatter-${spec.kind}`,
@@ -233,6 +298,7 @@ function spawnScatterBatch(
   );
   instanced.castShadow = spec.castShadow;
   world.addComponent(node.entityId, instanced);
+  return { spec, meshHeight, minY, instanced, buffer };
 }
 
 function hash(x: number, z: number): number {

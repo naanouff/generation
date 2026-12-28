@@ -5,6 +5,9 @@ import { sampleRiverHit } from '../src/mocup/blockout/valleyElevation';
 import { collectMeadowScatter } from '../src/mocup/blockout/meadowScatter';
 import { collectValleyRocks } from '../src/mocup/blockout/valleyTrees';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
+import { createColony } from '../src/game/colony';
+import { startConstruction } from '../src/game/construction';
+import { setPlacementTerrain } from '../src/game/systems/placement';
 import {
   CAMP_AGENT_RADIUS,
   CAMP_NAV_RADIUS,
@@ -25,6 +28,23 @@ describe('camp navmesh', () => {
     expect(isCampWalkable(0, -4)).toBe(true);
   });
 
+  it('leaves the unused third camp shelter walkable on a new game', () => {
+    const colony = createColony(1);
+    expect(colony.structures.filter((structure) => structure.kind === 'hut')).toHaveLength(2);
+    expect(isCampWalkable(1.4, 4.4)).toBe(true);
+  });
+
+  it('blocks a newly built hut from the colony structures', () => {
+    setPlacementTerrain({
+      heightAt: () => 1,
+      riverDistance: () => 20,
+      onCampBank: () => true,
+    });
+    const colony = startConstruction(createColony(1), 'hut', { x: -7.5, z: -8.5, yaw: 0 });
+    bakeCampNavMesh(bakeValley(), colony);
+    expect(isCampWalkable(-7.5, -8.5)).toBe(false);
+  });
+
   it('keeps a body radius of clearance around huts and the wood stock', () => {
     const hut = CAMP.shelters[0]!;
     expect(CAMP_AGENT_RADIUS).toBeGreaterThanOrEqual(0.28 * 1.5);
@@ -34,7 +54,7 @@ describe('camp navmesh', () => {
   });
 
   it('keeps the hut footprints, camp rocks and camp bushes off the walkable mesh', () => {
-    for (const hut of CAMP.shelters) {
+    for (const hut of CAMP.shelters.slice(0, 2)) {
       expect(isCampWalkable(hut.x + 2.1, hut.z)).toBe(false);
     }
 

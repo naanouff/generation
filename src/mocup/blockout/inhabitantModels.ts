@@ -13,9 +13,11 @@ import {
 import { quat, vec3 } from 'gl-matrix';
 import type { InhabitantBody, InhabitantLayout, InhabitantRole } from '../layout';
 import { skinnedPropMaterial } from './materials';
-import { retargetIdleClip } from './retargetIdleClip';
-import { parseSkinnedGlb, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
+import { retargetClip, retargetIdleClip } from './retargetIdleClip';
+import { parseAnimBanque, parseSkinnedGlb, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
 import { InhabitantLookComponent } from './inhabitantLook';
+import { InhabitantIkComponent } from './inhabitantIk';
+import { spawnInhabitantTools } from './inhabitantTools';
 import { applyPose } from './spawn';
 import { fetchModelBuffer } from './modelPrefetch';
 import { uploadGlbTexture } from './uploadGlbTexture';
@@ -24,6 +26,8 @@ import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 export const ADULT_GROUND_SINK = 0.02;
 export const MALE_IDLE_CLIP = 'Short_Breathe_and_Look_Around';
 export const WALK_CLIP = 'Walking';
+export const ANIM_BANQUE_URL = '/models/anim-banque.glb';
+const TURN_CLIPS = new Set(['Idle_Turn_Left', 'Idle_Turn_Right']);
 export const ADOLESCENT_SCALE = 0.9;
 export const CHILD_SCALE = 0.72;
 
@@ -52,13 +56,20 @@ export function characterWalkClipForRole(_role: InhabitantRole): string {
 export function assembleCharacterClips(
   body: InhabitantBody,
   nativeClips: readonly SkinnedGlbClip[],
-  retargetedIdle: SkinnedGlbClip
+  retargetedIdle: SkinnedGlbClip,
+  bankClips: readonly SkinnedGlbClip[] = []
 ): SkinnedGlbClip[] {
   const walk = clipNamed(nativeClips, WALK_CLIP);
+  const extras = bankClips.filter((clip) => clip.name !== MALE_IDLE_CLIP && clip.name !== WALK_CLIP);
   if (body === MALE_MODEL.id) {
-    return [retargetedIdle, walk, ...nativeClips.filter((clip) => clip.name !== MALE_IDLE_CLIP && clip.name !== WALK_CLIP)];
+    return [
+      retargetedIdle,
+      walk,
+      ...nativeClips.filter((clip) => clip.name !== MALE_IDLE_CLIP && clip.name !== WALK_CLIP),
+      ...extras.filter((clip) => !nativeClips.some((native) => native.name === clip.name)),
+    ];
   }
-  return [retargetedIdle, walk];
+  return [retargetedIdle, walk, ...extras];
 }
 
 export function characterScaleForModel(id: InhabitantBody): number {
@@ -97,6 +108,7 @@ export async function spawnCharacterInhabitants(
   const maleSource = await loadUploadedSkinnedCharacter(resourceManager, device, MALE_MODEL);
   skinnedCache.set(MALE_MODEL.id, maleSource);
   const maleIdle = idleClipFrom(maleSource.parsed.clips, MALE_IDLE_CLIP);
+  const bank = parseAnimBanque(await fetchModelBuffer(ANIM_BANQUE_URL));
   const entities: number[] = [];
 
   for (const [index, person] of people.entries()) {
@@ -114,7 +126,12 @@ export async function spawnCharacterInhabitants(
       model.id === MALE_MODEL.id
         ? idleClipFrom(loaded.parsed.clips, MALE_IDLE_CLIP)
         : retargetIdleClip(maleSource.parsed.nodes, maleIdle, loaded.parsed.nodes);
-    const clips = assembleCharacterClips(model.id, loaded.parsed.clips, idleClip);
+    const bankClips = bank.clips.map((clip) =>
+      retargetClip(bank.nodes, clip, loaded.parsed.nodes, {
+        dropHipsRotation: TURN_CLIPS.has(clip.name),
+      })
+    );
+    const clips = assembleCharacterClips(model.id, loaded.parsed.clips, idleClip, bankClips);
 
     const pose = characterPlacement({
       groundY,
@@ -228,7 +245,51 @@ function spawnSkinnedAdult(
     throw new Error('Le squelette du personnage n’a pas de cou ou de tête.');
   }
   world.addComponent(root.entityId, new InhabitantLookComponent(neck.entityId, head.entityId));
+  const bones = armBones(nodes, loaded.parsed.nodes);
+  const tools = spawnInhabitantTools(scene, world, resourceManager, name, bones.rightHand);
+  world.addComponent(
+    root.entityId,
+    new InhabitantIkComponent(
+      bones.leftArm.entityId,
+      bones.leftForeArm.entityId,
+      bones.leftHand.entityId,
+      bones.rightArm.entityId,
+      bones.rightForeArm.entityId,
+      bones.rightHand.entityId,
+      tools.axe,
+      tools.basket,
+      null
+    )
+  );
   return root.entityId;
+}
+
+function armBones(
+  nodes: readonly SceneNode[],
+  parsed: SkinnedGlbMesh['nodes']
+): {
+  leftArm: SceneNode;
+  leftForeArm: SceneNode;
+  leftHand: SceneNode;
+  rightArm: SceneNode;
+  rightForeArm: SceneNode;
+  rightHand: SceneNode;
+} {
+  const named = (bone: string): SceneNode => {
+    const node = nodes.find((_, index) => parsed[index]?.name === bone);
+    if (!node) {
+      throw new Error(`Le squelette du personnage n’a pas d’os ${bone}.`);
+    }
+    return node;
+  };
+  return {
+    leftArm: named('LeftArm'),
+    leftForeArm: named('LeftForeArm'),
+    leftHand: named('LeftHand'),
+    rightArm: named('RightArm'),
+    rightForeArm: named('RightForeArm'),
+    rightHand: named('RightHand'),
+  };
 }
 
 function clipNamed(clips: readonly SkinnedGlbClip[], name: string): SkinnedGlbClip {

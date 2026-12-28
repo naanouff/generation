@@ -147,6 +147,35 @@ describe('camp construction', () => {
     expect(colony.structures.some((structure) => structure.id === 'hut:5' && structure.state === 'site')).toBe(true);
   });
 
+  it('advances the oldest open site while a second paid site stays waiting', () => {
+    setPlacementTerrain(flatBank);
+    let colony = withStocks(createColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
+    colony = startConstruction(colony, 'hut', pose);
+    colony = startConstruction(colony, 'hut', dryerPose);
+    colony = assignJob(colony, 'building', 2);
+    colony = advanceConstruction(colony);
+
+    const sites = colony.structures.filter((structure) => structure.state === 'site');
+    expect(sites).toHaveLength(2);
+    expect(sites[0]?.buildPoints).toBe(2);
+    expect(sites[1]?.buildPoints).toBe(0);
+  });
+
+  it('never reuses a cancelled hut id when the same kind is started again', () => {
+    setPlacementTerrain(flatBank);
+    let colony = withStocks(createColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
+    colony = startConstruction(colony, 'hut', pose);
+    const firstId = colony.structures.find((structure) => structure.state === 'site')?.id;
+    expect(firstId).toBe('hut:2');
+
+    colony = cancelConstruction(colony, firstId);
+    colony = startConstruction(colony, 'hut', dryerPose);
+    const nextId = colony.structures.find((structure) => structure.state === 'site')?.id;
+
+    expect(nextId).not.toBe(firstId);
+    expect(nextId).toBe('hut:3');
+  });
+
   it('applies cancelSite through the command dispatcher', () => {
     setPlacementTerrain(flatBank);
     const started = applyCommand(createGame(1), { type: 'build', kind: 'hut', ...pose });

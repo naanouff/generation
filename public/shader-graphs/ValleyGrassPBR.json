@@ -9,6 +9,7 @@
     "windStrength": { "type": "f32", "defaultValue": 0.22, "name": "Wind Strength" },
     "weatherWet": { "type": "f32", "defaultValue": 0.0, "name": "Weather Wet" },
     "weatherSnow": { "type": "f32", "defaultValue": 0.0, "name": "Weather Snow" },
+    "pathMaskTexture": { "type": "texture_2d", "defaultValue": null, "name": "Path Mask" },
     "trampler0": { "type": "vec4f", "defaultValue": [0, 0, 0, 0], "name": "Trampler 0" },
     "trampler1": { "type": "vec4f", "defaultValue": [0, 0, 0, 0], "name": "Trampler 1" },
     "trampler2": { "type": "vec4f", "defaultValue": [0, 0, 0, 0], "name": "Trampler 2" },
@@ -221,9 +222,144 @@
       "inputs": [
         { "id": "pos", "name": "Position", "dataType": "vec3f" },
         { "id": "wet", "name": "Wet", "dataType": "f32" },
-        { "id": "snow", "name": "Snow", "dataType": "f32" }
+        { "id": "snow", "name": "Snow", "dataType": "f32" },
+        { "id": "wear", "name": "Wear", "dataType": "f32" }
       ],
       "outputs": [{ "id": "out", "name": "Look", "dataType": "vec4f" }]
+    },
+    {
+      "id": "wear_uv_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": { "functionName": "valley_wear_uv" },
+      "inputs": [{ "id": "pos", "name": "Position", "dataType": "vec3f" }],
+      "outputs": [{ "id": "out", "name": "UV", "dataType": "vec2f" }]
+    },
+    {
+      "id": "path_mask_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": { "propertyName": "pathMaskTexture" },
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "texture_2d" }]
+    },
+    {
+      "id": "path_mask_sample",
+      "type": "TextureSample",
+      "stage": "fragment",
+      "inputs": [
+        { "id": "texture", "name": "Texture", "dataType": "texture_2d" },
+        { "id": "uv", "name": "UV", "dataType": "vec2f" }
+      ],
+      "outputs": [{ "id": "rgba", "name": "RGBA", "dataType": "vec4f" }]
+    },
+    {
+      "id": "split_wear",
+      "type": "SplitVec4",
+      "stage": "fragment",
+      "inputs": [{ "id": "in", "name": "In", "dataType": "vec4f" }],
+      "outputs": [
+        { "id": "r", "name": "R", "dataType": "f32" },
+        { "id": "g", "name": "G", "dataType": "f32" },
+        { "id": "b", "name": "B", "dataType": "f32" },
+        { "id": "a", "name": "A", "dataType": "f32" }
+      ]
+    },
+    {
+      "id": "split_world",
+      "type": "SplitVec3",
+      "stage": "fragment",
+      "inputs": [{ "id": "in", "name": "In", "dataType": "vec3f" }],
+      "outputs": [
+        { "id": "x", "name": "X", "dataType": "f32" },
+        { "id": "y", "name": "Y", "dataType": "f32" },
+        { "id": "z", "name": "Z", "dataType": "f32" }
+      ]
+    },
+    { "id": "c_eps", "type": "Constant", "stage": "common", "data": { "value": 0.05 }, "inputs": [], "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }] },
+    { "id": "add_eps_x", "type": "Add", "stage": "fragment", "inputs": [{ "id": "a", "name": "A", "dataType": "f32" }, { "id": "b", "name": "B", "dataType": "f32" }], "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }] },
+    { "id": "add_eps_z", "type": "Add", "stage": "fragment", "inputs": [{ "id": "a", "name": "A", "dataType": "f32" }, { "id": "b", "name": "B", "dataType": "f32" }], "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }] },
+    {
+      "id": "pos_x",
+      "type": "CombineVec3",
+      "stage": "fragment",
+      "inputs": [
+        { "id": "x", "name": "X", "dataType": "f32" },
+        { "id": "y", "name": "Y", "dataType": "f32" },
+        { "id": "z", "name": "Z", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec3f" }]
+    },
+    {
+      "id": "pos_z",
+      "type": "CombineVec3",
+      "stage": "fragment",
+      "inputs": [
+        { "id": "x", "name": "X", "dataType": "f32" },
+        { "id": "y", "name": "Y", "dataType": "f32" },
+        { "id": "z", "name": "Z", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec3f" }]
+    },
+    {
+      "id": "wear_uv_x_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": { "functionName": "valley_wear_uv" },
+      "inputs": [{ "id": "pos", "name": "Position", "dataType": "vec3f" }],
+      "outputs": [{ "id": "out", "name": "UV", "dataType": "vec2f" }]
+    },
+    {
+      "id": "wear_uv_z_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": { "functionName": "valley_wear_uv" },
+      "inputs": [{ "id": "pos", "name": "Position", "dataType": "vec3f" }],
+      "outputs": [{ "id": "out", "name": "UV", "dataType": "vec2f" }]
+    },
+    {
+      "id": "path_mask_sample_x",
+      "type": "TextureSample",
+      "stage": "fragment",
+      "inputs": [
+        { "id": "texture", "name": "Texture", "dataType": "texture_2d" },
+        { "id": "uv", "name": "UV", "dataType": "vec2f" }
+      ],
+      "outputs": [{ "id": "rgba", "name": "RGBA", "dataType": "vec4f" }]
+    },
+    {
+      "id": "path_mask_sample_z",
+      "type": "TextureSample",
+      "stage": "fragment",
+      "inputs": [
+        { "id": "texture", "name": "Texture", "dataType": "texture_2d" },
+        { "id": "uv", "name": "UV", "dataType": "vec2f" }
+      ],
+      "outputs": [{ "id": "rgba", "name": "RGBA", "dataType": "vec4f" }]
+    },
+    {
+      "id": "split_wear_x",
+      "type": "SplitVec4",
+      "stage": "fragment",
+      "inputs": [{ "id": "in", "name": "In", "dataType": "vec4f" }],
+      "outputs": [
+        { "id": "r", "name": "R", "dataType": "f32" },
+        { "id": "g", "name": "G", "dataType": "f32" },
+        { "id": "b", "name": "B", "dataType": "f32" },
+        { "id": "a", "name": "A", "dataType": "f32" }
+      ]
+    },
+    {
+      "id": "split_wear_z",
+      "type": "SplitVec4",
+      "stage": "fragment",
+      "inputs": [{ "id": "in", "name": "In", "dataType": "vec4f" }],
+      "outputs": [
+        { "id": "r", "name": "R", "dataType": "f32" },
+        { "id": "g", "name": "G", "dataType": "f32" },
+        { "id": "b", "name": "B", "dataType": "f32" },
+        { "id": "a", "name": "A", "dataType": "f32" }
+      ]
     },
     {
       "id": "wet_prop",
@@ -248,7 +384,10 @@
       "data": { "functionName": "valley_ground_normal" },
       "inputs": [
         { "id": "pos", "name": "Position", "dataType": "vec3f" },
-        { "id": "base", "name": "Base Normal", "dataType": "vec3f" }
+        { "id": "base", "name": "Base Normal", "dataType": "vec3f" },
+        { "id": "wear", "name": "Wear", "dataType": "f32" },
+        { "id": "wear_x", "name": "Wear X", "dataType": "f32" },
+        { "id": "wear_z", "name": "Wear Z", "dataType": "f32" }
       ],
       "outputs": [{ "id": "out", "name": "Normal", "dataType": "vec3f" }]
     },
@@ -368,8 +507,35 @@
     { "fromNodeId": "world_pos", "fromSocketId": "pos", "toNodeId": "ground_fn", "toSocketId": "pos" },
     { "fromNodeId": "wet_prop", "fromSocketId": "out", "toNodeId": "ground_fn", "toSocketId": "wet" },
     { "fromNodeId": "snow_prop", "fromSocketId": "out", "toNodeId": "ground_fn", "toSocketId": "snow" },
+    { "fromNodeId": "world_pos", "fromSocketId": "pos", "toNodeId": "wear_uv_fn", "toSocketId": "pos" },
+    { "fromNodeId": "path_mask_prop", "fromSocketId": "out", "toNodeId": "path_mask_sample", "toSocketId": "texture" },
+    { "fromNodeId": "wear_uv_fn", "fromSocketId": "out", "toNodeId": "path_mask_sample", "toSocketId": "uv" },
+    { "fromNodeId": "path_mask_sample", "fromSocketId": "rgba", "toNodeId": "split_wear", "toSocketId": "in" },
+    { "fromNodeId": "split_wear", "fromSocketId": "r", "toNodeId": "ground_fn", "toSocketId": "wear" },
+    { "fromNodeId": "world_pos", "fromSocketId": "pos", "toNodeId": "split_world", "toSocketId": "in" },
+    { "fromNodeId": "split_world", "fromSocketId": "x", "toNodeId": "add_eps_x", "toSocketId": "a" },
+    { "fromNodeId": "c_eps", "fromSocketId": "out", "toNodeId": "add_eps_x", "toSocketId": "b" },
+    { "fromNodeId": "split_world", "fromSocketId": "z", "toNodeId": "add_eps_z", "toSocketId": "a" },
+    { "fromNodeId": "c_eps", "fromSocketId": "out", "toNodeId": "add_eps_z", "toSocketId": "b" },
+    { "fromNodeId": "add_eps_x", "fromSocketId": "out", "toNodeId": "pos_x", "toSocketId": "x" },
+    { "fromNodeId": "split_world", "fromSocketId": "y", "toNodeId": "pos_x", "toSocketId": "y" },
+    { "fromNodeId": "split_world", "fromSocketId": "z", "toNodeId": "pos_x", "toSocketId": "z" },
+    { "fromNodeId": "split_world", "fromSocketId": "x", "toNodeId": "pos_z", "toSocketId": "x" },
+    { "fromNodeId": "split_world", "fromSocketId": "y", "toNodeId": "pos_z", "toSocketId": "y" },
+    { "fromNodeId": "add_eps_z", "fromSocketId": "out", "toNodeId": "pos_z", "toSocketId": "z" },
+    { "fromNodeId": "pos_x", "fromSocketId": "out", "toNodeId": "wear_uv_x_fn", "toSocketId": "pos" },
+    { "fromNodeId": "pos_z", "fromSocketId": "out", "toNodeId": "wear_uv_z_fn", "toSocketId": "pos" },
+    { "fromNodeId": "path_mask_prop", "fromSocketId": "out", "toNodeId": "path_mask_sample_x", "toSocketId": "texture" },
+    { "fromNodeId": "wear_uv_x_fn", "fromSocketId": "out", "toNodeId": "path_mask_sample_x", "toSocketId": "uv" },
+    { "fromNodeId": "path_mask_prop", "fromSocketId": "out", "toNodeId": "path_mask_sample_z", "toSocketId": "texture" },
+    { "fromNodeId": "wear_uv_z_fn", "fromSocketId": "out", "toNodeId": "path_mask_sample_z", "toSocketId": "uv" },
+    { "fromNodeId": "path_mask_sample_x", "fromSocketId": "rgba", "toNodeId": "split_wear_x", "toSocketId": "in" },
+    { "fromNodeId": "path_mask_sample_z", "fromSocketId": "rgba", "toNodeId": "split_wear_z", "toSocketId": "in" },
     { "fromNodeId": "world_pos", "fromSocketId": "pos", "toNodeId": "ground_n_fn", "toSocketId": "pos" },
     { "fromNodeId": "world_normal", "fromSocketId": "norm", "toNodeId": "ground_n_fn", "toSocketId": "base" },
+    { "fromNodeId": "split_wear", "fromSocketId": "r", "toNodeId": "ground_n_fn", "toSocketId": "wear" },
+    { "fromNodeId": "split_wear_x", "fromSocketId": "r", "toNodeId": "ground_n_fn", "toSocketId": "wear_x" },
+    { "fromNodeId": "split_wear_z", "fromSocketId": "r", "toNodeId": "ground_n_fn", "toSocketId": "wear_z" },
     { "fromNodeId": "ground_fn", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "albedo" },
     { "fromNodeId": "ground_n_fn", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "normal" },
     { "fromNodeId": "opacity_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "opacity" },

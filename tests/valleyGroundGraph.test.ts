@@ -78,4 +78,27 @@ describe('valley ground shader graph', () => {
       )
     ).toBe(true);
   });
+
+  it('samples pathMaskTexture on the ground and grass graphs so live wear can paint dirt', () => {
+    for (const graph of [valleyGroundGraph, valleyGrassGraph] as unknown as Array<{
+      properties: Record<string, { type?: string }>;
+      nodes: Array<{
+        type: string;
+        data?: { propertyName?: string; functionName?: string };
+        inputs?: Array<{ id: string }>;
+      }>;
+    }>) {
+      expect(graph.properties.pathMaskTexture?.type).toBe('texture_2d');
+      expect(
+        graph.nodes.some(
+          (node) => node.type === 'Property' && node.data?.propertyName === 'pathMaskTexture'
+        )
+      ).toBe(true);
+      expect(graph.nodes.some((node) => node.type === 'TextureSample')).toBe(true);
+      for (const name of ['valley_ground_look', 'valley_ground_normal']) {
+        const node = graph.nodes.find((item) => item.data?.functionName === name);
+        expect(node?.inputs?.some((input) => input.id === 'wear')).toBe(true);
+      }
+    }
+  });
 });

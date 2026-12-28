@@ -75,12 +75,13 @@ export function startConstruction(
   if (!check.ok) return colony;
   const def = structureDef(kind)!;
   const paid = payCost(colony, def.constructible!.cost);
+  const issued = issueStructureId(paid, kind);
   return {
-    ...paid,
+    ...issued.colony,
     structures: [
-      ...paid.structures,
+      ...issued.colony.structures,
       {
-        id: nextStructureId(paid.structures, kind),
+        id: issued.id,
         kind,
         position: { x: pose.x, z: pose.z },
         yaw: pose.yaw,
@@ -109,20 +110,30 @@ export function cancelConstruction(colony: Colony, siteId?: string): Colony {
   return next;
 }
 
-function nextStructureId(structures: Colony['structures'], kind: string): string {
+function issueStructureId(
+  colony: Colony,
+  kind: string
+): { id: string; colony: Colony } {
   const prefix = `${kind}:`;
-  let max = -1;
-  for (const structure of structures) {
+  let issued = colony.structureSerials[kind] ?? -1;
+  for (const structure of colony.structures) {
     if (structure.kind !== kind) continue;
     if (structure.id === kind) {
-      max = Math.max(max, 0);
+      issued = Math.max(issued, 0);
       continue;
     }
     if (!structure.id.startsWith(prefix)) continue;
     const serial = Number(structure.id.slice(prefix.length));
-    if (Number.isInteger(serial)) max = Math.max(max, serial);
+    if (Number.isInteger(serial)) issued = Math.max(issued, serial);
   }
-  return `${kind}:${max + 1}`;
+  const next = issued + 1;
+  return {
+    id: `${kind}:${next}`,
+    colony: {
+      ...colony,
+      structureSerials: { ...colony.structureSerials, [kind]: next },
+    },
+  };
 }
 
 export function advanceConstruction(colony: Colony, dayFraction = 1, yieldSum = 0): Colony {
