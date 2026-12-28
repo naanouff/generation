@@ -7,9 +7,9 @@ describe('game step', () => {
   it('resolves a played day without touching a renderer', () => {
     let game = createGame(11);
     game = assignJob(game, 'gathering', 1);
-    const before = stocksOf(game).fresh;
+    const before = stocksOf(game).vegetable;
     game = tickGame(game, GAME_DAY_SECONDS);
     expect(game.day).toBe(2);
-    expect(stocksOf(game).fresh).toBeGreaterThan(before - 6);
+    expect(stocksOf(game).vegetable).toBeGreaterThan(before - 6);
   });
 });

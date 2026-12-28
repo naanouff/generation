@@ -7,7 +7,7 @@ import { createSettledGame } from '../support/settledCamp';
 
 describe('inhabitant stats after a day', () => {
   it('raises hunger when the colony ends the day without rations', () => {
-    const game = withStocks(createSettledGame(4), { fresh: 0, dried: 0, wood: 25 });
+    const game = withStocks(createSettledGame(4), { vegetable: 0, dried: 0, wood: 25 });
 
     const next = resolveDay(game);
 
@@ -16,7 +16,7 @@ describe('inhabitant stats after a day', () => {
 
   it('raises cold in autumn when the fire has no wood', () => {
     const game = {
-      ...withFireLit(withStocks(assignJob(createSettledGame(4), 'gathering', 1), { fresh: 20, dried: 0, wood: 0 }), false),
+      ...withFireLit(withStocks(assignJob(createSettledGame(4), 'gathering', 1), { vegetable: 20, dried: 0, wood: 0 }), false),
       day: 6,
     };
 
@@ -27,7 +27,7 @@ describe('inhabitant stats after a day', () => {
 
   it('raises hunger during the day even when rations remain in stock', () => {
     const game = createSettledGame(4);
-    expect(stocksOf(game).fresh).toBeGreaterThan(0);
+    expect(stocksOf(game).vegetable).toBeGreaterThan(0);
 
     const next = tickGame(game, GAME_DAY_SECONDS / 2);
 

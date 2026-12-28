@@ -4,24 +4,22 @@ import { assignJob, stocksOf, withDryerBuilt, withStocks } from '../../src/game/
 import {
   applyProduction,
   gatheringYield,
-  huntingYield,
   woodYield,
 } from '../../src/game/production';
-import { createRng } from '../../src/game/rng';
 import { createSettledColony } from '../support/settledCamp';
 
 describe('colony production', () => {
-  it('loses 3 percent of fresh food a day, keeps dried food, and eats fresh food first', () => {
+  it('loses 3 percent of vegetables a day, keeps dried food, and eats what spoils first', () => {
     const colony = {
-      ...withStocks(createSettledColony(1), { fresh: 10, dried: 10, wood: 25 }),
+      ...withStocks(createSettledColony(1), { vegetable: 10, dried: 10, wood: 25 }),
       assignments: { gathering: 0, hunting: 0, wood: 0, stone: 0, water: 0, drying: 0, building: 0 },
     };
     const afterEat = applyProduction.consumeFood(colony);
-    expect(stocksOf(afterEat).fresh).toBeCloseTo(10 - (4 * 1 + 2 * 0.6), 5);
+    expect(stocksOf(afterEat).vegetable).toBeCloseTo(10 - (4 * 1 + 2 * 0.6), 5);
     expect(stocksOf(afterEat).dried).toBe(10);
 
-    const spoiled = applyProduction.spoilFresh(withStocks(colony, { fresh: 10, dried: 10, wood: 25 }));
-    expect(stocksOf(spoiled).fresh).toBeCloseTo(9.7, 5);
+    const spoiled = applyProduction.spoilFood(withStocks(colony, { vegetable: 10, dried: 10, wood: 25 }));
+    expect(stocksOf(spoiled).vegetable).toBeCloseTo(9.7, 5);
     expect(stocksOf(spoiled).dried).toBe(10);
   });
 
@@ -33,28 +31,28 @@ describe('colony production', () => {
     let colony = createSettledColony(1);
     colony = assignJob(colony, 'gathering', 1);
     const produced = applyProduction.gather(colony, 'lateSummer');
-    expect(stocksOf(produced).fresh).toBeGreaterThan(stocksOf(colony).fresh);
+    expect(stocksOf(produced).vegetable).toBeGreaterThan(stocksOf(colony).vegetable);
   });
 
-  it('keeps the same hunt for the same seed', () => {
-    const first = huntingYield(createRng(42), 'lateSummer', false);
-    const second = huntingYield(createRng(42), 'lateSummer', false);
-    expect(first.amount).toBe(second.amount);
-    expect(first.rng.state).toBe(second.rng.state);
-    expect(first.amount).toBeGreaterThanOrEqual(0);
-    expect(first.amount).toBeLessThanOrEqual(6);
+  it('dries whatever spoils, most fragile first, without losing a ration', () => {
+    let colony = withStocks(createSettledColony(1), { meat: 1, vegetable: 10, dried: 0, wood: 25 });
+    colony = applyProduction.runWorkshops(withDryerBuilt(assignJob(colony, 'drying', 1)));
+    const stocks = stocksOf(colony);
+    expect(stocks.meat).toBeCloseTo(0, 5);
+    expect(stocks.vegetable).toBeCloseTo(10 - (4 - BALANCE.meatRation), 5);
+    expect(stocks.dried).toBeCloseTo(4, 5);
   });
 
-  it('turns 4 fresh rations into 4 dried ones, and only after the dryer exists', () => {
-    let colony = withStocks(createSettledColony(1), { fresh: 10, dried: 0, wood: 25 });
+  it('turns 4 vegetable rations into 4 dried ones, and only after the dryer exists', () => {
+    let colony = withStocks(createSettledColony(1), { vegetable: 10, dried: 0, wood: 25 });
     colony = assignJob(colony, 'drying', 1);
     const withoutDryer = applyProduction.runWorkshops(colony);
     expect(stocksOf(withoutDryer).dried).toBe(0);
-    expect(stocksOf(withoutDryer).fresh).toBe(10);
+    expect(stocksOf(withoutDryer).vegetable).toBe(10);
 
     const withDryer = applyProduction.runWorkshops(withDryerBuilt(colony));
     expect(stocksOf(withDryer).dried).toBe(4);
-    expect(stocksOf(withDryer).fresh).toBe(6);
+    expect(stocksOf(withDryer).vegetable).toBe(6);
   });
 
   it('cuts wood at 5 a day, and 3 under snow', () => {

@@ -11,8 +11,15 @@ import {
 } from '../game/colony';
 import { hutIndexOf, hutSlotOf, jobPlace, rallyPoint } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
+import { ANIMAL_DEFS, type AnimalKind } from '../game/model/animals';
+import { rationsIn } from '../game/model/resources';
 import { structureDef } from '../game/model/structures';
 import { selectHarvestTarget } from '../game/systems/harvesting';
+import { selectPrey } from '../game/systems/hunting';
+import { animalPose, animalStop, type AnimalPose } from '../game/systems/wildlife';
+
+/** Le chasseur bande son arc dans les dernières heures de piste : le temps d’un tir animé. */
+const AIMING_DAYS = 0.15;
 
 export type WeatherView = 'clear' | 'rain' | 'fog' | 'snow';
 
@@ -22,6 +29,7 @@ export type PersonIntent =
   | { kind: 'post'; job: Job; place: { x: number; z: number } }
   | { kind: 'node'; id: string }
   | { kind: 'site' }
+  | { kind: 'prey'; place: { x: number; z: number }; aiming: boolean }
   | { kind: 'fire' }
   | { kind: 'hut'; hutIndex: number }
   | { kind: 'wander' };
@@ -37,7 +45,10 @@ export type PersonView = {
   health: number;
 };
 
+export type AnimalView = AnimalPose & { id: string; kind: AnimalKind };
+
 export type ColonyView = {
+  animals: AnimalView[];
   hour: number;
   weather: WeatherView;
   woodScale: number;
@@ -68,10 +79,14 @@ export function colonyView(colony: Colony): ColonyView {
       };
     });
   return {
+    animals: colony.animals.flatMap((animal) => {
+      const pose = animalPose(colony, animal);
+      return pose ? [{ id: animal.id, kind: animal.kind, ...pose }] : [];
+    }),
     hour: colony.hour,
     weather: weatherFor(colony),
     woodScale: stockScale(stocks.wood, 25),
-    foodScale: stockScale(stocks.fresh + stocks.dried, 20),
+    foodScale: stockScale(rationsIn(stocks), 20),
     hutCount: standingCount(colony, 'hut'),
     fire: fireLitOf(colony) ? fireOf(colony)!.position : null,
     rally: rallyPoint(colony),
@@ -141,6 +156,13 @@ function workIntent(colony: Colony, job: Job): PersonIntent {
   if (job === 'gathering' || job === 'wood' || job === 'stone') {
     const node = selectHarvestTarget(colony, job, seasonForDay(colony.day));
     if (node) return { kind: 'node', id: node.id };
+  }
+  if (job === 'hunting' && !resolveModifiers(colony).blockedJobs.has('hunting')) {
+    const prey = selectPrey(colony);
+    if (prey) {
+      const aiming = (1 - (colony.hunt?.progress ?? 0)) * ANIMAL_DEFS[prey.kind].trackDays <= AIMING_DAYS;
+      return { kind: 'prey', place: animalStop(colony, prey), aiming };
+    }
   }
   if (job === 'building' && colony.structures.some((structure) => structure.state === 'site')) {
     return { kind: 'site' };

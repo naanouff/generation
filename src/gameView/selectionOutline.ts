@@ -1,4 +1,4 @@
-import { type Colony, type Job } from '../game/colony';
+import type { Colony } from '../game/colony';
 import { isTargetSelectable, targetId, type SelectionTarget } from './selection';
 
 export type OutlineSubject =
@@ -6,7 +6,6 @@ export type OutlineSubject =
   | { kind: 'hut'; index: number }
   | { kind: 'building'; id: string }
   | { kind: 'ghost'; building: string; id: string }
-  | { kind: 'post'; job: Job }
   | { kind: 'node'; id: string };
 
 export function outlineSubject(colony: Colony, target: SelectionTarget): OutlineSubject | null {
@@ -20,7 +19,7 @@ export function outlineSubject(colony: Colony, target: SelectionTarget): Outline
     return { kind: 'ghost', building: site.kind, id: site.id };
   }
   if (target.kind === 'node') return { kind: 'node', id: target.id };
-  return { kind: 'post', job: target.job };
+  return null;
 }
 
 export function outlinePasses(

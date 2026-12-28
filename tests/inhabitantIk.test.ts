@@ -70,6 +70,7 @@ describe('inhabitant hand IK', () => {
         hand.entityId,
         axe.entityId,
         basket.entityId,
+        basket.entityId,
         'basket'
       )
     );
@@ -105,6 +106,7 @@ describe('inhabitant hand IK', () => {
       rightForeArm.entityId,
       rightHand.entityId,
       axe.entityId,
+      basket.entityId,
       basket.entityId,
       'axe'
     );
@@ -142,6 +144,7 @@ describe('inhabitant hand IK', () => {
       rightForeArm.entityId,
       rightHand.entityId,
       axe.entityId,
+      basket.entityId,
       basket.entityId,
       'axe'
     );
@@ -181,6 +184,7 @@ describe('inhabitant hand IK', () => {
       rightForeArm.entityId,
       rightHand.entityId,
       axe.entityId,
+      basket.entityId,
       basket.entityId,
       'axe'
     );

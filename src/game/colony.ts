@@ -5,7 +5,9 @@ import { JOBS, type AgeClass, type Job } from './model/inhabitants';
 import type { Stocks } from './model/resources';
 import type { StructureInstance } from './model/campPreset';
 import type { ResourceNodeInstance } from './model/resourceNodes';
+import { createValleyAnimals, type AnimalInstance } from './model/animals';
 import { createValleyResourceNodes } from './model/valleyNodesPreset';
+import type { Hunt } from './systems/hunting';
 import { startColdSnapDay, type EventRuntime } from './systems/events';
 import { createRng, type Rng } from './rng';
 
@@ -64,6 +66,8 @@ export type Colony = {
   structureSerials: Record<string, number>;
   resourceNodes: ResourceNodeInstance[];
   priorityNodeId: string | null;
+  animals: AnimalInstance[];
+  hunt: Hunt | null;
   assignments: Assignments;
   coldSnap: ColdSnapState;
   events: Record<string, EventRuntime>;
@@ -102,6 +106,8 @@ export function createColony(seed: number): Colony {
     structureSerials: {},
     resourceNodes: createValleyResourceNodes(),
     priorityNodeId: null,
+    animals: createValleyAnimals(),
+    hunt: null,
     assignments: emptyAssignments(),
     coldSnap: {
       startDay: 0,

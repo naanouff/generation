@@ -7,7 +7,7 @@ import {
 } from '@naanouff/w3dts-core';
 import { mat4, quat, vec3 } from 'gl-matrix';
 
-export type InhabitantTool = 'axe' | 'basket' | null;
+export type InhabitantTool = 'axe' | 'basket' | 'bow' | null;
 
 export type ArmIkMask = {
   left: boolean;
@@ -26,6 +26,7 @@ export class InhabitantIkComponent {
     public rightHand: number,
     public axe: number,
     public basket: number,
+    public bow: number,
     public tool: InhabitantTool,
     public twoHandGrip = false
   ) {}

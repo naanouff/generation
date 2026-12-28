@@ -13,6 +13,7 @@ import {
 import { quat, vec3 } from 'gl-matrix';
 import type { InhabitantBody, InhabitantLayout, InhabitantRole } from '../layout';
 import { skinnedPropMaterial } from './materials';
+import { buildSleepClip } from './sleepClip';
 import { retargetClip, retargetIdleClip } from './retargetIdleClip';
 import { parseAnimBanque, parseSkinnedGlb, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
 import { InhabitantLookComponent } from './inhabitantLook';
@@ -131,7 +132,10 @@ export async function spawnCharacterInhabitants(
         dropHipsRotation: TURN_CLIPS.has(clip.name),
       })
     );
-    const clips = assembleCharacterClips(model.id, loaded.parsed.clips, idleClip, bankClips);
+    const clips = assembleCharacterClips(model.id, loaded.parsed.clips, idleClip, [
+      ...bankClips,
+      buildSleepClip(loaded.parsed.nodes, idleClip),
+    ]);
 
     const pose = characterPlacement({
       groundY,
@@ -246,7 +250,7 @@ function spawnSkinnedAdult(
   }
   world.addComponent(root.entityId, new InhabitantLookComponent(neck.entityId, head.entityId));
   const bones = armBones(nodes, loaded.parsed.nodes);
-  const tools = spawnInhabitantTools(scene, world, resourceManager, name, bones.rightHand);
+  const tools = spawnInhabitantTools(scene, world, resourceManager, name, bones);
   world.addComponent(
     root.entityId,
     new InhabitantIkComponent(
@@ -258,6 +262,7 @@ function spawnSkinnedAdult(
       bones.rightHand.entityId,
       tools.axe,
       tools.basket,
+      tools.bow,
       null
     )
   );

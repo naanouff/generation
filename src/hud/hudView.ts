@@ -12,7 +12,7 @@ import {
 import { outdoorTempC } from '../game/climate';
 import { feltTempC } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
-import { RESOURCE_IDS, type Stocks } from '../game/model/resources';
+import { FOOD_IDS, rationsIn, RESOURCE_IDS, type Stocks } from '../game/model/resources';
 import { isConstructibleArchetype, STRUCTURE_DEFS } from '../game/model/structures';
 import { canStartConstruction } from '../game/systems/buildings';
 import { pendingDilemma } from '../game/systems/events';
@@ -73,6 +73,7 @@ export type HudView = {
   speed: Colony['speed'];
   stocks: Stocks;
   capacities: Stocks;
+  pantry: { units: number; capacity: number; rations: number };
   jobs: HudJobView[];
   people: HudPersonView[];
   buildings: HudBuildingView[];
@@ -86,6 +87,7 @@ export function selectHudView(colony: Colony): HudView {
   const workers = livingWorkers(colony).length;
   const assigned = JOBS.reduce((sum, job) => sum + colony.assignments[job], 0);
   const dilemma = pendingDilemma(colony);
+  const stocks = stocksOf(colony);
 
   return {
     season,
@@ -95,10 +97,15 @@ export function selectHudView(colony: Colony): HudView {
     outdoorTempC: outdoorTempC(colony),
     paused: colony.paused,
     speed: colony.speed,
-    stocks: stocksOf(colony),
+    stocks,
     capacities: Object.fromEntries(
       RESOURCE_IDS.map((id) => [id, storageCapacityOf(colony, id)])
     ) as Stocks,
+    pantry: {
+      units: FOOD_IDS.reduce((sum, id) => sum + stocks[id], 0),
+      capacity: storageCapacityOf(colony, 'dried'),
+      rations: rationsIn(stocks),
+    },
     jobs: JOBS.filter((job) => modifiers.unlockedJobs.has(job)).map((job) => ({
       id: job,
       assigned: colony.assignments[job],
@@ -142,8 +149,8 @@ export function selectHudView(colony: Colony): HudView {
             deaths: colony.people
               .filter((person) => !person.alive)
               .map((person) => ({ name: person.name, cause: mainHealthCause(person) })),
-            rations: stocksOf(colony).fresh + stocksOf(colony).dried,
-            wood: stocksOf(colony).wood,
+            rations: rationsIn(stocks),
+            wood: stocks.wood,
             birth: colony.birth,
           },
   };

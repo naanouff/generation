@@ -44,6 +44,11 @@ const TIER_512 = [
   'r8-v9-buisson-baies.glb',
   'r8-v10-champignons.glb',
   'r8-v11-carotte-sauvage.glb',
+  'r8-v13-nid.glb',
+  'r8-v14-nid-vide.glb',
+  'r8-a1-lapin.glb',
+  'r8-a2-chevreuil.glb',
+  'r8-a3-sanglier.glb',
 ] as const;
 
 const RUNTIME_MODELS = [...TIER_1024, ...TIER_512];

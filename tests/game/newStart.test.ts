@@ -45,7 +45,7 @@ describe('new start', () => {
   });
 
   it('allows a single fire, even while the first one is still a site', () => {
-    let game = withStocks(createGame(3), { wood: 45, stone: 25, water: 8, fresh: 20 });
+    let game = withStocks(createGame(3), { wood: 45, stone: 25, water: 8, vegetable: 20 });
     game = applyCommand(game, { type: 'build', kind: 'campfire', ...SITE });
     game = applyCommand(game, { type: 'build', kind: 'campfire', x: -1, z: 9, yaw: 0 });
     expect(game.structures.filter((structure) => structure.kind === 'campfire')).toHaveLength(1);
@@ -64,7 +64,7 @@ describe('new start', () => {
     expect(stocksOf(day).water).toBe(BALANCE.startWater - 2);
     expect(day.people[0]!.thirst).toBe(0);
 
-    let dry: Colony = withStocks(colony, { fresh: 30, wood: 40, water: 0 });
+    let dry: Colony = withStocks(colony, { vegetable: 30, wood: 40, water: 0 });
     dry = resolveDay(dry);
     expect(dry.people[0]!.thirst).toBe(BALANCE.thirstRise);
     for (let step = 0; step < 6; step += 1) dry = resolveDay(dry);
@@ -72,7 +72,7 @@ describe('new start', () => {
   });
 
   it('carries more water from a standing well than from the river, and stores more', () => {
-    const colony = withStocks(createColony(3), { fresh: 20, water: 0 });
+    const colony = withStocks(createColony(3), { vegetable: 20, water: 0 });
     const river = stocksOf(resolveDay(assignJob(colony, 'water', 1))).water;
     const withWell: Colony = {
       ...colony,

@@ -39,7 +39,7 @@ describe('game journal', () => {
 
   it('names what killed a person, and how the game ended', () => {
     const run = start(1);
-    run.colony = withStocks(run.colony, { fresh: 0, water: 0, wood: 25, stone: 4 });
+    run.colony = withStocks(run.colony, { vegetable: 0, water: 0, wood: 25, stone: 4 });
     playUntil(run, (colony) => colony.outcome !== 'playing');
     const death = run.journal.entries.find((entry) => entry.kind === 'death');
     expect(death?.text).toMatch(/^(Awa|Tor) meurt : soif/);
@@ -50,7 +50,7 @@ describe('game journal', () => {
 
   it('warns once when a need crosses its threshold', () => {
     const run = start(1);
-    run.colony = withStocks(run.colony, { fresh: 30, water: 0, wood: 25, stone: 4 });
+    run.colony = withStocks(run.colony, { vegetable: 30, water: 0, wood: 25, stone: 4 });
     playUntil(run, (colony) => colony.day === 4);
     const warnings = run.journal.entries.filter((entry) => entry.kind === 'warning' && entry.text.startsWith('Awa : soif'));
     expect(warnings).toHaveLength(2);

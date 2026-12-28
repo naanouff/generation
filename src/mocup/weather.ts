@@ -4,6 +4,13 @@ export type WeatherMode = (typeof WEATHER_MODES)[number];
 
 export type WeatherPrecip = 'none' | 'rain' | 'snow';
 
+export type WeatherClouds = {
+  density: number;
+  scale: number;
+  speed: number;
+  brightness: number;
+};
+
 export type WeatherLook = {
   fogDensity: number;
   fogHeightFalloff: number;
@@ -15,6 +22,7 @@ export type WeatherLook = {
   sunScale: number;
   skyMute: number;
   caustics: boolean;
+  clouds: WeatherClouds;
 };
 
 export function isWeatherMode(value: unknown): value is WeatherMode {
@@ -34,6 +42,7 @@ export function weatherLook(mode: WeatherMode): WeatherLook {
       sunScale: 0.52,
       skyMute: 0.45,
       caustics: false,
+      clouds: { density: 0.92, scale: 2.4, speed: 0.03, brightness: 0.5 },
     };
   }
 
@@ -49,6 +58,7 @@ export function weatherLook(mode: WeatherMode): WeatherLook {
       sunScale: 0.68,
       skyMute: 0.55,
       caustics: false,
+      clouds: { density: 0.72, scale: 0.9, speed: 0.004, brightness: 0.68 },
     };
   }
 
@@ -64,6 +74,7 @@ export function weatherLook(mode: WeatherMode): WeatherLook {
       sunScale: 0.62,
       skyMute: 0.5,
       caustics: false,
+      clouds: { density: 0.88, scale: 2, speed: 0.016, brightness: 0.72 },
     };
   }
 
@@ -78,5 +89,6 @@ export function weatherLook(mode: WeatherMode): WeatherLook {
     sunScale: 1,
     skyMute: 0,
     caustics: true,
+    clouds: { density: 0.5, scale: 3.2, speed: 0.012, brightness: 1.15 },
   };
 }

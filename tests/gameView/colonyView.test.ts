@@ -59,8 +59,8 @@ describe('colony view mapping', () => {
 
   it('scales wood and food piles with the stock, shows a rising site, and hides a dead inhabitant', () => {
     const colony = createSettledColony(1);
-    const empty = colonyView(withStocks(colony, { fresh: 0, dried: 0, wood: 0 }));
-    const full = colonyView(withStocks(colony, { fresh: 40, dried: 10, wood: 50 }));
+    const empty = colonyView(withStocks(colony, { vegetable: 0, dried: 0, wood: 0 }));
+    const full = colonyView(withStocks(colony, { vegetable: 40, dried: 10, wood: 50 }));
     expect(full.woodScale).toBeGreaterThan(empty.woodScale);
     expect(full.foodScale).toBeGreaterThan(empty.foodScale);
 
@@ -73,7 +73,7 @@ describe('colony view mapping', () => {
       riverDistance: () => 20,
       onCampBank: () => true,
     });
-    let twoSites = withStocks(createSettledColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
+    let twoSites = withStocks(createSettledColony(1), { wood: 45, stone: 0, vegetable: 20, dried: 0 });
     twoSites = startConstruction(twoSites, 'hut', { x: -7.5, z: -8.5, yaw: 0 });
     twoSites = startConstruction(twoSites, 'hut', { x: -9.2, z: 8.4, yaw: 0 });
     const queued = colonyView(twoSites);

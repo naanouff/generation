@@ -33,10 +33,11 @@ export function agentMarkHeadOffset(scale: number): number {
 
 export function agentActionCopy(person: AgentActionSource): { action: string; detail: string } {
   if (person.activity === 'idle') return { action: 'Camp', detail: 'au camp' };
-  if (person.activity === 'sleep') return { action: 'Nuit', detail: 'près du feu' };
+  if (person.activity === 'sleep') return { action: 'Nuit', detail: person.intent.kind === 'hut' ? 'vers la hutte' : 'à même le sol' };
   if (person.activity === 'hidden') return { action: 'Camp', detail: 'au camp' };
   const action = JOB_LABELS[person.activity];
   if (person.intent.kind === 'node') return { action, detail: 'vers le gisement' };
+  if (person.intent.kind === 'prey') return { action, detail: 'sur la piste du gibier' };
   if (person.intent.kind === 'site') return { action, detail: 'vers le chantier' };
   return { action, detail: 'au poste' };
 }

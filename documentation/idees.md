@@ -126,6 +126,12 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Agents bloqués, trajets trop longs à x4, travailleurs superposés | livré, à relire — [gameplay/depart-couple.md](gameplay/depart-couple.md) |
 | P0 | Survie de l’hiver : la cueillette s’arrêtait au premier buisson vidé | livré, à relire — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
 | P0 | Journal de partie exportable, cause des morts, réglages intégrés à la grille du HUD | livré, à relire — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
+| P0 | Gibier dans la vallée et vraie chasse | livré, à relire — [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md) |
+| P0 | Apport propre à chaque aliment : viande, œufs, légumes, fruits, séché | livré, à relire — [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md) |
+| P0 | Statistiques consultables en jeu | livré, à relire — [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md) |
+| P1 | Dormir au sol sans hutte, retirer les cercles de poste, ciel selon le temps | livré, à relire — [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md) |
+| P2 | Modèles d’auteur du gibier et du nid, à la place des assemblages provisoires | plus tard |
+| P2 | Sélectionner une bête et la désigner au chasseur | plus tard |
 | P1 | Rattraper un repas manqué | livré, repas à 40 — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
 | P1 | Rendre « Rationner » vraiment intéressant face à « Tenir » | ouvert — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
 | P1 | Faire grandir le camp pendant la saison : arrivées ou naissances avant le bilan | écarté le 28 déc. 2026 — le camp reste à deux jusqu’au bilan de printemps |
@@ -153,8 +159,8 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Bonus de chaleur : hutte, feu à 20 m, vêtements | posé — hutte +10 °C, feu +20 à +4, slip +0 |
 | P0 | Feu d’été seulement la nuit, souffrance au-delà de 37 °C | posé — fin d’été : feu de jour éteint pour la chaleur ; nuit hors hutte ; santé −2 / °C / jour |
 | P1 | Travail excessif qui use la santé | proposition ouverte — aujourd’hui le travail ne touche pas la santé |
-| P1 | Nourriture avariée qui impacte la santé | proposition ouverte — le frais perd 3 % par jour comme stock ; personne ne mange encore d’avarié |
-| P1 | Nourriture trop peu diversifiée qui impacte la santé | proposition ouverte — cueillette et chasse remplissent le même frais |
+| P1 | Nourriture avariée qui impacte la santé | proposition ouverte — chaque aliment perd sa part par jour comme stock ; personne ne mange encore d’avarié |
+| P1 | Nourriture trop peu diversifiée qui impacte la santé | proposition ouverte — les aliments sont distincts, la variété n’a pas encore d’effet |
 | P1 | Environnement qui impacte la santé | proposition ouverte — froid et chaleur au-delà de 37 °C usent déjà ; le reste attend |
 | P1 | Santé comme gestion à part : effet sur le travail, récupération, soin | proposition ouverte — aujourd’hui la santé suit faim, froid et chaleur ; elle ne change pas le travail |
 | P1 | HUD allégé : Tailwind et icônes Lucide | posé — icônes pour les commandes, nombres et noms conservés |

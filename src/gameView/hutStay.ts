@@ -5,6 +5,17 @@ import type { GroundPoint } from './jobPosts';
 
 export const HUT_ARRIVAL = 1.5;
 
+const SLEEP_RING = 2.4;
+const SLEEPERS_PER_RING = 6;
+
+/** Couchages en couronne autour du feu, assez espacés pour des corps allongés. */
+export function sleepSpot(x: number, z: number, slot: number): GroundPoint {
+  const ring = Math.floor(slot / SLEEPERS_PER_RING);
+  const angle = ((slot + ring * 0.5) / SLEEPERS_PER_RING) * Math.PI * 2;
+  const radius = SLEEP_RING * (1 + ring * 0.8);
+  return nearestCampNavPoint(x + Math.cos(angle) * radius, z + Math.sin(angle) * radius);
+}
+
 export type NightStay = {
   visible: boolean;
   indoor: boolean;

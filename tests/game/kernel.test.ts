@@ -49,7 +49,7 @@ describe('simulation kernel', () => {
     const stepped = stepGame(colony, GAME_DAY_SECONDS);
 
     expect(ticked.day).toBe(stepped.colony.day);
-    expect(stocksOf(ticked).fresh).toBeCloseTo(stocksOf(stepped.colony).fresh, 5);
+    expect(stocksOf(ticked).vegetable).toBeCloseTo(stocksOf(stepped.colony).vegetable, 5);
   });
 
   it('starts a new seed when restart is requested without a seed', () => {
@@ -74,7 +74,7 @@ describe('simulation kernel', () => {
       riverDistance: () => 20,
       onCampBank: () => true,
     });
-    let colony = withStocks(createSettledGame(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
+    let colony = withStocks(createSettledGame(1), { wood: 45, stone: 0, vegetable: 20, dried: 0 });
     colony = startConstruction(colony, 'hut', { x: -7.5, z: -8.5, yaw: 0 });
     colony = startConstruction(colony, 'hut', { x: -9.2, z: 8.4, yaw: 0 });
     colony = assignJob(colony, 'building', 4);

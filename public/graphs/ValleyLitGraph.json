@@ -169,11 +169,11 @@
       "depthLoadOp": "load",
       "vertexCount": 36,
       "skyboxParams": {
-        "sunSize": 0.05,
+        "sunSize": 0.006,
         "sunBloom": 1.0,
-        "starsThreshold": 0.995,
+        "starsThreshold": 0.93,
         "timeOfDay": 12.0,
-        "clouds": { "density": 0.0, "scale": 2.5, "speed": 0.0, "brightness": 1.0 },
+        "clouds": { "density": 0.5, "scale": 3.2, "speed": 0.012, "brightness": 1.15 },
         "gradientStops": [
           { "offset": 0.0, "color": [0.01, 0.01, 0.02] },
           { "offset": 0.5, "color": [0.4, 0.6, 1.0] },

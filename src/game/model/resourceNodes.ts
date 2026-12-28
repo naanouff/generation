@@ -11,7 +11,8 @@ export type ResourceNodeKind =
   | 'stone_outcrop'
   | 'berry_bush'
   | 'mushroom_patch'
-  | 'wild_carrot';
+  | 'wild_carrot'
+  | 'nest';
 
 export type NodeRegrowth =
   | 'none'
@@ -19,6 +20,8 @@ export type NodeRegrowth =
       readonly activeSeasons: readonly Season[];
       readonly refillOnSeason: Season;
       readonly hideWhenEmpty: boolean;
+      /** Ce que le gisement regagne chaque jour, en saison. */
+      readonly perDay?: number;
     };
 
 export type ResourceNodeArchetype = {
@@ -81,7 +84,7 @@ export const RESOURCE_NODE_DEFS: Record<ResourceNodeKind, ResourceNodeArchetype>
   berry_bush: {
     kind: 'berry_bush',
     label: 'Buisson à baies',
-    resource: 'fresh',
+    resource: 'fruit',
     job: 'gathering',
     maxAmount: BALANCE.berryAmount,
     footprintRadius: 0.7,
@@ -90,7 +93,7 @@ export const RESOURCE_NODE_DEFS: Record<ResourceNodeKind, ResourceNodeArchetype>
   mushroom_patch: {
     kind: 'mushroom_patch',
     label: 'Champignons',
-    resource: 'fresh',
+    resource: 'vegetable',
     job: 'gathering',
     maxAmount: BALANCE.mushroomAmount,
     footprintRadius: 0.55,
@@ -99,11 +102,25 @@ export const RESOURCE_NODE_DEFS: Record<ResourceNodeKind, ResourceNodeArchetype>
   wild_carrot: {
     kind: 'wild_carrot',
     label: 'Carotte sauvage',
-    resource: 'fresh',
+    resource: 'vegetable',
     job: 'gathering',
     maxAmount: BALANCE.carrotAmount,
     footprintRadius: 0.4,
     regrowth: 'none',
+  },
+  nest: {
+    kind: 'nest',
+    label: 'Nid',
+    resource: 'egg',
+    job: 'gathering',
+    maxAmount: BALANCE.nestAmount,
+    footprintRadius: 0.45,
+    regrowth: {
+      activeSeasons: ['lateSummer', 'autumn'],
+      refillOnSeason: 'lateSummer',
+      hideWhenEmpty: false,
+      perDay: BALANCE.nestLaysPerDay,
+    },
   },
 };
 

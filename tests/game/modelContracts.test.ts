@@ -48,8 +48,8 @@ describe('game data model contracts', () => {
   });
 
   it('reads resource spoil, ration value, and age work yield from the static catalogue', () => {
-    expect(RESOURCE_DEFS.fresh.spoilRatePerDay).toBe(BALANCE.freshSpoilRate);
-    expect(RESOURCE_DEFS.fresh.rationValue).toBe(1);
+    expect(RESOURCE_DEFS.vegetable.spoilRatePerDay).toBe(BALANCE.vegetableSpoilRate);
+    expect(RESOURCE_DEFS.vegetable.rationValue).toBe(1);
     expect(RESOURCE_DEFS.dried.spoilRatePerDay).toBe(0);
     expect(RESOURCE_DEFS.wood.category).toBe('material');
     expect(AGE_CLASS_DEFS.adult.workYield).toBe(BALANCE.adultYield);
@@ -92,8 +92,8 @@ describe('game data model contracts', () => {
     expect(structures.find((structure) => structure.id === 'storage:wood')?.stored?.wood).toBe(
       BALANCE.startWood
     );
-    expect(structures.find((structure) => structure.id === 'storage:food')?.stored?.fresh).toBe(
-      BALANCE.startFresh
+    expect(structures.find((structure) => structure.id === 'storage:food')?.stored?.vegetable).toBe(
+      BALANCE.startVegetables
     );
   });
 });

@@ -18,7 +18,7 @@ describe('colony outcome', () => {
     expect(colony.people.filter((person) => person.age === 'adult')).toHaveLength(2);
     expect(colony.people.filter((person) => person.age === 'adolescent')).toHaveLength(2);
     expect(colony.people.filter((person) => person.age === 'child')).toHaveLength(2);
-    expect(stocksOf(colony).fresh).toBe(20);
+    expect(stocksOf(colony).vegetable).toBe(20);
     expect(stocksOf(colony).wood).toBe(25);
     expect(standingCount(colony, 'hut')).toBe(2);
     expect(structureById(colony, 'dryer')).toBeUndefined();
@@ -43,7 +43,7 @@ describe('colony outcome', () => {
     expect(springBirth(colony).birth).toBe(false);
 
     const ready = springBirth(
-      withStocks(withStandingHuts(colony, 3), { fresh: 10, dried: 5, wood: 4 })
+      withStocks(withStandingHuts(colony, 3), { vegetable: 10, dried: 5, wood: 4 })
     );
     expect(ready.birth).toBe(true);
     expect(BALANCE.birthRations).toBe(15);

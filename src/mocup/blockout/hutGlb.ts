@@ -157,14 +157,30 @@ export function parseRiverSourceGlb(buffer: ArrayBuffer): RiverSourceGlb {
 
 export function parseHutGlb(buffer: ArrayBuffer): HutGlbMesh {
   const { json, bin } = readGlb(buffer);
-  const primitive = json.meshes?.[0]?.primitives[0];
+  return parseTexturedMesh(json, bin, 0);
+}
+
+/** Un modèle en plusieurs morceaux articulés, chacun autour de son pivot. */
+export function parsePartsGlb(
+  buffer: ArrayBuffer
+): Array<{ name: string; pivot: [number, number, number]; mesh: HutGlbMesh }> {
+  const { json, bin } = readGlb(buffer);
+  return (json.nodes ?? []).flatMap(({ name, mesh, translation }) =>
+    mesh === undefined
+      ? []
+      : [{ name: name ?? '', pivot: translation ?? [0, 0, 0], mesh: parseTexturedMesh(json, bin, mesh) }]
+  );
+}
+
+function parseTexturedMesh(json: GltfJson, bin: Uint8Array, meshIndex: number): HutGlbMesh {
+  const primitive = json.meshes?.[meshIndex]?.primitives[0];
   if (!primitive) {
     throw new Error('Le GLB de hutte n’a pas de mesh.');
   }
 
   const positions = readAccessor(json, bin, primitive.attributes.POSITION, 3);
   const normals = readAccessor(json, bin, primitive.attributes.NORMAL, 3);
-  const rotation = nodeRotationForMesh(json, 0);
+  const rotation = nodeRotationForMesh(json, meshIndex);
   const uvs = readAccessor(json, bin, primitive.attributes.TEXCOORD_0, 2);
   const indices = Uint32Array.from(readIndices(json, bin, primitive.indices));
   const textureImage = readAlbedoImage(

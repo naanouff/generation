@@ -64,7 +64,7 @@ export function createCampStructures(): StructureInstance[] {
       position: CAMP_POINTS.foodStock,
       yaw: 0,
       state: 'standing',
-      stored: { fresh: BALANCE.startFresh, dried: BALANCE.startDried },
+      stored: { vegetable: BALANCE.startVegetables, dried: BALANCE.startDried },
     },
     {
       id: 'storage:stone',

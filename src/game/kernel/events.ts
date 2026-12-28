@@ -1,10 +1,12 @@
+import type { AnimalKind } from '../model/animals';
 import type { ResourceId } from '../model/resources';
 
 /** Why a stock moved: what a day gave, and what it took. */
-export type StockReason = 'harvest' | 'hunt' | 'workshop' | 'fire' | 'meal' | 'drink' | 'spoil';
+export type StockReason = 'harvest' | 'hunt' | 'workshop' | 'fire' | 'meal' | 'drink' | 'spoil' | 'build';
 
 export type DomainEvent =
   | { type: 'stockMoved'; resource: ResourceId; amount: number; reason: StockReason; day: number }
+  | { type: 'huntEnded'; animal: AnimalKind; hit: boolean; meat: number; day: number; hour: number }
   | { type: 'personDied'; personId: string; day: number; hour: number }
   | { type: 'dilemmaAnnounced'; eventId: string; day: number }
   | { type: 'buildingCompleted'; kind: string; day: number; hour: number }

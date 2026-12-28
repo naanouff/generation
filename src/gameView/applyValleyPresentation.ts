@@ -2,13 +2,14 @@ import { TransformComponent, type World } from '@naanouff/w3dts-core';
 import type { SceneNode } from '@naanouff/w3dts-core';
 import type { ColonyView } from './colonyView';
 import type { GroundPoint } from './jobPosts';
-import { hutDoorFromHome, hutDoorPoint, nightStay } from './hutStay';
+import { hutDoorFromHome, hutDoorPoint, nightStay, sleepSpot } from './hutStay';
 import { campWorkSpot } from '../mocup/blockout/valleyNavMesh';
 import type { InhabitantDrive } from '../mocup/navRuntime';
 import { CAMP } from '../mocup/layout';
 import { characterScaleForModel } from '../mocup/blockout/inhabitantModels';
 import { sampleValleyHeight, type ValleyHeightfield } from '../mocup/blockout/valleyHeight';
-import { workClipFor } from './inhabitantClip';
+import { archerFacing, hunterSpot } from './hunterStance';
+import { AIM_CLIP, workClipFor } from './inhabitantClip';
 import { InhabitantIkComponent } from '../mocup/blockout/inhabitantIk';
 import { showInhabitantTool, toolFor } from '../mocup/blockout/inhabitantTools';
 
@@ -105,7 +106,7 @@ export function applyValleyPresentation(
     }
     const place = person.intent.kind === 'hut' ? null : workPlace(handles, view, person.intent);
     const point = place
-      ? nextSpot(takenSpots, place)
+      ? nextSpot(takenSpots, place, spotRuleFor(person))
       : home
         ? hutDoorFromHome(home, person.hutSlot, homeIndex ?? 0)
         : hutDoorPoint(homeIndex ?? 0, person.hutSlot);
@@ -116,7 +117,7 @@ export function applyValleyPresentation(
       [point.x, sampleValleyHeight(handles.field, point.x, point.z), point.z],
       false
     );
-    if (place) drive.lookAt = place;
+    if (place) drive.lookAt = drive.workClip === AIM_CLIP ? archerFacing(point, place) : place;
     drives.set(entity, drive);
     showDriveTool(handles.world, entity, drive);
   });
@@ -167,7 +168,11 @@ function liveDrive(
     visible: true,
     destination,
     wander,
-    workClip: workClipFor({ activity: person.activity, nodeKind }),
+    workClip: workClipFor({
+      activity: person.activity,
+      nodeKind,
+      aiming: person.intent.kind === 'prey' && person.intent.aiming,
+    }),
     health: person.health,
     body: CAMP.inhabitants[index]?.body,
     job: person.job,
@@ -182,15 +187,24 @@ function workPlace(
 ): GroundPoint {
   if (intent.kind === 'node') return handles.nodePoint?.(intent.id) ?? view.rally;
   if (intent.kind === 'site' && view.site) return { x: view.site.x, z: view.site.z };
-  if (intent.kind === 'post') return intent.place;
+  if (intent.kind === 'post' || intent.kind === 'prey') return intent.place;
   return view.rally;
 }
 
-function nextSpot(taken: Map<string, number>, place: GroundPoint): GroundPoint {
+function spotRuleFor(person: ColonyView['people'][number]): typeof campWorkSpot {
+  if (person.activity === 'sleep') return sleepSpot;
+  return person.intent.kind === 'prey' ? hunterSpot : campWorkSpot;
+}
+
+function nextSpot(
+  taken: Map<string, number>,
+  place: GroundPoint,
+  spotAt: (x: number, z: number, slot: number) => GroundPoint
+): GroundPoint {
   const key = `${place.x},${place.z}`;
   const slot = taken.get(key) ?? 0;
   taken.set(key, slot + 1);
-  return campWorkSpot(place.x, place.z, slot);
+  return spotAt(place.x, place.z, slot);
 }
 
 function scaleProp(

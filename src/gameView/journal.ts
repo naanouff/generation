@@ -2,7 +2,8 @@ import { seasonForDay, isWorkHour } from '../game/clock';
 import { JOBS, stocksOf, storageCapacityOf, fireOf, type Colony, type HealthCause, type Job, type Person } from '../game/colony';
 import type { DomainEvent, StockReason } from '../game/kernel/events';
 import type { GameCommand } from '../game/kernel/system';
-import { RESOURCE_IDS, type ResourceId, type Stocks } from '../game/model/resources';
+import { ANIMAL_DEFS } from '../game/model/animals';
+import { FOOD_IDS, rationsIn, RESOURCE_IDS, type ResourceId, type Stocks } from '../game/model/resources';
 import { structureDef } from '../game/model/structures';
 import { outdoorTempC } from '../game/systems/climate';
 import { EVENT_DEFS } from '../game/systems/events';
@@ -10,6 +11,8 @@ import { mainHealthCause } from '../game/systems/needs';
 import { placementTerrain, validateStructurePlacement } from '../game/systems/placement';
 import { feltTempC } from '../game/systems/thermal';
 import { JOB_LABELS } from './jobLabels';
+import { RESOURCE_LABELS } from './resourceLabels';
+import { REASON_LABELS } from './stats';
 import { SEASON_LABELS } from './seasonLabels';
 import { structureLabel } from './structureLabels';
 
@@ -25,8 +28,15 @@ export type JournalEntry = {
 
 export type Journal = {
   readonly entries: readonly JournalEntry[];
+  readonly days: readonly DayFlows[];
   recordCommand: (command: GameCommand, before: Colony, after: Colony) => void;
   recordStep: (before: Colony, after: Colony, events: readonly DomainEvent[]) => void;
+};
+
+/** Ce qui est entré et sorti des stocks pendant un jour soldé. */
+export type DayFlows = {
+  day: number;
+  amount: (resource: ResourceId, reason: StockReason) => number;
 };
 
 type Range = { min: number; max: number };
@@ -48,24 +58,6 @@ export const CAUSE_LABELS: Record<HealthCause, string> = {
   heat: 'chaleur',
 };
 
-const RESOURCE_LABELS: Record<ResourceId, string> = {
-  fresh: 'frais',
-  dried: 'séché',
-  wood: 'bois',
-  stone: 'pierre',
-  water: 'eau',
-};
-
-const REASON_LABELS: Record<StockReason, string> = {
-  harvest: 'récolte',
-  hunt: 'chasse',
-  workshop: 'atelier',
-  fire: 'feu',
-  meal: 'repas',
-  drink: 'bue',
-  spoil: 'gâté',
-};
-
 const PLACEMENT_LABELS: Record<string, string> = {
   bank: 'hors de la rive du camp',
   river: 'trop près de la rivière',
@@ -76,7 +68,7 @@ const PLACEMENT_LABELS: Record<string, string> = {
 };
 
 const STOCK_LINES: ReadonlyArray<{ label: string; ids: readonly ResourceId[] }> = [
-  { label: 'nourriture', ids: ['fresh', 'dried'] },
+  { label: 'nourriture', ids: FOOD_IDS },
   { label: 'eau', ids: ['water'] },
   { label: 'bois', ids: ['wood'] },
   { label: 'pierre', ids: ['stone'] },
@@ -96,6 +88,7 @@ const HEALTH_THRESHOLDS = [50, 25] as const;
 
 export function createJournal(colony: Colony): Journal {
   const entries: JournalEntry[] = [];
+  const days: DayFlows[] = [];
   let tally = openTally(colony);
 
   const add = (at: Colony, kind: JournalKind, text: string, details: string[] = []): void => {
@@ -109,20 +102,27 @@ export function createJournal(colony: Colony): Journal {
 
   return {
     entries,
+    days,
     recordCommand(command, before, after) {
       const line = commandLine(command, before, after);
       if (line) add(before, line.kind, line.text);
+      if (command.type !== 'build' && command.type !== 'cancelSite') return;
+      const [had, has] = [stocksOf(before), stocksOf(after)];
+      for (const id of RESOURCE_IDS) addFlow(tally, id, 'build', has[id] - had[id]);
     },
     recordStep(before, after, events) {
       if (before === after) return;
       sample(tally, before, after);
       for (const event of events) {
         if (event.type === 'stockMoved') {
-          const key = flowKey(event.resource, event.reason);
-          tally.flows.set(key, (tally.flows.get(key) ?? 0) + event.amount);
+          addFlow(tally, event.resource, event.reason, event.amount);
         }
         if (event.type === 'buildingCompleted') {
           add(after, 'info', `Terminé : ${structureLabel(event.kind).name}`);
+        }
+        if (event.type === 'huntEnded') {
+          const prey = ANIMAL_DEFS[event.animal].label;
+          add(after, 'info', event.hit ? `Chasse : ${prey} abattu, ${event.meat} viande` : `Chasse : ${prey} manqué, il fuit`);
         }
         if (event.type === 'personDied') {
           const person = after.people.find((entry) => entry.id === event.personId);
@@ -136,6 +136,8 @@ export function createJournal(colony: Colony): Journal {
             text: dayTitle(event.day, tally, after),
             details: dayDetails(tally, after),
           });
+          const { flows } = tally;
+          days.push({ day: event.day, amount: (resource, reason) => flows.get(flowKey(resource, reason)) ?? 0 });
           tally = openTally(after);
           const season = seasonForDay(event.day + 1);
           if (season !== seasonForDay(event.day)) add(after, 'info', `Saison : ${SEASON_LABELS[season]}`);
@@ -193,6 +195,12 @@ function openTally(colony: Colony): DayTally {
     outdoor: { min: outdoor, max: outdoor },
     sampledHour: -1,
   };
+}
+
+function addFlow(tally: DayTally, resource: ResourceId, reason: StockReason, amount: number): void {
+  if (Math.abs(amount) < 1e-9) return;
+  const key = flowKey(resource, reason);
+  tally.flows.set(key, (tally.flows.get(key) ?? 0) + amount);
 }
 
 function sample(tally: DayTally, before: Colony, after: Colony): void {
@@ -344,7 +352,13 @@ function dayDetails(tally: DayTally, after: Colony): string[] {
   const people = after.people
     .filter((person) => tally.opening.people.some((before) => before.id === person.id && before.alive))
     .map((person) => personDay(person, tally));
-  return [...stocks, ...people];
+  return [...stocks, `garde-manger : ${pantryText(after)}`, ...people];
+}
+
+function pantryText(colony: Colony): string {
+  const stocks = stocksOf(colony);
+  const foods = FOOD_IDS.filter((id) => stocks[id] >= 0.05).map((id) => `${RESOURCE_LABELS[id]} ${qty(stocks[id])}`);
+  return foods.length > 0 ? `${foods.join(', ')} = ${qty(rationsIn(stocks))} rations` : 'vide';
 }
 
 function personDay(person: Person, tally: DayTally): string {

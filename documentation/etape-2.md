@@ -74,9 +74,9 @@ Un habitant meurt quand sa santé tombe à 0.
 
 ## Stocks et production
 
-Cinq stocks : nourriture fraîche, nourriture séchée, eau, bois, pierre.
+Huit stocks : viande, fruits, légumes, œufs, séché, eau, bois, pierre.
 
-La nourriture fraîche perd 3 % par jour. La nourriture séchée ne se perd pas. On mange d’abord le frais.
+Chaque aliment nourrit et se gâte à sa façon. On mange d’abord ce qui se gâte le plus vite. Le détail est dans [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md).
 
 L’affectation se fait par nombre de personnes par poste, et non personne par personne. Les inactifs restent au camp.
 
@@ -85,11 +85,11 @@ Postes, en unités par travailleur et par jour de rendement 1 :
 | Poste | Rendement |
 | ----- | --------- |
 | Cueillette | prélève les gisements de flore, dans la limite du stockage |
-| Chasse | en moyenne 3, tirage de 0 à 6 ; 2 en moyenne en hiver |
+| Chasse | suit une bête puis tire : lapin 1 viande, chevreuil 4, sanglier 6 |
 | Bois | prélève les arbres, dans la limite du stockage |
 | Pierre | prélève rochers et affleurements, dans la limite du stockage |
 | Eau | 6 à la rivière, 15 avec un puits |
-| Séchoir | transforme 4 rations fraîches en 4 séchées, une fois le séchoir construit |
+| Séchoir | sèche 4 rations de viande, fruits ou légumes, sans en perdre |
 | Construction | 1 point de chantier |
 
 ## Construction
@@ -104,9 +104,9 @@ Le joueur pose feu, hutte, séchoir, entrepôt et puits au sol, avec rotation. P
 
 Un chantier réserve son coût au lancement, puis avance avec les points des bâtisseurs pendant les heures de travail. Le détail est dans [gameplay/placement-gisements.md](gameplay/placement-gisements.md).
 
-Départ de partie : 20 rations fraîches, 25 bois, 4 pierre, 8 eau, aucun bâtiment.
+Départ de partie : 20 légumes, 25 bois, 4 pierre, 8 eau, aucun bâtiment.
 
-Le bois, la flore sauvage et la pierre se récoltent sur des gisements visibles. La chasse reste un rendement de poste.
+Le bois, la flore sauvage et la pierre se récoltent sur des gisements visibles. Le gibier vit dans la vallée.
 
 ## Un événement : le coup de froid
 
@@ -123,12 +123,12 @@ Il dure 3 jours : le bois du feu est multiplié par 2, la chasse est impossible,
 
 Le HUD est en DOM, habillé avec Tailwind, icônes Lucide. Les icônes portent l’interface ; le texte reste sur les nombres, les noms, et les choix d’événement.
 
-- Barre du haut : saison, jour, heure, température extérieure, vitesse, les stocks `actuel / capacité` de frais, séché, eau, bois et pierre.
+- Barre du haut : saison, jour, heure, température extérieure, vitesse, le garde-manger, chaque aliment, puis eau, bois et pierre en `actuel / capacité`.
 - Barre du bas : les postes, avec des boutons plus et moins, le nombre de personnes affectées, et le gain du jour estimé.
 - Panneau des habitants : nom, faim, soif, froid, santé, température ressentie, poste actuel. L’âge reste dans l’infobulle.
 - Menu de construction, dans la barre du bas : feu, hutte, séchoir, entrepôt et puits, avec le coût et les points. Un clic ouvre le fantôme ; `R` tourne de 45°.
 - Fenêtre d’événement. Écran de bilan : survivants, stocks, naissance, cause des morts. Boutons Rejouer et Voir le journal.
-- Réglages et journal s’ouvrent à droite depuis la barre du haut, un seul à la fois. Détail : [gameplay/journal-partie.md](gameplay/journal-partie.md).
+- Statistiques, journal et réglages s’ouvrent à droite depuis la barre du haut, un seul à la fois. Détail : [gameplay/journal-partie.md](gameplay/journal-partie.md) et [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md).
 
 Le HUD lit l’état et envoie des commandes : affecter, construire, choisir, régler la vitesse. Il ne calcule aucune règle.
 
@@ -136,13 +136,13 @@ Un clic dans la vallée sélectionne un habitant, un bâtiment, un poste ou un g
 
 ## Ce que la vallée montre
 
-- Le jour, un habitant affecté marche vers son gisement, son chantier ou sa marque de poste. La chasse reste un rendement de poste. L’icône Lucide du poste, teintée, dit le poste : cueillette, chasse, bois, pierre, séchoir, construction. Le survol ou la sélection ouvre une mini-fiche : nom et action en cours.
-- La nuit, un habitant logé marche vers la porte de sa hutte, disparaît en arrivant, et ressort de cette porte le matin. Sans place, il reste visible près du feu.
+- Le jour, un habitant affecté marche vers son gisement, son chantier, son poste ou la bête qu’il chasse. L’icône Lucide du poste, teintée, dit le poste : cueillette, chasse, bois, pierre, séchoir, construction. Le survol ou la sélection ouvre une mini-fiche : nom et action en cours.
+- La nuit, un habitant logé marche vers la porte de sa hutte, disparaît en arrivant, et ressort de cette porte le matin. Sans place, il dort à même le sol, près du feu.
 - Les tas de bois, de nourriture et de pierre changent d’échelle avec le stock.
 - Un chantier montre le fantôme du bâtiment, à taille réelle. Un masque monte du bas vers le haut avec l’avancement, puis le GLB `r8` reste une fois le bâtiment fini.
 - La marche, les virages, les déblocages et l’animation des habitants suivent la vitesse de l’horloge, pour que la nuit reste assez longue à x4 pour rentrer dans les huttes.
 - Un habitant mort disparaît de la scène.
-- Un clic sélectionne un habitant visible, un bâtiment, un poste ou un gisement. La nuit, un habitant caché dans sa hutte se sélectionne par la hutte. Chaque poste a une marque au sol cliquable.
+- Un clic sélectionne un habitant visible, un bâtiment, un poste ou un gisement. La nuit, un habitant caché dans sa hutte se sélectionne par la hutte. Un poste se sélectionne depuis la fiche d’un habitant.
 - Les gisements se vident, disparaissent ou restent nus selon leur contrat. En hiver, les feuillus encore debout passent à `r8-v12-arbre-hiver.glb`.
 
 ## Critères de validation
@@ -163,7 +163,7 @@ Le sprint `PLG` est livré. Le détail est dans [gameplay/placement-gisements.md
 
 Le camp organique est spécifié dans [gameplay/camp-organique.md](gameplay/camp-organique.md). La variété d’abris `VAB` est spécifiée, code en attente : [gameplay/variete-abris.md](gameplay/variete-abris.md), sprint [gameplay/sprint-variete-abris.md](gameplay/sprint-variete-abris.md). Tant que `VAB` n’est pas livré, toute hutte posée charge encore `r8-h2`.
 
-La chasse reste un rendement de poste. La zone de déboisement dessinée attend une idée plus tard. Les champs, le reboisement, les palissades et la végétation de saison procédurale restent des horizons, sous la DA actuelle.
+La zone de déboisement dessinée attend une idée plus tard. Les champs, le reboisement, les palissades et la végétation de saison procédurale restent des horizons, sous la DA actuelle.
 
 `MGP-6` reste ouvert. Une passe de look ne remplace pas une décision de jeu.
 

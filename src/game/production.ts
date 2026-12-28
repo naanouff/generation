@@ -8,9 +8,7 @@ export {
   fireWoodCost,
   gather,
   gatheringYield,
-  hunt,
-  huntingYield,
   runWorkshops,
-  spoilFresh,
+  spoilFood,
   woodYield,
 } from './systems/production';

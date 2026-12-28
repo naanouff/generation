@@ -1,7 +1,7 @@
 import { BALANCE } from '../balance';
 import type { Season } from '../clock';
 import type { Job } from './inhabitants';
-import type { ResourceAmounts, ResourceId } from './resources';
+import { FOOD_IDS, type ResourceAmounts, type ResourceId } from './resources';
 
 export type WorldPoint = { x: number; z: number };
 export type StructureState = 'plot' | 'site' | 'standing';
@@ -30,6 +30,8 @@ export interface HeatSourceContract {
 export interface WorkshopRecipe {
   readonly inputs?: Partial<ResourceAmounts>;
   readonly outputs?: Partial<ResourceAmounts>;
+  /** Conserve jusqu’à `rations` rations prises dans `from`, dans cet ordre, sans en perdre. */
+  readonly preserve?: { readonly from: readonly ResourceId[]; readonly into: ResourceId; readonly rations: number };
 }
 
 export interface WorkshopContract {
@@ -123,8 +125,7 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
       workerSlots: null,
       requiresStanding: true,
       recipe: {
-        inputs: { fresh: BALANCE.dryerBatch },
-        outputs: { dried: BALANCE.dryerBatch },
+        preserve: { from: ['meat', 'fruit', 'vegetable'], into: 'dried', rations: BALANCE.dryerBatch },
       },
     },
   },
@@ -137,7 +138,7 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
       footprintRadius: 2.6,
     },
     storage: {
-      acceptedResources: ['wood', 'stone', 'fresh', 'dried'],
+      acceptedResources: ['wood', 'stone', ...FOOD_IDS],
       capacity: BALANCE.warehouseCapacity,
       spoilFactor: BALANCE.warehouseSpoilFactor,
     },
@@ -180,7 +181,7 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
   food_cache: {
     kind: 'food_cache',
     storage: {
-      acceptedResources: ['fresh', 'dried'],
+      acceptedResources: FOOD_IDS,
       capacity: BALANCE.foodCacheCapacity,
       spoilFactor: 1,
     },

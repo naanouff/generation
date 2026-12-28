@@ -34,8 +34,11 @@ describe('colony structures and stocks', () => {
     ]);
     expect(standingCount(colony, 'hut')).toBe(0);
     expect(stocksOf(colony)).toEqual({
-      fresh: BALANCE.startFresh,
+      vegetable: BALANCE.startVegetables,
       dried: BALANCE.startDried,
+      meat: 0,
+      fruit: 0,
+      egg: 0,
       wood: BALANCE.startWood,
       stone: BALANCE.startStone,
       water: BALANCE.startWater,
@@ -44,13 +47,13 @@ describe('colony structures and stocks', () => {
 
   it('adds and takes stocks only through compatible storage instances', () => {
     let colony = createSettledColony(1);
-    colony = addStock(colony, 'fresh', 5);
+    colony = addStock(colony, 'vegetable', 5);
     colony = takeStock(colony, 'wood', 4);
 
-    expect(stocksOf(colony).fresh).toBe(BALANCE.startFresh + 5);
+    expect(stocksOf(colony).vegetable).toBe(BALANCE.startVegetables + 5);
     expect(stocksOf(colony).wood).toBe(BALANCE.startWood - 4);
-    expect(colony.structures.find((structure) => structure.id === 'storage:food')?.stored?.fresh).toBe(
-      BALANCE.startFresh + 5
+    expect(colony.structures.find((structure) => structure.id === 'storage:food')?.stored?.vegetable).toBe(
+      BALANCE.startVegetables + 5
     );
     expect(colony.structures.find((structure) => structure.id === 'storage:wood')?.stored?.wood).toBe(
       BALANCE.startWood - 4

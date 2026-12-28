@@ -28,6 +28,7 @@ const PLAYED_CLIPS = [
   'Attack',
   'Collect_Object',
   'Pull_Radish',
+  'Archery_Shot',
 ];
 
 const source = splitGlb(readFileSync(SOURCE));

@@ -6,12 +6,17 @@ import {
   type Scene,
   type World,
 } from '@naanouff/w3dts-core';
+import { quat } from 'gl-matrix';
+import { createBowMesh } from './bowMesh';
 import { applyMeshVisibility } from './meshVisibility';
 import { matteMaterial } from './materials';
 import { applyPose } from './spawn';
 import type { InhabitantIkComponent, InhabitantTool } from './inhabitantIk';
 
 export type { InhabitantTool };
+
+/** Inverse de la main gauche au moment de viser dans `Archery_Shot` : l’arc y est vertical. */
+const BOW_GRIP = quat.fromValues(0.14, 0.28, 0.7, 0.65);
 
 export function toolFor(input: {
   job: string | null;
@@ -25,6 +30,7 @@ export function toolFor(input: {
     return null;
   }
   if (input.job === 'wood') return 'axe';
+  if (input.job === 'hunting') return 'bow';
   if (input.job === 'gathering' || input.job === 'water') return 'basket';
   return null;
 }
@@ -34,8 +40,8 @@ export function spawnInhabitantTools(
   world: World,
   resourceManager: ResourceManager,
   name: string,
-  rightHand: SceneNode
-): { axe: number; basket: number } {
+  { leftHand, rightHand }: { leftHand: SceneNode; rightHand: SceneNode }
+): { axe: number; basket: number; bow: number } {
   const handle = spawnMeshNode(
     scene,
     world,
@@ -76,7 +82,17 @@ export function spawnInhabitantTools(
   applyPose(world, basket, { x: 0.03, y: -0.04, z: 0.02 });
   applyMeshVisibility(world, basket, false);
 
-  return { axe: axe.entityId, basket: basket.entityId };
+  const bow = spawnMeshNode(scene, world, resourceManager, `${name}-bow`, createBowMesh(), [0.4, 0.26, 0.14]);
+  leftHand.add(bow);
+  applyPose(world, bow, { x: 0, y: 0.07, z: 0 });
+  const grip = world.getComponent(bow.entityId, TransformComponent);
+  if (grip) {
+    quat.normalize(grip.rotation, BOW_GRIP);
+    grip.updateLocalTransform();
+  }
+  applyMeshVisibility(world, bow, false);
+
+  return { axe: axe.entityId, basket: basket.entityId, bow: bow.entityId };
 }
 
 export function showInhabitantTool(
@@ -87,6 +103,7 @@ export function showInhabitantTool(
   ik.tool = tool;
   setTreeVisible(world, ik.axe, tool === 'axe');
   setTreeVisible(world, ik.basket, tool === 'basket');
+  setTreeVisible(world, ik.bow, tool === 'bow');
 }
 
 function spawnMeshNode(

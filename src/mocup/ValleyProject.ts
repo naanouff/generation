@@ -258,6 +258,7 @@ export class ValleyProject extends LitAbstractProject {
           resourceNodes: this.scene.resourceNodes,
           dynamicStructures: this.scene.dynamicStructures,
           valleyTrees: this.scene.valleyTrees,
+          wildlife: this.scene.wildlife,
           scene: this.scene.scene,
           device: this.env.engine!.webGPUContext.device,
           draft: this.draft,

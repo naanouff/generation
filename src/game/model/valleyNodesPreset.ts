@@ -50,6 +50,10 @@ const CAMP_BANK_NODES: readonly NodeSeed[] = [
   { kind: 'stone_boulder', x: 26.4, z: -8.1, yaw: 1.8 },
   { kind: 'stone_outcrop', x: 14.6, z: -17.2, yaw: 2.7 },
   { kind: 'stone_boulder', x: 23.7, z: 17.6, yaw: 0.9 },
+  { kind: 'nest', x: 10.4, z: 6.2, yaw: 0.4 },
+  { kind: 'nest', x: 11.8, z: -4.6, yaw: 1.9 },
+  { kind: 'nest', x: 7.2, z: 16.2, yaw: 2.6 },
+  { kind: 'nest', x: 11.4, z: -14.2, yaw: 1.2 },
 ];
 
 export function createValleyResourceNodes(): ResourceNodeInstance[] {

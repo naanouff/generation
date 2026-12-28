@@ -13,6 +13,7 @@ import { createDraftController, type BuildCommand } from './gameView/draftContro
 import { placementTerrain, validateStructurePlacement } from './game/systems/placement';
 import { paintAgentMarks } from './hud/agentMarksHud';
 import { bindGameHudEvents, mountGameHud } from './hud/gameHud';
+import { mountStatsPanel } from './hud/statsPanel';
 import { mountJournalPanel } from './hud/journalPanel';
 import { mountTooltip } from './hud/tooltip';
 import { paintIcons } from './hud/icons';
@@ -72,6 +73,12 @@ async function boot(): Promise<void> {
   };
 
   const journalPanel = mountJournalPanel(localStorage, () => {
+    statsPanel.setOpen(false);
+    if (settings.panelOpen) persist({ ...settings, panelOpen: false });
+  });
+
+  const statsPanel = mountStatsPanel(() => {
+    journalPanel.setOpen(false);
     if (settings.panelOpen) persist({ ...settings, panelOpen: false });
   });
 
@@ -103,7 +110,10 @@ async function boot(): Promise<void> {
           agentFootprintVisible: next.agentFootprintVisible,
         });
       }
-      if (patch.panelOpen) journalPanel.setOpen(false);
+      if (patch.panelOpen) {
+        journalPanel.setOpen(false);
+        statsPanel.setOpen(false);
+      }
       persist(next);
     },
     onCamera(preset) {
@@ -196,6 +206,7 @@ async function boot(): Promise<void> {
     const anchor = projected ? { x: projected.x + bounds.left, y: projected.y + bounds.top } : null;
     hud.sync(colony, selected, draftView, anchor);
     journalPanel.sync(journal, colony);
+    statsPanel.sync(journal, colony);
     project.followColony(colony);
     paintColonyAgentMarks(canvas, colony, selected, hovered, project);
 

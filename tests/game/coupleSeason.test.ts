@@ -68,7 +68,7 @@ function steer(game: Colony): Colony {
 function urgentJobs(game: Colony): Job[] {
   const stocks = stocksOf(game);
   const winter = game.day > 15;
-  const food = stocks.fresh + stocks.dried;
+  const food = stocks.vegetable + stocks.dried;
   const jobs: Job[] = [];
   if (stocks.water < 4) jobs.push('water');
   if (game.structures.some((structure) => structure.state === 'site')) jobs.push('building');

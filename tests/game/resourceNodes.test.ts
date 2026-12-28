@@ -11,6 +11,7 @@ import { GAME_DAY_SECONDS } from '../../src/game/clock';
 import { RESOURCE_DEFS } from '../../src/game/model/resources';
 import { resourceNodeDef, RESOURCE_NODE_DEFS } from '../../src/game/model/resourceNodes';
 import { createValleyResourceNodes } from '../../src/game/model/valleyNodesPreset';
+import { stepGame } from '../../src/game/kernel/runner';
 import { createGame, tickGame } from '../../src/game/step';
 import {
   harvestNode,
@@ -122,7 +123,7 @@ describe('spatial harvesting', () => {
   });
 
   it('stops harvesting a resource when storage for that resource is full', () => {
-    let colony = withStocks(createSettledColony(1), { wood: 45, fresh: 20, dried: 0, stone: 0 });
+    let colony = withStocks(createSettledColony(1), { wood: 45, vegetable: 20, dried: 0, stone: 0 });
     colony = assignJob(colony, 'wood', 1);
     const before = colony.resourceNodes.find((node) => node.kind === 'broadleaf_tree')!.remaining;
     colony = stepHarvesting(colony, 1);
@@ -134,15 +135,15 @@ describe('spatial harvesting', () => {
 describe('gathering across days', () => {
   it('moves on to the next bush once one is empty, instead of returning to a crumb forever', () => {
     let game = assignJob(assignJob(createGame(3), 'gathering', 1), 'water', 1);
-    const before = gatherable(game);
-    while (game.day < 9) game = tickGame(game, 0.25);
+    let gathered = 0;
+    while (game.day < 9) {
+      const step = stepGame(game, 0.25);
+      for (const event of step.events) {
+        if (event.type === 'stockMoved' && event.reason === 'harvest' && event.resource !== 'water') gathered += event.amount;
+      }
+      game = step.colony;
+    }
     // Five summer days at 4, then three autumn days at 3, minus the first morning.
-    expect(before - gatherable(game)).toBeGreaterThan(28);
+    expect(gathered).toBeGreaterThan(28);
   });
 });
-
-function gatherable(colony: Colony): number {
-  return colony.resourceNodes
-    .filter((node) => resourceNodeDef(node.kind).job === 'gathering')
-    .reduce((sum, node) => sum + node.remaining, 0);
-}

@@ -1,8 +1,9 @@
 import type { GameCommand } from '../game/step';
 import type { Colony } from '../game/colony';
-import { RESOURCE_IDS } from '../game/model/resources';
+import { FOOD_IDS, RESOURCE_DEFS, RESOURCE_IDS } from '../game/model/resources';
 import { CAUSE_LABELS } from '../gameView/journal';
 import { JOB_ICONS, JOB_LABELS } from '../gameView/jobLabels';
+import { foodTip } from '../gameView/resourceLabels';
 import { structureLabel } from '../gameView/structureLabels';
 import { selectInspectView, type SelectionTarget } from '../gameView/selection';
 import { iconMarkup, paintIcons } from './icons';
@@ -58,6 +59,8 @@ export function mountGameHud(
   const hour = required<HTMLElement>('#hud-hour-label');
   const temp = required<HTMLElement>('#hud-temp-label');
   const stocks = new Map(RESOURCE_IDS.map((id) => [id, required<HTMLElement>(`#hud-${id}`)]));
+  const pantry = required<HTMLElement>('#hud-pantry');
+  for (const id of FOOD_IDS) stocks.get(id)!.parentElement!.setAttribute('data-tip', foodTip(id));
   const jobs = required<HTMLElement>('#hud-jobs');
   const people = required<HTMLElement>('#hud-people');
   const build = required<HTMLElement>('#hud-build');
@@ -85,6 +88,7 @@ export function mountGameHud(
   let lastHour = '';
   let lastTemp = '';
   const lastStocks = new Map<string, string>();
+  let lastPantry = '';
   let lastSpeed = '';
   let lastDraftActions = '';
 
@@ -130,11 +134,23 @@ export function mountGameHud(
       });
       temp.parentElement?.setAttribute('data-tip', `Dehors ${Math.round(view.outdoorTempC)} °C`);
       for (const [id, node] of stocks) {
-        const label = `${formatQty(view.stocks[id])} / ${formatQty(view.capacities[id])}`;
+        const food = RESOURCE_DEFS[id].category === 'food';
+        const label = food
+          ? formatQty(view.stocks[id])
+          : `${formatQty(view.stocks[id])} / ${formatQty(view.capacities[id])}`;
         setText(node, label, lastStocks.get(id) ?? '', (value) => {
           lastStocks.set(id, value);
         });
       }
+
+      const pantryLabel = `${formatQty(view.pantry.units)} / ${formatQty(view.pantry.capacity)}`;
+      setText(pantry, pantryLabel, lastPantry, (value) => {
+        lastPantry = value;
+      });
+      pantry.parentElement?.setAttribute(
+        'data-tip',
+        `Garde-manger ${pantryLabel}, soit ${formatQty(view.pantry.rations)} rations : une par adulte et par jour`
+      );
 
       const speedKey = `${view.paused}:${view.speed}`;
       if (speedKey !== lastSpeed) {

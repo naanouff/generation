@@ -30,13 +30,31 @@
           <span id="hud-temp-label">18°</span>
         </span>
         <span id="hud-stocks" class="inline-flex items-center gap-2 text-sm">
-          <span class="inline-flex items-center gap-1" data-tip="Frais"><span class="sr-only">Frais</span>
+          <span class="inline-flex items-center gap-1" data-tip="Garde-manger"><span class="sr-only">Garde-manger</span>
+            <i data-lucide="utensils" class="size-4 shrink-0" aria-hidden="true"></i>
+            <span id="hud-pantry">20 / 35</span>
+          </span>
+          <span class="inline-flex items-center gap-2 rounded-full bg-ink/5 px-2 py-0.5 text-xs">
+          <span class="inline-flex items-center gap-1" data-tip="Fruits"><span class="sr-only">Fruits</span>
             <i data-lucide="apple" class="size-4 shrink-0" aria-hidden="true"></i>
-            <span id="hud-fresh">20</span>
+            <span id="hud-fruit">0</span>
+          </span>
+          <span class="inline-flex items-center gap-1" data-tip="Légumes"><span class="sr-only">Légumes</span>
+            <i data-lucide="carrot" class="size-4 shrink-0" aria-hidden="true"></i>
+            <span id="hud-vegetable">20</span>
+          </span>
+          <span class="inline-flex items-center gap-1" data-tip="Œufs"><span class="sr-only">Œufs</span>
+            <i data-lucide="egg" class="size-4 shrink-0" aria-hidden="true"></i>
+            <span id="hud-egg">0</span>
+          </span>
+          <span class="inline-flex items-center gap-1" data-tip="Viande"><span class="sr-only">Viande</span>
+            <i data-lucide="beef" class="size-4 shrink-0" aria-hidden="true"></i>
+            <span id="hud-meat">0</span>
           </span>
           <span class="inline-flex items-center gap-1" data-tip="Séché"><span class="sr-only">Séché</span>
             <i data-lucide="wheat" class="size-4 shrink-0" aria-hidden="true"></i>
             <span id="hud-dried">0</span>
+          </span>
           </span>
           <span class="inline-flex items-center gap-1" data-tip="Eau"><span class="sr-only">Eau</span>
             <i data-lucide="droplet" class="size-4 shrink-0" aria-hidden="true"></i>
@@ -72,6 +90,9 @@
           </button>
         </div>
         <div class="flex items-center gap-1 border-l border-ink/15 pl-3">
+          <button id="hud-stats-toggle" type="button" class="hud-btn" data-tip="Statistiques (T)" aria-label="Statistiques" aria-expanded="false" aria-controls="hud-stats">
+            <i data-lucide="chart-column" class="size-4" aria-hidden="true"></i>
+          </button>
           <button id="hud-journal-toggle" type="button" class="hud-btn" data-tip="Journal (J)" aria-label="Journal" aria-expanded="false" aria-controls="hud-journal">
             <i data-lucide="scroll-text" class="size-4" aria-hidden="true"></i>
           </button>
@@ -216,6 +237,15 @@
             </label>
             </div>
           </details>
+          </aside>
+          <aside id="hud-stats" hidden class="pointer-events-auto flex min-h-0 flex-col rounded-2xl bg-parchment/95 shadow-lg p-3">
+            <header class="mb-2 flex items-center justify-between gap-2">
+              <h2 class="hud-title mb-0"><i data-lucide="chart-column" class="size-4" aria-hidden="true"></i>Statistiques</h2>
+              <button id="hud-stats-close" type="button" class="hud-btn" data-tip="Fermer" aria-label="Fermer les statistiques">
+                <i data-lucide="x" class="size-4" aria-hidden="true"></i>
+              </button>
+            </header>
+            <div id="hud-stats-body" class="min-h-0 flex-1 overflow-auto text-xs"></div>
           </aside>
           <aside id="hud-journal" hidden class="pointer-events-auto flex min-h-0 flex-col rounded-2xl bg-parchment/95 shadow-lg p-3">
             <header class="mb-2 flex items-center justify-between gap-2">

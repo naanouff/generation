@@ -6,7 +6,6 @@ import {
   type Colony,
 } from '../../game/colony';
 import { draftAnchorHeight, draftFootprintRadius } from '../../gameView/buildPlacement';
-import { jobPostPoint } from '../../gameView/jobPosts';
 import { resourceNodeDef } from '../../game/model/resourceNodes';
 import { resourceNodeWorldPoint } from './resourceNodeScene';
 import {
@@ -136,10 +135,6 @@ export function targetWorldPoint(
   }
   if (target.kind === 'node') {
     return resourceNodeWorldPoint(scene.field, colony, target.id);
-  }
-  if (target.kind === 'post') {
-    const post = jobPostPoint(target.job);
-    return groundPoint(scene.field, post.x, post.z, 0.2);
   }
   return null;
 }

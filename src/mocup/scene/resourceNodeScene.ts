@@ -104,6 +104,19 @@ const NODE_MODELS: Record<ResourceNodeKind, VisualSpec> = {
     height: 0.35,
     castShadow: false,
   },
+  nest: {
+    url: '/models/r8-v13-nid.glb',
+    id: 'r8-v13',
+    height: 0.26,
+    castShadow: false,
+  },
+};
+
+const EMPTY_NEST: VisualSpec = {
+  url: '/models/r8-v14-nid-vide.glb',
+  id: 'r8-v14',
+  height: 0.2,
+  castShadow: false,
 };
 
 const EMPTY_BUSH: VisualSpec = {
@@ -379,6 +392,7 @@ function visualModel(kind: ResourceNodeKind, remaining: number, season: Season):
   if (kind === 'berry_bush' && (remaining <= 0 || season === 'winter' || season === 'spring')) {
     return EMPTY_BUSH;
   }
+  if (kind === 'nest' && (remaining < 1 || season === 'winter' || season === 'spring')) return EMPTY_NEST;
   return NODE_MODELS[kind];
 }
 

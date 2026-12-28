@@ -13,27 +13,27 @@ describe('colony needs', () => {
     expect(dailyRationNeed(colony.people[0]!)).toBe(BALANCE.adultRation);
     expect(dailyRationNeed(colony.people[4]!)).toBe(BALANCE.childRation);
 
-    const fed = eatRations(withStocks(colony, { fresh: 20, dried: 0, wood: stocksOf(colony).wood }), 1);
-    expect(stocksOf(fed).fresh).toBeCloseTo(20 - (4 * 1 + 2 * 0.6), 5);
+    const fed = eatRations(withStocks(colony, { vegetable: 20, dried: 0, wood: stocksOf(colony).wood }), 1);
+    expect(stocksOf(fed).vegetable).toBeCloseTo(20 - (4 * 1 + 2 * 0.6), 5);
     expect(fed.people.every((person) => person.hunger === 0)).toBe(true);
 
-    const starved = resolveDay(withStocks(colony, { fresh: 0, dried: 0, wood: stocksOf(colony).wood }));
+    const starved = resolveDay(withStocks(colony, { vegetable: 0, dried: 0, wood: stocksOf(colony).wood }));
     expect(starved.people.every((person) => person.hunger === BALANCE.hungerWhenStarving)).toBe(true);
   });
 
   it('relieves hunger in proportion to a partial meal instead of eating the food for nothing', () => {
     const colony = createSettledColony(1);
     const hungry = {
-      ...withStocks(colony, { fresh: 0.6, dried: 0, wood: 0 }),
+      ...withStocks(colony, { vegetable: 0.6, dried: 0, wood: 0 }),
       people: colony.people.slice(0, 1).map((person) => ({ ...person, hunger: 60 })),
     };
     const fed = eatRations(hungry, 1);
-    expect(stocksOf(fed).fresh).toBeCloseTo(0, 5);
+    expect(stocksOf(fed).vegetable).toBeCloseTo(0, 5);
     expect(fed.people[0]!.hunger).toBeCloseTo(60 - BALANCE.hungerRecover * 0.6, 5);
   });
 
   it('makes up for one missed meal within two fed days', () => {
-    const stocked = (fresh: number) => (colony: Colony) => withStocks(colony, { fresh, dried: 0, wood: 40, water: 12 });
+    const stocked = (vegetable: number) => (colony: Colony) => withStocks(colony, { vegetable, dried: 0, wood: 40, water: 12 });
     let colony = resolveDay(stocked(0)(createSettledColony(1)));
     expect(colony.people[0]!.hunger).toBe(BALANCE.hungerWhenStarving);
     colony = resolveDay(stocked(30)(colony));

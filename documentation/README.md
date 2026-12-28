@@ -56,6 +56,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Sprint variété d’abris](gameplay/sprint-variete-abris.md) — tickets `VAB`.
 - [Départ à deux, feu, puits et eau](gameplay/depart-couple.md) — nouveau départ, besoin en eau, trajets, modularité.
 - [Journal de partie, survie de l’hiver et réglages](gameplay/journal-partie.md) — cause des morts, journal exportable, interface en une grille.
+- [Gibier, aliments, statistiques et ciel](gameplay/chasse-aliments-statistiques.md) — vraie chasse, apport par aliment, panneau de statistiques.
 
 ## Sprints
 

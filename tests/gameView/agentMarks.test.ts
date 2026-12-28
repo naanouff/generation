@@ -70,7 +70,7 @@ describe('agent marks', () => {
     expect(marks.find((mark) => mark.id === 'tor')?.icon).toBe('crosshair');
   });
 
-  it('reads gathering, wood, or stone toward a node; building toward a site; hunting or drying at the post; idle at camp; visible night sleep by the fire', () => {
+  it('reads gathering, wood, or stone toward a node; building toward a site; hunting or drying at the post; idle at camp; night sleep on the ground without a hut', () => {
     expect(agentActionCopy({ activity: 'gathering', intent: { kind: 'node', id: 'berry:0' } })).toEqual({
       action: 'Cueillette',
       detail: 'vers le gisement',
@@ -101,8 +101,9 @@ describe('agent marks', () => {
     });
     expect(agentActionCopy({ activity: 'sleep', intent: { kind: 'fire' } })).toEqual({
       action: 'Nuit',
-      detail: 'près du feu',
+      detail: 'à même le sol',
     });
+    expect(agentActionCopy({ activity: 'sleep', intent: { kind: 'hut', hutIndex: 0 } }).detail).toBe('vers la hutte');
   });
 
   it('places a child mark lower than an adult mark', () => {

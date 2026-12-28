@@ -65,6 +65,17 @@ export function stepHarvesting(colony: Colony, workDayFraction: number): Colony 
   return next;
 }
 
+/** Les nids regagnent des œufs chaque nuit, tant que la saison le permet. */
+export function regrowNodes(colony: Colony): Colony {
+  const season = seasonForDay(colony.day);
+  const resourceNodes = colony.resourceNodes.map((node) => {
+    const { regrowth, maxAmount } = resourceNodeDef(node.kind);
+    if (regrowth === 'none' || !regrowth.perDay || !regrowth.activeSeasons.includes(season)) return node;
+    return { ...node, remaining: Math.min(maxAmount, node.remaining + regrowth.perDay) };
+  });
+  return { ...colony, resourceNodes };
+}
+
 export function refreshSeasonalNodes(colony: Colony, season: Season): Colony {
   const kept = colony.resourceNodes.filter((node) => {
     const def = resourceNodeDef(node.kind);

@@ -2241,3 +2241,18 @@ Décision de l’auteur : un repas complet enlève 40 de faim au lieu de 25, un 
 Ouvert : « Rationner » reste un peu moins bon que « Tenir ».
 
 Consigné : [gameplay/journal-partie.md](gameplay/journal-partie.md). Relecture de l’auteur attendue.
+
+## 2026-12-28 — Gibier, aliments, statistiques et ciel
+
+L’auteur joue plusieurs parties et liste six constats : dormir au sol sans hutte, retirer les cercles au sol, revoir le ciel, rendre la chasse réelle avec du gibier, consulter des statistiques, donner à chaque aliment son apport.
+
+Livré :
+
+- lapins, chevreuils et sangliers vivent dans la vallée ; le chasseur suit, tire à l’arc, touche ou manque ;
+- la nourriture fraîche se divise en viande, fruits, légumes et œufs, avec un apport et une perte propres ;
+- panneau de statistiques, touche `T` ;
+- sommeil au sol, cercles retirés, ciel couvert sous la pluie et la neige, étoiles fixes.
+
+Les chiffres sont une proposition. Trouvé en chemin : la rampe de ciel de w3dts perd une retenue en flottant 16 bits, contourné côté jeu.
+
+Consigné : [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md). Relecture de l’auteur attendue.

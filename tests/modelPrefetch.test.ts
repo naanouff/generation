@@ -14,8 +14,8 @@ describe('camp model prefetch', () => {
 
   it('lists each runtime GLB once', () => {
     const urls = campModelUrls();
-    expect(urls).toHaveLength(31);
-    expect(new Set(urls).size).toBe(31);
+    expect(urls).toHaveLength(36);
+    expect(new Set(urls).size).toBe(36);
     expect(urls).toContain('/models/anim-banque.glb');
     expect(urls).toContain('/models/r8-s5-sechoir.glb');
     expect(urls).toContain('/models/r8-s8-entrepot.glb');
@@ -50,7 +50,7 @@ describe('camp model prefetch', () => {
     await Promise.resolve();
 
     expect(started).toEqual(campModelUrls());
-    expect(pending).toHaveLength(31);
+    expect(pending).toHaveLength(36);
 
     for (const release of pending) release(new ArrayBuffer(8));
     await prefetch;
@@ -70,7 +70,7 @@ describe('camp model prefetch', () => {
     const first = await fetchModelBuffer('/models/r8-r1-gros-bloc.glb');
     const second = await fetchModelBuffer('/models/r8-r1-gros-bloc.glb');
 
-    expect(fetches).toBe(31);
+    expect(fetches).toBe(36);
     expect(first).toBe(second);
   });
 });

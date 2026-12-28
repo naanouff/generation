@@ -19,6 +19,9 @@ describe('inhabitant tools', () => {
         visible: true,
       })
     ).toBe('basket');
+    expect(
+      toolFor({ job: 'hunting', body: 'corps-h-adulte', activity: 'hunting', visible: true })
+    ).toBe('bow');
   });
 
   it('shows no tool for a child, a night sleeper, an idle inhabitant, or a stone worker', () => {

@@ -7,6 +7,8 @@
   --color-sky: #9ec9e8;
   --color-night: #12182a;
   --color-alert: #a3301c;
+  --color-gain: #2466b8;
+  --color-use: #c4501f;
 }
 
 html,
@@ -123,6 +125,44 @@ body[data-tod='night'] {
 .hud-section > summary:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
+}
+
+.stats-hit {
+  fill: transparent;
+}
+
+.stats-day:hover .stats-hit {
+  fill: color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
+
+.stats-axis {
+  stroke: color-mix(in srgb, var(--color-ink) 30%, transparent);
+}
+
+.stats-label {
+  fill: color-mix(in srgb, var(--color-ink) 75%, transparent);
+  font-size: 10px;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-table :is(th, td) {
+  padding: 0.2rem 0.15rem;
+  font-weight: 400;
+  text-align: right;
+}
+
+.stats-table th {
+  color: color-mix(in srgb, var(--color-ink) 75%, transparent);
+}
+
+.stats-table :is(th, td):first-child {
+  text-align: left;
 }
 
 .hud-tooltip {

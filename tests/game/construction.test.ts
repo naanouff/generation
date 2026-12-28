@@ -111,7 +111,7 @@ describe('camp construction', () => {
 
   it('cancels a warehouse site and refunds both wood and stone', () => {
     setPlacementTerrain(flatBank);
-    let colony = withStocks(createSettledColony(1), { wood: 25, stone: 8, fresh: 20, dried: 0 });
+    let colony = withStocks(createSettledColony(1), { wood: 25, stone: 8, vegetable: 20, dried: 0 });
     colony = startConstruction(colony, 'warehouse', { x: -6.5, z: -9, yaw: 0 });
     expect(stocksOf(colony).wood).toBe(7);
     expect(stocksOf(colony).stone).toBe(0);
@@ -124,7 +124,7 @@ describe('camp construction', () => {
 
   it('assigns a collision-free hut id after a later site is cancelled and another hut is started', () => {
     setPlacementTerrain(flatBank);
-    let colony = withStocks(createSettledColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
+    let colony = withStocks(createSettledColony(1), { wood: 45, stone: 0, vegetable: 20, dried: 0 });
     colony = startConstruction(colony, 'hut', pose);
     colony = assignJob(colony, 'building', 2);
     colony = advanceConstruction(colony);
@@ -149,7 +149,7 @@ describe('camp construction', () => {
 
   it('advances the oldest open site while a second paid site stays waiting', () => {
     setPlacementTerrain(flatBank);
-    let colony = withStocks(createSettledColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
+    let colony = withStocks(createSettledColony(1), { wood: 45, stone: 0, vegetable: 20, dried: 0 });
     colony = startConstruction(colony, 'hut', pose);
     colony = startConstruction(colony, 'hut', dryerPose);
     colony = assignJob(colony, 'building', 2);
@@ -163,7 +163,7 @@ describe('camp construction', () => {
 
   it('never reuses a cancelled hut id when the same kind is started again', () => {
     setPlacementTerrain(flatBank);
-    let colony = withStocks(createSettledColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
+    let colony = withStocks(createSettledColony(1), { wood: 45, stone: 0, vegetable: 20, dried: 0 });
     colony = startConstruction(colony, 'hut', pose);
     const firstId = colony.structures.find((structure) => structure.state === 'site')?.id;
     expect(firstId).toBe('hut:2');

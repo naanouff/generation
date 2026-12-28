@@ -38,7 +38,7 @@ import {
   HBAO_PARAMS_OFF,
   HBAO_PARAMS_ON,
 } from '../renderGraph';
-import { skyClouds } from '../sky';
+import { rampStops, skyGradientFor } from '../sky';
 import { weatherLook, type WeatherMode } from '../weather';
 
 const FIRE_LIGHT_LIFT = 0.48;
@@ -130,22 +130,13 @@ export function applyReadableSun(env: ValleyEnvironment): void {
 
 export function applyValleySkyHour(env: ValleyEnvironment, hour: number): void {
   if (!env.engine) return;
-  const lighting = lightingForHour(hour);
   const look = weatherLook(env.settings.weather);
-  const overcast: [number, number, number] = [0.52, 0.56, 0.6];
   for (const graph of [env.engine.sceneRenderGraph, env.engine.gameRenderGraph]) {
     const sky = graph.getPasses().find((pass) => pass.name === '03_Skybox') as RasterPassConfig | undefined;
     if (!sky?.skyboxParams) continue;
     sky.skyboxParams.timeOfDay = hour;
-    sky.skyboxParams.gradientStops = lighting.skyGradient.map((stop) => ({
-      offset: stop.offset,
-      color: [
-        mixChannel(stop.color[0], overcast[0], look.skyMute),
-        mixChannel(stop.color[1], overcast[1], look.skyMute),
-        mixChannel(stop.color[2], overcast[2], look.skyMute),
-      ],
-    }));
-    sky.skyboxParams.clouds = skyClouds();
+    sky.skyboxParams.gradientStops = rampStops(skyGradientFor(hour, look.skyMute));
+    sky.skyboxParams.clouds = { ...look.clouds };
   }
 }
 
@@ -277,8 +268,4 @@ function spawnFireLight(env: ValleyEnvironment, params: ProjectLoadParams): void
   attachEntityToScene(params.scene, params.world, entity);
   env.fireLight = light;
   env.fireEntity = entity;
-}
-
-function mixChannel(from: number, to: number, t: number): number {
-  return from + (to - from) * t;
 }

@@ -119,7 +119,7 @@ Présents dans la source, absents de la banque runtime. `Walking` source cède l
 | Root motion | `Walk_Turn_Right` | déplacement racine |
 | Root motion | `Walk_Turn_Right_Idle_Style` | déplacement racine |
 | Root motion | `Run_Turn_Right` | déplacement racine |
-| Hors ton | `Archery_Shot` | arc, hors passe camp |
+| Joué | `Archery_Shot` | tir du chasseur, dans la banque runtime |
 | Hors ton | `Archery_Shot_1` | arc, hors passe camp |
 | Hors ton | `Archery_Shot_2` | arc, hors passe camp |
 | Hors ton | `Archery_Shot_3` | arc, hors passe camp |

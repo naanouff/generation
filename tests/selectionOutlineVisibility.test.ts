@@ -13,7 +13,6 @@ import {
 } from '@naanouff/w3dts-core';
 import { describe, expect, it, vi } from 'vitest';
 import valleyFoliageGraph from '../public/shader-graphs/ValleyFoliagePBR.json';
-import { JOBS } from '../src/game/colony';
 import {
   resetMaterialCache,
   setUnlitGraph,
@@ -72,19 +71,19 @@ describe('selection outline proxy visibility', () => {
 
   it('leaves world.generation unchanged when called repeatedly with the same selected and hovered targets', () => {
     const world = new World();
-    const post = outlinePair(world, 'post:gathering');
+    const agent = outlinePair(world, 'agent-index:0');
     const handle = {
-      proxies: new Map([['post:gathering', post]]),
+      proxies: new Map([['agent-index:0', agent]]),
       activeSelectionKey: null as string | null,
       activeHoverKey: null as string | null,
     };
     const colony = { ...createSettledColony(1), hour: 10 };
-    const selected = { kind: 'post', job: 'gathering' } as const;
+    const selected = { kind: 'agent', id: 'awa' } as const;
 
-    syncSelectionOutlines(world, handle, colony, [], selected, null);
+    syncSelectionOutlines(world, handle, colony, ['awa'], selected, null);
     const generation = world.generation;
-    syncSelectionOutlines(world, handle, colony, [], selected, null);
-    syncSelectionOutlines(world, handle, colony, [], selected, null);
+    syncSelectionOutlines(world, handle, colony, ['awa'], selected, null);
+    syncSelectionOutlines(world, handle, colony, ['awa'], selected, null);
 
     expect(world.generation).toBe(generation);
   });
@@ -108,19 +107,12 @@ describe('selection outline proxy visibility', () => {
     } as unknown as GPUDevice;
 
     const resourceNodes = await spawnResourceNodes(scene, world, resourceManager, device, field);
-    const dummy = (name: string) =>
-      new SceneNode(name, world, {} as Mesh, { name, properties: new Map() } as unknown as Material);
-    const posts = Object.fromEntries(JOBS.map((job) => [job, dummy(`post-${job}`)])) as Record<
-      (typeof JOBS)[number],
-      SceneNode
-    >;
     const handle = spawnSelectionOutlines({
       scene,
       world,
       resourceManager,
       device,
       field,
-      posts,
       inhabitants: [],
       resourceNodes,
     });
@@ -207,10 +199,6 @@ describe('selection outline proxy visibility', () => {
       field: bakeValley(),
       ghosts: { siteGhosts },
       dynamicStructures: { nodes: dynamicNodes, inFlight: new Map(), applied: new Map() },
-      posts: Object.fromEntries(JOBS.map((job) => [job, dummy(`post-${job}`)])) as Record<
-        (typeof JOBS)[number],
-        SceneNode
-      >,
       inhabitants: [],
     });
     const base = { ...createSettledColony(1), hour: 10 };

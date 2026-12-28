@@ -8,14 +8,11 @@ import {
 import { createSettledColony } from '../support/settledCamp';
 
 describe('valley selection outline subjects', () => {
-  it('maps a standing hut, a job post, the fire, and a visible inhabitant onto object silhouettes', () => {
+  it('maps a standing hut, the fire and a visible inhabitant onto object silhouettes, and leaves a job post unmarked on the ground', () => {
     const colony = { ...createSettledColony(1), hour: 10 };
 
     expect(outlineSubject(colony, { kind: 'hut', index: 0 })).toEqual({ kind: 'hut', index: 0 });
-    expect(outlineSubject(colony, { kind: 'post', job: 'gathering' })).toEqual({
-      kind: 'post',
-      job: 'gathering',
-    });
+    expect(outlineSubject(colony, { kind: 'post', job: 'gathering' })).toBeNull();
     expect(outlineSubject(colony, { kind: 'building', id: 'campfire:0' })).toEqual({
       kind: 'building',
       id: 'campfire:0',

@@ -17,10 +17,10 @@ import type { ValleyTreeHandle } from '../blockout/valleyTrees';
 import { buildValley } from '../blockout/valley';
 import type { ValleyHeightfield } from '../blockout/valleyHeight';
 import { spawnWeatherPrecip, type WeatherPrecipHandle } from '../blockout/weatherPrecip';
-import { spawnSelectionMarks, type SelectionMarkHandle } from './selectionMark';
 import { spawnSelectionOutlines, type SelectionOutlineHandle } from './selectionOutline';
 import { spawnResourceNodes, type ResourceNodeSceneHandle } from './resourceNodeScene';
 import { createDynamicStructures, type DynamicStructureHandle } from './dynamicStructures';
+import { spawnWildlife, type WildlifeHandle } from './wildlifeScene';
 import { bindValleyPlacementTerrain } from './valleyPlacement';
 import {
   createValleyNavRuntime,
@@ -41,13 +41,13 @@ export type ValleySceneHandles = {
   foodHandle: { node: SceneNode; scale: number } | null;
   campGhost: CampGhostHandle;
   draftHelper: DraftHelperHandle;
-  selectionMarks: SelectionMarkHandle;
   selectionOutlines: SelectionOutlineHandle;
   inhabitantEntities: number[];
   campFire: CampFireHandle;
   resourceNodes: ResourceNodeSceneHandle;
   dynamicStructures: DynamicStructureHandle;
   valleyTrees: ValleyTreeHandle;
+  wildlife: WildlifeHandle;
 };
 
 export async function buildValleyWorld(
@@ -141,11 +141,11 @@ export async function buildValleyWorld(
     params.engine.webGPUContext.device,
     field
   );
-  const selectionMarks = spawnSelectionMarks(
+  const wildlife = await spawnWildlife(
     params.scene,
     params.world,
     params.resourceManager,
-    field
+    params.engine.webGPUContext.device
   );
   const dynamicStructures = createDynamicStructures();
   const selectionOutlines = spawnSelectionOutlines({
@@ -156,7 +156,6 @@ export async function buildValleyWorld(
     field,
     ghosts: campGhost,
     dynamicStructures,
-    posts: selectionMarks.posts,
     inhabitants: inhabitantEntities,
     resourceNodes,
   });
@@ -173,12 +172,12 @@ export async function buildValleyWorld(
     foodHandle: props['r8-s4'] ?? null,
     campGhost,
     draftHelper,
-    selectionMarks,
     selectionOutlines,
     inhabitantEntities,
     campFire,
     resourceNodes,
     dynamicStructures,
     valleyTrees,
+    wildlife,
   };
 }

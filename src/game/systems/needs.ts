@@ -11,6 +11,7 @@ import {
 import { livingPeople } from '../colony';
 import { resolveModifiers } from '../kernel/modifiers';
 import { AGE_CLASS_DEFS } from '../model/inhabitants';
+import { FOOD_IDS, rationsIn, RESOURCE_DEFS } from '../model/resources';
 import { feltTempC } from './thermal';
 
 export function dailyRationNeed(person: Person, colony?: Colony): number {
@@ -74,25 +75,28 @@ function applyNeedsStep(colony: Colony, hours: number): Colony['people'] {
   });
 }
 
+/** Un repas couvre la ration du jour ; chaque aliment y compte pour ce qu’il nourrit, pas pour son volume. */
 export function eatRations(colony: Colony, _days = 1): Colony {
-  const stocks = stocksOf(colony);
-  let fresh = stocks.fresh;
-  let dried = stocks.dried;
+  const before = stocksOf(colony);
+  const left = { ...before };
   const plan = resolveModifiers(colony).rationPlan;
   const people = colony.people.map((person) => {
     if (!person.alive) return person;
     const need = dailyRationNeed(person, colony);
-    const takenFresh = Math.min(fresh, need);
-    fresh -= takenFresh;
-    const takenDried = Math.min(dried, need - takenFresh);
-    dried -= takenDried;
-    const share = (takenFresh + takenDried) / need;
+    let missing = need;
+    for (const food of FOOD_IDS) {
+      const { rationValue } = RESOURCE_DEFS[food];
+      const taken = Math.min(left[food], missing / rationValue);
+      left[food] -= taken;
+      missing -= taken * rationValue;
+    }
+    const share = 1 - Math.max(0, missing) / need;
     let hunger = Math.max(0, person.hunger - BALANCE.hungerRecover * share);
     if (plan) hunger = Math.min(100, hunger + plan.hungerRise * share);
     return { ...person, hunger };
   });
 
-  return takeStock(takeStock({ ...colony, people }, 'fresh', stocks.fresh - fresh), 'dried', stocks.dried - dried);
+  return FOOD_IDS.reduce((next, food) => takeStock(next, food, before[food] - left[food]), { ...colony, people });
 }
 
 export function drinkWater(colony: Colony): Colony {
@@ -164,8 +168,7 @@ function clampNeed(value: number): number {
 }
 
 export function totalRations(colony: Colony): number {
-  const stocks = stocksOf(colony);
-  return stocks.fresh + stocks.dried;
+  return rationsIn(stocksOf(colony));
 }
 
 export function livingCount(colony: Colony): number {

@@ -19,6 +19,7 @@ import {
 import type { SceneNode } from '@naanouff/w3dts-core';
 import { syncDynamicStructures, type DynamicStructureHandle } from './dynamicStructures';
 import { syncResourceNodes, type ResourceNodeSceneHandle } from './resourceNodeScene';
+import { syncWildlife, type WildlifeHandle } from './wildlifeScene';
 import { syncValleyTreeSeason, type ValleyTreeHandle } from '../blockout/valleyTrees';
 
 export type ColonySceneHandles = {
@@ -36,6 +37,7 @@ export type ColonySceneHandles = {
   resourceNodes: ResourceNodeSceneHandle;
   dynamicStructures: DynamicStructureHandle;
   valleyTrees: ValleyTreeHandle;
+  wildlife: WildlifeHandle;
   scene: import('@naanouff/w3dts-core').Scene;
   device: GPUDevice;
   draft: (BuildDraft & { valid: boolean }) | null;
@@ -79,6 +81,15 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
       nodeKind: (id) => colony.resourceNodes.find((entry) => entry.id === id)?.kind ?? null,
     },
     view
+  );
+  syncWildlife(
+    handles.wildlife,
+    handles.world,
+    handles.field,
+    view.animals,
+    view.hour,
+    colony.paused ? 0 : colony.speed,
+    performance.now()
   );
   setValleyInhabitantDrives(handles.navRuntime, presented.drives);
   setValleyPaused(handles.navRuntime, colony.paused);

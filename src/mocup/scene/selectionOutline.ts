@@ -10,7 +10,7 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import type { Colony } from '../../game/colony';
-import { JOBS, standingHousing } from '../../game/colony';
+import { standingHousing } from '../../game/colony';
 import { outlinePasses, type OutlineSubject } from '../../gameView/selectionOutline';
 import type { SelectionTarget } from '../../gameView/selection';
 import { foliageMaskMaterial, maskMaterial } from '../blockout/materials';
@@ -23,7 +23,6 @@ import {
   type ResourceNodeOutlineResolved,
   type ResourceNodeSceneHandle,
 } from './resourceNodeScene';
-import type { SelectionMarkHandle } from './selectionMark';
 
 type OutlineProxy = {
   hover: SceneNode;
@@ -52,16 +51,12 @@ export type OutlineSpawn = {
   field: ValleyHeightfield;
   ghosts?: Pick<CampGhostHandle, 'siteGhosts'>;
   dynamicStructures?: DynamicStructureHandle;
-  posts: SelectionMarkHandle['posts'];
   inhabitants: readonly number[];
   resourceNodes?: ResourceNodeSceneHandle;
 };
 
 export function spawnSelectionOutlines(spawn: OutlineSpawn): SelectionOutlineHandle {
   const proxies = new Map<string, OutlineProxy>();
-  for (const job of JOBS) {
-    attachMeshProxy(spawn, proxies, `post:${job}`, spawn.posts[job].entityId);
-  }
   spawn.inhabitants.forEach((entity, index) => {
     attachSkinnedProxy(spawn, proxies, `agent-index:${index}`, entity);
   });
@@ -337,7 +332,6 @@ function subjectKey(
   if (subject.kind === 'hut' || subject.kind === 'ghost' || subject.kind === 'building') {
     return structureProxyKey(handle, structureNode(handle, colony, subject));
   }
-  if (subject.kind === 'post') return `post:${subject.job}`;
   return subject.id;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { workClipFor } from '../../src/gameView/inhabitantClip';
+import { SLEEP_CLIP, workClipFor } from '../../src/gameView/inhabitantClip';
 
 describe('inhabitant work clip mapping', () => {
   it('plays Pull_Radish on carrots, Collect_Object on berries, and Attack on wood', () => {
@@ -8,6 +8,10 @@ describe('inhabitant work clip mapping', () => {
     expect(workClipFor({ activity: 'gathering', nodeKind: 'mushroom_patch' })).toBe('Collect_Object');
     expect(workClipFor({ activity: 'wood', nodeKind: 'broadleaf_tree' })).toBe('Attack');
     expect(workClipFor({ activity: 'wood', nodeKind: 'fir_tree' })).toBe('Attack');
+  });
+
+  it('lies down at night', () => {
+    expect(workClipFor({ activity: 'sleep', nodeKind: null })).toBe(SLEEP_CLIP);
   });
 
   it('keeps stone, hunting, drying and building in Wait', () => {

@@ -30,6 +30,7 @@ const PLAYED_CLIPS = [
   'Attack',
   'Collect_Object',
   'Pull_Radish',
+  'Archery_Shot',
 ] as const;
 
 const OMITTED_CLIPS = [
@@ -39,7 +40,6 @@ const OMITTED_CLIPS = [
   'Walk_Turn_Right',
   'Walk_Turn_Right_Idle_Style',
   'Run_Turn_Right',
-  'Archery_Shot',
   'Weapon_Combo_2',
   'Standard_Forward_Charge_inplace',
 ] as const;

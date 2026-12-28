@@ -8,7 +8,8 @@ import {
   type Colony,
 } from '../colony';
 import { advanceConstruction, cancelConstruction, startConstruction } from '../systems/buildings';
-import { refreshSeasonalNodes, stepHarvesting } from '../systems/harvesting';
+import { refreshSeasonalNodes, regrowNodes, stepHarvesting } from '../systems/harvesting';
+import { returnAnimals, stepHunting } from '../systems/hunting';
 import { announceDueEvents, applyEventChoice, pendingDilemma } from '../systems/events';
 import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../systems/needs';
 import { springBirth, tickOutcome } from '../systems/outcome';
@@ -16,9 +17,8 @@ import {
   burnFire,
   consumeFood,
   carryRiverWater,
-  hunt,
   runWorkshops,
-  spoilFresh,
+  spoilFood,
 } from '../systems/production';
 import { assignedYield } from '../systems/production';
 import { RESOURCE_IDS } from '../model/resources';
@@ -114,6 +114,12 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     'harvest',
     queue.emit
   );
+  next = moveStocks(
+    next,
+    (current) => stepHunting(current, workHoursBetween(before, after) / workDayHours(), queue.emit),
+    'hunt',
+    queue.emit
+  );
   emitDeaths(colony, next, queue.emit);
   for (const site of colony.structures.filter((structure) => structure.state === 'site')) {
     const after = next.structures.find((structure) => structure.id === site.id);
@@ -136,7 +142,7 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     emitDeaths(dayBefore, next, queue.emit);
     queue.emit({ type: 'daySettled', day: before.day + step });
     const previousSeason = seasonForDay(before.day + step);
-    next = { ...next, day: before.day + step + 1 };
+    next = returnAnimals(regrowNodes({ ...next, day: before.day + step + 1 }));
     const season = seasonForDay(next.day);
     if (season !== previousSeason) next = refreshSeasonalNodes(next, season);
     next = tickOutcome(next);
@@ -147,7 +153,7 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
 }
 
 export function resolveDay(colony: Colony): Colony {
-  return finishDay(stepHarvesting(applyNeedsForHours(colony, 24), 1));
+  return finishDay(stepHunting(stepHarvesting(applyNeedsForHours(colony, 24), 1), 1));
 }
 
 export function createPlayedColony(seed: number): Colony {
@@ -174,10 +180,8 @@ function moveStocks(colony: Colony, rule: (colony: Colony) => Colony, reason: St
 
 function finishDay(colony: Colony, emit: Emit = () => undefined): Colony {
   if (colony.outcome !== 'playing') return colony;
-  const season = seasonForDay(colony.day);
   const modifiers = resolveModifiers(colony);
   let next = syncJobs(colony);
-  next = moveStocks(next, (current) => hunt(current, season, modifiers.blockedJobs.has('hunting')), 'hunt', emit);
   next = moveStocks(next, (current) => runWorkshops(carryRiverWater(current)), 'workshop', emit);
   let fireLit = false;
   next = moveStocks(
@@ -192,7 +196,7 @@ function finishDay(colony: Colony, emit: Emit = () => undefined): Colony {
   );
   next = moveStocks(next, consumeFood, 'meal', emit);
   next = moveStocks(next, drinkWater, 'drink', emit);
-  next = moveStocks(next, spoilFresh, 'spoil', emit);
+  next = moveStocks(next, spoilFood, 'spoil', emit);
   next = applyCold(next, fireLit);
   next = tickHealth(next);
   const died = livingPeople(colony).length > livingPeople(next).length;
