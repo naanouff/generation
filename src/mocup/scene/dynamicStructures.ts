@@ -6,6 +6,7 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import type { Colony } from '../../game/colony';
+import { setGrassFreeSpots } from '../blockout/groundWear';
 import { applyMeshVisibility } from '../blockout/meshVisibility';
 import { applyPose, spawnMesh } from '../blockout/spawn';
 import {
@@ -42,6 +43,12 @@ export async function syncDynamicStructures(
   field: ValleyHeightfield,
   colony: Colony
 ): Promise<void> {
+  setGrassFreeSpots(
+    colony.structures.flatMap(({ kind, state, position }) => {
+      const radius = state === 'standing' ? structureModel(kind)?.grassFreeRadius : undefined;
+      return radius ? [{ x: position.x, z: position.z, radius }] : [];
+    })
+  );
   const keep = new Set<string>();
   for (const structure of colony.structures) {
     if (structure.state !== 'standing' && structure.state !== 'site') continue;

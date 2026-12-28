@@ -9,6 +9,7 @@ import {
   groundWearBlocksGrass,
   packGroundWearTexture,
   resetGroundWear,
+  setGrassFreeSpots,
   sampleGroundWear,
   stampGroundWearSegment,
   stepGroundWear,
@@ -38,6 +39,21 @@ describe('valley ground wear', () => {
       stampGroundWearSegment(10, 8, 14, 8, RUN);
     }
     expect(sampleGroundWear(12, 8)).toBe(1);
+  });
+
+  it('keeps grass out of a well, replanting only the plots it touches', () => {
+    const well = { x: 5, z: 8, radius: 0.6 };
+    setGrassFreeSpots([well]);
+    expect(groundWearBlocksGrass(5.4, 8)).toBe(true);
+    expect(groundWearBlocksGrass(5.7, 8)).toBe(false);
+    expect(takeDirtyGrassChunks()).toHaveLength(1);
+
+    setGrassFreeSpots([{ ...well }]);
+    expect(takeDirtyGrassChunks()).toHaveLength(0);
+
+    setGrassFreeSpots([]);
+    expect(groundWearBlocksGrass(5.4, 8)).toBe(false);
+    expect(takeDirtyGrassChunks()).toHaveLength(1);
   });
 
   it('covers the same disk as the camp navmesh', () => {

@@ -1,10 +1,11 @@
-"""Allège les animaux animés reçus de l’auteur (python scripts/prepare-wildlife-models.py <dossier des GLB reçus>).
+"""Allège les modèles reçus de l’auteur (python scripts/prepare-author-models.py <dossier des GLB reçus>).
 
-Chaque GLB reçu pèse 20 à 33 Mo, presque tout en cartes PNG. Le jeu ne lit que la couleur : les cartes de
+Chaque GLB reçu pèse 12 à 33 Mo, presque tout en cartes PNG. Le jeu ne lit que la couleur : les cartes de
 relief et de rugosité partent, la couleur passe en WebP. Les clips, échantillonnés à 60 ou 30 images par
 seconde, tombent à 30 ; les échelles d’os, toujours à 1, sont retirées.
 
-Deux sorties : la source de référence (couleur 2048) et la copie du jeu (couleur 512).
+Deux sorties : la source de référence (couleur 2048) et la copie du jeu (512 pour une bête, 1024 pour un
+bâtiment). Un fichier absent du dossier est passé.
 """
 
 import io
@@ -19,11 +20,12 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / 'documentation' / 'mocup' / 'models'
 RUNTIME = ROOT / 'public' / 'models'
-ANIMALS = {
-    'Lievre-anime.glb': 'animal-lievre.glb',
-    'Biche-anime.glb': 'animal-biche.glb',
-    'Sanglier-anime.glb': 'animal-sanglier.glb',
-    'Canard-anime-v2.glb': 'animal-canard.glb',
+RECEIVED = {
+    'Lievre-anime.glb': ('animal-lievre.glb', 512),
+    'Biche-anime.glb': ('animal-biche.glb', 512),
+    'Sanglier-anime.glb': ('animal-sanglier.glb', 512),
+    'Canard-anime-v2.glb': ('animal-canard.glb', 512),
+    'Puits-rustique-v3.glb': ('r8-s9-puits.glb', 1024),
 }
 WIDTHS = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 TYPES = {5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}
@@ -79,10 +81,11 @@ def lighten(path, size):
     attributes = {name: copy(index, name == 'POSITION') for name, index in primitive['attributes'].items()}
     mesh = {'name': gltf['meshes'][0]['name'],
             'primitives': [{'attributes': attributes, 'indices': copy(primitive['indices']), 'material': 0}]}
-    skin = {'joints': gltf['skins'][0]['joints'], 'inverseBindMatrices': copy(gltf['skins'][0]['inverseBindMatrices'])}
+    skins = [{'joints': skin['joints'], 'inverseBindMatrices': copy(skin['inverseBindMatrices'])}
+             for skin in gltf.get('skins', [])]
 
     animations = []
-    for clip in gltf['animations']:
+    for clip in gltf.get('animations', []):
         samplers, channels = [], []
         for channel in clip['channels']:
             if channel['target']['path'] == 'scale':
@@ -108,16 +111,16 @@ def lighten(path, size):
     image.save(webp, 'WEBP', quality=90, method=6)
 
     light = {
-        'asset': {'version': '2.0', 'generator': 'scripts/prepare-wildlife-models.py'},
+        'asset': {'version': '2.0', 'generator': 'scripts/prepare-author-models.py'},
         'extensionsUsed': ['EXT_texture_webp'],
         'extensionsRequired': ['EXT_texture_webp'],
         'scene': 0,
         'scenes': gltf['scenes'],
         'nodes': gltf['nodes'],
         'meshes': [mesh],
-        'skins': [skin],
-        'animations': animations,
-        'materials': [{'name': 'Pelage', 'doubleSided': True,
+        **({'skins': skins} if skins else {}),
+        **({'animations': animations} if animations else {}),
+        'materials': [{'name': 'Couleur', 'doubleSided': True,
                        'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0}}],
         'textures': [{'extensions': {'EXT_texture_webp': {'source': 0}}}],
         'images': [{'mimeType': 'image/webp', 'bufferView': pack.view(webp.getvalue())}],
@@ -137,8 +140,10 @@ def write_glb(path, gltf, blob):
 
 def main():
     folder = Path(sys.argv[1])
-    for received, name in ANIMALS.items():
-        for target, size in ((SOURCES / name, 2048), (RUNTIME / name, 512)):
+    for received, (name, runtime_size) in RECEIVED.items():
+        if not (folder / received).exists():
+            continue
+        for target, size in ((SOURCES / name, 2048), (RUNTIME / name, runtime_size)):
             write_glb(target, *lighten(folder / received, size))
             print(f'{target.relative_to(ROOT)} : {target.stat().st_size // 1024} Ko')
 

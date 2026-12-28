@@ -2310,3 +2310,9 @@ Décisions :
 - L’eau reflète le ciel, calculé sur place. Arbres et berges restent hors du reflet.
 
 Détail : [gameplay/animaux-pluie-riviere.md](gameplay/animaux-pluie-riviere.md).
+
+## 2026-12-28 — Puits d’auteur
+
+L’auteur fournit un puits rustique. Il remplace l’assemblage provisoire, à 2,2 m de haut pour tenir dans la même emprise. L’herbe ne pousse plus à l’intérieur de la margelle.
+
+Détail : [gameplay/depart-couple.md](gameplay/depart-couple.md).

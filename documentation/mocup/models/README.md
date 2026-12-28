@@ -24,13 +24,14 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-l5-fin-grotte.glb](r8-l5-fin-grotte.glb) — grotte, disparition de l’eau en fin de rivière ;
 - [r8-s7-pierre-taille.glb](r8-s7-pierre-taille.glb) — tas de pierre du camp ;
 - [r8-s8-entrepot.glb](r8-s8-entrepot.glb) — entrepôt primitif, murs refermés ;
+- [r8-s9-puits.glb](r8-s9-puits.glb) — puits rustique ;
 - [r8-v9-buisson-baies.glb](r8-v9-buisson-baies.glb) — buisson à baies ;
 - [r8-v10-champignons.glb](r8-v10-champignons.glb) — rond de champignons ;
 - [r8-v11-carotte-sauvage.glb](r8-v11-carotte-sauvage.glb) — touffe de carottes sauvages ;
 - [r8-v12-arbre-hiver.glb](r8-v12-arbre-hiver.glb) — feuillu d’hiver ;
 - [r8-v13-nid.glb](r8-v13-nid.glb) et [r8-v14-nid-vide.glb](r8-v14-nid-vide.glb) — nid, plein et vide, assemblages provisoires de `scripts/build-nest-models.py` ;
 - [r8-o1-outils.glb](r8-o1-outils.glb) — hache, pic, maillet, panier, jarre et arc, produits par `scripts/build-tool-models.py` ;
-- [animal-lievre.glb](animal-lievre.glb), [animal-canard.glb](animal-canard.glb), [animal-biche.glb](animal-biche.glb), [animal-sanglier.glb](animal-sanglier.glb) — bêtes animées de l’auteur, préparées par `scripts/prepare-wildlife-models.py`.
+- [animal-lievre.glb](animal-lievre.glb), [animal-canard.glb](animal-canard.glb), [animal-biche.glb](animal-biche.glb), [animal-sanglier.glb](animal-sanglier.glb) — bêtes animées de l’auteur, préparées par `scripts/prepare-author-models.py`.
 
 Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et garde la texture. Les huttes s’enfoncent de 8 cm. Les originaux 2048 restent ici. Copies runtime : `public/models/`, textures WebP en paliers 1024 / 512, [../optimisation.md](../optimisation.md). La flamme et la fumée du foyer brûlent en particules, hors mesh.
 

@@ -28,11 +28,15 @@ let dirty = false;
 let active = false;
 const dirtyChunks = new Set<string>();
 const grassBlocked = new Uint8Array(cells.length);
+export type GrassFreeSpot = { x: number; z: number; radius: number };
+
+let grassFreeSpots: readonly GrassFreeSpot[] = [];
 let uploadAge = GROUND_WEAR_UPLOAD_INTERVAL;
 
 export function resetGroundWear(): void {
   cells.fill(0);
   grassBlocked.fill(0);
+  grassFreeSpots = [];
   dirtyChunks.clear();
   dirty = false;
   active = false;
@@ -119,7 +123,21 @@ export function consumeGroundWearUpload(deltaTime: number): boolean {
   return true;
 }
 
+/** Ronds où rien ne pousse, comme l’intérieur d’un puits. Seules les parcelles touchées sont replantées. */
+export function setGrassFreeSpots(spots: readonly GrassFreeSpot[]): void {
+  const same = (a: GrassFreeSpot, b: GrassFreeSpot): boolean => a.x === b.x && a.z === b.z && a.radius === b.radius;
+  const changed = [
+    ...spots.filter((spot) => !grassFreeSpots.some((known) => same(spot, known))),
+    ...grassFreeSpots.filter((known) => !spots.some((spot) => same(spot, known))),
+  ];
+  for (const { x, z, radius } of changed) {
+    for (const dx of [-radius, radius]) for (const dz of [-radius, radius]) dirtyChunks.add(grassChunkKey(x + dx, z + dz));
+  }
+  if (changed.length > 0) grassFreeSpots = [...spots];
+}
+
 export function groundWearBlocksGrass(x: number, z: number): boolean {
+  if (grassFreeSpots.some((spot) => Math.hypot(x - spot.x, z - spot.z) < spot.radius)) return true;
   if (!active) return false;
   if (Math.hypot(x, z) > GROUND_WEAR_DISK) return false;
   const ix = Math.round((x - GROUND_WEAR_ORIGIN) / GROUND_WEAR_CELL);
@@ -189,7 +207,11 @@ function markDirtyCell(index: number): void {
   const iz = Math.floor(index / GROUND_WEAR_TEXTURE_SIZE);
   const worldX = GROUND_WEAR_ORIGIN + ix * GROUND_WEAR_CELL;
   const worldZ = GROUND_WEAR_ORIGIN + iz * GROUND_WEAR_CELL;
-  dirtyChunks.add(`${Math.floor((worldX - VALLEY_ORIGIN) / GRASS_CHUNK_SIZE)}:${Math.floor((worldZ - VALLEY_ORIGIN) / GRASS_CHUNK_SIZE)}`);
+  dirtyChunks.add(grassChunkKey(worldX, worldZ));
+}
+
+function grassChunkKey(x: number, z: number): string {
+  return `${Math.floor((x - VALLEY_ORIGIN) / GRASS_CHUNK_SIZE)}:${Math.floor((z - VALLEY_ORIGIN) / GRASS_CHUNK_SIZE)}`;
 }
 
 function cellAt(ix: number, iz: number): number {

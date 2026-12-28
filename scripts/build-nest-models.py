@@ -1,6 +1,6 @@
 """Model the nests, then write them as GLB files.
 
-The game animals come from the author: see scripts/prepare-wildlife-models.py.
+The game animals come from the author: see scripts/prepare-author-models.py.
 
 Usage: python scripts/build-nest-models.py
 """

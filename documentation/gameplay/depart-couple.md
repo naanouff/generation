@@ -51,7 +51,7 @@ Limites : une seule recette active par métier ; cueillette, chasse, bois et pie
 
 ## Modèle du puits
 
-`r8-s9-puits.glb` est assemblé par [`scripts/build-well-model.py`](../../scripts/build-well-model.py) à partir du bloc `r8-r1` et de la texture de `r8-s2`. Provisoire, en attente d’un asset d’auteur.
+`r8-s9-puits.glb` est un modèle d’auteur, préparé par [`scripts/prepare-author-models.py`](../../scripts/prepare-author-models.py) : couleur 2048 en source, 1024 en jeu. Il mesure 2,2 m de haut.
 
 ## Conséquences à connaître
 

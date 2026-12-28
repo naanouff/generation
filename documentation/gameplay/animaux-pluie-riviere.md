@@ -11,7 +11,7 @@ Quatre modèles animés de l’auteur remplacent les assemblages provisoires : l
 - Trois canards vivent sur la rivière. Ils nagent, et se posent sur la glace en hiver. Ils se chassent comme le reste.
 - Équilibre vérifié sur 40 parties simulées : 40 gagnées.
 
-Les originaux 2048 sont dans `documentation/mocup/models/`, les copies 512 dans `public/models/`. `scripts/prepare-wildlife-models.py` produit les unes à partir des autres.
+Les originaux 2048 sont dans `documentation/mocup/models/`, les copies 512 dans `public/models/`. `scripts/prepare-author-models.py` produit les unes à partir des autres.
 
 ## Pluie
 
