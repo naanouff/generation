@@ -1,6 +1,6 @@
 import { BALANCE } from '../balance';
 import {
-  activeConstructionSite,
+  addStock,
   replaceStructure,
   standingCount,
   stocksOf,
@@ -75,13 +75,12 @@ export function startConstruction(
   if (!check.ok) return colony;
   const def = structureDef(kind)!;
   const paid = payCost(colony, def.constructible!.cost);
-  const serial = paid.structures.filter((structure) => structure.kind === kind).length;
   return {
     ...paid,
     structures: [
       ...paid.structures,
       {
-        id: `${kind}:${serial}`,
+        id: nextStructureId(paid.structures, kind),
         kind,
         position: { x: pose.x, z: pose.z },
         yaw: pose.yaw,
@@ -90,6 +89,40 @@ export function startConstruction(
       },
     ],
   };
+}
+
+export function cancelConstruction(colony: Colony, siteId?: string): Colony {
+  if (colony.outcome !== 'playing') return colony;
+  const site = siteId
+    ? colony.structures.find((structure) => structure.id === siteId && structure.state === 'site')
+    : colony.structures.find((structure) => structure.state === 'site');
+  if (!site) return colony;
+  const def = structureDef(site.kind);
+  if (!def?.constructible) return colony;
+  let next: Colony = {
+    ...colony,
+    structures: colony.structures.filter((structure) => structure.id !== site.id),
+  };
+  for (const [resource, amount] of Object.entries(def.constructible.cost) as Array<[ResourceId, number]>) {
+    next = addStock(next, resource, amount);
+  }
+  return next;
+}
+
+function nextStructureId(structures: Colony['structures'], kind: string): string {
+  const prefix = `${kind}:`;
+  let max = -1;
+  for (const structure of structures) {
+    if (structure.kind !== kind) continue;
+    if (structure.id === kind) {
+      max = Math.max(max, 0);
+      continue;
+    }
+    if (!structure.id.startsWith(prefix)) continue;
+    const serial = Number(structure.id.slice(prefix.length));
+    if (Number.isInteger(serial)) max = Math.max(max, serial);
+  }
+  return `${kind}:${max + 1}`;
 }
 
 export function advanceConstruction(colony: Colony, dayFraction = 1, yieldSum = 0): Colony {

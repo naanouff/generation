@@ -1893,3 +1893,84 @@ Vérifié : tests TDD `tests/resourceNodeScene.test.ts`, `tests/foliageWind.test
 ## État après ces échanges
 
 Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Spécification et préparation du sprint d’orientation et d’annulation des chantiers (`OCH`)
+
+L’auteur demande que, lors du placement d’un chantier, le joueur puisse en modifier l’orientation non pas seulement par la touche `R` (gardée en fallback), mais via un helper 3D directement sur la carte avec validation et annulation explicites, et qu’il puisse également annuler une construction sélectionnée (avec `Échap` en fallback). Il demande de consigner le plan dans la documentation et de préparer le sprint.
+
+Décisions consignées :
+
+- pose en deux temps : le clic dans `#hud-build` ouvre un brouillon mobile annulable (`Annuler` dans `#hud-build`, re-clic, clic droit ou `Échap`), puis le clic au sol épingle le fantôme sans débiter les ressources et ouvre le helper 3D sur la carte ;
+- helper 3D 100 % w3dts (`draftHelper.ts`) : anneau d’emprise, flèche directionnelle alignée sur l’entrée `(sin(yaw), cos(yaw))` et poignée avant orientable au glissé en capturant le pointeur pour ne pas faire orbiter la caméra, tout en laissant l’orbite caméra libre hors du helper ;
+- pastille d’actions `#hud-draft-actions` ancrée au bâtiment sur la carte (`Valider` / `Annuler`), avec `R`, `Entrée` et `Échap` conservés en fallback ;
+- séparation des fantômes de `draft` et de `site` dans `campGhost.ts` pour ne jamais perturber un chantier déjà ouvert du même type ;
+- annulation d’un chantier actif sélectionné (`kind: 'site'`) via `Annuler le chantier` dans `#hud-inspect` (`cancelConstruction` / commande `cancelSite`), avec remboursement du bois et de la pierre réservés et numérotation monotone des structures sans collision d’identifiant.
+
+Consigné :
+
+- plan : [gameplay/orientation-chantier.md](gameplay/orientation-chantier.md) ;
+- sprint prêt à lancer sur `feature/etape-2-gameplay` : [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md) (`OCH-0` fait, `OCH-1` à `OCH-5` ouverts).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` spécifiées, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Spécification et préparation du sprint d’usure des chemins (`TCH`)
+
+L’auteur demande de relier le dessin de la terre sur le terrain aux chemins fortement empruntés par les agents, de consigner le plan dans la documentation, puis de préparer le sprint sur `feature/etape-2-gameplay`.
+
+Décisions consignées :
+
+- plus de rubans `PATHS` peints : au chargement, le camp garde sa clairière ; la terre d’usage s’étale là où les habitants marchent réellement ;
+- l’usure s’accumule au passage et recule si plus personne ne passe ; sous le seuil d’herbe, les brins reviennent ;
+- carte d’usure sur le disque navmesh `30 m`, au pas `0,5 m` ; pause figée ; x2 / x4 suivent l’horloge comme la marche ;
+- le look DA des chemins tient : taches, bord franc ~`10 cm`, terre plus sombre, pas de mesh de chemin ;
+- `src/game/` inchangé ; tout le visuel reste dans w3dts, via `pathMaskTexture`.
+
+Consigné :
+
+- plan : [gameplay/usure-chemins.md](gameplay/usure-chemins.md) ;
+- sprint prêt à lancer sur `feature/etape-2-gameplay` : [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md) (`TCH-0` fait, `TCH-1` à `TCH-4` ouverts).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` spécifiées, sprint prêt à lancer. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Spécification et préparation du sprint d’icônes d’activité (`ICA`)
+
+L’auteur propose de remplacer le prisme de couleur au-dessus des habitants par une icône, ou une mini-fiche : action en cours, ressources transportées et capacité. Décisions retenues ensuite : icône Lucide du poste en permanence, mini-fiche au survol ou à la sélection ; le portage attend une passe de règle.
+
+Décisions consignées :
+
+- plus de prisme 3D : pastille DOM ancrée, icône Lucide du poste, teinte de la couleur déjà lue au sol ;
+- inactif, sommeil, mort, habitant caché dans sa hutte : pas d’icône ;
+- survol ou sélection d’un habitant visible : une mini-fiche, nom et action en cours (`activity` et `intent`) ; les jauges restent dans `#hud-inspect` ;
+- un inactif ou un habitant visible la nuit près du feu ouvre la mini-fiche sans icône permanente ;
+- les pastilles laissent passer le pointeur ; le clic reste celui de `SEL` ;
+- l’ancre suit la tête, plus basse pour un enfant ;
+- le portage et la capacité individuelle restent hors de cette passe : la simulation ne les porte pas encore.
+
+Consigné :
+
+- plan : [gameplay/icones-activite.md](gameplay/icones-activite.md) ;
+- sprint prêt à lancer sur `feature/etape-2-gameplay` : [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md) (`ICA-0` fait, `ICA-1` à `ICA-4` ouverts).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` spécifiées, sprint prêt à lancer. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. Icônes d’activité `ICA` spécifiées, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Livraison du sprint `OCH` et verrouillage de l’orbite caméra pendant la rotation d’un chantier
+
+Livraison complète en TDD de `OCH-1` à `OCH-5` sur `feature/etape-2-gameplay`, suivie d’une vérification interactive sous `pnpm dev` qui a permis de corriger quatre subtilités d’intégration :
+
+- **Simulation (`OCH-1`)** : `cancelConstruction` et `nextStructureId` dans `src/game/systems/buildings.ts`, commande `{ type: 'cancelSite'; siteId?: string }` dans le noyau, remboursement du bois et de la pierre réservés sans collision d’identifiant sur les poses suivantes ;
+- **Modèle de brouillon et contrôleur (`OCH-2`)** : `BuildDraft.pinned`, `toggleBuildDraft`, `pinBuildDraft`, `yawTowards`, `pickDraftZone` et `createDraftController` (`dragging()`, fallbacks `R` / `Entrée` / `Échap`) ;
+- **Rendu w3dts et HMR Vite (`OCH-3`)** : isolation des fantômes de `draft` (`HutDraftGhost`, `DryerDraftGhost`, `WarehouseDraftGhost`) vis-à-vis des fantômes de `site`, helper 3D procédural `draftHelper.ts` (anneau + tige + flèche d’entrée `+Z` + disque-poignée à normales `+Y`, surélevé au-dessus du périmètre en pente), et partage du store matériaux via `globalThis` (`src/mocup/blockout/materials.ts`) pour éviter le dédoublement de module sous HMR Vite 5 ;
+- **HUD et précision du picking (`OCH-4`)** : extraction de `src/hud/draftHud.ts` et `src/hud/inspectHud.ts`, pastille `#hud-draft-actions` (`Valider` / `Annuler`) ancrée au-dessus du toit du fantôme afin de ne jamais masquer la flèche 3D au sol, bouton `Annuler` dans `#hud-build`, bouton `Annuler le chantier` dans `#hud-inspect`, sélection de tout chantier actif (`hut`, `dryer`, `warehouse`) sur son emprise et bissection millimétrique de `raycastValleyTerrain` dans `src/mocup/scene/valleyPick.ts` ;
+- **Verrouillage de la caméra orbitale pendant l’orientation / le déplacement du chantier** : `InputManager` de `@naanouff/w3dts-core` écoutant `mousedown` / `mousemove` / `touchstart` en parallèle de `pointerdown`, le glissé sur le helper 3D faisait encore tourner `OrbitalCameraController`. Ajout de `setValleyCameraOrbitLocked` (`controller.leftMouseMode = locked ? null : 'rotate'`), interception `preventDefault()` + `stopImmediatePropagation()` sur `pointerdown` / `mousedown` / `touchstart`, et projection sans parallaxe de pente sur le plan horizontal du helper (`raycastHorizontalPlane`) ainsi que sur le volume écran du fantôme (`isClickInsideDraftBody`).
+
+Validation : `pnpm check` vert, 91 fichiers / 401 tests Vitest verts, `pnpm build` vert, essai live sous `pnpm dev` validé.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. Icônes d’activité `ICA` spécifiées, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.

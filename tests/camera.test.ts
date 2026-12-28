@@ -1,5 +1,10 @@
+import {
+  OrbitalCameraController,
+  type ProjectLoadParams,
+} from '@naanouff/w3dts-core';
 import { describe, expect, it } from 'vitest';
 import { bakeValley, sampleValleyHeight } from '../src/mocup/blockout/valleyHeight';
+import { setValleyCameraOrbitLocked } from '../src/mocup/scene/valleyCamera';
 import {
   CAMERA,
   cameraPresetPose,
@@ -67,5 +72,23 @@ describe('management camera', () => {
     expect(clampPolar(camp.polar)).toBe(camp.polar);
     expect(management.azimuth).toBe(CAMERA.defaultAzimuth);
     expect(camp.focus).toEqual(CAMERA.focus);
+  });
+
+  it('locks left-mouse camera orbit while rotating or moving a construction draft and restores it afterwards', () => {
+    const orbital = Object.assign(
+      Object.create(OrbitalCameraController.prototype) as OrbitalCameraController,
+      { leftMouseMode: 'rotate' as const }
+    );
+    const params = {
+      cameraControllerManager: {
+        getActiveController: () => orbital,
+      },
+    } as unknown as ProjectLoadParams;
+
+    setValleyCameraOrbitLocked(params, true);
+    expect(orbital.leftMouseMode).toBeNull();
+
+    setValleyCameraOrbitLocked(params, false);
+    expect(orbital.leftMouseMode).toBe('rotate');
   });
 });

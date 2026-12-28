@@ -20,6 +20,9 @@ Une partie va de la fin de l’été au premier jour du printemps. Le joueur aff
 - Modèle de données par contrats et instances : [modele-donnees.md](modele-donnees.md). Sprint : [sprint-modele-donnees.md](sprint-modele-donnees.md) (`MOD` livré).
 - Placement libre, gisements et entrepôt primitif : [placement-gisements.md](placement-gisements.md). Sprint : [sprint-placement-gisements.md](sprint-placement-gisements.md) (`PLG` livré).
 - Performance de la boucle jouable après `PLG` : [performance-boucle.md](performance-boucle.md). Sprint : [sprint-performance-boucle.md](sprint-performance-boucle.md) (`PFB` livré).
+- Orientation sur la carte et annulation des chantiers : [orientation-chantier.md](orientation-chantier.md). Sprint : [sprint-orientation-chantier.md](sprint-orientation-chantier.md) (`OCH` livré).
+- Usure des chemins par les habitants : [usure-chemins.md](usure-chemins.md). Sprint : [sprint-usure-chemins.md](sprint-usure-chemins.md) (`TCH`, prêt à lancer).
+- Icônes d’activité au-dessus des habitants : [icones-activite.md](icones-activite.md). Sprint : [sprint-icones-activite.md](sprint-icones-activite.md) (`ICA`, prêt à lancer).
 
 ## Plus tard
 

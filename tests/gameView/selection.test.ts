@@ -128,6 +128,9 @@ describe('inspect view projection', () => {
       expect(site.building).toBe('hut');
       expect(site.progress).toBe(0);
       expect(site.woodReserved).toBe(BALANCE.hutWood);
+      expect(site.stoneReserved).toBe(0);
+      expect(site.siteId).toBe(building.structures.find((structure) => structure.state === 'site')?.id);
+      expect(site.canCancel).toBe(true);
     }
   });
 

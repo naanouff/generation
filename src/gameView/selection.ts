@@ -69,9 +69,12 @@ export type InspectView =
     }
   | {
       kind: 'site';
+      siteId: string;
       building: string;
       progress: number;
       woodReserved: number;
+      stoneReserved: number;
+      canCancel: boolean;
     }
   | {
       kind: 'fire';
@@ -243,14 +246,18 @@ function inspectWarehouse(colony: Colony): InspectView {
 }
 
 function inspectSite(colony: Colony): InspectView | null {
-  const site = activeConstructionSite(colony);
-  if (!site) return null;
+  const site = colony.structures.find((structure) => structure.state === 'site');
+  const active = activeConstructionSite(colony);
+  if (!site || !active) return null;
   const def = structureDef(site.kind);
   return {
     kind: 'site',
+    siteId: site.id,
     building: site.kind,
-    progress: site.required > 0 ? site.points / site.required : 0,
+    progress: active.required > 0 ? active.points / active.required : 0,
     woodReserved: def?.constructible?.cost.wood ?? 0,
+    stoneReserved: def?.constructible?.cost.stone ?? 0,
+    canCancel: true,
   };
 }
 

@@ -2,6 +2,7 @@ import type { Colony } from './colony';
 import { assignedYield } from './production';
 import {
   advanceConstruction as advanceSite,
+  cancelConstruction as cancelSite,
   startConstruction as startSite,
 } from './systems/buildings';
 
@@ -15,4 +16,8 @@ export function startConstruction(
 
 export function advanceConstruction(colony: Colony, dayFraction = 1): Colony {
   return advanceSite(colony, dayFraction, assignedYield(colony, 'building'));
+}
+
+export function cancelConstruction(colony: Colony, siteId?: string): Colony {
+  return cancelSite(colony, siteId);
 }

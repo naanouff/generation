@@ -80,6 +80,7 @@ describe('construction ghost', () => {
 
     ghosts.setSite(null, undefined, { node: ghosts.dryer, scale: 1 });
     ghosts.setDraft({ kind: 'hut', x, z, yaw: 0, valid: true }, field);
-    expect(hutMat?.properties.get('fillY')).toBe(999);
+    const draftMat = world.getComponent(ghosts.draftHut.entityId, RenderableComponent)?.material;
+    expect(draftMat?.properties.get('fillY')).toBe(999);
   });
 });

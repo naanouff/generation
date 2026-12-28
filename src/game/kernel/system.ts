@@ -7,6 +7,7 @@ export type GameCommand =
   | { type: 'togglePause' }
   | { type: 'assign'; job: import('../colony').Job; delta: number }
   | { type: 'build'; kind: string; x?: number; z?: number; yaw?: number }
+  | { type: 'cancelSite'; siteId?: string }
   | { type: 'prioritizeNode'; nodeId: string | null }
   | { type: 'coldSnap'; choice: 'ration' | 'hold' }
   | { type: 'eventChoice'; eventId: string; choiceId: string }

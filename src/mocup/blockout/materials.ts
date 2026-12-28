@@ -9,19 +9,40 @@ import { vec3 } from 'gl-matrix';
 import { draftGhostColor } from '../../gameView/buildPlacement';
 import type { Rgb } from '../palette';
 
-const cache = new Map<string, Material>();
-const foliageMaterials: Array<{ material: Material; kind: FoliageKind }> = [];
-let pbrGraph: ShaderGraph | null = null;
-let valleyGroundGraph: ShaderGraph | null = null;
-let valleyGrassGraph: ShaderGraph | null = null;
-let valleyFoliageGraph: ShaderGraph | null = null;
-let valleyFoliageMaskGraph: ShaderGraph | null = null;
-let valleyWaterGraph: ShaderGraph | null = null;
-let valleyLilyGraph: ShaderGraph | null = null;
-let valleyPuddleGraph: ShaderGraph | null = null;
-let constructionGhostGraph: ShaderGraph | null = null;
-let unlitGraph: ShaderGraph | null = null;
-let foliageWindEnabled = true;
+type MaterialStore = {
+  cache: Map<string, Material>;
+  foliageMaterials: Array<{ material: Material; kind: FoliageKind }>;
+  pbrGraph: ShaderGraph | null;
+  valleyGroundGraph: ShaderGraph | null;
+  valleyGrassGraph: ShaderGraph | null;
+  valleyFoliageGraph: ShaderGraph | null;
+  valleyFoliageMaskGraph: ShaderGraph | null;
+  valleyWaterGraph: ShaderGraph | null;
+  valleyLilyGraph: ShaderGraph | null;
+  valleyPuddleGraph: ShaderGraph | null;
+  constructionGhostGraph: ShaderGraph | null;
+  unlitGraph: ShaderGraph | null;
+  foliageWindEnabled: boolean;
+};
+
+const STORE_KEY = Symbol.for('tison.materialStore');
+const globalStore = globalThis as typeof globalThis & { [STORE_KEY]?: MaterialStore };
+const state: MaterialStore = (globalStore[STORE_KEY] ??= {
+  cache: new Map<string, Material>(),
+  foliageMaterials: [],
+  pbrGraph: null,
+  valleyGroundGraph: null,
+  valleyGrassGraph: null,
+  valleyFoliageGraph: null,
+  valleyFoliageMaskGraph: null,
+  valleyWaterGraph: null,
+  valleyLilyGraph: null,
+  valleyPuddleGraph: null,
+  constructionGhostGraph: null,
+  unlitGraph: null,
+  foliageWindEnabled: true,
+});
+const { cache, foliageMaterials } = state;
 
 export type FoliageKind = 'flower' | 'bush' | 'tree' | 'iris' | 'rush';
 
@@ -38,20 +59,20 @@ export type MatteMaterialOptions = {
 };
 
 export function setPbrGraph(graph: ShaderGraph): void {
-  pbrGraph = graph;
+  state.pbrGraph = graph;
 }
 
 export function setValleyGroundGraph(graph: ShaderGraph): void {
-  valleyGroundGraph = graph;
+  state.valleyGroundGraph = graph;
 }
 
 export function setValleyGrassGraph(graph: ShaderGraph): void {
-  valleyGrassGraph = graph;
+  state.valleyGrassGraph = graph;
 }
 
 export function setValleyFoliageGraph(graph: ShaderGraph): void {
-  valleyFoliageGraph = graph;
-  valleyFoliageMaskGraph = graph.nodes.length > 0 ? createFoliageMaskGraph(graph) : null;
+  state.valleyFoliageGraph = graph;
+  state.valleyFoliageMaskGraph = graph.nodes.length > 0 ? createFoliageMaskGraph(graph) : null;
 }
 
 export function createFoliageMaskGraph(source: ShaderGraph): ShaderGraph {
@@ -141,19 +162,19 @@ export function foliageMaskMaterial(
 ): Material {
   const cached = cache.get(name);
   if (cached) return cached;
-  if (!valleyFoliageMaskGraph) {
+  if (!state.valleyFoliageMaskGraph) {
     return maskMaterial(resourceManager, name, tag);
   }
   const material = new Material({
     name,
     shadingModel: 'unlit',
-    shaderGraph: valleyFoliageMaskGraph,
+    shaderGraph: state.valleyFoliageMaskGraph,
     doubleSided: true,
     properties: {
       baseColor: [1, 1, 1],
       alpha: 1,
       alphaCutoff: 0.5,
-      windStrength: foliageWindStrength(kind, foliageWindEnabled),
+      windStrength: foliageWindStrength(kind, state.foliageWindEnabled),
       foliageMinY,
       foliageHeight,
       tag,
@@ -166,23 +187,23 @@ export function foliageMaskMaterial(
 }
 
 export function setValleyWaterGraph(graph: ShaderGraph): void {
-  valleyWaterGraph = graph;
+  state.valleyWaterGraph = graph;
 }
 
 export function setValleyLilyGraph(graph: ShaderGraph): void {
-  valleyLilyGraph = graph;
+  state.valleyLilyGraph = graph;
 }
 
 export function setValleyPuddleGraph(graph: ShaderGraph): void {
-  valleyPuddleGraph = graph;
+  state.valleyPuddleGraph = graph;
 }
 
 export function setConstructionGhostGraph(graph: ShaderGraph): void {
-  constructionGhostGraph = graph;
+  state.constructionGhostGraph = graph;
 }
 
 export function setUnlitGraph(graph: ShaderGraph): void {
-  unlitGraph = graph;
+  state.unlitGraph = graph;
 }
 
 export function maskMaterial(
@@ -193,13 +214,13 @@ export function maskMaterial(
 ): Material {
   const cached = cache.get(name);
   if (cached) return cached;
-  if (!unlitGraph) {
+  if (!state.unlitGraph) {
     throw new Error('Le graphe unlit w3dts n’est pas chargé.');
   }
   const material = new Material({
     name,
     shadingModel: 'unlit',
-    shaderGraph: unlitGraph,
+    shaderGraph: state.unlitGraph,
     doubleSided: true,
     properties: {
       baseColor: [1, 1, 1],
@@ -364,11 +385,11 @@ export function createValleyPuddleMaterialOptions(graph: ShaderGraph): MaterialO
 export function valleyPuddleMaterial(resourceManager: ResourceManager): Material {
   const cached = cache.get('ValleyPuddle');
   if (cached) return cached;
-  if (!valleyPuddleGraph) {
+  if (!state.valleyPuddleGraph) {
     throw new Error('Le graphe de flaque w3dts n’est pas chargé.');
   }
 
-  const material = new Material(createValleyPuddleMaterialOptions(valleyPuddleGraph));
+  const material = new Material(createValleyPuddleMaterialOptions(state.valleyPuddleGraph));
   resourceManager.uploadMaterial(material);
   cache.set('ValleyPuddle', material);
   return material;
@@ -377,11 +398,11 @@ export function valleyPuddleMaterial(resourceManager: ResourceManager): Material
 export function valleyWaterMaterial(resourceManager: ResourceManager): Material {
   const cached = cache.get('ValleyWater');
   if (cached) return cached;
-  if (!valleyWaterGraph) {
+  if (!state.valleyWaterGraph) {
     throw new Error('Le graphe d’eau de vallée w3dts n’est pas chargé.');
   }
 
-  const material = new Material(createValleyWaterMaterialOptions(valleyWaterGraph));
+  const material = new Material(createValleyWaterMaterialOptions(state.valleyWaterGraph));
   resourceManager.uploadMaterial(material);
   cache.set('ValleyWater', material);
   return material;
@@ -390,11 +411,11 @@ export function valleyWaterMaterial(resourceManager: ResourceManager): Material 
 export function valleySourceWaterMaterial(resourceManager: ResourceManager): Material {
   const cached = cache.get('ValleySourceWater');
   if (cached) return cached;
-  if (!valleyWaterGraph) {
+  if (!state.valleyWaterGraph) {
     throw new Error('Le graphe d’eau de vallée w3dts n’est pas chargé.');
   }
 
-  const material = new Material(createValleySourceWaterMaterialOptions(valleyWaterGraph));
+  const material = new Material(createValleySourceWaterMaterialOptions(state.valleyWaterGraph));
   resourceManager.uploadMaterial(material);
   cache.set('ValleySourceWater', material);
   return material;
@@ -445,11 +466,11 @@ export function matteMaterial(
 ): Material {
   const cached = cache.get(name);
   if (cached) return cached;
-  if (!pbrGraph) {
+  if (!state.pbrGraph) {
     throw new Error('Le graphe PBR w3dts n’est pas chargé.');
   }
 
-  const material = new Material(createMatteMaterialOptions(name, color, pbrGraph, emissive, extras));
+  const material = new Material(createMatteMaterialOptions(name, color, state.pbrGraph, emissive, extras));
   resourceManager.uploadMaterial(material);
   cache.set(name, material);
   return material;
@@ -458,11 +479,11 @@ export function matteMaterial(
 export function valleyGroundMaterial(resourceManager: ResourceManager): Material {
   const cached = cache.get('ValleyGround');
   if (cached) return cached;
-  if (!valleyGroundGraph) {
+  if (!state.valleyGroundGraph) {
     throw new Error('Le graphe de sol de vallée w3dts n’est pas chargé.');
   }
 
-  const material = new Material(createValleyGroundMaterialOptions(valleyGroundGraph));
+  const material = new Material(createValleyGroundMaterialOptions(state.valleyGroundGraph));
   resourceManager.uploadMaterial(material);
   cache.set('ValleyGround', material);
   return material;
@@ -471,11 +492,11 @@ export function valleyGroundMaterial(resourceManager: ResourceManager): Material
 export function valleyGrassMaterial(resourceManager: ResourceManager): Material {
   const cached = cache.get('ValleyGrass');
   if (cached) return cached;
-  if (!valleyGrassGraph) {
+  if (!state.valleyGrassGraph) {
     throw new Error('Le graphe d’herbe de vallée w3dts n’est pas chargé.');
   }
 
-  const material = new Material(createValleyGrassMaterialOptions(valleyGrassGraph));
+  const material = new Material(createValleyGrassMaterialOptions(state.valleyGrassGraph));
   resourceManager.uploadMaterial(material);
   cache.set('ValleyGrass', material);
   return material;
@@ -515,7 +536,7 @@ export function foliageMaterial(
 ): Material {
   const cached = cache.get(name);
   if (cached) return cached;
-  if (!valleyFoliageGraph) {
+  if (!state.valleyFoliageGraph) {
     throw new Error('Le graphe de feuillage de vallée w3dts n’est pas chargé.');
   }
 
@@ -525,7 +546,7 @@ export function foliageMaterial(
       texture,
       doubleSided,
       FOLIAGE_WIND[kind],
-      valleyFoliageGraph,
+      state.valleyFoliageGraph,
       foliageMinY,
       foliageHeight
     )
@@ -537,7 +558,7 @@ export function foliageMaterial(
 }
 
 export function setFoliageWind(resourceManager: ResourceManager, enabled: boolean): void {
-  foliageWindEnabled = enabled;
+  state.foliageWindEnabled = enabled;
   for (const entry of foliageMaterials) {
     entry.material.properties.set('windStrength', foliageWindStrength(entry.kind, enabled));
     resourceManager.updateMaterialUniforms(entry.material);
@@ -569,11 +590,11 @@ export function lilyMaterial(
 ): Material {
   const cached = cache.get(name);
   if (cached) return cached;
-  if (!valleyLilyGraph) {
+  if (!state.valleyLilyGraph) {
     throw new Error('Le graphe de nénuphar w3dts n’est pas chargé.');
   }
 
-  const material = new Material(createLilyMaterialOptions(name, texture, doubleSided, valleyLilyGraph));
+  const material = new Material(createLilyMaterialOptions(name, texture, doubleSided, state.valleyLilyGraph));
   resourceManager.uploadMaterial(material);
   cache.set(name, material);
   return material;
@@ -595,11 +616,11 @@ export function skinnedPropMaterial(
   doubleSided: boolean,
   jointPaletteGpuBuffer: GPUBuffer
 ): Material {
-  if (!pbrGraph) {
+  if (!state.pbrGraph) {
     throw new Error('Le graphe PBR w3dts n’est pas chargé.');
   }
 
-  const options = createMatteMaterialOptions(name, [1, 1, 1], pbrGraph, [0, 0, 0], { doubleSided });
+  const options = createMatteMaterialOptions(name, [1, 1, 1], state.pbrGraph, [0, 0, 0], { doubleSided });
   const material = new Material({
     ...options,
     diffuseTexture: texture,
@@ -622,11 +643,11 @@ export function ghostMaterial(
 ): Material {
   const cached = cache.get(name);
   if (cached) return cached;
-  if (!constructionGhostGraph) {
+  if (!state.constructionGhostGraph) {
     throw new Error('Le graphe de fantôme de chantier w3dts n’est pas chargé.');
   }
 
-  const options = createMatteMaterialOptions(name, color, constructionGhostGraph, [0.18, 0.14, 0.08], {
+  const options = createMatteMaterialOptions(name, color, state.constructionGhostGraph, [0.18, 0.14, 0.08], {
     doubleSided: true,
   });
   const material = new Material({
@@ -654,11 +675,11 @@ export function hutMaterial(
 ): Material {
   const cached = cache.get(name);
   if (cached) return cached;
-  if (!pbrGraph) {
+  if (!state.pbrGraph) {
     throw new Error('Le graphe PBR w3dts n’est pas chargé.');
   }
 
-  const options = createMatteMaterialOptions(name, [1, 1, 1], pbrGraph, [0, 0, 0], { doubleSided });
+  const options = createMatteMaterialOptions(name, [1, 1, 1], state.pbrGraph, [0, 0, 0], { doubleSided });
   const material = new Material({
     ...options,
     diffuseTexture: texture,
@@ -675,5 +696,5 @@ export function hutMaterial(
 export function resetMaterialCache(): void {
   cache.clear();
   foliageMaterials.length = 0;
-  foliageWindEnabled = true;
+  state.foliageWindEnabled = true;
 }

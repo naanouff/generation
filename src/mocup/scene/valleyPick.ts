@@ -8,6 +8,7 @@ import {
   type Colony,
 } from '../../game/colony';
 import { CAMP_POINTS } from '../../game/model/campPreset';
+import { draftAnchorHeight, draftFootprintRadius } from '../../gameView/buildPlacement';
 import { jobPostPoint } from '../../gameView/jobPosts';
 import { resourceNodeDef } from '../../game/model/resourceNodes';
 import { resourceNodeWorldPoint } from './resourceNodeScene';
@@ -207,10 +208,20 @@ function buildingPickVolume(
     if (!hut) return null;
     return { x: hut.position.x, z: hut.position.z, half: HUT_PICK_HALF, height: HUT_PICK_HEIGHT };
   }
-  if (target.kind === 'site' && activeConstructionSite(colony)?.kind === 'hut') {
-    const site = colony.structures.find((structure) => structure.state === 'site' && structure.kind === 'hut');
+  if (target.kind === 'site') {
+    const site = colony.structures.find((structure) => structure.state === 'site');
     if (!site) return null;
-    return { x: site.position.x, z: site.position.z, half: HUT_PICK_HALF, height: HUT_PICK_HEIGHT };
+    return {
+      x: site.position.x,
+      z: site.position.z,
+      half: Math.max(HUT_PICK_HALF, draftFootprintRadius(site.kind)),
+      height: draftAnchorHeight(site.kind),
+    };
+  }
+  if (target.kind === 'dryer' && standingCount(colony, 'dryer') > 0) {
+    const dryer = colony.structures.find((structure) => structure.kind === 'dryer' && structure.state === 'standing');
+    if (!dryer) return null;
+    return { x: dryer.position.x, z: dryer.position.z, half: 1.5, height: 1.8 };
   }
   if (target.kind === 'warehouse' && standingCount(colony, 'warehouse') > 0) {
     const warehouse = colony.structures.find((structure) => structure.kind === 'warehouse' && structure.state === 'standing');
@@ -227,12 +238,80 @@ function buildingPickVolume(
   return null;
 }
 
+export function isClickInsideDraftBody(
+  engine: Engine,
+  canvas: HTMLCanvasElement,
+  field: ValleyHeightfield,
+  draft: { kind: string; x: number; z: number },
+  click: ScreenPoint
+): boolean {
+  const viewProjection = cameraViewProjection(engine);
+  if (!viewProjection) return false;
+  const width = canvas.clientWidth || canvas.width;
+  const height = canvas.clientHeight || canvas.height;
+  const half = draftFootprintRadius(draft.kind);
+  const top = draftAnchorHeight(draft.kind);
+  const groundY = sampleValleyHeight(field, draft.x, draft.z);
+  const corners: Array<[number, number, number]> = [];
+  for (const x of [draft.x - half, draft.x + half]) {
+    for (const z of [draft.z - half, draft.z + half]) {
+      corners.push([x, groundY, z], [x, groundY + top, z]);
+    }
+  }
+  const box = screenBoxFromWorldPoints(corners, viewProjection, width, height, HUT_PICK_PAD_PX);
+  return box ? containsClick(box, click) : false;
+}
+
+export function raycastHorizontalPlane(
+  engine: Engine,
+  canvas: HTMLCanvasElement,
+  planeY: number,
+  click: ScreenPoint
+): { x: number; z: number } | null {
+  const ray = cameraWorldRay(engine, canvas, click);
+  if (!ray || Math.abs(ray.dir[1]) < 1e-5) return null;
+  const dist = (planeY - ray.origin[1]) / ray.dir[1];
+  if (dist <= 0) return null;
+  return {
+    x: ray.origin[0] + ray.dir[0] * dist,
+    z: ray.origin[2] + ray.dir[2] * dist,
+  };
+}
+
 export function raycastValleyTerrain(
   engine: Engine,
   canvas: HTMLCanvasElement,
   field: ValleyHeightfield,
   click: ScreenPoint
 ): { x: number; z: number } | null {
+  const ray = cameraWorldRay(engine, canvas, click);
+  if (!ray) return null;
+  const { origin, dir } = ray;
+  const [ux, uy, uz] = dir;
+
+  let prevDist = 0;
+  let best: { x: number; z: number; delta: number } | null = null;
+  const maxDist = 180;
+  const stepMeters = 1.5;
+  for (let dist = 0; dist <= maxDist; dist += stepMeters) {
+    const x = origin[0] + ux * dist;
+    const y = origin[1] + uy * dist;
+    const z = origin[2] + uz * dist;
+    const delta = y - sampleValleyHeight(field, x, z);
+    if (!best || Math.abs(delta) < Math.abs(best.delta)) best = { x, z, delta };
+    if (delta <= 0) {
+      return bisectTerrainRay(field, origin, dir, prevDist, dist);
+    }
+    prevDist = dist;
+  }
+  return best ? { x: best.x, z: best.z } : null;
+}
+
+function cameraWorldRay(
+  engine: Engine,
+  canvas: HTMLCanvasElement,
+  click: ScreenPoint
+): { origin: [number, number, number]; dir: [number, number, number] } | null {
   const viewProjection = cameraViewProjection(engine);
   if (!viewProjection) return null;
   const inverse = mat4.create();
@@ -241,20 +320,36 @@ export function raycastValleyTerrain(
   const height = canvas.clientHeight || canvas.height;
   const ndcX = (click.x / width) * 2 - 1;
   const ndcY = 1 - (click.y / height) * 2;
-  const near = unproject(inverse, ndcX, ndcY, -1);
-  const far = unproject(inverse, ndcX, ndcY, 1);
-  if (!near || !far) return null;
-  let best: { x: number; z: number; delta: number } | null = null;
-  for (let step = 0; step <= 48; step += 1) {
-    const t = step / 48;
-    const x = near[0] + (far[0] - near[0]) * t;
-    const y = near[1] + (far[1] - near[1]) * t;
-    const z = near[2] + (far[2] - near[2]) * t;
-    const delta = y - sampleValleyHeight(field, x, z);
-    if (!best || Math.abs(delta) < Math.abs(best.delta)) best = { x, z, delta };
-    if (delta <= 0) return { x, z };
+  const origin = unproject(inverse, ndcX, ndcY, 0);
+  const ahead = unproject(inverse, ndcX, ndcY, 0.95);
+  if (!origin || !ahead) return null;
+  const dx = ahead[0] - origin[0];
+  const dy = ahead[1] - origin[1];
+  const dz = ahead[2] - origin[2];
+  const length = Math.hypot(dx, dy, dz);
+  if (length === 0) return null;
+  return { origin, dir: [dx / length, dy / length, dz / length] };
+}
+
+function bisectTerrainRay(
+  field: ValleyHeightfield,
+  origin: readonly [number, number, number],
+  dir: readonly [number, number, number],
+  lowDist: number,
+  highDist: number
+): { x: number; z: number } {
+  let lo = lowDist;
+  let hi = highDist;
+  for (let i = 0; i < 12; i += 1) {
+    const mid = (lo + hi) * 0.5;
+    const x = origin[0] + dir[0] * mid;
+    const y = origin[1] + dir[1] * mid;
+    const z = origin[2] + dir[2] * mid;
+    if (y - sampleValleyHeight(field, x, z) > 0) lo = mid;
+    else hi = mid;
   }
-  return best ? { x: best.x, z: best.z } : null;
+  const hit = (lo + hi) * 0.5;
+  return { x: origin[0] + dir[0] * hit, z: origin[2] + dir[2] * hit };
 }
 
 function unproject(inverse: mat4, x: number, y: number, z: number): [number, number, number] | null {

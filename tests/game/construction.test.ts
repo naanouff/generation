@@ -8,11 +8,12 @@ import {
   standingCount,
   stocksOf,
   structureById,
+  withStocks,
 } from '../../src/game/colony';
-import { advanceConstruction, startConstruction } from '../../src/game/construction';
+import { advanceConstruction, cancelConstruction, startConstruction } from '../../src/game/construction';
+import { applyCommand, createGame, tickGame } from '../../src/game/step';
 import { resolveModifiers } from '../../src/game/kernel/modifiers';
 import { setPlacementTerrain } from '../../src/game/systems/placement';
-import { createGame, tickGame } from '../../src/game/step';
 
 const pose = { x: -7.5, z: -8.5, yaw: 0 };
 const dryerPose = { x: -9.2, z: 8.4, yaw: 0 };
@@ -92,5 +93,66 @@ describe('camp construction', () => {
     expect(game.hour).toBeGreaterThan(12);
     expect(activeConstructionSite(game)?.points).toBeGreaterThan(0);
     expect(standingCount(game, 'hut')).toBe(2);
+  });
+
+  it('cancels an open hut site, refunds reserved wood, and leaves standing huts untouched', () => {
+    setPlacementTerrain(flatBank);
+    const started = startConstruction(createColony(1), 'hut', pose);
+    const site = started.structures.find((structure) => structure.kind === 'hut' && structure.state === 'site');
+    expect(site).toBeDefined();
+    expect(stocksOf(started).wood).toBe(10);
+
+    const cancelled = cancelConstruction(started, site!.id);
+    expect(cancelled.structures.some((structure) => structure.state === 'site')).toBe(false);
+    expect(standingCount(cancelled, 'hut')).toBe(2);
+    expect(stocksOf(cancelled).wood).toBe(25);
+    expect(cancelled.structures.filter((structure) => structure.id === 'hut:0' || structure.id === 'hut:1')).toHaveLength(2);
+  });
+
+  it('cancels a warehouse site and refunds both wood and stone', () => {
+    setPlacementTerrain(flatBank);
+    let colony = withStocks(createColony(1), { wood: 25, stone: 8, fresh: 20, dried: 0 });
+    colony = startConstruction(colony, 'warehouse', { x: -6.5, z: -9, yaw: 0 });
+    expect(stocksOf(colony).wood).toBe(7);
+    expect(stocksOf(colony).stone).toBe(0);
+
+    colony = cancelConstruction(colony);
+    expect(colony.structures.some((structure) => structure.kind === 'warehouse')).toBe(false);
+    expect(stocksOf(colony).wood).toBe(25);
+    expect(stocksOf(colony).stone).toBe(8);
+  });
+
+  it('assigns a collision-free hut id after a later site is cancelled and another hut is started', () => {
+    setPlacementTerrain(flatBank);
+    let colony = withStocks(createColony(1), { wood: 45, stone: 0, fresh: 20, dried: 0 });
+    colony = startConstruction(colony, 'hut', pose);
+    colony = assignJob(colony, 'building', 2);
+    colony = advanceConstruction(colony);
+    colony = advanceConstruction(colony);
+    expect(standingCount(colony, 'hut')).toBe(3);
+    const firstNew = colony.structures.find(
+      (structure) => structure.kind === 'hut' && structure.id !== 'hut:0' && structure.id !== 'hut:1'
+    );
+    expect(firstNew?.id).toBe('hut:2');
+
+    colony = startConstruction(colony, 'hut', dryerPose);
+    colony = startConstruction(colony, 'hut', { x: 6.8, z: -10.4, yaw: 0 });
+    const ids = colony.structures.filter((structure) => structure.kind === 'hut' && structure.state === 'site').map((structure) => structure.id);
+    expect(ids).toEqual(['hut:3', 'hut:4']);
+
+    colony = cancelConstruction(colony, 'hut:3');
+    colony = startConstruction(colony, 'hut', { x: -12.4, z: -5.6, yaw: 0 });
+    const nextIds = colony.structures.map((structure) => structure.id);
+    expect(new Set(nextIds).size).toBe(nextIds.length);
+    expect(colony.structures.some((structure) => structure.id === 'hut:5' && structure.state === 'site')).toBe(true);
+  });
+
+  it('applies cancelSite through the command dispatcher', () => {
+    setPlacementTerrain(flatBank);
+    const started = applyCommand(createGame(1), { type: 'build', kind: 'hut', ...pose });
+    const siteId = started.structures.find((structure) => structure.state === 'site')?.id;
+    const cancelled = applyCommand(started, { type: 'cancelSite', siteId });
+    expect(cancelled.structures.some((structure) => structure.state === 'site')).toBe(false);
+    expect(stocksOf(cancelled).wood).toBe(25);
   });
 });

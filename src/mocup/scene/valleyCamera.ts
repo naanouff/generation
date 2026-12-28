@@ -45,6 +45,15 @@ export function clampValleyCamera(cameraParams: ProjectLoadParams | null): void 
   controller.maxDistance = CAMERA.maxDistance;
 }
 
+export function setValleyCameraOrbitLocked(
+  cameraParams: ProjectLoadParams | null,
+  locked: boolean
+): void {
+  const controller = cameraParams?.cameraControllerManager.getActiveController();
+  if (!(controller instanceof OrbitalCameraController)) return;
+  controller.leftMouseMode = locked ? null : 'rotate';
+}
+
 export function syncValleyGrassLod(engine: Engine | null, grassLod: GrassLodHandle | null): void {
   const camera = engine?.getEditorCamera();
   if (!camera || !grassLod) return;

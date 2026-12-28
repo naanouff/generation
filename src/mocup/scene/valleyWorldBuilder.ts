@@ -3,6 +3,7 @@ import { spawnActivityMarks, type ActivityMarkHandle } from '../blockout/activit
 import { buildCamp } from '../blockout/camp';
 import { spawnCampFire } from '../blockout/campFire';
 import { spawnCampGhosts, type CampGhostHandle } from '../blockout/campGhost';
+import { spawnDraftHelper, type DraftHelperHandle } from '../blockout/draftHelper';
 import { type GrassLodHandle } from '../blockout/grassField';
 import { spawnCampHuts } from '../blockout/hutModels';
 import { buildInhabitants } from '../blockout/inhabitants';
@@ -44,6 +45,7 @@ export type ValleySceneHandles = {
   foodHandle: { node: SceneNode; scale: number } | null;
   dryerHandle: { node: SceneNode; scale: number };
   campGhost: CampGhostHandle;
+  draftHelper: DraftHelperHandle;
   activityMarks: ActivityMarkHandle;
   selectionMarks: SelectionMarkHandle;
   selectionOutlines: SelectionOutlineHandle;
@@ -160,6 +162,7 @@ export async function buildValleyWorld(
     dryerTransform.updateLocalTransform();
   }
   const campGhost = await spawnCampGhosts(params.scene, params.world, params.resourceManager, field);
+  const draftHelper = spawnDraftHelper(params.scene, params.world, params.resourceManager, field);
   const inhabitantEntities = await buildInhabitants(
     params.scene,
     params.world,
@@ -210,6 +213,7 @@ export async function buildValleyWorld(
     foodHandle: props['r8-s4'] ?? null,
     dryerHandle,
     campGhost,
+    draftHelper,
     activityMarks,
     selectionMarks,
     selectionOutlines,

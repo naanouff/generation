@@ -14,7 +14,11 @@ import type { CameraPreset } from './camera';
 import type { Colony } from '../game/colony';
 import { colonyView } from '../gameView/colonyView';
 import type { SelectionTarget } from '../gameView/selection';
-import type { BuildDraft } from '../gameView/buildPlacement';
+import {
+  draftAnchorHeight,
+  draftHelperRadius,
+  type BuildDraft,
+} from '../gameView/buildPlacement';
 import {
   applySkyClockMode,
   createSkyClock,
@@ -33,11 +37,23 @@ import {
 import type { NavDebugFlags } from './navDebug';
 import { followColonyScene } from './scene/colonySceneAdapter';
 import { syncSelectionOutlines } from './scene/selectionOutline';
-import { canvasClickPoint, pickValleyTarget, raycastValleyTerrain, type ScreenPoint } from './scene/valleyPick';
+import {
+  cameraViewProjection,
+  canvasClickPoint,
+  isClickInsideDraftBody,
+  pickValleyTarget,
+  projectWorldToScreen,
+  raycastHorizontalPlane,
+  raycastValleyTerrain,
+  type ScreenPoint,
+} from './scene/valleyPick';
+import { draftHelperGroundY } from './blockout/draftHelper';
+import { sampleValleyHeight } from './blockout/valleyHeight';
 import { loadValleyShaderGraphs } from './scene/shaderGraphs';
 import {
   clampValleyCamera,
   configureValleyCamera,
+  setValleyCameraOrbitLocked,
   syncValleyGrassLod,
 } from './scene/valleyCamera';
 import {
@@ -222,6 +238,7 @@ export class ValleyProject extends LitAbstractProject {
           food: this.scene.foodHandle,
           dryer: this.scene.dryerHandle,
           ghost: this.scene.campGhost,
+          draftHelper: this.scene.draftHelper,
           indoor: this.indoor,
           activityMarks: this.scene.activityMarks,
           navRuntime: this.navRuntime,
@@ -258,6 +275,46 @@ export class ValleyProject extends LitAbstractProject {
 
   public setBuildDraft(draft: (BuildDraft & { valid: boolean }) | null): void {
     this.draft = draft;
+  }
+
+  public setCameraOrbitLocked(locked: boolean): void {
+    setValleyCameraOrbitLocked(this.cameraParams, locked);
+  }
+
+  public raycastDraftPlane(
+    canvas: HTMLCanvasElement,
+    draft: BuildDraft,
+    click: ScreenPoint
+  ): { x: number; z: number } | null {
+    if (!this.scene || !this.env.engine) return null;
+    const planeY = draftHelperGroundY(
+      this.scene.field,
+      draft.x,
+      draft.z,
+      draftHelperRadius(draft.kind)
+    );
+    return raycastHorizontalPlane(this.env.engine, canvas, planeY, click);
+  }
+
+  public hitDraftBody(
+    canvas: HTMLCanvasElement,
+    draft: BuildDraft,
+    click: ScreenPoint
+  ): boolean {
+    if (!this.scene || !this.env.engine) return false;
+    return isClickInsideDraftBody(this.env.engine, canvas, this.scene.field, draft, click);
+  }
+
+  public projectDraftAnchor(canvas: HTMLCanvasElement): { x: number; y: number } | null {
+    if (!this.scene || !this.env.engine || !this.draft?.pinned) return null;
+    const viewProjection = cameraViewProjection(this.env.engine);
+    if (!viewProjection) return null;
+    const width = canvas.clientWidth || canvas.width;
+    const height = canvas.clientHeight || canvas.height;
+    const y =
+      sampleValleyHeight(this.scene.field, this.draft.x, this.draft.z) +
+      draftAnchorHeight(this.draft.kind);
+    return projectWorldToScreen(viewProjection, [this.draft.x, y, this.draft.z], width, height);
   }
 
   public raycastGround(canvas: HTMLCanvasElement, click: { x: number; y: number }): { x: number; z: number } | null {

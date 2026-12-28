@@ -15,7 +15,7 @@ flowchart TD
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 2. Maquette gameplay jouable. `MGP-6` : la saison tient, la rejouabilité ne donne pas encore envie de relancer. Sprints `PLG` et `PFB` livrés. État courant : [README.md](README.md).
+**Maintenant :** étape 2. Maquette gameplay jouable. `MGP-6` : la saison tient, la rejouabilité ne donne pas encore envie de relancer. Sprints `PLG`, `PFB` et `OCH` livrés ; sprints `TCH` et `ICA` prêts à lancer. État courant : [README.md](README.md).
 
 ## Étape 1 — Définition, spécification, maquette DA
 
@@ -69,11 +69,14 @@ Plan : [mocup/optimisation.md](mocup/optimisation.md). Sprint : [mocup/sprint-op
 - Modèle de données par contrats et instances : [gameplay/modele-donnees.md](gameplay/modele-donnees.md). Sprint : [gameplay/sprint-modele-donnees.md](gameplay/sprint-modele-donnees.md) (`MOD` livré).
 - Placement libre, gisements et entrepôt : [gameplay/placement-gisements.md](gameplay/placement-gisements.md). Sprint : [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md) (`PLG` livré).
 - Correctif de performance de la boucle jouable : [gameplay/performance-boucle.md](gameplay/performance-boucle.md). Sprint : [gameplay/sprint-performance-boucle.md](gameplay/sprint-performance-boucle.md) (`PFB` livré).
+- Orientation sur la carte et annulation des chantiers : [gameplay/orientation-chantier.md](gameplay/orientation-chantier.md). Sprint : [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md) (`OCH` livré).
+- Usure des chemins par les habitants : [gameplay/usure-chemins.md](gameplay/usure-chemins.md). Sprint : [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md) (`TCH` prêt à lancer).
+- Icônes d’activité au-dessus des habitants : [gameplay/icones-activite.md](gameplay/icones-activite.md). Sprint : [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md) (`ICA` prêt à lancer).
 - Maquette jouable : affecter, produire, construire, survivre une saison. Graphismes provisoires acceptés. Posée. Saison relue : elle tient. Rejouabilité encore faible.
 
 **Critère de passage :** une saison se joue, et la boucle donne envie d’en lancer une autre.
 
-**État :** ouverte. Saison jouable. Rejouabilité encore faible. Sprints `PLG` et `PFB` livrés.
+**État :** ouverte. Saison jouable. Rejouabilité encore faible. Sprints `PLG`, `PFB` et `OCH` livrés ; sprints `TCH` et `ICA` prêts à lancer.
 
 ## Étape 3 — Scénario et lore
 

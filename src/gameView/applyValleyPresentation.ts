@@ -43,7 +43,7 @@ export function applyValleyPresentation(
   scaleProp(handles.world, handles.wood, view.woodScale);
   scaleProp(handles.world, handles.food, view.foodScale);
   handles.ghost.setSite(view.site, handles.huts[2], handles.dryer);
-  if (handles.draft) handles.ghost.setDraft?.(handles.draft, handles.field);
+  handles.ghost.setDraft?.(handles.draft ?? null, handles.field);
 
   const drives = new Map<number, InhabitantDrive>();
   const visible: boolean[] = [];

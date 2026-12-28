@@ -7,7 +7,7 @@ import {
   syncJobs,
   type Colony,
 } from '../colony';
-import { advanceConstruction, startConstruction } from '../systems/buildings';
+import { advanceConstruction, cancelConstruction, startConstruction } from '../systems/buildings';
 import { refreshSeasonalNodes, stepHarvesting } from '../systems/harvesting';
 import { announceDueEvents, applyEventChoice, pendingDilemma } from '../systems/events';
 import { applyCold, applyNeedsForHours, tickHealth } from '../systems/needs';
@@ -85,6 +85,9 @@ export function dispatchCommand(colony: Colony, command: GameCommand): StepResul
         ? { x: command.x, z: command.z, yaw: command.yaw ?? 0 }
         : undefined;
     return { colony: startConstruction(colony, command.kind, pose), events: queue.events };
+  }
+  if (command.type === 'cancelSite') {
+    return { colony: cancelConstruction(colony, command.siteId), events: [] };
   }
   return { colony, events: [] };
 }

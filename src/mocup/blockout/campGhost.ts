@@ -7,7 +7,6 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import { constructionFillHeight, siteGhostPose } from '../../gameView/siteGhost';
-import type { BuildDraft } from '../../gameView/buildPlacement';
 import { parseHutGlb, parsePropGlb } from './hutGlb';
 import { ghostMaterial, setConstructionGhostFill, setGhostDraftTint } from './materials';
 import { applyMeshVisibility } from './meshVisibility';
@@ -30,12 +29,18 @@ export type CampGhostHandle = {
   hut: SceneNode;
   dryer: SceneNode;
   warehouse: SceneNode;
+  draftHut: SceneNode;
+  draftDryer: SceneNode;
+  draftWarehouse: SceneNode;
   setSite: (
     site: { kind: string; progress: number; x: number; z: number; yaw: number } | null,
     hut: { node: SceneNode; scale: number } | undefined,
     dryer: { node: SceneNode; scale: number }
   ) => void;
-  setDraft: (draft: (BuildDraft & { valid: boolean }) | null, field: ValleyHeightfield) => void;
+  setDraft: (
+    draft: { kind: string; x: number; z: number; yaw: number; valid: boolean } | null,
+    field: ValleyHeightfield
+  ) => void;
 };
 
 export async function spawnCampGhosts(
@@ -44,7 +49,7 @@ export async function spawnCampGhosts(
   resourceManager: ResourceManager,
   field: ValleyHeightfield
 ): Promise<CampGhostHandle> {
-  const hut = await spawnGhostHut(scene, world, resourceManager, field);
+  const hut = await spawnGhostHut(scene, world, resourceManager, field, 'HutGhost');
   const dryer = await spawnGhostProp(scene, world, resourceManager, field, 'DryerGhost', '/models/r8-s5-sechoir.glb', 1.6);
   const warehouse = await spawnGhostProp(
     scene,
@@ -55,11 +60,33 @@ export async function spawnCampGhosts(
     '/models/r8-s8-entrepot.glb',
     2.8
   );
+  const draftHut = await spawnGhostHut(scene, world, resourceManager, field, 'HutDraftGhost');
+  const draftDryer = await spawnGhostProp(
+    scene,
+    world,
+    resourceManager,
+    field,
+    'DryerDraftGhost',
+    '/models/r8-s5-sechoir.glb',
+    1.6
+  );
+  const draftWarehouse = await spawnGhostProp(
+    scene,
+    world,
+    resourceManager,
+    field,
+    'WarehouseDraftGhost',
+    '/models/r8-s8-entrepot.glb',
+    2.8
+  );
 
   return {
     hut: hut.node,
     dryer: dryer.node,
     warehouse: warehouse.node,
+    draftHut: draftHut.node,
+    draftDryer: draftDryer.node,
+    draftWarehouse: draftWarehouse.node,
     setSite(site, _builtHut, _builtDryer) {
       const pose = siteGhostPose(site?.progress ?? null);
       syncSiteGhost(world, resourceManager, field, hut, site, pose.fill, pose.ghostVisible && site?.kind === 'hut');
@@ -75,10 +102,9 @@ export async function spawnCampGhosts(
       );
     },
     setDraft(draft, draftField) {
-      if (!draft) return;
-      if (draft.kind === 'hut') syncDraftGhost(world, resourceManager, draftField, hut, draft);
-      if (draft.kind === 'dryer') syncDraftGhost(world, resourceManager, draftField, dryer, draft);
-      if (draft.kind === 'warehouse') syncDraftGhost(world, resourceManager, draftField, warehouse, draft);
+      syncDraftGhost(world, resourceManager, draftField, draftHut, draft, 'hut');
+      syncDraftGhost(world, resourceManager, draftField, draftDryer, draft, 'dryer');
+      syncDraftGhost(world, resourceManager, draftField, draftWarehouse, draft, 'warehouse');
     },
   };
 }
@@ -111,8 +137,13 @@ function syncDraftGhost(
   resourceManager: ResourceManager,
   field: ValleyHeightfield,
   ghost: GhostProp,
-  draft: BuildDraft & { valid: boolean }
+  draft: { kind: string; x: number; z: number; yaw: number; valid: boolean } | null,
+  kind: string
 ): void {
+  if (!draft || draft.kind !== kind) {
+    setGhostVisible(world, ghost, false);
+    return;
+  }
   placeGhost(world, field, ghost, draft, true);
   setGhostDraftTint(resourceManager, ghost.material, draft.valid);
   setConstructionGhostFill(resourceManager, ghost.material, 999);
@@ -122,12 +153,13 @@ async function spawnGhostHut(
   scene: Scene,
   world: World,
   resourceManager: ResourceManager,
-  field: ValleyHeightfield
+  field: ValleyHeightfield,
+  name: string
 ): Promise<GhostProp> {
   const model = hutModelForShelter(2);
   const parsed = parseHutGlb(await fetchModelBuffer(model.url));
-  const mesh = new Mesh(parsed.vertices, parsed.indices, `${model.id}-ghost`);
-  const material = ghostMaterial(resourceManager, 'HutGhost', [0.96, 0.88, 0.7], 0.46);
+  const mesh = new Mesh(parsed.vertices, parsed.indices, `${name}-mesh`);
+  const material = ghostMaterial(resourceManager, name, [0.96, 0.88, 0.7], 0.46);
   const groundY = sampleValleyHeight(field, 0, 0);
   const pose = hutPlacement({
     groundY,
@@ -137,7 +169,7 @@ async function spawnGhostHut(
     z: 0,
     yaw: 0,
   });
-  const node = spawnMesh(scene, world, resourceManager, 'HutGhost', mesh, material, {
+  const node = spawnMesh(scene, world, resourceManager, name, mesh, material, {
     x: pose.x,
     y: pose.y,
     z: pose.z,
@@ -145,7 +177,7 @@ async function spawnGhostHut(
     scale: [0, 0, 0],
   });
   applyMeshVisibility(world, node, false);
-  return ghostProp(node, pose, groundY, parsed.min[1], parsed.max[1], 'HutGhost');
+  return ghostProp(node, pose, groundY, parsed.min[1], parsed.max[1], name);
 }
 
 async function spawnGhostProp(

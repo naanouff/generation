@@ -6,10 +6,9 @@ import { ValleyProject } from './mocup/ValleyProject';
 import { mountAtelierPanel } from './mocup/atelierPanel';
 import { applyCommand, createGame, tickGame } from './game/step';
 import { isTargetSelectable, type SelectionTarget } from './gameView/selection';
-import { rotateBuildYaw, startBuildDraft, type BuildDraft } from './gameView/buildPlacement';
+import { createDraftController, type BuildCommand } from './gameView/draftController';
 import { placementTerrain, validateStructurePlacement } from './game/systems/placement';
 import { bindGameHudEvents, mountGameHud } from './hud/gameHud';
-import { isClickGesture } from './mocup/scene/valleyPick';
 import { paintIcons } from './hud/icons';
 import {
   loadMockupSettings,
@@ -108,17 +107,31 @@ async function boot(): Promise<void> {
   let colony = createGame(Date.now() >>> 0);
   let selected: SelectionTarget | null = null;
   let hovered: SelectionTarget | null = null;
-  let draft: BuildDraft | null = null;
+  const draftInput = createDraftController();
+  const applyBuild = (command: BuildCommand | null): void => {
+    if (!command) return;
+    colony = applyCommand(colony, command);
+  };
   const hud = mountGameHud(
     (command) => {
       colony = applyCommand(colony, command);
+      if (command.type === 'cancelSite') selected = null;
     },
     (target) => {
       selected = target;
       project.setSelection(target);
     },
     (kind) => {
-      draft = startBuildDraft(kind);
+      draftInput.toggleKind(kind);
+    },
+    () => {
+      draftInput.cancel();
+    },
+    () => {
+      const draft = draftInput.draft();
+      if (!draft) return;
+      const check = validateStructurePlacement(colony, placementTerrain(), draft.kind, draft);
+      applyBuild(draftInput.confirm(check.ok));
     }
   );
   const selectionInput = bindValleySelection(
@@ -133,13 +146,8 @@ async function boot(): Promise<void> {
       hovered = target;
       project.setHover(target);
     },
-    () => draft,
-    (next) => {
-      draft = next;
-    },
-    (command) => {
-      colony = applyCommand(colony, command);
-    }
+    draftInput,
+    applyBuild
   );
   bindGameHudEvents((command) => {
     colony = applyCommand(colony, command);
@@ -158,13 +166,19 @@ async function boot(): Promise<void> {
     if (hovered && !isTargetSelectable(colony, hovered)) hovered = null;
     project.setSelection(selected);
     project.setHover(hovered);
-    hud.sync(colony, selected);
-    if (draft) {
-      const check = validateStructurePlacement(colony, placementTerrain(), draft.kind, draft);
-      project.setBuildDraft({ ...draft, valid: check.ok });
-    } else {
-      project.setBuildDraft(null);
-    }
+    const draft = draftInput.draft();
+    project.setCameraOrbitLocked(draftInput.dragging() !== null);
+    const draftView = draft
+      ? {
+          ...draft,
+          valid: validateStructurePlacement(colony, placementTerrain(), draft.kind, draft).ok,
+        }
+      : null;
+    project.setBuildDraft(draftView);
+    const bounds = canvas.getBoundingClientRect();
+    const projected = project.projectDraftAnchor(canvas);
+    const anchor = projected ? { x: projected.x + bounds.left, y: projected.y + bounds.top } : null;
+    hud.sync(colony, selected, draftView, anchor);
     project.followColony(colony);
 
     const clock = project.getSkyClock();
@@ -187,62 +201,130 @@ function bindValleySelection(
   project: ValleyProject,
   onSelect: (target: SelectionTarget | null) => void,
   onHover: (target: SelectionTarget | null) => void,
-  draftOf: () => BuildDraft | null,
-  setDraft: (next: BuildDraft | null) => void,
-  colonySetter: (command: { type: 'build'; kind: string; x: number; z: number; yaw: number }) => void
+  draftInput: ReturnType<typeof createDraftController>,
+  applyBuild: (command: BuildCommand | null) => void
 ): { resolveHover: () => void } {
   let start: { x: number; y: number } | null = null;
   let hoverPoint: { x: number; y: number } | null = null;
   let hoverDirty = false;
-  canvas.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0) return;
-    start = { x: event.clientX, y: event.clientY };
-  });
-  canvas.addEventListener('pointerup', (event) => {
+  const groundOf = (event: PointerEvent): { x: number; z: number } | null =>
+    project.raycastGround(canvas, project.clickPoint(canvas, event));
+  const draftPlaneOf = (
+    event: PointerEvent,
+    draft: NonNullable<ReturnType<typeof draftInput.draft>>
+  ): { x: number; z: number } | null =>
+    project.raycastDraftPlane(canvas, draft, project.clickPoint(canvas, event));
+
+  const releaseDrag = (pointerId?: number): void => {
+    project.setCameraOrbitLocked(false);
+    if (pointerId !== undefined && canvas.hasPointerCapture(pointerId)) {
+      canvas.releasePointerCapture(pointerId);
+    }
+  };
+
+  window.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (event.button !== 0 || event.target !== canvas) return;
+      start = { x: event.clientX, y: event.clientY };
+      const draft = draftInput.draft();
+      const hitPoint = draft?.pinned
+        ? (draftPlaneOf(event, draft) ?? groundOf(event))
+        : groundOf(event);
+      let result = draftInput.pointerDown(hitPoint);
+      if (
+        !result.capture &&
+        draft?.pinned &&
+        project.hitDraftBody(canvas, draft, project.clickPoint(canvas, event))
+      ) {
+        result = draftInput.pointerDown({ x: draft.x, z: draft.z });
+      }
+      if (!result.capture) return;
+      project.setCameraOrbitLocked(true);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      try {
+        canvas.setPointerCapture(event.pointerId);
+      } catch {
+        // Synthetic DOM pointer events may not carry an active OS pointer id.
+      }
+    },
+    true
+  );
+  window.addEventListener(
+    'mousedown',
+    (event) => {
+      if (event.button !== 0 || !draftInput.dragging()) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },
+    true
+  );
+  window.addEventListener(
+    'touchstart',
+    (event) => {
+      if (!draftInput.dragging()) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },
+    { capture: true, passive: false }
+  );
+  window.addEventListener('pointerup', (event) => {
     if (event.button !== 0 || !start) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     start = null;
-    if (!isClickGesture(dx, dy)) return;
-    const click = project.clickPoint(canvas, event);
-    const draft = draftOf();
-    if (draft) {
-      const ground = project.raycastGround(canvas, click);
-      if (ground) {
-        const next = { ...draft, x: ground.x, z: ground.z };
-        const check = validateStructurePlacement(colonyOf(), placementTerrain(), next.kind, next);
-        if (check.ok) {
-          colonySetter({ type: 'build', kind: next.kind, x: next.x, z: next.z, yaw: next.yaw });
-          setDraft(null);
-        } else {
-          setDraft(next);
-        }
-      }
+    releaseDrag(event.pointerId);
+    if (draftInput.draft()) {
+      const result = draftInput.pointerUp(groundOf(event), dx, dy);
+      applyBuild(result.command);
       return;
     }
-    onSelect(project.pickAt(canvas, colonyOf(), click));
+    if (event.target !== canvas || Math.hypot(dx, dy) > 6) return;
+    onSelect(project.pickAt(canvas, colonyOf(), project.clickPoint(canvas, event)));
   });
-  canvas.addEventListener('pointermove', (event) => {
-    const draft = draftOf();
-    if (!draft || event.buttons !== 0) return;
-    const ground = project.raycastGround(canvas, project.clickPoint(canvas, event));
-    if (ground) setDraft({ ...draft, x: ground.x, z: ground.z });
+  window.addEventListener('pointercancel', (event) => {
+    start = null;
+    draftInput.pointerUp(null, 99, 99);
+    releaseDrag(event.pointerId);
   });
-  window.addEventListener('keydown', (event) => {
-    const draft = draftOf();
-    if (!draft) return;
-    if (event.key === 'r' || event.key === 'R') setDraft({ ...draft, yaw: rotateBuildYaw(draft.yaw) });
-    if (event.key === 'Escape') setDraft(null);
+  window.addEventListener('blur', () => {
+    start = null;
+    draftInput.pointerUp(null, 99, 99);
+    releaseDrag();
   });
-  canvas.addEventListener('contextmenu', (event) => {
-    if (!draftOf()) return;
-    event.preventDefault();
-    setDraft(null);
-  });
-  canvas.addEventListener('pointermove', (event) => {
-    if (event.buttons !== 0) return;
+  window.addEventListener('pointermove', (event) => {
+    const draft = draftInput.draft();
+    if (draft) {
+      if (!draft.pinned && event.buttons !== 0) return;
+      const point =
+        draftInput.dragging() === 'rotate'
+          ? (draftPlaneOf(event, draft) ?? groundOf(event))
+          : groundOf(event);
+      draftInput.pointerMove(point);
+      return;
+    }
+    if (event.target !== canvas || event.buttons !== 0) return;
     hoverPoint = { x: event.clientX, y: event.clientY };
     hoverDirty = true;
+  });
+  window.addEventListener('keydown', (event) => {
+    if (event.target instanceof HTMLInputElement) return;
+    const draft = draftInput.draft();
+    const valid = draft
+      ? validateStructurePlacement(colonyOf(), placementTerrain(), draft.kind, draft).ok
+      : false;
+    if (event.key === 'Escape' || ((event.key === 'r' || event.key === 'R' || event.key === 'Enter') && draft)) {
+      event.preventDefault();
+    }
+    const result = draftInput.key(event.key, valid);
+    applyBuild(result.command);
+    if (result.deselect) onSelect(null);
+  });
+  canvas.addEventListener('contextmenu', (event) => {
+    if (!draftInput.draft()) return;
+    event.preventDefault();
+    draftInput.cancel();
   });
   canvas.addEventListener('pointerleave', () => {
     hoverPoint = null;
@@ -252,7 +334,7 @@ function bindValleySelection(
 
   return {
     resolveHover() {
-      if (draftOf() || !hoverDirty || !hoverPoint) return;
+      if (draftInput.draft() || !hoverDirty || !hoverPoint) return;
       hoverDirty = false;
       const bounds = canvas.getBoundingClientRect();
       onHover(

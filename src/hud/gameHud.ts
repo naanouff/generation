@@ -1,11 +1,26 @@
 import type { GameCommand } from '../game/step';
 import type { Colony, Job } from '../game/colony';
-import { selectInspectView, type InspectView, type SelectionTarget } from '../gameView/selection';
+import { selectInspectView, type SelectionTarget } from '../gameView/selection';
 import { iconMarkup, paintIcons } from './icons';
 import { selectHudView, type HudView } from './hudView';
+import { buildDraftHud, draftActionsPosition, draftActionsVisible } from './draftHud';
+import type { BuildDraft } from '../gameView/buildPlacement';
+import {
+  actionButton,
+  inspectLine,
+  inspectLines,
+  inspectStructureKey,
+  inspectTitleText,
+  paintInspect,
+} from './inspectHud';
 
 export type GameHud = {
-  sync: (colony: Colony, selection?: SelectionTarget | null) => void;
+  sync: (
+    colony: Colony,
+    selection?: SelectionTarget | null,
+    draft?: (BuildDraft & { valid: boolean }) | null,
+    draftAnchor?: { x: number; y: number } | null
+  ) => void;
 };
 
 const JOB_LABELS: Record<Job, string> = {
@@ -54,7 +69,9 @@ const BUILD_LABELS: Record<string, string> = {
 export function mountGameHud(
   onCommand: (command: GameCommand) => void,
   onSelection: (target: SelectionTarget | null) => void = () => undefined,
-  onBuildDraft: (kind: string) => void = (kind) => onCommand({ type: 'build', kind })
+  onBuildDraft: (kind: string) => void = (kind) => onCommand({ type: 'build', kind }),
+  onCancelDraft: () => void = () => undefined,
+  onValidateDraft: () => void = () => undefined
 ): GameHud {
   const root = required<HTMLElement>('#game-hud');
   const season = required<HTMLElement>('#hud-season');
@@ -78,6 +95,7 @@ export function mountGameHud(
   const inspectBody = required<HTMLElement>('#hud-inspect-body');
   const inspectActions = required<HTMLElement>('#hud-inspect-actions');
   const inspectClose = required<HTMLButtonElement>('#hud-inspect-close');
+  const draftActions = required<HTMLElement>('#hud-draft-actions');
 
   root.hidden = false;
   paintIcons(root);
@@ -96,6 +114,7 @@ export function mountGameHud(
   let lastFresh = '';
   let lastDried = '';
   let lastSpeed = '';
+  let lastDraftActions = '';
 
   inspectClose.addEventListener('click', () => {
     onSelection(null);
@@ -119,7 +138,7 @@ export function mountGameHud(
   });
 
   return {
-    sync(colony, selection = null) {
+    sync(colony, selection = null, draft = null, draftAnchor = null) {
       const view = selectHudView(colony);
       if (view.season !== lastSeason) {
         lastSeason = view.season;
@@ -182,11 +201,22 @@ export function mountGameHud(
         paintIcons(people);
       }
 
-      const buildKey = view.buildings.map((building) => `${building.kind}:${building.canBuild}:${building.woodCost}`).join('|');
+      const draftHud = buildDraftHud(draft);
+      const buildKey = `${draftHud.activeKind}:${draftHud.cancelVisible}:${view.buildings.map((building) => `${building.kind}:${building.canBuild}:${building.woodCost}`).join('|')}`;
       if (buildKey !== lastBuild) {
         lastBuild = buildKey;
-        build.replaceChildren(...view.buildings.map((building) => buildButton(building, onBuildDraft)));
+        const buttons = view.buildings.map((building) =>
+          buildButton(building, onBuildDraft, draftHud.activeKind === building.kind)
+        );
+        if (draftHud.cancelVisible) buttons.push(cancelDraftButton(onCancelDraft));
+        build.replaceChildren(...buttons);
         paintIcons(build);
+      }
+
+      const draftActionsKey = `${draftActionsVisible(draft)}:${draft?.valid ?? false}:${draftAnchor?.x ?? ''}:${draftAnchor?.y ?? ''}`;
+      if (draftActionsKey !== lastDraftActions) {
+        lastDraftActions = draftActionsKey;
+        paintDraftActions(draftActions, draft, draftAnchor, onValidateDraft, onCancelDraft);
       }
 
       const dilemmaKey = view.activeDilemma
@@ -296,7 +326,8 @@ function jobRow(job: HudView['jobs'][number], onCommand: (command: GameCommand) 
 
 function buildButton(
   building: HudView['buildings'][number],
-  onBuildDraft: (kind: string) => void
+  onBuildDraft: (kind: string) => void,
+  active = false
 ): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
@@ -305,14 +336,47 @@ function buildButton(
   const stone = building.stoneCost > 0 ? ` · ${building.stoneCost} pierre` : '';
   button.title = `${label} · ${building.woodCost} bois${stone} · ${building.points} pts`;
   button.setAttribute('aria-label', button.title);
+  button.setAttribute('aria-pressed', active ? 'true' : 'false');
   button.innerHTML = `${iconMarkup(BUILD_ICONS[building.kind] ?? 'hammer')}<span class="inline-flex items-center gap-0.5">${iconMarkup('tree-pine', 'size-3.5')}${building.woodCost}</span>${
     building.stoneCost > 0
       ? `<span class="inline-flex items-center gap-0.5">${iconMarkup('mountain', 'size-3.5')}${building.stoneCost}</span>`
       : ''
-  }<span class="text-ink/70">${building.points}</span>`;
-  button.disabled = !building.canBuild;
+  }<span class="opacity-70">${building.points}</span>`;
+  button.disabled = !building.canBuild && !active;
   button.addEventListener('click', () => onBuildDraft(building.kind));
   return button;
+}
+
+function cancelDraftButton(onCancelDraft: () => void): HTMLButtonElement {
+  const button = actionButton('Annuler', 'x');
+  button.className = 'hud-btn w-full justify-start gap-1.5 px-2';
+  button.addEventListener('click', () => onCancelDraft());
+  return button;
+}
+
+function paintDraftActions(
+  root: HTMLElement,
+  draft: (BuildDraft & { valid: boolean }) | null,
+  anchor: { x: number; y: number } | null,
+  onValidateDraft: () => void,
+  onCancelDraft: () => void
+): void {
+  if (!draftActionsVisible(draft) || !anchor) {
+    root.hidden = true;
+    root.replaceChildren();
+    return;
+  }
+  root.hidden = false;
+  const pos = draftActionsPosition(anchor);
+  root.style.left = `${pos.left}px`;
+  root.style.top = `${pos.top}px`;
+  const validate = actionButton('Valider', 'check');
+  validate.disabled = !draft?.valid;
+  validate.addEventListener('click', () => onValidateDraft());
+  const cancel = actionButton('Annuler', 'x');
+  cancel.addEventListener('click', () => onCancelDraft());
+  root.replaceChildren(validate, cancel);
+  paintIcons(root);
 }
 
 function dilemmaButton(
@@ -336,138 +400,6 @@ function iconNode(name: string): HTMLElement {
   node.className = 'size-4 shrink-0';
   node.setAttribute('aria-hidden', 'true');
   return node;
-}
-
-function paintInspect(
-  title: HTMLElement,
-  body: HTMLElement,
-  actions: HTMLElement,
-  view: InspectView,
-  onCommand: (command: GameCommand) => void,
-  onSelect: (target: SelectionTarget) => void
-): void {
-  title.textContent = inspectTitleText(view);
-  body.replaceChildren(...inspectLines(view).map((line) => inspectLine(line)));
-  actions.replaceChildren(...inspectButtons(view, onCommand, onSelect));
-}
-
-function inspectStructureKey(view: InspectView): string {
-  if (view.kind === 'agent') return `agent:${view.id}:${view.openPost ?? ''}`;
-  if (view.kind === 'hut') return `hut:${view.index}:${view.standing}:${view.canBuild}`;
-  if (view.kind === 'dryer') return `dryer:${view.standing}:${view.canBuild}`;
-  if (view.kind === 'warehouse') return 'warehouse';
-  if (view.kind === 'site') return `site:${view.building}`;
-  if (view.kind === 'fire') return 'fire';
-  if (view.kind === 'node') return `node:${view.id}:${view.canPrioritize}`;
-  return `post:${view.job}:${view.canIncrement}:${view.canDecrement}`;
-}
-
-function inspectTitleText(view: InspectView): string {
-  if (view.kind === 'agent') return view.name;
-  if (view.kind === 'hut') return view.standing ? `Hutte ${view.index + 1}` : 'Emplacement de hutte';
-  if (view.kind === 'dryer') return view.standing ? 'Séchoir' : 'Emplacement de séchoir';
-  if (view.kind === 'warehouse') return 'Entrepôt';
-  if (view.kind === 'site') return `Chantier · ${BUILD_LABELS[view.building] ?? view.building}`;
-  if (view.kind === 'fire') return 'Feu';
-  if (view.kind === 'node') return view.label;
-  return JOB_LABELS[view.job];
-}
-
-function inspectLines(view: InspectView): string[] {
-  if (view.kind === 'agent') {
-    const job = view.job ? JOB_LABELS[view.job] : 'camp';
-    return [
-      `${AGE_LABELS[view.age]} · ${job}`,
-      `Faim ${Math.round(view.hunger)} · Froid ${Math.round(view.cold)} · Santé ${Math.round(view.health)}`,
-      `Ressenti ${Math.round(view.feltTempC)} °C`,
-    ];
-  }
-  if (view.kind === 'hut') {
-    if (!view.standing) return [`${view.woodCost} bois · ${view.points} pts`];
-    return [
-      `${view.occupants.length} / ${view.places} places`,
-      view.occupants.length > 0 ? view.occupants.join(', ') : 'Vide',
-      `+${view.warmthC} °C la nuit`,
-    ];
-  }
-  if (view.kind === 'dryer') {
-    if (!view.standing) return [`${view.woodCost} bois · ${view.points} pts`];
-    return ['Poste de séchage ouvert'];
-  }
-  if (view.kind === 'warehouse') {
-    return [`Capacité ${view.capacity}`, `${view.woodCost} bois · ${view.stoneCost} pierre`];
-  }
-  if (view.kind === 'site') {
-    return [`Avancement ${Math.round(view.progress * 100)} %`, `${view.woodReserved} bois réservés`];
-  }
-  if (view.kind === 'node') {
-    return [`${formatQty(view.remaining)} / ${view.maxAmount} · ${view.label}`, view.hint];
-  }
-  if (view.kind === 'fire') {
-    return [
-      view.lit ? 'Allumé' : 'Éteint',
-      `${formatQty(view.woodCost)} bois / jour`,
-      `${view.warmthNearC} °C → ${view.warmthFarC} °C jusqu’à ${view.radiusM} m`,
-    ];
-  }
-  const state = view.locked ? 'fermé' : view.blocked ? 'bloqué' : 'ouvert';
-  return [`${view.assigned} personnes · ${state}`, `Gain estimé ${formatQty(view.estimatedGain)}`];
-}
-
-function inspectLine(text: string): HTMLElement {
-  const line = document.createElement('p');
-  line.className = 'm-0 mb-1';
-  line.textContent = text;
-  return line;
-}
-
-function inspectButtons(
-  view: InspectView,
-  onCommand: (command: GameCommand) => void,
-  onSelect: (target: SelectionTarget) => void
-): HTMLButtonElement[] {
-  if (view.kind === 'agent' && view.openPost) {
-    const button = actionButton('Voir le poste', 'map');
-    button.addEventListener('click', () => onSelect({ kind: 'post', job: view.openPost! }));
-    return [button];
-  }
-  if (view.kind === 'hut' && !view.standing) {
-    const button = actionButton('Construire', 'hammer');
-    button.disabled = !view.canBuild;
-    button.addEventListener('click', () => onCommand({ type: 'build', kind: 'hut' }));
-    return [button];
-  }
-  if (view.kind === 'dryer' && !view.standing) {
-    const button = actionButton('Construire', 'hammer');
-    button.disabled = !view.canBuild;
-    button.addEventListener('click', () => onCommand({ type: 'build', kind: 'dryer' }));
-    return [button];
-  }
-  if (view.kind === 'node') {
-    const button = actionButton('Cibler en priorité', 'crosshair');
-    button.disabled = !view.canPrioritize;
-    button.addEventListener('click', () => onCommand({ type: 'prioritizeNode', nodeId: view.id }));
-    return [button];
-  }
-  if (view.kind === 'post') {
-    const minus = actionButton('Retirer', 'minus');
-    minus.disabled = !view.canDecrement;
-    minus.addEventListener('click', () => onCommand({ type: 'assign', job: view.job, delta: -1 }));
-    const plus = actionButton('Ajouter', 'plus');
-    plus.disabled = !view.canIncrement;
-    plus.addEventListener('click', () => onCommand({ type: 'assign', job: view.job, delta: 1 }));
-    return [minus, plus];
-  }
-  return [];
-}
-
-function actionButton(label: string, icon: string): HTMLButtonElement {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'hud-btn gap-1.5 px-2';
-  button.title = label;
-  button.innerHTML = `${iconMarkup(icon)}<span>${label}</span>`;
-  return button;
 }
 
 function formatQty(value: number): string {
