@@ -125,6 +125,8 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Besoin en eau : ressource, soif, poste, puits | livré, à relire — [gameplay/depart-couple.md](gameplay/depart-couple.md) |
 | P0 | Agents bloqués, trajets trop longs à x4, travailleurs superposés | livré, à relire — [gameplay/depart-couple.md](gameplay/depart-couple.md) |
 | P0 | Survie de l’hiver : la cueillette s’arrêtait au premier buisson vidé | livré, à relire — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
+| P0 | Un geste et un outil modélisé par métier, vraies ressources sur les deux rives, gué, rivière gelée | livré, à relire — [gameplay/outils-glace-ressources.md](gameplay/outils-glace-ressources.md) |
+| P1 | Eau en hiver : casser la glace ou faire fondre la neige au feu, au lieu de puiser comme en été | à décider |
 | P0 | Journal de partie exportable, cause des morts, réglages intégrés à la grille du HUD | livré, à relire — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
 | P0 | Gibier dans la vallée et vraie chasse | livré, à relire — [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md) |
 | P0 | Apport propre à chaque aliment : viande, œufs, légumes, fruits, séché | livré, à relire — [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md) |

@@ -31,6 +31,7 @@ import {
   navObstacleKey,
   type CampNavMeshBake,
 } from './blockout/valleyNavMesh';
+import { isRiverFrozen } from './blockout/riverIce';
 import type { ValleyHeightfield } from './blockout/valleyHeight';
 import {
   applyNavDebugFlags,
@@ -91,6 +92,7 @@ export type ValleyNavRuntime = {
   driveKeys: Map<number, string>;
   paused: boolean;
   pace: number;
+  riverFrozen: boolean;
 };
 
 export function createValleyNavRuntime(field: ValleyHeightfield): ValleyNavRuntime {
@@ -118,6 +120,7 @@ export function createValleyNavRuntime(field: ValleyHeightfield): ValleyNavRunti
     driveKeys: new Map(),
     paused: false,
     pace: 1,
+    riverFrozen: false,
   };
 }
 
@@ -176,6 +179,7 @@ export function rebakeValleyNav(
   colony: import('../game/colony').Colony
 ): void {
   const key = navObstacleKey(colony);
+  runtime.riverFrozen = isRiverFrozen(colony);
   applyPendingNavBake(world, runtime, key, colony);
   if (key === runtime.obstacleKey && runtime.mesh) {
     if (runtime.bakePending) {

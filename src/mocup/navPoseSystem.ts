@@ -7,11 +7,11 @@ import {
 import { NavAgentComponent } from '@naanouff/w3dts-ai-agents';
 import { ADULT_GROUND_SINK, characterScaleForModel } from './blockout/inhabitantModels';
 import type { InhabitantBody } from './layout';
-import { InhabitantIkComponent } from './blockout/inhabitantIk';
+import { InhabitantIkComponent, armIkForTool } from './blockout/inhabitantIk';
 import { applyInhabitantLocomotion } from './blockout/inhabitantPose';
 import { emptyGrassTramplers, type GrassTrampler } from './blockout/grassTrample';
 import { setValleyGrassTramplers } from './blockout/materials';
-import { sampleValleyHeight } from './blockout/valleyHeight';
+import { walkHeight } from './blockout/riverIce';
 import { isHiddenDrive } from './navCrowdStep';
 import { navAnimDelta } from './navPace';
 import type { ValleyNavRuntime } from './navRuntime';
@@ -56,7 +56,7 @@ export function createInhabitantPoseSystem(
       NavAgentComponent,
     ]);
     for (const [entity, [transform, player, agent]] of agents.iter()) {
-      const groundY = sampleValleyHeight(field, transform.position[0], transform.position[2]);
+      const groundY = walkHeight(field, transform.position[0], transform.position[2], runtime.riverFrozen);
       transform.position[1] = groundY - ADULT_GROUND_SINK;
       const pose = applyInhabitantLocomotion({
         entity,
@@ -72,7 +72,7 @@ export function createInhabitantPoseSystem(
         ),
       });
       const ik = world.getComponent(entity, InhabitantIkComponent);
-      if (ik) ik.twoHandGrip = pose.state === 'Work' && ik.tool === 'axe';
+      if (ik) ik.twoHandGrip = pose.state === 'Work' && armIkForTool(ik.tool).left;
       transform.updateLocalTransform();
     }
   };

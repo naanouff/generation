@@ -13,9 +13,11 @@ import { quat, vec3 } from 'gl-matrix';
 import {
   setFoliageWind,
   setValleyWaterCaustics,
+  setValleyWaterIce,
   setValleyWeather,
 } from '../blockout/materials';
-import { rainPuddlesVisible, type RainPuddleHandle } from '../blockout/rainPuddles';
+import type { RainPuddleHandle } from '../blockout/rainPuddles';
+import type { RiverLifeHandle } from '../blockout/riverIce';
 import { attachEntityToScene } from '../blockout/spawn';
 import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
 import type { WeatherPrecipHandle } from '../blockout/weatherPrecip';
@@ -56,6 +58,7 @@ export type ValleyEnvironment = {
   fireLit: boolean;
   weatherPrecip: WeatherPrecipHandle | null;
   rainPuddles: RainPuddleHandle | null;
+  riverLife: RiverLifeHandle | null;
   settings: MockupSettings;
 };
 
@@ -73,6 +76,7 @@ export function createValleyEnvironment(settings: MockupSettings): ValleyEnviron
     fireLit: false,
     weatherPrecip: null,
     rainPuddles: null,
+    riverLife: null,
     settings,
   };
 }
@@ -88,6 +92,7 @@ export function spawnValleyLights(
 
 export function tickValleyEnvironment(env: ValleyEnvironment, deltaTime: number): void {
   if (!env.gameOwnsClock) env.clock = tickSkyClock(env.clock, deltaTime);
+  env.rainPuddles?.update(deltaTime);
 }
 
 export function applyValleyLighting(env: ValleyEnvironment): void {
@@ -143,10 +148,12 @@ export function applyValleySkyHour(env: ValleyEnvironment, hour: number): void {
 export function applyValleyWeather(env: ValleyEnvironment): void {
   const look = weatherLook(env.settings.weather);
   env.weatherPrecip?.setPrecip(look.precip);
-  env.rainPuddles?.setVisible(rainPuddlesVisible(look.precip));
+  env.rainPuddles?.setWeather(look.precip);
+  env.riverLife?.setFrozen(look.ice);
   if (env.resourceManager) {
     setValleyWeather(env.resourceManager, look.wetness, look.snow);
     setValleyWaterCaustics(env.resourceManager, look.caustics);
+    setValleyWaterIce(env.resourceManager, look.ice);
   }
   if (!env.engine) return;
   for (const graph of [env.engine.sceneRenderGraph, env.engine.gameRenderGraph]) {

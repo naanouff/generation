@@ -6,8 +6,9 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import { mat4, quat, vec3 } from 'gl-matrix';
+import { TOOL_GRIPS, type ToolName } from './toolModels';
 
-export type InhabitantTool = 'axe' | 'basket' | 'bow' | null;
+export type InhabitantTool = ToolName | null;
 
 export type ArmIkMask = {
   left: boolean;
@@ -24,9 +25,7 @@ export class InhabitantIkComponent {
     public rightArm: number,
     public rightForeArm: number,
     public rightHand: number,
-    public axe: number,
-    public basket: number,
-    public bow: number,
+    public tools: Record<ToolName, number>,
     public tool: InhabitantTool,
     public twoHandGrip = false
   ) {}
@@ -42,8 +41,7 @@ export function reachHandTarget(input: {
 }
 
 export function armIkForTool(tool: InhabitantTool): ArmIkMask {
-  if (tool === 'axe') return { left: true, right: false };
-  return { left: false, right: false };
+  return { left: tool !== null && TOOL_GRIPS[tool].secondHand !== undefined, right: false };
 }
 
 const refreshWorldTransforms = createTransformSystem();
@@ -51,9 +49,9 @@ const refreshWorldTransforms = createTransformSystem();
 export function applyInhabitantIk(world: World): void {
   const holders = world.query<[InhabitantIkComponent]>([InhabitantIkComponent]);
   for (const [, [ik]] of holders.iter()) {
-    const mask = armIkForTool(ik.tool);
-    if (mask.left && ik.twoHandGrip) {
-      poseArm(world, ik.leftArm, ik.leftForeArm, ik.leftHand, secondaryGrip(world, ik.rightHand));
+    const grip = ik.tool && ik.twoHandGrip ? TOOL_GRIPS[ik.tool].secondHand : undefined;
+    if (grip) {
+      poseArm(world, ik.leftArm, ik.leftForeArm, ik.leftHand, secondaryGrip(world, ik.rightHand, grip));
     }
   }
 }
@@ -109,11 +107,15 @@ function rotateToward(
   transform.updateLocalTransform();
 }
 
-function secondaryGrip(world: World, rightHand: number): [number, number, number] {
+function secondaryGrip(
+  world: World,
+  rightHand: number,
+  grip: readonly [number, number, number]
+): [number, number, number] {
   const hand = world.getComponent(rightHand, TransformComponent);
   const point = worldPoint(world, rightHand);
   if (!hand) return point;
-  const offset = vec3.fromValues(0, 0.12, 0);
+  const offset = vec3.fromValues(grip[0], grip[1], grip[2]);
   vec3.transformQuat(offset, offset, worldRotationOf(hand));
   return [point[0] + offset[0], point[1] + offset[1], point[2] + offset[2]];
 }

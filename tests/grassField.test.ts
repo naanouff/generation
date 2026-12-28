@@ -199,7 +199,7 @@ describe('valley grass field', () => {
     }
     takeDirtyGrassChunks();
 
-    for (let second = 0; second < 200; second += 1) {
+    for (let second = 0; second < 1400; second += 1) {
       stepGroundWear({ deltaTime: 1, paused: false, pace: 1 });
     }
 

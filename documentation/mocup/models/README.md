@@ -14,8 +14,8 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-v8-sapin.glb](r8-v8-sapin.glb) — sapin, mesh partagé ;
 - [r8-r1-gros-bloc.glb](r8-r1-gros-bloc.glb) — bloc, mesh partagé ;
 - [r8-r2-cailloux.glb](r8-r2-cailloux.glb) — petits cailloux, semés dans l’herbe ;
-- [r8-l3-rocher-rive.glb](r8-l3-rocher-rive.glb) — pierres, semées dans l’herbe ;
-- [r8-v2-buisson.glb](r8-v2-buisson.glb) — buisson, semé dans l’herbe ;
+- [r8-l3-rocher-rive.glb](r8-l3-rocher-rive.glb) — pierres ;
+- [r8-v2-buisson.glb](r8-v2-buisson.glb) — buisson à baies vide ;
 - [r8-v4-fleurs.glb](r8-v4-fleurs.glb) — fleurs, semées dans l’herbe ;
 - [r8-v5-iris-berge.glb](r8-v5-iris-berge.glb) — iris, au bord de l’eau ;
 - [r8-v6-nenuphar.glb](r8-v6-nenuphar.glb) — nénuphare, quelques pads sur l’eau de la rivière ;
@@ -29,6 +29,7 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-v11-carotte-sauvage.glb](r8-v11-carotte-sauvage.glb) — touffe de carottes sauvages ;
 - [r8-v12-arbre-hiver.glb](r8-v12-arbre-hiver.glb) — feuillu d’hiver ;
 - [r8-v13-nid.glb](r8-v13-nid.glb) et [r8-v14-nid-vide.glb](r8-v14-nid-vide.glb) — nid, plein et vide, assemblages provisoires ;
+- [r8-o1-outils.glb](r8-o1-outils.glb) — hache, pic, maillet, panier, jarre et arc, produits par `scripts/build-tool-models.py` ;
 - [r8-a1-lapin.glb](r8-a1-lapin.glb), [r8-a2-chevreuil.glb](r8-a2-chevreuil.glb), [r8-a3-sanglier.glb](r8-a3-sanglier.glb) — gibier articulé, produit par `scripts/build-wildlife-models.py`.
 
 Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et garde la texture. Les huttes s’enfoncent de 8 cm. Les originaux 2048 restent ici. Copies runtime : `public/models/`, textures WebP en paliers 1024 / 512, [../optimisation.md](../optimisation.md). La flamme et la fumée du foyer brûlent en particules, hors mesh.

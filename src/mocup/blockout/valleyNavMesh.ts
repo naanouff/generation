@@ -3,8 +3,8 @@ import type { Colony } from '../../game/colony';
 import { RESOURCE_NODE_DEFS } from '../../game/model/resourceNodes';
 import { createValleyResourceNodes } from '../../game/model/valleyNodesPreset';
 import { structureDef } from '../../game/model/structures';
-import { CAMP, RIVER } from '../layout';
-import { collectMeadowScatter } from './meadowScatter';
+import { CAMP, RIVER, RIVER_FORD } from '../layout';
+import { isRiverFrozen } from './riverIce';
 import {
   createNavSpatialGrid,
   findTriangleAtXZ,
@@ -12,7 +12,6 @@ import {
 } from './navSpatialGrid';
 import { sampleRiverHit } from './valleyElevation';
 import { bakeValley, sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
-import { collectValleyRocks } from './valleyTrees';
 
 export const CAMP_NAV_MESH_KEY = 'valley-camp';
 export const CAMP_NAV_RADIUS = 30;
@@ -23,7 +22,6 @@ const WATER_CLEARANCE = RIVER.waterHalfWidth + 0.45;
 const WOOD_STOCK_RADIUS = 0.87;
 const FOOD_STOCK_RADIUS = 0.53;
 const STONE_STOCK_RADIUS = 0.7;
-const BUSH_RADIUS = 0.62;
 
 export type CampNavMeshBake = {
   vertices: Float32Array;
@@ -36,11 +34,11 @@ type CampObstacle = {
   radius: number;
 };
 
-let cachedBushes: CampObstacle[] | null = null;
 let cachedBake: CampNavMeshBake | null = null;
 let cachedMesh: TriangleNavMesh | null = null;
 let cachedGrid: NavSpatialGrid | null = null;
 let activeObstacles: CampObstacle[] = defaultHarvestObstacles();
+let riverFrozen = false;
 const approachCache = new Map<string, { x: number; z: number }>();
 const workSpotCache = new Map<string, Array<{ x: number; z: number }>>();
 const WORK_SPOT_REACH = 3;
@@ -48,7 +46,7 @@ const WORK_SPOT_SPACING = CAMP_AGENT_RADIUS * 2;
 
 export function isCampWalkable(x: number, z: number): boolean {
   if (Math.hypot(x, z) > CAMP_NAV_RADIUS - CAMP_AGENT_RADIUS) return false;
-  if (sampleRiverHit(x, z).dist < WATER_CLEARANCE + CAMP_AGENT_RADIUS) return false;
+  if (!riverFrozen && isDeepWater(x, z)) return false;
   if (Math.hypot(x - CAMP.woodStock.x, z - CAMP.woodStock.z) < WOOD_STOCK_RADIUS + CAMP_AGENT_RADIUS) {
     return false;
   }
@@ -58,17 +56,16 @@ export function isCampWalkable(x: number, z: number): boolean {
   if (Math.hypot(x - CAMP.stoneStock.x, z - CAMP.stoneStock.z) < STONE_STOCK_RADIUS + CAMP_AGENT_RADIUS) {
     return false;
   }
-  for (const rock of collectValleyRocks()) {
-    const radius = Math.max(rock.sx, rock.sz) * rock.scale * 0.5 + CAMP_AGENT_RADIUS;
-    if (Math.hypot(x - rock.x, z - rock.z) < radius) return false;
-  }
-  for (const bush of campBushes()) {
-    if (Math.hypot(x - bush.x, z - bush.z) < bush.radius) return false;
-  }
   for (const obstacle of activeObstacles) {
     if (Math.hypot(x - obstacle.x, z - obstacle.z) < obstacle.radius) return false;
   }
   return true;
+}
+
+function isDeepWater(x: number, z: number): boolean {
+  const hit = sampleRiverHit(x, z);
+  if (hit.dist >= WATER_CLEARANCE + CAMP_AGENT_RADIUS) return false;
+  return Math.hypot(hit.x - RIVER_FORD.x, hit.z - RIVER_FORD.z) > RIVER_FORD.halfLength;
 }
 
 export function campNavMesh(): TriangleNavMesh {
@@ -169,11 +166,12 @@ export function navObstacleKey(colony: Colony): string {
     .filter((structure) => structure.state === 'standing' || structure.state === 'site')
     .map((structure) => structure.id)
     .join(',');
-  return `${nodes}|${builds}`;
+  return `${nodes}|${builds}|${isRiverFrozen(colony) ? 'ice' : 'water'}`;
 }
 
 function activateObstacles(colony?: Colony): void {
   activeObstacles = colony ? obstaclesFromColony(colony) : defaultHarvestObstacles();
+  riverFrozen = colony ? isRiverFrozen(colony) : false;
 }
 
 function adoptBake(bake: CampNavMeshBake): void {
@@ -236,18 +234,6 @@ function obstaclesFromColony(colony: Colony): CampObstacle[] {
       radius: structureDef(structure.kind)!.constructible!.footprintRadius + CAMP_AGENT_RADIUS,
     }));
   return [...nodes, ...builds];
-}
-
-function campBushes(): CampObstacle[] {
-  if (cachedBushes) return cachedBushes;
-  cachedBushes = collectMeadowScatter(bakeValley())
-    .filter((item) => item.kind === 'bush' && Math.hypot(item.x, item.z) <= CAMP_NAV_RADIUS)
-    .map((item) => ({
-      x: item.x,
-      z: item.z,
-      radius: BUSH_RADIUS + CAMP_AGENT_RADIUS,
-    }));
-  return cachedBushes;
 }
 
 function largestConnectedArea(indices: readonly number[], vertexCount: number): number[] {

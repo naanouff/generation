@@ -23,8 +23,6 @@ export type InhabitantLayout = {
   cloth: readonly [number, number, number];
 };
 
-export type TreeKind = 'broadleaf' | 'fir';
-
 export const CAMP = {
   fire: { x: 0, z: 0 },
   shelters: [
@@ -41,13 +39,6 @@ export const CAMP = {
   ] as InhabitantLayout[],
 } as const;
 
-export const ROCKS = [
-  { x: -2.8, z: 6.4, sx: 1.4, sy: 0.7, sz: 1.1 },
-  { x: 7.2, z: -5.8, sx: 1.1, sy: 0.55, sz: 1.3 },
-  { x: -22, z: 8, sx: 1.8, sy: 0.9, sz: 1.4 },
-  { x: 16, z: -7, sx: 1.5, sy: 0.8, sz: 1.2 },
-] as const;
-
 export const RIVER = {
   carveWidth: 4.4,
   waterHalfWidth: 2.05,
@@ -58,6 +49,9 @@ export const RIVER = {
   waterUpstream: 2.28,
   waterDownstream: 1.92,
 } as const;
+
+/** Haut-fond où l’on traverse à pied, face à la forêt de l’autre rive. */
+export const RIVER_FORD = { x: -9.8, z: -4, halfLength: 1.5, waterDepth: 0.09 } as const;
 
 export const RIVER_SPLINE = [
   { x: -10, z: -36 },

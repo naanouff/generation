@@ -337,6 +337,7 @@ export function createValleyWaterMaterialOptions(graph: ShaderGraph): MaterialOp
       transmissionFactor: 0.94,
       thicknessFactor: 0.16,
       weatherClear: 1,
+      weatherIce: 0,
       waveAmplitude: 1,
       emissiveColor: [0.03, 0.08, 0.12, 1],
       pbrKhrExtensionFlags: {
@@ -426,6 +427,17 @@ export function setValleyWaterCaustics(resourceManager: ResourceManager, enabled
     const material = cache.get(name);
     if (!material) continue;
     material.properties.set('weatherClear', enabled ? 1 : 0);
+    resourceManager.updateMaterialUniforms(material);
+  }
+}
+
+/** Sous la glace, l’eau ne bouge plus. */
+export function setValleyWaterIce(resourceManager: ResourceManager, frozen: boolean): void {
+  for (const name of ['ValleyWater', 'ValleySourceWater']) {
+    const material = cache.get(name);
+    if (!material) continue;
+    material.properties.set('weatherIce', frozen ? 1 : 0);
+    if (name === 'ValleyWater') material.properties.set('waveAmplitude', frozen ? 0 : 1);
     resourceManager.updateMaterialUniforms(material);
   }
 }

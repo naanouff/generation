@@ -15,7 +15,7 @@ import { loadUploadedProp, PROP_GROUND_SINK, type PropModelRef } from './propMod
 import { VALLEY_ORIGIN, VALLEY_WORLD_SIZE } from './valleyGraph';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
-export const MEADOW_SCATTER_KINDS = ['pebble', 'bush', 'stone', 'flower'] as const;
+export const MEADOW_SCATTER_KINDS = ['pebble', 'flower'] as const;
 export const MEADOW_SCATTER_STRIDE = 36;
 
 export type MeadowScatterKind = (typeof MEADOW_SCATTER_KINDS)[number];
@@ -58,28 +58,10 @@ const SCATTER: ScatterSpec[] = [
     seed: 8.7,
     castShadow: false,
   },
-  {
-    kind: 'stone',
-    model: { id: 'r8-l3', url: '/models/r8-l3-rocher-rive.glb' },
-    spacing: 7.2,
-    keep: 0.5,
-    targetHeight: 0.32,
-    seed: 14.2,
-    castShadow: true,
-  },
-  {
-    kind: 'bush',
-    model: { id: 'r8-v2', url: '/models/r8-v2-buisson.glb' },
-    spacing: 9.4,
-    keep: 0.52,
-    targetHeight: 0.74,
-    seed: 21.6,
-    castShadow: true,
-  },
 ];
 
 export function meadowScatterSways(kind: MeadowScatterKind): boolean {
-  return kind === 'flower' || kind === 'bush';
+  return kind === 'flower';
 }
 
 export function meadowScatterModel(kind: MeadowScatterKind): PropModelRef {
@@ -167,7 +149,7 @@ export async function spawnMeadowScatter(
       resourceManager,
       device,
       spec.model,
-      spec.kind === 'flower' || spec.kind === 'bush' ? spec.kind : undefined
+      spec.kind === 'flower' ? spec.kind : undefined
     );
     resourceManager.uploadMesh(loaded.mesh);
     const meshHeight = Math.max(loaded.parsed.max[1] - loaded.parsed.min[1], 1e-5);

@@ -97,7 +97,7 @@ export const BALANCE = {
   treeWood: 15,
   boulderStone: 15,
   outcropStone: 8,
-  berryAmount: 8,
+  berryAmount: 4,
   mushroomAmount: 6,
   carrotAmount: 5,
   nestAmount: 3,

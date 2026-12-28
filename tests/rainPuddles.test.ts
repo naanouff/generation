@@ -10,6 +10,7 @@ import {
   RAIN_PUDDLE_COUNT,
   collectRainPuddleSites,
   createPuddleQuadMesh,
+  puddleLevel,
   rainPuddlesVisible,
 } from '../src/mocup/blockout/rainPuddles';
 import { valleyGroundHoldsPuddle } from '../src/mocup/blockout/valleyGroundLook';
@@ -95,6 +96,27 @@ describe('rain puddle sites', () => {
     expect(luma(options.properties?.baseColor)).toBeLessThan(0.45);
     expect(puddleShader).toContain('valley_puddle_opacity');
     expect(puddleShader).not.toContain('0.86, 0.89, 0.92');
+  });
+
+  it('fills under the rain and dries afterwards instead of popping', () => {
+    const wet = puddleLevel(0, 'rain', 1);
+    expect(wet).toBeGreaterThan(0);
+    expect(wet).toBeLessThan(0.2);
+    expect(puddleLevel(wet, 'rain', 600)).toBe(1);
+    expect(puddleLevel(1, 'none', 1)).toBeLessThan(1);
+    expect(puddleLevel(1, 'none', 600)).toBe(0);
+    expect(puddleLevel(1, 'snow', 0.01)).toBe(0);
+  });
+
+  it('mixes small puddles with a few wide ones', () => {
+    const radii = collectRainPuddleSites().map((site) => site.radius);
+    expect(Math.max(...radii)).toBeGreaterThan(Math.min(...radii) * 1.6);
+  });
+
+  it('opens rings where raindrops fall', () => {
+    expect(puddleShader).toContain('valley_puddle_drops');
+    const time = valleyPuddleGraph.connections.find((edge) => edge.toNodeId === 'puddle_normal' && edge.toSocketId === 'time');
+    expect(time).toBeDefined();
   });
 
   it('gives each puddle its own shape seed', () => {

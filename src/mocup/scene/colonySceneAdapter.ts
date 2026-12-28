@@ -1,5 +1,4 @@
 import type { ResourceManager, World } from '@naanouff/w3dts-core';
-import { seasonForDay } from '../../game/clock';
 import type { Colony } from '../../game/colony';
 import { applyValleyPresentation } from '../../gameView/applyValleyPresentation';
 import type { BuildDraft } from '../../gameView/buildPlacement';
@@ -20,7 +19,6 @@ import type { SceneNode } from '@naanouff/w3dts-core';
 import { syncDynamicStructures, type DynamicStructureHandle } from './dynamicStructures';
 import { syncResourceNodes, type ResourceNodeSceneHandle } from './resourceNodeScene';
 import { syncWildlife, type WildlifeHandle } from './wildlifeScene';
-import { syncValleyTreeSeason, type ValleyTreeHandle } from '../blockout/valleyTrees';
 
 export type ColonySceneHandles = {
   world: World;
@@ -36,7 +34,6 @@ export type ColonySceneHandles = {
   weatherPrecip: WeatherPrecipHandle | null;
   resourceNodes: ResourceNodeSceneHandle;
   dynamicStructures: DynamicStructureHandle;
-  valleyTrees: ValleyTreeHandle;
   wildlife: WildlifeHandle;
   scene: import('@naanouff/w3dts-core').Scene;
   device: GPUDevice;
@@ -45,7 +42,6 @@ export type ColonySceneHandles = {
 
 export function followColonyScene(handles: ColonySceneHandles, colony: Colony, view: ColonyView = colonyView(colony)) {
   rebakeValleyNav(handles.world, handles.field, handles.navRuntime, colony);
-  void syncValleyTreeSeason(handles.valleyTrees, seasonForDay(colony.day));
   void syncResourceNodes(
     handles.resourceNodes,
     handles.scene,

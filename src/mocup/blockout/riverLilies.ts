@@ -10,9 +10,10 @@ import { vec3 } from 'gl-matrix';
 import { RIVER, RIVER_SPLINE } from '../layout';
 import { packMeadowScatterInstances } from './meadowScatter';
 import { loadUploadedProp, type PropModelRef } from './propModels';
+import type { RiverLifeHandle } from './riverIce';
 import { collectRiverEnds, isNearRiverEnd } from './riverEnds';
 import { collectRiverBendStones } from './riverStones';
-import { sampleRiverHit, sampleRiverWaterHeight } from './valleyElevation';
+import { fordShare, sampleRiverHit, sampleRiverWaterHeight } from './valleyElevation';
 import { densifyRiverPath, type ValleyHeightfield } from './valleyHeight';
 import { sampleValleyWaterVertexWave } from './valleyWaterLook';
 
@@ -68,7 +69,7 @@ export function collectRiverLilies(field: ValleyHeightfield): RiverLilyInstance[
       nextAt += 2.8;
       continue;
     }
-    if (isNearRiverEnd(x, z, ends)) {
+    if (isNearRiverEnd(x, z, ends) || fordShare(sampleRiverHit(x, z)) > 0) {
       nextAt += 2.8;
       continue;
     }
@@ -93,7 +94,7 @@ export async function spawnRiverLilies(
   resourceManager: ResourceManager,
   device: GPUDevice,
   field: ValleyHeightfield
-): Promise<void> {
+): Promise<RiverLifeHandle> {
   const placed = collectRiverLilies(field);
   const loaded = await loadUploadedProp(resourceManager, device, riverLilyModel(), undefined, 'lily');
   resourceManager.uploadMesh(loaded.mesh);
@@ -141,6 +142,12 @@ export async function spawnRiverLilies(
   );
   instanced.castShadow = false;
   world.addComponent(node.entityId, instanced);
+
+  return {
+    setFrozen(frozen) {
+      instanced.instanceCount = frozen ? 0 : instances.length;
+    },
+  };
 }
 
 function hash(x: number, z: number): number {

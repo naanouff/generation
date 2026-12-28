@@ -2256,3 +2256,16 @@ Livré :
 Les chiffres sont une proposition. Trouvé en chemin : la rampe de ciel de w3dts perd une retenue en flottant 16 bits, contourné côté jeu.
 
 Consigné : [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md). Relecture de l’auteur attendue.
+
+## 2026-12-28 — Outils, gestes, glace et vraies ressources
+
+Six remarques de l’auteur après des parties : pas d’animation pour les constructions, outils à modéliser, rivière à geler en hiver, décors à remplacer par de vraies ressources, flaques à améliorer, chemins qui disparaissent trop vite.
+
+Décisions :
+
+- Chaque métier a son geste et son outil modélisé.
+- Plus aucun arbre, buisson ou rocher décoratif. Un gué donne accès à l’autre rive, que le camp n’entame qu’après la sienne, sauf ordre du joueur.
+- La rivière gèle tout l’hiver et se traverse à pied. Puiser l’eau reste inchangé, la question est ouverte.
+- Un chemin bien marqué tient environ trois semaines au lieu de trois jours.
+
+Détail : [gameplay/outils-glace-ressources.md](gameplay/outils-glace-ressources.md).

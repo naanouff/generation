@@ -6,7 +6,7 @@ import {
   type ShaderGraph,
   type World,
 } from '@naanouff/w3dts-core';
-import type { ParticleGraph } from '@naanouff/w3dts-particles';
+import type { ParticleEmitterComponent, ParticleGraph } from '@naanouff/w3dts-particles';
 import { createCampFireParticleMaterialOptions } from './campFire';
 import type { RiverSourceWaterMesh } from './hutGlb';
 import { particleFlowGraph, particleNode, spawnParticleEmitter } from './particleEmitters';
@@ -70,7 +70,7 @@ export function spawnRiverSourceSpray(
   graph: ShaderGraph,
   water: RiverSourceWaterMesh,
   pose: RiverSourceSprayPose
-): void {
+): ParticleEmitterComponent[] {
   const mesh = PrimitiveFactory.createQuad();
   resourceManager.uploadMesh(mesh);
   const material = new Material({
@@ -80,12 +80,12 @@ export function spawnRiverSourceSpray(
   resourceManager.uploadMaterial(material);
   const spray = riverSourceSprayGraph();
 
-  riverSourceSprayPositions(water, pose).forEach((point, index) => {
+  return riverSourceSprayPositions(water, pose).map((point, index) =>
     spawnParticleEmitter(scene, world, `RiverSourceSpray${index}`, mesh, material, spray, {
       ...point,
       maxParticles: SPRAY_PER_FALL,
-    });
-  });
+    }).emitter
+  );
 }
 
 function fallFeet(water: RiverSourceWaterMesh): Point[] {

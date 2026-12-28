@@ -11,6 +11,9 @@ import { createValleyResourceNodes } from '../model/valleyNodesPreset';
 import { resolveModifiers } from '../kernel/modifiers';
 import { workYield } from './needs';
 
+/** Le camp épuise sa rive avant de traverser, sauf ordre du joueur. */
+const FAR_BANK_DETOUR = 100;
+
 export function selectHarvestTarget(
   colony: Colony,
   job: Job,
@@ -24,7 +27,7 @@ export function selectHarvestTarget(
     const priority = valid.find((node) => node.id === colony.priorityNodeId);
     if (priority) return priority;
   }
-  return [...valid].sort((left, right) => campDistance(left) - campDistance(right))[0] ?? null;
+  return [...valid].sort((left, right) => tripLength(left) - tripLength(right))[0] ?? null;
 }
 
 export function harvestNode(colony: Colony, nodeId: string, amount: number): Colony {
@@ -134,6 +137,7 @@ function gatherDaily(season: Season): number {
   return BALANCE.gatherWinter;
 }
 
-function campDistance(node: ResourceNodeInstance): number {
-  return Math.hypot(node.position.x, node.position.z);
+function tripLength(node: ResourceNodeInstance): number {
+  const detour = node.farBank ? FAR_BANK_DETOUR : 0;
+  return Math.hypot(node.position.x, node.position.z) + detour;
 }

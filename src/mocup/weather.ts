@@ -22,6 +22,8 @@ export type WeatherLook = {
   sunScale: number;
   skyMute: number;
   caustics: boolean;
+  /** La rivière est prise par la glace. */
+  ice: boolean;
   clouds: WeatherClouds;
 };
 
@@ -42,6 +44,7 @@ export function weatherLook(mode: WeatherMode): WeatherLook {
       sunScale: 0.52,
       skyMute: 0.45,
       caustics: false,
+      ice: false,
       clouds: { density: 0.92, scale: 2.4, speed: 0.03, brightness: 0.5 },
     };
   }
@@ -58,6 +61,7 @@ export function weatherLook(mode: WeatherMode): WeatherLook {
       sunScale: 0.68,
       skyMute: 0.55,
       caustics: false,
+      ice: false,
       clouds: { density: 0.72, scale: 0.9, speed: 0.004, brightness: 0.68 },
     };
   }
@@ -74,6 +78,7 @@ export function weatherLook(mode: WeatherMode): WeatherLook {
       sunScale: 0.62,
       skyMute: 0.5,
       caustics: false,
+      ice: true,
       clouds: { density: 0.88, scale: 2, speed: 0.016, brightness: 0.72 },
     };
   }
@@ -89,6 +94,7 @@ export function weatherLook(mode: WeatherMode): WeatherLook {
     sunScale: 1,
     skyMute: 0,
     caustics: true,
+    ice: false,
     clouds: { density: 0.5, scale: 3.2, speed: 0.012, brightness: 1.15 },
   };
 }

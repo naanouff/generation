@@ -257,7 +257,6 @@ export class ValleyProject extends LitAbstractProject {
           weatherPrecip: this.scene.weatherPrecip,
           resourceNodes: this.scene.resourceNodes,
           dynamicStructures: this.scene.dynamicStructures,
-          valleyTrees: this.scene.valleyTrees,
           wildlife: this.scene.wildlife,
           scene: this.scene.scene,
           device: this.env.engine!.webGPUContext.device,
@@ -411,6 +410,7 @@ export class ValleyProject extends LitAbstractProject {
     this.navRuntime = this.scene.navRuntime;
     this.env.weatherPrecip = this.scene.weatherPrecip;
     this.env.rainPuddles = this.scene.rainPuddles;
+    this.env.riverLife = this.scene.riverLife;
     spawnValleyLights(this.env, params);
     this.cameraParams = params;
     configureValleyCamera(this.cameraParams, 'management');

@@ -13,10 +13,13 @@ import { sampleRiverHit } from './valleyElevation';
 import { valleyGroundHoldsPuddle } from './valleyGroundLook';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
-export const RAIN_PUDDLE_COUNT = 12;
+export const RAIN_PUDDLE_COUNT = 14;
 export const RAIN_PUDDLE_LIFT = 0.028;
 
-const MIN_SPACING = 1.28;
+const MIN_GAP = 0.25;
+const BIG_PUDDLE_REACH = 6.5;
+const FILL_SECONDS = 25;
+const DRY_SECONDS = 40;
 const STRIDE = 20;
 
 export type RainPuddleSite = {
@@ -28,7 +31,8 @@ export type RainPuddleSite = {
 };
 
 export type RainPuddleHandle = {
-  setVisible: (visible: boolean) => void;
+  setWeather: (precip: WeatherPrecip) => void;
+  update: (deltaTime: number) => void;
 };
 
 export function rainPuddlesVisible(precip: WeatherPrecip): boolean {
@@ -42,7 +46,7 @@ export function collectRainPuddleSites(): RainPuddleSite[] {
 
   const picked: RainPuddleSite[] = [];
   for (const site of ranked) {
-    if (picked.some((other) => Math.hypot(site.x - other.x, site.z - other.z) < MIN_SPACING)) {
+    if (picked.some((other) => Math.hypot(site.x - other.x, site.z - other.z) < (site.radius + other.radius) * 0.8 + MIN_GAP)) {
       continue;
     }
     picked.push({
@@ -76,14 +80,23 @@ export function spawnRainPuddles(
     poses.push({ entity: node.entityId, radius: site.radius });
   }
 
+  let precip: WeatherPrecip = 'none';
+  let level = 0;
   return {
-    setVisible(visible: boolean) {
+    setWeather(next: WeatherPrecip) {
+      precip = next;
+    },
+    update(deltaTime: number) {
+      const next = puddleLevel(level, precip, deltaTime);
+      if (next === level) return;
+      level = next;
+      const spread = Math.sqrt(level);
       for (const pose of poses) {
         const transform = world.getComponent(pose.entity, TransformComponent);
         if (!transform) continue;
-        const size = visible ? pose.radius * 2 : 0;
+        const size = pose.radius * 2 * spread;
         transform.scale[0] = size;
-        transform.scale[1] = visible ? 1 : 0;
+        transform.scale[1] = level > 0 ? 1 : 0;
         transform.scale[2] = size;
         transform.updateLocalTransform();
       }
@@ -136,9 +149,22 @@ function makeSite(x: number, z: number): RainPuddleSite {
     x: x + jitterX,
     z: z + jitterZ,
     yaw: hash(x - 1.3, z + 5.1) * Math.PI,
-    radius: 0.58 + hash(x + 8.4, z - 3.6) * 0.34,
+    radius: puddleRadius(x, z),
     seed: hash(x + 11.2, z - 6.8),
   };
+}
+
+/** Beaucoup de petites flaques, quelques grandes, celles-ci sur le sol plat du camp. */
+function puddleRadius(x: number, z: number): number {
+  const spread = Math.hypot(x, z) < BIG_PUDDLE_REACH ? 1.1 : 0.35;
+  return 0.65 + hash(x + 8.4, z - 3.6) ** 2 * spread;
+}
+
+/** Part de la flaque remplie, de 0 à 1 : la pluie la remplit, elle sèche ensuite, la neige la recouvre. */
+export function puddleLevel(level: number, precip: WeatherPrecip, deltaTime: number): number {
+  if (precip === 'snow') return 0;
+  const step = rainPuddlesVisible(precip) ? deltaTime / FILL_SECONDS : -deltaTime / DRY_SECONDS;
+  return Math.min(1, Math.max(0, level + step));
 }
 
 function uniqueSeed(seed: number, index: number): number {

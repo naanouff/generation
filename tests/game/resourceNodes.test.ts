@@ -31,7 +31,7 @@ describe('resource node contracts', () => {
     expect(RESOURCE_NODE_DEFS.fir_tree.maxAmount).toBe(15);
     expect(RESOURCE_NODE_DEFS.stone_boulder.maxAmount).toBe(15);
     expect(RESOURCE_NODE_DEFS.stone_outcrop.maxAmount).toBe(8);
-    expect(RESOURCE_NODE_DEFS.berry_bush.maxAmount).toBe(8);
+    expect(RESOURCE_NODE_DEFS.berry_bush.maxAmount).toBe(4);
     expect(RESOURCE_NODE_DEFS.mushroom_patch.maxAmount).toBe(6);
     expect(RESOURCE_NODE_DEFS.wild_carrot.maxAmount).toBe(5);
     expect(RESOURCE_NODE_DEFS.broadleaf_tree.regrowth).toBe('none');
@@ -74,7 +74,7 @@ describe('spatial harvesting', () => {
   it('leaves a harvested berry bush in place at 0 and refills it at the next late summer', () => {
     let colony = createSettledColony(1);
     const bush = colony.resourceNodes.find((node) => node.kind === 'berry_bush')!;
-    colony = harvestNode(colony, bush.id, 8);
+    colony = harvestNode(colony, bush.id, bush.remaining);
     const emptied = colony.resourceNodes.find((node) => node.id === bush.id);
     expect(emptied?.remaining).toBe(0);
     expect(emptied?.active).toBe(true);
@@ -83,13 +83,13 @@ describe('spatial harvesting', () => {
     expect(colony.resourceNodes.find((node) => node.id === bush.id)?.remaining).toBe(0);
 
     colony = refreshSeasonalNodes(colony, 'lateSummer');
-    expect(colony.resourceNodes.find((node) => node.id === bush.id)?.remaining).toBe(8);
+    expect(colony.resourceNodes.find((node) => node.id === bush.id)?.remaining).toBe(BALANCE.berryAmount);
   });
 
   it('keeps a harvested berry bush empty on the next late-summer day of the same season', () => {
     let colony = createSettledGame(1);
     const bush = colony.resourceNodes.find((node) => node.kind === 'berry_bush')!;
-    colony = harvestNode(colony, bush.id, 8);
+    colony = harvestNode(colony, bush.id, bush.remaining);
     colony = tickGame(colony, GAME_DAY_SECONDS);
     expect(colony.day).toBe(2);
     expect(colony.resourceNodes.find((node) => node.id === bush.id)?.remaining).toBe(0);

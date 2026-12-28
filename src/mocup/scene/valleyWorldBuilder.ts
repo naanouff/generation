@@ -10,10 +10,9 @@ import { spawnCampProps } from '../blockout/propModels';
 import { spawnRainPuddles, type RainPuddleHandle } from '../blockout/rainPuddles';
 import { spawnRiverBankPlants } from '../blockout/riverBankPlants';
 import { spawnRiverEnds } from '../blockout/riverEnds';
+import type { RiverLifeHandle } from '../blockout/riverIce';
 import { spawnRiverLilies } from '../blockout/riverLilies';
 import { spawnRiverStones } from '../blockout/riverStones';
-import { buildTreesAndRocks } from '../blockout/trees';
-import type { ValleyTreeHandle } from '../blockout/valleyTrees';
 import { buildValley } from '../blockout/valley';
 import type { ValleyHeightfield } from '../blockout/valleyHeight';
 import { spawnWeatherPrecip, type WeatherPrecipHandle } from '../blockout/weatherPrecip';
@@ -37,6 +36,7 @@ export type ValleySceneHandles = {
   navRuntime: ValleyNavRuntime;
   weatherPrecip: WeatherPrecipHandle;
   rainPuddles: RainPuddleHandle;
+  riverLife: RiverLifeHandle;
   woodHandle: { node: SceneNode; scale: number } | null;
   foodHandle: { node: SceneNode; scale: number } | null;
   campGhost: CampGhostHandle;
@@ -46,7 +46,6 @@ export type ValleySceneHandles = {
   campFire: CampFireHandle;
   resourceNodes: ResourceNodeSceneHandle;
   dynamicStructures: DynamicStructureHandle;
-  valleyTrees: ValleyTreeHandle;
   wildlife: WildlifeHandle;
 };
 
@@ -66,13 +65,6 @@ export async function buildValleyWorld(
   await modelsReady;
   const navRuntime = createValleyNavRuntime(field);
   spawnCampNavSurface(params.world, field, navRuntime);
-  const valleyTrees = await buildTreesAndRocks(
-    params.scene,
-    params.world,
-    params.resourceManager,
-    params.engine.webGPUContext.device,
-    field
-  );
   const resourceNodes = await spawnResourceNodes(
     params.scene,
     params.world,
@@ -94,7 +86,7 @@ export async function buildValleyWorld(
     params.engine.webGPUContext.device,
     field
   );
-  await spawnRiverLilies(
+  const lilies = await spawnRiverLilies(
     params.scene,
     params.world,
     params.resourceManager,
@@ -108,7 +100,7 @@ export async function buildValleyWorld(
     params.engine.webGPUContext.device,
     field
   );
-  await spawnRiverEnds(
+  const riverEnds = await spawnRiverEnds(
     params.scene,
     params.world,
     params.resourceManager,
@@ -168,6 +160,12 @@ export async function buildValleyWorld(
     navRuntime,
     weatherPrecip,
     rainPuddles,
+    riverLife: {
+      setFrozen(frozen) {
+        lilies.setFrozen(frozen);
+        riverEnds.setFrozen(frozen);
+      },
+    },
     woodHandle: props['r8-s2'] ?? null,
     foodHandle: props['r8-s4'] ?? null,
     campGhost,
@@ -177,7 +175,6 @@ export async function buildValleyWorld(
     campFire,
     resourceNodes,
     dynamicStructures,
-    valleyTrees,
     wildlife,
   };
 }

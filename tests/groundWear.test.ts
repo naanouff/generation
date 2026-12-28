@@ -67,6 +67,23 @@ describe('valley ground wear', () => {
     expect(sampleGroundWear(12, 9)).toBeGreaterThan(0);
   });
 
+  it('keeps a well-worn path for weeks, and lets a faint trace go within two days', () => {
+    const day = 60;
+    const liveFor = (passes: number, days: number) => {
+      resetGroundWear();
+      for (let pass = 0; pass < passes; pass += 1) stampGroundWearSegment(10, 8, 14, 8, RUN);
+      for (let second = 0; second < days * day; second += 1) {
+        stepGroundWear({ deltaTime: 1, paused: false, pace: 1 });
+      }
+      return sampleGroundWear(12, 8);
+    };
+
+    expect(liveFor(40, 10)).toBeGreaterThan(0.6);
+    expect(liveFor(40, 30)).toBe(0);
+    expect(liveFor(1, 0)).toBeGreaterThan(0);
+    expect(liveFor(1, 2)).toBe(0);
+  });
+
   it('freezes deposit and decay while paused', () => {
     stampGroundWearSegment(10, 7, 14, 7, PAUSED);
     expect(sampleGroundWear(12, 7)).toBe(0);

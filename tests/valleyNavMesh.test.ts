@@ -1,9 +1,7 @@
 import { TriangleNavMesh } from '@naanouff/w3dts-navmesh';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CAMP, RIVER } from '../src/mocup/layout';
+import { CAMP, RIVER, RIVER_FORD } from '../src/mocup/layout';
 import { sampleRiverHit } from '../src/mocup/blockout/valleyElevation';
-import { collectMeadowScatter } from '../src/mocup/blockout/meadowScatter';
-import { collectValleyRocks } from '../src/mocup/blockout/valleyTrees';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
 import { createColony } from '../src/game/colony';
 import { startConstruction } from '../src/game/construction';
@@ -13,6 +11,7 @@ import {
   CAMP_NAV_RADIUS,
   bakeCampNavMesh,
   isCampWalkable,
+  navObstacleKey,
 } from '../src/mocup/blockout/valleyNavMesh';
 import { SETTLED_SPOTS, createSettledColony } from './support/settledCamp';
 
@@ -70,23 +69,28 @@ describe('camp navmesh', () => {
     expect(isCampWalkable(CAMP.woodStock.x + 0.6, CAMP.woodStock.z)).toBe(false);
   });
 
-  it('keeps the hut footprints, camp rocks and camp bushes off the walkable mesh', () => {
+  it('keeps the hut footprints off the walkable mesh', () => {
     for (const hut of CAMP.shelters.slice(0, 2)) {
       expect(isCampWalkable(hut.x + 2.1, hut.z)).toBe(false);
     }
+  });
 
-    for (const rock of collectValleyRocks()) {
-      if (Math.hypot(rock.x, rock.z) > CAMP_NAV_RADIUS) continue;
-      expect(isCampWalkable(rock.x, rock.z)).toBe(false);
+  it('lets the camp cross at the ford, and only there while the water runs', () => {
+    const mesh = campMesh();
+    const route = mesh.findPath([0, 0, -6], [-13.5, 0, 0]);
+    expect(route.length).toBeGreaterThan(1);
+    const wet = route.filter((point) => sampleRiverHit(point[0], point[2]).dist < RIVER.waterHalfWidth);
+    for (const point of wet) {
+      expect(Math.hypot(point[0] - RIVER_FORD.x, point[2] - RIVER_FORD.z)).toBeLessThan(3);
     }
+    expect(isCampWalkable(-10.2, 6)).toBe(false);
+  });
 
-    const bushes = collectMeadowScatter(bakeValley()).filter(
-      (item) => item.kind === 'bush' && Math.hypot(item.x, item.z) <= CAMP_NAV_RADIUS
-    );
-    expect(bushes.length).toBeGreaterThan(0);
-    for (const bush of bushes) {
-      expect(isCampWalkable(bush.x, bush.z)).toBe(false);
-    }
+  it('opens the whole river once it freezes', () => {
+    const winter = { ...createSettledColony(1), day: 20 };
+    expect(navObstacleKey(winter)).not.toBe(navObstacleKey({ ...winter, day: 12 }));
+    bakeCampNavMesh(bakeValley(), winter);
+    expect(isCampWalkable(-10.2, 6)).toBe(true);
   });
 
   it('keeps mesh triangles from leaking into unwalkable ground', () => {

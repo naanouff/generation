@@ -12,7 +12,9 @@ export const GROUND_WEAR_UPLOAD_INTERVAL = 0.25;
 export const GROUND_WEAR_CHUNKS_PER_FRAME = 2;
 
 const DEPOSIT_PER_METER = 0.11;
-const DECAY_PER_SECOND = 1 / 180;
+/** Une trace légère s’efface en un à deux jours ; un chemin bien marqué tient environ trois semaines. */
+const DECAY_PER_SECOND = 1 / 600;
+const PACKED_EARTH_HOLD = 0.85;
 const STAMP_STEP = GROUND_WEAR_CELL * 0.5;
 
 export type GroundWearClock = {
@@ -81,7 +83,7 @@ export function stepGroundWear(clock: GroundWearClock): boolean {
   for (let index = 0; index < cells.length; index += 1) {
     const wear = cells[index] ?? 0;
     if (wear <= 0) continue;
-    const next = Math.max(0, wear - decay);
+    const next = Math.max(0, wear - decay * (1 - PACKED_EARTH_HOLD * wear));
     if (next === wear) continue;
     cells[index] = next;
     changed = true;

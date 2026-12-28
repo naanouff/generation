@@ -19,6 +19,8 @@ import { parseAnimBanque, parseSkinnedGlb, type SkinnedGlbClip, type SkinnedGlbM
 import { InhabitantLookComponent } from './inhabitantLook';
 import { InhabitantIkComponent } from './inhabitantIk';
 import { spawnInhabitantTools } from './inhabitantTools';
+import { loadToolModels, type ToolModels } from './toolModels';
+import { loopWorkClip } from './workClips';
 import { applyPose } from './spawn';
 import { fetchModelBuffer } from './modelPrefetch';
 import { uploadGlbTexture } from './uploadGlbTexture';
@@ -28,6 +30,7 @@ export const ADULT_GROUND_SINK = 0.02;
 export const MALE_IDLE_CLIP = 'Short_Breathe_and_Look_Around';
 export const WALK_CLIP = 'Walking';
 export const ANIM_BANQUE_URL = '/models/anim-banque.glb';
+export const WORK_BANK_URL = '/models/anim-metiers.glb';
 const TURN_CLIPS = new Set(['Idle_Turn_Left', 'Idle_Turn_Right']);
 export const ADOLESCENT_SCALE = 0.9;
 export const CHILD_SCALE = 0.72;
@@ -110,6 +113,8 @@ export async function spawnCharacterInhabitants(
   skinnedCache.set(MALE_MODEL.id, maleSource);
   const maleIdle = idleClipFrom(maleSource.parsed.clips, MALE_IDLE_CLIP);
   const bank = parseAnimBanque(await fetchModelBuffer(ANIM_BANQUE_URL));
+  const workBank = parseAnimBanque(await fetchModelBuffer(WORK_BANK_URL));
+  const tools = await loadToolModels(resourceManager, device);
   const entities: number[] = [];
 
   for (const [index, person] of people.entries()) {
@@ -134,6 +139,9 @@ export async function spawnCharacterInhabitants(
     );
     const clips = assembleCharacterClips(model.id, loaded.parsed.clips, idleClip, [
       ...bankClips,
+      ...workBank.clips.map((clip) =>
+        loopWorkClip(retargetClip(workBank.nodes, clip, loaded.parsed.nodes), loaded.parsed.nodes)
+      ),
       buildSleepClip(loaded.parsed.nodes, idleClip),
     ]);
 
@@ -156,7 +164,8 @@ export async function spawnCharacterInhabitants(
         loaded,
         pose,
         clips,
-        idleClipName
+        idleClipName,
+        tools
       )
     );
   }
@@ -181,7 +190,8 @@ function spawnSkinnedAdult(
   loaded: { parsed: SkinnedGlbMesh; mesh: Mesh; texture: GPUTexture },
   pose: { x: number; y: number; z: number; yaw: number; scale: number },
   clips: SkinnedGlbClip[],
-  idleClip: string
+  idleClip: string,
+  toolModels: ToolModels
 ): number {
   resourceManager.uploadMesh(loaded.mesh);
   const root = new SceneNode(name, world);
@@ -250,7 +260,7 @@ function spawnSkinnedAdult(
   }
   world.addComponent(root.entityId, new InhabitantLookComponent(neck.entityId, head.entityId));
   const bones = armBones(nodes, loaded.parsed.nodes);
-  const tools = spawnInhabitantTools(scene, world, resourceManager, name, bones);
+  const tools = spawnInhabitantTools(scene, world, toolModels, name, bones);
   world.addComponent(
     root.entityId,
     new InhabitantIkComponent(
@@ -260,9 +270,7 @@ function spawnSkinnedAdult(
       bones.rightArm.entityId,
       bones.rightForeArm.entityId,
       bones.rightHand.entityId,
-      tools.axe,
-      tools.basket,
-      tools.bow,
+      tools,
       null
     )
   );

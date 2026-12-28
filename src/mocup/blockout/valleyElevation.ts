@@ -1,5 +1,5 @@
 import FastNoiseLite from 'fastnoise-lite';
-import { RIVER, RIVER_SPLINE } from '../layout';
+import { RIVER, RIVER_FORD, RIVER_SPLINE } from '../layout';
 
 const PLATEAU_HEIGHT = 3.02;
 const MAX_HEIGHT = 6;
@@ -49,6 +49,12 @@ export function sampleRiverHit(x: number, z: number): RiverHit {
   return best;
 }
 
+/** 1 au milieu du gué, 0 dès que le lit retrouve sa profondeur. */
+export function fordShare(hit: RiverHit): number {
+  const along = Math.hypot(hit.x - RIVER_FORD.x, hit.z - RIVER_FORD.z);
+  return 1 - smoothstep((along - RIVER_FORD.halfLength) / 1.2);
+}
+
 export function sampleRiverWaterHeight(x: number, z: number): number {
   const hit = sampleRiverHit(x, z);
   return RIVER.waterUpstream + (RIVER.waterDownstream - RIVER.waterUpstream) * hit.t;
@@ -63,7 +69,7 @@ export function sampleValleyElevation(x: number, z: number): number {
   const hit = sampleRiverHit(x, z);
   const water = sampleRiverWaterHeight(x, z);
   const terrainWater = sampleRiverTerrainWaterHeight(x, z);
-  const bed = water - RIVER.depth;
+  const bed = water - RIVER.depth + (RIVER.depth - RIVER_FORD.waterDepth) * fordShare(hit);
   const bankBed = terrainWater - RIVER.depth;
   const warp = warpNoise.GetNoise(x, z);
   const n = noise.GetNoise(x + warp * 3.2, z - warp * 2.8);

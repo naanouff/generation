@@ -1,6 +1,7 @@
 import { type ResourceManager, type Scene, type World } from '@naanouff/w3dts-core';
 import { RIVER, RIVER_SPLINE } from '../layout';
 import { spawnGrassField, type GrassLodHandle } from './grassField';
+import { WATER_SURFACE_LIFT } from './riverIce';
 import { createRiverMesh, createValleyMesh } from './heightMesh';
 import { valleyGrassMaterial, valleyGroundMaterial, valleyWaterMaterial } from './materials';
 import { spawnMesh } from './spawn';
@@ -40,7 +41,7 @@ export function buildValley(
     world,
     resourceManager,
     'River',
-    createRiverMesh(field, RIVER_SPLINE, RIVER.waterHalfWidth, 0.02),
+    createRiverMesh(field, RIVER_SPLINE, RIVER.waterHalfWidth, WATER_SURFACE_LIFT),
     valleyWaterMaterial(resourceManager),
     { x: 0, y: 0, z: 0 }
   );

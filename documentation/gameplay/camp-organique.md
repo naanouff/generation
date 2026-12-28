@@ -280,7 +280,7 @@ Déjà en place, encore partiel :
 
 - gisements rive camp en lots [`InstancedMeshComponent`](../../src/mocup/scene/resourceNodeScene.ts) ;
 - swap de lot selon `remaining` et la saison ;
-- forêt décorative qui échange le mesh du même lot dans [`valleyTrees.ts`](../../src/mocup/blockout/valleyTrees.ts) ;
+- forêt de l’autre rive, dans les mêmes lots que les gisements ;
 - recharge saisonnière dans [`refreshSeasonalNodes`](../../src/game/systems/harvesting.ts) ;
 - vent sur arbres, buissons et herbe ; neige sur le sol.
 

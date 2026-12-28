@@ -23,11 +23,9 @@ describe('valley meadow scatter', () => {
     resetGroundWear();
   });
 
-  it('maps pebbles, bushes, stones and flowers to the r8 scatter models', () => {
-    expect(MEADOW_SCATTER_KINDS).toEqual(['pebble', 'bush', 'stone', 'flower']);
+  it('scatters only pebbles and flowers, so nothing decorative looks harvestable', () => {
+    expect(MEADOW_SCATTER_KINDS).toEqual(['pebble', 'flower']);
     expect(meadowScatterModel('pebble').url).toBe('/models/r8-r2-cailloux.glb');
-    expect(meadowScatterModel('bush').url).toBe('/models/r8-v2-buisson.glb');
-    expect(meadowScatterModel('stone').url).toBe('/models/r8-l3-rocher-rive.glb');
     expect(meadowScatterModel('flower').url).toBe('/models/r8-v4-fleurs.glb');
   });
 

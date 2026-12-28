@@ -6,6 +6,7 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import { RIVER_SPLINE } from '../layout';
+import type { RiverLifeHandle } from './riverIce';
 import { parseRiverSourceGlb } from './hutGlb';
 import { valleySourceWaterMaterial } from './materials';
 import { spawnRiverSourceSpray } from './riverSourceSpray';
@@ -85,7 +86,8 @@ export async function spawnRiverEnds(
   device: GPUDevice,
   field: ValleyHeightfield,
   particleGraph: ShaderGraph
-): Promise<void> {
+): Promise<RiverLifeHandle> {
+  let spray: ReturnType<typeof spawnRiverSourceSpray> = [];
   for (const end of collectRiverEnds(field)) {
     const model = riverEndModel(end.kind);
     const loaded = await loadUploadedProp(resourceManager, device, model);
@@ -116,7 +118,7 @@ export async function spawnRiverEnds(
       valleySourceWaterMaterial(resourceManager),
       pose
     );
-    spawnRiverSourceSpray(scene, world, resourceManager, particleGraph, source.water, {
+    spray = spawnRiverSourceSpray(scene, world, resourceManager, particleGraph, source.water, {
       x: pose.x,
       y: pose.y,
       z: pose.z,
@@ -124,6 +126,12 @@ export async function spawnRiverEnds(
       scale,
     });
   }
+
+  return {
+    setFrozen(frozen) {
+      for (const emitter of spray) emitter.enabled = !frozen;
+    },
+  };
 }
 
 function placeEnd(

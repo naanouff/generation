@@ -102,6 +102,14 @@ describe('valley river water', () => {
     expect(uvNodes.every((node) => node.stage === 'fragment')).toBe(true);
   });
 
+  it('freezes every part of the look from one ice property', () => {
+    for (const id of ['water_look', 'water_opacity', 'water_transmission', 'water_normal', 'water_roughness']) {
+      const edge = valleyWaterGraph.connections.find((entry) => entry.toNodeId === id && entry.toSocketId === 'ice');
+      expect(edge?.fromNodeId, id).toBe('ice_prop');
+    }
+    expect(valleyWaterGraph.properties.weatherIce.defaultValue).toBe(0);
+  });
+
   it('foams the water where it meets the banks', () => {
     const graph = valleyWaterGraph as unknown as ShaderGraph & {
       nodes: Array<{ type: string; data?: { functionName?: string } }>;

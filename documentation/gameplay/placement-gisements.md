@@ -87,7 +87,7 @@ Les végétaux sauvages récoltés alimentent `fresh`. Les repas et le séchoir 
 | `broadleaf_tree`, `fir_tree` | `wood` | `wood` | `15` | aucune | l’arbre disparaît et libère son emprise |
 | `stone_boulder` | `stone` | `stone` | `15` | aucune | le bloc disparaît |
 | `stone_outcrop` | `stone` | `stone` | `8` | aucune | l’affleurement disparaît |
-| `berry_bush` | `fresh` | `gathering` | `8` | `lateSummer`, `autumn` ; recharge à `lateSummer` | le buisson reste, variante nue `r8-v2-buisson.glb` ; baies l’été suivant |
+| `berry_bush` | `fresh` | `gathering` | `4` | `lateSummer`, `autumn` ; recharge à `lateSummer` | le buisson reste, variante nue `r8-v2-buisson.glb` ; baies l’été suivant |
 | `mushroom_patch` | `fresh` | `gathering` | `6` | `autumn` ; recharge à `autumn` | le rond disparaît ; revient à l’automne suivant |
 | `wild_carrot` | `fresh` | `gathering` | `5` | aucune | la touffe disparaît |
 
@@ -103,7 +103,7 @@ La carotte reste récoltable de la fin de l’été à la fin de l’automne. En
 - `6` touffes de carottes sauvages, en prairie ;
 - `6` à `8` gisements de pierre.
 
-La forêt mixte rive ouest reste décorative. Les invariants de `tests/valleyTrees.test.ts` (`24` à `48` arbres, `fir >= 8`, `broadleaf >= 8`, distance au camp `> 16 m`, hors lit de rivière) restent vrais. Les gisements récoltables de la rive camp s’ajoutent comme instances de `Colony`, distinctes de cette forêt décorative.
+**Remplacé depuis :** la forêt de la rive ouest se récolte, voir [outils-glace-ressources.md](outils-glace-ressources.md). Au moment du sprint : la forêt mixte rive ouest reste décorative. Les invariants de `tests/valleyTrees.test.ts` (`24` à `48` arbres, `fir >= 8`, `broadleaf >= 8`, distance au camp `> 16 m`, hors lit de rivière) restent vrais. Les gisements récoltables de la rive camp s’ajoutent comme instances de `Colony`, distinctes de cette forêt décorative.
 
 ### Entrepôt primitif et dépôts
 

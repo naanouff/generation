@@ -48,9 +48,7 @@ describe('valley foliage wind', () => {
     expect(FOLIAGE_WIND.bush).toBeGreaterThan(FOLIAGE_WIND.tree);
     expect(foliageWindStrength('flower', false)).toBe(0);
     expect(meadowScatterSways('flower')).toBe(true);
-    expect(meadowScatterSways('bush')).toBe(true);
     expect(meadowScatterSways('pebble')).toBe(false);
-    expect(meadowScatterSways('stone')).toBe(false);
   });
 
   it('binds the foliage texture and wind strength on the animated material', () => {

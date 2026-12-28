@@ -167,6 +167,8 @@ La zone de déboisement dessinée attend une idée plus tard. Les champs, le reb
 
 `MGP-6` reste ouvert. Une passe de look ne remplace pas une décision de jeu.
 
+Tout arbre, buisson et rocher de la vallée se récolte, un gué mène à l’autre rive, et la rivière gèle en hiver : [gameplay/outils-glace-ressources.md](gameplay/outils-glace-ressources.md).
+
 ## Hors spécification
 
 Sauvegarde, liens familiaux, zone de déboisement dessinée, ères, lore, assets finaux, équilibrage fin. Spike d’enveloppe gproc, champs, reboisement, palissades et végétation de saison : horizons de [gameplay/camp-organique.md](gameplay/camp-organique.md). Zone d’habitat peinte, morphing, kit de pièces, monuments : hors tranche. Le blocking gris des systèmes reste l’étape 4. Les assets finaux restent l’étape 5. Les USDZ de cette passe (entrepôt, flore, arbre d’hiver) servent la maquette jouable, pas le livrable d’étape 5.

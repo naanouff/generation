@@ -172,6 +172,7 @@ function liveDrive(
       activity: person.activity,
       nodeKind,
       aiming: person.intent.kind === 'prey' && person.intent.aiming,
+      onSite: person.intent.kind === 'site',
     }),
     health: person.health,
     body: CAMP.inhabitants[index]?.body,

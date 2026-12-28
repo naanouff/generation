@@ -92,6 +92,58 @@ fn valley_water_foam(uv: vec2<f32>, time: f32, world_pos: vec3<f32>) -> f32 {
     return max(max(bank, stone), valley_water_fall_foam(uv, time, steepness));
 }
 
+// x: distance to the nearest plate edge, y: plate id.
+fn valley_water_plates(p: vec2<f32>) -> vec2<f32> {
+    let cell = floor(p);
+    let f = fract(p);
+    var nearest = 8.0;
+    var second = 8.0;
+    var id = 0.0;
+    for (var j = -1; j <= 1; j = j + 1) {
+        for (var i = -1; i <= 1; i = i + 1) {
+            let o = vec2<f32>(f32(i), f32(j));
+            let r = valley_water_hash(cell + o);
+            let q = o + vec2<f32>(r, valley_water_hash(cell + o + vec2<f32>(19.7, 7.3))) - f;
+            let d = length(q);
+            if (d < nearest) {
+                second = nearest;
+                nearest = d;
+                id = r;
+            } else if (d < second) {
+                second = d;
+            }
+        }
+    }
+    return vec2<f32>(second - nearest, id);
+}
+
+// Snow blown on the ice: thick along the banks, in soft patches in the middle.
+fn valley_water_ice_snow(uv: vec2<f32>, world: vec2<f32>) -> f32 {
+    let shore = min(uv.x, 1.0 - uv.x);
+    let drift = valley_water_noise(world * 0.55) * 0.6 + valley_water_noise(world * 1.7 + vec2<f32>(4.1, 9.2)) * 0.4;
+    let bank = 1.0 - valley_water_smoothstep(0.02, 0.2 + drift * 0.16, shore);
+    let patches = valley_water_smoothstep(0.52, 0.72, drift);
+    return clamp(max(bank, patches * 0.9), 0.0, 1.0);
+}
+
+fn valley_water_ice_crack(world: vec2<f32>) -> f32 {
+    let bend = vec2<f32>(valley_water_noise(world * 1.9), valley_water_noise(world * 1.9 + vec2<f32>(8.3, 2.1))) * 0.55;
+    let wide = 1.0 - valley_water_smoothstep(0.0, 0.035, valley_water_plates(world * 0.62 + bend).x);
+    let fine = 1.0 - valley_water_smoothstep(0.0, 0.05, valley_water_plates(world * 1.75 + bend).x);
+    return clamp(max(wide * 0.85, fine * 0.3), 0.0, 1.0);
+}
+
+fn valley_water_ice_color(uv: vec2<f32>, world_pos: vec3<f32>) -> vec3<f32> {
+    let world = world_pos.xz;
+    let deep = valley_water_deep(uv, world_pos);
+    let cloud = valley_water_noise(world * 0.9) * 0.6 + valley_water_noise(world * 3.1) * 0.4;
+    let plate = valley_water_plates(world * 0.62).y;
+    var color = mix(vec3<f32>(0.60, 0.76, 0.85), vec3<f32>(0.30, 0.50, 0.60), deep * (0.55 + 0.45 * cloud));
+    color = color * (0.94 + 0.1 * plate);
+    color = mix(color, vec3<f32>(0.86, 0.94, 0.98), valley_water_ice_crack(world));
+    return mix(color, vec3<f32>(0.90, 0.94, 0.98), valley_water_ice_snow(uv, world));
+}
+
 fn valley_water_fall_foam(uv: vec2<f32>, time: f32, steepness: f32) -> f32 {
     let streak = valley_water_noise(vec2<f32>(uv.x * 9.0, uv.y * 4.0 - time * 3.2));
     return valley_water_smoothstep(0.3, 0.7, steepness) * (0.75 + 0.25 * streak);
@@ -115,7 +167,7 @@ fn valley_water_caustic(uv: vec2<f32>, time: f32) -> f32 {
     return ridge * ridge;
 }
 
-fn valley_water_look(uv: vec2<f32>, time: f32, weather_clear: f32, world_pos: vec3<f32>) -> vec4<f32> {
+fn valley_water_look(uv: vec2<f32>, time: f32, weather_clear: f32, world_pos: vec3<f32>, ice: f32) -> vec4<f32> {
     let deep = valley_water_deep(uv, world_pos);
     let shallow = vec3<f32>(0.42, 0.72, 0.92);
     let deep_color = vec3<f32>(0.18, 0.40, 0.30);
@@ -124,27 +176,33 @@ fn valley_water_look(uv: vec2<f32>, time: f32, weather_clear: f32, world_pos: ve
     let caustic = valley_water_caustic(uv, time) * clamp(weather_clear, 0.0, 1.0) * (1.0 - foam) * (0.35 + 0.65 * (1.0 - deep));
     color += vec3<f32>(0.55, 0.72, 0.58) * caustic * 0.2;
     color = mix(color, vec3<f32>(0.97, 0.99, 1.0), foam);
+    color = mix(color, valley_water_ice_color(uv, world_pos), ice);
     return vec4<f32>(color, 1.0);
 }
 
-fn valley_water_opacity(uv: vec2<f32>, time: f32, world_pos: vec3<f32>) -> f32 {
+fn valley_water_opacity(uv: vec2<f32>, time: f32, world_pos: vec3<f32>, ice: f32) -> f32 {
     let deep = valley_water_deep(uv, world_pos);
     let foam = valley_water_foam(uv, time, world_pos);
-    return mix(mix(0.10, 0.52, deep), 0.94, foam);
+    return mix(mix(mix(0.10, 0.52, deep), 0.94, foam), 0.97, ice);
 }
 
-fn valley_water_transmission(uv: vec2<f32>, time: f32, world_pos: vec3<f32>) -> f32 {
+fn valley_water_transmission(uv: vec2<f32>, time: f32, world_pos: vec3<f32>, ice: f32) -> f32 {
     let deep = valley_water_deep(uv, world_pos);
     let foam = valley_water_foam(uv, time, world_pos);
-    return mix(mix(0.96, 0.55, deep), 0.06, foam);
+    return mix(mix(mix(0.96, 0.55, deep), 0.06, foam), 0.0, ice);
 }
 
-fn valley_water_normal(uv: vec2<f32>, time: f32) -> vec3<f32> {
+fn valley_water_roughness(roughness: f32, uv: vec2<f32>, world_pos: vec3<f32>, ice: f32) -> f32 {
+    let frozen = mix(0.2, 0.85, max(valley_water_ice_snow(uv, world_pos.xz), valley_water_ice_crack(world_pos.xz) * 0.7));
+    return mix(roughness, frozen, ice);
+}
+
+fn valley_water_normal(uv: vec2<f32>, time: f32, ice: f32) -> vec3<f32> {
     let e = 0.034;
     let h = valley_water_wave_field(uv, time);
     let hx = valley_water_wave_field(uv + vec2<f32>(e, 0.0), time);
     let hy = valley_water_wave_field(uv + vec2<f32>(0.0, e), time);
     let dx = (hx - h) / e;
     let dz = (hy - h) / e;
-    return normalize(vec3<f32>(-dx * 0.42, 1.0, -dz * 0.42));
+    return normalize(vec3<f32>(-dx * 0.42 * (1.0 - ice), 1.0, -dz * 0.42 * (1.0 - ice)));
 }

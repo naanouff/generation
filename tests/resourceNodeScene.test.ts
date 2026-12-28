@@ -1,3 +1,4 @@
+import { createValleyResourceNodes } from '../src/game/model/valleyNodesPreset';
 import {
   HiddenComponent,
   InstancedMeshComponent,
@@ -112,6 +113,8 @@ vi.mock('../src/mocup/blockout/materials', async () => {
   };
 });
 
+const countOf = (kind: string) => createValleyResourceNodes().filter((node) => node.kind === kind).length;
+
 describe('resource node scene sync', () => {
   it('renders collectable resource nodes through InstancedMeshComponent batches with zero per-node RenderableComponents', async () => {
     const runtime = sceneRuntime();
@@ -137,7 +140,7 @@ describe('resource node scene sync', () => {
     expect(mushrooms?.instanced.castShadow).toBe(false);
     expect(carrots?.instanced.instanceCount).toBe(6);
     expect(carrots?.instanced.castShadow).toBe(false);
-    expect(broadleaf?.instanced.instanceCount).toBe(8);
+    expect(broadleaf?.instanced.instanceCount).toBe(countOf('broadleaf_tree'));
     expect(broadleaf?.instanced.castShadow).toBe(true);
   });
 
@@ -192,7 +195,7 @@ describe('resource node scene sync', () => {
       }
     );
     expect(runtime.writeBuffer).toHaveBeenCalledTimes(1);
-    expect(handle.batches.get('/models/r8-v1-arbre.glb')?.instanced.instanceCount).toBe(7);
+    expect(handle.batches.get('/models/r8-v1-arbre.glb')?.instanced.instanceCount).toBe(countOf('broadleaf_tree') - 1);
 
     const bush = colony.resourceNodes.find((node) => node.kind === 'berry_bush')!;
     await syncResourceNodes(
@@ -209,7 +212,7 @@ describe('resource node scene sync', () => {
         ),
       }
     );
-    expect(handle.batches.get('/models/r8-v9-buisson-baies.glb')?.instanced.instanceCount).toBe(6);
+    expect(handle.batches.get('/models/r8-v9-buisson-baies.glb')?.instanced.instanceCount).toBe(countOf('berry_bush') - 1);
     expect(handle.batches.get('/models/r8-v2-buisson.glb')?.instanced.instanceCount).toBe(1);
 
     const autumn = { ...colony, day: BALANCE.lateSummerDays + 1 };
@@ -263,9 +266,9 @@ describe('resource node scene sync', () => {
     expect(renderableCount(runtime.world)).toBe(0);
     expect(instancedBatchCount(runtime.world)).toBe(handle.batches.size);
     expect(handle.batches.get('/models/r8-v1-arbre.glb')?.instanced.instanceCount).toBe(0);
-    expect(handle.batches.get('/models/r8-v12-arbre-hiver.glb')?.instanced.instanceCount).toBe(8);
+    expect(handle.batches.get('/models/r8-v12-arbre-hiver.glb')?.instanced.instanceCount).toBe(countOf('broadleaf_tree'));
     expect(handle.batches.get('/models/r8-v9-buisson-baies.glb')?.instanced.instanceCount).toBe(0);
-    expect(handle.batches.get('/models/r8-v2-buisson.glb')?.instanced.instanceCount).toBe(7);
+    expect(handle.batches.get('/models/r8-v2-buisson.glb')?.instanced.instanceCount).toBe(countOf('berry_bush'));
   });
 
   it('keeps the solid extra hut hidden while the construction site is a ghost and shows it once standing', async () => {

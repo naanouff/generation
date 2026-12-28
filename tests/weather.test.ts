@@ -35,6 +35,7 @@ describe('valley weather tests', () => {
     expect(rain.caustics).toBe(false);
     expect(fog.caustics).toBe(false);
     expect(snow.caustics).toBe(false);
+    expect([clear.ice, rain.ice, fog.ice, snow.ice]).toEqual([false, false, false, true]);
 
     expect(rain.wetness).toBeGreaterThan(0.4);
     expect(rain.precip).toBe('rain');

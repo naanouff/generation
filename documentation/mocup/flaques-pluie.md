@@ -122,3 +122,7 @@ La passe tient si :
 - boue simulée, accumulation, séchage ;
 - assets d’étape 5 ;
 - étape 2.
+
+## Reprise du 2026-12-28
+
+Bords lisses, terre mouillée autour, ronds de pluie, remplissage et séchage progressifs : [../gameplay/outils-glace-ressources.md](../gameplay/outils-glace-ressources.md).

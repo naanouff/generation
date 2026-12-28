@@ -4,10 +4,7 @@ import {
   PROP_GROUND_SINK,
   campPropModels,
   propPlacement,
-  rockModel,
-  treeModel,
 } from '../src/mocup/blockout/propModels';
-import { collectValleyRocks, collectValleyTrees } from '../src/mocup/blockout/valleyTrees';
 
 describe('r8 blocking replacements', () => {
   it('places the wood pile, baskets and stone pile on the camp stocks', () => {
@@ -23,22 +20,6 @@ describe('r8 blocking replacements', () => {
     expect(props[1]?.z).toBe(CAMP.foodStock.z);
     expect(props[2]?.x).toBe(CAMP.stoneStock.x);
     expect(props[2]?.z).toBe(CAMP.stoneStock.z);
-  });
-
-  it('uses the r8 tree and boulder models for the blocking vegetation and rocks', () => {
-    expect(collectValleyTrees().length).toBeGreaterThan(0);
-    expect(collectValleyRocks().length).toBeGreaterThan(0);
-    expect(treeModel().url).toBe('/models/r8-v1-arbre.glb');
-    expect(rockModel().url).toBe('/models/r8-r1-gros-bloc.glb');
-  });
-
-  it('adds the fir as a second tree type beside the broadleaf', () => {
-    const trees = collectValleyTrees();
-    expect(treeModel('fir').url).toBe('/models/r8-v8-sapin.glb');
-    expect(trees.some((tree) => tree.kind === 'broadleaf')).toBe(true);
-    expect(trees.some((tree) => tree.kind === 'fir')).toBe(true);
-    expect(trees.filter((tree) => tree.kind === 'fir').length).toBeGreaterThanOrEqual(8);
-    expect(trees.filter((tree) => tree.kind === 'broadleaf').length).toBeGreaterThanOrEqual(8);
   });
 
   it('scales a prop to its target height and sinks it a little into the ground', () => {

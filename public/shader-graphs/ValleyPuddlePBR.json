@@ -64,7 +64,9 @@
       "data": { "functionName": "valley_puddle_normal" },
       "inputs": [
         { "id": "uv", "name": "UV", "dataType": "vec2f" },
-        { "id": "seed", "name": "Seed", "dataType": "f32" }
+        { "id": "seed", "name": "Seed", "dataType": "f32" },
+        { "id": "time", "name": "Time", "dataType": "f32" },
+        { "id": "pos", "name": "Position", "dataType": "vec3f" }
       ],
       "outputs": [{ "id": "out", "name": "Normal", "dataType": "vec3f" }]
     },
@@ -93,6 +95,32 @@
       "outputs": [{ "id": "out", "name": "Out", "dataType": "vec4f" }]
     },
     {
+      "id": "time",
+      "type": "Time",
+      "stage": "common",
+      "inputs": [],
+      "outputs": [{ "id": "out", "name": "Time", "dataType": "f32" }]
+    },
+    {
+      "id": "world_pos",
+      "type": "GetWorldPosition",
+      "stage": "fragment",
+      "inputs": [],
+      "outputs": [{ "id": "pos", "name": "Position", "dataType": "vec3f" }]
+    },
+    {
+      "id": "puddle_roughness",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": { "functionName": "valley_puddle_roughness" },
+      "inputs": [
+        { "id": "roughness", "name": "Roughness", "dataType": "f32" },
+        { "id": "uv", "name": "UV", "dataType": "vec2f" },
+        { "id": "seed", "name": "Seed", "dataType": "f32" }
+      ],
+      "outputs": [{ "id": "out", "name": "Roughness", "dataType": "f32" }]
+    },
+    {
       "id": "master",
       "type": "PBRMasterNode",
       "stage": "fragment",
@@ -119,7 +147,12 @@
     { "fromNodeId": "puddle_opacity", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "opacity" },
     { "fromNodeId": "puddle_normal", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "normal" },
     { "fromNodeId": "emis_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "emission" },
-    { "fromNodeId": "rough_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "roughness_factor" },
-    { "fromNodeId": "metal_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "metallic_factor" }
+    { "fromNodeId": "metal_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "metallic_factor" },
+    { "fromNodeId": "time", "fromSocketId": "out", "toNodeId": "puddle_normal", "toSocketId": "time" },
+    { "fromNodeId": "world_pos", "fromSocketId": "pos", "toNodeId": "puddle_normal", "toSocketId": "pos" },
+    { "fromNodeId": "rough_prop", "fromSocketId": "out", "toNodeId": "puddle_roughness", "toSocketId": "roughness" },
+    { "fromNodeId": "get_uv", "fromSocketId": "uv", "toNodeId": "puddle_roughness", "toSocketId": "uv" },
+    { "fromNodeId": "split_seed", "fromSocketId": "x", "toNodeId": "puddle_roughness", "toSocketId": "seed" },
+    { "fromNodeId": "puddle_roughness", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "roughness_factor" }
   ]
 }

@@ -49,6 +49,7 @@ const TIER_512 = [
   'r8-a1-lapin.glb',
   'r8-a2-chevreuil.glb',
   'r8-a3-sanglier.glb',
+  'r8-o1-outils.glb',
 ] as const;
 
 const RUNTIME_MODELS = [...TIER_1024, ...TIER_512];

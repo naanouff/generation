@@ -58,7 +58,7 @@ Module `src/mocup/blockout/groundWear.ts` :
 
 - grille `0,5 m` sur le disque navmesh ;
 - dépôt le long du segment parcouru par chaque habitant visible, rayon ~`0,70 m`, saturé à `1` ;
-- recul linéaire hors pause, assez lent pour qu’un trajet de travail tienne la journée de jeu, et qu’un sentier abandonné s’efface en quelques jours de jeu ;
+- recul hors pause, d’autant plus lent que la terre est tassée : un chemin bien marqué tient environ trois semaines, une trace légère un à deux jours ;
 - échantillon bilinéaire pour le jumeau CPU du sol.
 
 Un système nav, après la pose et à côté de `createGrassTrampleSystem`, tamponne les agents visibles, recule la carte, et n’envoie la texture GPU / ne réécrit les chunks d’herbe que si un seuil utile a bougé. Les habitants cachés (hutte la nuit) n’écrivent pas.

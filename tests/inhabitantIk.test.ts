@@ -14,6 +14,16 @@ import {
   armIkForTool,
   reachHandTarget,
 } from '../src/mocup/blockout/inhabitantIk';
+import { TOOL_GRIPS } from '../src/mocup/blockout/toolModels';
+
+const toolEntities = (axe: number, other: number) => ({
+  axe,
+  pick: other,
+  mallet: other,
+  basket: other,
+  jar: other,
+  bow: other,
+});
 
 describe('inhabitant hand IK', () => {
   it('reaches a hand target within the arm length', () => {
@@ -43,7 +53,9 @@ describe('inhabitant hand IK', () => {
 
   it('leaves both arms on the clip when the basket is already parented to the right hand', () => {
     expect(armIkForTool('basket')).toEqual({ left: false, right: false });
-    expect(armIkForTool('axe')).toEqual({ left: true, right: false });
+    for (const tool of ['axe', 'pick', 'mallet'] as const) {
+      expect(armIkForTool(tool)).toEqual({ left: true, right: false });
+    }
     expect(armIkForTool(null)).toEqual({ left: false, right: false });
   });
 
@@ -68,9 +80,7 @@ describe('inhabitant hand IK', () => {
         arm.entityId,
         foreArm.entityId,
         hand.entityId,
-        axe.entityId,
-        basket.entityId,
-        basket.entityId,
+        toolEntities(axe.entityId, basket.entityId),
         'basket'
       )
     );
@@ -105,9 +115,7 @@ describe('inhabitant hand IK', () => {
       rightArm.entityId,
       rightForeArm.entityId,
       rightHand.entityId,
-      axe.entityId,
-      basket.entityId,
-      basket.entityId,
+      toolEntities(axe.entityId, basket.entityId),
       'axe'
     );
     world.addComponent(root.entityId, ik);
@@ -143,9 +151,7 @@ describe('inhabitant hand IK', () => {
       rightArm.entityId,
       rightForeArm.entityId,
       rightHand.entityId,
-      axe.entityId,
-      basket.entityId,
-      basket.entityId,
+      toolEntities(axe.entityId, basket.entityId),
       'axe'
     );
     ik.twoHandGrip = true;
@@ -183,9 +189,7 @@ describe('inhabitant hand IK', () => {
       rightArm.entityId,
       rightForeArm.entityId,
       rightHand.entityId,
-      axe.entityId,
-      basket.entityId,
-      basket.entityId,
+      toolEntities(axe.entityId, basket.entityId),
       'axe'
     );
     ik.twoHandGrip = true;
@@ -194,9 +198,9 @@ describe('inhabitant hand IK', () => {
     refresh(world);
     const right = world.getComponent(rightHand.entityId, TransformComponent)!;
     const grip: [number, number, number] = [
-      right.worldTransform[12]!,
-      right.worldTransform[13]! + 0.12,
-      right.worldTransform[14]!,
+      right.worldTransform[12]! + TOOL_GRIPS.axe.secondHand![0],
+      right.worldTransform[13]! + TOOL_GRIPS.axe.secondHand![1],
+      right.worldTransform[14]! + TOOL_GRIPS.axe.secondHand![2],
     ];
 
     applyInhabitantIk(world);

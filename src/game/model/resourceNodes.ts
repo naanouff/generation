@@ -40,6 +40,8 @@ export type ResourceNodeInstance = {
   readonly position: WorldPoint;
   readonly yaw: number;
   readonly scale: number;
+  /** De l’autre côté de la rivière : une réserve, plus loin que tout le reste. */
+  readonly farBank?: boolean;
   readonly remaining: number;
   readonly active: boolean;
 };

@@ -3,8 +3,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SOURCE = join(ROOT, 'documentation', 'mocup', 'models', 'friendly-3d-character-animate.glb');
-const RUNTIME = join(ROOT, 'public', 'models', 'anim-banque.glb');
+const SOURCES = join(ROOT, 'documentation', 'mocup', 'models');
+const RUNTIME = join(ROOT, 'public', 'models');
 
 const PLAYED_CLIPS = [
   'Casual_Walk',
@@ -31,89 +31,96 @@ const PLAYED_CLIPS = [
   'Archery_Shot',
 ];
 
-const source = splitGlb(readFileSync(SOURCE));
-const animations = PLAYED_CLIPS.map((name) => {
-  const clip = (source.json.animations ?? []).find((entry) => entry.name === name);
-  if (!clip) throw new Error(`Missing clip ${name}`);
-  return clip;
-});
+const WORK_CLIPS = ['coupe_arbre_hache', 'Heavy_Hammer_Swing'];
 
-const accessorIds = new Set();
-for (const clip of animations) {
-  for (const sampler of clip.samplers ?? []) {
-    if (sampler.input !== undefined) accessorIds.add(sampler.input);
-    if (sampler.output !== undefined) accessorIds.add(sampler.output);
-  }
-}
+extractBank('friendly-3d-character-animate.glb', PLAYED_CLIPS, 'anim-banque.glb');
+extractBank('caveman_adult_male.glb', WORK_CLIPS, 'anim-metiers.glb');
 
-const accessors = [];
-const accessorMap = new Map();
-const bufferViews = [];
-const viewMap = new Map();
-const chunks = [];
-let binLength = 0;
-
-for (const accessorId of accessorIds) {
-  const accessor = source.json.accessors[accessorId];
-  if (accessor.bufferView === undefined) throw new Error(`Accessor ${accessorId} has no bufferView`);
-  if (!viewMap.has(accessor.bufferView)) {
-    const view = source.json.bufferViews[accessor.bufferView];
-    const start = view.byteOffset ?? 0;
-    const bytes = source.bin.subarray(start, start + view.byteLength);
-    const aligned = pad4(binLength);
-    if (aligned > binLength) {
-      chunks.push(Buffer.alloc(aligned - binLength));
-      binLength = aligned;
-    }
-    chunks.push(Buffer.from(bytes));
-    viewMap.set(accessor.bufferView, bufferViews.length);
-    bufferViews.push({
-      buffer: 0,
-      byteOffset: binLength,
-      byteLength: view.byteLength,
-      ...(view.byteStride ? { byteStride: view.byteStride } : {}),
-    });
-    binLength += view.byteLength;
-  }
-  accessorMap.set(accessorId, accessors.length);
-  accessors.push({
-    bufferView: viewMap.get(accessor.bufferView),
-    byteOffset: accessor.byteOffset ?? 0,
-    componentType: accessor.componentType,
-    count: accessor.count,
-    type: accessor.type,
-    ...(accessor.max ? { max: accessor.max } : {}),
-    ...(accessor.min ? { min: accessor.min } : {}),
+function extractBank(sourceName, clipNames, runtimeName) {
+  const source = splitGlb(readFileSync(join(SOURCES, sourceName)));
+  const animations = clipNames.map((name) => {
+    const clip = (source.json.animations ?? []).find((entry) => entry.name === name);
+    if (!clip) throw new Error(`Missing clip ${name}`);
+    return clip;
   });
-}
 
-const json = {
-  asset: source.json.asset ?? { version: '2.0' },
-  scene: 0,
-  scenes: [{ nodes: source.json.scenes?.[source.json.scene ?? 0]?.nodes ?? [0] }],
-  nodes: (source.json.nodes ?? []).map((node) => {
-    const next = { name: node.name };
-    if (node.children) next.children = node.children;
-    if (node.translation) next.translation = node.translation;
-    if (node.rotation) next.rotation = node.rotation;
-    if (node.scale) next.scale = node.scale;
-    return next;
-  }),
-  animations: animations.map((clip) => ({
-    name: clip.name,
-    samplers: (clip.samplers ?? []).map((sampler) => ({
-      input: accessorMap.get(sampler.input),
-      output: accessorMap.get(sampler.output),
-      ...(sampler.interpolation ? { interpolation: sampler.interpolation } : {}),
+  const accessorIds = new Set();
+  for (const clip of animations) {
+    for (const sampler of clip.samplers ?? []) {
+      if (sampler.input !== undefined) accessorIds.add(sampler.input);
+      if (sampler.output !== undefined) accessorIds.add(sampler.output);
+    }
+  }
+
+  const accessors = [];
+  const accessorMap = new Map();
+  const bufferViews = [];
+  const viewMap = new Map();
+  const chunks = [];
+  let binLength = 0;
+
+  for (const accessorId of accessorIds) {
+    const accessor = source.json.accessors[accessorId];
+    if (accessor.bufferView === undefined) throw new Error(`Accessor ${accessorId} has no bufferView`);
+    if (!viewMap.has(accessor.bufferView)) {
+      const view = source.json.bufferViews[accessor.bufferView];
+      const start = view.byteOffset ?? 0;
+      const bytes = source.bin.subarray(start, start + view.byteLength);
+      const aligned = pad4(binLength);
+      if (aligned > binLength) {
+        chunks.push(Buffer.alloc(aligned - binLength));
+        binLength = aligned;
+      }
+      chunks.push(Buffer.from(bytes));
+      viewMap.set(accessor.bufferView, bufferViews.length);
+      bufferViews.push({
+        buffer: 0,
+        byteOffset: binLength,
+        byteLength: view.byteLength,
+        ...(view.byteStride ? { byteStride: view.byteStride } : {}),
+      });
+      binLength += view.byteLength;
+    }
+    accessorMap.set(accessorId, accessors.length);
+    accessors.push({
+      bufferView: viewMap.get(accessor.bufferView),
+      byteOffset: accessor.byteOffset ?? 0,
+      componentType: accessor.componentType,
+      count: accessor.count,
+      type: accessor.type,
+      ...(accessor.max ? { max: accessor.max } : {}),
+      ...(accessor.min ? { min: accessor.min } : {}),
+    });
+  }
+
+  const json = {
+    asset: source.json.asset ?? { version: '2.0' },
+    scene: 0,
+    scenes: [{ nodes: source.json.scenes?.[source.json.scene ?? 0]?.nodes ?? [0] }],
+    nodes: (source.json.nodes ?? []).map((node) => {
+      const next = { name: node.name };
+      if (node.children) next.children = node.children;
+      if (node.translation) next.translation = node.translation;
+      if (node.rotation) next.rotation = node.rotation;
+      if (node.scale) next.scale = node.scale;
+      return next;
+    }),
+    animations: animations.map((clip) => ({
+      name: clip.name,
+      samplers: (clip.samplers ?? []).map((sampler) => ({
+        input: accessorMap.get(sampler.input),
+        output: accessorMap.get(sampler.output),
+        ...(sampler.interpolation ? { interpolation: sampler.interpolation } : {}),
+      })),
+      channels: clip.channels,
     })),
-    channels: clip.channels,
-  })),
-  accessors,
-  bufferViews,
-  buffers: [{ byteLength: pad4(binLength) }],
-};
+    accessors,
+    bufferViews,
+    buffers: [{ byteLength: pad4(binLength) }],
+  };
 
-writeFileSync(RUNTIME, packGlb(json, Buffer.concat(chunks)));
+  writeFileSync(join(RUNTIME, runtimeName), packGlb(json, Buffer.concat(chunks)));
+}
 
 function splitGlb(bytes) {
   const jsonLength = bytes.readUInt32LE(12);

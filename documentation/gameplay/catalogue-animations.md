@@ -61,7 +61,9 @@ flowchart TB
 | Attente | `Idle_9` | Wait, enchaînée en fin de clip |
 | Attente | `Long_Breathe_and_Look_Around` | Wait, enchaînée en fin de clip |
 | Attente | `Short_Breathe_and_Look_Around` | Wait, enchaînée en fin de clip |
-| Travail | `Attack` | bois, à l’arrêt sur le gisement |
+| Travail | `coupe_arbre_hache` | bois, à l’arrêt sur le gisement |
+| Travail | `Heavy_Hammer_Swing` | pierre, à l’arrêt sur le gisement |
+| Travail | `Attack` | construction, sur le chantier |
 | Travail | `Collect_Object` | baies et champignons, à l’arrêt |
 | Travail | `Pull_Radish` | carottes, à l’arrêt |
 
