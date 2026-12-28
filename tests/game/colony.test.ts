@@ -21,7 +21,7 @@ describe('colony outcome', () => {
     expect(stocksOf(colony).fresh).toBe(20);
     expect(stocksOf(colony).wood).toBe(25);
     expect(standingCount(colony, 'hut')).toBe(2);
-    expect(structureById(colony, 'dryer')?.state).toBe('plot');
+    expect(structureById(colony, 'dryer')).toBeUndefined();
     expect(colony.day).toBe(1);
     expect(colony.hour).toBe(7);
   });

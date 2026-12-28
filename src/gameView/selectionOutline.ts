@@ -1,36 +1,29 @@
-import { activeConstructionSite, structureById, type Colony, type Job } from '../game/colony';
+import { activeConstructionSite, type Colony, type Job } from '../game/colony';
 import { isTargetSelectable, targetId, type SelectionTarget } from './selection';
 
 export type OutlineSubject =
   | { kind: 'agent'; id: string }
-  | { kind: 'hut'; index: 0 | 1 | 2 }
+  | { kind: 'hut'; index: number }
   | { kind: 'dryer' }
-  | { kind: 'ghost'; building: 'hut' | 'dryer' }
+  | { kind: 'warehouse' }
+  | { kind: 'ghost'; building: string }
   | { kind: 'fire' }
   | { kind: 'post'; job: Job }
-  | { kind: 'plot'; plot: 'hut' | 'dryer' };
+  | { kind: 'node'; id: string };
 
 export function outlineSubject(colony: Colony, target: SelectionTarget): OutlineSubject | null {
   if (!isTargetSelectable(colony, target)) return null;
   if (target.kind === 'agent') return { kind: 'agent', id: target.id };
-  if (target.kind === 'hut') {
-    return structureById(colony, `hut:${target.index}`)?.state === 'standing'
-      ? { kind: 'hut', index: target.index }
-      : { kind: 'plot', plot: 'hut' };
-  }
-  if (target.kind === 'dryer') {
-    return structureById(colony, 'dryer')?.state === 'standing'
-      ? { kind: 'dryer' }
-      : { kind: 'plot', plot: 'dryer' };
-  }
+  if (target.kind === 'hut') return { kind: 'hut', index: target.index };
+  if (target.kind === 'dryer') return { kind: 'dryer' };
+  if (target.kind === 'warehouse') return { kind: 'warehouse' };
   if (target.kind === 'site') {
     const site = activeConstructionSite(colony);
-    if (site?.kind === 'hut' || site?.kind === 'dryer') {
-      return { kind: 'ghost', building: site.kind };
-    }
-    return null;
+    if (!site) return null;
+    return { kind: 'ghost', building: site.kind };
   }
   if (target.kind === 'fire') return { kind: 'fire' };
+  if (target.kind === 'node') return { kind: 'node', id: target.id };
   return { kind: 'post', job: target.job };
 }
 

@@ -2,7 +2,8 @@ import { TransformComponent, type World } from '@naanouff/w3dts-core';
 import type { SceneNode } from '@naanouff/w3dts-core';
 import type { ColonyView } from './colonyView';
 import { fireRallyPoint, jobPostPoint } from './jobPosts';
-import { hutDoorPoint, nightStay } from './hutStay';
+import { hutDoorFromHome, hutDoorPoint, nightStay } from './hutStay';
+import { nearestCampNavPoint } from '../mocup/blockout/valleyNavMesh';
 import type { InhabitantDrive } from '../mocup/navRuntime';
 import { CAMP } from '../mocup/layout';
 import { characterScaleForModel } from '../mocup/blockout/inhabitantModels';
@@ -22,21 +23,26 @@ export type ValleyPresentationHandles = {
       hut: { node: SceneNode; scale: number } | undefined,
       dryer: { node: SceneNode; scale: number }
     ) => void;
+    setDraft?: (
+      draft: { kind: string; x: number; z: number; yaw: number; valid: boolean } | null,
+      field: ValleyHeightfield
+    ) => void;
   };
   indoor: Map<string, boolean>;
+  nodePoint?: (id: string) => { x: number; z: number } | null;
+  draft?: { kind: string; x: number; z: number; yaw: number; valid: boolean } | null;
 };
 
 export function applyValleyPresentation(
   handles: ValleyPresentationHandles,
   view: ColonyView
 ): { drives: Map<number, InhabitantDrive>; visible: boolean[] } {
-  const hutBuilding = view.site?.kind === 'hut';
-  const dryerBuilding = view.site?.kind === 'dryer';
-  if (!hutBuilding) setShown(handles.world, handles.huts[2], view.hutCount >= 3);
-  if (!dryerBuilding) setShown(handles.world, handles.dryer, view.dryerBuilt);
+  setShown(handles.world, handles.huts[2], false);
+  setShown(handles.world, handles.dryer, false);
   scaleProp(handles.world, handles.wood, view.woodScale);
   scaleProp(handles.world, handles.food, view.foodScale);
   handles.ghost.setSite(view.site, handles.huts[2], handles.dryer);
+  if (handles.draft) handles.ghost.setDraft?.(handles.draft, handles.field);
 
   const drives = new Map<number, InhabitantDrive>();
   const visible: boolean[] = [];
@@ -56,13 +62,17 @@ export function applyValleyPresentation(
     }
 
     const transform = handles.world.getComponent(entity, TransformComponent);
+    const homeIndex = person.intent.kind === 'hut' ? person.intent.hutIndex : person.hutIndex;
+    const home = homeIndex !== null ? view.homes[homeIndex] : undefined;
     const stay = nightStay({
       hour: view.hour,
-      hutIndex: person.intent.kind === 'hut' ? person.intent.hutIndex : person.hutIndex,
+      hutIndex: homeIndex,
       hutSlot: person.hutSlot,
       x: transform?.position[0] ?? 0,
       z: transform?.position[2] ?? 0,
       indoor: handles.indoor.get(person.id) ?? false,
+      door: home ? hutDoorFromHome(home, person.hutSlot, homeIndex ?? 0) : undefined,
+      gate: home ? hutDoorFromHome(home, 0, homeIndex ?? 0) : undefined,
     });
     if (person.intent.kind !== 'hut' && person.intent.kind !== 'fire') {
       handles.indoor.set(person.id, false);
@@ -93,10 +103,18 @@ export function applyValleyPresentation(
     }
     const point =
       person.intent.kind === 'hut'
-        ? hutDoorPoint(person.intent.hutIndex, person.hutSlot)
+        ? home
+          ? hutDoorFromHome(home, person.hutSlot, person.intent.hutIndex)
+          : hutDoorPoint(person.intent.hutIndex, person.hutSlot)
         : person.intent.kind === 'fire'
           ? fireRallyPoint()
-          : jobPostPoint(person.intent.job);
+          : person.intent.kind === 'node'
+            ? nodePoint(handles, person.intent.id)
+            : person.intent.kind === 'site' && view.site
+              ? nearestCampNavPoint(view.site.x, view.site.z)
+              : person.intent.kind === 'post'
+                ? jobPostPoint(person.intent.job)
+                : fireRallyPoint();
     drives.set(entity, {
       visible: true,
       destination: [point.x, sampleValleyHeight(handles.field, point.x, point.z), point.z],
@@ -104,6 +122,15 @@ export function applyValleyPresentation(
     });
   });
   return { drives, visible };
+}
+
+function nodePoint(
+  handles: ValleyPresentationHandles,
+  id: string
+): { x: number; z: number } {
+  const point = handles.nodePoint?.(id);
+  if (!point) return fireRallyPoint();
+  return nearestCampNavPoint(point.x, point.z);
 }
 
 function setShown(

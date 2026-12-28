@@ -24,7 +24,12 @@ import {
   agentNeedsNewDestination,
   stepWanderPause,
 } from './blockout/inhabitantWander';
-import { CAMP_NAV_MESH_KEY, bakeCampNavMesh, type CampNavMeshBake } from './blockout/valleyNavMesh';
+import {
+  CAMP_NAV_MESH_KEY,
+  bakeCampNavMesh,
+  navObstacleKey,
+  type CampNavMeshBake,
+} from './blockout/valleyNavMesh';
 import type { ValleyHeightfield } from './blockout/valleyHeight';
 import {
   applyNavDebugFlags,
@@ -59,6 +64,8 @@ export type ValleyNavRuntime = {
   field: ValleyHeightfield;
   debug: NavDebugFlags;
   mesh: CampNavMeshBake | null;
+  surfaceEntity: number | null;
+  obstacleKey: string;
   planner: CampNavPlanner | null;
   pendingPlans: Map<number, number>;
   pendingSince: Map<number, number>;
@@ -83,6 +90,8 @@ export function createValleyNavRuntime(field: ValleyHeightfield): ValleyNavRunti
       agentFootprintVisible: false,
     },
     mesh: null,
+    surfaceEntity: null,
+    obstacleKey: '',
     planner: null,
     pendingPlans: new Map(),
     pendingSince: new Map(),
@@ -133,6 +142,26 @@ export function spawnCampNavSurface(
     entity,
     new NavMeshSurfaceComponent(CAMP_NAV_MESH_KEY, baked.vertices, baked.indices)
   );
+  if (runtime) runtime.surfaceEntity = entity;
+}
+
+export function rebakeValleyNav(
+  world: World,
+  field: ValleyHeightfield,
+  runtime: ValleyNavRuntime,
+  colony: import('../game/colony').Colony
+): void {
+  const key = navObstacleKey(colony);
+  if (key === runtime.obstacleKey && runtime.mesh) return;
+  runtime.obstacleKey = key;
+  const baked = bakeCampNavMesh(field, colony);
+  runtime.mesh = baked;
+  runtime.planner?.start(baked);
+  if (runtime.surfaceEntity === null) return;
+  const surface = world.getComponent(runtime.surfaceEntity, NavMeshSurfaceComponent);
+  if (!surface) return;
+  surface.vertices = baked.vertices;
+  surface.indices = baked.indices;
 }
 
 export function attachInhabitantAgents(world: World, entities: readonly number[]): void {

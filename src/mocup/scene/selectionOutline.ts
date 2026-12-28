@@ -12,12 +12,11 @@ import {
 } from '@naanouff/w3dts-core';
 import type { Colony } from '../../game/colony';
 import { JOBS } from '../../game/colony';
-import { DRYER_SITE } from '../../gameView/jobPosts';
 import { outlinePasses, type OutlineSubject } from '../../gameView/selectionOutline';
 import type { SelectionTarget } from '../../gameView/selection';
+import { createValleyResourceNodes } from '../../game/model/valleyNodesPreset';
 import { maskMaterial } from '../blockout/materials';
 import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
-import { CAMP } from '../layout';
 import { createDiscMesh, type SelectionMarkHandle } from './selectionMark';
 
 const PLOT_SCALE: [number, number, number] = [2.1, 0.08, 2.1];
@@ -40,7 +39,7 @@ export type OutlineSpawn = {
   huts: ReadonlyArray<{ node: SceneNode }>;
   dryer: SceneNode;
   fire: SceneNode;
-  ghosts: { hut: SceneNode; dryer: SceneNode };
+  ghosts: { hut: SceneNode; dryer: SceneNode; warehouse?: SceneNode };
   posts: SelectionMarkHandle['posts'];
   inhabitants: readonly number[];
 };
@@ -54,14 +53,18 @@ export function spawnSelectionOutlines(spawn: OutlineSpawn): SelectionOutlineHan
   attachMeshProxy(spawn, proxies, 'fire', spawn.fire.entityId);
   attachMeshProxy(spawn, proxies, 'ghost:hut', spawn.ghosts.hut.entityId);
   attachMeshProxy(spawn, proxies, 'ghost:dryer', spawn.ghosts.dryer.entityId);
+  if (spawn.ghosts.warehouse) {
+    attachMeshProxy(spawn, proxies, 'ghost:warehouse', spawn.ghosts.warehouse.entityId);
+  }
   for (const job of JOBS) {
     attachMeshProxy(spawn, proxies, `post:${job}`, spawn.posts[job].entityId);
   }
   spawn.inhabitants.forEach((entity, index) => {
     attachSkinnedProxy(spawn, proxies, `agent-index:${index}`, entity);
   });
-  spawnPlotProxy(spawn, proxies, 'plot:hut', CAMP.shelters[2]!.x, CAMP.shelters[2]!.z);
-  spawnPlotProxy(spawn, proxies, 'plot:dryer', DRYER_SITE.x, DRYER_SITE.z);
+  for (const node of createValleyResourceNodes()) {
+    spawnPlotProxy(spawn, proxies, node.id, node.position.x, node.position.z);
+  }
   hideAll(spawn.world, proxies);
   return { proxies };
 }
@@ -249,7 +252,7 @@ function subjectKey(subject: OutlineSubject, inhabitantIds: readonly string[]): 
   if (subject.kind === 'hut') return `hut:${subject.index}`;
   if (subject.kind === 'ghost') return `ghost:${subject.building}`;
   if (subject.kind === 'post') return `post:${subject.job}`;
-  if (subject.kind === 'plot') return `plot:${subject.plot}`;
+  if (subject.kind === 'node') return subject.id;
   return subject.kind;
 }
 

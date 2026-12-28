@@ -1,4 +1,4 @@
-import type { ProjectLoadParams, SceneNode, ShaderGraph, World } from '@naanouff/w3dts-core';
+import { TransformComponent, type ProjectLoadParams, type Scene, type SceneNode, type ShaderGraph, type World } from '@naanouff/w3dts-core';
 import { spawnActivityMarks, type ActivityMarkHandle } from '../blockout/activityMarks';
 import { buildCamp } from '../blockout/camp';
 import { spawnCampFire } from '../blockout/campFire';
@@ -15,12 +15,16 @@ import { spawnRiverEnds } from '../blockout/riverEnds';
 import { spawnRiverLilies } from '../blockout/riverLilies';
 import { spawnRiverStones } from '../blockout/riverStones';
 import { buildTreesAndRocks } from '../blockout/trees';
+import type { ValleyTreeHandle } from '../blockout/valleyTrees';
 import { buildValley } from '../blockout/valley';
 import type { ValleyHeightfield } from '../blockout/valleyHeight';
 import { spawnWeatherPrecip, type WeatherPrecipHandle } from '../blockout/weatherPrecip';
 import { DRYER_SITE } from '../../gameView/jobPosts';
 import { spawnSelectionMarks, type SelectionMarkHandle } from './selectionMark';
 import { spawnSelectionOutlines, type SelectionOutlineHandle } from './selectionOutline';
+import { spawnResourceNodes, type ResourceNodeSceneHandle } from './resourceNodeScene';
+import { createDynamicStructures, type DynamicStructureHandle } from './dynamicStructures';
+import { bindValleyPlacementTerrain } from './valleyPlacement';
 import {
   createValleyNavRuntime,
   spawnCampNavSurface,
@@ -28,6 +32,7 @@ import {
 } from '../navRuntime';
 
 export type ValleySceneHandles = {
+  scene: Scene;
   world: World;
   field: ValleyHeightfield;
   grassLod: GrassLodHandle;
@@ -44,6 +49,9 @@ export type ValleySceneHandles = {
   selectionOutlines: SelectionOutlineHandle;
   inhabitantEntities: number[];
   fireY: number;
+  resourceNodes: ResourceNodeSceneHandle;
+  dynamicStructures: DynamicStructureHandle;
+  valleyTrees: ValleyTreeHandle;
 };
 
 export async function buildValleyWorld(
@@ -58,10 +66,18 @@ export async function buildValleyWorld(
     params.engine.webGPUContext.device
   );
   const field = valley.field;
+  bindValleyPlacementTerrain(field);
   await modelsReady;
   const navRuntime = createValleyNavRuntime(field);
   spawnCampNavSurface(params.world, field, navRuntime);
-  await buildTreesAndRocks(
+  const valleyTrees = await buildTreesAndRocks(
+    params.scene,
+    params.world,
+    params.resourceManager,
+    params.engine.webGPUContext.device,
+    field
+  );
+  const resourceNodes = await spawnResourceNodes(
     params.scene,
     params.world,
     params.resourceManager,
@@ -136,6 +152,13 @@ export async function buildValleyWorld(
     field,
     DRYER_SITE
   );
+  const dryerTransform = params.world.getComponent(dryerHandle.node.entityId, TransformComponent);
+  if (dryerTransform) {
+    dryerTransform.scale[0] = 0;
+    dryerTransform.scale[1] = 0;
+    dryerTransform.scale[2] = 0;
+    dryerTransform.updateLocalTransform();
+  }
   const campGhost = await spawnCampGhosts(params.scene, params.world, params.resourceManager, field);
   const inhabitantEntities = await buildInhabitants(
     params.scene,
@@ -169,11 +192,12 @@ export async function buildValleyWorld(
     huts: hutHandles,
     dryer: dryerHandle.node,
     fire: fireHandle.node,
-    ghosts: { hut: campGhost.hut, dryer: campGhost.dryer },
+    ghosts: { hut: campGhost.hut, dryer: campGhost.dryer, warehouse: campGhost.warehouse },
     posts: selectionMarks.posts,
     inhabitants: inhabitantEntities,
   });
   return {
+    scene: params.scene,
     world: params.world,
     field,
     grassLod: valley.grass,
@@ -190,5 +214,8 @@ export async function buildValleyWorld(
     selectionOutlines,
     inhabitantEntities,
     fireY: camp.fireY,
+    resourceNodes,
+    dynamicStructures: createDynamicStructures(),
+    valleyTrees,
   };
 }

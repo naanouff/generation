@@ -2,14 +2,15 @@ import { isWorkHour, seasonForDay } from '../game/clock';
 import {
   activeConstructionSite,
   standingCount,
+  standingHousing,
   stocksOf,
-  structureById,
   type Colony,
   type Job,
   type Person,
 } from '../game/colony';
 import { hutIndexOf, hutSlotOf } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
+import { selectHarvestTarget } from '../game/systems/harvesting';
 
 export type WeatherView = 'clear' | 'rain' | 'fog' | 'snow';
 
@@ -17,6 +18,8 @@ export type PersonActivity = Job | 'idle' | 'sleep' | 'hidden';
 
 export type PersonIntent =
   | { kind: 'post'; job: Job }
+  | { kind: 'node'; id: string }
+  | { kind: 'site' }
   | { kind: 'fire' }
   | { kind: 'hut'; hutIndex: number }
   | { kind: 'wander' };
@@ -38,25 +41,40 @@ export type ColonyView = {
   foodScale: number;
   hutCount: number;
   dryerBuilt: boolean;
-  site: { kind: 'hut' | 'dryer'; progress: number } | null;
+  warehouseBuilt: boolean;
+  site: { kind: string; progress: number; x: number; z: number; yaw: number } | null;
+  homes: Array<{ x: number; z: number; yaw: number }>;
   people: PersonView[];
 };
 
 export function colonyView(colony: Colony): ColonyView {
   const work = isWorkHour(colony.hour) && colony.outcome === 'playing';
   const stocks = stocksOf(colony);
-  const site = activeConstructionSite(colony);
+  const site = colony.structures.find((structure) => structure.state === 'site');
+  const siteView = activeConstructionSite(colony);
   return {
     hour: colony.hour,
     weather: weatherFor(colony),
     woodScale: stockScale(stocks.wood, 25),
     foodScale: stockScale(stocks.fresh + stocks.dried, 20),
     hutCount: standingCount(colony, 'hut'),
-    dryerBuilt: structureById(colony, 'dryer')?.state === 'standing',
+    dryerBuilt: standingCount(colony, 'dryer') > 0,
+    warehouseBuilt: standingCount(colony, 'warehouse') > 0,
     site:
-      site && (site.kind === 'hut' || site.kind === 'dryer')
-        ? { kind: site.kind, progress: site.required > 0 ? site.points / site.required : 0 }
+      site && siteView
+        ? {
+            kind: site.kind,
+            progress: siteView.required > 0 ? siteView.points / siteView.required : 0,
+            x: site.position.x,
+            z: site.position.z,
+            yaw: site.yaw ?? 0,
+          }
         : null,
+    homes: standingHousing(colony).map((home) => ({
+      x: home.position.x,
+      z: home.position.z,
+      yaw: home.yaw ?? 0,
+    })),
     people: colony.people.map((person) => personView(colony, person, work)),
   };
 }
@@ -94,7 +112,7 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
       hutIndex,
       hutSlot,
       activity: person.job,
-      intent: { kind: 'post', job: person.job },
+      intent: workIntent(colony, person.job),
     };
   }
   return {
@@ -106,6 +124,17 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
     activity: 'idle',
     intent: { kind: 'wander' },
   };
+}
+
+function workIntent(colony: Colony, job: Job): PersonIntent {
+  if (job === 'gathering' || job === 'wood' || job === 'stone') {
+    const node = selectHarvestTarget(colony, job, seasonForDay(colony.day));
+    if (node) return { kind: 'node', id: node.id };
+  }
+  if (job === 'building' && colony.structures.some((structure) => structure.state === 'site')) {
+    return { kind: 'site' };
+  }
+  return { kind: 'post', job };
 }
 
 function weatherFor(colony: Colony): WeatherView {

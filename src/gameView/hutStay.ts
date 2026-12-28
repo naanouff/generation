@@ -14,12 +14,27 @@ export type NightStay = {
 
 export function hutDoorPoint(hutIndex: number, slot = 0): GroundPoint {
   const shelter = CAMP.shelters[hutIndex] ?? CAMP.shelters[0]!;
-  const length = Math.hypot(shelter.x, shelter.z) || 1;
-  const dirX = shelter.x / length;
-  const dirZ = shelter.z / length;
+  return hutDoorFromHome({ x: shelter.x, z: shelter.z, yaw: shelter.yaw }, slot, hutIndex);
+}
+
+export function hutDoorFromHome(
+  home: { x: number; z: number; yaw: number },
+  slot = 0,
+  hutIndex = 0
+): GroundPoint {
+  const shelter = CAMP.shelters[hutIndex];
+  if (shelter && shelter.x === home.x && shelter.z === home.z) {
+    const length = Math.hypot(shelter.x, shelter.z) || 1;
+    const dirX = shelter.x / length;
+    const dirZ = shelter.z / length;
+    const side = slot - 1;
+    const hintX = shelter.x - dirX * 2.6 - dirZ * side * 0.9;
+    const hintZ = shelter.z - dirZ * 2.6 + dirX * side * 0.9;
+    return nearestCampNavPoint(hintX, hintZ);
+  }
   const side = slot - 1;
-  const hintX = shelter.x - dirX * 2.6 - dirZ * side * 0.9;
-  const hintZ = shelter.z - dirZ * 2.6 + dirX * side * 0.9;
+  const hintX = home.x + Math.sin(home.yaw) * 2.6 + Math.cos(home.yaw) * side * 0.9;
+  const hintZ = home.z + Math.cos(home.yaw) * 2.6 - Math.sin(home.yaw) * side * 0.9;
   return nearestCampNavPoint(hintX, hintZ);
 }
 
@@ -30,17 +45,20 @@ export function nightStay(input: {
   x: number;
   z: number;
   indoor: boolean;
+  door?: GroundPoint;
+  gate?: GroundPoint;
 }): NightStay {
   const slot = input.hutSlot ?? 0;
+  const doorOf = (at = slot) => input.door && at === slot ? input.door : hutDoorPoint(input.hutIndex ?? 0, at);
   if (isWorkHour(input.hour)) {
-    const emerge = input.indoor && input.hutIndex !== null ? hutDoorPoint(input.hutIndex, slot) : null;
+    const emerge = input.indoor && input.hutIndex !== null ? doorOf() : null;
     return { visible: true, indoor: false, destination: null, emerge };
   }
   if (input.hutIndex === null) {
     return { visible: true, indoor: false, destination: null, emerge: null };
   }
-  const door = hutDoorPoint(input.hutIndex, slot);
-  const gate = hutDoorPoint(input.hutIndex);
+  const door = doorOf();
+  const gate = input.gate ?? hutDoorPoint(input.hutIndex);
   if (
     input.indoor ||
     Math.hypot(input.x - door.x, input.z - door.z) <= HUT_ARRIVAL ||

@@ -1786,3 +1786,45 @@ Livré :
 ## État après ces échanges
 
 Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Placement libre, gisements et assets de flore
+
+L’auteur demande à sortir des emplacements figés et des stocks abstraits, puis fournit les assets de la passe.
+
+Décidé :
+
+- le joueur pose hutte, séchoir et entrepôt au sol, avec rotation, sans emplacement pré-posé ;
+- la récolte est automatique par métier, vers le gisement le plus proche, avec priorisation au clic ; une zone de déboisement dessinée attend dans [idees.md](idees.md) ;
+- bois, flore sauvage et pierre sont des gisements quantitatifs, au cas par cas : arbre, rocher et carotte s’épuisent ; buisson à baies et champignons reviennent selon la saison ;
+- quatre stocks : frais, séché, bois, pierre ; l’entrepôt primitif est un jalon de capacité et de conservation ;
+- cinq USDZ Meshy à convertir en GLB runtime : entrepôt (murs à refermer), buisson à baies, champignons, carotte sauvage, feuillu d’hiver.
+
+Consigné :
+
+- plan : [gameplay/placement-gisements.md](gameplay/placement-gisements.md) ;
+- sprint prêt à lancer sur `feature/etape-2-gameplay` : [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md) (`PLG-0` fait, `PLG-1` à `PLG-7` ouverts).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` spécifiés, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Livraison du placement libre et des gisements
+
+L’auteur demande d’implémenter le sprint `PLG` sur `feature/etape-2-gameplay`.
+
+Livré :
+
+- chantiers de hutte, séchoir et entrepôt posables au sol, avec rotation `R` de 45° ;
+- gisements quantitatifs rive camp : arbres, rochers, buissons à baies, champignons d’automne, carottes sauvages ;
+- stock et métier pierre ; entrepôt `120`, perte du frais ralentie ;
+- récolte automatique vers le gisement le plus proche, priorisation au clic ;
+- GLB runtime WebP : entrepôt aux murs refermés, flore, feuillu d’hiver, pierre de taille ;
+- `src/game/` reste isolé de w3dts.
+
+Corrigé pendant la passe : un buisson cueilli restait vide jusqu’à l’été suivant, au lieu de se remplir chaque jour de fin d’été.
+
+Vérifié : `pnpm check`, 365 tests Vitest, `pnpm build`, session `pnpm dev` (pose, stocks, gisements, entrepôt, contours). Le swap d’hiver des feuillus est couvert par les tests ; la session live s’est arrêtée en automne.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. La vallée s’ouvre avec `pnpm dev`.

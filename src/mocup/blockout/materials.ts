@@ -6,6 +6,7 @@ import {
   type ShaderGraph,
 } from '@naanouff/w3dts-core';
 import { vec3 } from 'gl-matrix';
+import { draftGhostColor } from '../../gameView/buildPlacement';
 import type { Rgb } from '../palette';
 
 const cache = new Map<string, Material>();
@@ -99,6 +100,18 @@ export function maskMaterial(
   resourceManager.uploadMaterial(material);
   cache.set(name, material);
   return material;
+}
+
+export function setGhostDraftTint(
+  resourceManager: ResourceManager,
+  name: string,
+  valid: boolean
+): void {
+  const material = cache.get(name);
+  if (!material) return;
+  const color = draftGhostColor(valid);
+  material.properties.set('baseColor', [color[0], color[1], color[2], 0.46]);
+  resourceManager.updateMaterialUniforms(material);
 }
 
 export function setConstructionGhostFill(

@@ -2,11 +2,15 @@ import { TransformComponent, type Engine, type World } from '@naanouff/w3dts-cor
 import { mat4, vec4 } from 'gl-matrix';
 import {
   activeConstructionSite,
+  standingCount,
+  standingHousing,
   structureById,
   type Colony,
 } from '../../game/colony';
 import { CAMP_POINTS } from '../../game/model/campPreset';
-import { jobPostPoint, DRYER_SITE } from '../../gameView/jobPosts';
+import { jobPostPoint } from '../../gameView/jobPosts';
+import { resourceNodeDef } from '../../game/model/resourceNodes';
+import { resourceNodeWorldPoint } from './resourceNodeScene';
 import {
   selectableTargets,
   targetId,
@@ -122,24 +126,37 @@ export function targetWorldPoint(
     return [transform.position[0], transform.position[1] + 1, transform.position[2]];
   }
   if (target.kind === 'hut') {
-    const shelter = structureById(colony, `hut:${target.index}`)?.position ?? CAMP_POINTS.huts[target.index];
+    const shelter = standingHousing(colony)[target.index]?.position ?? CAMP_POINTS.huts[target.index];
     if (!shelter) return null;
     return groundPoint(scene.field, shelter.x, shelter.z, 1.2);
   }
   if (target.kind === 'dryer' || (target.kind === 'site' && activeConstructionSite(colony)?.kind === 'dryer')) {
-    const dryer = structureById(colony, 'dryer')?.position ?? DRYER_SITE;
-    return groundPoint(scene.field, dryer.x, dryer.z, 0.8);
+    const dryer = colony.structures.find((structure) => structure.kind === 'dryer');
+    if (!dryer) return null;
+    return groundPoint(scene.field, dryer.position.x, dryer.position.z, 0.8);
+  }
+  if (target.kind === 'warehouse' || (target.kind === 'site' && activeConstructionSite(colony)?.kind === 'warehouse')) {
+    const warehouse = colony.structures.find((structure) => structure.kind === 'warehouse');
+    if (!warehouse) return null;
+    return groundPoint(scene.field, warehouse.position.x, warehouse.position.z, 1.1);
   }
   if (target.kind === 'site') {
-    const shelter = structureById(colony, 'hut:2')?.position ?? CAMP_POINTS.huts[2]!;
-    return groundPoint(scene.field, shelter.x, shelter.z, 1.2);
+    const site = colony.structures.find((structure) => structure.state === 'site');
+    if (!site) return null;
+    return groundPoint(scene.field, site.position.x, site.position.z, 1.2);
   }
   if (target.kind === 'fire') {
     const fire = structureById(colony, 'fire')?.position ?? CAMP_POINTS.fire;
     return groundPoint(scene.field, fire.x, fire.z, 0.6);
   }
-  const post = jobPostPoint(target.job);
-  return groundPoint(scene.field, post.x, post.z, 0.2);
+  if (target.kind === 'node') {
+    return resourceNodeWorldPoint(scene.field, colony, target.id);
+  }
+  if (target.kind === 'post') {
+    const post = jobPostPoint(target.job);
+    return groundPoint(scene.field, post.x, post.z, 0.2);
+  }
+  return null;
 }
 
 function projectSelectableTargets(
@@ -186,19 +203,64 @@ function buildingPickVolume(
   target: SelectionTarget
 ): { x: number; z: number; half: number; height: number } | null {
   if (target.kind === 'hut') {
-    const hut = structureById(colony, `hut:${target.index}`);
-    const shelter = hut?.position ?? CAMP_POINTS.huts[target.index];
-    if (!shelter) return null;
-    if (hut?.state === 'standing') {
-      return { x: shelter.x, z: shelter.z, half: HUT_PICK_HALF, height: HUT_PICK_HEIGHT };
-    }
-    return { x: shelter.x, z: shelter.z, half: PLOT_PICK_HALF, height: PLOT_PICK_HEIGHT };
+    const hut = standingHousing(colony)[target.index];
+    if (!hut) return null;
+    return { x: hut.position.x, z: hut.position.z, half: HUT_PICK_HALF, height: HUT_PICK_HEIGHT };
   }
   if (target.kind === 'site' && activeConstructionSite(colony)?.kind === 'hut') {
-    const shelter = structureById(colony, 'hut:2')?.position ?? CAMP_POINTS.huts[2]!;
-    return { x: shelter.x, z: shelter.z, half: HUT_PICK_HALF, height: HUT_PICK_HEIGHT };
+    const site = colony.structures.find((structure) => structure.state === 'site' && structure.kind === 'hut');
+    if (!site) return null;
+    return { x: site.position.x, z: site.position.z, half: HUT_PICK_HALF, height: HUT_PICK_HEIGHT };
+  }
+  if (target.kind === 'warehouse' && standingCount(colony, 'warehouse') > 0) {
+    const warehouse = colony.structures.find((structure) => structure.kind === 'warehouse' && structure.state === 'standing');
+    if (!warehouse) return null;
+    return { x: warehouse.position.x, z: warehouse.position.z, half: 1.6, height: 2.4 };
+  }
+  if (target.kind === 'node') {
+    const node = colony.resourceNodes.find((entry) => entry.id === target.id);
+    if (!node) return null;
+    const footprint = resourceNodeDef(node.kind).footprintRadius;
+    const height = node.kind.includes('tree') ? 3.2 : node.kind.includes('stone') ? 1.1 : 0.9;
+    return { x: node.position.x, z: node.position.z, half: Math.max(0.7, footprint), height };
   }
   return null;
+}
+
+export function raycastValleyTerrain(
+  engine: Engine,
+  canvas: HTMLCanvasElement,
+  field: ValleyHeightfield,
+  click: ScreenPoint
+): { x: number; z: number } | null {
+  const viewProjection = cameraViewProjection(engine);
+  if (!viewProjection) return null;
+  const inverse = mat4.create();
+  if (!mat4.invert(inverse, viewProjection)) return null;
+  const width = canvas.clientWidth || canvas.width;
+  const height = canvas.clientHeight || canvas.height;
+  const ndcX = (click.x / width) * 2 - 1;
+  const ndcY = 1 - (click.y / height) * 2;
+  const near = unproject(inverse, ndcX, ndcY, -1);
+  const far = unproject(inverse, ndcX, ndcY, 1);
+  if (!near || !far) return null;
+  let best: { x: number; z: number; delta: number } | null = null;
+  for (let step = 0; step <= 48; step += 1) {
+    const t = step / 48;
+    const x = near[0] + (far[0] - near[0]) * t;
+    const y = near[1] + (far[1] - near[1]) * t;
+    const z = near[2] + (far[2] - near[2]) * t;
+    const delta = y - sampleValleyHeight(field, x, z);
+    if (!best || Math.abs(delta) < Math.abs(best.delta)) best = { x, z, delta };
+    if (delta <= 0) return { x, z };
+  }
+  return best ? { x: best.x, z: best.z } : null;
+}
+
+function unproject(inverse: mat4, x: number, y: number, z: number): [number, number, number] | null {
+  const clip = vec4.transformMat4(vec4.create(), vec4.fromValues(x, y, z, 1), inverse);
+  if (clip[3] === 0) return null;
+  return [clip[0] / clip[3], clip[1] / clip[3], clip[2] / clip[3]];
 }
 
 function screenBoxFromWorldPoints(

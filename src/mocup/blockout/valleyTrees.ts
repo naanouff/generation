@@ -10,8 +10,23 @@ import { vec3 } from 'gl-matrix';
 import { RIVER, ROCKS, type TreeKind } from '../layout';
 import { grassCover } from './grassRelief';
 import { packMeadowScatterInstances } from './meadowScatter';
+import type { Season } from '../../game/clock';
 import { loadUploadedProp, PROP_GROUND_SINK, treeModel } from './propModels';
 import { distanceToRiver, sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
+
+type LoadedTree = Awaited<ReturnType<typeof loadUploadedProp>>;
+
+export type ValleyTreeHandle = {
+  world: World;
+  resourceManager: ResourceManager;
+  device: GPUDevice;
+  field: ValleyHeightfield;
+  placed: TreeLayout[];
+  broadleafEntity: number;
+  season: Season;
+  models: Partial<Record<Season, LoadedTree>>;
+  swapping: boolean;
+};
 
 export const TREE_HEIGHT = 3.2;
 
@@ -88,26 +103,98 @@ export async function spawnValleyTrees(
   resourceManager: ResourceManager,
   device: GPUDevice,
   field: ValleyHeightfield
-): Promise<void> {
-  const placed = collectValleyTrees();
+): Promise<ValleyTreeHandle> {
+  const placed = collectValleyTrees().filter((tree) => tree.x <= -6);
+  let broadleafEntity = 0;
+  const models: Partial<Record<Season, LoadedTree>> = {};
   for (const kind of ['broadleaf', 'fir'] as const) {
     const loaded = await loadUploadedProp(resourceManager, device, treeModel(kind), 'tree');
     resourceManager.uploadMesh(loaded.mesh);
-    const meshHeight = Math.max(loaded.parsed.max[1] - loaded.parsed.min[1], 1e-5);
-    const instances = placed
-      .filter((tree) => tree.kind === kind)
-      .map((tree) => {
-        const scale = (TREE_HEIGHT * tree.scale) / meshHeight;
-        return {
-          x: tree.x,
-          y: sampleValleyHeight(field, tree.x, tree.z) - loaded.parsed.min[1] * scale - PROP_GROUND_SINK,
-          z: tree.z,
-          yaw: tree.yaw,
-          scale,
-        };
-      });
-    spawnTreeBatch(scene, world, device, loaded.mesh, loaded.material, instances, kind);
+    if (kind === 'broadleaf') models.lateSummer = loaded;
+    const node = spawnTreeBatch(
+      scene,
+      world,
+      device,
+      loaded.mesh,
+      loaded.material,
+      treeInstances(placed, kind, loaded, field),
+      kind
+    );
+    if (kind === 'broadleaf') broadleafEntity = node.entityId;
   }
+  return {
+    world,
+    resourceManager,
+    device,
+    field,
+    placed,
+    broadleafEntity,
+    season: 'lateSummer',
+    models,
+    swapping: false,
+  };
+}
+
+export async function syncValleyTreeSeason(handle: ValleyTreeHandle, season: Season): Promise<void> {
+  if (handle.season === season || handle.swapping) return;
+  handle.swapping = true;
+  try {
+    await swapBroadleafSeason(handle, season);
+  } finally {
+    handle.swapping = false;
+  }
+}
+
+async function swapBroadleafSeason(handle: ValleyTreeHandle, season: Season): Promise<void> {
+  const loaded = await cachedSeasonTree(handle, season);
+  const instanced = handle.world.getComponent(handle.broadleafEntity, InstancedMeshComponent);
+  if (!instanced) return;
+  const instances = treeInstances(handle.placed, 'broadleaf', loaded, handle.field);
+  const packed = packMeadowScatterInstances(instances);
+  if (packed.byteLength > 0) {
+    handle.device.queue.writeBuffer(
+      instanced.instanceBuffer,
+      0,
+      packed.buffer as ArrayBuffer,
+      packed.byteOffset,
+      packed.byteLength
+    );
+  }
+  instanced.mesh = loaded.mesh;
+  instanced.material = loaded.material;
+  instanced.instanceCount = instances.length;
+  handle.season = season;
+}
+
+async function cachedSeasonTree(handle: ValleyTreeHandle, season: Season): Promise<LoadedTree> {
+  const key = season === 'winter' ? 'winter' : 'lateSummer';
+  const hit = handle.models[key];
+  if (hit) return hit;
+  const loaded = await loadUploadedProp(handle.resourceManager, handle.device, treeModel('broadleaf', season), 'tree');
+  handle.resourceManager.uploadMesh(loaded.mesh);
+  handle.models[key] = loaded;
+  return loaded;
+}
+
+function treeInstances(
+  placed: readonly TreeLayout[],
+  kind: TreeKind,
+  loaded: LoadedTree,
+  field: ValleyHeightfield
+): Array<{ x: number; y: number; z: number; yaw: number; scale: number }> {
+  const meshHeight = Math.max(loaded.parsed.max[1] - loaded.parsed.min[1], 1e-5);
+  return placed
+    .filter((tree) => tree.kind === kind)
+    .map((tree) => {
+      const scale = (TREE_HEIGHT * tree.scale) / meshHeight;
+      return {
+        x: tree.x,
+        y: sampleValleyHeight(field, tree.x, tree.z) - loaded.parsed.min[1] * scale - PROP_GROUND_SINK,
+        z: tree.z,
+        yaw: tree.yaw,
+        scale,
+      };
+    });
 }
 
 function collectGrove(trees: TreeLayout[], grove: Grove): void {
@@ -172,7 +259,7 @@ function spawnTreeBatch(
   material: Awaited<ReturnType<typeof loadUploadedProp>>['material'],
   instances: readonly { x: number; y: number; z: number; yaw: number; scale: number }[],
   kind: TreeKind
-): void {
+): SceneNode {
   const capacity = Math.max(instances.length, 1);
   const buffer = device.createBuffer({
     label: `ValleyTrees-${kind}`,
@@ -205,6 +292,7 @@ function spawnTreeBatch(
   );
   instanced.castShadow = true;
   world.addComponent(node.entityId, instanced);
+  return node;
 }
 
 function hash(x: number, z: number): number {

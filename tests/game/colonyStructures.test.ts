@@ -21,26 +21,27 @@ describe('colony structures and stocks', () => {
     expect(colony.structures.map((structure) => structure.id)).toEqual([
       'hut:0',
       'hut:1',
-      'hut:2',
-      'dryer',
       'fire',
       'post:gathering',
       'post:hunting',
       'post:wood',
+      'post:stone',
       'post:drying',
       'post:building',
       'storage:wood',
       'storage:food',
+      'storage:stone',
     ]);
     expect(standingCount(colony, 'hut')).toBe(BALANCE.startHuts);
     expect(standingStructures(colony, 'hut').map((structure) => structure.id)).toEqual(['hut:0', 'hut:1']);
-    expect(colony.structures.find((structure) => structure.id === 'hut:2')?.state).toBe('plot');
-    expect(colony.structures.find((structure) => structure.id === 'dryer')?.state).toBe('plot');
+    expect(colony.structures.find((structure) => structure.id === 'hut:2')).toBeUndefined();
+    expect(colony.structures.find((structure) => structure.id === 'dryer')).toBeUndefined();
     expect(colony.structures.find((structure) => structure.id === 'fire')?.lit).toBe(true);
     expect(stocksOf(colony)).toEqual({
       fresh: BALANCE.startFresh,
       dried: BALANCE.startDried,
       wood: BALANCE.startWood,
+      stone: BALANCE.startStone,
     });
   });
 
@@ -59,10 +60,10 @@ describe('colony structures and stocks', () => {
     );
   });
 
-  it('keeps step-2 open piles uncapped and respects a storage capacity when one is registered', () => {
+  it('caps the starting wood pile and respects a storage capacity when one is registered', () => {
     let colony = createColony(1);
     colony = addStock(colony, 'wood', 40);
-    expect(stocksOf(colony).wood).toBe(BALANCE.startWood + 40);
+    expect(stocksOf(colony).wood).toBe(45);
 
     registerStructureDef({
       kind: 'wood_pile',

@@ -10,19 +10,22 @@ import {
 import { collectValleyRocks, collectValleyTrees } from '../src/mocup/blockout/valleyTrees';
 
 describe('r8 blocking replacements', () => {
-  it('places the foyer, wood pile and baskets on the former blocking spots', () => {
+  it('places the foyer, wood pile, baskets and stone pile on the camp stocks', () => {
     const props = campPropModels();
 
-    expect(props.map((prop) => prop.id)).toEqual(['r8-f1', 'r8-s2', 'r8-s4']);
+    expect(props.map((prop) => prop.id)).toEqual(['r8-f1', 'r8-s2', 'r8-s4', 'r8-s7']);
     expect(props[0]?.url).toBe('/models/r8-f1-foyer.glb');
     expect(props[1]?.url).toBe('/models/r8-s2-tas-buches.glb');
     expect(props[2]?.url).toBe('/models/r8-s4-paniers.glb');
+    expect(props[3]?.url).toBe('/models/r8-s7-pierre-taille.glb');
     expect(props[0]?.x).toBe(CAMP.fire.x);
     expect(props[0]?.z).toBe(CAMP.fire.z);
     expect(props[1]?.x).toBe(CAMP.woodStock.x);
     expect(props[1]?.z).toBe(CAMP.woodStock.z);
     expect(props[2]?.x).toBe(CAMP.foodStock.x);
     expect(props[2]?.z).toBe(CAMP.foodStock.z);
+    expect(props[3]?.x).toBe(CAMP.stoneStock.x);
+    expect(props[3]?.z).toBe(CAMP.stoneStock.z);
   });
 
   it('uses the r8 tree and boulder models for the blocking vegetation and rocks', () => {

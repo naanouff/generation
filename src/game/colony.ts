@@ -4,12 +4,15 @@ import { createInitialStructures } from './colonyState';
 import type { AgeClass, Job } from './model/inhabitants';
 import type { Stocks } from './model/resources';
 import type { StructureInstance } from './model/campPreset';
+import type { ResourceNodeInstance } from './model/resourceNodes';
+import { createValleyResourceNodes } from './model/valleyNodesPreset';
 import { startColdSnapDay, type EventRuntime } from './systems/events';
 import { createRng, type Rng } from './rng';
 
 export type { AgeClass, Job };
 export type { Stocks };
 export type { StructureInstance };
+export type { ResourceNodeInstance };
 export type Outcome = 'playing' | 'won' | 'lost';
 export type PauseReason = 'event' | 'death' | null;
 export type ColdSnapChoice = 'ration' | 'hold';
@@ -51,6 +54,8 @@ export type Colony = {
   pauseReason: PauseReason;
   people: Person[];
   structures: StructureInstance[];
+  resourceNodes: ResourceNodeInstance[];
+  priorityNodeId: string | null;
   assignments: Assignments;
   coldSnap: ColdSnapState;
   events: Record<string, EventRuntime>;
@@ -58,10 +63,10 @@ export type Colony = {
   birth: boolean;
 };
 
-export const JOBS: readonly Job[] = ['gathering', 'hunting', 'wood', 'drying', 'building'];
+export const JOBS: readonly Job[] = ['gathering', 'hunting', 'wood', 'stone', 'drying', 'building'];
 
 export function emptyAssignments(): Assignments {
-  return { gathering: 0, hunting: 0, wood: 0, drying: 0, building: 0 };
+  return { gathering: 0, hunting: 0, wood: 0, stone: 0, drying: 0, building: 0 };
 }
 
 export function createColony(seed: number): Colony {
@@ -86,6 +91,8 @@ export function createColony(seed: number): Colony {
       job: null,
     })),
     structures: createInitialStructures(),
+    resourceNodes: createValleyResourceNodes(),
+    priorityNodeId: null,
     assignments: emptyAssignments(),
     coldSnap: {
       startDay: 0,
@@ -197,6 +204,8 @@ export {
   standingCount,
   standingHousing,
   standingStructures,
+  storageCapacityOf,
+  storageSpaceOf,
   stocksOf,
   structureById,
   takeStock,

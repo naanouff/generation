@@ -14,7 +14,7 @@ describe('colony view mapping', () => {
     colony = assignJob(colony, 'gathering', 1);
     const day = colonyView({ ...colony, hour: 10 });
     const worker = day.people.find((person) => person.job === 'gathering');
-    expect(worker?.intent.kind).toBe('post');
+    expect(worker?.intent.kind).toBe('node');
     expect(worker?.visible).toBe(true);
     expect(worker?.activity).toBe('gathering');
 

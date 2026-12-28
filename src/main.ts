@@ -6,6 +6,8 @@ import { ValleyProject } from './mocup/ValleyProject';
 import { mountAtelierPanel } from './mocup/atelierPanel';
 import { applyCommand, createGame, tickGame } from './game/step';
 import { isTargetSelectable, type SelectionTarget } from './gameView/selection';
+import { rotateBuildYaw, startBuildDraft, type BuildDraft } from './gameView/buildPlacement';
+import { placementTerrain, validateStructurePlacement } from './game/systems/placement';
 import { bindGameHudEvents, mountGameHud } from './hud/gameHud';
 import { isClickGesture } from './mocup/scene/valleyPick';
 import { paintIcons } from './hud/icons';
@@ -106,6 +108,7 @@ async function boot(): Promise<void> {
   let colony = createGame(Date.now() >>> 0);
   let selected: SelectionTarget | null = null;
   let hovered: SelectionTarget | null = null;
+  let draft: BuildDraft | null = null;
   const hud = mountGameHud(
     (command) => {
       colony = applyCommand(colony, command);
@@ -113,6 +116,9 @@ async function boot(): Promise<void> {
     (target) => {
       selected = target;
       project.setSelection(target);
+    },
+    (kind) => {
+      draft = startBuildDraft(kind);
     }
   );
   bindValleySelection(
@@ -126,6 +132,13 @@ async function boot(): Promise<void> {
     (target) => {
       hovered = target;
       project.setHover(target);
+    },
+    () => draft,
+    (next) => {
+      draft = next;
+    },
+    (command) => {
+      colony = applyCommand(colony, command);
     }
   );
   bindGameHudEvents((command) => {
@@ -145,6 +158,12 @@ async function boot(): Promise<void> {
     project.setSelection(selected);
     project.setHover(hovered);
     hud.sync(colony, selected);
+    if (draft) {
+      const check = validateStructurePlacement(colony, placementTerrain(), draft.kind, draft);
+      project.setBuildDraft({ ...draft, valid: check.ok });
+    } else {
+      project.setBuildDraft(null);
+    }
     project.followColony(colony);
 
     const clock = project.getSkyClock();
@@ -166,7 +185,10 @@ function bindValleySelection(
   colonyOf: () => ReturnType<typeof createGame>,
   project: ValleyProject,
   onSelect: (target: SelectionTarget | null) => void,
-  onHover: (target: SelectionTarget | null) => void
+  onHover: (target: SelectionTarget | null) => void,
+  draftOf: () => BuildDraft | null,
+  setDraft: (next: BuildDraft | null) => void,
+  colonySetter: (command: { type: 'build'; kind: string; x: number; z: number; yaw: number }) => void
 ): void {
   let start: { x: number; y: number } | null = null;
   canvas.addEventListener('pointerdown', (event) => {
@@ -180,7 +202,39 @@ function bindValleySelection(
     start = null;
     if (!isClickGesture(dx, dy)) return;
     const click = project.clickPoint(canvas, event);
+    const draft = draftOf();
+    if (draft) {
+      const ground = project.raycastGround(canvas, click);
+      if (ground) {
+        const next = { ...draft, x: ground.x, z: ground.z };
+        const check = validateStructurePlacement(colonyOf(), placementTerrain(), next.kind, next);
+        if (check.ok) {
+          colonySetter({ type: 'build', kind: next.kind, x: next.x, z: next.z, yaw: next.yaw });
+          setDraft(null);
+        } else {
+          setDraft(next);
+        }
+      }
+      return;
+    }
     onSelect(project.pickAt(canvas, colonyOf(), click));
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    const draft = draftOf();
+    if (!draft || event.buttons !== 0) return;
+    const ground = project.raycastGround(canvas, project.clickPoint(canvas, event));
+    if (ground) setDraft({ ...draft, x: ground.x, z: ground.z });
+  });
+  window.addEventListener('keydown', (event) => {
+    const draft = draftOf();
+    if (!draft) return;
+    if (event.key === 'r' || event.key === 'R') setDraft({ ...draft, yaw: rotateBuildYaw(draft.yaw) });
+    if (event.key === 'Escape') setDraft(null);
+  });
+  canvas.addEventListener('contextmenu', (event) => {
+    if (!draftOf()) return;
+    event.preventDefault();
+    setDraft(null);
   });
   canvas.addEventListener('pointermove', (event) => {
     if (event.buttons !== 0) return;

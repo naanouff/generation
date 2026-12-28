@@ -1,12 +1,13 @@
 import { BALANCE } from '../balance';
 
-export type ResourceId = 'fresh' | 'dried' | 'wood';
+export type ResourceId = 'fresh' | 'dried' | 'wood' | 'stone';
 export type ResourceCategory = 'food' | 'material';
 
 export type ResourceAmounts = {
   fresh: number;
   dried: number;
   wood: number;
+  stone: number;
 };
 
 export type Stocks = ResourceAmounts;
@@ -41,10 +42,17 @@ export const RESOURCE_DEFS: Record<ResourceId, ResourceDef> = {
     spoilRatePerDay: 0,
     mealPriority: null,
   },
+  stone: {
+    id: 'stone',
+    category: 'material',
+    rationValue: 0,
+    spoilRatePerDay: 0,
+    mealPriority: null,
+  },
 };
 
-export const RESOURCE_IDS: readonly ResourceId[] = ['fresh', 'dried', 'wood'];
+export const RESOURCE_IDS: readonly ResourceId[] = ['fresh', 'dried', 'wood', 'stone'];
 
 export function emptyStocks(): Stocks {
-  return { fresh: 0, dried: 0, wood: 0 };
+  return { fresh: 0, dried: 0, wood: 0, stone: 0 };
 }

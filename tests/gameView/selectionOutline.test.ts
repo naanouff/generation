@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createColony } from '../../src/game/colony';
 import { applyCommand } from '../../src/game/step';
+import { setPlacementTerrain } from '../../src/game/systems/placement';
 import {
   outlinePasses,
   outlineSubject,
@@ -19,12 +20,17 @@ describe('valley selection outline subjects', () => {
     expect(outlineSubject(colony, { kind: 'agent', id: 'awa' })).toEqual({ kind: 'agent', id: 'awa' });
   });
 
-  it('maps an empty hut or dryer plot onto a plot ring, and a site onto its ghost', () => {
+  it('maps a resource node onto its silhouette, and a site onto its ghost', () => {
     const colony = { ...createColony(1), hour: 10 };
-    expect(outlineSubject(colony, { kind: 'hut', index: 2 })).toEqual({ kind: 'plot', plot: 'hut' });
-    expect(outlineSubject(colony, { kind: 'dryer' })).toEqual({ kind: 'plot', plot: 'dryer' });
+    const node = colony.resourceNodes[0]!;
+    expect(outlineSubject(colony, { kind: 'node', id: node.id })).toEqual({ kind: 'node', id: node.id });
 
-    const building = applyCommand(colony, { type: 'build', kind: 'hut' });
+    setPlacementTerrain({
+      heightAt: () => 1,
+      riverDistance: () => 20,
+      onCampBank: () => true,
+    });
+    const building = applyCommand(colony, { type: 'build', kind: 'hut', x: -7.5, z: -8.5, yaw: 0 });
     expect(outlineSubject(building, { kind: 'site' })).toEqual({ kind: 'ghost', building: 'hut' });
   });
 

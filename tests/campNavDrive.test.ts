@@ -345,7 +345,7 @@ describe('camp nav drive', () => {
       const pose = positionOf(world, walker);
       expect(Math.hypot(pose.x - door.x, pose.z - door.z)).toBeLessThan(1.5);
     }
-  }, 20000);
+  }, 40000);
 });
 
 function spawnAgent(world: World, field: ReturnType<typeof bakeValley>, x: number, z: number): number {

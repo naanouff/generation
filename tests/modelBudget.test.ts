@@ -16,6 +16,8 @@ const TIER_1024 = [
   'r8-f1-foyer.glb',
   'r8-v1-arbre.glb',
   'r8-v8-sapin.glb',
+  'r8-s8-entrepot.glb',
+  'r8-v12-arbre-hiver.glb',
   'r8-l4-source-jardin.glb',
   'r8-l5-fin-grotte.glb',
   'corps-h-adulte.glb',
@@ -37,6 +39,10 @@ const TIER_512 = [
   'r8-v5-iris-berge.glb',
   'r8-v6-nenuphar.glb',
   'r8-v7-jonc-berge.glb',
+  'r8-s7-pierre-taille.glb',
+  'r8-v9-buisson-baies.glb',
+  'r8-v10-champignons.glb',
+  'r8-v11-carotte-sauvage.glb',
 ] as const;
 
 const RUNTIME_MODELS = [...TIER_1024, ...TIER_512];

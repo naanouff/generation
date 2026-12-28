@@ -14,6 +14,7 @@ import {
   startConstruction,
 } from '../../src/game/systems/buildings';
 import { resolveModifiers } from '../../src/game/kernel/modifiers';
+import { setPlacementTerrain } from '../../src/game/systems/placement';
 
 describe('building registry', () => {
   afterEach(() => {
@@ -39,10 +40,15 @@ describe('building registry', () => {
       unlocksJobs: [],
     });
 
+    setPlacementTerrain({
+      heightAt: () => 1,
+      riverDistance: () => 20,
+      onCampBank: () => true,
+    });
     const colony = createColony(1);
     expect(canStartConstruction(colony, 'workshop')).toBe(true);
 
-    const started = startConstruction(colony, 'workshop');
+    const started = startConstruction(colony, 'workshop', { x: -7.5, z: -8.5, yaw: 0 });
     expect(activeConstructionSite(started)?.kind).toBe('workshop');
     expect(activeConstructionSite(started)?.required).toBe(2);
     expect(stocksOf(started).wood).toBe(stocksOf(colony).wood - 8);

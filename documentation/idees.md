@@ -115,6 +115,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P0 | Spécifier population, besoins, stocks, construction, temps, pause, un événement | figée — [etape-2.md](etape-2.md), `src/game/balance.ts` |
 | P0 | Maquette gameplay : affecter, produire, construire, survivre une saison | saison ok — `MGP-6`, rejouabilité encore faible, [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md) |
 | P0 | Rendre la saison moins contemplative, pour donner envie de relancer | ouvert — relecture 2026-12-27 : le gameplay est trop contemplatif |
+| P0 | Placement libre des chantiers, gisements quantitatifs, pierre et entrepôt primitif | livré — `PLG`, [gameplay/placement-gisements.md](gameplay/placement-gisements.md), [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md) |
 | P0 | Sélectionner un habitant, un bâtiment ou un poste dans la vallée, lire sa fiche, agir | livré — `SEL`, contour d’un pixel d’écran et survol, [gameplay/selection.md](gameplay/selection.md), [gameplay/sprint-selection.md](gameplay/sprint-selection.md) |
 | P1 | Sélectionner les tas de bois et de nourriture | plus tard — hors première passe de sélection |
 | P0 | Ségréguer les systèmes et les rendre interopérables sur toute la pile avant l’ajout de systèmes complexes | livré — `MAS`, [gameplay/architecture-systemes.md](gameplay/architecture-systemes.md), [gameplay/sprint-architecture-systemes.md](gameplay/sprint-architecture-systemes.md) |
@@ -136,8 +137,9 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Individus nommés, postes de travail | dans la spec : six habitants nommés, affectation par poste |
 | P1 | Liens familiaux simples | plus tard |
 | P1 | Sauvegarde d’une partie longue | plus tard |
-| P1 | Territoire local à organiser : champs, bois, pierre, implantation | plus tard |
-| P2 | Placement libre des bâtiments | plus tard — emplacements fixes dans la maquette |
+| P1 | Territoire local à organiser : champs, bois, pierre, implantation | en partie dans `PLG` — implantation libre, bois, pierre, flore sauvage ; champs et pêche plus tard |
+| P1 | Zone de déboisement ou de récolte dessinée à la main | plus tard — `selectHarvestTarget` prépare le branchement ; hors sprint `PLG` |
+| P2 | Placement libre des bâtiments | livré — `PLG` |
 | P2 | Pêche, peaux, métiers au-delà des postes | plus tard |
 
 ## Étape 3 — lore

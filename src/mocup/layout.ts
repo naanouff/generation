@@ -34,6 +34,7 @@ export const CAMP = {
   ] as ShelterLayout[],
   woodStock: { x: -2.6, z: 2.2 },
   foodStock: { x: 2.8, z: 2.4 },
+  stoneStock: { x: 0.2, z: 3.4 },
   inhabitants: [
     { role: 'firekeeper', body: 'corps-f-adulte', x: 1.1, z: 1.0, yaw: 3.4, cloth: [0.72, 0.38, 0.22] },
     { role: 'woodcarrier', body: 'corps-h-adolescent', x: -1.7, z: 0.95, yaw: 0.8, cloth: [0.28, 0.42, 0.62] },

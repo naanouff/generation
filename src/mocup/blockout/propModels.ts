@@ -5,6 +5,7 @@ import {
   type SceneNode,
   type World,
 } from '@naanouff/w3dts-core';
+import type { Season } from '../../game/clock';
 import { CAMP, type TreeKind } from '../layout';
 import { parsePropGlb, type HutGlbMesh } from './hutGlb';
 import { foliageMaterial, lilyMaterial, propMaterial, type FoliageKind } from './materials';
@@ -31,6 +32,7 @@ const TREE_MODELS: Record<TreeKind, PropModelRef> = {
   broadleaf: { id: 'r8-v1', url: '/models/r8-v1-arbre.glb' },
   fir: { id: 'r8-v8', url: '/models/r8-v8-sapin.glb' },
 };
+const WINTER_TREE: PropModelRef = { id: 'r8-v12', url: '/models/r8-v12-arbre-hiver.glb' };
 const ROCK_MODEL: PropModelRef = { id: 'r8-r1', url: '/models/r8-r1-gros-bloc.glb' };
 
 export function campPropModels(): CampPropPlacement[] {
@@ -59,10 +61,19 @@ export function campPropModels(): CampPropPlacement[] {
       yaw: 0.3,
       targetHeight: 0.5,
     },
+    {
+      id: 'r8-s7',
+      url: '/models/r8-s7-pierre-taille.glb',
+      x: CAMP.stoneStock.x,
+      z: CAMP.stoneStock.z,
+      yaw: 0.6,
+      targetHeight: 0.55,
+    },
   ];
 }
 
-export function treeModel(kind: TreeKind = 'broadleaf'): PropModelRef {
+export function treeModel(kind: TreeKind = 'broadleaf', season?: Season): PropModelRef {
+  if (kind === 'broadleaf' && season === 'winter') return WINTER_TREE;
   return TREE_MODELS[kind];
 }
 

@@ -8,15 +8,14 @@ import {
   type Colony,
 } from '../colony';
 import { advanceConstruction, startConstruction } from '../systems/buildings';
+import { refreshSeasonalNodes, stepHarvesting } from '../systems/harvesting';
 import { announceDueEvents, applyEventChoice, pendingDilemma } from '../systems/events';
 import { applyCold, applyNeedsForHours, tickHealth } from '../systems/needs';
 import { springBirth, tickOutcome } from '../systems/outcome';
 import {
   burnFire,
-  chopWood,
   consumeFood,
   dry,
-  gather,
   hunt,
   spoilFresh,
 } from '../systems/production';
@@ -77,7 +76,17 @@ export function dispatchCommand(colony: Colony, command: GameCommand): StepResul
   if (command.type === 'assign') {
     return { colony: changeAssignment(colony, command.job, command.delta), events: [] };
   }
-  return { colony: startConstruction(colony, command.kind), events: queue.events };
+  if (command.type === 'prioritizeNode') {
+    return { colony: { ...colony, priorityNodeId: command.nodeId }, events: [] };
+  }
+  if (command.type === 'build') {
+    const pose =
+      command.x !== undefined && command.z !== undefined
+        ? { x: command.x, z: command.z, yaw: command.yaw ?? 0 }
+        : undefined;
+    return { colony: startConstruction(colony, command.kind, pose), events: queue.events };
+  }
+  return { colony, events: [] };
 }
 
 export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
@@ -93,6 +102,7 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     workHoursBetween(before, after) / workDayHours(),
     assignedYield(next, 'building')
   );
+  next = stepHarvesting(next, workHoursBetween(before, after) / workDayHours());
   emitDeaths(colony, next, queue.emit);
   const previousSite = activeConstructionSite(colony);
   if (activeConstructionSite(next) === null && previousSite) {
@@ -112,7 +122,10 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     next = finishDay({ ...next, day: before.day + step });
     emitDeaths(dayBefore, next, queue.emit);
     queue.emit({ type: 'daySettled', day: before.day + step });
+    const previousSeason = seasonForDay(before.day + step);
     next = { ...next, day: before.day + step + 1 };
+    const season = seasonForDay(next.day);
+    if (season !== previousSeason) next = refreshSeasonalNodes(next, season);
     next = tickOutcome(next);
     next = announceDueEvents(next, queue.emit);
     if (next.outcome !== 'playing') break;
@@ -121,12 +134,12 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
 }
 
 export function resolveDay(colony: Colony): Colony {
-  return finishDay(applyNeedsForHours(colony, 24));
+  return finishDay(stepHarvesting(applyNeedsForHours(colony, 24), 1));
 }
 
 export function createPlayedColony(seed: number): Colony {
   const queue = createEventQueue();
-  return announceDueEvents(createColony(seed), queue.emit);
+  return refreshSeasonalNodes(announceDueEvents(createColony(seed), queue.emit), 'lateSummer');
 }
 
 export { springBirth, tickOutcome };
@@ -136,10 +149,7 @@ function finishDay(colony: Colony): Colony {
   const season = seasonForDay(colony.day);
   const modifiers = resolveModifiers(colony);
   let next = syncJobs(colony);
-  next = gather(next, season);
   next = hunt(next, season, modifiers.blockedJobs.has('hunting'));
-  const snow = season === 'winter' || modifiers.weatherOverride === 'snow';
-  next = chopWood(next, snow);
   next = dry(next);
   const burned = burnFire(next, modifiers.fireWoodFactor);
   next = burned.colony;

@@ -62,7 +62,7 @@ export async function spawnCampHuts(
   field: ValleyHeightfield
 ): Promise<Array<{ node: SceneNode; scale: number }>> {
   const huts: Array<{ node: SceneNode; scale: number }> = [];
-  for (const [index, shelter] of CAMP.shelters.entries()) {
+  for (const [index, shelter] of CAMP.shelters.slice(0, 2).entries()) {
     const model = hutModelForShelter(index);
     const parsed = await loadHutModel(model.url);
     const mesh = new Mesh(parsed.vertices, parsed.indices, model.id);

@@ -6,7 +6,8 @@ export type GameCommand =
   | { type: 'speed'; speed: 0 | 1 | 2 | 4 }
   | { type: 'togglePause' }
   | { type: 'assign'; job: import('../colony').Job; delta: number }
-  | { type: 'build'; kind: string }
+  | { type: 'build'; kind: string; x?: number; z?: number; yaw?: number }
+  | { type: 'prioritizeNode'; nodeId: string | null }
   | { type: 'coldSnap'; choice: 'ration' | 'hold' }
   | { type: 'eventChoice'; eventId: string; choiceId: string }
   | { type: 'restart'; seed?: number };

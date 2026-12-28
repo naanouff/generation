@@ -94,7 +94,7 @@ describe('heat bonuses', () => {
     registerStructureDef({
       kind: 'longhouse',
       housing: { capacity: 3, heatBonusC: 18 },
-      constructible: { cost: { wood: 20 }, buildPoints: 6, maxCount: 1 },
+      constructible: { cost: { wood: 20 }, buildPoints: 6, maxCount: 1, footprintRadius: 2 },
     });
     const colony = {
       ...createGame(5),

@@ -24,18 +24,50 @@ export function stocksOf(colony: Colony): Stocks {
 export function addStock(colony: Colony, resource: ResourceId, amount: number): Colony {
   if (amount <= 0) return colony;
   let remaining = amount;
-  const structures = colony.structures.map((structure) => {
-    if (remaining <= 1e-12) return structure;
-    const storage = standingStorage(structure);
-    if (!storage || !storage.acceptedResources.includes(resource)) return structure;
+  const order = colony.structures
+    .map((structure, index) => ({ structure, index, storage: standingStorage(structure) }))
+    .filter((entry) => entry.storage && entry.storage.acceptedResources.includes(resource))
+    .sort((left, right) => {
+      const spoil = (left.storage?.spoilFactor ?? 1) - (right.storage?.spoilFactor ?? 1);
+      if (spoil !== 0) return spoil;
+      return left.index - right.index;
+    });
+  const next = [...colony.structures];
+  for (const entry of order) {
+    if (remaining <= 1e-12) break;
+    const structure = next[entry.index]!;
+    const storage = entry.storage!;
     const stored = { ...emptyStored(structure), ...(structure.stored ?? {}) };
     const space = storage.capacity === null ? remaining : Math.max(0, storage.capacity - storedTotal(stored));
     const added = Math.min(remaining, space);
-    if (added <= 0) return structure;
+    if (added <= 0) continue;
     remaining -= added;
-    return { ...structure, stored: { ...stored, [resource]: (stored[resource] ?? 0) + added } };
-  });
-  return { ...colony, structures };
+    next[entry.index] = { ...structure, stored: { ...stored, [resource]: (stored[resource] ?? 0) + added } };
+  }
+  return { ...colony, structures: next };
+}
+
+export function storageSpaceOf(colony: Colony, resource: ResourceId): number {
+  let space = 0;
+  for (const structure of colony.structures) {
+    const storage = standingStorage(structure);
+    if (!storage || !storage.acceptedResources.includes(resource)) continue;
+    if (storage.capacity === null) return Number.POSITIVE_INFINITY;
+    const stored = { ...emptyStored(structure), ...(structure.stored ?? {}) };
+    space += Math.max(0, storage.capacity - storedTotal(stored));
+  }
+  return space;
+}
+
+export function storageCapacityOf(colony: Colony, resource: ResourceId): number {
+  let capacity = 0;
+  for (const structure of colony.structures) {
+    const storage = standingStorage(structure);
+    if (!storage || !storage.acceptedResources.includes(resource)) continue;
+    if (storage.capacity === null) return Number.POSITIVE_INFINITY;
+    capacity += storage.capacity;
+  }
+  return capacity;
 }
 
 export function takeStock(colony: Colony, resource: ResourceId, amount: number): Colony {
@@ -113,29 +145,62 @@ export function withStocks(colony: Colony, stocks: Partial<Stocks>): Colony {
 
 export function withStandingHuts(colony: Colony, count: number): Colony {
   const huts = colony.structures.filter((structure) => structure.kind === 'hut');
-  return {
-    ...colony,
-    structures: colony.structures.map((structure) => {
-      if (structure.kind !== 'hut') return structure;
-      const index = huts.findIndex((hut) => hut.id === structure.id);
-      const standing = index >= 0 && index < count;
-      return {
-        ...structure,
-        state: standing ? 'standing' : structure.state === 'site' ? 'site' : 'plot',
-        buildPoints: standing ? undefined : structure.buildPoints,
-      };
-    }),
-  };
+  let structures = colony.structures.map((structure) => {
+    if (structure.kind !== 'hut') return structure;
+    const index = huts.findIndex((hut) => hut.id === structure.id);
+    const standing = index >= 0 && index < count;
+    return {
+      ...structure,
+      state: standing ? 'standing' : structure.state === 'site' ? 'site' : structure.state,
+      buildPoints: standing ? undefined : structure.buildPoints,
+    } satisfies StructureInstance;
+  });
+  for (let index = huts.length; index < count; index += 1) {
+    structures = [
+      ...structures,
+      {
+        id: `hut:${index}`,
+        kind: 'hut',
+        position: { x: 1.4 + index, z: 4.4 },
+        yaw: 0,
+        state: 'standing',
+      },
+    ];
+  }
+  if (count < huts.length) {
+    structures = structures.filter((structure) => {
+      if (structure.kind !== 'hut') return true;
+      const index = Number(structure.id.slice(4));
+      return Number.isNaN(index) || index < count;
+    });
+  }
+  return { ...colony, structures };
 }
 
 export function withDryerBuilt(colony: Colony, built = true): Colony {
-  const dryer = structureById(colony, 'dryer');
-  if (!dryer) return colony;
-  return replaceStructure(colony, {
-    ...dryer,
-    state: built ? 'standing' : 'plot',
-    buildPoints: undefined,
-  });
+  const dryer = colony.structures.find((structure) => structure.kind === 'dryer');
+  if (!built) {
+    return {
+      ...colony,
+      structures: colony.structures.filter((structure) => structure.kind !== 'dryer'),
+    };
+  }
+  if (dryer) {
+    return replaceStructure(colony, { ...dryer, state: 'standing', buildPoints: undefined });
+  }
+  return {
+    ...colony,
+    structures: [
+      ...colony.structures,
+      {
+        id: 'dryer',
+        kind: 'dryer',
+        position: { x: -2.2, z: 6.1 },
+        yaw: 0,
+        state: 'standing',
+      },
+    ],
+  };
 }
 
 export function withFireLit(colony: Colony, lit: boolean): Colony {
@@ -150,7 +215,7 @@ export function withConstructionSite(
   points: number
 ): Colony {
   const existing = colony.structures.find(
-    (structure) => structure.kind === kind && (structure.state === 'plot' || structure.state === 'site')
+    (structure) => structure.kind === kind && structure.state === 'site'
   );
   if (existing) {
     return replaceStructure(colony, { ...existing, state: 'site', buildPoints: points });

@@ -22,12 +22,13 @@ import {
   structureDef,
   type StructureArchetype,
 } from '../model/structures';
+import { placementTerrain, validateStructurePlacement } from './placement';
 
 export type BuildingDef = {
   kind: string;
   wood: number;
   points: number;
-  maxCount: number;
+  maxCount: number | null;
   housingPlaces: number;
   unlocksJobs: readonly Job[];
 };
@@ -58,27 +59,32 @@ export function contributeBuildingModifiers(colony: Colony): PartialColonyModifi
 export function canStartConstruction(colony: Colony, kind: string): boolean {
   const def = structureDef(kind);
   if (!def || !isConstructibleArchetype(def) || colony.outcome !== 'playing') return false;
-  if (activeConstructionSite(colony)) return false;
-  if (standingCount(colony, kind) >= def.constructible.maxCount) return false;
+  if (def.constructible.maxCount !== null && standingCount(colony, kind) >= def.constructible.maxCount) {
+    return false;
+  }
   return canAfford(colony, def.constructible.cost);
 }
 
-export function startConstruction(colony: Colony, kind: string): Colony {
-  if (!canStartConstruction(colony, kind)) return colony;
+export function startConstruction(
+  colony: Colony,
+  kind: string,
+  pose?: { x: number; z: number; yaw: number }
+): Colony {
+  if (!canStartConstruction(colony, kind) || !pose) return colony;
+  const check = validateStructurePlacement(colony, placementTerrain(), kind, pose);
+  if (!check.ok) return colony;
   const def = structureDef(kind)!;
   const paid = payCost(colony, def.constructible!.cost);
-  const plot = paid.structures.find((structure) => structure.kind === kind && structure.state === 'plot');
-  if (plot) {
-    return replaceStructure(paid, { ...plot, state: 'site', buildPoints: 0 });
-  }
+  const serial = paid.structures.filter((structure) => structure.kind === kind).length;
   return {
     ...paid,
     structures: [
       ...paid.structures,
       {
-        id: `site:${kind}`,
+        id: `${kind}:${serial}`,
         kind,
-        position: { x: 0, z: 0 },
+        position: { x: pose.x, z: pose.z },
+        yaw: pose.yaw,
         state: 'site',
         buildPoints: 0,
       },
@@ -140,6 +146,7 @@ function archetypeFromBuilding(def: BuildingDef): StructureArchetype {
       cost: { wood: def.wood },
       buildPoints: def.points,
       maxCount: def.maxCount,
+      footprintRadius: 1.5,
     },
     housing: def.housingPlaces > 0 ? { capacity: def.housingPlaces, heatBonusC: BALANCE.hutWarmthC } : undefined,
     workshop:

@@ -177,11 +177,11 @@ export interface StructureInstance {
 
 `createColony(seed)` instancie les structures initiales du camp dans `colony.structures` (qui remplace `hutCount`, `dryerBuilt`, `site`, `fireLit` et `stocks`) :
 
-- `hut:0` (`standing`), `hut:1` (`standing`), `hut:2` (`plot`) aux positions des trois abris ;
-- `dryer` (`plot`) à l’emplacement du séchoir ;
+- `hut:0` (`standing`), `hut:1` (`standing`) aux positions des deux abris de départ ;
 - `fire` (`campfire`, `standing`, `lit: true`) au centre du camp ;
-- `post:gathering`, `post:hunting`, `post:wood`, `post:drying`, `post:building` (`standing`) aux points de poste ;
-- `storage:wood` (`standing`, `stored: { wood: 25 }`) et `storage:food` (`standing`, `stored: { fresh: 20, dried: 0 }`).
+- `post:gathering`, `post:hunting`, `post:wood`, `post:stone`, `post:drying`, `post:building` (`standing`) aux points de poste ;
+- `storage:wood` (`standing`, `stored: { wood: 25 }`), `storage:food` (`standing`, `stored: { fresh: 20, dried: 0 }`) et `storage:stone` (`standing`, `stored: { stone: 0 }`) ;
+- `resourceNodes` : gisements de la rive du camp, voir [placement-gisements.md](placement-gisements.md).
 
 Le poste de séchage reste une instance à part du séchoir, pour que la sélection et la marche vers le poste gardent leur place d’étape 2.
 
@@ -193,14 +193,15 @@ Sélecteurs et mutateurs purs associés :
 
 ## Impact par couche
 
-- **`src/game/systems/buildings.ts`** — registre `STRUCTURE_DEFS` (`registerStructureDef`, `resetStructureDefs`). `startConstruction` passe un `plot` disponible à `site` après retrait de `constructible.cost` ; `advanceConstruction` monte `buildPoints` jusqu’à passer l’instance à `standing`.
+- **`src/game/systems/buildings.ts`** — registre `STRUCTURE_DEFS` (`registerStructureDef`, `resetStructureDefs`). `startConstruction` crée un `site` à la pose choisie après retrait de `constructible.cost` ; `advanceConstruction` monte `buildPoints` jusqu’à passer l’instance à `standing`.
 - **`src/game/kernel/modifiers.ts`** — somme `housing.capacity` des logements debout et ouvre les métiers dont le `WorkshopContract` est satisfait.
 - **`src/game/systems/thermal.ts`** — loge les habitants vivants dans les instances `HousingArchetype` debout (chacune portant son propre `capacity` et `heatBonusC`) et calcule la chaleur depuis les instances `HeatSourceArchetype` allumées et leurs positions réelles.
 - **`src/game/systems/production.ts` et `needs.ts`** — lisent `AgeClassDef`, `ResourceDef`, `HeatSourceContract` et `WorkshopContract`, et appliquent la perte journalière par dépôt (`spoilRatePerDay * storage.spoilFactor`).
-- **`src/hud/` et `src/gameView/`** — `hudView.ts`, `colonyView.ts`, `selection.ts`, `selectionOutline.ts`, `jobPosts.ts` et `valleyPick.ts` lisent `colony.structures` et `stocksOf(colony)`, sans changement visuel ni règle métier dans le DOM.
+- **`src/hud/` et `src/gameView/`** — `hudView.ts`, `colonyView.ts`, `selection.ts`, `selectionOutline.ts`, `jobPosts.ts` et `valleyPick.ts` lisent `colony.structures`, `colony.resourceNodes` et `stocksOf(colony)`, sans règle métier dans le DOM.
 
 ## Hors passe
 
-- Plafonds actifs de stockage, stocks physiquement portés par les marcheurs ou sélection des tas de stock (P1).
+- Stocks physiquement portés par les marcheurs, ou sélection des tas de stock (P1).
 - Nouveaux bâtiments, outils, vêtements, recettes ou maladies.
-- Schéma de sauvegarde persistée sur disque / navigateur, liens familiaux, placement libre, étapes 3 à 6.
+- Schéma de sauvegarde persistée sur disque / navigateur, liens familiaux, étapes 3 à 6.
+- Placement libre, gisements, pierre, plafonds des tas et entrepôt : livré, [placement-gisements.md](placement-gisements.md).

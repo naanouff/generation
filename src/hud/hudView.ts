@@ -1,5 +1,13 @@
 import { seasonForDay, type Season } from '../game/clock';
-import { JOBS, livingPeople, livingWorkers, stocksOf, type Colony, type Job } from '../game/colony';
+import {
+  JOBS,
+  livingPeople,
+  livingWorkers,
+  stocksOf,
+  storageCapacityOf,
+  type Colony,
+  type Job,
+} from '../game/colony';
 import { outdoorTempC } from '../game/climate';
 import { feltTempC } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
@@ -31,6 +39,7 @@ export type HudPersonView = {
 export type HudBuildingView = {
   kind: string;
   woodCost: number;
+  stoneCost: number;
   points: number;
   canBuild: boolean;
 };
@@ -58,6 +67,7 @@ export type HudView = {
   paused: boolean;
   speed: Colony['speed'];
   stocks: Stocks;
+  capacities: Stocks;
   jobs: HudJobView[];
   people: HudPersonView[];
   buildings: HudBuildingView[];
@@ -88,6 +98,12 @@ export function selectHudView(colony: Colony): HudView {
     paused: colony.paused,
     speed: colony.speed,
     stocks: stocksOf(colony),
+    capacities: {
+      fresh: storageCapacityOf(colony, 'fresh'),
+      dried: storageCapacityOf(colony, 'dried'),
+      wood: storageCapacityOf(colony, 'wood'),
+      stone: storageCapacityOf(colony, 'stone'),
+    },
     jobs: JOBS.filter((job) => modifiers.unlockedJobs.has(job)).map((job) => ({
       id: job,
       assigned: colony.assignments[job],
@@ -110,6 +126,7 @@ export function selectHudView(colony: Colony): HudView {
       .map((def) => ({
         kind: def.kind,
         woodCost: def.constructible.cost.wood ?? 0,
+        stoneCost: def.constructible.cost.stone ?? 0,
         points: def.constructible.buildPoints,
         canBuild: canStartConstruction(colony, def.kind),
       })),

@@ -1,11 +1,12 @@
 # Étape 2 — Spécification
 
-**Statut :** ouverte, saison jouable, sélection livrée (`SEL`), modèle de données livré (`MOD`), rejouabilité encore faible (`MGP-6`)  
+**Statut :** ouverte, saison jouable, sélection livrée (`SEL`), modèle de données livré (`MOD`), placement libre et gisements livrés (`PLG`), rejouabilité encore faible (`MGP-6`)  
 **Cadrage :** [cadrage.md](cadrage.md)  
 **Roadmap :** [roadmap.md](roadmap.md)  
 **Sprint :** [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md)  
 **Sélection :** [gameplay/selection.md](gameplay/selection.md), sprint [gameplay/sprint-selection.md](gameplay/sprint-selection.md)  
 **Modèle de données :** [gameplay/modele-donnees.md](gameplay/modele-donnees.md), sprint [gameplay/sprint-modele-donnees.md](gameplay/sprint-modele-donnees.md)  
+**Placement et gisements :** [gameplay/placement-gisements.md](gameplay/placement-gisements.md), sprint [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md)  
 **Dossier :** [gameplay/](gameplay/README.md)
 
 La maquette DA de l’étape 1 est validée. Cette spécification dit quelles règles de jeu la maquette gameplay doit faire sentir. Les chiffres retenus vivent dans `src/game/balance.ts`. La faim redescend de 25 par jour quand la ration est couverte. Le froid redescend de 30. La chasse d’hiver tire entre 0 et 4.
@@ -64,7 +65,7 @@ Un habitant meurt quand sa santé tombe à 0.
 
 ## Stocks et production
 
-Trois stocks : nourriture fraîche, nourriture séchée, bois.
+Quatre stocks : nourriture fraîche, nourriture séchée, bois, pierre.
 
 La nourriture fraîche perd 3 % par jour. La nourriture séchée ne se perd pas. On mange d’abord le frais.
 
@@ -74,22 +75,26 @@ Postes, en unités par travailleur et par jour de rendement 1 :
 
 | Poste | Rendement |
 | ----- | --------- |
-| Cueillette | 4 en été, 3 en automne, 0 en hiver |
+| Cueillette | prélève les gisements de flore, dans la limite du stockage |
 | Chasse | en moyenne 3, tirage de 0 à 6 ; 2 en moyenne en hiver |
-| Bois | 5 ; 3 sous la neige |
+| Bois | prélève les arbres, dans la limite du stockage |
+| Pierre | prélève rochers et affleurements, dans la limite du stockage |
 | Séchoir | transforme 4 rations fraîches en 4 séchées, une fois le séchoir construit |
 | Construction | 1 point de chantier |
 
 ## Construction
 
-Les bâtiments se posent sur des emplacements fixes du camp. Pas de placement libre.
+Le joueur pose hutte, séchoir et entrepôt au sol, avec rotation. Pas d’emplacement pré-posé. Plusieurs chantiers peuvent être ouverts.
 
-- **Hutte :** 3 places. Coûte 15 bois et 4 points de chantier. La partie commence avec 2 huttes debout et un troisième emplacement vide.
+- **Hutte :** 3 places. Coûte 15 bois et 4 points de chantier. La partie commence avec 2 huttes debout.
 - **Séchoir :** coûte 10 bois et 3 points. Il débloque le poste de séchage. C’est la tension d’automne.
+- **Entrepôt :** coûte 18 bois, 8 pierre et 5 points. Capacité 120, perte du frais ralentie.
 
-Un chantier réserve son bois au lancement, puis avance avec les points des bâtisseurs pendant les heures de travail.
+Un chantier réserve son coût au lancement, puis avance avec les points des bâtisseurs pendant les heures de travail. Le détail est dans [gameplay/placement-gisements.md](gameplay/placement-gisements.md).
 
-Départ de partie : 20 rations fraîches, 25 bois, pas de séchoir.
+Départ de partie : 20 rations fraîches, 25 bois, 0 pierre, pas de séchoir, pas d’entrepôt.
+
+Le bois, la flore sauvage et la pierre se récoltent sur des gisements visibles. La chasse reste un rendement de poste.
 
 ## Un événement : le coup de froid
 
@@ -106,26 +111,27 @@ Il dure 3 jours : le bois du feu est multiplié par 2, la chasse est impossible,
 
 Le HUD est en DOM, habillé avec Tailwind, icônes Lucide. Les icônes portent l’interface ; le texte reste sur les nombres, les noms, et les choix d’événement.
 
-- Barre du haut : saison, jour, heure, température extérieure, vitesse, les trois stocks.
+- Barre du haut : saison, jour, heure, température extérieure, vitesse, les stocks `actuel / capacité` de frais, séché, bois et pierre.
 - Bas de l’écran : les postes, avec des boutons plus et moins, le nombre de personnes affectées, et le gain du jour estimé.
 - Panneau des habitants : nom, faim, froid, santé, température ressentie, poste actuel. L’âge reste dans l’infobulle.
-- Menu de construction : hutte et séchoir, avec le coût en bois et en points.
+- Menu de construction : hutte, séchoir et entrepôt, avec le coût et les points. Un clic ouvre le fantôme ; `R` tourne de 45°.
 - Fenêtre d’événement. Écran de bilan : survivants, stocks, naissance. Bouton Rejouer.
 - L’atelier de relecture reste séparé et masquable.
 
 Le HUD lit l’état et envoie des commandes : affecter, construire, choisir, régler la vitesse. Il ne calcule aucune règle.
 
-Un clic dans la vallée sélectionne un habitant, un bâtiment ou un poste. La cible porte un contour d’un pixel d’écran, le survol la met en avant, et la fiche montre l’état avec les actions déjà là : affecter au poste, lancer un chantier sur l’emplacement. L’affectation reste par nombre. Le détail est dans [gameplay/selection.md](gameplay/selection.md).
+Un clic dans la vallée sélectionne un habitant, un bâtiment, un poste ou un gisement. La cible porte un contour d’un pixel d’écran, le survol la met en avant, et la fiche montre l’état avec les actions déjà là : affecter au poste, cibler un gisement en priorité. L’affectation reste par nombre. Le détail est dans [gameplay/selection.md](gameplay/selection.md).
 
 ## Ce que la vallée montre
 
-- Le jour, un habitant affecté marche vers le point de sortie de son poste, au bord du pad du navmesh, puis travaille sur place. Le trajet hors du pad reste abstrait. Un repère de couleur au-dessus de lui dit le poste : cueillette, chasse, bois, séchoir, construction.
+- Le jour, un habitant affecté marche vers son gisement, son chantier ou sa marque de poste. La chasse reste un rendement de poste. Un repère de couleur au-dessus de lui dit le poste : cueillette, chasse, bois, pierre, séchoir, construction.
 - La nuit, un habitant logé marche vers la porte de sa hutte, disparaît en arrivant, et ressort de cette porte le matin. Sans place, il reste visible près du feu.
-- Les tas de bois et de nourriture changent d’échelle avec le stock.
+- Les tas de bois, de nourriture et de pierre changent d’échelle avec le stock.
 - Un chantier montre le fantôme du bâtiment, à taille réelle. Un masque monte du bas vers le haut avec l’avancement, puis le GLB `r8` reste une fois le bâtiment fini.
 - La marche, les virages, les déblocages et l’animation des habitants suivent la vitesse de l’horloge, pour que la nuit reste assez longue à x4 pour rentrer dans les huttes.
 - Un habitant mort disparaît de la scène.
-- Un clic sélectionne un habitant visible, un bâtiment ou un poste. La nuit, un habitant caché dans sa hutte se sélectionne par la hutte. Chaque poste a une marque au sol cliquable.
+- Un clic sélectionne un habitant visible, un bâtiment, un poste ou un gisement. La nuit, un habitant caché dans sa hutte se sélectionne par la hutte. Chaque poste a une marque au sol cliquable.
+- Les gisements se vident, disparaissent ou restent nus selon leur contrat. En hiver, les feuillus encore debout passent à `r8-v12-arbre-hiver.glb`.
 
 ## Critères de validation
 
@@ -136,12 +142,18 @@ La maquette est bonne si :
 - le coup de froid oblige un choix lisible ;
 - une hutte ou un séchoir construit se voit dans le camp ;
 - le bilan de printemps peut montrer une naissance ;
-- un clic dans la vallée ouvre la fiche d’un habitant, d’un bâtiment ou d’un poste, et permet l’action du camp ;
+- un clic dans la vallée ouvre la fiche d’un habitant, d’un bâtiment, d’un poste ou d’un gisement, et permet l’action du camp ;
 - la boucle donne envie d’en lancer une autre.
+
+## Placement libre et gisements
+
+Le sprint `PLG` est livré. Le détail est dans [gameplay/placement-gisements.md](gameplay/placement-gisements.md) et [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md).
+
+La chasse reste un rendement de poste. La zone de déboisement dessinée attend une idée plus tard.
 
 ## Hors spécification
 
-Sauvegarde, liens familiaux, territoire à organiser, ères, lore, assets finaux, équilibrage fin. Le blocking gris des systèmes reste l’étape 4. Les assets finaux restent l’étape 5.
+Sauvegarde, liens familiaux, zone de déboisement dessinée, ères, lore, assets finaux, équilibrage fin. Le blocking gris des systèmes reste l’étape 4. Les assets finaux restent l’étape 5. Les USDZ de cette passe (entrepôt, flore, arbre d’hiver) servent la maquette jouable, pas le livrable d’étape 5.
 
 La santé n’a pas encore sa gestion complète. Restent des propositions, sans règle figée :
 

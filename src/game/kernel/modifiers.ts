@@ -29,7 +29,7 @@ export type PartialColonyModifiers = {
   rationPlan?: RationPlan | null;
 };
 
-const BASE_JOBS: readonly Job[] = ['gathering', 'hunting', 'wood', 'building'];
+const BASE_JOBS: readonly Job[] = ['gathering', 'hunting', 'wood', 'stone', 'building'];
 
 export function emptyModifiers(): ColonyModifiers {
   return {

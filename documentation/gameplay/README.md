@@ -18,11 +18,12 @@ Une partie va de la fin de l’été au premier jour du printemps. Le joueur aff
 - Sprint d’architecture des systèmes : [sprint-architecture-systemes.md](sprint-architecture-systemes.md) (`MAS` livré).
 - Sélection dans la vallée : [selection.md](selection.md). Sprint : [sprint-selection.md](sprint-selection.md) (`SEL` livré, contour d’un pixel d’écran et survol).
 - Modèle de données par contrats et instances : [modele-donnees.md](modele-donnees.md). Sprint : [sprint-modele-donnees.md](sprint-modele-donnees.md) (`MOD` livré).
+- Placement libre, gisements et entrepôt primitif : [placement-gisements.md](placement-gisements.md). Sprint : [sprint-placement-gisements.md](sprint-placement-gisements.md) (`PLG` livré).
 
 ## Plus tard
 
 - Étape 3 : scénario et lore, une fois la boucle jouable.
-- Sauvegarde, liens familiaux, territoire : idées consignées, hors de cette maquette.
+- Sauvegarde, liens familiaux, zone de déboisement dessinée : idées consignées, hors de cette passe.
 - Santé complète : travail excessif, nourriture avariée ou trop peu diversifiée, environnement, maladies. Consigné, hors règle figée de cette maquette.
 
 ## Rendu

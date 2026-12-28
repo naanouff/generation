@@ -14,6 +14,7 @@ import { RESOURCE_DEFS, type ResourceId } from '../model/resources';
 import { isStorageArchetype, structureDef } from '../model/structures';
 import { eatRations, workYield } from './needs';
 import { rngInt, type Rng } from '../rng';
+import { stepHarvesting } from './harvesting';
 
 export function gatheringYield(season: Season): number {
   if (season === 'lateSummer') return BALANCE.gatherSummer;
@@ -60,13 +61,16 @@ export function estimateJobDailyGain(colony: Colony, job: Job): number {
     const snow = season === 'winter' || modifiers.weatherOverride === 'snow';
     return woodYield(snow) * yieldSum;
   }
+  if (job === 'stone') {
+    const snow = season === 'winter' || modifiers.weatherOverride === 'snow';
+    return (snow ? BALANCE.stoneYieldSnow : BALANCE.stoneYield) * yieldSum;
+  }
   if (job === 'drying') return dryerBatch(colony) * yieldSum;
   return yieldSum;
 }
 
-export function gather(colony: Colony, season: Season): Colony {
-  const gained = gatheringYield(season) * assignedYield(colony, 'gathering');
-  return addStock(colony, 'fresh', gained);
+export function gather(colony: Colony, _season: Season): Colony {
+  return stepHarvesting(colony, 1);
 }
 
 export function hunt(colony: Colony, season: Season, blocked: boolean): Colony {
@@ -81,9 +85,8 @@ export function hunt(colony: Colony, season: Season, blocked: boolean): Colony {
   return addStock({ ...colony, rng }, 'fresh', gained);
 }
 
-export function chopWood(colony: Colony, snow: boolean): Colony {
-  const gained = woodYield(snow) * assignedYield(colony, 'wood');
-  return addStock(colony, 'wood', gained);
+export function chopWood(colony: Colony, _snow: boolean): Colony {
+  return colony;
 }
 
 export function dry(colony: Colony): Colony {

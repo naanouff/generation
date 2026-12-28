@@ -13,6 +13,7 @@ import type { CameraPreset } from './camera';
 import type { Colony } from '../game/colony';
 import { colonyView } from '../gameView/colonyView';
 import type { SelectionTarget } from '../gameView/selection';
+import type { BuildDraft } from '../gameView/buildPlacement';
 import {
   applySkyClockMode,
   createSkyClock,
@@ -31,7 +32,7 @@ import {
 import type { NavDebugFlags } from './navDebug';
 import { followColonyScene } from './scene/colonySceneAdapter';
 import { syncSelectionOutlines } from './scene/selectionOutline';
-import { canvasClickPoint, pickValleyTarget, type ScreenPoint } from './scene/valleyPick';
+import { canvasClickPoint, pickValleyTarget, raycastValleyTerrain, type ScreenPoint } from './scene/valleyPick';
 import { loadValleyShaderGraphs } from './scene/shaderGraphs';
 import {
   clampValleyCamera,
@@ -71,6 +72,7 @@ export class ValleyProject extends LitAbstractProject {
   private indoor = new Map<string, boolean>();
   private selected: SelectionTarget | null = null;
   private hovered: SelectionTarget | null = null;
+  private draft: (BuildDraft & { valid: boolean }) | null = null;
   private decalOutput: DecalSystemOutput | null = null;
 
   constructor() {
@@ -233,6 +235,12 @@ export class ValleyProject extends LitAbstractProject {
         navRuntime: this.navRuntime,
         resourceManager: this.env.resourceManager,
         weatherPrecip: this.scene.weatherPrecip,
+        resourceNodes: this.scene.resourceNodes,
+        dynamicStructures: this.scene.dynamicStructures,
+        valleyTrees: this.scene.valleyTrees,
+        scene: this.scene.scene,
+        device: this.env.engine!.webGPUContext.device,
+        draft: this.draft,
       },
       colony
     );
@@ -244,6 +252,15 @@ export class ValleyProject extends LitAbstractProject {
 
   public setHover(target: SelectionTarget | null): void {
     this.hovered = target;
+  }
+
+  public setBuildDraft(draft: (BuildDraft & { valid: boolean }) | null): void {
+    this.draft = draft;
+  }
+
+  public raycastGround(canvas: HTMLCanvasElement, click: { x: number; y: number }): { x: number; z: number } | null {
+    if (!this.scene || !this.env.engine) return null;
+    return raycastValleyTerrain(this.env.engine, canvas, this.scene.field, click);
   }
 
   public pickAt(canvas: HTMLCanvasElement, colony: Colony, click: ScreenPoint): SelectionTarget | null {

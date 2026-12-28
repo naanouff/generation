@@ -6,6 +6,13 @@ import { distanceToRiver } from '../src/mocup/blockout/valleyHeight';
 import { RIVER } from '../src/mocup/layout';
 
 describe('valley trees', () => {
+  it('selects the winter broadleaf model in winter and keeps the fir evergreen', () => {
+    expect(treeModel('broadleaf', 'winter').url).toBe('/models/r8-v12-arbre-hiver.glb');
+    expect(treeModel('broadleaf', 'lateSummer').url).toBe('/models/r8-v1-arbre.glb');
+    expect(treeModel('broadleaf', 'spring').url).toBe('/models/r8-v1-arbre.glb');
+    expect(treeModel('fir', 'winter').url).toBe('/models/r8-v8-sapin.glb');
+  });
+
   it('adds the fir as a second tree type beside the broadleaf', () => {
     const trees = collectValleyTrees();
 

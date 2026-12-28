@@ -38,6 +38,22 @@ describe('valley pick gestures', () => {
     expect(hit).toBe('hut:0');
   });
 
+  it('selects a resource node when the click lands on its body, beyond the old center radius', () => {
+    const hit = pickNearestProjected(
+      { x: 100, y: 40 },
+      [
+        {
+          id: 'node:wild_carrot:0',
+          x: 100,
+          y: 80,
+          box: { minX: 78, minY: 36, maxX: 122, maxY: 96 },
+        },
+        { id: 'fire', x: 180, y: 90 },
+      ]
+    );
+    expect(hit).toBe('node:wild_carrot:0');
+  });
+
   it('keeps an inhabitant selectable in front of a hut', () => {
     const hit = pickNearestProjected(
       { x: 108, y: 100 },

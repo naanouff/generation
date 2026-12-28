@@ -5,7 +5,7 @@ import {
   rockModel,
 } from './propModels';
 import { spawnMesh } from './spawn';
-import { collectValleyRocks, spawnValleyTrees } from './valleyTrees';
+import { collectValleyRocks, spawnValleyTrees, type ValleyTreeHandle } from './valleyTrees';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 export async function buildTreesAndRocks(
@@ -14,8 +14,8 @@ export async function buildTreesAndRocks(
   resourceManager: ResourceManager,
   device: GPUDevice,
   field: ValleyHeightfield
-): Promise<void> {
-  await spawnValleyTrees(scene, world, resourceManager, device, field);
+): Promise<ValleyTreeHandle> {
+  const trees = await spawnValleyTrees(scene, world, resourceManager, device, field);
 
   const rock = await loadUploadedProp(resourceManager, device, rockModel());
   const rockWidth = Math.max(rock.parsed.max[0] - rock.parsed.min[0], 1e-5);
@@ -40,4 +40,5 @@ export async function buildTreesAndRocks(
       scale: [pose.scale, pose.scale, pose.scale],
     });
   });
+  return trees;
 }

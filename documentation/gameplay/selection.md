@@ -7,12 +7,12 @@
 **Architecture :** [architecture-systemes.md](architecture-systemes.md)  
 **Dossier :** [README.md](README.md)
 
-La saison se joue, et `MGP-6` dit que la boucle reste trop contemplative. Aujourd’hui le camp se regarde ; les commandes partent du HUD. Cette passe rend la vallée cliquable : un habitant, un bâtiment ou un poste se sélectionne, montre sa fiche, et propose l’action déjà connue du camp.
+La saison se joue, et `MGP-6` dit que la boucle reste trop contemplative. La vallée est cliquable : un habitant, un bâtiment, un poste ou un gisement se sélectionne, montre sa fiche, et propose l’action déjà connue du camp.
 
 ## Décisions
 
 - Une seule cible à la fois.
-- Cibles de cette passe : habitants, bâtiments, postes de travail.
+- Cibles : habitants, bâtiments, postes de travail, gisements.
 - La fiche s’ouvre, et l’action du camp se fait depuis cette fiche.
 - L’affectation reste par nombre de personnes par poste. Sélectionner Awa ne l’envoie pas nommément à un poste.
 - Les tas de bois et de nourriture restent lisibles dans la barre du haut. Leur sélection attend une passe suivante.
@@ -28,15 +28,17 @@ La saison se joue, et `MGP-6` dit que la boucle reste trop contemplative. Aujour
 | Id | Famille | Quand elle existe | Fiche | Action |
 | -- | ------- | ----------------- | ----- | ------ |
 | `agent:<id>` | Habitant | vivant et visible | nom, âge, faim, froid, santé, température ressentie, poste, activité | s’il a un poste, ouvrir ce poste |
-| `hut:0` `hut:1` `hut:2` | Bâtiment | hutte debout, ou emplacement vide pour `hut:2` | places, occupants, chaleur de hutte | sur l’emplacement vide, lancer le chantier si `canBuild` |
-| `dryer` | Bâtiment | séchoir debout, ou emplacement vide | poste débloqué, coût | sur l’emplacement vide, lancer le chantier si `canBuild` |
+| `hut:0` `hut:1` … | Bâtiment | hutte debout | places, occupants, chaleur de hutte | aucune |
+| `dryer` | Bâtiment | séchoir debout | poste débloqué | aucune |
+| `warehouse` | Bâtiment | entrepôt debout | capacité, coût | aucune |
 | `site` | Bâtiment | chantier ouvert | type, avancement, bois déjà réservé | aucune ; la fiche lit l’avancement |
 | `fire` | Bâtiment | toujours | bois du jour, rayon de chaleur | aucune |
 | `post:<job>` | Poste | poste débloqué, ou encore fermé pour le séchoir | personnes affectées, gain estimé, bloqué ou fermé | `+` / `−` comme dans le HUD |
+| `node:<kind>:<index>` | Gisement | gisement encore sélectionnable | restant / max, contrat de repousse | **Cibler en priorité** |
 
 Un habitant logé, caché dans sa hutte la nuit, se sélectionne par la hutte. Un mort n’est plus une cible. Un poste encore fermé se lit et refuse l’affectation. Un poste bloqué par le coup de froid se lit et refuse l’ajout.
 
-Un clic sur le sol vide désélectionne. Un glisser de caméra ne sélectionne pas. Le seuil clic / orbite se juge en pixels de déplacement du pointeur. Le picking d’une hutte suit le volume projeté du bâtiment, pas un petit rayon autour de son centre.
+Un clic sur le sol vide désélectionne. Un glisser de caméra ne sélectionne pas. Le seuil clic / orbite se juge en pixels de déplacement du pointeur. Le picking d’une hutte ou d’un gisement suit le volume projeté, pas un petit rayon autour de son centre.
 
 ## Commandes
 
@@ -60,5 +62,4 @@ La projection `selectInspectView(colony, target)` vit dans `src/gameView/`. Elle
 
 - Sélection des tas de stock.
 - Sélection multiple, rectangle, ordres individuels.
-- Placement libre.
 - Nouveaux bâtiments, nouveaux postes, santé détaillée.

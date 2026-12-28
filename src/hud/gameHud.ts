@@ -12,6 +12,7 @@ const JOB_LABELS: Record<Job, string> = {
   gathering: 'Cueillette',
   hunting: 'Chasse',
   wood: 'Bois',
+  stone: 'Pierre',
   drying: 'Séchoir',
   building: 'Construction',
 };
@@ -20,6 +21,7 @@ const JOB_ICONS: Record<Job, string> = {
   gathering: 'leaf',
   hunting: 'crosshair',
   wood: 'axe',
+  stone: 'mountain',
   drying: 'wind',
   building: 'hammer',
 };
@@ -40,16 +42,19 @@ const AGE_LABELS = {
 const BUILD_ICONS: Record<string, string> = {
   hut: 'house',
   dryer: 'package',
+  warehouse: 'warehouse',
 };
 
 const BUILD_LABELS: Record<string, string> = {
   hut: 'Hutte',
   dryer: 'Séchoir',
+  warehouse: 'Entrepôt',
 };
 
 export function mountGameHud(
   onCommand: (command: GameCommand) => void,
-  onSelection: (target: SelectionTarget | null) => void = () => undefined
+  onSelection: (target: SelectionTarget | null) => void = () => undefined,
+  onBuildDraft: (kind: string) => void = (kind) => onCommand({ type: 'build', kind })
 ): GameHud {
   const root = required<HTMLElement>('#game-hud');
   const season = required<HTMLElement>('#hud-season');
@@ -60,6 +65,7 @@ export function mountGameHud(
   const fresh = required<HTMLElement>('#hud-fresh');
   const dried = required<HTMLElement>('#hud-dried');
   const wood = required<HTMLElement>('#hud-wood');
+  const stone = required<HTMLElement>('#hud-stone');
   const jobs = required<HTMLElement>('#hud-jobs');
   const people = required<HTMLElement>('#hud-people');
   const build = required<HTMLElement>('#hud-build');
@@ -117,9 +123,10 @@ export function mountGameHud(
       hour.textContent = view.hourLabel;
       temp.textContent = `${Math.round(view.outdoorTempC)}°`;
       temp.parentElement?.setAttribute('title', `Dehors ${Math.round(view.outdoorTempC)} °C`);
-      fresh.textContent = formatQty(view.stocks.fresh);
-      dried.textContent = formatQty(view.stocks.dried);
-      wood.textContent = formatQty(view.stocks.wood);
+      wood.textContent = `${formatQty(view.stocks.wood)} / ${formatQty(view.capacities.wood)}`;
+      stone.textContent = `${formatQty(view.stocks.stone)} / ${formatQty(view.capacities.stone)}`;
+      fresh.textContent = `${formatQty(view.stocks.fresh)} / ${formatQty(view.capacities.fresh)}`;
+      dried.textContent = `${formatQty(view.stocks.dried)} / ${formatQty(view.capacities.dried)}`;
 
       root.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((button) => {
         const speed = Number(button.dataset.speed);
@@ -150,7 +157,7 @@ export function mountGameHud(
       const buildKey = view.buildings.map((building) => `${building.kind}:${building.canBuild}:${building.woodCost}`).join('|');
       if (buildKey !== lastBuild) {
         lastBuild = buildKey;
-        build.replaceChildren(...view.buildings.map((building) => buildButton(building, onCommand)));
+        build.replaceChildren(...view.buildings.map((building) => buildButton(building, onBuildDraft)));
         paintIcons(build);
       }
 
@@ -252,17 +259,22 @@ function jobRow(job: HudView['jobs'][number], onCommand: (command: GameCommand) 
 
 function buildButton(
   building: HudView['buildings'][number],
-  onCommand: (command: GameCommand) => void
+  onBuildDraft: (kind: string) => void
 ): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'hud-btn w-full justify-start gap-1.5 px-2';
   const label = BUILD_LABELS[building.kind] ?? building.kind;
-  button.title = `${label} · ${building.woodCost} bois · ${building.points} pts`;
+  const stone = building.stoneCost > 0 ? ` · ${building.stoneCost} pierre` : '';
+  button.title = `${label} · ${building.woodCost} bois${stone} · ${building.points} pts`;
   button.setAttribute('aria-label', button.title);
-  button.innerHTML = `${iconMarkup(BUILD_ICONS[building.kind] ?? 'hammer')}<span class="inline-flex items-center gap-0.5">${iconMarkup('tree-pine', 'size-3.5')}${building.woodCost}</span><span class="text-ink/70">${building.points}</span>`;
+  button.innerHTML = `${iconMarkup(BUILD_ICONS[building.kind] ?? 'hammer')}<span class="inline-flex items-center gap-0.5">${iconMarkup('tree-pine', 'size-3.5')}${building.woodCost}</span>${
+    building.stoneCost > 0
+      ? `<span class="inline-flex items-center gap-0.5">${iconMarkup('mountain', 'size-3.5')}${building.stoneCost}</span>`
+      : ''
+  }<span class="text-ink/70">${building.points}</span>`;
   button.disabled = !building.canBuild;
-  button.addEventListener('click', () => onCommand({ type: 'build', kind: building.kind }));
+  button.addEventListener('click', () => onBuildDraft(building.kind));
   return button;
 }
 
@@ -306,8 +318,10 @@ function inspectTitle(view: InspectView): string {
   if (view.kind === 'agent') return view.name;
   if (view.kind === 'hut') return view.standing ? `Hutte ${view.index + 1}` : 'Emplacement de hutte';
   if (view.kind === 'dryer') return view.standing ? 'Séchoir' : 'Emplacement de séchoir';
-  if (view.kind === 'site') return view.building === 'hut' ? 'Chantier de hutte' : 'Chantier de séchoir';
+  if (view.kind === 'warehouse') return 'Entrepôt';
+  if (view.kind === 'site') return `Chantier · ${BUILD_LABELS[view.building] ?? view.building}`;
   if (view.kind === 'fire') return 'Feu';
+  if (view.kind === 'node') return view.label;
   return JOB_LABELS[view.job];
 }
 
@@ -332,8 +346,14 @@ function inspectLines(view: InspectView): string[] {
     if (!view.standing) return [`${view.woodCost} bois · ${view.points} pts`];
     return ['Poste de séchage ouvert'];
   }
+  if (view.kind === 'warehouse') {
+    return [`Capacité ${view.capacity}`, `${view.woodCost} bois · ${view.stoneCost} pierre`];
+  }
   if (view.kind === 'site') {
     return [`Avancement ${Math.round(view.progress * 100)} %`, `${view.woodReserved} bois réservés`];
+  }
+  if (view.kind === 'node') {
+    return [`${formatQty(view.remaining)} / ${view.maxAmount} · ${view.label}`, view.hint];
   }
   if (view.kind === 'fire') {
     return [
@@ -373,6 +393,12 @@ function inspectButtons(
     const button = actionButton('Construire', 'hammer');
     button.disabled = !view.canBuild;
     button.addEventListener('click', () => onCommand({ type: 'build', kind: 'dryer' }));
+    return [button];
+  }
+  if (view.kind === 'node') {
+    const button = actionButton('Cibler en priorité', 'crosshair');
+    button.disabled = !view.canPrioritize;
+    button.addEventListener('click', () => onCommand({ type: 'prioritizeNode', nodeId: view.id }));
     return [button];
   }
   if (view.kind === 'post') {

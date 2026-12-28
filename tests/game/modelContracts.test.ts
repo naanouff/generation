@@ -44,7 +44,7 @@ describe('game data model contracts', () => {
 
     expect(isStorageArchetype(woodPile)).toBe(true);
     expect(woodPile.storage?.acceptedResources).toEqual(['wood']);
-    expect(woodPile.storage?.capacity).toBeNull();
+    expect(woodPile.storage?.capacity).toBe(45);
   });
 
   it('reads resource spoil, ration value, and age work yield from the static catalogue', () => {
@@ -62,7 +62,7 @@ describe('game data model contracts', () => {
     registerStructureDef({
       kind: 'longhouse',
       housing: { capacity: 5, heatBonusC: 14 },
-      constructible: { cost: { wood: 20 }, buildPoints: 6, maxCount: 1 },
+      constructible: { cost: { wood: 20 }, buildPoints: 6, maxCount: 1, footprintRadius: 2 },
     });
 
     const def = STRUCTURE_DEFS.longhouse!;
@@ -78,20 +78,20 @@ describe('game data model contracts', () => {
     expect(ids).toEqual([
       'hut:0',
       'hut:1',
-      'hut:2',
-      'dryer',
       'fire',
       'post:gathering',
       'post:hunting',
       'post:wood',
+      'post:stone',
       'post:drying',
       'post:building',
       'storage:wood',
       'storage:food',
+      'storage:stone',
     ]);
     expect(structures.find((structure) => structure.id === 'hut:0')?.state).toBe('standing');
-    expect(structures.find((structure) => structure.id === 'hut:2')?.state).toBe('plot');
-    expect(structures.find((structure) => structure.id === 'dryer')?.state).toBe('plot');
+    expect(structures.find((structure) => structure.id === 'hut:2')).toBeUndefined();
+    expect(structures.find((structure) => structure.id === 'dryer')).toBeUndefined();
     expect(structures.find((structure) => structure.id === 'fire')?.lit).toBe(true);
     expect(structures.find((structure) => structure.id === 'storage:wood')?.stored?.wood).toBe(
       BALANCE.startWood

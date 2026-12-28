@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
 import { assignJob, createColony, withDryerBuilt, withStandingHuts } from '../../src/game/colony';
 import { applyCommand } from '../../src/game/step';
+import { setPlacementTerrain } from '../../src/game/systems/placement';
 import {
   isTargetSelectable,
   selectInspectView,
@@ -9,19 +10,24 @@ import {
   targetId,
 } from '../../src/gameView/selection';
 
+const hutPose = { x: -7.5, z: -8.5, yaw: 0 };
+
 describe('valley selection targets', () => {
-  it('maps a living visible inhabitant, a standing hut, a job post, and an empty build plot, and ignores a dead inhabitant', () => {
+  it('maps a living visible inhabitant, a standing hut, a job post, and a resource node, and ignores a dead inhabitant', () => {
     const colony = createColony(1);
     const targets = selectableTargets({ ...colony, hour: 10 });
     const ids = targets.map(targetId);
+    const nodeId = colony.resourceNodes[0]!.id;
 
     expect(ids).toContain('agent:awa');
     expect(ids).toContain('hut:0');
-    expect(ids).toContain('hut:2');
-    expect(ids).toContain('dryer');
+    expect(ids).toContain(nodeId);
     expect(ids).toContain('fire');
     expect(ids).toContain('post:gathering');
     expect(ids).toContain('post:drying');
+    expect(ids).toContain('post:stone');
+    expect(ids).not.toContain('hut:2');
+    expect(ids).not.toContain('dryer');
     expect(ids).not.toContain('site');
 
     const dead = {
@@ -50,8 +56,13 @@ describe('valley selection targets', () => {
     expect(selectableTargets(colony).map(targetId)).toContain('agent:lina');
   });
 
-  it('selects the open site instead of the empty plot while a hut is under construction', () => {
-    const colony = applyCommand(createColony(1), { type: 'build', kind: 'hut' });
+  it('selects the open site after a hut is placed on free ground', () => {
+    setPlacementTerrain({
+      heightAt: () => 1,
+      riverDistance: () => 20,
+      onCampBank: () => true,
+    });
+    const colony = applyCommand(createColony(1), { type: 'build', kind: 'hut', ...hutPose });
     const ids = selectableTargets({ ...colony, hour: 10 }).map(targetId);
 
     expect(ids).toContain('site');
@@ -60,7 +71,7 @@ describe('valley selection targets', () => {
 });
 
 describe('inspect view projection', () => {
-  it('projects agent gauges, building places or site progress, and post assignment without a DOM', () => {
+  it('projects agent gauges, building places or site progress, node remaining, and post assignment without a DOM', () => {
     let colony = assignJob(createColony(2), 'gathering', 1);
     colony = { ...colony, hour: 10 };
     const agent = selectInspectView(colony, { kind: 'agent', id: 'awa' });
@@ -81,12 +92,13 @@ describe('inspect view projection', () => {
       expect(hut.warmthC).toBe(BALANCE.hutWarmthC);
     }
 
-    const plot = selectInspectView(colony, { kind: 'hut', index: 2 });
-    expect(plot?.kind).toBe('hut');
-    if (plot?.kind === 'hut') {
-      expect(plot.standing).toBe(false);
-      expect(plot.canBuild).toBe(true);
-      expect(plot.woodCost).toBe(BALANCE.hutWood);
+    const node = colony.resourceNodes.find((entry) => entry.kind === 'broadleaf_tree')!;
+    const inspectNode = selectInspectView(colony, { kind: 'node', id: node.id });
+    expect(inspectNode?.kind).toBe('node');
+    if (inspectNode?.kind === 'node') {
+      expect(inspectNode.remaining).toBe(15);
+      expect(inspectNode.maxAmount).toBe(15);
+      expect(inspectNode.canPrioritize).toBe(true);
     }
 
     const fire = selectInspectView(colony, { kind: 'fire' });
@@ -104,7 +116,12 @@ describe('inspect view projection', () => {
       expect(post.canIncrement).toBe(true);
     }
 
-    const building = applyCommand(colony, { type: 'build', kind: 'hut' });
+    setPlacementTerrain({
+      heightAt: () => 1,
+      riverDistance: () => 20,
+      onCampBank: () => true,
+    });
+    const building = applyCommand(colony, { type: 'build', kind: 'hut', ...hutPose });
     const site = selectInspectView(building, { kind: 'site' });
     expect(site?.kind).toBe('site');
     if (site?.kind === 'site') {
@@ -151,11 +168,10 @@ describe('inspect view projection', () => {
       expect(blocked.canIncrement).toBe(false);
     }
 
-    const plot = selectInspectView(createColony(3), { kind: 'dryer' });
-    expect(plot?.kind).toBe('dryer');
-    if (plot?.kind === 'dryer') {
-      expect(plot.standing).toBe(false);
-      expect(plot.canBuild).toBe(true);
+    const dryer = selectInspectView(withDryerBuilt(createColony(3)), { kind: 'dryer' });
+    expect(dryer?.kind).toBe('dryer');
+    if (dryer?.kind === 'dryer') {
+      expect(dryer.standing).toBe(true);
     }
   });
 });

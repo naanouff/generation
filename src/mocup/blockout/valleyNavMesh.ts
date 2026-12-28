@@ -1,4 +1,8 @@
 import { TriangleNavMesh } from '@naanouff/w3dts-navmesh';
+import type { Colony } from '../../game/colony';
+import { RESOURCE_NODE_DEFS } from '../../game/model/resourceNodes';
+import { createValleyResourceNodes } from '../../game/model/valleyNodesPreset';
+import { structureDef } from '../../game/model/structures';
 import { CAMP, RIVER } from '../layout';
 import { collectMeadowScatter } from './meadowScatter';
 import { sampleRiverHit } from './valleyElevation';
@@ -6,7 +10,7 @@ import { bakeValley, sampleValleyHeight, type ValleyHeightfield } from './valley
 import { collectValleyRocks } from './valleyTrees';
 
 export const CAMP_NAV_MESH_KEY = 'valley-camp';
-export const CAMP_NAV_RADIUS = 16;
+export const CAMP_NAV_RADIUS = 30;
 export const CAMP_NAV_STEP = 0.25;
 export const CAMP_AGENT_RADIUS = 0.49;
 
@@ -15,6 +19,7 @@ const FIRE_RADIUS = 0.85;
 const HUT_FOOTPRINTS = [1.99, 2.27, 2.26] as const;
 const WOOD_STOCK_RADIUS = 0.87;
 const FOOD_STOCK_RADIUS = 0.53;
+const STONE_STOCK_RADIUS = 0.7;
 const BUSH_RADIUS = 0.62;
 
 export type CampNavMeshBake = {
@@ -30,6 +35,7 @@ type CampObstacle = {
 
 let cachedBushes: CampObstacle[] | null = null;
 let cachedMesh: TriangleNavMesh | null = null;
+let activeObstacles: CampObstacle[] = defaultHarvestObstacles();
 
 export function isCampWalkable(x: number, z: number): boolean {
   if (Math.hypot(x, z) > CAMP_NAV_RADIUS - CAMP_AGENT_RADIUS) return false;
@@ -45,12 +51,18 @@ export function isCampWalkable(x: number, z: number): boolean {
   if (Math.hypot(x - CAMP.foodStock.x, z - CAMP.foodStock.z) < FOOD_STOCK_RADIUS + CAMP_AGENT_RADIUS) {
     return false;
   }
+  if (Math.hypot(x - CAMP.stoneStock.x, z - CAMP.stoneStock.z) < STONE_STOCK_RADIUS + CAMP_AGENT_RADIUS) {
+    return false;
+  }
   for (const rock of collectValleyRocks()) {
     const radius = Math.max(rock.sx, rock.sz) * rock.scale * 0.5 + CAMP_AGENT_RADIUS;
     if (Math.hypot(x - rock.x, z - rock.z) < radius) return false;
   }
   for (const bush of campBushes()) {
     if (Math.hypot(x - bush.x, z - bush.z) < bush.radius) return false;
+  }
+  for (const obstacle of activeObstacles) {
+    if (Math.hypot(x - obstacle.x, z - obstacle.z) < obstacle.radius) return false;
   }
   return true;
 }
@@ -79,7 +91,9 @@ export function nearestCampNavPoint(x: number, z: number): { x: number; z: numbe
   return { x: CAMP.inhabitants[0]!.x, z: CAMP.inhabitants[0]!.z };
 }
 
-export function bakeCampNavMesh(field: ValleyHeightfield): CampNavMeshBake {
+export function bakeCampNavMesh(field: ValleyHeightfield, colony?: Colony): CampNavMeshBake {
+  activeObstacles = colony ? obstaclesFromColony(colony) : defaultHarvestObstacles();
+  cachedMesh = null;
   const min = -CAMP_NAV_RADIUS;
   const steps = Math.round((CAMP_NAV_RADIUS * 2) / CAMP_NAV_STEP);
   const stride = steps + 1;
@@ -105,10 +119,58 @@ export function bakeCampNavMesh(field: ValleyHeightfield): CampNavMeshBake {
     }
   }
 
-  return {
+  const bake = {
     vertices: Float32Array.from(positions),
     indices: Uint32Array.from(indices),
   };
+  cachedMesh = new TriangleNavMesh(bake.vertices, bake.indices);
+  return bake;
+}
+
+export function navObstacleKey(colony: Colony): string {
+  const nodes = colony.resourceNodes
+    .filter((node) => node.kind.includes('tree') || node.kind.includes('stone'))
+    .map((node) => node.id)
+    .join(',');
+  const builds = colony.structures
+    .filter((structure) => structure.state === 'standing' || structure.state === 'site')
+    .map((structure) => `${structure.id}:${structure.state}`)
+    .join(',');
+  return `${nodes}|${builds}`;
+}
+
+function defaultHarvestObstacles(): CampObstacle[] {
+  return createValleyResourceNodes()
+    .filter((node) => node.kind.includes('tree') || node.kind.includes('stone'))
+    .map((node) => ({
+      x: node.position.x,
+      z: node.position.z,
+      radius: RESOURCE_NODE_DEFS[node.kind].footprintRadius + CAMP_AGENT_RADIUS,
+    }));
+}
+
+function obstaclesFromColony(colony: Colony): CampObstacle[] {
+  const nodes = colony.resourceNodes
+    .filter((node) => node.kind.includes('tree') || node.kind.includes('stone'))
+    .map((node) => ({
+      x: node.position.x,
+      z: node.position.z,
+      radius: RESOURCE_NODE_DEFS[node.kind].footprintRadius + CAMP_AGENT_RADIUS,
+    }));
+  const builds = colony.structures
+    .filter(
+      (structure) =>
+        (structure.state === 'standing' || structure.state === 'site') &&
+        (structure.kind === 'hut' || structure.kind === 'dryer' || structure.kind === 'warehouse') &&
+        structure.id !== 'hut:0' &&
+        structure.id !== 'hut:1'
+    )
+    .map((structure) => ({
+      x: structure.position.x,
+      z: structure.position.z,
+      radius: (structureDef(structure.kind)?.constructible?.footprintRadius ?? 1.6) + CAMP_AGENT_RADIUS,
+    }));
+  return [...nodes, ...builds];
 }
 
 function campBushes(): CampObstacle[] {

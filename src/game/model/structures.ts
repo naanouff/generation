@@ -9,7 +9,8 @@ export type StructureState = 'plot' | 'site' | 'standing';
 export interface ConstructibleContract {
   readonly cost: Partial<ResourceAmounts>;
   readonly buildPoints: number;
-  readonly maxCount: number;
+  readonly maxCount: number | null;
+  readonly footprintRadius: number;
 }
 
 export interface HousingContract {
@@ -79,7 +80,8 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
     constructible: {
       cost: { wood: BALANCE.hutWood },
       buildPoints: BALANCE.hutPoints,
-      maxCount: BALANCE.maxHuts,
+      maxCount: null,
+      footprintRadius: 2.3,
     },
     housing: {
       capacity: BALANCE.hutPlaces,
@@ -107,7 +109,8 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
     constructible: {
       cost: { wood: BALANCE.dryerWood },
       buildPoints: BALANCE.dryerPoints,
-      maxCount: 1,
+      maxCount: null,
+      footprintRadius: 1.6,
     },
     workshop: {
       job: 'drying',
@@ -119,16 +122,31 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
       },
     },
   },
+  warehouse: {
+    kind: 'warehouse',
+    constructible: {
+      cost: { wood: BALANCE.warehouseWood, stone: BALANCE.warehouseStone },
+      buildPoints: BALANCE.warehousePoints,
+      maxCount: null,
+      footprintRadius: 2.6,
+    },
+    storage: {
+      acceptedResources: ['wood', 'stone', 'fresh', 'dried'],
+      capacity: BALANCE.warehouseCapacity,
+      spoilFactor: BALANCE.warehouseSpoilFactor,
+    },
+  },
   gathering_post: workshopPost('gathering_post', 'gathering'),
   hunting_post: workshopPost('hunting_post', 'hunting'),
   wood_post: workshopPost('wood_post', 'wood'),
+  stone_post: workshopPost('stone_post', 'stone'),
   drying_post: workshopPost('drying_post', 'drying'),
   building_post: workshopPost('building_post', 'building'),
   wood_pile: {
     kind: 'wood_pile',
     storage: {
       acceptedResources: ['wood'],
-      capacity: null,
+      capacity: BALANCE.woodPileCapacity,
       spoilFactor: 1,
     },
   },
@@ -136,7 +154,15 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
     kind: 'food_cache',
     storage: {
       acceptedResources: ['fresh', 'dried'],
-      capacity: null,
+      capacity: BALANCE.foodCacheCapacity,
+      spoilFactor: 1,
+    },
+  },
+  stone_pile: {
+    kind: 'stone_pile',
+    storage: {
+      acceptedResources: ['stone'],
+      capacity: BALANCE.stonePileCapacity,
       spoilFactor: 1,
     },
   },
