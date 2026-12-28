@@ -1,17 +1,8 @@
 import type { GameCommand } from '../game/step';
-import type { Job } from '../game/colony';
+import { JOB_LABELS } from '../gameView/jobLabels';
 import type { InspectView, SelectionTarget } from '../gameView/selection';
 import { iconMarkup } from './icons';
 import { siteCancelCommand } from './draftHud';
-
-const JOB_LABELS: Record<Job, string> = {
-  gathering: 'Cueillette',
-  hunting: 'Chasse',
-  wood: 'Bois',
-  stone: 'Pierre',
-  drying: 'Séchoir',
-  building: 'Construction',
-};
 
 const AGE_LABELS = {
   adult: 'adulte',

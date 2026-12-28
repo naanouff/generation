@@ -128,7 +128,7 @@ Un clic dans la vallée sélectionne un habitant, un bâtiment, un poste ou un g
 
 ## Ce que la vallée montre
 
-- Le jour, un habitant affecté marche vers son gisement, son chantier ou sa marque de poste. La chasse reste un rendement de poste. Un repère de couleur au-dessus de lui dit le poste : cueillette, chasse, bois, pierre, séchoir, construction.
+- Le jour, un habitant affecté marche vers son gisement, son chantier ou sa marque de poste. La chasse reste un rendement de poste. L’icône Lucide du poste, teintée, dit le poste : cueillette, chasse, bois, pierre, séchoir, construction. Le survol ou la sélection ouvre une mini-fiche : nom et action en cours.
 - La nuit, un habitant logé marche vers la porte de sa hutte, disparaît en arrivant, et ressort de cette porte le matin. Sans place, il reste visible près du feu.
 - Les tas de bois, de nourriture et de pierre changent d’échelle avec le stock.
 - Un chantier montre le fantôme du bâtiment, à taille réelle. Un masque monte du bas vers le haut avec l’avancement, puis le GLB `r8` reste une fois le bâtiment fini.
@@ -151,7 +151,7 @@ La maquette est bonne si :
 
 ## Placement libre et gisements
 
-Le sprint `PLG` est livré. Le détail est dans [gameplay/placement-gisements.md](gameplay/placement-gisements.md) et [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md). L’orientation via un helper 3D sur la carte et l’annulation de construction sont livrées dans [gameplay/orientation-chantier.md](gameplay/orientation-chantier.md) (sprint [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md), `OCH`). L’usure des chemins par les habitants est spécifiée dans [gameplay/usure-chemins.md](gameplay/usure-chemins.md) (sprint [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md), `TCH`). Les icônes d’activité au-dessus des habitants sont spécifiées dans [gameplay/icones-activite.md](gameplay/icones-activite.md) (sprint [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md), `ICA`).
+Le sprint `PLG` est livré. Le détail est dans [gameplay/placement-gisements.md](gameplay/placement-gisements.md) et [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md). L’orientation via un helper 3D sur la carte et l’annulation de construction sont livrées dans [gameplay/orientation-chantier.md](gameplay/orientation-chantier.md) (sprint [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md), `OCH`). L’usure des chemins par les habitants est spécifiée dans [gameplay/usure-chemins.md](gameplay/usure-chemins.md) (sprint [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md), `TCH`). Les icônes d’activité au-dessus des habitants sont livrées dans [gameplay/icones-activite.md](gameplay/icones-activite.md) (sprint [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md), `ICA`).
 
 La chasse reste un rendement de poste. La zone de déboisement dessinée attend une idée plus tard.
 

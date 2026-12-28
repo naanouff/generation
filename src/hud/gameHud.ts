@@ -1,5 +1,6 @@
 import type { GameCommand } from '../game/step';
-import type { Colony, Job } from '../game/colony';
+import type { Colony } from '../game/colony';
+import { JOB_ICONS, JOB_LABELS } from '../gameView/jobLabels';
 import { selectInspectView, type SelectionTarget } from '../gameView/selection';
 import { iconMarkup, paintIcons } from './icons';
 import { selectHudView, type HudView } from './hudView';
@@ -21,24 +22,6 @@ export type GameHud = {
     draft?: (BuildDraft & { valid: boolean }) | null,
     draftAnchor?: { x: number; y: number } | null
   ) => void;
-};
-
-const JOB_LABELS: Record<Job, string> = {
-  gathering: 'Cueillette',
-  hunting: 'Chasse',
-  wood: 'Bois',
-  stone: 'Pierre',
-  drying: 'Séchoir',
-  building: 'Construction',
-};
-
-const JOB_ICONS: Record<Job, string> = {
-  gathering: 'leaf',
-  hunting: 'crosshair',
-  wood: 'axe',
-  stone: 'mountain',
-  drying: 'wind',
-  building: 'hammer',
 };
 
 const SEASON_ICONS = {

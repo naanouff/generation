@@ -12,6 +12,8 @@ import {
   raycastHorizontalPlane,
   raycastValleyTerrain,
 } from '../../src/mocup/scene/valleyPick';
+import { projectAgentMarkAnchor } from '../../src/mocup/scene/agentMarkAnchor';
+import { CHILD_SCALE } from '../../src/mocup/blockout/inhabitantModels';
 
 describe('valley pick gestures', () => {
   it('treats a short pointer travel as a click, and a longer drag as an orbit', () => {
@@ -133,6 +135,23 @@ describe('valley pick gestures', () => {
       edgeScreen
     );
     expect(picked).toEqual({ kind: 'site' });
+  });
+
+  it('hides an agent mark behind the camera or outside the canvas, and places a child lower than an adult', () => {
+    const viewMatrix = mat4.lookAt(mat4.create(), [0, 18, 28], [0, 0, 0], [0, 1, 0]);
+    const projectionMatrix = mat4.perspectiveZO(mat4.create(), Math.PI / 4, 16 / 9, 0.1, 500);
+    const vp = mat4.multiply(mat4.create(), projectionMatrix, viewMatrix);
+    const adult = projectAgentMarkAnchor(vp, [0, 0, 0], 1, 1600, 900);
+    const child = projectAgentMarkAnchor(vp, [0, 0, 0], CHILD_SCALE, 1600, 900);
+    expect(adult).not.toBeNull();
+    expect(child).not.toBeNull();
+    expect(child!.y).toBeGreaterThan(adult!.y);
+
+    const behind = projectAgentMarkAnchor(vp, [0, 0, 80], 1, 1600, 900);
+    expect(behind).toBeNull();
+
+    const outside = projectAgentMarkAnchor(vp, [400, 0, 0], 1, 1600, 900);
+    expect(outside).toBeNull();
   });
 
   it('raycasts an elevated draft helper plane without slope parallax', () => {

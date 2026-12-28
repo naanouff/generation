@@ -1,5 +1,4 @@
 import { TransformComponent, type ProjectLoadParams, type Scene, type SceneNode, type ShaderGraph, type World } from '@naanouff/w3dts-core';
-import { spawnActivityMarks, type ActivityMarkHandle } from '../blockout/activityMarks';
 import { buildCamp } from '../blockout/camp';
 import { spawnCampFire } from '../blockout/campFire';
 import { spawnCampGhosts, type CampGhostHandle } from '../blockout/campGhost';
@@ -46,7 +45,6 @@ export type ValleySceneHandles = {
   dryerHandle: { node: SceneNode; scale: number };
   campGhost: CampGhostHandle;
   draftHelper: DraftHelperHandle;
-  activityMarks: ActivityMarkHandle;
   selectionMarks: SelectionMarkHandle;
   selectionOutlines: SelectionOutlineHandle;
   inhabitantEntities: number[];
@@ -170,12 +168,6 @@ export async function buildValleyWorld(
     params.engine.webGPUContext.device,
     field
   );
-  const activityMarks = spawnActivityMarks(
-    params.scene,
-    params.world,
-    params.resourceManager,
-    inhabitantEntities.length
-  );
   const selectionMarks = spawnSelectionMarks(
     params.scene,
     params.world,
@@ -214,7 +206,6 @@ export async function buildValleyWorld(
     dryerHandle,
     campGhost,
     draftHelper,
-    activityMarks,
     selectionMarks,
     selectionOutlines,
     inhabitantEntities,

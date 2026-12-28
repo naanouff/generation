@@ -36,6 +36,7 @@ import {
 } from './navRuntime';
 import type { NavDebugFlags } from './navDebug';
 import { followColonyScene } from './scene/colonySceneAdapter';
+import { projectColonyAgentMarks } from './scene/agentMarkAnchor';
 import { syncSelectionOutlines } from './scene/selectionOutline';
 import {
   cameraViewProjection,
@@ -89,6 +90,7 @@ export class ValleyProject extends LitAbstractProject {
   private indoor = new Map<string, boolean>();
   private selected: SelectionTarget | null = null;
   private hovered: SelectionTarget | null = null;
+  private presentedVisible: boolean[] = [];
   private draft: (BuildDraft & { valid: boolean }) | null = null;
   private decalOutput: DecalSystemOutput | null = null;
 
@@ -223,12 +225,13 @@ export class ValleyProject extends LitAbstractProject {
       this.syncHour();
     }
     if (!this.scene || !this.env.resourceManager) {
+      this.presentedVisible = [];
       return;
     }
     const view = colonyView(colony);
     if (this.settings.weather !== view.weather) this.setWeather(view.weather);
     if (this.navRuntime && this.scene.woodHandle && this.scene.foodHandle) {
-      followColonyScene(
+      const followed = followColonyScene(
         {
           world: this.scene.world,
           field: this.scene.field,
@@ -240,7 +243,6 @@ export class ValleyProject extends LitAbstractProject {
           ghost: this.scene.campGhost,
           draftHelper: this.scene.draftHelper,
           indoor: this.indoor,
-          activityMarks: this.scene.activityMarks,
           navRuntime: this.navRuntime,
           resourceManager: this.env.resourceManager,
           weatherPrecip: this.scene.weatherPrecip,
@@ -254,6 +256,7 @@ export class ValleyProject extends LitAbstractProject {
         colony,
         view
       );
+      this.presentedVisible = followed.visible;
     }
     syncSelectionOutlines(
       this.scene.world,
@@ -303,6 +306,22 @@ export class ValleyProject extends LitAbstractProject {
   ): boolean {
     if (!this.scene || !this.env.engine) return false;
     return isClickInsideDraftBody(this.env.engine, canvas, this.scene.field, draft, click);
+  }
+
+  public shownAgents(): readonly boolean[] {
+    return this.presentedVisible;
+  }
+
+  public projectAgentMarkAnchors(canvas: HTMLCanvasElement, colony: Colony): Map<string, ScreenPoint | null> {
+    if (!this.scene || !this.env.engine) return new Map();
+    return projectColonyAgentMarks(
+      this.env.engine,
+      canvas,
+      this.scene.world,
+      colony.people,
+      this.scene.inhabitantEntities,
+      this.presentedVisible
+    );
   }
 
   public projectDraftAnchor(canvas: HTMLCanvasElement): { x: number; y: number } | null {

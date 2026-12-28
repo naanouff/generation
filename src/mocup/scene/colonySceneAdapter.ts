@@ -4,7 +4,6 @@ import type { Colony } from '../../game/colony';
 import { applyValleyPresentation } from '../../gameView/applyValleyPresentation';
 import type { BuildDraft } from '../../gameView/buildPlacement';
 import { colonyView, type ColonyView } from '../../gameView/colonyView';
-import { syncActivityMarks, type ActivityMarkHandle } from '../blockout/activityMarks';
 import type { CampGhostHandle } from '../blockout/campGhost';
 import { syncDraftHelper, type DraftHelperHandle } from '../blockout/draftHelper';
 import type { ValleyHeightfield } from '../blockout/valleyHeight';
@@ -33,7 +32,6 @@ export type ColonySceneHandles = {
   ghost: CampGhostHandle;
   draftHelper: DraftHelperHandle;
   indoor: Map<string, boolean>;
-  activityMarks: ActivityMarkHandle;
   navRuntime: ValleyNavRuntime;
   resourceManager: ResourceManager;
   weatherPrecip: WeatherPrecipHandle | null;
@@ -91,13 +89,5 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
   setValleyWalkSpeed(handles.world, colony.speed, colony.paused);
   handles.weatherPrecip?.setPaused(colony.paused);
   syncDraftHelper(handles.world, handles.field, handles.draftHelper, handles.draft);
-  syncActivityMarks(
-    handles.world,
-    handles.resourceManager,
-    handles.activityMarks,
-    view.people,
-    handles.inhabitantEntities,
-    presented.visible
-  );
-  return view;
+  return { view, visible: presented.visible };
 }

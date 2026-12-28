@@ -1974,3 +1974,22 @@ Validation : `pnpm check` vert, 91 fichiers / 401 tests Vitest verts, `pnpm buil
 ## État après ces échanges
 
 Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. Icônes d’activité `ICA` spécifiées, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Livraison du sprint d’icônes d’activité (`ICA`)
+
+Livraison en TDD de `ICA-1` à `ICA-4` sur `feature/etape-2-gameplay`. Le prisme 3D disparaît. Un travailleur visible porte l’icône Lucide du poste, teintée. Le survol ou la sélection ouvre une mini-fiche : nom et action en cours. `src/game/` reste inchangé. Le portage attend toujours une passe de règle.
+
+Livré :
+
+- vue : `activityMark` porte l’icône ; `selectAgentMarks` et `agentActionCopy` dans `src/gameView/agentMarks.ts` ; `JOB_ICONS` / `JOB_LABELS` extraits dans `src/gameView/jobLabels.ts` ;
+- HUD : `#hud-agent-marks`, `src/hud/agentMarksHud.ts`, `mountain` dans le registre Lucide ;
+- ancre : `src/mocup/scene/agentMarkAnchor.ts`, hauteur de tête selon l’échelle d’âge ;
+- prismes : `src/mocup/blockout/activityMarks.ts` supprimé ; peinture branchée dans `src/main.ts` après `followColony`.
+
+Essai live sous `pnpm dev` : plus de prisme ; pastilles des six postes au zoom camp et à la vue de gestion ; mini-fiche à la sélection et au survol, y compris un enfant inactif sans pastille permanente ; clic qui ouvre encore la fiche ; nuit sans pastille pour les habitants logés ; icône pierre du HUD peinte. La mini-fiche `Nuit · près du feu` reste couverte par le test : en session, les six habitants étaient logés. Chevauchement de pastilles au camp serré, hors règle.
+
+Validation : `pnpm check` vert, 93 fichiers / 410 tests Vitest verts, `pnpm build` vert.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. Icônes d’activité `ICA` livrées. La vallée montre l’icône du poste à la place du repère de couleur. La vallée s’ouvre avec `pnpm dev`.

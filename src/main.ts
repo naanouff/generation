@@ -5,9 +5,12 @@ import { installInhabitantLook } from './mocup/blockout/inhabitantLook';
 import { ValleyProject } from './mocup/ValleyProject';
 import { mountAtelierPanel } from './mocup/atelierPanel';
 import { applyCommand, createGame, tickGame } from './game/step';
+import { colonyView } from './gameView/colonyView';
+import { selectAgentMarks } from './gameView/agentMarks';
 import { isTargetSelectable, type SelectionTarget } from './gameView/selection';
 import { createDraftController, type BuildCommand } from './gameView/draftController';
 import { placementTerrain, validateStructurePlacement } from './game/systems/placement';
+import { paintAgentMarks } from './hud/agentMarksHud';
 import { bindGameHudEvents, mountGameHud } from './hud/gameHud';
 import { paintIcons } from './hud/icons';
 import {
@@ -180,6 +183,7 @@ async function boot(): Promise<void> {
     const anchor = projected ? { x: projected.x + bounds.left, y: projected.y + bounds.top } : null;
     hud.sync(colony, selected, draftView, anchor);
     project.followColony(colony);
+    paintColonyAgentMarks(canvas, colony, selected, hovered, project);
 
     const clock = project.getSkyClock();
     settings = {
@@ -193,6 +197,36 @@ async function boot(): Promise<void> {
     requestAnimationFrame(follow);
   };
   follow();
+}
+
+function paintColonyAgentMarks(
+  canvas: HTMLCanvasElement,
+  colony: ReturnType<typeof createGame>,
+  selected: SelectionTarget | null,
+  hovered: SelectionTarget | null,
+  project: ValleyProject
+): void {
+  const root = document.querySelector<HTMLElement>('#hud-agent-marks');
+  if (!root) return;
+  const bounds = canvas.getBoundingClientRect();
+  const projected = project.projectAgentMarkAnchors(canvas, colony);
+  const anchors = new Map<string, { x: number; y: number } | null>();
+  for (const [id, point] of projected) {
+    anchors.set(id, point ? { x: point.x + bounds.left, y: point.y + bounds.top } : null);
+  }
+  const view = colonyView(colony);
+  const shown = project.shownAgents();
+  const marks = selectAgentMarks(
+    colony.people.map((person, index) => ({
+      id: person.id,
+      name: person.name,
+      shown: shown[index] ?? false,
+      view: view.people[index]!,
+    })),
+    hovered,
+    selected
+  );
+  paintAgentMarks(root, marks, anchors);
 }
 
 function bindValleySelection(
