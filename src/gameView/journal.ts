@@ -12,7 +12,7 @@ import { deathCause, mainHealthCause } from '../game/systems/needs';
 import { placementTerrain, validateStructurePlacement } from '../game/systems/placement';
 import { feltTempC } from '../game/systems/thermal';
 import { JOB_LABELS } from './jobLabels';
-import { CAUSE_LABELS, ofName } from './peopleLabels';
+import { CAUSE_LABELS, parentsLabel } from './peopleLabels';
 import { RESOURCE_LABELS } from './resourceLabels';
 import { REASON_LABELS } from './stats';
 import { seasonAndYear } from './seasonLabels';
@@ -423,10 +423,8 @@ function personDay(person: Person, tally: DayTally): string {
 }
 
 function birthLine(colony: Colony, id: string): string {
-  const nameOf = (wanted: string | undefined): string => colony.people.find((person) => person.id === wanted)?.name ?? '';
-  const child = colony.people.find((person) => person.id === id);
-  const line = child?.sex === 'woman' ? 'fille' : 'fils';
-  return `Naissance : ${nameOf(id)}, ${line} ${ofName(nameOf(child?.parents?.mother))} et ${ofName(nameOf(child?.parents?.father))}`;
+  const child = colony.people.find((person) => person.id === id)!;
+  return `Naissance : ${child.name}, ${parentsLabel(colony.people, child)}`;
 }
 
 function deathLine(person: Person): string {

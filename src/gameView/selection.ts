@@ -18,6 +18,7 @@ import { fireWoodCost } from '../game/production';
 import { animalPose, type AnimalPose } from '../game/systems/wildlife';
 import { colonyView } from './colonyView';
 import { jobStaffing, type JobStaffing } from './jobStaffing';
+import { familyLines } from './peopleLabels';
 
 export type SelectionTarget =
   | { kind: 'agent'; id: string }
@@ -43,6 +44,7 @@ export type InspectView =
       job: Job | null;
       activity: string;
       openPost: Job | null;
+      family: string[];
     }
   | {
       kind: 'animal';
@@ -186,6 +188,7 @@ function inspectAgent(colony: Colony, id: string): InspectView | null {
     job: person.job,
     activity: view?.activity ?? 'idle',
     openPost: person.job,
+    family: familyLines(colony.people, person),
   };
 }
 

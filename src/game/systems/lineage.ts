@@ -1,4 +1,4 @@
-import { BALANCE, CAMP_NAMES } from '../balance';
+import { BALANCE, CAMP_NAMES, STARTING_PEOPLE } from '../balance';
 import { yearOf } from '../clock';
 import { createPerson, livingPeople, syncJobs, type Colony, type Person, type Sex } from '../colony';
 import type { EventSink } from '../kernel/events';
@@ -36,6 +36,24 @@ export function couplesOf(colony: Colony): Array<[Person, Person]> {
     });
 }
 
+export function childrenOf(people: readonly Person[], parent: Person): Person[] {
+  return people.filter((person) => isParentOf(parent, person));
+}
+
+/** Les premiers habitants dont cette personne descend, dans leur ordre d’arrivée. */
+export function foundersBehind(people: readonly Person[], person: Person): Person[] {
+  const seen = new Set<Person>();
+  const climb = (child: Person): void => {
+    for (const parent of people) {
+      if (seen.has(parent) || !isParentOf(parent, child)) continue;
+      seen.add(parent);
+      climb(parent);
+    }
+  };
+  climb(person);
+  return people.filter((other) => seen.has(other) && STARTING_PEOPLE.some(({ id }) => id === other.id));
+}
+
 function welcomeChildren(colony: Colony, emit: EventSink['emit']): Colony {
   let next = colony;
   for (const [mother, father] of couplesOf(colony)) {
@@ -67,13 +85,15 @@ function freeName(colony: Colony, id: string, sex: Sex): string {
 }
 
 function closeKin(one: Person, other: Person): boolean {
-  const isParent = (parent: Person, child: Person): boolean =>
-    child.parents !== null && (child.parents.mother === parent.id || child.parents.father === parent.id);
   const siblings =
     one.parents !== null &&
     other.parents !== null &&
     (one.parents.mother === other.parents.mother || one.parents.father === other.parents.father);
-  return siblings || isParent(one, other) || isParent(other, one);
+  return siblings || isParentOf(one, other) || isParentOf(other, one);
+}
+
+function isParentOf(parent: Person, child: Person): boolean {
+  return child.parents !== null && (child.parents.mother === parent.id || child.parents.father === parent.id);
 }
 
 function elderYears(seed: number, id: string): number {

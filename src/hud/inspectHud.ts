@@ -56,6 +56,7 @@ export function inspectLines(view: InspectView): string[] {
       `${ageLabel(view)} · ${job}`,
       `Faim ${Math.round(view.hunger)} · Soif ${Math.round(view.thirst)} · Froid ${Math.round(view.cold)} · Santé ${Math.round(view.health)}`,
       `Ressenti ${Math.round(view.feltTempC)} °C`,
+      ...view.family,
     ];
   }
   if (view.kind === 'animal') return animalLines(view);
