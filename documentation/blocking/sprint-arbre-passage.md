@@ -1,6 +1,6 @@
 # Sprint — L’arbre et le passage (`ARB`)
 
-**Statut :** ouvert, `ARB-0` et `ARB-1` livrés  
+**Statut :** ouvert, `ARB-0` à `ARB-2` livrés  
 **Date :** 2026-12-29  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 2
@@ -18,11 +18,11 @@ L’auteur a joué cinq années ([sprint-partie-qui-dure.md](sprint-partie-qui-d
 | ------ | ------- | ---- |
 | `ARB-0` Savoirs par le travail | Travail compté, ouverture, effet, panneau avec jauges, carte à l’ouverture. Deux nœuds : Pierre polie, Peaux | **Livré** |
 | `ARB-1` Bilan de l’année | Une carte au printemps : années tenues, récolte et record, naissances ou ce qui a manqué | **Livré** |
-| `ARB-2` Palier de l’ère | 4 habitants tenus une année, montrés à l’écran, repris s’ils retombent | À faire |
+| `ARB-2` Palier de l’ère | 4 habitants tenus une année, montrés à l’écran, repris s’ils retombent. Barre de l’année sous la saison | **Livré** |
 | `ARB-3` Recettes en plusieurs étapes | `SN-20` | À faire |
 | `ARB-4` Description unique de la vallée | `SO-13` | À faire |
 
-L’ordre de `ARB-2` à `ARB-4` est une **proposition**.
+L’ordre de `ARB-3` et `ARB-4` est une **proposition**.
 
 ## Savoirs : ce qui est livré
 
@@ -48,3 +48,21 @@ Chiffres en **proposition**, dans [`balance.ts`](../../src/game/balance.ts).
 - Code : [`news.ts`](../../src/gameView/news.ts).
 
 Contrôlé dans le jeu avec une sauvegarde préparée : deux savoirs ouverts, jauges en cours, bilan de l’an 3, entrepôt debout.
+
+## Palier de l’ère : ce qui est livré
+
+- **Règle** : 4 habitants, enfants compris, pendant 24 jours de suite. Sous 4, le compte repart de zéro. Une fois tenu, il reste acquis. **Proposition** pour ce dernier point.
+- Le panneau, renommé **Objectif**, montre les habitants, les jours tenus, et ce qu’il faut pour une naissance.
+- Une carte et une ligne au journal disent quand le compte commence, retombe et est tenu.
+- Le compte se lit dans les naissances et les morts ([`milestone.ts`](../../src/game/systems/milestone.ts)). Rien ne s’ajoute à la sauvegarde, et une partie en cours garde ses jours déjà tenus. L’accueil du lot 3 devra noter le jour d’arrivée.
+- L’ouvrage d’ouverture et le passage au village ne sont pas là. Le panneau le dit.
+
+**Simulation, 16 graines, un joueur ordinaire** : dans 14 parties, le compte commence entre l’an 5 et l’an 7 et il est tenu un an plus tard. Les deux autres se perdent avant une naissance.
+
+## Barre de l’année
+
+Demandée par l’auteur. Sous la saison et l’année, une barre se remplit d’un printemps au suivant, avec un trait à chaque saison. La première année est plus courte et n’a pas de printemps ; la barre s’y adapte.
+
+## À corriger
+
+La cause d’une mort est celle qui a pris le plus de santé **depuis le début**. La faim ordinaire de chaque jour finit par l’emporter : après plusieurs années, le jeu annonce « faim » pour une mort de soif. Vu en simulation. Le journal et la fin racontée sont touchés.

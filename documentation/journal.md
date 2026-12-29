@@ -2704,6 +2704,14 @@ Décisions :
 
 Détail : [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md#partie-de-lauteur), [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md).
 
+## 2026-12-29 — L’objectif de l’ère se suit à l’écran
+
+`ARB-2` : 4 habitants tenus une année, avec leurs jauges. Sous 4, le compte repart de zéro. Une partie en cours garde les jours déjà tenus.
+
+L’auteur demande une barre qui montre où l’on en est de l’année : elle est sous la saison, avec un trait à chaque saison.
+
+Constat de simulation : une mort de soif peut être annoncée comme une mort de faim. À corriger.
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, reste l’essai de foule. Lot 2 commencé : deux savoirs s’ouvrent par le travail, et le printemps dresse le bilan de l’année. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, reste l’essai de foule. Lot 2 en cours : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants. La vallée s’ouvre avec `pnpm dev`.

@@ -104,7 +104,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Système | Rôle | État | Dans la maquette |
 | ------- | ---- | ---- | ---------------- |
 | Arbre des technologies | Ouvrir par le travail | **Partiel** | Pierre polie et Peaux s’ouvrent par le travail. Les autres gestes sont connus au départ |
-| Passage d’ère | Palier, durée, ouvrage d’ouverture | **À faire** | — |
+| Passage d’ère | Palier, durée, ouvrage d’ouverture | **Partiel** | Palier et durée du néolithique suivis à l’écran. Ni ouvrage ni passage |
 | Saut de générations | Traverser les siècles | **À faire** | — |
 | Moteur de crises | Annonce, pause, deux options | **Partiel** | [`events.ts`](../../src/game/systems/events.ts) accepte plusieurs événements. Un seul existe, le coup de froid |
 | Traces des crises | Un choix pèse plus tard | **À faire** | — |

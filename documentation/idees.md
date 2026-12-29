@@ -209,7 +209,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | -------- | ---- | ---- |
 | P0 | Greybox jouable des systèmes de base, rendu w3dts | spécifié en cinq lots — [etape-4.md](etape-4.md) |
 | P0 | Années qui continuent, sauvegarde, naissances, âges, lignée | sprint `PQD` joué par l’auteur ; sauvegarde, années, naissances, âges, lignée, compte de la vallée et fin racontée livrés — [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md) |
-| P0 | Savoirs ouverts par le travail, bilan de l’année | sprint `ARB` en cours ; Pierre polie et Peaux livrés — [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md) |
+| P0 | Savoirs ouverts par le travail, bilan de l’année, palier de l’ère | sprint `ARB` en cours ; Pierre polie, Peaux et palier de 4 habitants livrés — [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md) |
 | P0 | Essai de foule : 40, puis 300 silhouettes | `PQD-F`, pendant le lot 1 |
 | P2 | Exporter une partie dans un fichier | plus tard |
 | P1 | Caméra, timings, UI fonctionnelle | au fil des lots |
