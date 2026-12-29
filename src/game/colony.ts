@@ -41,6 +41,8 @@ export type Person = {
   cold: number;
   clothingWarmthC: number;
   alive: boolean;
+  /** Le jour de sa mort, ou null s’il vit, ou si une ancienne partie ne l’a pas noté. */
+  diedOn: number | null;
   job: Job | null;
   toll: HealthToll;
 };
@@ -134,6 +136,7 @@ export function createPerson(identity: Pick<Person, 'id' | 'name' | 'sex' | 'age
     cold: 0,
     clothingWarmthC: BALANCE.underwearWarmthC,
     alive: true,
+    diedOn: null,
     job: null,
     toll: { hunger: 0, thirst: 0, cold: 0, heat: 0 },
   };

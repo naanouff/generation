@@ -1,7 +1,7 @@
 import type { GameCommand } from '../game/step';
 import type { Colony } from '../game/colony';
 import { FOOD_IDS, RESOURCE_DEFS, RESOURCE_IDS } from '../game/model/resources';
-import { ageLabel, CAUSE_LABELS } from '../gameView/peopleLabels';
+import { ageLabel } from '../gameView/peopleLabels';
 import { JOB_ICONS, JOB_LABELS } from '../gameView/jobLabels';
 import { foodTip } from '../gameView/resourceLabels';
 import { selectInspectView, type SelectionTarget } from '../gameView/selection';
@@ -62,6 +62,8 @@ export function mountGameHud(
   const eventText = required<HTMLElement>('#hud-event-text');
   const eventChoices = required<HTMLElement>('#hud-event-choices');
   const report = required<HTMLElement>('#hud-report');
+  const reportTitle = required<HTMLElement>('#hud-report-title');
+  const reportText = required<HTMLElement>('#hud-report-text');
   const inspect = required<HTMLElement>('#hud-inspect');
   const inspectTitle = required<HTMLElement>('#hud-inspect-title');
   const inspectBody = required<HTMLElement>('#hud-inspect-body');
@@ -151,7 +153,7 @@ export function mountGameHud(
         `Garde-manger ${pantryLabel}, soit ${formatQty(view.pantry.rations)} rations : une par adulte et par jour`
       );
 
-      pausedHint.hidden = !view.paused || Boolean(view.activeDilemma || view.report);
+      pausedHint.hidden = !view.paused || Boolean(view.activeDilemma || view.ending);
       const speedKey = `${view.paused}:${view.speed}`;
       if (speedKey !== lastSpeed) {
         lastSpeed = speedKey;
@@ -206,14 +208,11 @@ export function mountGameHud(
       }
       if (!view.activeDilemma) lastDilemma = '';
 
-      report.hidden = !view.report;
-      if (view.report) {
-        const deaths = view.report.deaths
-          .map(({ name, cause }) => `${name}, ${cause ? CAUSE_LABELS[cause] : 'cause inconnue'}`)
-          .join(' ; ');
-        report.querySelector('p')!.textContent =
-          `La lignée s’arrête. ${view.report.survivors} survivant${view.report.survivors > 1 ? 's' : ''}. Cause des morts : ${deaths}.`;
+      if (report.hidden && view.ending) {
+        reportTitle.textContent = view.ending.title;
+        reportText.replaceChildren(...view.ending.lines.map((line) => inspectLine(line)));
       }
+      report.hidden = !view.ending;
 
       const inspectView = selection ? selectInspectView(colony, selection) : null;
       inspect.hidden = !inspectView;

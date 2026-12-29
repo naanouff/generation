@@ -345,8 +345,9 @@
         hidden
         class="pointer-events-auto fixed z-20 flex -translate-x-1/2 -translate-y-full gap-1.5 rounded-2xl bg-parchment/95 p-1.5 shadow-lg"
       ></div>
-      <div id="hud-report" hidden class="pointer-events-auto fixed top-1/2 left-1/2 z-30 flex w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-2xl bg-parchment/95 shadow-lg p-4">
-        <p class="m-0 text-sm"></p>
+      <div id="hud-report" hidden role="dialog" aria-labelledby="hud-report-title" class="pointer-events-auto fixed top-1/2 left-1/2 z-30 flex w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-2xl bg-parchment/95 shadow-lg p-4">
+        <h2 id="hud-report-title" class="m-0 text-base font-medium"></h2>
+        <div id="hud-report-text" class="text-sm"></div>
         <div class="flex flex-wrap gap-2">
           <button id="hud-replay" type="button" class="hud-btn gap-1.5 px-3">
             <i data-lucide="rotate-ccw" class="size-4" aria-hidden="true"></i>

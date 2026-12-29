@@ -46,7 +46,7 @@ function parentsOf(people: readonly Person[], { parents }: Person): Person[] {
   return [parents?.mother, parents?.father].flatMap((id) => people.find((person) => person.id === id) ?? []);
 }
 
-function ofPeople(people: readonly Person[]): string {
+export function ofPeople(people: readonly Person[]): string {
   return people.map(({ name }) => ofName(name)).join(' et ');
 }
 

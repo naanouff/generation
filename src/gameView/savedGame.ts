@@ -7,7 +7,7 @@ import { EMPTY_VALLEY_YEAR } from '../game/systems/valleyTally';
 import type { Journal, JournalState } from './journal';
 
 /** À augmenter dès qu’une partie d’hier ne se lirait plus telle quelle. */
-export const SAVE_FORMAT = 3;
+export const SAVE_FORMAT = 4;
 export const SAVE_KEY = 'tison.save';
 
 type SaveStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -66,7 +66,14 @@ export function hasBegun(colony: Colony, journal: Journal): boolean {
 }
 
 function upgraded(saved: unknown): unknown {
-  return withValley(withFamilies(saved));
+  return withDeathDays(withValley(withFamilies(saved)));
+}
+
+/** Format 3 : le jour des morts n’était pas noté. */
+function withDeathDays(saved: unknown): unknown {
+  if (!isRecord(saved) || saved.format !== 3 || !isRecord(saved.colony) || !Array.isArray(saved.colony.people)) return saved;
+  const people = saved.colony.people.map((person: Record<string, unknown>) => ({ ...person, diedOn: null }));
+  return { ...saved, format: 4, colony: { ...saved.colony, people } };
 }
 
 /** Format 2 : la vallée n’était pas comptée. Le compte part de la reprise, le passé reste inconnu. */

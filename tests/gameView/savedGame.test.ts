@@ -74,6 +74,15 @@ describe('saved game', () => {
     expect(read.colony).toEqual({ ...colony, valley: {} });
   });
 
+  it('goes on with a game saved before days of death were noted', () => {
+    const { storage, saved } = savedRun();
+    const people = saved.colony.people.map(({ diedOn: _day, ...person }) => person);
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 3, colony: { ...saved.colony, people } }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony).toEqual(saved.colony);
+  });
+
   it('keeps the valley tally in the save', () => {
     const { storage, saved } = savedRun();
     const valley = { 1: { treesFelled: 2, treesSprouted: 1, treesDied: 0, gameKilled: 3, gameReturned: 1 } };

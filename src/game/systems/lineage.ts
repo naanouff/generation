@@ -13,7 +13,7 @@ export function turnOfYear(colony: Colony, emit: EventSink['emit'] = () => undef
   const people = colony.people.map((person) => {
     if (!person.alive) return person;
     const years = year - person.bornYear;
-    if (years >= ELDER_FROM_YEARS + elderYears(colony.seed, person.id)) return { ...person, alive: false };
+    if (years >= ELDER_FROM_YEARS + elderYears(colony.seed, person.id)) return { ...person, alive: false, diedOn: colony.day };
     const age = ageAfter(years);
     if (age === person.age) return person;
     emit({ type: 'personGrew', personId: person.id, age, day: colony.day });

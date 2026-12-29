@@ -71,7 +71,7 @@ function applyNeedsStep(colony: Colony, hours: number): Colony['people'] {
     const lethal = hunger >= BALANCE.hungerHealthThreshold || cold > BALANCE.coldHealthThreshold;
     const wearPerPoint = lethal ? 0 : (BALANCE.healthRecover / BALANCE.hungerWhenStarving) * dayFraction;
     const heat = Math.max(0, felt - BALANCE.heatStressC) * BALANCE.heatHealthPerDegree * dayFraction;
-    return hurt({ ...person, hunger, cold }, { hunger: hunger * wearPerPoint, cold: cold * wearPerPoint, heat });
+    return hurt({ ...person, hunger, cold }, { hunger: hunger * wearPerPoint, cold: cold * wearPerPoint, heat }, colony.day);
   });
 }
 
@@ -130,7 +130,7 @@ export function tickHealth(colony: Colony): Colony {
         hunger: person.hunger >= BALANCE.hungerHealthThreshold ? BALANCE.hungerHealthLoss : 0,
         thirst: person.thirst >= BALANCE.thirstHealthThreshold ? BALANCE.thirstHealthLoss : 0,
         cold: person.cold > BALANCE.coldHealthThreshold ? BALANCE.coldHealthLoss : 0,
-      });
+      }, colony.day);
     }),
   };
 }
@@ -157,7 +157,7 @@ export const applyNeeds = {
   tickHealth,
 };
 
-function hurt(person: Person, losses: Partial<HealthToll>): Person {
+function hurt(person: Person, losses: Partial<HealthToll>, day: number): Person {
   const toll = { ...person.toll };
   let health = person.health;
   for (const [cause, loss] of Object.entries(losses) as Array<[HealthCause, number]>) {
@@ -165,7 +165,8 @@ function hurt(person: Person, losses: Partial<HealthToll>): Person {
     health -= loss;
   }
   health = clampNeed(health);
-  return { ...person, toll, health, alive: health > 0 };
+  const alive = health > 0;
+  return { ...person, toll, health, alive, diedOn: alive ? null : day };
 }
 
 function clampNeed(value: number): number {

@@ -1,11 +1,9 @@
 import { seasonForDay, type Season } from '../game/clock';
 import {
   JOBS,
-  livingPeople,
   stocksOf,
   storageCapacityOf,
   type Colony,
-  type HealthCause,
   type Job,
 } from '../game/colony';
 import { outdoorTempC } from '../game/climate';
@@ -15,8 +13,8 @@ import { FOOD_IDS, rationsIn, RESOURCE_IDS, type Stocks } from '../game/model/re
 import { isConstructibleArchetype, STRUCTURE_DEFS, type ConstructibleArchetype } from '../game/model/structures';
 import { canStartConstruction } from '../game/systems/buildings';
 import { pendingDilemma } from '../game/systems/events';
-import { deathCause } from '../game/systems/needs';
 import { buildCategoryOf, type BuildCategory } from '../gameView/buildCategories';
+import { ending, type Ending } from '../gameView/ending';
 import { freeWorkerCount, jobStaffing, type JobStaffing } from '../gameView/jobStaffing';
 import { seasonAndYear } from '../gameView/seasonLabels';
 
@@ -52,11 +50,6 @@ export type HudDilemmaView = {
   choices: Array<{ choiceId: string; label: string }>;
 };
 
-export type HudReportView = {
-  survivors: number;
-  deaths: Array<{ name: string; cause: HealthCause | 'age' | null }>;
-};
-
 export type HudView = {
   season: Season;
   seasonLabel: string;
@@ -73,7 +66,7 @@ export type HudView = {
   people: HudPersonView[];
   buildings: HudBuildingView[];
   activeDilemma: HudDilemmaView | null;
-  report: HudReportView | null;
+  ending: Ending | null;
 };
 
 export function selectHudView(colony: Colony): HudView {
@@ -124,15 +117,7 @@ export function selectHudView(colony: Colony): HudView {
           choices: dilemma.choices.map((choice) => ({ choiceId: choice.id, label: choice.label })),
         }
       : null,
-    report:
-      colony.outcome === 'playing'
-        ? null
-        : {
-            survivors: livingPeople(colony).length,
-            deaths: colony.people
-              .filter((person) => !person.alive)
-              .map((person) => ({ name: person.name, cause: deathCause(person) })),
-          },
+    ending: ending(colony),
   };
 }
 

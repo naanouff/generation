@@ -35,7 +35,7 @@ describe('hud view projection', () => {
     expect(kindsIn('storage')).toEqual(['warehouse']);
     expect(view.freeWorkers).toBe(colony.people.filter((person) => person.age !== 'child').length - 1);
     expect(view.activeDilemma).toBeNull();
-    expect(view.report).toBeNull();
+    expect(view.ending).toBeNull();
   });
 
   it('tells why a building cannot be placed', () => {

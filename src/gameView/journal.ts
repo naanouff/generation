@@ -13,6 +13,7 @@ import { placementTerrain, validateStructurePlacement } from '../game/systems/pl
 import { feltTempC } from '../game/systems/thermal';
 import { valleyYear } from '../game/systems/valleyTally';
 import { JOB_LABELS } from './jobLabels';
+import { ending } from './ending';
 import { CAUSE_LABELS, parentsLabel } from './peopleLabels';
 import { RESOURCE_LABELS } from './resourceLabels';
 import { REASON_LABELS } from './stats';
@@ -188,9 +189,8 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
         }
       }
       for (const warning of warningsBetween(before, after)) add(after, 'warning', warning);
-      if (before.outcome === 'playing' && after.outcome !== 'playing') {
-        add(after, 'end', outcomeText(after), [`Stocks : ${stockSummary(after)}`]);
-      }
+      const story = before.outcome === 'playing' ? ending(after) : null;
+      if (story) add(after, 'end', story.title, [...story.lines, `Stocks : ${stockSummary(after)}`]);
     },
   };
 }

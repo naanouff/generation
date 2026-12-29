@@ -44,7 +44,9 @@ describe('game journal', () => {
     const death = run.journal.entries.find((entry) => entry.kind === 'death');
     expect(death?.text).toMatch(/^(Awa|Tor) meurt : soif/);
     expect(death?.details[0]).toMatch(/soif \d+.*faim \d+/);
-    expect(run.journal.entries.at(-1)!.kind).toBe('end');
+    expect(run.journal.entries.at(-1)).toMatchObject({ kind: 'end', text: 'L’eau a manqué' });
+    expect(run.journal.entries.at(-1)!.details.join(' ')).toMatch(/Mort(e|s|es)? de soif : .*\((fin d’été|automne), an 1\)/);
+    expect(run.journal.entries.at(-1)!.details[0]).toMatch(/^Le camp d’Awa et de Tor a duré \d+ jours/);
     expect(journalText(run.journal, run.colony)).toContain('partie perdue');
   });
 
