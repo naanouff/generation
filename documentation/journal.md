@@ -2633,6 +2633,12 @@ L’auteur demande pour les systèmes le même travail que pour les assets : [gd
 
 Proposition : cinq lots pour l’étape 4, de la sauvegarde au premier saut de générations. Tailles et priorités à relire par l’auteur. Les corrections Blender de l’aurochs et de la vache attendent.
 
+## 2026-12-29 — Arrière-train de la vache et de l’aurochs corrigé
+
+Les deux défauts relevés à la réception sont corrigés dans `scripts/prepare-author-models.py`, sans retoucher les fichiers de l’auteur. Le pis de la vache suivait les pattes : il suit le bassin. Une part des pattes de l’aurochs suivait le bassin ou la queue : chaque patte suit ses os. Plus de pointe au jarret ni de pis étiré, dans les quatre clips.
+
+Si l’auteur renvoie des modèles modifiés, relire les mesures de `HINDQUARTERS` avant de relancer le script.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.
