@@ -2591,6 +2591,12 @@ L’auteur fournit « Le feu qui baisse » et « La vallée répond ». Placées
 
 Retouche attendue : `30`. Au total, 29 images sur 30 sont reçues. Reste la crise `32`, après la retouche de `11`.
 
+## 2026-12-29 — Illustrations du GDD, premières retouches
+
+Six images corrigées remplacent les anciennes : `02`, `10`, `21`, `22`, `23`, `30`. La retouche de `11` est écartée : elle montrait l’âge du fer. Son texte est réécrit, sans l’image `12` en exemple.
+
+Restent sept retouches : `11`, `31`, `35`, `36`, `42`, `50`, `51`. Reste la crise `32`, après `11`.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.

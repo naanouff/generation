@@ -1,6 +1,6 @@
 # Prompts — illustrations du GDD
 
-**Statut :** 29 images sur 30 reçues et placées, treize retouches attendues ; reste la crise `32`  
+**Statut :** 29 images sur 30 reçues et placées, sept retouches attendues ; reste la crise `32`  
 **Date :** 29 déc. 2026  
 **GDD :** [gdd.md](gdd.md)
 
@@ -68,20 +68,20 @@ Vingt-neuf images de l’auteur, le 29 déc. 2026. Le style tient, et la vallée
 | Image | État | Remarque |
 | ----- | ---- | -------- |
 | `01-awa-et-tor` | Retenue | — |
-| `02-saut-de-generations` | À retoucher | Néolithique : marmite et pointe de lance en métal, deux hommes au lieu du couple |
+| `02-saut-de-generations` | Retenue | Corrigée. Pointe de lance en silex, un peu brillante |
 | `03-trois-vallees` | Retenue | Trait plus dessiné que les autres, sans gêne |
-| `10-village` | À retoucher | Faucille et marmite en métal, cheminée de pierre |
-| `11-metaux` | À retoucher | Caméra plus haute, colline du fond absente, tonneaux cerclés |
+| `10-village` | Retenue | Corrigée. Faucille à éclats de silex, jarre au feu |
+| `11-metaux` | À retoucher | Caméra plus haute, colline du fond absente, tonneaux cerclés. Une première retouche, écartée, montrait l’âge du fer |
 | `12-fer` | Retenue | Une cheminée de pierre en trop, à droite |
 | `13-cite` | Retenue | Blé déjà mûr au printemps |
 | `14-moyen-age` | Retenue | — |
 | `15-moderne` | Retenue | Lunette très grande : lisible, gardée |
 | `16-industriel` | Retenue | Eau encore claire près de l’usine |
 | `20-voie-vapeur` | Retenue | — |
-| `21-voie-petrole` | À retoucher | Un camion roule sur la voie ferrée et tire des wagons |
-| `22-voie-plasma` | À retoucher | Réservoirs et camion-citerne de la voie du pétrole |
-| `23-voie-atome` | À retoucher | Réservoirs et camion-citerne de la voie du pétrole |
-| `30-crise-feu` | À retoucher | À droite, la berge du camp est nue : on ne voit pas les arbres épargnés. Bras et jambes nus dans le grand froid |
+| `21-voie-petrole` | Retenue | Corrigée. Une locomotive tire les wagons |
+| `22-voie-plasma` | Retenue | Corrigée. Plus rien du pétrole |
+| `23-voie-atome` | Retenue | Corrigée. Plus rien du pétrole |
+| `30-crise-feu` | Retenue | Corrigée. Berge boisée à droite. Bûcherons toujours peu couverts : trop petits pour gêner |
 | `31-crise-secheresse` | À retoucher | Houes, faucille et marmite en métal, venues de l’image `10` |
 | `33-crise-crue` | Retenue | — |
 | `34-crise-marchand` | Retenue | — |
@@ -101,53 +101,16 @@ Vingt-neuf images de l’auteur, le 29 déc. 2026. Le style tient, et la vallée
 
 Joindre l’image à corriger, puis coller le texte. Sans le socle ni le cadre : l’image les porte déjà. L’image corrigée remplace l’ancienne, sous le même nom.
 
-`02-saut-de-generations`
+`11-metaux` : joindre [`10`](illustrations/10-village.jpg) en premier, pour la caméra, puis [`11`](illustrations/11-metaux.jpg), pour le contenu. Ne pas joindre `12` : elle ramène l’âge du fer.
 
 ```text
-Modifie seulement le panneau de gauche. Garde tout le reste identique.
-Remplace la personne accroupie près du feu par une femme adulte aux longs cheveux bruns, en tunique de peaux.
-Remplace la marmite et son trépied par une jarre de terre cuite posée au bord des braises.
-La lance de l’homme a une petite pointe de silex taillé, liée au manche. Aucun métal.
-```
-
-`10-village`
-
-```text
-Garde l’image identique, sauf trois détails.
-La personne dans le blé tient une petite faucille de bois, au tranchant fait d’éclats de silex. Aucune lame de métal.
-Au-dessus du feu, enlève la marmite et le trépied. Pose une jarre de terre cuite au bord des braises.
-Enlève la cheminée de pierre de la maison en bas à droite. La fumée sort du toit de chaume.
-```
-
-`11-metaux`, avec [`10`](illustrations/10-village.jpg) et [`12`](illustrations/12-fer.jpg) jointes pour la caméra :
-
-```text
-Refais la première image avec exactement la caméra et le cadrage des deux autres : ciel visible, colline au fond, double cascade en haut à droite, même forêt, même gué.
-Garde les maisons, les champs, le tertre d’herbe, la fouille de roche, le petit four, les moules et les traces de poteaux.
-Remplace les tonneaux par des jarres de terre cuite.
-```
-
-`21-voie-petrole`
-
-```text
-Garde l’image identique, sauf un détail.
-En bas à gauche, enlève le camion bleu posé sur la voie ferrée. Mets à sa place une petite locomotive diesel arrondie, sur les rails, qui tire les wagons-citernes.
-```
-
-`22-voie-plasma` et `23-voie-atome`
-
-```text
-Garde l’image identique, sauf à droite.
-Enlève les quatre grands réservoirs ronds colorés et le camion-citerne près de l’église. Mets de l’herbe, quelques arbres et le muret à leur place.
-Enlève aussi le tas de charbon en bas à gauche.
-```
-
-`30-crise-feu`
-
-```text
-Garde l’image identique, sauf deux détails.
-Dans le panneau droit, cinq arbres enneigés se dressent sur la berge du camp, exactement là où le panneau gauche montre des souches.
-Dans le panneau gauche, les deux adultes portent des capes, des jambières et des bottes de peaux. Leur hache a une lame de pierre polie.
+Pars de la première image. Garde exactement sa caméra, son ciel, sa colline, sa double cascade, sa forêt, son gué et son premier foyer. L’été, comme sur l’image.
+Change seulement le village, d’après la seconde image, quelques siècles plus tard :
+Huit maisons de bois et de chaume, sans cheminée. Des champs plus larges.
+À l’écart, à droite, un petit four de terre qui fume. Un artisan verse du bronze liquide dans un moule de pierre, près d’un tas de minerai vert.
+Une petite fouille de roche à ciel ouvert, sur la pente près des rochers. Un tertre d’herbe sur l’autre rive.
+La longue maison n’est plus qu’une trace de poteaux dans l’herbe.
+Aucune palissade, aucun mur, aucun fossé, aucune forge, aucune enclume, aucun fer, aucun tonneau.
 ```
 
 `31-crise-secheresse`
