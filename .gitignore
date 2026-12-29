@@ -3,3 +3,4 @@ dist/
 .vercel/
 .vite/
 *.local
+vite.config.ts.timestamp-*
