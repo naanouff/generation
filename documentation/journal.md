@@ -2573,6 +2573,12 @@ L’auteur fournit les quatorze images des lots 1 à 3 : lignée, sept ères, qu
 
 Six images gardent un défaut d’époque ou de logique : `02`, `10`, `11`, `21`, `22`, `23`. Les retouches sont écrites dans [gdd/prompts-illustrations.md](gdd/prompts-illustrations.md). Une seconde version du village est écartée : chapeaux, roues, hache de métal et poules n’y ont pas leur place.
 
+## 2026-12-29 — Illustrations du GDD, crises
+
+L’auteur fournit six des neuf crises : sécheresse, crue, marchand, peste, incendie, dernier tir. Placées dans [gdd/gdd.md](gdd/gdd.md), section 12. À gauche la première option, à droite la seconde.
+
+Retouches attendues : `31`, `35`, `36`. Pour l’incendie, deux versions reçues ; celle qui garde le cadre de la vallée est retenue. Restent à générer : `30`, `32`, `37`.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.

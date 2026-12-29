@@ -1,6 +1,6 @@
 # Prompts — illustrations du GDD
 
-**Statut :** lots 1 à 3 reçus et placés, six retouches attendues ; lots 4 à 6 à générer  
+**Statut :** lots 1 à 3 et six crises reçus et placés, neuf retouches attendues ; restent `30`, `32`, `37` et les lots 5 et 6  
 **Date :** 29 déc. 2026  
 **GDD :** [gdd.md](gdd.md)
 
@@ -63,7 +63,7 @@ Seuls changent les bâtiments, les champs, les gens et la saison. Le premier foy
 
 ## Images reçues
 
-Quatorze images de l’auteur, le 29 déc. 2026. Le style tient, et la vallée se reconnaît du village à la fusée. Toutes sont placées dans le GDD.
+Vingt images de l’auteur, le 29 déc. 2026. Le style tient, et la vallée se reconnaît du village à la fusée. Toutes sont placées dans le GDD.
 
 | Image | État | Remarque |
 | ----- | ---- | -------- |
@@ -81,6 +81,12 @@ Quatorze images de l’auteur, le 29 déc. 2026. Le style tient, et la vallée s
 | `21-voie-petrole` | À retoucher | Un camion roule sur la voie ferrée et tire des wagons |
 | `22-voie-plasma` | À retoucher | Réservoirs et camion-citerne de la voie du pétrole |
 | `23-voie-atome` | À retoucher | Réservoirs et camion-citerne de la voie du pétrole |
+| `31-crise-secheresse` | À retoucher | Houes, faucille et marmite en métal, venues de l’image `10` |
+| `33-crise-crue` | Retenue | — |
+| `34-crise-marchand` | Retenue | — |
+| `35-crise-peste` | À retoucher | À gauche, rien ne montre le bourg fermé : pas de porte, la roue tourne, la forge travaille |
+| `36-crise-incendie` | À retoucher | À gauche, la carrière a pris la place de la cascade |
+| `38-crise-dernier-tir` | Retenue | Pont, église et cadrage différents des autres. À refaire seulement si la gêne se voit |
 
 ### Retouches
 
@@ -127,9 +133,34 @@ Enlève les quatre grands réservoirs ronds colorés et le camion-citerne près 
 Enlève aussi le tas de charbon en bas à gauche.
 ```
 
+`31-crise-secheresse`
+
+```text
+Garde l’image identique, sauf les outils et la marmite.
+Dans le panneau gauche, les houes sont entièrement en bois, ou en bois avec une pointe de pierre. La faucille est en bois, au tranchant d’éclats de silex. Aucune lame de métal.
+Dans les deux panneaux, enlève la marmite et le trépied au-dessus du feu. Pose une jarre de terre cuite au bord des braises. Enlève la cheminée de pierre de la maison de droite.
+```
+
+`35-crise-peste`
+
+```text
+Modifie seulement le panneau de gauche. Garde le panneau de droite identique.
+Une barrière de bois fermée barre le pont de pierre. Les portes et les volets des maisons sont clos.
+La roue du moulin est arrêtée : elle ne projette pas d’eau. Le feu de la forge est éteint.
+Les étals du marché sont vides, sous leur toile. Aucun habitant dehors, sauf une personne qui pose des fleurs au cimetière.
+```
+
+`36-crise-incendie`
+
+```text
+Modifie seulement le panneau de gauche. Garde le panneau de droite identique.
+Remets la double cascade et les rochers en haut à droite, exactement comme dans le panneau de droite.
+Déplace la carrière de pierre claire sur la colline boisée, à gauche de la cascade, là où le panneau de droite montre les souches.
+```
+
 ## Suite
 
-Restent les lots 4, 5 et 6. Commencer par `50`, la colonie lunaire : le décor change, le style doit tenir.
+Restent trois crises, `30`, `32` et `37`, puis les lots 5 et 6. Pour `32`, attendre la retouche de `11` : elle en part. Commencer le lot 6 par `50`, la colonie lunaire : le décor change, le style doit tenir.
 
 ## Liste
 

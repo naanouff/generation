@@ -933,6 +933,8 @@ Un lien sans source attend.
 - Dans chaque crise, une option au moins garde ouvert le rang « Vallée intacte ».
 - Les chiffres viennent aux étapes 4 et 6.
 
+Dans les images en deux panneaux, la première option est à gauche, la seconde à droite.
+
 #### Néolithique — Le feu qui baisse
 
 ![Maquette : neige et rivière gelée](../mocup/ingame/15-hiver.jpg)
@@ -945,6 +947,8 @@ En plein coup de froid, le bois manque. Le feu ne passera pas la nuit.
 | Se serrer dans une seule hutte | Le bois dure. Plus personne ne travaille, les vivres fondent | Une grande hutte commune, une berge boisée | Le lieu commun devient une habitude : l’ouvrage civique coûte moins |
 
 #### Village agricole — La sécheresse de printemps
+
+![Illustration : creuser une rigole, ou laisser le champ](illustrations/31-crise-secheresse.jpg)
 
 La pluie ne vient pas. Le premier champ jaunit.
 
@@ -964,6 +968,8 @@ Ceux qui fondent le métal toussent et faiblissent.
 
 #### Âge du fer — La crue
 
+![Illustration : renforcer l’enceinte en digue, ou rendre les terres basses](illustrations/33-crise-crue.jpg)
+
 La rivière monte vers les maisons basses. Une berge nue aggrave la crue.
 
 | Option | Tout de suite | Trace | Plus tard |
@@ -972,6 +978,8 @@ La rivière monte vers les maisons basses. Une berge nue aggrave la crue.
 | Rendre les terres basses à la rivière | Des maisons et des réserves sont perdues, le village recule | Une prairie humide, riche en limon | De meilleures récoltes et du gibier, moins de place pour bâtir |
 
 #### Cité antique — Le marchand malade
+
+![Illustration : fermer la voie, ou soigner le marchand](illustrations/34-crise-marchand.jpg)
 
 Un convoi attendu arrive. Son marchand a la fièvre.
 
@@ -982,6 +990,8 @@ Un convoi attendu arrive. Son marchand a la fièvre.
 
 #### Moyen Âge — La peste
 
+![Illustration : fermer le bourg, ou disperser les familles](illustrations/35-crise-peste.jpg)
+
 Des malades au bourg. Des chats et des greniers propres baissent le risque, sans l’annuler.
 
 | Option | Tout de suite | Trace | Plus tard |
@@ -990,6 +1000,8 @@ Des malades au bourg. Des chats et des greniers propres baissent le risque, sans
 | Disperser les familles | Les champs restent tenus. Le mal suit quelques familles, le bourg perd son bien-être | Des hameaux, des clairières neuves en forêt | Le feu détruit moins, mais la forêt a reculé |
 
 #### Époque moderne — L’incendie de l’atelier
+
+![Illustration : rebâtir en pierre, ou en bois](illustrations/36-crise-incendie.jpg)
 
 Le premier atelier brûle, et le feu gagne la rue.
 
@@ -1008,6 +1020,8 @@ Le mal dépend de la voie choisie : fumée et forêt morte pour la vapeur, nappe
 | Repousser le mal au bout de la vallée | La production tient, la colonie grandit. Une zone devient interdite | Une terre morte, visible de partout | Ferme « Vallée intacte ». La réparer reste possible, plus cher à l’âge spatial |
 
 #### Âge spatial — Le dernier tir
+
+![Illustration : tirer maintenant, ou attendre](illustrations/38-crise-dernier-tir.jpg)
 
 Tout est prêt. Le vent porte vers les maisons, et le tir salira la vallée.
 
