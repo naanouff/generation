@@ -23,13 +23,13 @@ Ce que le jeu entier demande, du camp à la Lune, et ce que la maquette contient
 | Partie | Existe | Partiel | À faire |
 | ------ | ------ | ------- | ------- |
 | Systèmes | 24 | 11 | 33 |
-| Assets communs | 14 | 3 | 27 |
+| Assets communs | 14 | 3 | 28 |
 | Bâtiments et ouvrages | 6 | 2 | 52 |
 | Quatre voies | 0 | 0 | 4 |
 | Ressources | 1 | 0 | 9 |
 | Interface | 8 | 1 | 12 |
 | Son | 0 | 0 | 8 |
-| **Total** | **53** | **17** | **145** |
+| **Total** | **53** | **17** | **146** |
 
 Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. Ce tableau dit la couverture, pas la charge de travail.
 
@@ -87,7 +87,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Séchage | Conserver avant le grain | **Existe** | [`production.ts`](../../src/game/systems/production.ts) |
 | Chaînes de production | Transformer en plusieurs étapes | **Partiel** | Une seule transformation, le séchage |
 | Stockage | Capacité par type de bâtiment | **Partiel** | Réserves de départ et puits. L’entrepôt est codé mais verrouillé au menu |
-| Agriculture | Semis, moisson, jachère, rendement | **À faire** | — |
+| Agriculture | Semis, moisson, jachère, rendement, potager | **À faire** | — |
 | Pêche | Poisson, nasse, filet | **À faire** | — |
 | Élevage | Troupeau, enclos, fourrage | **À faire** | — |
 | Domestication | Obtenir, garder, faire naître | **À faire** | — |
@@ -174,6 +174,8 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Chat, rat, souris | Bonus de la cité, greniers | **À faire** | — |
 | Poissons | Pêche, rivière vivante | **À faire** | — |
 
+Références 2D reçues : loup, aurochs, chien, mouton, chèvre, vache, cheval de trait, poule, chat, poisson. Leurs modèles restent à faire. S’y ajoutent lièvre, canard, biche et sanglier, dont les modèles existent. Voir [references-assets/](references-assets/README.md).
+
 ### 2.4 Nature et lieu
 
 | Asset | Sert à | État | Dans la maquette |
@@ -186,6 +188,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Herbe, fleurs, iris, joncs, nénuphars | Vie de la prairie et des berges | **Existe** | Herbe calculée, `r8-v4-fleurs.glb`, `r8-v5-iris-berge.glb`, `r8-v7-jonc-berge.glb`, `r8-v6-nenuphar.glb` |
 | Blocs, rochers, cailloux | Pierre à extraire, décor | **Existe** | `r8-r1-gros-bloc.glb`, `r8-l3-rocher-rive.glb`, `r8-r2-cailloux.glb` |
 | Souches, jeunes arbres, forêt morte | Coupe, reboisement, pollution | **Partiel** | Les arbres grandissent par l’échelle. Pas de souche ni de forêt morte |
+| Potager et cultures : pois, lentille, choux, tomate, avoine, maïs | [Cultures par ère](gdd.md#potager-et-cultures) | **À faire** | — |
 | Argile, cuivre, étain, fer, charbon | Gisements des ères | **À faire** | — |
 | Pétrole, minerai de l’atome | Deux voies d’énergie | **À faire** | — |
 | Terres révélées à chaque ère | Collines, plaine, région | **À faire** | — |
@@ -238,6 +241,8 @@ La première colonne reprend les nœuds de l’[arbre](gdd.md#7-arbre-des-techno
 | Élevage | Enclos, abreuvoir, abri à bêtes | **À faire** | — |
 | Métiers | Longue maison, abris d’atelier | **À faire** | — |
 | Foyer à cuivre | Foyer creusé, soufflet, minerai | **À faire** | — |
+
+Références 2D reçues pour les céréales mûres : [blé, orge, avoine](references-assets/README.md#plantes). Les autres stades manquent. Chou pommé, tomate et maïs ont aussi leur référence.
 
 S’y ajoutent le premier cimetière, la palissade légère et le canal, trace de la sécheresse.
 

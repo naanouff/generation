@@ -2551,6 +2551,22 @@ Décision : l’auteur retient ce principe et ses quatre règles. Toujours jouab
 
 La maquette ne change pas. À l’étape 4, le terrain passe par une seule description ; le générateur vient ensuite. L’écart permis entre deux vallées se tranche en jouant.
 
+## 2026-12-29 — Illustrer le GDD
+
+Avant de clore l’étape 3, l’auteur propose d’illustrer le GDD, avec des prompts, et d’exploiter la maquette.
+
+Cinq captures d’une partie jouée illustrent le néolithique. Trente prompts couvrent le reste : lignée, ères, voies, crises, bonus, fin. Une vue de la maquette sans habitants sert de référence commune, pour garder la même vallée. Livrable : [gdd/prompts-illustrations.md](gdd/prompts-illustrations.md), à relire.
+
+## 2026-12-29 — Références 2D des assets manquants
+
+L’auteur fournit vingt et une références 2D : quatorze animaux, six plantes et un puits. Rangées dans [gdd/references-assets/](gdd/references-assets/README.md) et reliées à l’annexe. Lièvre, biche, sanglier, canard et puits ont déjà un modèle dans la maquette ; les autres restent à faire.
+
+## 2026-12-29 — Potager et cultures par ère
+
+Tomate et chou n’étaient pas dans le GDD. L’auteur accepte un potager, dès le village agricole, sans nœud de plus dans l’arbre. Figé dans [gdd/gdd.md](gdd/gdd.md), section 8.
+
+Écart avec la proposition acceptée : les sources ne montrent pas de chou au village. Pois et lentilles ouvrent le potager ; le chou à feuilles passe à la cité antique. Chou pommé au Moyen Âge, tomate à l’époque moderne. Le maïs, fourni ensuite par l’auteur, va au champ à l’époque moderne.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.

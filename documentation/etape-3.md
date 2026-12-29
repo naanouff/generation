@@ -17,6 +17,8 @@ Le GDD rend les sessions plus désirables. Il ne précède pas la boucle, déjà
 
 - GDD : [gdd/gdd.md](gdd/gdd.md).
 - Annexe, assets et systèmes : [gdd/annexe-assets-systemes.md](gdd/annexe-assets-systemes.md).
+- Prompts des illustrations : [gdd/prompts-illustrations.md](gdd/prompts-illustrations.md).
+- Références 2D des assets manquants : [gdd/references-assets/](gdd/references-assets/README.md).
 - Index du GDD : [gdd/README.md](gdd/README.md).
 
 ## Déjà figé

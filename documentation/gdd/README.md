@@ -20,6 +20,9 @@ Le GDD dit le jeu entier : du couple néolithique jusqu’à la colonie lunaire.
 - [gdd.md](gdd.md) — vision, départ, lore, ères, objectifs, arbre, événements, sources, mode à deux nommé sans détail.
 
 - [annexe-assets-systemes.md](annexe-assets-systemes.md) — assets et systèmes nécessaires, avec ce qui existe dans la maquette.
+- [prompts-illustrations.md](prompts-illustrations.md) — prompts des images du GDD, à relire.
+- [references-assets/](references-assets/README.md) — vingt et une références 2D : animaux, plantes, puits.
+- [illustrations/](illustrations/) — vallée de référence, puis images retenues.
 
 ## Hors GDD
 

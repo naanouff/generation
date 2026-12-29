@@ -11,6 +11,8 @@ Légende : **Figé** = déjà joué ou décidé. **Proposition** = à trancher e
 
 Annexe : [assets et systèmes nécessaires](annexe-assets-systemes.md), avec ce qui existe dans la maquette.
 
+Images : captures de la maquette pour le néolithique, [prompts](prompts-illustrations.md) pour le reste.
+
 Le lore n’est pas un roman. Chaque élément sert une décision, un lieu visible, ou une crise.
 
 ---
@@ -68,6 +70,8 @@ flowchart LR
 
 ## 3. Départ
 
+![Maquette : Awa et Tor au premier matin, sans hutte ni feu](../mocup/ingame/11-depart.jpg)
+
 **Figé.** Awa et Tor, adultes, sans hutte ni feu. Stocks de départ, feu d’abord, hutte, puits, séchoir : [depart-couple.md](../gameplay/depart-couple.md), [etape-2.md](../etape-2.md).
 
 **Figé.** Outils de la maquette, déjà d’époque : hache de pierre, pic en bois de cerf, maillet, arc. [outils-glace-ressources.md](../gameplay/outils-glace-ressources.md).
@@ -77,6 +81,8 @@ Ce que la première saison fait sentir : le feu tient la nuit, l’eau manque vi
 ---
 
 ## 4. Lieu
+
+![Maquette : la vallée en automne](../mocup/ingame/13-automne.jpg)
 
 **Figé.** Une implantation. Rivière, deux rives, gué, source, grotte, forêt mixte. La carte grandit à chaque ère. Le lieu de départ reste au centre. Pas de reset. Les ruines restent visibles.
 
@@ -120,6 +126,8 @@ Awa et Tor ne portent pas un destin écrit. Leurs noms restent ceux de la maquet
 ---
 
 ## 6. Néolithique jouable
+
+![Maquette : le feu brûle, la hutte se construit](../mocup/ingame/12-chantier.jpg)
 
 **Figé, maquette.** Population nommée, faim, soif, froid, santé. Stocks : viande, fruits, légumes, œufs, séché, eau, bois, pierre. Postes : cueillette, chasse, bois, pierre, eau, séchoir, construction. Saisons, coup de froid, naissance au bilan de printemps sous conditions. Gibier réel, aliments qui se gâtent, rivière gelée. Détail : [etape-2.md](../etape-2.md).
 
@@ -536,6 +544,23 @@ Chaque logement et chaque atelier a des paliers : abri, isolation, taille, rende
 
 Cueillette, chasse, pêche dès le néolithique : hameçon d’os, nasse, plus tard filet. Agriculture, branche dédiée : semis, assolement, jachère, irrigation simple, sélection des semences, traction quand l’animal et l’époque le permettent. Pas de charrue à soc de métal avant l’âge des métaux. Un araire de bois peut précéder le soc.
 
+### Potager et cultures
+
+**Figé.** Un petit carré près des maisons, dès le village agricole. Il s’ouvre avec le premier champ, sans nœud de plus dans l’arbre. Il ne remplace pas le grain : il apporte la diversité, donc la santé. Le laisser de côté reste possible.
+
+Chaque plante arrive à son époque. Elle s’ajoute aux autres, elle ne les remplace pas.
+
+| Ère | Au potager | Au champ | D’où elle vient |
+| --- | ---------- | -------- | --------------- |
+| Village agricole | Pois, lentilles | Blé, orge, lin | Graines des gens de passage |
+| Âge du fer | — | Avoine | Mauvaise herbe des champs, puis semée pour elle-même |
+| Cité antique | Chou à feuilles | — | Marchands |
+| Moyen Âge | Chou pommé | — | Semences choisies d’année en année |
+| Époque moderne | Tomate, d’abord curiosité, puis nourriture | Maïs | Amérique, par les marchands |
+| Âge spatial | Pois, chou et tomate en serre, dans la colonie | — | Graines de la vallée |
+
+Les légumes sauvages de la cueillette restent. Rendements et effet sur la santé : à trancher en jouant.
+
 ### Domestication
 
 **Figé.** Jamais une obligation d’ère. Domestiquer est le **bonus d’ère** : un achèvement en plus, long et difficile, pour le joueur qui veut du défi. Un bon joueur peut tout obtenir ainsi.
@@ -679,6 +704,8 @@ Un bien-être bas ralentit le travail, pousse au départ, et peut empêcher de t
 Le village agricole est le deuxième temps du néolithique, pas une ère hors de cette période. Le camp de départ peut rester sans champs.
 
 ### 9.1 Néolithique
+
+![Maquette : nuit d’automne au camp](../mocup/ingame/14-nuit-automne.jpg)
 
 Plaisir : tenir à deux, puis à quatre, le feu, l’hiver. Besoins : faim, soif, froid, abri. Chaînes : cueillir, chasser, sécher, porter l’eau. Crise : coup de froid, gibier rare, feu éteint. Carte : la vallée actuelle. Reste : le foyer, la première hutte. Objectif : 4 habitants une année, stocks du premier champ et du premier grenier.
 
@@ -879,6 +906,8 @@ Un lien sans source attend.
 - Les chiffres viennent aux étapes 4 et 6.
 
 #### Néolithique — Le feu qui baisse
+
+![Maquette : neige et rivière gelée](../mocup/ingame/15-hiver.jpg)
 
 En plein coup de froid, le bois manque. Le feu ne passera pas la nuit.
 
@@ -1085,6 +1114,11 @@ Notes courtes. Une affirmation sans source attend.
 - Chien : déjà en Europe avant l’agriculture, dont un chien d’environ 14 200 ans en Suisse. [Genomic history of early dogs in Europe](https://www.crick.ac.uk/research/publications/genomic-history-of-early-dogs-in-europe), [Botigué et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5520058). La voie loup du jeu est un chemin local optionnel.
 - Bétail : mouton et chèvre n’ont pas d’ancêtre sauvage en Europe ; ils arrivent avec les fermiers venus du Proche-Orient. Le porc se croise ensuite avec le sanglier local. [Dispersion du bétail](https://www.cambridge.org/core/books/human-dispersal-and-species-movement/out-of-the-fertile-crescent-the-dispersal-of-domestic-livestock-through-europe-and-africa/519E8E5F0EA170D42EFA8D335B44D002), [porc et Néolithique](https://pmc.ncbi.nlm.nih.gov/articles/PMC1976408).
 - Céréales : venues du Proche-Orient avec les premiers fermiers. [Spread of farming into central Europe](https://www.cambridge.org/core/product/E4B612DF1E8CAE29218473816BEBD3F3/core-reader).
+- Pois, lentilles et lin : cultivés avec le blé par les premiers fermiers d’Europe centrale, vers 5550–4900 av. J.-C. [Radiocarbon, Cambridge](https://cambridge.org/core/services/aop-cambridge-core/content/view/B6BB0FE44FD36876761CAC018E6496CB/S0033822224000845a.pdf/new-radiocarbon-dates-point-to-the-early-evolution-of-resilient-agriculture-among-central-europes-first-farmers.pdf).
+- Avoine : mauvaise herbe des champs, puis culture qui compte surtout à l’âge du fer. La date de domestication est discutée. [Oxford Plants 400](https://herbaria.plants.ox.ac.uk/bol/plants400/Profiles/AB/Avena).
+- Chou : origine probable en Méditerranée orientale. [Mabry et al. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8476135/). Les auteurs antiques ne parlent pas de chou pommé, et les mentions médiévales sont ambiguës. [Oxford Plants 400](https://herbaria.plants.ox.ac.uk/bol/plants400/profiles/AB/Brassicaoleracea). Le jeu le place au Moyen Âge.
+- Tomate : première description en Europe en 1544, d’abord une curiosité. [PeerJ 2022](https://peerj.com/articles/12790). Sa place à table dès l’époque moderne est une avance du jeu.
+- Maïs : arrivé par Colomb au sud, puis par des variétés d’Amérique du Nord, mieux adaptées au climat tempéré. [Rebourg et al. 2003](https://pubmed.ncbi.nlm.nih.gov/12647065/).
 - Cuivre : Chalcolithique, avant le bronze répandu. [Balkan metallurgy](https://link.springer.com/article/10.1007/s10963-021-09155-7).
 - Laine : les premiers moutons donnent surtout viande et lait ; la laine textile se généralise plus tard, autour du IVe–IIIe millénaire av. J.-C. [From fleece to thread](https://curis.ku.dk/ws/files/410174683/vi_as_caron_et_al_2024_from_fleece_to_thread_interdisciplinary_evidence_for_the_origins_of_sheep_wool.pdf).
 - Cheval domestique moderne : expansion en Europe surtout à partir d’environ 2000 av. J.-C., donc dans l’âge des métaux, après l’ouverture au cuivre. [Librado et al., Nature 2021](https://www.nature.com/articles/s41586-021-04018-9).
@@ -1111,9 +1145,9 @@ Notes courtes. Une affirmation sans source attend.
 
 ## 17. Figé et propositions
 
-**Figé.** Crises de survie, puis de santé et de prospérité, puis d’environnement, une crise majeure par ère avec ses deux options, affectation par personne puis famille puis quartier, lignée suivie par son nom, couple de départ, maquette néolithique, neuf ères, paliers de départ, arbre par le travail, anachronies interdites jusqu’à l’époque moderne comprise, uchronie possible dès l’âge industriel, quatre voies vers la Lune (vapeur, pétrole, plasma, atome), achievement protecteur de la nature à deux rangs, Europe tempérée, dizaine d’heures, années compressées, saut de plusieurs générations à chaque passage d’ère, premier printemps qui continue, naissances et accueil, commerce et écriture par contact à la cité, domestication optionnelle en bonus d’ère, bonus des quatre dernières ères (cloche, registre du ciel, rivière vivante, tison), spirituel progressif, bien-être au Moyen Âge, menaces hors guerre, institutions par lieux et événements, chat sans immunité, colonie lunaire, mode à deux nommé sans détail, nœuds de l’arbre, modalités du saut de générations, étapes et effets du bonus de domestication, voie loup, la Combe et l’origine d’Awa et Tor, troc puis monnaie, santé complète, crises plus courtes, vallée tirée d’une graine avec ses quatre règles.
+**Figé.** Crises de survie, puis de santé et de prospérité, puis d’environnement, une crise majeure par ère avec ses deux options, affectation par personne puis famille puis quartier, lignée suivie par son nom, couple de départ, maquette néolithique, neuf ères, paliers de départ, arbre par le travail, anachronies interdites jusqu’à l’époque moderne comprise, uchronie possible dès l’âge industriel, quatre voies vers la Lune (vapeur, pétrole, plasma, atome), achievement protecteur de la nature à deux rangs, Europe tempérée, dizaine d’heures, années compressées, saut de plusieurs générations à chaque passage d’ère, premier printemps qui continue, naissances et accueil, commerce et écriture par contact à la cité, domestication optionnelle en bonus d’ère, bonus des quatre dernières ères (cloche, registre du ciel, rivière vivante, tison), spirituel progressif, bien-être au Moyen Âge, menaces hors guerre, institutions par lieux et événements, chat sans immunité, colonie lunaire, mode à deux nommé sans détail, nœuds de l’arbre, modalités du saut de générations, étapes et effets du bonus de domestication, voie loup, la Combe et l’origine d’Awa et Tor, troc puis monnaie, santé complète, crises plus courtes, vallée tirée d’une graine avec ses quatre règles, potager et cultures par ère.
 
-**À trancher en jouant.** Jours par saison après le premier printemps, chiffres de la santé et des maladies, tolérance du registre du ciel, paliers et durées, équilibre des quatre voies, écart permis entre deux vallées.
+**À trancher en jouant.** Jours par saison après le premier printemps, chiffres de la santé et des maladies, tolérance du registre du ciel, paliers et durées, équilibre des quatre voies, écart permis entre deux vallées, rendements du potager.
 
 ---
 
