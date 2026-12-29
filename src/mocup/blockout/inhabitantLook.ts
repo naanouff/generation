@@ -1,8 +1,8 @@
 import {
+  ENGINE_SYSTEMS,
   TransformComponent,
   createTransformSystem,
   type Scheduler,
-  type System,
   type World,
 } from '@naanouff/w3dts-core';
 import { NavAgentComponent } from '@naanouff/w3dts-ai-agents';
@@ -49,12 +49,6 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-export function createInhabitantLookSystem(): System {
-  return (world, deltaTime) => {
-    applyInhabitantLook(world, deltaTime);
-  };
-}
-
 const refreshWorldTransforms = createTransformSystem();
 
 export function installInhabitantLook(
@@ -62,14 +56,7 @@ export function installInhabitantLook(
   isPaused: () => boolean = () => false,
   pace: () => number = () => 1
 ): void {
-  const systems = (scheduler as unknown as { systems: System[] }).systems;
-  const index = systems.findIndex(isAnimationApplySystem);
-  if (index < 0) {
-    scheduler.addSystem(createInhabitantLookSystem());
-    return;
-  }
-  const animation = systems[index]!;
-  systems[index] = (world, deltaTime, totalTime) => {
+  scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
     if (isPaused()) return;
     const animDelta = deltaTime * Math.max(1, pace());
     animation(world, animDelta, totalTime);
@@ -77,7 +64,7 @@ export function installInhabitantLook(
     applyInhabitantLook(world, animDelta);
     refreshWorldTransforms(world);
     applyInhabitantIk(world);
-  };
+  });
 }
 
 const LOOK_SMOOTHING_SECONDS = 0.18;
@@ -125,9 +112,4 @@ function yawFromRotation(rotation: ArrayLike<number>): number {
   const sine = 2 * (rotation[3]! * rotation[1]! + rotation[0]! * rotation[2]!);
   const cosine = 1 - 2 * (rotation[1]! * rotation[1]! + rotation[2]! * rotation[2]!);
   return Math.atan2(sine, cosine);
-}
-
-function isAnimationApplySystem(system: System): boolean {
-  const source = Function.prototype.toString.call(system);
-  return source.includes('.advance(') && source.includes('.apply(');
 }

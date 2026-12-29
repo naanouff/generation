@@ -1,4 +1,4 @@
-import type { Engine, Material, ResourceManager, ShaderGraph } from '@naanouff/w3dts-core';
+import type { Material, ResourceManager, ShaderGraph } from '@naanouff/w3dts-core';
 import type { SeasonLook } from '../../gameView/seasonLook';
 
 type SeasonUniform = [number, number, number, number];
@@ -9,16 +9,6 @@ const globalStore = globalThis as typeof globalThis & { [STORE_KEY]?: SeasonStor
 const store: SeasonStore = (globalStore[STORE_KEY] ??= { uniform: [0, 0, 0, 0], materials: new Set() });
 
 const FINENESS = 256;
-
-export async function registerSeasonFunctions(engine: Engine): Promise<void> {
-  const { functionLibrary } = engine.pipelineManager.getShaderGraphCompiler() as unknown as {
-    functionLibrary: { registerModule: (name: string, url: string, functionNames: string[]) => Promise<void> };
-  };
-  await functionLibrary.registerModule('season_functions', '/shaders/shared/season_functions.wgsl', [
-    'season_foliage_look',
-    'season_snow_look',
-  ]);
-}
 
 /** Une hutte bâtie en plein hiver naît enneigée : le matériau suit la saison dès sa création. */
 export function followSeason(resourceManager: ResourceManager, material: Material): void {

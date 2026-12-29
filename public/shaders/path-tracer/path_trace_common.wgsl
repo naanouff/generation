@@ -1187,6 +1187,58 @@ fn beer_lambert(attColor: vec3<f32>, attDist: f32, dist: f32) -> vec3<f32> {
     return exp(-sigma * dist);
 }
 
+/** Henyey–Greenstein phase sample around `forward` (`g` ∈ (−1,1)). */
+fn sample_henyey_greenstein(forward: vec3<f32>, g: f32, u: vec2<f32>) -> vec3<f32> {
+    let axis = normalize(forward);
+    let gg = clamp(g, -0.999, 0.999);
+    var cosTheta: f32;
+    if (abs(gg) < 1e-3) {
+        cosTheta = 1.0 - 2.0 * u.x;
+    } else {
+        let sqr = (1.0 - gg * gg) / (1.0 - gg + 2.0 * gg * u.x);
+        cosTheta = (1.0 + gg * gg - sqr * sqr) / (2.0 * gg);
+    }
+    cosTheta = clamp(cosTheta, -1.0, 1.0);
+    let sinTheta = sqrt(max(0.0, 1.0 - cosTheta * cosTheta));
+    let phi = 2.0 * PI * u.y;
+    let basis = build_orthonormal_basis(axis);
+    return normalize(
+        basis[0] * (sinTheta * cos(phi)) + basis[1] * (sinTheta * sin(phi)) + axis * cosTheta
+    );
+}
+
+/**
+ * OpenPBR transmission_scatter single-event: probability 1−e^(−σ_s · dist),
+ * then HG deflection + spectral scatter albedo. No-op when σ_s≈0.
+ */
+fn openpbr_volume_scatter_event(
+    dir: vec3<f32>,
+    scatterRgb: vec3<f32>,
+    scatterG: f32,
+    dist: f32,
+    u: vec2<f32>,
+) -> vec4<f32> {
+    let sigmaS = max(scatterRgb.x, max(scatterRgb.y, scatterRgb.z));
+    if (sigmaS <= 1e-4 || dist <= 1e-6) {
+        return vec4<f32>(dir, 0.0);
+    }
+    let pSc = 1.0 - exp(-sigmaS * dist);
+    if (u.x > pSc) {
+        return vec4<f32>(dir, 0.0);
+    }
+    let albedo = clamp(scatterRgb / sigmaS, vec3<f32>(0.0), vec3<f32>(1.0));
+    let newDir = sample_henyey_greenstein(dir, scatterG, vec2<f32>(u.y, fract(u.x * 17.0)));
+    // Pack albedo luminance into w as a marker; RGB applied by caller via xyz... use separate return.
+    // w=1 means scattered; caller multiplies throughput by albedo.
+    return vec4<f32>(newDir, 1.0);
+}
+
+fn openpbr_volume_scatter_albedo(scatterRgb: vec3<f32>) -> vec3<f32> {
+    let sigmaS = max(scatterRgb.x, max(scatterRgb.y, scatterRgb.z));
+    if (sigmaS <= 1e-4) { return vec3<f32>(1.0); }
+    return clamp(scatterRgb / sigmaS, vec3<f32>(0.0), vec3<f32>(1.0));
+}
+
 /** Cauchy IOR at `lambdaNm` from n_d (587.6 nm) and KHR dispersion (`20 / Abbe`). */
 fn dispersive_ior(nd: f32, dispersion: f32, lambdaNm: f32) -> f32 {
     if (dispersion <= 0.0) { return nd; }
@@ -1273,6 +1325,137 @@ fn sample_vndf_reflect(N: vec3<f32>, V: vec3<f32>, roughness: f32, pixel: vec2<u
 
 fn sample_reflect_ggx(N: vec3<f32>, V: vec3<f32>, roughness: f32, pixel: vec2<u32>, seed: u32) -> vec3<f32> {
     return sample_vndf_reflect(N, V, roughness, pixel, seed).xyz;
+}
+
+/**
+ * Anisotropic VNDF half-vector (Heitz 2018) in the OpenPBR tangent frame (T,B,N).
+ * `at`/`ab` are GGX alphas (αx, αy), not perceptual roughness.
+ */
+fn sample_vndf_half_vector_aniso(
+    N: vec3<f32>,
+    V: vec3<f32>,
+    T: vec3<f32>,
+    B: vec3<f32>,
+    at: f32,
+    ab: f32,
+    r: vec2<f32>,
+) -> vec3<f32> {
+    let ax = max(at, 1e-4);
+    let ay = max(ab, 1e-4);
+    let Ve = normalize(vec3<f32>(
+        ax * dot(V, T),
+        ay * dot(V, B),
+        max(dot(V, N), 1e-4)
+    ));
+    let lensq = Ve.x * Ve.x + Ve.y * Ve.y;
+    let T1 = select(
+        vec3<f32>(1.0, 0.0, 0.0),
+        vec3<f32>(-Ve.y, Ve.x, 0.0) / sqrt(lensq),
+        lensq > 1e-7
+    );
+    let T2 = cross(Ve, T1);
+    let rad = sqrt(clamp(r.x, 0.0, 1.0));
+    let phi = 2.0 * PI * r.y;
+    let t1 = rad * cos(phi);
+    var t2 = rad * sin(phi);
+    let s = 0.5 * (1.0 + Ve.z);
+    t2 = (1.0 - s) * sqrt(max(0.0, 1.0 - t1 * t1)) + s * t2;
+    let nhz = sqrt(max(0.0, 1.0 - t1 * t1 - t2 * t2));
+    let Nh = t1 * T1 + t2 * T2 + nhz * Ve;
+    let Ht = normalize(vec3<f32>(ax * Nh.x, ay * Nh.y, max(Nh.z, 1e-6)));
+    return normalize(Ht.x * T + Ht.y * B + Ht.z * N);
+}
+
+fn sample_vndf_reflect_aniso(
+    N: vec3<f32>,
+    V: vec3<f32>,
+    T: vec3<f32>,
+    B: vec3<f32>,
+    at: f32,
+    ab: f32,
+    pixel: vec2<u32>,
+    seed: u32,
+) -> vec3<f32> {
+    if (at < 1e-3 && ab < 1e-3) {
+        return normalize(reflect(-V, N));
+    }
+    let H = sample_vndf_half_vector_aniso(N, V, T, B, at, ab, rand2(pixel, seed));
+    return normalize(reflect(-V, H));
+}
+
+fn ggx_reflection_pdf_aniso(
+    N: vec3<f32>,
+    V: vec3<f32>,
+    L: vec3<f32>,
+    T: vec3<f32>,
+    B: vec3<f32>,
+    at: f32,
+    ab: f32,
+) -> f32 {
+    if (dot(N, L) <= 0.0) { return 0.0; }
+    let NdotV = max(dot(N, V), 1e-4);
+    let NdotL = max(dot(N, L), 1e-4);
+    let hRaw = V + L;
+    let hLen = length(hRaw);
+    if (hLen < 1e-6) { return 0.0; }
+    let H = hRaw / hLen;
+    let D = distribution_ggx_aniso(N, H, T, B, at, ab);
+    // G1(V) ≈ 1 / (1 + ΛV); approximate Λ via anisotropic lengths.
+    let TdotV = dot(T, V);
+    let BdotV = dot(B, V);
+    let lenV = length(vec3<f32>(at * TdotV, ab * BdotV, NdotV));
+    let lambdaV = 0.5 * (-1.0 + lenV / max(NdotV, 1e-4));
+    let g1V = 1.0 / (1.0 + max(lambdaV, 0.0));
+    return (D * g1V) / max(4.0 * NdotV, 1e-6);
+}
+
+/** Mixture PDF with optional OpenPBR specular anisotropy. */
+fn openpbr_bsdf_mixture_pdf(
+    mat: PathTracerMaterial,
+    N: vec3<f32>,
+    V: vec3<f32>,
+    L: vec3<f32>,
+    roughness: f32,
+    clearcoatRoughness: f32,
+    pClearcoat: f32,
+    pSpec: f32,
+    pDiff: f32,
+) -> f32 {
+    let NdotL = dot(N, L);
+    if (NdotL <= 0.0) { return 0.0; }
+    var pdf = pDiff * (NdotL / PI);
+    let aniso = clamp(mat.openpbrBase.z, 0.0, 1.0);
+    if (pSpec > 0.0) {
+        if (aniso > 1e-4) {
+            let axy = openpbr_alpha_xy(max(roughness, 0.04), aniso);
+            let frame = openpbr_tangent_frame(N, mat.openpbrBase.w);
+            pdf += pSpec * ggx_reflection_pdf_aniso(N, V, L, frame[0], frame[1], axy.x, axy.y);
+        } else {
+            pdf += pSpec * ggx_reflection_pdf(N, V, L, roughness);
+        }
+    }
+    if (pClearcoat > 0.0) {
+        pdf += pClearcoat * ggx_reflection_pdf(N, V, L, clearcoatRoughness);
+    }
+    return pdf;
+}
+
+/** Sample OpenPBR base specular (aniso VNDF when needed). */
+fn openpbr_sample_specular(
+    mat: PathTracerMaterial,
+    N: vec3<f32>,
+    V: vec3<f32>,
+    roughness: f32,
+    pixel: vec2<u32>,
+    seed: u32,
+) -> vec3<f32> {
+    let aniso = clamp(mat.openpbrBase.z, 0.0, 1.0);
+    if (aniso > 1e-4) {
+        let axy = openpbr_alpha_xy(max(roughness, 0.04), aniso);
+        let frame = openpbr_tangent_frame(N, mat.openpbrBase.w);
+        return sample_vndf_reflect_aniso(N, V, frame[0], frame[1], axy.x, axy.y, pixel, seed);
+    }
+    return sample_reflect_ggx(N, V, roughness, pixel, seed);
 }
 
 struct AreaLightSample {
@@ -1608,6 +1791,272 @@ fn emissive_nee(
 const BACKPLATE = 80u;
 const BSDF_SHADOW_CATCHER = 2u;
 const BSDF_UNLIT = 3u;
+const BSDF_OPENPBR = 4u;
+
+/** Schlick power at the F82 sample angle (cosθ = 1/7). */
+const OPENPBR_F82_SCHLICK = 0.509788576; // (6/7)^5
+
+/** Convert OpenPBR (F0, F82) to a Schlick F90 that matches F82 at cosθ=1/7. */
+fn openpbr_schlick_f90_from_f82(f0: vec3<f32>, f82: vec3<f32>) -> vec3<f32> {
+    return f0 + (f82 - f0) / OPENPBR_F82_SCHLICK;
+}
+
+fn openpbr_dielectric_f0_scalar(ior: f32) -> f32 {
+    let eta = max(ior, 1e-4);
+    let t = (eta - 1.0) / (eta + 1.0);
+    return t * t;
+}
+
+/**
+ * OpenPBR αx/αy from roughness + anisotropy (aspect = √(1 − 0.9 a)).
+ * a=0 → (r², r²). Used by the native Light Tracer path (not the Khronos remap).
+ */
+fn openpbr_alpha_xy(roughness: f32, anisotropy: f32) -> vec2<f32> {
+    let r = clamp(roughness, 0.0, 1.0);
+    let a = clamp(anisotropy, 0.0, 1.0);
+    let alpha = max(r * r, 1e-4);
+    let aspect = sqrt(max(1.0 - 0.9 * a, 1e-4));
+    return vec2<f32>(alpha / aspect, alpha * aspect);
+}
+
+/** Tangent frame for OpenPBR anisotropy: orthonormal basis rotated around N. */
+fn openpbr_tangent_frame(N: vec3<f32>, tangentRotation: f32) -> mat3x3<f32> {
+    let basis = build_orthonormal_basis(N);
+    let ang = tangentRotation * 2.0 * PI;
+    let c = cos(ang);
+    let s = sin(ang);
+    let T = normalize(c * basis[0] + s * basis[1]);
+    let B = cross(N, T);
+    return mat3x3<f32>(T, B, N);
+}
+
+fn distribution_ggx_aniso(
+    N: vec3<f32>,
+    H: vec3<f32>,
+    T: vec3<f32>,
+    B: vec3<f32>,
+    at: f32,
+    ab: f32,
+) -> f32 {
+    let NdotH = max(dot(N, H), 0.0);
+    let TdotH = dot(T, H);
+    let BdotH = dot(B, H);
+    let a2 = at * ab;
+    let dx = ab * TdotH;
+    let dy = at * BdotH;
+    let dz = a2 * NdotH;
+    let d2 = dx * dx + dy * dy + dz * dz;
+    let b2 = a2 / max(d2, 1e-12);
+    return a2 * b2 * b2 / PI;
+}
+
+fn v_ggx_correlated_aniso(
+    at: f32,
+    ab: f32,
+    T: vec3<f32>,
+    B: vec3<f32>,
+    N: vec3<f32>,
+    V: vec3<f32>,
+    L: vec3<f32>,
+    NdotV: f32,
+    NdotL: f32,
+) -> f32 {
+    let TdotV = dot(T, V);
+    let BdotV = dot(B, V);
+    let TdotL = dot(T, L);
+    let BdotL = dot(B, L);
+    let lenV = length(vec3<f32>(at * TdotV, ab * BdotV, NdotV));
+    let lenL = length(vec3<f32>(at * TdotL, ab * BdotL, NdotL));
+    return 0.5 / max(NdotL * lenV + NdotV * lenL, 1e-5);
+}
+
+/**
+ * Thin-film preview (Belcour/Barla-inspired): modulate base F0 with 1st-order
+ * Airy interference for RGB wavelengths. Full spectral OPD tables remain optional.
+ */
+fn openpbr_thin_film_modulate_f0(
+    baseF0: vec3<f32>,
+    filmWeight: f32,
+    thicknessNm: f32,
+    filmIor: f32,
+    cosTheta: f32,
+) -> vec3<f32> {
+    let w = clamp(filmWeight, 0.0, 1.0);
+    if (w <= 1e-4 || thicknessNm <= 1e-3) { return baseF0; }
+    let eta = max(filmIor, 1.0);
+    let ct = clamp(cosTheta, 0.0, 1.0);
+    let sin2t = (1.0 / (eta * eta)) * (1.0 - ct * ct);
+    if (sin2t >= 1.0) {
+        return mix(baseF0, vec3<f32>(1.0), w);
+    }
+    let cosT = sqrt(max(1.0 - sin2t, 0.0));
+    let R0 = openpbr_dielectric_f0_scalar(eta);
+    let R12 = R0 + (1.0 - R0) * pow(1.0 - ct, 5.0);
+    let T121 = 1.0 - R12;
+    let opd = 2.0 * eta * thicknessNm * cosT;
+    let lambda = vec3<f32>(650.0, 550.0, 450.0);
+    // Optical phase for path difference (Belcour/Barla OPD in nm).
+    let phi = (2.0 * PI * opd) / lambda;
+    let R23 = clamp(baseF0, vec3<f32>(1e-5), vec3<f32>(0.9999));
+    let R123 = clamp(vec3<f32>(R12) * R23, vec3<f32>(1e-5), vec3<f32>(0.9999));
+    let r123 = sqrt(R123);
+    let Rs = (T121 * T121) * R23 / max(vec3<f32>(1.0) - R123, vec3<f32>(1e-4));
+    // Airy series m=1,2 (cos terms) — Belcour preview without XYZ sensitivity tables.
+    var I = vec3<f32>(R12) + Rs;
+    var Cm = Rs - T121;
+    Cm = Cm * r123;
+    I = I + Cm * (2.0 * cos(phi));
+    Cm = Cm * r123;
+    I = I + Cm * (2.0 * cos(2.0 * phi));
+    return mix(baseF0, clamp(I, vec3<f32>(0.0), vec3<f32>(1.5)), w);
+}
+
+/** Charlie-like fuzz (Zeltner) lobe used above the coat — soft retro-reflection. */
+fn openpbr_fuzz_f_cos(
+    N: vec3<f32>,
+    V: vec3<f32>,
+    L: vec3<f32>,
+    fuzzWeight: f32,
+    fuzzColor: vec3<f32>,
+    fuzzRoughness: f32,
+) -> vec3<f32> {
+    let w = clamp(fuzzWeight, 0.0, 1.0);
+    if (w <= 1e-5) { return vec3<f32>(0.0); }
+    let NdotL = max(dot(N, L), 0.0);
+    let NdotV = max(dot(N, V), 1e-4);
+    if (NdotL <= 0.0) { return vec3<f32>(0.0); }
+    let r = clamp(fuzzRoughness, 0.02, 1.0);
+    // Soft inv-Ndot lobe (Charlie-inspired) — energy scaled by weight × color.
+    let inv = pow(max(1.0 - NdotL, 0.0), mix(0.5, 4.0, r));
+    return fuzzColor * (w * inv * NdotV * NdotL / PI);
+}
+
+/**
+ * OpenPBR opaque stack on top of the Khronos layered lobe:
+ * F82 metal tint, coat F0 from coat_ior + darkening, fuzz above coat,
+ * Oren-Nayar-ish diffuse via base_diffuse_roughness, SSS albedo mix (preview).
+ */
+fn openpbr_layered_f_cos(
+    mat: PathTracerMaterial,
+    N: vec3<f32>,
+    V: vec3<f32>,
+    L: vec3<f32>,
+    F0: vec3<f32>,
+    F90: vec3<f32>,
+    baseColor: vec3<f32>,
+    metallic: f32,
+    roughness: f32,
+    clearcoat: f32,
+    clearcoatRoughness: f32,
+) -> vec3<f32> {
+    let NdotL = dot(N, L);
+    let NdotV = max(dot(N, V), 1e-4);
+    if (NdotL <= 0.0) { return vec3<f32>(0.0); }
+
+    let hRaw = L + V;
+    let hLen = length(hRaw);
+    if (hLen < 1e-6) { return vec3<f32>(0.0); }
+    let H = hRaw / hLen;
+    let VdotH = clamp(dot(V, H), 0.0, 1.0);
+    let r = clamp(roughness, 0.04, 1.0);
+    let m = clamp(metallic, 0.0, 1.0);
+
+    // Thin-film modulates the interface F0 (pearl / soap bubble).
+    var F0eff = F0;
+    let filmW = mat.openpbrCoatExt.w;
+    if (filmW > 1e-4) {
+        F0eff = openpbr_thin_film_modulate_f0(
+            F0, filmW, mat.openpbrThinFilmFuzz.x, mat.openpbrThinFilmFuzz.y, VdotH
+        );
+    }
+
+    let aniso = clamp(mat.openpbrBase.z, 0.0, 1.0);
+    var D: f32;
+    var Vg: f32;
+    if (aniso > 1e-4) {
+        let axy = openpbr_alpha_xy(r, aniso);
+        let frame = openpbr_tangent_frame(N, mat.openpbrBase.w);
+        D = distribution_ggx_aniso(N, H, frame[0], frame[1], axy.x, axy.y);
+        Vg = v_ggx_correlated_aniso(axy.x, axy.y, frame[0], frame[1], N, V, L, NdotV, NdotL);
+    } else {
+        D = distribution_ggx(N, H, r);
+        Vg = v_ggx_correlated(NdotV, NdotL, r);
+    }
+    let F = fresnel_schlick_f90(VdotH, F0eff, F90);
+
+    let ab = ggx_directional_albedo_ab(NdotV, r);
+    let eMs = 1.0 - clamp(ab.x + ab.y, 0.0, 1.0);
+    let fAvg = F0eff + (F90 - F0eff) * (1.0 / 21.0);
+    let msScale = vec3<f32>(1.0) / max(vec3<f32>(1.0) - fAvg * eMs, vec3<f32>(1e-4));
+    let fSpec = D * Vg * F * msScale;
+    let maxF = max(F.x, max(F.y, F.z));
+    let kD = (1.0 - maxF) * (1.0 - m);
+
+    // EON preview: base_diffuse_roughness softens the Lambert cosine (full EON tables later).
+    let diffRough = clamp(mat.openpbrBase.y, 0.0, 1.0);
+    var diffAlbedo = baseColor;
+    let sssW = clamp(mat.openpbrFuzzColor.w, 0.0, 1.0);
+    if (sssW > 1e-4) {
+        // Preview SSS: pull diffuse toward subsurface_color (random-walk later).
+        diffAlbedo = mix(diffAlbedo, mat.openpbrSubsurface.xyz, sssW * 0.55);
+    }
+    let nlDiff = mix(NdotL, pow(NdotL, 1.0 + diffRough), diffRough);
+    let diffTerm = diffAlbedo * (kD / PI) * nlDiff;
+    var baseFCos = fSpec * NdotL + diffTerm;
+
+    let cc = clamp(clearcoat, 0.0, 1.0);
+    if (cc > 1e-5) {
+        let coatIor = max(mat.openpbrCoat.w, 1.0);
+        let coatF0 = openpbr_dielectric_f0_scalar(coatIor);
+        let rcc = clamp(clearcoatRoughness, 0.04, 1.0);
+        let Dcc = distribution_ggx(N, H, rcc);
+        let Vcc = v_ggx_correlated(NdotV, NdotL, rcc);
+        let fccVh = coatF0 + (1.0 - coatF0) * pow(1.0 - VdotH, 5.0);
+        let fccNv = coatF0 + (1.0 - coatF0) * pow(1.0 - clamp(NdotV, 0.0, 1.0), 5.0);
+        let fccNl = coatF0 + (1.0 - coatF0) * pow(1.0 - clamp(NdotL, 0.0, 1.0), 5.0);
+        let darken = clamp(mat.openpbrCoatExt.x, 0.0, 1.0);
+        let coatTint = mix(vec3<f32>(1.0), mat.openpbrCoat.xyz, cc * darken);
+        let baseAtten = (1.0 - cc * fccNv) * (1.0 - cc * fccNl);
+        baseFCos = baseFCos * baseAtten * coatTint + vec3<f32>(cc * Dcc * Vcc * fccVh * NdotL);
+    }
+
+    // Fuzz sits above the coat (OpenPBR stack order).
+    let fuzzW = mat.openpbrThinFilmFuzz.z;
+    let fuzzR = mat.openpbrThinFilmFuzz.w;
+    baseFCos += openpbr_fuzz_f_cos(N, V, L, fuzzW, mat.openpbrFuzzColor.xyz, fuzzR);
+    return baseFCos;
+}
+
+/** Opaque f·cos dispatcher: OpenPBR stack vs Khronos layered. */
+fn shade_opaque_f_cos(
+    mat: PathTracerMaterial,
+    bsdfKind: u32,
+    N: vec3<f32>,
+    V: vec3<f32>,
+    L: vec3<f32>,
+    F0: vec3<f32>,
+    F90: vec3<f32>,
+    baseColor: vec3<f32>,
+    metallic: f32,
+    roughness: f32,
+    clearcoat: f32,
+    clearcoatRoughness: f32,
+) -> vec3<f32> {
+    if (bsdfKind == BSDF_OPENPBR) {
+        return openpbr_layered_f_cos(
+            mat, N, V, L, F0, F90, baseColor, metallic, roughness, clearcoat, clearcoatRoughness
+        );
+    }
+    return layered_opaque_f_cos(
+        N, V, L, F0, F90, baseColor, metallic, roughness, clearcoat, clearcoatRoughness
+    );
+}
+
+/** Adjust metal F90 for OpenPBR F82-tint (specular.yzw). */
+fn openpbr_adjust_f90(mat: PathTracerMaterial, metallic: f32, F0: vec3<f32>, F90: vec3<f32>) -> vec3<f32> {
+    if (metallic < 0.5) { return F90; }
+    return openpbr_schlick_f90_from_f82(F0, clamp(mat.specular.yzw, vec3<f32>(0.0), vec3<f32>(1.0)));
+}
 
 fn backplate_enabled() -> bool {
     return pathTracerEnv[BACKPLATE] > 0.5;

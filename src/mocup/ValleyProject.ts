@@ -1,4 +1,5 @@
 import {
+  createDecalOutput,
   createDecalSystem,
   LitAbstractProject,
   type DecalSystemOutput,
@@ -63,6 +64,8 @@ import {
   syncValleyGrassLod,
 } from './scene/valleyCamera';
 import {
+  AMBIENT_SKY,
+  applyAmbientSky,
   applyFoliageWind,
   applyReadableSun,
   applyValleyLighting,
@@ -388,10 +391,11 @@ export class ValleyProject extends LitAbstractProject {
 
   public override updateTime(hour: number): void {
     this.env.clock = { ...this.env.clock, hour };
-    super.updateTime(hour);
+    super.updateTime(AMBIENT_SKY.timeOfDay);
     applyReadableSun(this.env);
     applyValleySkyHour(this.env, hour);
     applyValleyLighting(this.env);
+    if (this.env.engine) this.refreshFrameLightFromScene(this.env.engine);
   }
 
   protected override getSceneRenderGraphPath(): string {
@@ -423,6 +427,7 @@ export class ValleyProject extends LitAbstractProject {
     this.env.rainPuddles = this.scene.rainPuddles;
     this.season = createSeasonScene();
     spawnValleyLights(this.env, params);
+    applyAmbientSky(params.engine.ecsWorld);
     this.cameraParams = params;
     configureValleyCamera(this.cameraParams, 'management');
     syncValleyGrassLod(this.env.engine, this.grassLod);
@@ -465,12 +470,7 @@ export class ValleyProject extends LitAbstractProject {
   private ensureDecalSystem(params: ProjectLoadParams): void {
     if (this.decalOutput) return;
     const engine = params.engine as Engine;
-    this.decalOutput = {
-      decals: [],
-      buffer: null as unknown as GPUBuffer,
-      data: new Float32Array(),
-      count: 0,
-    };
+    this.decalOutput = createDecalOutput();
     engine.scheduler.addSystem(createDecalSystem(this.decalOutput, params.engine.webGPUContext));
   }
 

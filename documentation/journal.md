@@ -2316,3 +2316,15 @@ Détail : [gameplay/animaux-pluie-riviere.md](gameplay/animaux-pluie-riviere.md)
 L’auteur fournit un puits rustique. Il remplace l’assemblage provisoire, à 2,2 m de haut pour tenir dans la même emprise. L’herbe ne pousse plus à l’intérieur de la margelle.
 
 Détail : [gameplay/depart-couple.md](gameplay/depart-couple.md).
+
+## 2026-12-29 — Moteur w3dts 0.0.39
+
+Les huit paquets du moteur passent à leur dernière version. L’image doit rester celle d’avant : elle a été comparée à l’ancienne version, aux mêmes heures et au même cadrage.
+
+Décisions :
+
+- La lumière ambiante reste calculée sur un ciel de midi. Le nouveau moteur la fait suivre l’heure, et la nuit devenait trop sombre pour jouer.
+- Trois shaders du moteur gardent nos retouches. Les autres sont repris tels quels.
+- `pnpm check` vérifie que les shaders correspondent au moteur installé.
+
+Détail : [mocup/moteur.md](mocup/moteur.md).

@@ -1,6 +1,8 @@
 import {
   evaluateRotationTrack,
   evaluateTranslationTrack,
+  type AnimationPoseTarget,
+  type AnimationSource,
   type GltfAnimationClip,
 } from '@naanouff/w3dts-animation';
 import { quat, vec3 } from 'gl-matrix';
@@ -31,7 +33,7 @@ export type MixerPose = {
  * se mélangent sans croiser les jambes. À chaque nouvelle pose, l’écart avec la dernière image
  * affichée se résorbe en douceur pendant que le nouveau clip joue déjà : rien ne saute ni ne se fige.
  */
-export class PoseMixer {
+export class PoseMixer implements AnimationSource {
   public speed = 1;
   private pose: MixerPose | null = null;
   private time = 0;
@@ -83,11 +85,7 @@ export class PoseMixer {
     }
   }
 
-  public apply(params: {
-    setTranslation: (nodeIndex: number, v: vec3) => void;
-    setRotation: (nodeIndex: number, q: quat) => void;
-    setScale: (nodeIndex: number, v: vec3) => void;
-  }): void {
+  public apply(params: AnimationPoseTarget): void {
     if (!this.pose) return;
     const target = this.sampleLayers(this.pose.layers);
     if (this.offsetPending && this.shown) this.offset = poseOffset(this.shown, target);

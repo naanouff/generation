@@ -8,7 +8,7 @@
 @group(0) @binding(0) var<uniform> frame: FrameUniforms;
 
 struct SkyboxParams {
-    sunSize: f32,
+    sunSize: f32, // negative: ambient bake, the sun disk is left to the directional light
     sunBloom: f32,
     cloudDensity: f32,
     cloudScale: f32,
@@ -111,19 +111,25 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4<f32> {
     let overcast = smoothstep(0.6, 0.88, params.cloudDensity);
     let sunsetFactor = exp(-pow(sunDir.y * 4.0, 2.0)) * (1.0 - overcast * 0.85);
 
-    // 2. GRADIENT RAMP
+    // 2. GRADIENT RAMP (1×N elevation ramp; time axis sample is a no-op)
     let ramp_u = dir.y * 0.5 + 0.5;
     let ramp_v = h / 24.0;
     var skyColor = textureSampleLevel(gradientRamp, rampSampler, vec2(ramp_u, ramp_v), 0.0).rgb;
+    // The engine darkens its day-only ramp here; ours already follows the hour.
 
     // 3. SOLEIL & LUNE
     let sunDot = max(dot(dir, sunDir), 0.0);
-    let sunDisk = smoothstep(1.0 - params.sunSize, 1.0 - params.sunSize * 0.7, sunDot);
+    let discSize = abs(params.sunSize);
+    let sunDisk = select(
+        smoothstep(1.0 - discSize, 1.0 - discSize * 0.7, sunDot),
+        0.0,
+        params.sunSize < 0.0
+    );
     let sunColor = mix(vec3(1.0, 0.9, 0.8), vec3(1.0, 0.4, 0.1), sunsetFactor);
     skyColor += sunColor * (sunDisk * 40.0 + pow(sunDot, 1.0 / params.sunBloom) * 0.8) * (1.0 - nightFactor);
 
     let moonDot = max(dot(dir, moonDir), 0.0);
-    let moonDisk = smoothstep(1.0 - params.sunSize * 1.1, 1.0 - params.sunSize * 0.8, moonDot);
+    let moonDisk = smoothstep(1.0 - discSize * 1.1, 1.0 - discSize * 0.8, moonDot);
     skyColor += (moonDisk * 3.0 + pow(moonDot, 16.0) * 0.4) * vec3(0.4, 0.5, 0.8) * nightFactor;
 
     // 4. VOIE LACTÉE (APPEL 3D CORRIGÉ)

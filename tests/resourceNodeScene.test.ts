@@ -479,10 +479,11 @@ function instancedBatchCount(world: World): number {
 }
 
 function instancedTotal(world: World): number {
-  return [...world.query<[InstancedMeshComponent]>([InstancedMeshComponent]).iter()].reduce(
-    (sum, [, [instanced]]) => sum + instanced.instanceCount,
-    0
-  );
+  let total = 0;
+  for (const [, [instanced]] of world.query<[InstancedMeshComponent]>([InstancedMeshComponent]).iter()) {
+    total += instanced.instanceCount;
+  }
+  return total;
 }
 
 function worldHasHidden(world: World, entityId: number): boolean {

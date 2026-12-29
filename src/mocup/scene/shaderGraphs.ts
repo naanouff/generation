@@ -22,18 +22,10 @@ import {
   loadValleyPuddleGraph,
   loadValleyWaterGraph,
 } from '../blockout/pbrGraph';
-import { registerCampFireFunctions } from '../blockout/campFireFunctions';
-import { registerSeasonFunctions } from '../blockout/seasonMaterials';
-import { registerValleyGroundFunctions } from '../blockout/valleyGroundFunctions';
-import { registerValleyPuddleFunctions } from '../blockout/valleyPuddleFunctions';
-import { registerValleyWaterFunctions } from '../blockout/valleyWaterFunctions';
+import { registerValleyShaderFunctions } from '../blockout/shaderFunctions';
 
 export async function loadValleyShaderGraphs(engine: Engine): Promise<ShaderGraph> {
-  await registerValleyGroundFunctions(engine);
-  await registerValleyWaterFunctions(engine);
-  await registerValleyPuddleFunctions(engine);
-  await registerCampFireFunctions(engine);
-  await registerSeasonFunctions(engine);
+  await registerValleyShaderFunctions(engine);
   setPbrGraph(await loadPbrGraph());
   setUnlitGraph(await loadUnlitGraph());
   setConstructionGhostGraph(await loadConstructionGhostGraph());

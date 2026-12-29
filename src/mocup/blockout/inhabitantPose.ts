@@ -1,5 +1,4 @@
 import type { GltfAnimationPlayerComponent, TransformComponent } from '@naanouff/w3dts-core';
-import type { AnimationMixer } from '@naanouff/w3dts-animation';
 import {
   createLocomotionMachine,
   type LocomotionOutput,
@@ -87,7 +86,7 @@ function animatorFor(input: {
   const known = animators.get(input.player);
   if (known) return known;
   const mixer = new PoseMixer(input.player.clips);
-  input.player.mixer = mixer as unknown as AnimationMixer;
+  input.player.source = mixer;
   const animator: Animator = {
     machine: createLocomotionMachine({
       seed: input.entity + 1,

@@ -64,6 +64,14 @@ struct PathTracerMaterial {
     transmission: vec4<f32>,
     attenuation: vec4<f32>,
     extra: vec4<f32>,
+    openpbrBase: vec4<f32>,
+    openpbrCoat: vec4<f32>,
+    openpbrCoatExt: vec4<f32>,
+    openpbrThinFilmFuzz: vec4<f32>,
+    openpbrFuzzColor: vec4<f32>,
+    openpbrSubsurface: vec4<f32>,
+    openpbrSubsurfaceExt: vec4<f32>,
+    openpbrTransScatter: vec4<f32>,
 }
 
 @group(0) @binding(0) var<uniform> frame: FrameUniforms;

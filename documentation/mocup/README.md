@@ -6,7 +6,7 @@ Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.m
 
 ## Étape 1 — maquette DA
 
-La maquette s’ouvre avec `pnpm dev`. Paquets : `@naanouff/w3dts-core` `0.0.38`, terrain `0.0.28`, logger `0.0.23`, input `0.0.22`, particles `0.1.5`, navmesh `0.0.20`, ai-agents `0.0.21`, animation `0.0.15`.
+La maquette s’ouvre avec `pnpm dev`. Paquets : `@naanouff/w3dts-core` `0.0.39`, terrain `0.0.29`, logger `0.0.24`, input `0.0.23`, particles `0.1.6`, navmesh `0.0.21`, ai-agents `0.0.22`, animation `0.0.16`. Pour en changer : [moteur.md](moteur.md).
 
 ![Vue de gestion, jour](ingame/01-gestion-jour.jpg)
 

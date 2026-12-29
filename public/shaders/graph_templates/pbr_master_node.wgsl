@@ -15,8 +15,8 @@ let alpha = albedo_sample.a * opacity_factor;
 // ORM & separate occlusionTexture (glTF allows distinct UV sets and distinct textures).
 let roughness_factor = {{roughness_factor}};
 let metallic_factor = {{metallic_factor}};
-let uv_orm_mr = w3dts_uv_transform_from_packed(input.uv, input.uv1, material.uvTfOrmMrOs, material.uvTfOrmMrRs);
-let uv_orm_ao = w3dts_uv_transform_from_packed(input.uv, input.uv1, material.uvTfOrmAoOs, material.uvTfOrmAoRs);
+let uv_orm_mr = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfOrmMrOs, material.uvTfOrmMrRs);
+let uv_orm_ao = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfOrmAoOs, material.uvTfOrmAoRs);
 let orm_mr_sample = textureSample(metallicRoughnessTexture, textureSampler, uv_orm_mr);
 let orm_mr_gb = select(vec2<f32>(1.0, 1.0), orm_mr_sample.gb, material.ormHasMrTex > 0.5);
 // [[PBR_STRIP:s:khr_separate_occlusion]]
@@ -39,7 +39,7 @@ let showAnisoTextureDebug = {{debug_aniso_tex}} > 0.5;
 let anisotropyStrength = clamp(anisotropyStrengthUniformRaw, 0.0, 1.0);
 let anisotropyRotation = {{anisotropy_rotation}};
 
-let uv_aniso = w3dts_uv_transform_from_packed(input.uv, input.uv1, material.uvTfAnisoOs, material.uvTfAnisoRs);
+let uv_aniso = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfAnisoOs, material.uvTfAnisoRs);
 let anisoTex = textureSample(anisotropyTexture, textureSampler, uv_aniso);
 let anisoDirectionTex = anisoTex.rg * 2.0 - 1.0;
 let anisoDirLen = length(anisoDirectionTex);
@@ -48,7 +48,7 @@ let anisotropy = anisotropyStrength * anisoTex.b * smoothstep(0.0, 0.15, anisoDi
 
 // --- 3. World Vectors & Surface Normal ---
 
-let V = normalize(frame.cameraPosition - input.world_position);
+let V = viewDirToCamera(frame.projectionMatrix, frame.viewMatrix, frame.cameraPosition, input.world_position);
 var N = normalize({{normal}});
 // Skyward foliage normals must stay skyward on both faces; flipping them lights the blade as if it faced the ground.
 if (!is_front && N.y <= 0.35) {
@@ -114,13 +114,13 @@ let hybridRoughMax = max(hybridIblParams.reflRoughnessMax, 1e-4);
 let hybridReflConf = select(0.0, clamp(hybridReflTex.a / hybridSppFull, 0.0, 1.0), hybridDepthOk);
 let hybridReflGate = (1.0 - smoothstep(0.6 * hybridRoughMax, hybridRoughMax, roughnessIbl)) * hybridReflConf;
 
-let uv_transmission = w3dts_uv_transform_from_packed(input.uv, input.uv1, material.uvTfTransmissionOs, material.uvTfTransmissionRs);
+let uv_transmission = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfTransmissionOs, material.uvTfTransmissionRs);
 let trans_tex_r = textureSample(transmissionTexture, textureSampler, uv_transmission).r;
 let transmissionAmt = clamp({{transmissionFactor}} * trans_tex_r, 0.0, 1.0);
 
 let ior_safe = max({{ior}}, 1.0);
 let f0_dielectric = pow((ior_safe - 1.0) / (ior_safe + 1.0), 2.0);
-let uv_spec = w3dts_uv_transform_from_packed(input.uv, input.uv1, material.uvTfSpecOs, material.uvTfSpecRs);
+let uv_spec = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfSpecOs, material.uvTfSpecRs);
 let spec_tex_a = textureSample(specularTexture, textureSampler, uv_spec).a;
 let spec_col_tex = textureSample(specularColorTexture, textureSampler, uv_spec).rgb;
 let specularFactorExt = material.specularFactor * spec_tex_a;
@@ -131,7 +131,7 @@ let F0_base = mix(f0_dielectric_scaled, albedo, metallic);
 let F90 = mix(vec3<f32>(specularFactorExt), vec3<f32>(1.0), metallic);
 
 // [[PBR_STRIP:s:khr_diffuse_transmission]]
-let uv_dt = w3dts_uv_transform_from_packed(input.uv, input.uv1, material.uvTfDiffTransOs, material.uvTfDiffTransRs);
+let uv_dt = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfDiffTransOs, material.uvTfDiffTransRs);
 let dt_tex_a = textureSample(diffuseTransmissionTexture, textureSampler, uv_dt).a;
 let dt_col_tex = textureSample(diffuseTransmissionColorTexture, textureSampler, uv_dt).rgb;
 let dtAmt = clamp(material.diffuseTransmissionFactor * dt_tex_a, 0.0, 1.0) * (1.0 - metallic);
@@ -139,8 +139,8 @@ let dtColor = material.diffuseTransmissionColorFactor * dt_col_tex;
 // [[PBR_STRIP:e:khr_diffuse_transmission]]
 
 // [[PBR_STRIP:s:khr_iridescence]]
-let uv_irid = w3dts_uv_transform_from_packed(input.uv, input.uv1, material.uvTfIridescenceOs, material.uvTfIridescenceRs);
-let uv_irid_thick = w3dts_uv_transform_from_packed(input.uv, input.uv1, material.uvTfIridThickOs, material.uvTfIridThickRs);
+let uv_irid = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfIridescenceOs, material.uvTfIridescenceRs);
+let uv_irid_thick = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfIridThickOs, material.uvTfIridThickRs);
 let irid_tex_r = textureSample(iridescenceTexture, textureSampler, uv_irid).r;
 let irid_thick_g = textureSample(iridescenceThicknessTexture, textureSampler, uv_irid_thick).g;
 let iridAmtRaw = clamp(material.iridescenceFactor * irid_tex_r, 0.0, 1.0);
@@ -153,9 +153,9 @@ let F90_ibl = mix(F90, vec3<f32>(1.0), iridAmt);
 // [[PBR_STRIP:e:khr_iridescence]]
 
 // [[PBR_STRIP:s:khr_clearcoat]]
-let uv_clearcoat = w3dts_uv_transform_from_packed(input.uv, input.uv1, material.uvTfClearcoatOs, material.uvTfClearcoatRs);
-let uv_ccRough = w3dts_uv_transform_from_packed(input.uv, input.uv1, material.uvTfCcRoughOs, material.uvTfCcRoughRs);
-let uv_ccNorm = w3dts_uv_transform_from_packed(input.uv, input.uv1, material.uvTfCcNormOs, material.uvTfCcNormRs);
+let uv_clearcoat = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfClearcoatOs, material.uvTfClearcoatRs);
+let uv_ccRough = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfCcRoughOs, material.uvTfCcRoughRs);
+let uv_ccNorm = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfCcNormOs, material.uvTfCcNormRs);
 let clearcoatTex = textureSample(clearcoatTexture, textureSampler, uv_clearcoat).r;
 let clearcoatRoughTex = textureSample(clearcoatRoughnessTexture, textureSampler, uv_ccRough).g;
 let clearcoatAmt = clamp(material.clearcoatFactor * clearcoatTex, 0.0, 1.0);
@@ -166,8 +166,8 @@ let NcdotV = max(dot(Nc, V), 0.001);
 // [[PBR_STRIP:e:khr_clearcoat]]
 
 // [[PBR_STRIP:s:khr_sheen]]
-let uv_sheenCol = w3dts_uv_transform_from_packed(input.uv, input.uv1, material.uvTfSheenColOs, material.uvTfSheenColRs);
-let uv_sheenRough = w3dts_uv_transform_from_packed(input.uv, input.uv1, material.uvTfSheenRoughOs, material.uvTfSheenRoughRs);
+let uv_sheenCol = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfSheenColOs, material.uvTfSheenColRs);
+let uv_sheenRough = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfSheenRoughOs, material.uvTfSheenRoughRs);
 let sheenColTex = textureSample(sheenColorTexture, textureSampler, uv_sheenCol).rgb;
 let sheenRoughTex = textureSample(sheenRoughnessTexture, textureSampler, uv_sheenRough).a;
 let sheenColor = material.sheenColorFactor * sheenColTex;
@@ -406,8 +406,11 @@ let hybridAo = select(1.0, hybridLightVisTex.a, hybridDepthOk);
 irradiance *= mix(1.0, hybridAo, 1.0 - hybridGiConf);
 
 var lmFactor: f32 = 0.0;
+// Baked SH volume weight: keeps reflection-probe irradiance from overriding probe-lit statics.
+var shFactor: f32 = 0.0;
 var lightmapSample = vec3<f32>(0.0);
 var lmAtlasRes: f32 = 2048.0;
+var bakedAo: f32 = ao;
 let instanceHasLightmap = input.world_scale < 0.0;
 // [[PBR_LIGHTMAP]]
 let lmStrength = max(lightmapParams.strength, 0.0);
@@ -415,13 +418,17 @@ let hasBakedLightmap = instanceHasLightmap && lmStrength > 0.001;
 lmFactor = select(0.0, saturate(lmStrength), hasBakedLightmap);
 let lmBoost = select(1.0, max(lmStrength, 1.0), hasBakedLightmap);
 lmAtlasRes = max(lightmapParams.atlasSize, 64.0);
-lightmapSample = textureSampleLevel(lightmapAtlas, iblSampler, input.uv1, 0.0).rgb * lmBoost;
+lightmapSample = textureSampleLevel(lightmapAtlas, iblSampler, input.uv1.zw, 0.0).rgb * lmBoost;
+if (hasBakedLightmap) {
+    bakedAo = textureSampleLevel(lightmapAoAtlas, iblSampler, input.uv1.zw, 0.0).r;
+}
 if (hasBakedLightmap) {
     irradiance = mix(irradiance, lightmapSample, lmFactor);
 } else if (!instanceHasLightmap && shProbeVolume.boundsMin.w > 0.5 && lmStrength > 0.001) {
     let shBoost = max(lmStrength, 1.0);
     let shIrradiance = evalShProbeVolume(input.world_position, N) * shBoost;
-    irradiance = mix(irradiance, shIrradiance, saturate(lmStrength));
+    shFactor = saturate(lmStrength);
+    irradiance = mix(irradiance, shIrradiance, shFactor);
 }
 // [[/PBR_LIGHTMAP]]
 
@@ -485,7 +492,7 @@ let ssrAmt = clamp(transmissionAmt, 0.0, 1.0) * pow(1.0 - transRoughIbl, 4.0);
 let transmittedEnv = mix(transmittedDiffuse, refractedBg * glassTint, ssrAmt);
 
 // [[PBR_STRIP:s:khr_volume]]
-let uv_thickness = w3dts_uv_transform_from_packed(input.uv, input.uv1, material.uvTfThicknessOs, material.uvTfThicknessRs);
+let uv_thickness = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfThicknessOs, material.uvTfThicknessRs);
 let thickTex = textureSample(thicknessTexture, textureSampler, uv_thickness).g;
 let thicknessMesh = max(material.thicknessFactor * thickTex, 0.0);
 let thicknessWorld = thicknessMesh * max(abs(input.world_scale), 1e-5);
@@ -524,7 +531,7 @@ var probeSpecularSum = vec3<f32>(0.0);
 var probeWeightSum = 0.0;
 for (var pi: u32 = 0u; pi < min(reflectionProbes.count, 4u); pi = pi + 1u) {
     let pr = reflectionProbes.probes[pi];
-    let pw = reflectionProbeWeight(input.world_position, pr.centerRadius.xyz, pr.centerRadius.w, pr.boxHalf.xyz);
+    let pw = reflectionProbeWeight(input.world_position, pr.centerRadius.xyz, pr.centerRadius.w, pr.boxHalf.xyz, pr.boxHalf.w);
     let useBox = pr.boxHalf.x > 1e-3;
     let dirN = select(N, boxParallaxDir(N, input.world_position, pr.centerRadius.xyz, pr.boxHalf.xyz), useBox);
     let dirR = select(R_vec, boxParallaxDir(R_vec, input.world_position, pr.centerRadius.xyz, pr.boxHalf.xyz), useBox);
@@ -534,7 +541,7 @@ for (var pi: u32 = 0u; pi < min(reflectionProbes.count, 4u); pi = pi + 1u) {
 }
 if (probeWeightSum > 1e-4) {
     let blend = saturate(probeWeightSum);
-    let probeIrrBlend = blend * saturate(1.0 - lmFactor);
+    let probeIrrBlend = blend * saturate(1.0 - max(lmFactor, shFactor));
     irradiance = mix(irradiance, probeIrradianceSum / probeWeightSum, probeIrrBlend);
     prefilteredColor = mix(prefilteredColor, probeSpecularSum / probeWeightSum, blend);
     diffuseIBL = irradiance * albedo * (1.0 - dtAmt);
@@ -593,7 +600,8 @@ var Lo =
 
 // --- 7. Ambient Fallback (scenes without IBL) & Final Output ---
 
-let ibl_active = length(irradiance) > 0.01;
+// A dark lightmap texel is still baked ambient; the flat fallback would light it brighter than the bake.
+let ibl_active = length(irradiance) > 0.01 || lmFactor > 0.001;
 let flat_ambient = select(
     sceneLights.ambientColor.rgb * albedo * (1.0 - metallic) * 0.12 * frame.ambientLightIntensity * ao,
     vec3<f32>(0.0),
@@ -662,7 +670,7 @@ if (frame.debugViewMode >= 1u && frame.debugViewMode <= 9u) {
     } else if (dvm == 4u) {
         final_color = vec3<f32>(metallic);
     } else if (dvm == 5u) {
-        final_color = vec3<f32>(ao);
+        final_color = vec3<f32>(bakedAo);
     } else if (dvm == 6u) {
         final_color = select(
             vec3<f32>(0.03),
@@ -670,9 +678,9 @@ if (frame.debugViewMode >= 1u && frame.debugViewMode <= 9u) {
             instanceHasLightmap && lmFactor > 0.001
         );
     } else if (dvm == 7u) {
-        let cell = floor(input.uv1 * lmAtlasRes);
+        let cell = floor(input.uv1.zw * lmAtlasRes);
         let checker = fract((cell.x + cell.y) * 0.5) * 2.0;
-        let uvTint = vec3<f32>(fract(input.uv1.x), fract(input.uv1.y), 0.25);
+        let uvTint = vec3<f32>(fract(input.uv1.zw.x), fract(input.uv1.zw.y), 0.25);
         let densityPattern = mix(uvTint * 0.45, uvTint, checker);
         final_color = select(vec3<f32>(0.08, 0.02, 0.02), densityPattern, instanceHasLightmap);
     } else if (dvm == 8u) {

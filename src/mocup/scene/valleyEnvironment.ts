@@ -2,11 +2,13 @@ import {
   DirectionalLightComponent,
   NameComponent,
   PointLightComponent,
+  SkyEnvironmentComponent,
   TransformComponent,
   type Engine,
   type ProjectLoadParams,
   type RasterPassConfig,
   type ResourceManager,
+  type SkyEnvironmentGradientStop,
   type World,
 } from '@naanouff/w3dts-core';
 import { quat, vec3 } from 'gl-matrix';
@@ -146,6 +148,30 @@ export function followFireLight(
   applyValleyLighting(env);
 }
 
+/**
+ * Ciel dont le moteur tire la lumière ambiante, distinct du ciel affiché. Il reste à midi : le ciel
+ * de nuit n'éclaire presque pas et la vallée deviendrait illisible. Soleil, ciel et feu suivent l'heure.
+ */
+export const AMBIENT_SKY: { timeOfDay: number; sunBloom: number; gradientStops: SkyEnvironmentGradientStop[] } = {
+  timeOfDay: 12,
+  sunBloom: 0.3,
+  gradientStops: [
+    { offset: 0, color: [0.01, 0.01, 0.02] },
+    { offset: 0.5, color: [0.42, 0.86, 1.42] },
+    { offset: 1, color: [0.1, 0.56, 1.33] },
+  ],
+};
+
+const VISIBLE_SUN_BLOOM = 1;
+
+export function applyAmbientSky(world: World): void {
+  for (const [, [sky]] of world.query<[SkyEnvironmentComponent]>([SkyEnvironmentComponent]).iter()) {
+    Object.assign(sky, AMBIENT_SKY);
+    return;
+  }
+  world.addComponent(world.createEntity(), new SkyEnvironmentComponent(AMBIENT_SKY));
+}
+
 export function applyReadableSun(env: ValleyEnvironment): void {
   if (!env.engine || env.sunEntity === null) return;
   const transform = env.engine.ecsWorld.getComponent(env.sunEntity, TransformComponent);
@@ -167,13 +193,13 @@ export function applyValleySkyHour(env: ValleyEnvironment, hour: number): void {
       clouds: look.clouds,
     });
   }
-  for (const graph of [env.engine.sceneRenderGraph, env.engine.gameRenderGraph]) {
-    const sky = graph.getPasses().find((pass) => pass.name === '03_Skybox') as RasterPassConfig | undefined;
-    if (!sky?.skyboxParams) continue;
-    sky.skyboxParams.timeOfDay = hour;
-    sky.skyboxParams.gradientStops = rampStops(gradient);
-    sky.skyboxParams.clouds = { ...look.clouds };
-  }
+  env.engine.updatePass<RasterPassConfig>('03_Skybox', ({ skyboxParams }) => {
+    if (!skyboxParams) return;
+    skyboxParams.timeOfDay = hour;
+    skyboxParams.sunBloom = VISIBLE_SUN_BLOOM;
+    skyboxParams.gradientStops = rampStops(gradient);
+    skyboxParams.clouds = { ...look.clouds };
+  });
 }
 
 export function applyValleyWeather(env: ValleyEnvironment): void {
@@ -185,21 +211,13 @@ export function applyValleyWeather(env: ValleyEnvironment): void {
     setValleyWaterCaustics(env.resourceManager, look.caustics);
     setValleyWaterRain(env.resourceManager, look.rain);
   }
-  if (!env.engine) return;
-  for (const graph of [env.engine.sceneRenderGraph, env.engine.gameRenderGraph]) {
-    const pass = graph.getPasses().find((entry) => entry.name === '04e_Fog') as
-      | { uniforms?: { fogParams?: { value: number[] } } }
-      | undefined;
-    if (pass?.uniforms?.fogParams) {
-      pass.uniforms.fogParams.value = [
-        look.fogDensity,
-        look.fogHeightFalloff,
-        look.fogHeight,
-        look.fogScattering,
-        24,
-      ];
-    }
-  }
+  env.engine?.setPassUniform('04e_Fog', 'fogParams', [
+    look.fogDensity,
+    look.fogHeightFalloff,
+    look.fogHeight,
+    look.fogScattering,
+    24,
+  ]);
 }
 
 export function applyValleyRenderSettings(env: ValleyEnvironment): void {
@@ -208,13 +226,7 @@ export function applyValleyRenderSettings(env: ValleyEnvironment): void {
   if (env.sunLight) env.sunLight.shadowsEnabled = env.settings.shadows;
   env.engine.togglePass('01_Shadows', env.settings.shadows);
   env.engine.toggleGamePass('01_Shadows', env.settings.shadows);
-  const params = env.settings.hbao ? HBAO_PARAMS_ON : HBAO_PARAMS_OFF;
-  for (const graph of [env.engine.sceneRenderGraph, env.engine.gameRenderGraph]) {
-    const pass = graph.getPasses().find((entry) => entry.name === '04b_HBAO') as
-      | { uniforms?: { hbaoParams?: { value: number[] } } }
-      | undefined;
-    if (pass?.uniforms?.hbaoParams) pass.uniforms.hbaoParams.value = [...params];
-  }
+  env.engine.setPassUniform('04b_HBAO', 'hbaoParams', [...(env.settings.hbao ? HBAO_PARAMS_ON : HBAO_PARAMS_OFF)]);
 }
 
 export function initializeValleyRenderer(engine: Engine): void {

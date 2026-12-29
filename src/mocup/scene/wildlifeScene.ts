@@ -1,5 +1,4 @@
 import { TransformComponent, type ResourceManager, type Scene, type World } from '@naanouff/w3dts-core';
-import type { AnimationMixer } from '@naanouff/w3dts-animation';
 import { quat, vec3 } from 'gl-matrix';
 import { createValleyAnimals, type AnimalKind } from '../../game/model/animals';
 import type { AnimalView } from '../../gameView/colonyView';
@@ -49,7 +48,7 @@ export async function spawnWildlife(
     models.set(kind, model);
     const body = spawnSkinnedModel({ scene, world, resourceManager, device }, id, model, model.parsed.clips);
     const mixer = new PoseMixer(body.player.clips, animalStrides);
-    body.player.mixer = mixer as unknown as AnimationMixer;
+    body.player.source = mixer;
     applyMeshVisibility(world, body.meshNode, false);
     animals.set(id, { kind, size: 0.92 + 0.16 * ((index * 0.618) % 1), body, mixer, motion: null });
   }
