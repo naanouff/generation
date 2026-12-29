@@ -126,6 +126,8 @@ L’accueil existe avant le commerce. Ce n’est pas encore un marché. Les gens
 - **Optionnel** : aucun ouvrage d’ouverture n’en dépend, même par un autre nœud.
 - **Bonus d’ère** : nœud optionnel et difficile. Une domestication jusqu’à la cité antique, puis un ouvrage de patience : [section 8](#domestication), [bonus des ères suivantes](#bonus-des-ères-suivantes).
 
+Chaque schéma reprend le tableau de son ère. Une flèche va du nœud demandé au nœud qu’il aide à ouvrir. Orange : ouvrage d’ouverture. Vert en pointillé : bonus d’ère ou optionnel. Gris : nœud d’une ère passée.
+
 Les nœuds connus au départ sont déjà joués dans la maquette. La cloche, le registre du ciel, la rivière vivante, le tison et la voie d’énergie sont **figés**. Tous les autres sont des **propositions**.
 
 ### Néolithique
@@ -146,6 +148,34 @@ Les nœuds connus au départ sont déjà joués dans la maquette. La cloche, le 
 | Chien (bonus d’ère) | Chasse à l’arc | Un jeune loup capturé, gardé un hiver, puis une portée née au camp | Aide à la chasse, garde du camp |
 | Champ et grenier (ouvrage d’ouverture) | Pierre polie, Cueillette, Hutte | Une terre défrichée, des graines laissées par des gens de passage | Semis, stock de grain, village |
 
+```mermaid
+flowchart LR
+  Feu["Feu"]
+  HacheDePierre["Hache de pierre"]
+  ChasseALArc["Chasse à l’arc"]
+  Cueillette["Cueillette"]
+  EauPortee["Eau portée"]
+  Hutte["Hutte"]
+  Sechage["Séchage"]
+  PoterieALaMain["Poterie à la main"]
+  PierrePolie["Pierre polie"]
+  Peaux["Peaux"]
+  Peche["Pêche"]
+  Chien["Chien"]:::bonus
+  ChampEtGrenier["Champ et grenier"]:::ouvrage
+  Feu --> PoterieALaMain
+  HacheDePierre --> PierrePolie
+  ChasseALArc --> Peaux
+  ChasseALArc --> Peche
+  ChasseALArc --> Chien
+  PierrePolie --> ChampEtGrenier
+  Cueillette --> ChampEtGrenier
+  Hutte --> ChampEtGrenier
+  classDef ouvrage fill:#f2a541,stroke:#8a4b08,color:#1f1300
+  classDef bonus fill:#cfe8c6,stroke:#3f7d35,color:#10240c,stroke-dasharray:5 3
+  classDef avant fill:#e4e4e4,stroke:#8a8a8a,color:#333333
+```
+
 Ouvre le village : 4 habitants tenus une année, bois, pierre et nourriture pour le premier champ et le premier grenier.
 
 Les céréales n’ont pas d’ancêtre sauvage dans cette vallée. Des gens de passage apportent les premières graines. Leur venue est certaine ; les accueillir reste un choix.
@@ -161,6 +191,34 @@ Les céréales n’ont pas d’ancêtre sauvage dans cette vallée. Des gens de 
 | Élevage (bonus d’ère) | Champ et grenier | Des bêtes capturées ou amenées par des gens de passage, gardées un hiver, puis une portée née au camp | Enclos, mouton, chèvre, bœuf, porc |
 | Métiers | Meule, Grande poterie | Deux postes distincts tenus une année par les mêmes mains | Différenciation, meilleur rendement |
 | Foyer à cuivre (ouvrage d’ouverture) | Grande poterie, Métiers | Une cuisson de terre maîtrisée, un artisan disponible | Fonte du cuivre, âge des métaux |
+
+```mermaid
+flowchart LR
+  ChampEtGrenier["Champ et grenier"]:::avant
+  PoterieALaMain["Poterie à la main"]:::avant
+  Peaux["Peaux"]:::avant
+  Moisson["Moisson"]
+  Meule["Meule"]
+  GrandePoterie["Grande poterie"]
+  Tissage["Tissage"]
+  Elevage["Élevage"]:::bonus
+  Metiers["Métiers"]
+  FoyerACuivre["Foyer à cuivre"]:::ouvrage
+  ChampEtGrenier --> Moisson
+  Moisson --> Meule
+  PoterieALaMain --> GrandePoterie
+  ChampEtGrenier --> GrandePoterie
+  Moisson --> Tissage
+  Peaux --> Tissage
+  ChampEtGrenier --> Elevage
+  Meule --> Metiers
+  GrandePoterie --> Metiers
+  GrandePoterie --> FoyerACuivre
+  Metiers --> FoyerACuivre
+  classDef ouvrage fill:#f2a541,stroke:#8a4b08,color:#1f1300
+  classDef bonus fill:#cfe8c6,stroke:#3f7d35,color:#10240c,stroke-dasharray:5 3
+  classDef avant fill:#e4e4e4,stroke:#8a8a8a,color:#333333
+```
 
 Ouvre l’âge des métaux : 12 habitants tenus deux années, grain, bois et pierre pour le premier foyer à cuivre. Le minerai apparaît avec la carte élargie.
 
@@ -178,6 +236,36 @@ Pas de métal, pas de charrue à soc, pas de moulin à eau.
 | Laine (optionnel) | Élevage, Tissage | Des moutons à toison sélectionnés sur plusieurs années | Tissu de laine |
 | Bas fourneau (ouvrage d’ouverture) | Bronze, Atelier spécialisé | Le bronze se coule à l’atelier, le combustible est en réserve | Réduction du fer, âge du fer |
 
+```mermaid
+flowchart LR
+  FoyerACuivre["Foyer à cuivre"]:::avant
+  Metiers["Métiers"]:::avant
+  Elevage["Élevage"]:::avant
+  Tissage["Tissage"]:::avant
+  OutilsDeCuivre["Outils de cuivre"]
+  Four["Four"]
+  Bronze["Bronze"]
+  AtelierSpecialise["Atelier spécialisé"]
+  Cheval["Cheval"]:::bonus
+  Laine["Laine"]:::bonus
+  BasFourneau["Bas fourneau"]:::ouvrage
+  FoyerACuivre --> OutilsDeCuivre
+  FoyerACuivre --> Four
+  Four --> Bronze
+  OutilsDeCuivre --> Bronze
+  Metiers --> AtelierSpecialise
+  OutilsDeCuivre --> AtelierSpecialise
+  Elevage --> Cheval
+  OutilsDeCuivre --> Cheval
+  Elevage --> Laine
+  Tissage --> Laine
+  Bronze --> BasFourneau
+  AtelierSpecialise --> BasFourneau
+  classDef ouvrage fill:#f2a541,stroke:#8a4b08,color:#1f1300
+  classDef bonus fill:#cfe8c6,stroke:#3f7d35,color:#10240c,stroke-dasharray:5 3
+  classDef avant fill:#e4e4e4,stroke:#8a8a8a,color:#333333
+```
+
 Ouvre le fer : 24 habitants tenus deux années, cuivre puis bronze, bois et pierre pour le premier bas fourneau.
 
 ### Âge du fer
@@ -188,6 +276,24 @@ Ouvre le fer : 24 habitants tenus deux années, cuivre puis bronze, bois et pier
 | Enceinte | Forge | De la pierre et du bois en réserve, une première alerte : bêtes ou crue | Mur ou fossé contre bêtes, crues, désordre |
 | Poule (bonus d’ère) | Élevage | Quelques poules laissées par des gens de passage, gardées un hiver, puis une couvée élevée | Œufs, basse-cour |
 | Ouvrage civique (ouvrage d’ouverture) | Forge, Enceinte | Le lieu est protégé, un chantier commun est décidé | Salle ou place commune, cité |
+
+```mermaid
+flowchart LR
+  BasFourneau["Bas fourneau"]:::avant
+  Elevage["Élevage"]:::avant
+  Forge["Forge"]
+  Enceinte["Enceinte"]
+  Poule["Poule"]:::bonus
+  OuvrageCivique["Ouvrage civique"]:::ouvrage
+  BasFourneau --> Forge
+  Forge --> Enceinte
+  Elevage --> Poule
+  Forge --> OuvrageCivique
+  Enceinte --> OuvrageCivique
+  classDef ouvrage fill:#f2a541,stroke:#8a4b08,color:#1f1300
+  classDef bonus fill:#cfe8c6,stroke:#3f7d35,color:#10240c,stroke-dasharray:5 3
+  classDef avant fill:#e4e4e4,stroke:#8a8a8a,color:#333333
+```
 
 Ouvre la cité : 40 habitants tenus trois années, fer, bois et pierre pour le premier ouvrage civique.
 
@@ -207,6 +313,33 @@ Les enceintes ne lancent pas une guerre. **Figé.** Menaces : nature, pénurie, 
 | Chat (bonus d’ère) | Contact | Un grenier plein, des chats laissés par un marchand, puis une portée née au camp | Moins de souris et de rats près des stocks |
 | Moulin (ouvrage d’ouverture) | Eau amenée, Meule, Forge | L’eau est conduite, la mouture à la main ne suffit plus | Farine en quantité, bourg |
 
+```mermaid
+flowchart LR
+  OuvrageCivique["Ouvrage civique"]:::avant
+  Meule["Meule"]:::avant
+  Forge["Forge"]:::avant
+  Voie["Voie"]
+  Contact["Contact"]
+  Signes["Signes"]
+  Commerce["Commerce"]
+  EauAmenee["Eau amenée"]
+  Chat["Chat"]:::bonus
+  Moulin["Moulin"]:::ouvrage
+  OuvrageCivique --> Voie
+  Voie --> Contact
+  Contact --> Signes
+  Contact --> Commerce
+  Signes --> Commerce
+  OuvrageCivique --> EauAmenee
+  Contact --> Chat
+  EauAmenee --> Moulin
+  Meule --> Moulin
+  Forge --> Moulin
+  classDef ouvrage fill:#f2a541,stroke:#8a4b08,color:#1f1300
+  classDef bonus fill:#cfe8c6,stroke:#3f7d35,color:#10240c,stroke-dasharray:5 3
+  classDef avant fill:#e4e4e4,stroke:#8a8a8a,color:#333333
+```
+
 Ouvre le Moyen Âge : 80 habitants tenus trois années, pierre, bois et fer pour le premier moulin sur la rivière de **cette** vallée.
 
 En Europe, le moulin à eau existe déjà dans le monde romain. Dans Tison, le village et la cité peuvent moudre à la main. Le premier moulin de la Combe ouvre le bourg. C’est un découpage de jeu, consigné pour ne pas faire croire que le moulin naît au Moyen Âge.
@@ -221,6 +354,32 @@ En Europe, le moulin à eau existe déjà dans le monde romain. Dans Tison, le v
 | Cloche (bonus d’ère) | Église, Bronze | Du cuivre et de l’étain réunis, un fondeur de passage accueilli, une coulée réussie | Alerte entendue de toute la vallée |
 | Imprimerie ou manufacture (ouvrage d’ouverture) | Outillage de fer courant, Signes | Des ateliers outillés, des comptes tenus | L’un des deux ateliers, époque moderne |
 
+```mermaid
+flowchart LR
+  Moulin["Moulin"]:::avant
+  Metiers["Métiers"]:::avant
+  Forge["Forge"]:::avant
+  Bronze["Bronze"]:::avant
+  Signes["Signes"]:::avant
+  Bourg["Bourg"]
+  OutillageDeFerCourant["Outillage de fer courant"]
+  Eglise["Église"]
+  Cloche["Cloche"]:::bonus
+  ImprimerieOuManufacture["Imprimerie ou manufacture"]:::ouvrage
+  Moulin --> Bourg
+  Metiers --> Bourg
+  Forge --> OutillageDeFerCourant
+  Bourg --> OutillageDeFerCourant
+  Bourg --> Eglise
+  Eglise --> Cloche
+  Bronze --> Cloche
+  OutillageDeFerCourant --> ImprimerieOuManufacture
+  Signes --> ImprimerieOuManufacture
+  classDef ouvrage fill:#f2a541,stroke:#8a4b08,color:#1f1300
+  classDef bonus fill:#cfe8c6,stroke:#3f7d35,color:#10240c,stroke-dasharray:5 3
+  classDef avant fill:#e4e4e4,stroke:#8a8a8a,color:#333333
+```
+
 Ouvre l’époque moderne : 150 habitants tenus quatre années, stocks pour le premier atelier d’imprimerie ou de manufacture, sans vapeur.
 
 Le joueur choisit l’un des deux. L’autre reste à ouvrir dans l’époque moderne.
@@ -234,6 +393,29 @@ Le joueur choisit l’un des deux. L’autre reste à ouvrir dans l’époque mo
 | Registre du ciel (bonus d’ère) | Mesure, Signes | Un relevé tenu chaque jour pendant une année entière | Crises du climat annoncées plus tôt |
 | Charbon | Outillage de fer courant | Le bois de chauffe manque, un gisement est atteint | Mine, combustible |
 | Vapeur ou rails (ouvrage d’ouverture) | Second atelier, Mesure, Charbon | Du charbon en réserve, des pièces de métal précises | La première machine ou la première voie, âge industriel |
+
+```mermaid
+flowchart LR
+  ImprimerieOuManufacture["Imprimerie ou manufacture"]:::avant
+  Signes["Signes"]:::avant
+  OutillageDeFerCourant["Outillage de fer courant"]:::avant
+  SecondAtelier["Second atelier"]
+  Mesure["Mesure"]
+  RegistreDuCiel["Registre du ciel"]:::bonus
+  Charbon["Charbon"]
+  VapeurOuRails["Vapeur ou rails"]:::ouvrage
+  ImprimerieOuManufacture --> SecondAtelier
+  ImprimerieOuManufacture --> Mesure
+  Mesure --> RegistreDuCiel
+  Signes --> RegistreDuCiel
+  OutillageDeFerCourant --> Charbon
+  SecondAtelier --> VapeurOuRails
+  Mesure --> VapeurOuRails
+  Charbon --> VapeurOuRails
+  classDef ouvrage fill:#f2a541,stroke:#8a4b08,color:#1f1300
+  classDef bonus fill:#cfe8c6,stroke:#3f7d35,color:#10240c,stroke-dasharray:5 3
+  classDef avant fill:#e4e4e4,stroke:#8a8a8a,color:#333333
+```
 
 Ouvre l’industriel : 300 habitants tenus quatre années, charbon, fer et bois pour la vapeur ou la première voie ferrée.
 
@@ -250,6 +432,33 @@ Le joueur choisit l’un des deux. L’autre reste à ouvrir dans l’âge indus
 | Électricité d’usage | Usine, Mesure | L’usine tourne la nuit, les essais aboutissent | Lumière et moteurs |
 | Centrale de réseau (ouvrage d’ouverture) | Électricité d’usage, Charbon, Voie d’énergie | L’électricité d’usage manque hors de l’usine | Réseau qui alimente le lieu, âge spatial |
 
+```mermaid
+flowchart LR
+  VapeurOuRails["Vapeur ou rails"]:::avant
+  EauAmenee["Eau amenée"]:::avant
+  Mesure["Mesure"]:::avant
+  Charbon["Charbon"]:::avant
+  SecondeForce["Seconde force"]
+  Usine["Usine"]
+  RiviereVivante["Rivière vivante"]:::bonus
+  VoieDEnergie["Voie d’énergie"]
+  ElectriciteDUsage["Électricité d’usage"]
+  CentraleDeReseau["Centrale de réseau"]:::ouvrage
+  VapeurOuRails --> SecondeForce
+  SecondeForce --> Usine
+  Usine --> RiviereVivante
+  EauAmenee --> RiviereVivante
+  Usine --> VoieDEnergie
+  Usine --> ElectriciteDUsage
+  Mesure --> ElectriciteDUsage
+  ElectriciteDUsage --> CentraleDeReseau
+  Charbon --> CentraleDeReseau
+  VoieDEnergie --> CentraleDeReseau
+  classDef ouvrage fill:#f2a541,stroke:#8a4b08,color:#1f1300
+  classDef bonus fill:#cfe8c6,stroke:#3f7d35,color:#10240c,stroke-dasharray:5 3
+  classDef avant fill:#e4e4e4,stroke:#8a8a8a,color:#333333
+```
+
 Ouvre le spatial : 600 habitants tenus cinq années, stocks pour la première centrale de réseau.
 
 ### Âge spatial
@@ -261,6 +470,24 @@ Ouvre le spatial : 600 habitants tenus cinq années, stocks pour la première ce
 | Satellite | Pas de tir | Un premier tir réussi | Mise en orbite, signal, vue du lieu |
 | Le tison (bonus d’ère) | Satellite | Le premier foyer conservé, un descendant d’Awa et Tor formé au départ | Une autre fin : la lignée atteint la Lune |
 | Colonie lunaire (fin de partie solo) | Satellite | Des tirs répétés, assez de stocks et de gens pour partir | Des gens de la vallée sur la Lune |
+
+```mermaid
+flowchart LR
+  CentraleDeReseau["Centrale de réseau"]:::avant
+  Vol["Vol"]
+  PasDeTir["Pas de tir"]
+  Satellite["Satellite"]
+  LeTison["Le tison"]:::bonus
+  ColonieLunaire["Colonie lunaire"]:::ouvrage
+  CentraleDeReseau --> Vol
+  Vol --> PasDeTir
+  PasDeTir --> Satellite
+  Satellite --> LeTison
+  Satellite --> ColonieLunaire
+  classDef ouvrage fill:#f2a541,stroke:#8a4b08,color:#1f1300
+  classDef bonus fill:#cfe8c6,stroke:#3f7d35,color:#10240c,stroke-dasharray:5 3
+  classDef avant fill:#e4e4e4,stroke:#8a8a8a,color:#333333
+```
 
 ---
 
@@ -348,6 +575,32 @@ Le tison est le seul bonus qui se prépare depuis la première ère. Le premier 
 | Pétrole (carbonpunk) | Puits, raffinage, moteurs | Puissance rapide, transport facile | Nappe souillée, gisement qui s’épuise | Fusée à carburant liquide | Derricks, routes, réservoirs |
 | Plasma (électric punk) | Barrages, bobines, arcs électriques | Rivière propre, énergie qui se renouvelle | Surcharge, vallée dans le noir | Rampe électrique, puis moteur à plasma | Pylônes, arcs de lumière la nuit |
 | Atome (atompunk) | Minerai rare, réacteur, refroidissement | Beaucoup d’énergie pour peu de matière | Fuite, zone interdite pour des générations | Fusée à moteur nucléaire | Dômes, tours de refroidissement |
+
+```mermaid
+flowchart LR
+  Canal["Village : le canal"] -.-> EauAmenee["Cité : eau amenée"]
+  Metal["Métaux : quartier du métal à l’écart"]
+  Marchands["Cité : marchands fidèles"]
+  Carriere["Moderne : carrière profonde"]
+  VapeurAvant["Moderne : vapeur avant les rails"]
+  Choix{"Âge industriel<br/>une seule voie"}
+  Metal -.-> Vapeur
+  VapeurAvant -.-> Vapeur
+  Marchands -.-> Petrole
+  EauAmenee -.-> Plasma
+  Carriere -.-> Atome
+  Choix --> Vapeur["Vapeur"] --> Canon["Canon géant et capsule à vapeur"]
+  Choix --> Petrole["Pétrole"] --> Liquide["Fusée à carburant liquide"]
+  Choix --> Plasma["Plasma"] --> Rampe["Rampe électrique, moteur à plasma"]
+  Choix --> Atome["Atome"] --> Nucleaire["Fusée à moteur nucléaire"]
+  Canon --> Lune["Première colonie lunaire"]:::ouvrage
+  Liquide --> Lune
+  Rampe --> Lune
+  Nucleaire --> Lune
+  classDef ouvrage fill:#f2a541,stroke:#8a4b08,color:#1f1300
+```
+
+En pointillé : un choix ancien facilite une voie. Il ne l’impose pas et n’en ferme aucune.
 
 **Figé.** Règles du choix :
 - La voie s’ouvre par le travail : c’est le premier grand ouvrage d’énergie tenu qui l’engage. Le joueur est prévenu avant.
@@ -468,6 +721,51 @@ L’arbre rend ces stocks et cet ouvrage possibles. Il ne les remplace pas. L’
 | Moderne → Industriel | 300 | 4 années | Vapeur ou rails |
 | Industriel → Spatial | 600 | 5 années | Centrale de réseau |
 | Spatial | colonie capable | — | Colonie lunaire |
+
+Vue d’ensemble. Chaque flèche porte l’ouvrage d’ouverture, puis plusieurs générations passent. Les bonus restent à côté du chemin.
+
+```mermaid
+flowchart TD
+  E0["Néolithique<br/>4 habitants, 1 année"]
+  B0["Bonus : Chien"]:::bonus
+  E0 -.- B0
+  E1["Village agricole<br/>12 habitants, 2 années"]
+  B1["Bonus : Élevage"]:::bonus
+  E1 -.- B1
+  E2["Âge des métaux<br/>24 habitants, 2 années"]
+  B2["Bonus : Cheval"]:::bonus
+  E2 -.- B2
+  E3["Âge du fer<br/>40 habitants, 3 années"]
+  B3["Bonus : Poule"]:::bonus
+  E3 -.- B3
+  E4["Cité antique<br/>80 habitants, 3 années"]
+  B4["Bonus : Chat"]:::bonus
+  E4 -.- B4
+  E5["Moyen Âge<br/>150 habitants, 4 années"]
+  B5["Bonus : Cloche"]:::bonus
+  E5 -.- B5
+  E6["Époque moderne<br/>300 habitants, 4 années"]
+  B6["Bonus : Registre du ciel"]:::bonus
+  E6 -.- B6
+  E7["Âge industriel<br/>600 habitants, 5 années"]
+  B7["Bonus : Rivière vivante"]:::bonus
+  E7 -.- B7
+  E8["Âge spatial<br/>colonie capable"]
+  B8["Bonus : Le tison"]:::bonus
+  E8 -.- B8
+  E0 -->|"Champ et grenier"| E1
+  E1 -->|"Foyer à cuivre"| E2
+  E2 -->|"Bas fourneau"| E3
+  E3 -->|"Ouvrage civique"| E4
+  E4 -->|"Moulin"| E5
+  E5 -->|"Imprimerie ou manufacture"| E6
+  E6 -->|"Vapeur ou rails"| E7
+  E7 -->|"Centrale de réseau"| E8
+  Fin["Colonie lunaire<br/>fin solo"]:::ouvrage
+  E8 --> Fin
+  classDef ouvrage fill:#f2a541,stroke:#8a4b08,color:#1f1300
+  classDef bonus fill:#cfe8c6,stroke:#3f7d35,color:#10240c,stroke-dasharray:5 3
+```
 
 ### Saut de générations
 
@@ -636,6 +934,45 @@ Tout est prêt. Le vent porte vers les maisons, et le tir salira la vallée.
 | Tirer maintenant | La Lune est à portée. Des retombées sur les champs, des malades | Une clairière brûlée autour du pas de tir | Ferme « Vallée intacte ». Depuis la Lune, la cicatrice se voit |
 | Attendre et protéger la vallée | Des années de plus, des stocks qui s’usent, un doute qui fait partir des gens | Un pas de tir déplacé, une vallée préservée | La population peut retomber avant le départ. La vallée reste verte au dernier regard |
 
+#### Comment les crises se répondent
+
+```mermaid
+flowchart TD
+  N{"Néolithique<br/>Le feu qui baisse"}
+  N -->|"Abattre"| N1["Berge nue"]
+  N -->|"Se serrer"| N2["Hutte commune"]
+  F{"Fer<br/>La crue"}
+  F -->|"Digue"| F1["Rivière resserrée"]
+  F -->|"Reculer"| F2["Prairie humide"]
+  C{"Cité<br/>Le marchand malade"}
+  C -->|"Fermer la voie"| C1["Porte sur la voie"]
+  C -->|"Soigner"| C2["Maison de soins"]
+  A{"Moyen Âge<br/>La peste"}
+  A -->|"Fermer le bourg"| A1["Bourg dense"]
+  A -->|"Disperser"| A2["Hameaux, forêt reculée"]
+  R{"Moderne<br/>L’incendie"}
+  R -->|"Pierre"| R1["Carrière profonde"]
+  R -->|"Bois"| R2["Colline déboisée"]
+  I{"Industriel<br/>La vallée répond"}
+  I -->|"Réparer"| I1["Friche qui reverdit"]
+  I -->|"Repousser"| I2["Terre morte"]
+  L{"Spatial<br/>Le dernier tir"}
+  L -->|"Attendre"| L1["Vallée verte vue de la Lune"]
+  L -->|"Tirer"| L2["Cicatrice vue de la Lune"]
+  N1 -->|"aggrave"| F
+  F1 -->|"aggrave"| I
+  C1 -->|"retarde"| A
+  C2 -->|"adoucit"| A
+  A1 -->|"aggrave"| R
+  A2 -->|"adoucit"| R
+  R2 -->|"aggrave"| I
+  I1 -->|"aide"| Vivante["Rivière vivante"]
+  I2 -->|"ferme"| Intacte["Vallée intacte"]
+  L2 -->|"ferme"| Intacte
+```
+
+La sécheresse et les fumées du four n’y figurent pas : leurs traces pèsent sur l’arbre et sur les [quatre voies](#quatre-voies-vers-la-lune), pas sur une autre crise.
+
 **À surveiller.** L’option qui protège la nature ne doit jamais être la meilleure sur tous les plans. Les effets sur la santé des fumées du métal et le lien entre berge nue et crue attendent une source.
 
 ### Autres crises
@@ -661,6 +998,36 @@ Le joueur arbitre. L’histoire de la partie est celle de ces arbitrages.
 **Figé.** Croissance en nombre et en capacité. Le savoir technologique passe par l’arbre. La culture passe par les lieux, les rites et les événements.
 
 Deux colonies de même ère peuvent avoir un cimetière plus tôt, un commerce plus tard, une église tenue ou négligée. Elles restent de la même ère tant que population, durée et ouvrage tiennent.
+
+### De deux à six cents habitants
+
+**Figé.** Le joueur gère toujours une poignée de groupes. C’est la taille du groupe qui change, pas le nombre de décisions. L’unité change à un passage d’ère, pendant le saut de générations.
+
+| Unité | Ères | Population | Le joueur affecte | Il suit |
+| ----- | ---- | ---------- | ----------------- | ------- |
+| La personne | Néolithique à âge du fer | 2 à 40 | Un nombre de personnes par poste, comme la maquette | Faim, soif, froid et santé de chacun |
+| La famille | Cité antique à époque moderne | 40 à 300 | Un nombre de familles par métier | Vivres, logement, santé et bien-être de la famille |
+| Le quartier | Âge industriel et âge spatial | 300 à 600 et plus | Une priorité par quartier : produire, bâtir, soigner, réparer | Santé, bien-être, énergie et pollution du quartier |
+
+**Les noms.** Chaque habitant garde un nom, un âge et un métier, lisibles d’un clic. Le jeu n’en met en avant que quelques-uns.
+
+**La lignée.** Elle reste suivie personne par personne, du début à la fin.
+- À partir de la cité, trois à six descendants d’Awa et Tor sont mis en avant. Ils ont leur fiche, leur métier, leur maison.
+- Ils travaillent comme les autres et souffrent des mêmes crises. Une crise peut passer par l’un d’eux : le fondeur malade, l’imprimeur dont l’atelier brûle.
+- Si une branche s’éteint, une autre prend la suite. Après des siècles, la lignée est large. Sa mort n’arrête pas la partie.
+- Au plus tard à l’âge spatial, l’un d’eux peut préparer le bonus « Le tison ».
+
+**À l’écran.**
+- Tant que l’unité est la personne, chaque habitant est visible.
+- Ensuite, la foule est un échantillon juste : si un métier occupe un tiers des gens, un tiers des silhouettes le fait. Les bilans comptent toujours toute la population.
+- La lignée est toujours présente à l’écran quand elle est dehors.
+- Le nombre de silhouettes se fixe par la mesure, à l’étape 4. La maquette n’a été construite que pour six habitants.
+
+**Les besoins.** À l’unité famille ou quartier, la faim, le froid et la santé se calculent pour le groupe. Un manque touche d’abord les groupes les plus mal logés. Une mort reste celle d’une personne nommée, notée au journal.
+
+**La Lune à six cents.** La vallée ne porte pas le projet seule. Dès l’âge industriel, la région apporte des matières et des bras par le commerce. La vallée fournit le lieu, l’énergie, l’ouvrage et l’équipage.
+
+**À surveiller.** Le passage de la personne à la famille peut faire perdre l’attachement au camp. C’est le premier point à essayer en blocking.
 
 ---
 
@@ -712,7 +1079,7 @@ Notes courtes. Une affirmation sans source attend.
 
 ## 17. Figé et propositions
 
-**Figé.** Crises de survie, puis de santé et de prospérité, puis d’environnement, une crise majeure par ère avec ses deux options, couple de départ, maquette néolithique, neuf ères, paliers de départ, arbre par le travail, anachronies interdites jusqu’à l’époque moderne comprise, uchronie possible dès l’âge industriel, quatre voies vers la Lune (vapeur, pétrole, plasma, atome), achievement protecteur de la nature à deux rangs, Europe tempérée, dizaine d’heures, années compressées, saut de plusieurs générations à chaque passage d’ère, premier printemps qui continue, naissances et accueil, commerce et écriture par contact à la cité, domestication optionnelle en bonus d’ère, bonus des quatre dernières ères (cloche, registre du ciel, rivière vivante, tison), spirituel progressif, bien-être au Moyen Âge, menaces hors guerre, institutions par lieux et événements, chat sans immunité, colonie lunaire, mode à deux nommé sans détail.
+**Figé.** Crises de survie, puis de santé et de prospérité, puis d’environnement, une crise majeure par ère avec ses deux options, affectation par personne puis famille puis quartier, lignée suivie par son nom, couple de départ, maquette néolithique, neuf ères, paliers de départ, arbre par le travail, anachronies interdites jusqu’à l’époque moderne comprise, uchronie possible dès l’âge industriel, quatre voies vers la Lune (vapeur, pétrole, plasma, atome), achievement protecteur de la nature à deux rangs, Europe tempérée, dizaine d’heures, années compressées, saut de plusieurs générations à chaque passage d’ère, premier printemps qui continue, naissances et accueil, commerce et écriture par contact à la cité, domestication optionnelle en bonus d’ère, bonus des quatre dernières ères (cloche, registre du ciel, rivière vivante, tison), spirituel progressif, bien-être au Moyen Âge, menaces hors guerre, institutions par lieux et événements, chat sans immunité, colonie lunaire, mode à deux nommé sans détail.
 
 **Proposition.** Modalités du saut de générations, nom la Combe, origine d’Awa et Tor, nœuds non encore joués, jours par saison après le premier printemps, troc puis monnaie, santé et maladies chiffrées, autres crises, plus courtes, étapes et effets du bonus de domestication, tolérance du registre du ciel, voie loup comme chemin local.
 

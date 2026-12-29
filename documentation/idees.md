@@ -199,6 +199,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Achievement « protecteur de la nature » : pollution maîtrisée, ou jamais au-delà de ce que la vallée absorbe | figé dans le GDD |
 | P0 | Une crise majeure par ère : deux options, leur coût, leur trace | figé dans le GDD |
 | P1 | Essayer « Le feu qui baisse » dans la maquette, à la place de « Rationner » ou « Tenir » | à décider, hors étape 3 |
+| P0 | Jouer de 2 à 600 habitants : personne, famille, quartier ; lignée suivie par son nom | figé dans le GDD |
 | P2 | Mode à deux : même carte, commerce, migrations, colonie lunaire | nommé dans le GDD, règles plus tard |
 
 ## Étape 4 — blocking

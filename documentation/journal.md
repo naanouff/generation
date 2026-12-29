@@ -2521,6 +2521,16 @@ Décision : l’auteur retient les neuf crises. Elles sont figées, avec leur r�
 
 Le coup de froid joué dans la maquette ne change pas. « Le feu qui baisse » pourrait le remplacer un jour, car « Tenir » ne coûte rien aujourd’hui.
 
+## 2026-12-29 — De deux à six cents habitants
+
+L’auteur demande d’écrire comment on joue quand la population grandit. On affecte des personnes, puis des familles, puis des quartiers. La lignée d’Awa et Tor reste suivie par son nom.
+
+Décision : l’auteur retient ce principe. Figé dans [gdd/gdd.md](gdd/gdd.md), section 13. Le nombre de silhouettes à l’écran se mesure à l’étape 4. Le passage de la personne à la famille est le premier point à essayer en blocking.
+
+## 2026-12-29 — Schémas du GDD
+
+L’auteur demande des schémas mermaid pour les arbres et les évolutions possibles. Ajoutés dans [gdd/gdd.md](gdd/gdd.md) : l’arbre de chaque ère, la suite des neuf ères, les quatre voies vers la Lune, les crises qui se répondent. En cas d’écart, les tableaux font foi.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. Premier jet du GDD à relire. La vallée s’ouvre avec `pnpm dev`.
