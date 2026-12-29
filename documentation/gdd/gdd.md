@@ -54,7 +54,7 @@ flowchart LR
 
 **Figé.** Une partie complète vise une dizaine d’heures. Une ère se sent comme un chapitre.
 
-**Figé.** Après le premier printemps, les années sont compressées : quatre saisons courtes, comme la maquette. Les paliers d’ère restent jouables dans la dizaine d’heures. Le nombre exact de jours par saison après ce premier printemps est une **proposition** d’équilibrage, étape 6.
+**Figé.** Après le premier printemps, les années sont compressées : quatre saisons courtes, comme la maquette. Les paliers d’ère restent jouables dans la dizaine d’heures. Après ce premier printemps, une année dure 24 jours, 6 par saison. L’étape 6 peut encore l’ajuster.
 
 **Figé.** Chaque passage d’ère saute plusieurs générations. Une ère se joue en années ; les siècles passent entre deux ères. Le joueur retrouve le même lieu, les ruines, et les descendants de la lignée. Détail : [section 10](#10-objectifs-et-achievements).
 
@@ -64,7 +64,7 @@ flowchart LR
 
 **Figé.** Fin solo : la première colonie lunaire. L’intergalactique complet reste hors des premières étapes.
 
-**Figé.** La partie complète est sauvegardable. La maquette ne l’est pas encore.
+**Figé.** La partie complète est sauvegardable.
 
 ---
 
@@ -1209,7 +1209,7 @@ Notes courtes. Une affirmation sans source attend.
 
 **Figé.** Crises de survie, puis de santé et de prospérité, puis d’environnement, une crise majeure par ère avec ses deux options, affectation par personne puis famille puis quartier, lignée suivie par son nom, couple de départ, maquette néolithique, neuf ères, paliers de départ, arbre par le travail, anachronies interdites jusqu’à l’époque moderne comprise, uchronie possible dès l’âge industriel, quatre voies vers la Lune (vapeur, pétrole, plasma, atome), achievement protecteur de la nature à deux rangs, Europe tempérée, dizaine d’heures, années compressées, saut de plusieurs générations à chaque passage d’ère, premier printemps qui continue, naissances et accueil, commerce et écriture par contact à la cité, domestication optionnelle en bonus d’ère, bonus des quatre dernières ères (cloche, registre du ciel, rivière vivante, tison), spirituel progressif, bien-être au Moyen Âge, menaces hors guerre, institutions par lieux et événements, chat sans immunité, colonie lunaire, mode à deux nommé sans détail, nœuds de l’arbre, modalités du saut de générations, étapes et effets du bonus de domestication, voie loup, la Combe et l’origine d’Awa et Tor, troc puis monnaie, santé complète, crises plus courtes, vallée tirée d’une graine avec ses quatre règles, potager et cultures par ère.
 
-**À trancher en jouant.** Jours par saison après le premier printemps, chiffres de la santé et des maladies, tolérance du registre du ciel, paliers et durées, équilibre des quatre voies, écart permis entre deux vallées, rendements du potager.
+**À trancher en jouant.** Chiffres de la santé et des maladies, tolérance du registre du ciel, paliers et durées, équilibre des quatre voies, écart permis entre deux vallées, rendements du potager.
 
 ---
 

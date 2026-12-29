@@ -48,7 +48,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Saisons | Quatre saisons qui tournent | **Partiel** | Fin d’été, automne, hiver. La partie s’arrête au premier jour du printemps |
 | Années compressées | Enchaîner les années d’une ère | **À faire** | — |
 | Fin de partie | Victoire, échec, bilan | **Partiel** | Bilan de printemps, échec sous deux survivants. Pas de fin lunaire |
-| Sauvegarde | Reprendre une partie de dix heures | **À faire** | Seuls les réglages et le journal sont gardés dans le navigateur |
+| Sauvegarde | Reprendre une partie de dix heures | **Existe** | Une partie gardée dans le navigateur, journal compris |
 | Journal de partie | Raconter et exporter la partie | **Existe** | [`journal.ts`](../../src/gameView/journal.ts) |
 | Statistiques | Lire l’évolution des stocks et des gens | **Existe** | [`stats.ts`](../../src/gameView/stats.ts) |
 | Version affichée | Relier un retour à une version | **Existe** | [`version.ts`](../../src/version.ts) |

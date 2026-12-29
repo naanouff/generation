@@ -15,7 +15,7 @@ flowchart TD
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 3 close, GDD validé. L’étape 4 est la suivante : elle s’ouvre par sa spécification, à partir des [cinq lots proposés](gdd/systemes-par-ere.md#par-où-commencer). État courant : [README.md](README.md).
+**Maintenant :** étape 4, développement en blocking. Spécification : [etape-4.md](etape-4.md). Premier lot : la partie qui dure. Branche `feature/etape-4-blocking`. État courant : [README.md](README.md).
 
 ## Étape 1 — Définition, spécification, maquette DA
 
@@ -104,12 +104,14 @@ Spécification : [etape-3.md](etape-3.md).
 
 **Livrables :**
 
+- Spécification : [etape-4.md](etape-4.md). Dossier : [blocking/](blocking/README.md).
+- Premier sprint : [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md) (`PQD`).
 - Volumes, timings, caméra, UI fonctionnelle.
 - Systèmes de base en greybox, rendus par w3dts.
 
 **Critère de passage :** une partie blocking se tient, du camp jusqu’à une première tension de saison.
 
-**État :** à venir.
+**État :** ouverte. Périmètre retenu. Lot 1 en cours, sauvegarde livrée. Branche `feature/etape-4-blocking`.
 
 ## Étape 5 — Assets 3D / 2D
 

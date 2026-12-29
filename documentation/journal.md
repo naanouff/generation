@@ -2645,6 +2645,20 @@ L’auteur termine l’étape 3. Livrés : GDD illustré, annexe, listes des ass
 
 Restent des propositions : tailles, priorités et nombres de pièces des deux listes, et les cinq premiers lots de l’étape 4. La branche `feature/etape-3-lore` part en pull request vers `develop`.
 
+## 2026-12-29 — Étape 4 ouverte
+
+La PR 12 est fusionnée dans `develop`. L’étape 4 s’ouvre sur `feature/etape-4-blocking`. Spécification : [etape-4.md](etape-4.md). Premier sprint : [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md).
+
+**Propositions**, à trancher par l’auteur : néolithique complet et premier saut, en cinq lots ; année de 24 jours après le premier printemps ; enfance de 2 années jouées, adolescence de 1, âge adulte de 7.
+
+Constat : à deux, les enfants du camp sont frères et sœurs. L’accueil de gens de passage n’est pas un confort, il ouvre la deuxième génération.
+
+## 2026-12-29 — Périmètre de l’étape 4 retenu, sauvegarde livrée
+
+L’auteur retient les trois propositions : néolithique complet et premier saut ; année de 24 jours ; 2 années d’enfance, 1 d’adolescence, 7 d’âge adulte.
+
+`PQD-0` : la partie s’enregistre à chaque fin de jour et à la fermeture, journal compris. Au retour, on reprend ou on recommence, avec une confirmation avant d’effacer. Une sauvegarde abîmée ou d’un autre format est refusée sans bloquer le jeu.
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. L’étape 4 n’est pas ouverte. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte, lot 1 en cours : la partie se reprend, elle s’arrête encore au printemps. La vallée s’ouvre avec `pnpm dev`.

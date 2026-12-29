@@ -207,9 +207,12 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
-| P0 | Greybox jouable des systèmes de base, rendu w3dts | plus tard |
-| P1 | Caméra, timings, UI fonctionnelle | plus tard |
-| P1 | Maladies, dont celles qui déplacent la température corporelle | plus tard — hors maquette d’étape 2 ; fièvre ou refroidissement s’ajoutent aux bonus en degrés |
+| P0 | Greybox jouable des systèmes de base, rendu w3dts | spécifié en cinq lots — [etape-4.md](etape-4.md) |
+| P0 | Années qui continuent, sauvegarde, naissances, âges, lignée | sprint `PQD` en cours, sauvegarde livrée — [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md) |
+| P0 | Essai de foule : 40, puis 300 silhouettes | `PQD-F`, pendant le lot 1 |
+| P2 | Exporter une partie dans un fichier | plus tard |
+| P1 | Caméra, timings, UI fonctionnelle | au fil des lots |
+| P1 | Maladies, dont celles qui déplacent la température corporelle | lot 3 — hors maquette d’étape 2 ; fièvre ou refroidissement s’ajoutent aux bonus en degrés |
 
 ## Étape 5 — assets
 
