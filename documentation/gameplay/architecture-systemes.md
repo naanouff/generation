@@ -150,7 +150,7 @@ Le runner expose `stepGame(colony, deltaSeconds): { colony: Colony; events: Doma
 - **`production.ts` (`JOB_DEFS`)** — catalogue des postes (`gathering`, `hunting`, `wood`, `drying`, `building`) : calcul unifié du rendement journalier réel et du gain estimé pour le HUD, filtré par `modifiers.blockedJobs` et `modifiers.unlockedJobs`.
 - **`events.ts` (`EVENT_DEFS`)** — contrat d’événement dynamique (tirage déterministe, condition d’annonce, choix `EventChoiceDef`, modificateurs actifs). `coldSnap` devient le premier adaptateur enregistré. Une commande générique `{ type: 'eventChoice'; eventId: string; choiceId: string }` remplace le couplage fixe aux boutons du coup de froid (tout en gardant l’alias `coldSnap` compatible).
 - **`population.ts`, `thermal.ts`, `needs.ts`** — gestion des habitants, affectations, bonus thermiques en degrés, usure horaire et solde journalier des jauges, avec émission de `personDied` dès que la santé tombe à `0`.
-- **`climate.ts` et `outcome.ts`** — température extérieure et conditions de fin de saison ou naissance au printemps, branchés sur `ColonyModifiers`.
+- **`climate.ts` et `outcome.ts`** — température extérieure et conditions de fin de partie, branchées sur `ColonyModifiers`. Naissances, âges et morts de vieillesse : `lineage.ts`.
 
 ## 3. Projection pure du HUD et de la vue 3D (`src/hud/`, `src/gameView/`)
 

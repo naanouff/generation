@@ -61,8 +61,8 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Affectation par personne | Un nombre de gens par poste | **Existe** | Sept postes : cueillette, chasse, bois, pierre, eau, séchage, construction |
 | Faim, soif, froid, chaleur | Besoins de survie | **Existe** | [`needs.ts`](../../src/game/systems/needs.ts), [`thermal.ts`](../../src/game/systems/thermal.ts) |
 | Santé complète | Travail excessif, avarié, diversité, maladies, soin | **Partiel** | La santé suit faim, soif, froid et chaleur. Aucune maladie, aucun soin |
-| Naissances | Faire grandir la lignée | **Partiel** | La règle existe, sans effet. Aucun enfant n’entre dans la partie |
-| Âges de la vie | Grandir, vieillir, mourir de vieillesse | **Partiel** | Trois classes d’âge et leurs rations. Personne ne change de classe |
+| Naissances | Faire grandir la lignée | **Existe** | Au printemps, si un couple, 15 rations et une place libre |
+| Âges de la vie | Grandir, vieillir, mourir de vieillesse | **Existe** | Quatre âges. Mort de vieillesse après 2 à 4 ans d’ancien |
 | Accueil de gens de passage | Grandir autrement, recevoir graines et bêtes | **À faire** | — |
 | Départs | Perdre des gens quand la vie est trop dure | **À faire** | — |
 | Lignée | Filiation, descendants mis en avant | **À faire** | — |
@@ -140,7 +140,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Asset | Sert à | État | Dans la maquette |
 | ----- | ------ | ---- | ---------------- |
 | Homme et femme adultes | Tous les métiers | **Existe** | `corps-h-adulte.glb`, `corps-f-adulte.glb` |
-| Adolescents, enfants | Famille, naissances | **Partiel** | Quatre corps chargés. Aucun n’apparaît dans une partie à deux |
+| Adolescents, enfants | Famille, naissances | **Existe** | Quatre corps. Chacun change avec l’âge. Pas de corps d’ancien |
 | Anciens | Vieillesse, mémoire | **À faire** | — |
 | Visages et coiffures variés | Reconnaître la lignée | **À faire** | — |
 | Vêtements d’ère | Neuf garde-robes, tenues de métier | **À faire** | Corps en slip |

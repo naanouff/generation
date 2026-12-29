@@ -1,6 +1,6 @@
 # Sprint — La partie qui dure (`PQD`)
 
-**Statut :** ouvert, `PQD-0` à `PQD-2` livrés, `PQD-3` à suivre  
+**Statut :** ouvert, `PQD-0` à `PQD-4` livrés, `PQD-5` à suivre  
 **Date :** 2026-12-29  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 1
@@ -31,8 +31,8 @@ Dans cet ordre. Chaque palier laisse le jeu jouable.
 | `PQD-0` Sauvegarde, **livré** | Une partie enregistrée à chaque fin de jour et à la fermeture. Numéro de format. Journal compris. Reprendre ou Nouvelle partie au lancement | Une partie rechargée donne la même suite qu’une partie jamais fermée |
 | `PQD-1` Calendrier, **livré** | Année et saison calculées à un seul endroit, pour les règles et pour l’image. Première année inchangée, puis 24 jours par an | Aucun autre fichier ne compare un jour à une date de saison |
 | `PQD-2` Années qui continuent, **livré** | Le printemps ouvre l’année suivante. Cueillette de printemps, baies et nids qui reviennent, vieux arbres qui meurent chaque année, coup de froid retiré chaque hiver | Trois années passent, l’hiver reste dangereux, le printemps nourrit |
-| `PQD-3` Naissances et âges | Un enfant entre au camp au printemps. Il grandit, travaille, vieillit, meurt | Un enfant du camp prend un poste |
-| `PQD-4` Corps à l’écran | Un corps apparaît à la naissance et change avec l’âge. Fin de la liste fixe du chargement | Sept habitants sont visibles, chacun à son âge |
+| `PQD-3` Naissances et âges, **livré** | Un enfant entre au camp au printemps. Il grandit, travaille, vieillit, meurt | Un enfant du camp prend un poste |
+| `PQD-4` Corps à l’écran, **livré** | Un corps apparaît à la naissance et change avec l’âge. Fin de la liste fixe du chargement | Sept habitants sont visibles, chacun à son âge |
 | `PQD-5` Lignée | Parents connus, descendance d’Awa et Tor sur la fiche. Pas d’enfant entre parents proches | La fiche d’un enfant nomme ses parents |
 | `PQD-6` Compte de la vallée | Arbres coupés et repoussés, bêtes tuées et revenues, comptés dès le premier jour. Rien à l’écran, une ligne au journal en fin d’année | Le compte survit à une sauvegarde |
 | `PQD-7` Fin racontée | Famine ou lignée éteinte : un court texte dit ce qui s’est passé, avec les noms | Aucune fin n’affiche « gagné » au printemps |
@@ -80,6 +80,35 @@ Awa et Tor commencent adultes, dans leur première année d’adulte.
 
 **À surveiller.** Sur 20 graines, un camp qui ne fait rien de tout l’automne et de l’hiver est perdu à chaque fois. S’il ne s’arrête que l’hiver, il survit toujours. À deux, un hiver de 6 jours pèse donc moins que le premier. Les enfants mangeront ce surplus : à rejuger après `PQD-3`, avant de toucher aux chiffres.
 
+## Naissances, âges et corps : ce qui est livré
+
+- Tout se joue au premier jour du printemps : chacun prend un an, les plus vieux meurent, puis les enfants naissent. Règles : [`lineage.ts`](../../src/game/systems/lineage.ts).
+- Un couple, c’est une femme et un homme adultes. Jamais un parent et son enfant, ni un frère et une sœur.
+- L’enfant garde le nom de ses parents dans l’état de la partie. Le montrer sur la fiche : `PQD-5`.
+- Un adolescent prend un poste. Un ancien travaille comme lui et ne fait plus d’enfant.
+- La mort de vieillesse met la partie en pause, comme les autres morts. Le journal donne la cause.
+- Chaque vivant porte le corps de son âge. Le nouveau-né apparaît près de sa mère. Qui grandit change de corps sur place.
+- Les six corps se préparent au chargement. Image la plus longue pendant le passage au printemps, avec une naissance : 59 ms.
+- **L’ancien garde le corps adulte** : aucun modèle d’ancien n’existe.
+- `SAVE_FORMAT` passe à 2. Une partie au format 1 est convertie.
+
+Contrôlé dans le jeu : une naissance, une adolescente au travail, une mort de vieillesse, et sept habitants à l’écran. Ces sept-là viennent d’une sauvegarde préparée à la main.
+
+**Simulation, 20 graines, un joueur qui couvre les besoins et bâtit des huttes.** Personne ne meurt de faim, de soif ni de froid.
+
+| Fin de l’hiver | Habitants, en moyenne | Dont enfants | Vivres | Santé la plus basse |
+| -------------- | --------------------- | ------------ | ------ | ------------------- |
+| An 1 | 2 | 0 | 2,8 | 97 |
+| An 3 | 2,4 | 0,4 | 11,3 | 100 |
+| An 5 | 3,5 | 1,1 | 10,4 | 100 |
+| An 8 | 4,3 | 0 | 16,7 | 100 |
+| An 12 | 2,6 | 0 | 15,2 | 100 |
+
+- La première naissance arrive entre l’an 4 et l’an 6. Il faut 15 rations au premier jour du printemps, et l’hiver vide la réserve.
+- Awa et Tor ont un à quatre enfants. Ils meurent entre l’an 10 et l’an 12.
+- Leurs enfants sont frères et sœurs. Sans gens de passage, la lignée s’éteint entre l’an 11 et l’an 19. L’accueil est au lot 3.
+- Les hivers restent doux, même avec des enfants à nourrir. **À trancher après `PQD-8`** : le froid des hivers suivants, et le seuil de 15 rations.
+
 ## Sauvegarde
 
 - Une seule partie enregistrée, dans le navigateur. Une nouvelle partie demande confirmation avant de l’effacer.
@@ -92,7 +121,7 @@ Awa et Tor commencent adultes, dans leur première année d’adulte.
 - Si le navigateur refuse d’écrire, une alerte le dit dans le journal.
 - À la reprise, chacun repart du camp et rejoint sa place quand le temps reprend. La place exacte n’est pas enregistrée.
 
-Code : `src/gameView/savedGame.ts`, `src/hud/resumeChoice.ts`. **Tant que le format ne change pas, `SAVE_FORMAT` reste à 1.** Un palier qui ajoute un champ à l’état l’augmente, et décide de convertir ou de refuser.
+Code : `src/gameView/savedGame.ts`, `src/hud/resumeChoice.ts`. `SAVE_FORMAT` vaut 2 depuis les naissances. Un palier qui ajoute un champ à l’état l’augmente, et décide de convertir ou de refuser.
 
 ## TDD
 
@@ -115,10 +144,10 @@ Hors TDD : corps à l’écran et image des saisons, contrôlés dans `pnpm dev`
 
 ## Risques
 
-- **Famine de la deuxième année.** Un enfant mange sans travailler. Simuler plusieurs graines avant de jouer.
+- **Famine de la deuxième année.** Un enfant mange sans travailler. Simulé sur 20 graines : aucune famine quand le joueur couvre les besoins.
 - **Peu de place à bâtir.** Le nombre de huttes n’est pas limité, mais la clairière l’est. Vérifier qu’un camp de sept habitants s’y loge.
-- **Journal trop long.** Mesuré sans les ordres du joueur : environ 21 Ko par année jouée, 128 Ko après cinq ans. Le navigateur accepte d’ordinaire quelques Mo. Pas de limite pour l’instant.
-- **Corps créés en cours de partie.** Le chargement d’un modèle peut figer une image. Précharger les six corps, comme aujourd’hui.
+- **Journal trop long.** Mesuré sans les ordres du joueur : environ 21 Ko par année jouée, 130 Ko après cinq ans, 450 Ko après dix-sept. Le navigateur accepte d’ordinaire quelques Mo. Pas de limite pour l’instant.
+- **Corps créés en cours de partie.** Le chargement d’un modèle peut figer une image. Les six corps se préparent au chargement.
 
 ## Hors sprint
 

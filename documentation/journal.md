@@ -2665,6 +2665,14 @@ L’auteur retient les trois propositions : néolithique complet et premier saut
 
 Constat de simulation : à deux, les hivers suivants sont plus doux que le premier. Un automne perdu tue encore. Les chiffres se rejugent après l’arrivée des enfants.
 
+## 2026-12-29 — Des enfants naissent et grandissent
+
+`PQD-3` et `PQD-4` : au printemps, un enfant naît au camp, grandit, prend un poste, vieillit et meurt. Son corps change avec son âge. Une ancienne sauvegarde est convertie.
+
+Constat de simulation, 20 graines : première naissance entre l’an 4 et l’an 6, un à quatre enfants, lignée éteinte entre l’an 11 et l’an 19 tant que personne ne vient de dehors. Les hivers restent doux. Rien n’est changé aux chiffres avant la partie de l’auteur.
+
+Il manque un corps d’ancien : il garde le corps adulte.
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte, lot 1 en cours : la partie se reprend et passe les années, le camp reste à deux. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte, lot 1 en cours : la partie se reprend, passe les années, et des enfants grandissent au camp. La vallée s’ouvre avec `pnpm dev`.
