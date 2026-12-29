@@ -11,7 +11,7 @@ Légende : **Figé** = déjà joué ou décidé. **Proposition** = à trancher e
 
 Annexe : [assets et systèmes nécessaires](annexe-assets-systemes.md), avec ce qui existe dans la maquette.
 
-Images : captures de la maquette pour le néolithique, [prompts](prompts-illustrations.md) pour le reste.
+Images : captures de la maquette pour le néolithique, illustrations générées pour le reste. Une illustration donne l’ambiance, pas la règle : en cas d’écart, le texte fait foi. Retouches attendues : [images reçues](prompts-illustrations.md#images-reçues).
 
 Le lore n’est pas un roman. Chaque élément sert une décision, un lieu visible, ou une crise.
 
@@ -92,6 +92,8 @@ Ce que la première saison fait sentir : le feu tient la nuit, l’eau manque vi
 
 ### Une vallée tirée d’une graine
 
+![Illustration : trois vallées, trois graines](illustrations/03-trois-vallees.jpg)
+
 **Figé.** Une graine décrit toute la région dès le début de la partie. Chaque ère en révèle une partie de plus. Rien ne se retire au sort en route : le minerai de l’âge des métaux était déjà là au premier feu.
 
 La même graine redonne la même vallée. Elle se partage avec un simple code.
@@ -116,6 +118,8 @@ La graine change le lieu, pas l’histoire. Awa et Tor, l’arbre, les ères et 
 ---
 
 ## 5. Première lignée
+
+![Illustration : Awa et Tor arrivent avec le tison](illustrations/01-awa-et-tor.jpg)
 
 **Figé.** Awa et Tor sont la première lignée jouable.
 
@@ -617,6 +621,14 @@ Le tison est le seul bonus qui se prépare depuis la première ère. Le premier 
 
 ### Quatre voies vers la Lune
 
+| Vapeur | Pétrole |
+| ------ | ------- |
+| ![Illustration : voie de la vapeur](illustrations/20-voie-vapeur.jpg) | ![Illustration : voie du pétrole](illustrations/21-voie-petrole.jpg) |
+
+| Plasma | Atome |
+| ------ | ----- |
+| ![Illustration : voie du plasma](illustrations/22-voie-plasma.jpg) | ![Illustration : voie de l’atome](illustrations/23-voie-atome.jpg) |
+
 **Figé.** À l’âge industriel, la civilisation choisit son énergie. Le choix est exclusif et tient jusqu’à la fin de la partie. Il change les chaînes, les crises, l’allure de la vallée et la manière d’atteindre la Lune. La fin solo reste la même : la première colonie lunaire.
 
 | Voie | Chaîne propre | Force | Crise typique | Vers la Lune | Trace dans la vallée |
@@ -711,29 +723,43 @@ Plaisir : tenir à deux, puis à quatre, le feu, l’hiver. Besoins : faim, soif
 
 ### 9.2 Village agricole
 
+![Illustration : le village agricole](illustrations/10-village.jpg)
+
 Plaisir : le camp devient un lieu à l’année. Besoins : mêmes survies, plus le grain. Chaînes : semer, moissonner, moudre à la main, garder le troupeau, cuire la terre. Crise : mauvaise récolte, bête malade, grenier vide. Carte : champs, enclos, autre rive. Reste : le premier champ, le premier grenier, le premier cimetière. Objectif : 12 habitants deux années, foyer à cuivre.
 
 ### 9.3 Âge des métaux
+
+![Illustration : l’âge des métaux](illustrations/11-metaux.jpg)
 
 Plaisir : la pierre cède peu à peu. Besoins : minerai, combustible, ateliers. Chaînes : cuivre, puis bronze. Crise : mine, four, pénurie d’étain. Carte : affleurements, mines. Reste : le premier foyer à cuivre. Objectif : 24 habitants deux années, bas fourneau.
 
 ### 9.4 Âge du fer
 
+![Illustration : l’âge du fer](illustrations/12-fer.jpg)
+
 Plaisir : outils plus durs, lieu tenu. Besoins : fer, bois de forge. Chaînes : réduction, forge. Crise : four, crue, bêtes contre l’enceinte. Carte : collines, carrières. Reste : le premier mur. Objectif : 40 habitants trois années, ouvrage civique.
 
 ### 9.5 Cité antique
+
+![Illustration : la cité antique](illustrations/13-cite.jpg)
 
 Plaisir : la vallée entre en contact avec plus large qu’elle. Besoins : eau amenée, voie, comptes. Chaînes : pierre, fer, échanges. Crise : marchandise avariée, maladie apportée, crue. Carte : ville et voirie. Reste : la voie, le sanctuaire. Objectif : 80 habitants trois années, premier moulin de la Combe.
 
 ### 9.6 Moyen Âge
 
+![Illustration : le bourg médiéval](illustrations/14-moyen-age.jpg)
+
 Plaisir : le bourg moud, prie, tient ses métiers. Besoins : bien-être en plus de la survie. Chaînes : moulin, fer courant, laine, grain. Crise : peste, famine, moulin arrêté. Carte : terroir élargi. Reste : le moulin, l’église, le vieux tertre. Objectif : 150 habitants quatre années, imprimerie ou manufacture.
 
 ### 9.7 Époque moderne
 
+![Illustration : l’époque moderne](illustrations/15-moderne.jpg)
+
 Plaisir : le savoir se copie, les ateliers se groupent. Besoins : mesure, papier, métiers. Chaînes : manufacture. Crise : incendie d’atelier, disette urbaine. Carte : faubourgs, routes. Reste : le premier atelier d’imprimerie. Objectif : 300 habitants quatre années, vapeur ou rails.
 
 ### 9.8 Âge industriel
+
+![Illustration : l’âge industriel](illustrations/16-industriel.jpg)
 
 Plaisir : la vallée produit plus vite qu’elle ne respire. Besoins : charbon, fer, eau propre. Chaînes : vapeur, rails, usine. Crise : accident, pollution, grève de fait — gens qui refusent l’atelier. Carte : vallée productive. Reste : la première cheminée, la première voie. Objectif : 600 habitants cinq années, centrale de réseau.
 
@@ -820,6 +846,8 @@ flowchart TD
 ```
 
 ### Saut de générations
+
+![Illustration : le même foyer à travers les siècles](illustrations/02-saut-de-generations.jpg)
 
 **Figé.** Quand l’ouvrage d’ouverture est achevé, plusieurs générations passent. Les durées du tableau comptent les années jouées dans l’ère, pas les siècles sautés. Le lieu, les ruines et la lignée continuent. La carte ne se reset pas.
 

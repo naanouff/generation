@@ -1,6 +1,6 @@
 # Prompts — illustrations du GDD
 
-**Statut :** à relire  
+**Statut :** lots 1 à 3 reçus et placés, six retouches attendues ; lots 4 à 6 à générer  
 **Date :** 29 déc. 2026  
 **GDD :** [gdd.md](gdd.md)
 
@@ -61,9 +61,75 @@ Garde la vallée de l’image jointe : même caméra 3/4, même rivière qui des
 Seuls changent les bâtiments, les champs, les gens et la saison. Le premier foyer de pierres reste au centre, à droite du gué.
 ```
 
-## Par quoi commencer
+## Images reçues
 
-Cinq images suffisent pour juger le style et la tenue du lieu : `01`, `10`, `14`, `16` et `50`. Si la vallée se reconnaît entre `10` et `16`, lancer le reste.
+Quatorze images de l’auteur, le 29 déc. 2026. Le style tient, et la vallée se reconnaît du village à la fusée. Toutes sont placées dans le GDD.
+
+| Image | État | Remarque |
+| ----- | ---- | -------- |
+| `01-awa-et-tor` | Retenue | — |
+| `02-saut-de-generations` | À retoucher | Néolithique : marmite et pointe de lance en métal, deux hommes au lieu du couple |
+| `03-trois-vallees` | Retenue | Trait plus dessiné que les autres, sans gêne |
+| `10-village` | À retoucher | Faucille et marmite en métal, cheminée de pierre |
+| `11-metaux` | À retoucher | Caméra plus haute, colline du fond absente, tonneaux cerclés |
+| `12-fer` | Retenue | Une cheminée de pierre en trop, à droite |
+| `13-cite` | Retenue | Blé déjà mûr au printemps |
+| `14-moyen-age` | Retenue | — |
+| `15-moderne` | Retenue | Lunette très grande : lisible, gardée |
+| `16-industriel` | Retenue | Eau encore claire près de l’usine |
+| `20-voie-vapeur` | Retenue | — |
+| `21-voie-petrole` | À retoucher | Un camion roule sur la voie ferrée et tire des wagons |
+| `22-voie-plasma` | À retoucher | Réservoirs et camion-citerne de la voie du pétrole |
+| `23-voie-atome` | À retoucher | Réservoirs et camion-citerne de la voie du pétrole |
+
+### Retouches
+
+Joindre l’image à corriger, puis coller le texte. Sans le socle ni le cadre : l’image les porte déjà. L’image corrigée remplace l’ancienne, sous le même nom.
+
+`02-saut-de-generations`
+
+```text
+Modifie seulement le panneau de gauche. Garde tout le reste identique.
+Remplace la personne accroupie près du feu par une femme adulte aux longs cheveux bruns, en tunique de peaux.
+Remplace la marmite et son trépied par une jarre de terre cuite posée au bord des braises.
+La lance de l’homme a une petite pointe de silex taillé, liée au manche. Aucun métal.
+```
+
+`10-village`
+
+```text
+Garde l’image identique, sauf trois détails.
+La personne dans le blé tient une petite faucille de bois, au tranchant fait d’éclats de silex. Aucune lame de métal.
+Au-dessus du feu, enlève la marmite et le trépied. Pose une jarre de terre cuite au bord des braises.
+Enlève la cheminée de pierre de la maison en bas à droite. La fumée sort du toit de chaume.
+```
+
+`11-metaux`, avec `10` et `12` jointes pour la caméra :
+
+```text
+Refais la première image avec exactement la caméra et le cadrage des deux autres : ciel visible, colline au fond, double cascade en haut à droite, même forêt, même gué.
+Garde les maisons, les champs, le tertre d’herbe, la fouille de roche, le petit four, les moules et les traces de poteaux.
+Remplace les tonneaux par des jarres de terre cuite.
+```
+
+`21-voie-petrole`
+
+```text
+Garde l’image identique, sauf un détail.
+En bas à gauche, enlève le camion bleu posé sur la voie ferrée. Mets à sa place une petite locomotive diesel arrondie, sur les rails, qui tire les wagons-citernes.
+```
+
+`22-voie-plasma` et `23-voie-atome`
+
+```text
+Garde l’image identique, sauf à droite.
+Enlève les quatre grands réservoirs ronds colorés et le camion-citerne près de l’église. Mets de l’herbe, quelques arbres et le muret à leur place.
+Enlève aussi le tas de charbon en bas à gauche.
+```
+
+## Suite
+
+Restent les lots 4, 5 et 6. Commencer par `50`, la colonie lunaire : le décor change, le style doit tenir.
 
 ## Liste
 

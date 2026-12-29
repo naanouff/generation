@@ -2567,6 +2567,12 @@ Tomate et chou n’étaient pas dans le GDD. L’auteur accepte un potager, dès
 
 Écart avec la proposition acceptée : les sources ne montrent pas de chou au village. Pois et lentilles ouvrent le potager ; le chou à feuilles passe à la cité antique. Chou pommé au Moyen Âge, tomate à l’époque moderne. Le maïs, fourni ensuite par l’auteur, va au champ à l’époque moderne.
 
+## 2026-12-29 — Illustrations du GDD, lots 1 à 3
+
+L’auteur fournit les quatorze images des lots 1 à 3 : lignée, sept ères, quatre voies. Toutes sont placées dans [gdd/gdd.md](gdd/gdd.md). La vallée se reconnaît d’une ère à l’autre.
+
+Six images gardent un défaut d’époque ou de logique : `02`, `10`, `11`, `21`, `22`, `23`. Les retouches sont écrites dans [gdd/prompts-illustrations.md](gdd/prompts-illustrations.md). Une seconde version du village est écartée : chapeaux, roues, hache de métal et poules n’y ont pas leur place.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.
