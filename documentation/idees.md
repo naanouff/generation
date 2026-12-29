@@ -197,6 +197,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P2 | Un descendant du camp voit, des générations plus tard, la première fusée | consigné — GDD et [cadrage.md](cadrage.md) |
 | P1 | Quatre voies vers la Lune : vapeur, pétrole, plasma, atome | figé dans le GDD |
 | P1 | Achievement « protecteur de la nature » : pollution maîtrisée, ou jamais au-delà de ce que la vallée absorbe | figé dans le GDD |
+| P1 | Vallée tirée d’une graine : toute la région dès le départ, révélée ère par ère | figé dans le GDD, section 4 |
 | P0 | Une crise majeure par ère : deux options, leur coût, leur trace | figé dans le GDD |
 | P1 | Essayer « Le feu qui baisse » dans la maquette, à la place de « Rationner » ou « Tenir » | à décider, hors étape 3 |
 | P0 | Jouer de 2 à 600 habitants : personne, famille, quartier ; lignée suivie par son nom | figé dans le GDD |

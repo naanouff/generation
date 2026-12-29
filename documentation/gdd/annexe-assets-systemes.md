@@ -22,14 +22,14 @@ Ce que le jeu entier demande, du camp à la Lune, et ce que la maquette contient
 
 | Partie | Existe | Partiel | À faire |
 | ------ | ------ | ------- | ------- |
-| Systèmes | 24 | 10 | 32 |
+| Systèmes | 24 | 11 | 33 |
 | Assets communs | 14 | 3 | 27 |
 | Bâtiments et ouvrages | 6 | 2 | 52 |
 | Quatre voies | 0 | 0 | 4 |
 | Ressources | 1 | 0 | 9 |
-| Interface | 8 | 1 | 11 |
+| Interface | 8 | 1 | 12 |
 | Son | 0 | 0 | 8 |
-| **Total** | **53** | **16** | **143** |
+| **Total** | **53** | **17** | **145** |
 
 Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. Ce tableau dit la couverture, pas la charge de travail.
 
@@ -94,7 +94,9 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Énergie | Eau, charbon, vapeur, réseau | **À faire** | — |
 | Portage réel | Ce que chacun transporte | **À faire** | Les stocks arrivent sans transport compté |
 | Transport et routes | Voie, rails, distances | **Partiel** | Les chemins s’usent sous les pas, sans effet sur la vitesse |
-| Carte qui grandit | Agrandir la vallée à chaque ère | **À faire** | Une seule vallée, à taille fixe |
+| Vallée tirée d’une graine | Une région par partie, décrite dès le départ | **Partiel** | Relief calculé, mais ses graines sont fixes. Rivière, gué, gisements et camp sont placés à la main, et le tracé de la rivière est recopié dans les shaders |
+| Contrôle des vallées | Écarter une vallée injouable, essayer beaucoup de graines | **À faire** | — |
+| Carte qui grandit | Révéler une partie de la région à chaque ère | **À faire** | Une seule vallée de 80 m de côté |
 
 ### 1.4 Évolution
 
@@ -186,7 +188,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Souches, jeunes arbres, forêt morte | Coupe, reboisement, pollution | **Partiel** | Les arbres grandissent par l’échelle. Pas de souche ni de forêt morte |
 | Argile, cuivre, étain, fer, charbon | Gisements des ères | **À faire** | — |
 | Pétrole, minerai de l’atome | Deux voies d’énergie | **À faire** | — |
-| Terres ajoutées à chaque ère | Collines, plaine, région | **À faire** | — |
+| Terres révélées à chaque ère | Collines, plaine, région | **À faire** | — |
 | Surface de la Lune | Colonie, dernier regard | **À faire** | — |
 
 ### 2.5 Effets
@@ -378,6 +380,7 @@ Chaque voie habille les deux dernières ères. Une seule peut être finie d’ab
 | Journal et statistiques | Relire la partie | **Existe** | [`journalPanel.ts`](../../src/hud/journalPanel.ts), [`statsPanel.ts`](../../src/hud/statsPanel.ts) |
 | Écran de chargement | Ouvrir sans à-coup | **Existe** | [`loadingScreen.ts`](../../src/hud/loadingScreen.ts) |
 | Fenêtre de crise | Deux options, coût annoncé, trace montrée | **Partiel** | Deux boutons et un texte. Ni coût détaillé ni trace |
+| Graine de la vallée | Choisir, lire, partager | **À faire** | — |
 | Menu, parties sauvegardées | Reprendre, recommencer | **À faire** | Seulement « Rejouer » |
 | Vue de l’arbre | Voir ce qui s’ouvre et pourquoi | **À faire** | — |
 | Écran de passage d’ère | Palier, durée, ouvrage | **À faire** | — |
@@ -416,5 +419,7 @@ Chaque voie habille les deux dernières ères. Une seule peut être finie d’ab
 3. Accueil, peaux, pêche, champ et grenier.
 4. « Le feu qui baisse », pour éprouver le modèle de crise à deux options.
 5. Saut de générations, avec une première ruine et un premier récit.
+
+La vallée actuelle suffit pour cette tranche. Dès ce moment, rivière, gué, gisements et camp passent par une seule description du terrain, lue aussi par les shaders. Le générateur vient ensuite et remplit la même description.
 
 Un essai séparé, à faire tôt : 40, puis 300 habitants à l’écran. Il dit si le passage à la famille et au quartier tient dans le navigateur.

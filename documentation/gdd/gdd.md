@@ -84,6 +84,29 @@ Ce que la première saison fait sentir : le feu tient la nuit, l’eau manque vi
 
 **Figé.** Nom de travail de la vallée : **la Combe**. Les gens du camp disent « la Combe », puis « notre rive ». Le nom écrit n’arrive qu’avec le contact et les signes.
 
+### Une vallée tirée d’une graine
+
+**Figé.** Une graine décrit toute la région dès le début de la partie. Chaque ère en révèle une partie de plus. Rien ne se retire au sort en route : le minerai de l’âge des métaux était déjà là au premier feu.
+
+La même graine redonne la même vallée. Elle se partage avec un simple code.
+
+| Ères | Ce que la graine décide |
+| ---- | ----------------------- |
+| Néolithique, village | Tracé de la rivière, gué, forêt, gibier, bonnes terres |
+| Métaux, fer | Place du cuivre, du fer et des collines, étain aux bords de la carte |
+| Cité, Moyen Âge | Passage de la voie, chute d’eau du moulin, zones de crue |
+| Moderne, industriel | Charbon, facilité de chaque voie d’énergie |
+| Spatial | Terrain dégagé du pas de tir |
+
+**Figé.** Quatre règles :
+
+1. **Toujours jouable.** Eau, gué, bois, pierre et terre cultivable sont près du camp. Chaque ressource qu’un passage d’ère demande existe quelque part. Une vallée qui échoue au contrôle est écartée, et une autre est tirée.
+2. **Aucune voie fermée.** La graine rend une énergie plus facile ou plus chère. Jamais impossible.
+3. **Des indices tôt.** Une roche colorée, un suintement noir, une eau qui tombe : une ressource s’annonce bien avant son ère.
+4. **La vallée actuelle reste.** Celle de la maquette sert de première partie et de référence pour l’équilibrage.
+
+La graine change le lieu, pas l’histoire. Awa et Tor, l’arbre, les ères et les crises restent les mêmes.
+
 ---
 
 ## 5. Première lignée
@@ -222,7 +245,7 @@ flowchart LR
   classDef avant fill:#e4e4e4,stroke:#8a8a8a,color:#333333
 ```
 
-Ouvre l’âge des métaux : 12 habitants tenus deux années, grain, bois et pierre pour le premier foyer à cuivre. Le minerai apparaît avec la carte élargie.
+Ouvre l’âge des métaux : 12 habitants tenus deux années, grain, bois et pierre pour le premier foyer à cuivre. Le minerai se découvre avec la carte élargie.
 
 Pas de métal, pas de charrue à soc, pas de moulin à eau.
 
@@ -1088,9 +1111,9 @@ Notes courtes. Une affirmation sans source attend.
 
 ## 17. Figé et propositions
 
-**Figé.** Crises de survie, puis de santé et de prospérité, puis d’environnement, une crise majeure par ère avec ses deux options, affectation par personne puis famille puis quartier, lignée suivie par son nom, couple de départ, maquette néolithique, neuf ères, paliers de départ, arbre par le travail, anachronies interdites jusqu’à l’époque moderne comprise, uchronie possible dès l’âge industriel, quatre voies vers la Lune (vapeur, pétrole, plasma, atome), achievement protecteur de la nature à deux rangs, Europe tempérée, dizaine d’heures, années compressées, saut de plusieurs générations à chaque passage d’ère, premier printemps qui continue, naissances et accueil, commerce et écriture par contact à la cité, domestication optionnelle en bonus d’ère, bonus des quatre dernières ères (cloche, registre du ciel, rivière vivante, tison), spirituel progressif, bien-être au Moyen Âge, menaces hors guerre, institutions par lieux et événements, chat sans immunité, colonie lunaire, mode à deux nommé sans détail, nœuds de l’arbre, modalités du saut de générations, étapes et effets du bonus de domestication, voie loup, la Combe et l’origine d’Awa et Tor, troc puis monnaie, santé complète, crises plus courtes.
+**Figé.** Crises de survie, puis de santé et de prospérité, puis d’environnement, une crise majeure par ère avec ses deux options, affectation par personne puis famille puis quartier, lignée suivie par son nom, couple de départ, maquette néolithique, neuf ères, paliers de départ, arbre par le travail, anachronies interdites jusqu’à l’époque moderne comprise, uchronie possible dès l’âge industriel, quatre voies vers la Lune (vapeur, pétrole, plasma, atome), achievement protecteur de la nature à deux rangs, Europe tempérée, dizaine d’heures, années compressées, saut de plusieurs générations à chaque passage d’ère, premier printemps qui continue, naissances et accueil, commerce et écriture par contact à la cité, domestication optionnelle en bonus d’ère, bonus des quatre dernières ères (cloche, registre du ciel, rivière vivante, tison), spirituel progressif, bien-être au Moyen Âge, menaces hors guerre, institutions par lieux et événements, chat sans immunité, colonie lunaire, mode à deux nommé sans détail, nœuds de l’arbre, modalités du saut de générations, étapes et effets du bonus de domestication, voie loup, la Combe et l’origine d’Awa et Tor, troc puis monnaie, santé complète, crises plus courtes, vallée tirée d’une graine avec ses quatre règles.
 
-**À trancher en jouant.** Jours par saison après le premier printemps, chiffres de la santé et des maladies, tolérance du registre du ciel, paliers et durées, équilibre des quatre voies.
+**À trancher en jouant.** Jours par saison après le premier printemps, chiffres de la santé et des maladies, tolérance du registre du ciel, paliers et durées, équilibre des quatre voies, écart permis entre deux vallées.
 
 ---
 

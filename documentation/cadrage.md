@@ -180,6 +180,7 @@ Les assets de `r8` se lisent aussi un par un, sur fond blanc : [mocup/illustrati
 - **Personnages :** stylisés et simplifiés, dans le même esprit Nintendo que le monde. Corps, vêtements, coiffure et outil restent lisibles. Ce sont des habitants, pas des bonhommes bâton. L’ultra-réalisme n’est pas la voie : pas de peau poreuse, pas de costume hyper-détaillé. Le métier se lit à la silhouette, à la couleur et à l’outil.
 - **Rendu :** w3dts, look stylisé. Couleurs plates ou matériaux très simples. Ombres lisibles, ciel clair, feu chaleureux. Le réalisme matière n’est pas l’objectif.
 - **Palette :** vive dès le néolithique : verts francs, terre chaude, ciel clair, feu orange. Les ères suivantes restent colorées : pierre et bronze plus saturés, industrie qui garde des accents lisibles, puis lumières froides et accents lumineux plus tard. Le lieu change d’époque sans devenir gris.
+- **Une vallée par graine :** chaque partie peut tirer sa région, toujours jouable. Détail : [GDD](gdd/gdd.md), section 4.
 - **Le lieu comme mémoire :** même vallée, même rivière, relief simple et lisible. Chaque ère repeint le paysage. Les ruines des ères précédentes restent en volume dans la scène.
 - **Assets :** la maquette DA de l’étape 1 porte déjà les GLB `r8` du blocking et les six corps types. Les assets finaux n’arrivent qu’à l’étape 5, après le blocking.
 - **UI :** overlay 2D par-dessus le canvas 3D. Formes simples, couleurs claires, peu de chrome. L’interface peut vieillir avec la civilisation sans perdre cette simplicité.

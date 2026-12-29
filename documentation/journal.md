@@ -2543,6 +2543,14 @@ L’auteur valide le GDD. Arbre, saut de générations, domestication, lore et p
 
 L’auteur demande une annexe de tous les assets et systèmes nécessaires, avec ce qui existe dans la maquette. Livrable : [gdd/annexe-assets-systemes.md](gdd/annexe-assets-systemes.md), écrite depuis le code et `public/`.
 
+## 2026-12-29 — Une vallée tirée d’une graine
+
+L’auteur demande si la vallée peut naître d’une graine et servir à toutes les ères. Oui : la graine décrit toute la région au départ, et chaque ère en révèle une partie.
+
+Décision : l’auteur retient ce principe et ses quatre règles. Toujours jouable, aucune voie d’énergie fermée, des indices tôt, la vallée actuelle gardée comme première partie. Figé dans [gdd/gdd.md](gdd/gdd.md), section 4.
+
+La maquette ne change pas. À l’étape 4, le terrain passe par une seule description ; le générateur vient ensuite. L’écart permis entre deux vallées se tranche en jouant.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.
