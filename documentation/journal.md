@@ -2381,3 +2381,16 @@ Décisions :
 - La vue de départ tient 100. Les vues rasantes et la neige restent entre 79 et 97.
 
 Détail : [mocup/optimisation-4k.md](mocup/optimisation-4k.md).
+
+## 2026-12-29 — Mémoire graphique et occlusion
+
+Demande de l’auteur : réduire la mémoire graphique ; rendre l’occlusion moins sale.
+
+Constat : les textures des modèles ne pèsent que 60 Mo sur 2 000. Le reste vient du rendu, dont les images étaient réservées deux fois.
+
+Décisions :
+
+- La vue du moteur qui ne sert pas ne réserve plus rien. Les contours tiennent en une passe. On descend à 1 223 Mo en 4K.
+- Le bruit de l’occlusion suit un motif que le lissage annule.
+
+Détail : [mocup/optimisation-4k.md](mocup/optimisation-4k.md).

@@ -1,11 +1,12 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import valleyIdleGraph from '../public/graphs/ValleyIdleGraph.json';
 import valleyLitGraph from '../public/graphs/ValleyLitGraph.json';
 import { CAMERA } from '../src/mocup/camera';
 import {
   applyValleyShadowCascades,
   optionalValleyPasses,
   VALLEY_CSM,
+  VALLEY_IDLE_GRAPH_PATH,
   VALLEY_LIT_GRAPH_PATH,
 } from '../src/mocup/renderGraph';
 import { VALLEY_WORLD_SIZE } from '../src/mocup/blockout/valleyGraph';
@@ -17,6 +18,7 @@ describe('valley lit graph', () => {
     expect(VALLEY_LIT_GRAPH_PATH).toBe('/graphs/ValleyLitGraph.json');
     expect(passNames).toContain('01_Shadows');
     expect(passNames).toContain('04b_HBAO');
+    expect(passNames).toContain('04c_HBAO_Blur');
     expect(passNames).toContain('04d_HBAO_Apply');
     expect(passNames.indexOf('04b_HBAO')).toBeGreaterThan(passNames.indexOf('03_Skybox'));
     expect(passNames.indexOf('04_Transparents')).toBeGreaterThan(passNames.indexOf('04d_HBAO_Apply'));
@@ -24,7 +26,7 @@ describe('valley lit graph', () => {
   });
 
   it('computes occlusion and fog at half resolution', () => {
-    for (const name of ['hbaoRaw', 'fogLight']) {
+    for (const name of ['hbaoRaw', 'hbaoBlurred', 'fogLight']) {
       const resource = valleyLitGraph.resources.find((item) => item.name === name);
       expect([resource?.width, resource?.height]).toEqual([0.5, 0.5]);
     }
@@ -58,8 +60,7 @@ describe('valley lit graph', () => {
     const firstInput = (name: string) => valleyLitGraph.passes.find((pass) => pass.name === name)?.inputs[0];
 
     expect(firstInput('04f_FogApply')).toBe('aoSceneColor');
-    expect(firstInput('06b_HoverHighlight')).toBe('ldrBuffer');
-    expect(firstInput('06e_ComposeOutline')).toBe('ldrHover');
+    expect(firstInput('06b_Outline')).toBe('ldrBuffer');
   });
 
   it('projects puddle decals after opaques, using scene depth and normals', () => {
@@ -95,58 +96,39 @@ describe('valley lit graph', () => {
     expect(VALLEY_CSM.cascadeSplits[1]).toBeLessThan(VALLEY_CSM.cascadeSplits[2]);
   });
 
-  it('draws a selection stroke and a hover highlight from object masks', () => {
-    const passNames = valleyLitGraph.passes.map((pass) => pass.name);
-    const hoverMask = valleyLitGraph.passes.find((pass) => pass.name === '06_HoverMask');
-    const selectionMask = valleyLitGraph.passes.find((pass) => pass.name === '06_SelectionMask');
-    const hoverHighlight = valleyLitGraph.passes.find((pass) => pass.name === '06b_HoverHighlight');
-    const selectionOutline = valleyLitGraph.passes.find((pass) => pass.name === '06d_SelectionOutline');
-    const compose = valleyLitGraph.passes.find((pass) => pass.name === '06e_ComposeOutline');
-    const fxaa = valleyLitGraph.passes.find((pass) => pass.name === '07_FXAA');
+  it('draws hover and selection from object masks in a single pass', () => {
+    const pass = (name: string) => valleyLitGraph.passes.find((item) => item.name === name);
+    const passNames = valleyLitGraph.passes.map((item) => item.name);
 
     expect(passNames.indexOf('06_HoverMask')).toBeGreaterThan(passNames.indexOf('05_ToneMapping'));
-    expect(passNames.indexOf('06_SelectionMask')).toBeGreaterThan(passNames.indexOf('06_HoverMask'));
-    expect(passNames.indexOf('06e_ComposeOutline')).toBeGreaterThan(passNames.indexOf('Debug Lines Pass'));
-    expect(passNames.indexOf('07_FXAA')).toBeGreaterThan(passNames.indexOf('06e_ComposeOutline'));
-    const hoverMaskResource = valleyLitGraph.resources.find((resource) => resource.name === 'hoverMask');
-    const selectionMaskResource = valleyLitGraph.resources.find(
-      (resource) => resource.name === 'selectionMask'
-    );
-
-    expect(hoverMask?.type).toBe('raster');
-    expect(hoverMask?.queueTags).toEqual(['hover']);
-    expect(hoverMask?.inputs).toContain('sceneDepth');
-    expect(hoverMask?.depthCompare).toBe('less-equal');
-    expect(selectionMask?.queueTags).toEqual(['selection']);
-    expect(selectionMask?.depthCompare).toBe('less-equal');
-    expect(hoverMaskResource?.format).toBe('rgba16float');
-    expect(selectionMaskResource?.format).toBe('rgba16float');
-    expect(compose?.inputs).toEqual(['ldrHover', 'hoverOutline', 'selectionOutline']);
-    expect(hoverHighlight?.inputs).toEqual(['ldrBuffer', 'hoverMask', 'selectionMask']);
-    expect(selectionOutline?.shaderPath).toBe('/shaders/post-processing/valley_outline_from_mask.wgsl');
-    expect(compose?.outputs).toEqual(['outlinedLdr']);
-    expect(fxaa?.inputs).toEqual(['outlinedLdr']);
+    expect(passNames.indexOf('06_HoverMask')).toBeGreaterThan(passNames.indexOf('Debug Lines Pass'));
+    expect(passNames.slice(-4)).toEqual(['06_HoverMask', '06_SelectionMask', '06b_Outline', '07_FXAA']);
+    for (const [name, tag, mask] of [
+      ['06_HoverMask', 'hover', 'hoverMask'],
+      ['06_SelectionMask', 'selection', 'selectionMask'],
+    ] as const) {
+      const resource = valleyLitGraph.resources.find((item) => item.name === mask);
+      expect(pass(name)?.queueTags).toEqual([tag]);
+      expect(pass(name)?.inputs).toContain('sceneDepth');
+      expect(pass(name)?.depthCompare).toBe('less-equal');
+      expect(resource).toMatchObject({ format: 'rgba16float', sizeType: 'relative', width: 1, height: 1 });
+    }
+    expect(pass('06b_Outline')?.inputs).toEqual(['ldrBuffer', 'hoverMask', 'selectionMask']);
+    expect(pass('06b_Outline')?.outputs).toEqual(['outlinedLdr']);
+    expect(pass('07_FXAA')?.inputs).toEqual(['outlinedLdr']);
   });
 
-  it('keeps hover and selection strokes one screen pixel thick', () => {
-    const hoverOutline = valleyLitGraph.passes.find((pass) => pass.name === '06c_HoverOutline');
-    const selectionOutline = valleyLitGraph.passes.find((pass) => pass.name === '06d_SelectionOutline');
-    const hoverMask = valleyLitGraph.resources.find((resource) => resource.name === 'hoverMask');
-    const selectionMask = valleyLitGraph.resources.find((resource) => resource.name === 'selectionMask');
-    const shader = readFileSync('public/shaders/post-processing/valley_outline_from_mask.wgsl', 'utf8');
+  it('reserves no intermediate image for the engine view that is never shown', () => {
+    expect(VALLEY_IDLE_GRAPH_PATH).toBe('/graphs/ValleyIdleGraph.json');
+    expect(valleyIdleGraph.resources).toEqual([]);
+    // Without a skybox pass, the engine adds its own, which reserves full size images.
+    expect(valleyIdleGraph.passes.map((pass) => pass.builtInPipeline)).toEqual(['skybox']);
+    expect(valleyIdleGraph.passes[0]?.outputs).toEqual(['FINAL_OUTPUT']);
+  });
 
-    expect(hoverOutline?.uniforms?.params?.value[4]).toBe(1);
-    expect(selectionOutline?.uniforms?.params?.value[4]).toBe(1);
-    expect(hoverMask?.sizeType).toBe('relative');
-    expect(hoverMask?.width).toBe(1);
-    expect(hoverMask?.height).toBe(1);
-    expect(selectionMask?.sizeType).toBe('relative');
-    expect(selectionMask?.width).toBe(1);
-    expect(selectionMask?.height).toBe(1);
-    expect(shader).toContain('textureDimensions(maskTexture)');
-    expect(shader).toContain('@binding(0) var s: sampler');
-    expect(shader).toMatch(/textureSample(?:Level)?\(maskTexture,\s*s,/);
-    expect(shader).not.toContain('textureLoad(maskTexture');
+  it('reserves only images that a pass uses', () => {
+    const used = new Set(valleyLitGraph.passes.flatMap((pass) => [...pass.inputs, ...pass.outputs]));
+    for (const resource of valleyLitGraph.resources) expect(used).toContain(resource.name);
   });
 
   it('keeps near cascades tight to the camera instead of the full valley box', () => {

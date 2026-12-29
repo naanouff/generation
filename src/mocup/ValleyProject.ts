@@ -32,7 +32,7 @@ import {
 } from './lighting';
 import { DEFAULT_MOCKUP_SETTINGS, type MockupSettings } from './mockupSettings';
 import { createSeasonScene, syncSeasonScene } from './scene/seasonScene';
-import { VALLEY_LIT_GRAPH_PATH } from './renderGraph';
+import { VALLEY_IDLE_GRAPH_PATH, VALLEY_LIT_GRAPH_PATH } from './renderGraph';
 import type { WeatherMode } from './weather';
 import {
   createValleyNavSystems,
@@ -420,7 +420,7 @@ export class ValleyProject extends LitAbstractProject {
   }
 
   protected override getGameRenderGraphPath(): string {
-    return VALLEY_LIT_GRAPH_PATH;
+    return VALLEY_IDLE_GRAPH_PATH;
   }
 
   protected override async initializeEnvironment(engine: Engine): Promise<void> {

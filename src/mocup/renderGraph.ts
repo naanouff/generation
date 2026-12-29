@@ -1,6 +1,8 @@
 export const VALLEY_LIT_GRAPH_PATH = '/graphs/ValleyLitGraph.json';
+/** La vue « jeu » du moteur ne s’affiche jamais, le jeu tourne dans l’autre : elle ne réserve aucune image. */
+export const VALLEY_IDLE_GRAPH_PATH = '/graphs/ValleyIdleGraph.json';
 
-export const HBAO_PARAMS_ON = [2.0, 1.5, 0.1, 4.0] as const;
+export const HBAO_PARAMS_ON = [2.0, 1.3, 0.1, 4.0] as const;
 export const HBAO_PARAMS_OFF = [2.0, 0, 0.1, 0] as const;
 
 /** Passes sans effet la plupart du temps, donc à ne payer que si elles montrent quelque chose. */
@@ -10,10 +12,7 @@ export function optionalValleyPasses(shown: { fog: boolean; outline: boolean }):
     '04f_FogApply': shown.fog,
     '06_HoverMask': shown.outline,
     '06_SelectionMask': shown.outline,
-    '06b_HoverHighlight': shown.outline,
-    '06c_HoverOutline': shown.outline,
-    '06d_SelectionOutline': shown.outline,
-    '06e_ComposeOutline': shown.outline,
+    '06b_Outline': shown.outline,
   };
 }
 

@@ -47,4 +47,21 @@ En bas à gauche : images par seconde, durée d’une image, dessins, RAM des sc
 ## Ce qui reste
 
 - **Vues rasantes et neige.** Le coût restant est l’éclairage de l’herbe.
-- **VRAM : environ 2 Go en 4K.** Le moteur crée deux fois chaque image intermédiaire, une pour l’éditeur et une pour le jeu : environ 600 Mo de trop. Il réserve aussi 16 cartes d’ombre (256 Mo) et 244 Mo pour les objets ombrés. C’est à revoir dans w3dts.
+- **Mémoire réservée par w3dts, environ 450 Mo de trop.** Un tampon prévu pour un million d’objets ombrés (244 Mo) et 16 cartes d’ombre dont 3 servent (256 Mo). C’est à revoir dans le moteur.
+- **Textures des modèles.** Elles ne pèsent qu’environ 60 Mo : les compresser attendra d’en avoir beaucoup plus.
+
+## Mémoire graphique
+
+En 4K, elle passe de 2 000 à 1 223 Mo, sans changer l’image.
+
+- **Une seule vue.** Le moteur prépare deux vues, « scène » et « jeu ». Le jeu tourne dans la première. La seconde reçoit `ValleyIdleGraph.json`, qui ne réserve aucune image. Ce graphe garde une passe de ciel : sans elle, le moteur ajoute la sienne et réclame des images pleine taille.
+- **Contours en une passe**, `06b_Outline`, au lieu de quatre passes et trois images.
+- **Brouillard.** Il écrit dans l’image de la scène, qui ne sert plus à ce moment-là.
+
+## Occlusion plus propre
+
+Remarque de l’auteur : l’occlusion paraissait sale.
+
+Son bruit était aléatoire, et le lissage s’arrêtait aux petits écarts de profondeur : dans l’herbe et au loin, le grain restait. Le bruit se répète maintenant tous les 4 texels, et le lissage fait exactement 4 texels de large : il l’annule. L’écart de profondeur toléré suit la distance. L’image est ensuite agrandie en respectant les bords des objets.
+
+L’intensité passe de 1,5 à 1,3, car l’occlusion lissée paraît plus dense.

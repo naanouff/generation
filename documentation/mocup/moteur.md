@@ -21,7 +21,7 @@
 | --- | --- |
 | `graph_templates/pbr_master_node.wgsl` | L’herbe garde sa normale vers le ciel sur ses deux faces. Les textures des effets inutilisés ne sont pas lues : [optimisation-4k.md](optimisation-4k.md). |
 | `skybox/procedural_skybox_realtime.wgsl` | Ciel, étoiles et nuages de Tison. L’assombrissement de nuit du moteur est laissé de côté : nos couleurs suivent déjà l’heure. |
-| `post-processing/hbao_apply.frag.wgsl` | Un commentaire seulement. Le jeu ne s’en sert plus : `valley_ao_apply.frag.wgsl` le remplace. |
+| `post-processing/hbao_apply.frag.wgsl` | Un commentaire seulement. Le jeu ne s’en sert plus : les trois shaders `valley_ao*.frag.wgsl` remplacent ceux du moteur. |
 
 ## Lumière ambiante
 

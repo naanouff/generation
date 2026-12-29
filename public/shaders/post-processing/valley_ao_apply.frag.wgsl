@@ -1,4 +1,4 @@
-// Smooths the half resolution occlusion and lays it on the scene, in one pass.
+// Lays the half resolution occlusion of valley_ao_blur.frag.wgsl on the scene.
 // Texels at another depth weigh little, so occlusion stays on its own side of an edge.
 // Placed before transparents so particles cannot stamp occlusion squares into the scene.
 
@@ -12,8 +12,6 @@
 @group(1) @binding(3) var aoTex: texture_2d<f32>;
 
 #include "../shared/valley_half_res.wgsl"
-
-const DEPTH_SHARPNESS: f32 = 8.0;
 
 @fragment
 fn fs_main(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
@@ -29,15 +27,15 @@ fn fs_main(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
     let at = uv * half_dim - 0.5;
     let base = vec2<i32>(floor(at));
     let last = vec2<i32>(half_dim) - 1;
+    let share = fract(at);
     var total = 0.0;
     var weights = 0.0;
-    for (var y = -1; y <= 2; y++) {
-        for (var x = -1; x <= 2; x++) {
-            let texel = base + vec2<i32>(x, y);
-            let inside = clamp(texel, vec2<i32>(0), last);
-            let away = (vec2<f32>(texel) - at) * 2.0;
+    for (var y = 0; y <= 1; y++) {
+        for (var x = 0; x <= 1; x++) {
+            let inside = clamp(base + vec2<i32>(x, y), vec2<i32>(0), last);
             let there = valley_view_distance(valley_source_pixel(inside, half_dim, full_dim));
-            let weight = exp(-0.2 * dot(away, away) - DEPTH_SHARPNESS * abs(here - there)) + 1e-5;
+            let near = mix(1.0 - share, share, vec2<f32>(f32(x), f32(y)));
+            let weight = (near.x * near.y + 1e-3) * valley_same_surface(here, there);
             total += textureLoad(aoTex, inside, 0).r * weight;
             weights += weight;
         }
