@@ -1,12 +1,12 @@
 # Cadrage — Tison
 
 **Titre :** Tison  
-**Statut :** définition macro validée, maquette DA d’étape 1 validée, étape 2 ouverte, maquette gameplay posée  
+**Statut :** définition macro validée, maquette DA d’étape 1 validée, étape 2 validée, étape 3 ouverte  
 **Moteur :** [w3dts](https://github.com/naanouff/w3dts)
 
 Ce document fige le jeu à l’échelle macro : identité, cap personnel, piliers, boucle, progression, inspirations, direction artistique et contrainte moteur.
 
-La suite du projet est dans la [roadmap](roadmap.md). L’étape en cours est spécifiée dans [etape-2.md](etape-2.md). La maquette DA reste dans [mocup/](mocup/README.md). La maquette gameplay vivra dans [gameplay/](gameplay/README.md). Le titre et le logo sont dans [identite.md](identite.md). Les échanges sont dans le [journal](journal.md). Les idées priorisées sont dans [idees.md](idees.md).
+La suite du projet est dans la [roadmap](roadmap.md). L’étape en cours est spécifiée dans [etape-3.md](etape-3.md). Le GDD du jeu entier est dans [gdd/gdd.md](gdd/gdd.md). La maquette DA reste dans [mocup/](mocup/README.md). La maquette gameplay reste dans [gameplay/](gameplay/README.md). Le titre et le logo sont dans [identite.md](identite.md). Les échanges sont dans le [journal](journal.md). Les idées priorisées sont dans [idees.md](idees.md).
 
 ## Cap personnel
 
@@ -44,9 +44,9 @@ Ce que le jeu laisse de côté comme moteur principal :
 
 **Titre :** Tison. Un tison garde le feu d’un foyer à l’autre. Détail et logo : [identite.md](identite.md).
 
-**Pitch :** Tu fondes un camp néolithique. Les mêmes familles, le même sol et les mêmes ruines traversent les millénaires. Le camp devient village, cité, capitale, puis porte vers l’orbite. On survit d’abord, puis on fait grandir le groupe en nombre et en capacité. La victoire n’est pas de battre les autres : c’est de faire tenir et prospérer sa propre civilisation assez longtemps pour qu’elle change d’ère.
+**Pitch :** Tu fondes un camp néolithique. Les mêmes familles, le même sol et les mêmes ruines traversent les millénaires. Le camp devient village, cité, capitale, puis porte vers la Lune. On survit d’abord, puis on fait grandir le groupe en nombre et en capacité. En solo, la victoire est de faire tenir sa civilisation jusqu’à la première colonie lunaire. Un mode à deux est nommé dans le GDD, sans règles.
 
-**Genre :** jeu de gestion / colony sim, temps réel avec pause. Solo.
+**Genre :** jeu de gestion / colony sim, temps réel avec pause. Solo, jeu de base.
 
 **Support :** web, jouable dans le navigateur. WebGPU requis, car le rendu 3D passe par w3dts.
 
@@ -77,8 +77,8 @@ La maquette DA de l’étape 1 se fait dans cette contrainte : une scène w3dts.
 - **Grandir en nombre et en capacité.** Plus d’habitants compte. Plus de savoir-faire, d’outils, de culture et de territoire organisé compte aussi.
 - **Les besoins changent d’ère.** Au début : faim, froid, abri. Plus tard : travail spécialisé, énergie, savoir, cohésion. Une ère trop avancée pour les institutions de la colonie crée des crises, pas un simple bonus.
 - **La chaîne de production est le jeu.** Chaque ère ajoute une transformation de matière. On apprend à faire du pain, du bronze, de l’acier, de l’énergie, puis des modules de lancement.
-- **Culture et technique sur la durée.** L’évolution culturelle et technologique se joue sur des dizaines d’heures, comme une longue partie de civilisation.
-- **Les événements racontent.** Sécheresse, schisme, découverte, épidémie, contact. Le joueur arbitre. L’histoire de la partie est celle de ces arbitrages.
+- **Culture et technique sur la durée.** L’évolution culturelle et technologique se joue sur toute la partie, une dizaine d’heures, comme une longue partie de civilisation.
+- **Les événements racontent.** Sécheresse, disette, découverte, épidémie, contact. Le joueur arbitre. L’histoire de la partie est celle de ces arbitrages.
 - **Lisible et agréable à regarder.** Silhouettes 3D claires, caméra de gestion, peu d’UI au début. Le plaisir visuel compte autant que la clarté.
 
 ## Boucle de jeu
@@ -96,24 +96,19 @@ flowchart LR
 
 **Minute par minute :** observer, prioriser, affecter, construire, réagir à une crise courte.
 
-**Session :** une partie longue, sauvegardable, de l’ordre de plusieurs dizaines d’heures. Une ère doit se sentir comme un chapitre.
+**Session :** une partie complète d’une dizaine d’heures, sauvegardable. Une ère doit se sentir comme un chapitre. Les années sont compressées après le premier printemps. Chaque passage d’ère saute plusieurs générations.
 
 **Échec :** famine, exode, effondrement social, ou colonie incapable de franchir le seuil d’une ère. L’échec est narratif : la lignée s’arrête. Même une défaite doit laisser une histoire qu’on a envie de rejouer autrement.
 
-**Fin de partie (horizon) :** la colonie devient capable d’un départ hors-monde. Le contenu intergalactique complet reste hors des premières étapes.
+**Fin de partie :** la première colonie lunaire. Le contenu intergalactique complet reste hors des premières étapes.
 
 ## Courbe de progression
 
-Une seule implantation, dont l’échelle visuelle et systémique grandit. Le territoire se gère : clairière, champs, bois, carrières, puis quartiers. La carte ne se conquiert pas contre d’autres joueurs.
+Une seule implantation, dont l’échelle visuelle et systémique grandit. Le territoire se gère : clairière, champs, bois, carrières, puis quartiers. En solo, la carte ne se conquiert pas. Cadre : Europe tempérée.
 
-- **Néolithique.** Camp, feu, cueillette, chasse, premiers abris, saisons, mortalité.
-- **Sédentarisation.** Agriculture, stockage, artisanat, premiers rites, différenciation des métiers.
-- **Âge des métaux et de la cité.** Mines, ateliers, murs, savoir écrit, inégalités, institutions.
-- **Âge classique puis industriel.** Spécialisation, énergie, pollution, densité, tensions sociales.
-- **Âge moderne et spatial.** Science, réseaux, lanceurs. La colonie regarde le ciel.
-- **Horizon intergalactique.** Cité orbitale et départ. À traiter après que la boucle terrestre tienne et amuse.
+Neuf ères, détail dans le [GDD](gdd/gdd.md) : néolithique, village agricole, âge des métaux, âge du fer, cité antique, Moyen Âge, époque moderne, âge industriel, âge spatial. Dès l’âge industriel, le joueur choisit une voie vers la Lune : vapeur, pétrole, plasma ou atome.
 
-Règle de design : chaque ère réutilise le même lieu et les mêmes familles. Un bâtiment ancien peut devenir ruine, musée, carrière ou fondation. La carte ne se reset pas.
+Règle de design : chaque ère réutilise le même lieu et les mêmes familles. Un bâtiment ancien peut devenir ruine, musée, carrière ou fondation. La carte grandit. Elle ne se reset pas.
 
 ## Gameplay, en systèmes
 
@@ -129,7 +124,7 @@ Règle de design : chaque ère réutilise le même lieu et les mêmes familles. 
 
 **Savoir et culture.** Le progrès vient du travail, de l’observation et de choix collectifs. Deux colonies de même ère peuvent avoir des institutions différentes.
 
-**Menaces.** D’abord nature et pénurie. Plus tard : factions internes, accidents industriels, risques technologiques. Le combat de masse n’est pas le cœur.
+**Menaces.** D’abord nature et pénurie. Plus tard : maladies, accidents industriels, risques technologiques. Le combat de masse n’est pas le cœur.
 
 Ces systèmes seront spécifiés en détail à l’étape 2, puis maquettés. L’étape 1 n’en fige que le rôle dans le plaisir de jeu.
 
@@ -188,7 +183,7 @@ Les assets de `r8` se lisent aussi un par un, sur fond blanc : [mocup/illustrati
 - **Le lieu comme mémoire :** même vallée, même rivière, relief simple et lisible. Chaque ère repeint le paysage. Les ruines des ères précédentes restent en volume dans la scène.
 - **Assets :** la maquette DA de l’étape 1 porte déjà les GLB `r8` du blocking et les six corps types. Les assets finaux n’arrivent qu’à l’étape 5, après le blocking.
 - **UI :** overlay 2D par-dessus le canvas 3D. Formes simples, couleurs claires, peu de chrome. L’interface peut vieillir avec la civilisation sans perdre cette simplicité.
-- **Ton :** lumineux et désirable, même quand la survie est tendue. L’émerveillement vient du temps qui passe : un enfant du camp voit, des générations plus tard, la première fusée.
+- **Ton :** lumineux et désirable, même quand la survie est tendue. L’émerveillement vient du temps qui passe : un descendant du camp voit, des générations plus tard, la première fusée.
 - **Son (intention) :** vent, feu, travail manuel, puis machines, puis silence technique et signal. Musique rare, liée aux ères et aux crises.
 
 Pourquoi cette voie : elle colle au goût de l’auteur, reste lisible en vue de gestion, et tient dans w3dts sans viser le photoréalisme.
@@ -197,3 +192,4 @@ Pourquoi cette voie : elle colle au goût de l’auteur, reste lisible en vue de
 
 - Ton des crises : jusqu’où la partie peut être dure tout en restant désirable.
 - Équilibre précis entre survie Banished et évolution longue Civilization, une fois la boucle jouable.
+- Relecture du premier jet du [GDD](gdd/gdd.md) : propositions de lore, nœuds, événements.

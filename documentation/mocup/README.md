@@ -1,8 +1,8 @@
 # Maquettes — Tison
 
-Dossier des maquettes de l’étape 1. La maquette gameplay de l’étape 2 vivra dans [../gameplay/](../gameplay/README.md), sur cette même vallée.
+Dossier des maquettes de l’étape 1. La maquette gameplay de l’étape 2 vit dans [../gameplay/](../gameplay/README.md), sur cette même vallée.
 
-Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.md). Spécification d’étape 1 : [../etape-1.md](../etape-1.md). Spécification d’étape 2 : [../etape-2.md](../etape-2.md). État courant : [../README.md](../README.md).
+Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.md). Spécification d’étape 1 : [../etape-1.md](../etape-1.md). Spécification d’étape 2 : [../etape-2.md](../etape-2.md). Spécification d’étape 3 : [../etape-3.md](../etape-3.md). GDD : [../gdd/gdd.md](../gdd/gdd.md). État courant : [../README.md](../README.md).
 
 ## Étape 1 — maquette DA
 

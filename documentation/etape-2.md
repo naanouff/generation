@@ -1,6 +1,6 @@
 # Étape 2 — Spécification
 
-**Statut :** ouverte, saison jouable, `PLG` / `PFB` / `OCH` / `TCH` / `ICA` / `BAN` livrés, `VAB` spécifié, rejouabilité encore faible (`MGP-6`), gameplay trop contemplatif après la relecture du 28 déc. 2026  
+**Statut :** validée. Saison jouable. Envie de relancer après la partie 3194493506. Rapport : [gameplay/rapport-saison-3194493506.md](gameplay/rapport-saison-3194493506.md)  
 **Cadrage :** [cadrage.md](cadrage.md)  
 **Roadmap :** [roadmap.md](roadmap.md)  
 **Sprint :** [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md)  
@@ -167,7 +167,7 @@ Le camp organique est spécifié dans [gameplay/camp-organique.md](gameplay/camp
 
 La zone de déboisement dessinée attend une idée plus tard. Les champs, le reboisement, et les palissades restent des horizons, sous la DA actuelle.
 
-`MGP-6` reste ouvert. Une passe de look ne remplace pas une décision de jeu.
+`MGP-6` est validé. Rapport : [gameplay/rapport-saison-3194493506.md](gameplay/rapport-saison-3194493506.md). Une passe de look ne remplace pas une décision de jeu.
 
 Tout arbre, buisson et rocher de la vallée se récolte, un gué mène à l’autre rive, et la rivière gèle en hiver : [gameplay/outils-glace-ressources.md](gameplay/outils-glace-ressources.md).
 

@@ -6,7 +6,7 @@ Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.m
 
 ## Étape 2 — maquette gameplay
 
-La maquette jouable s’ouvre avec `pnpm dev`. `MGP-6` : la saison tient, y compris l’échec sans intervention. Relue le 27 et le 28 déc. 2026, y compris après `BAN` : six survivants, 0 ration, pas de naissance. La rejouabilité ne donne pas encore envie de relancer. Le gameplay reste trop contemplatif.
+La maquette jouable s’ouvre avec `pnpm dev`. `MGP-6` est validé : une saison se joue, et l’auteur a envie de relancer. Rapport : [rapport-saison-3194493506.md](rapport-saison-3194493506.md). L’étape 3 est ouverte : [../etape-3.md](../etape-3.md). GDD : [../gdd/gdd.md](../gdd/gdd.md).
 
 Une partie va de la fin de l’été au premier jour du printemps. Le joueur affecte, produit, construit, et tient le camp. La simulation reste hors w3dts. L’affichage 3D reste dans la vallée. Le HUD montre la température dehors et la température ressentie. Tailwind et Lucide allègent l’interface : les icônes portent les commandes, les nombres restent lisibles. Dans la vallée, un habitant logé dort dans sa hutte, l’icône Lucide du poste dit le travail, le survol ou la sélection ouvre une mini-fiche, et un chantier se lit comme un fantôme à taille réelle, masqué du bas vers le haut.
 
@@ -35,10 +35,11 @@ Une partie va de la fin de l’été au premier jour du printemps. Le joueur aff
 - Barre de construction et métiers : [barre-construction-metiers.md](barre-construction-metiers.md) (livré, à relire en jeu).
 - Outils, gestes, glace et vraies ressources : [outils-glace-ressources.md](outils-glace-ressources.md) (livré, à relire en jeu).
 - Gibier, aliments, statistiques et ciel : [chasse-aliments-statistiques.md](chasse-aliments-statistiques.md) (livré, à relire en jeu).
+- Rapport de saison 3194493506 : [rapport-saison-3194493506.md](rapport-saison-3194493506.md).
 
 ## Plus tard
 
-- Étape 3 : scénario et lore, une fois la boucle jouable.
+- Étape 3 : GDD, maintenant que la boucle tient.
 - Sauvegarde, liens familiaux, zone de déboisement dessinée : idées consignées, hors de cette passe.
 - Santé complète : travail excessif, nourriture avariée ou trop peu diversifiée, environnement, maladies. Consigné, hors règle figée de cette maquette.
 - Spike d’enveloppe gproc, champs, reboisement, palissades : [camp-organique.md](camp-organique.md). Hors `VAB`, sous la DA actuelle, instancing GPU conservé.

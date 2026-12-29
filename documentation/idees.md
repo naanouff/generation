@@ -113,8 +113,8 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
 | P0 | Spécifier population, besoins, stocks, construction, temps, pause, un événement | figée — [etape-2.md](etape-2.md), `src/game/balance.ts` |
-| P0 | Maquette gameplay : affecter, produire, construire, survivre une saison | saison ok — `MGP-6`, rejouabilité encore faible, [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md) |
-| P0 | Rendre la saison moins contemplative, pour donner envie de relancer | ouvert — relectures 2026-12-27 et 2026-12-28 : le gameplay est trop contemplatif, y compris après `BAN` |
+| P0 | Maquette gameplay : affecter, produire, construire, survivre une saison | validé — `MGP-6`, [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md), rapport [gameplay/rapport-saison-3194493506.md](gameplay/rapport-saison-3194493506.md) |
+| P0 | Rendre la saison moins contemplative, pour donner envie de relancer | tranché — relecture du 28 déc. 2026 au soir, départ à deux : l’auteur a envie de relancer |
 | P0 | Placement libre des chantiers, gisements quantitatifs, pierre et entrepôt primitif | livré — `PLG`, [gameplay/placement-gisements.md](gameplay/placement-gisements.md), [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md) |
 | P0 | Corriger les chutes de FPS et les freezes post-`PLG` (navmesh `30 m`, syncs async, contours `world.generation`, masquage GPU) | livré — `PFB`, [gameplay/performance-boucle.md](gameplay/performance-boucle.md), [gameplay/sprint-performance-boucle.md](gameplay/sprint-performance-boucle.md) |
 | P1 | Helper 3D d’orientation sur la carte, validation et annulation des chantiers (clavier `R` / `Échap` en fallback) | livré — `OCH`, [gameplay/orientation-chantier.md](gameplay/orientation-chantier.md), [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md) |
@@ -186,13 +186,18 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P2 | Placement libre des bâtiments | livré — `PLG` |
 | P2 | Pêche, peaux, métiers au-delà des postes | plus tard |
 
-## Étape 3 — lore
+## Étape 3 — GDD
 
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
-| P0 | Histoire du lieu et de la première lignée | plus tard |
-| P1 | Cadre des ères et des événements au service des parties | plus tard |
-| P2 | Un enfant du camp voit, des générations plus tard, la première fusée | plus tard |
+| P0 | Game design document du jeu entier, lore compris | premier jet — [gdd/gdd.md](gdd/gdd.md), à relire |
+| P0 | Histoire du lieu et de la première lignée | proposition dans le GDD — la Combe, Awa et Tor, tison |
+| P1 | Cadre des ères et des événements au service des parties | premier jet dans le GDD |
+| P1 | Arbre des technologies ouvert par le travail, neuf ères, sources | premier jet dans le GDD |
+| P2 | Un descendant du camp voit, des générations plus tard, la première fusée | consigné — GDD et [cadrage.md](cadrage.md) |
+| P1 | Quatre voies vers la Lune : vapeur, pétrole, plasma, atome | figé dans le GDD |
+| P1 | Achievement « protecteur de la nature » : pollution maîtrisée, ou jamais au-delà de ce que la vallée absorbe | figé dans le GDD |
+| P2 | Mode à deux : même carte, commerce, migrations, colonie lunaire | nommé dans le GDD, règles plus tard |
 
 ## Étape 4 — blocking
 
@@ -221,8 +226,9 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 
 Ces idées restent dans le cadrage. Elles n’entrent pas dans l’étape 1.
 
-- Ères après le néolithique, jusqu’à l’orbite
-- Combat de masse, diplomatie, carte galactique, multijoueur
-- Victoire contre d’autres joueurs comme objectif principal
-- Arbre technologique et culturel complet, dans l’esprit Civilization
+- Ères après le néolithique, jusqu’à la Lune — cadre dans le GDD, jeu plus tard
+- Combat de masse, diplomatie, carte galactique
+- Mode à deux : même carte, commerce, émigration et immigration, première colonie lunaire — nommé dans le GDD, règles plus tard
+- Victoire contre d’autres joueurs comme objectif principal du solo
+- Arbre technologique complet — premier jet dans le GDD ; arbre de culture écarté
 - Assets finaux de toutes les ères

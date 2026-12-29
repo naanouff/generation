@@ -2406,3 +2406,113 @@ Décisions :
 - La mise en ligne part de la machine de l’auteur. Un push ne déploie rien.
 
 Détail : [diffusion.md](diffusion.md).
+
+## 2026-12-29 — Rapport de saison, puis ouverture de l’étape 3
+
+L’auteur a joué la graine `3194493506`, départ à deux, et atteint le printemps au jour 26. Awa et Tor finissent à 99 de santé. Stocks : nourriture 3,8 / 35, eau 0 / 12, bois 6,7 / 45, pierre 11,2 / 25. Pas de naissance.
+
+Décisions de la relecture :
+
+- le jeu fonctionne ;
+- l’auteur a envie de relancer une autre partie ;
+- le critère de passage de l’étape 2 tient : une saison se joue, et la boucle donne envie d’en lancer une autre.
+
+Le 29 déc. 2026, l’auteur ouvre l’étape 3 et demande de préparer la branche, puis de consigner ce rapport.
+
+Décisions :
+
+- l’étape 2 est validée ;
+- l’étape 3 commence : lore du lieu, de la première lignée, des ères et des événements ;
+- le lore reste au service des parties, sans précéder la boucle ;
+- branche `feature/etape-3-lore`, depuis `develop`.
+
+Observations de la partie, sans ticket : eau à 0 dès le J5 ; feu éteint le J25 alors que 6,7 bois sont ensuite au stock ; « Tenir » au coup de froid.
+
+Consigné : [gameplay/rapport-saison-3194493506.md](gameplay/rapport-saison-3194493506.md). Ouverture : [etape-3.md](etape-3.md).
+
+## 2026-12-29 — Étape 3 recadrée : GDD
+
+L’auteur demande que l’étape 3 rédige le game design document du jeu entier, lore compris.
+
+Décisions consignées dans le GDD :
+
+- un seul arbre des technologies, ouvert par le travail ;
+- pas d’anachronie ; cadre Europe tempérée ;
+- neuf ères ; carte qui grandit ; palier de population tenu, plus stocks pour l’ouvrage d’ouverture ;
+- une dizaine d’heures ; années compressées après le premier printemps ;
+- le premier printemps continue la partie ;
+- population : naissances au printemps, et accueil de gens de passage ;
+- commerce et écriture par contact méditerranéen, à la cité antique ;
+- domestication longue et optionnelle ; achat dès le commerce ;
+- cimetière au village, temple à la cité, église au Moyen Âge ;
+- bien-être au Moyen Âge ;
+- menaces : nature, pénurie, accidents, maladies ;
+- institutions par lieux et événements, sans arbre de culture ;
+- subtilités de chaîne, dont le chat qui protège le grain et baisse le risque de peste sans l’annuler ;
+- fin solo : première colonie lunaire ;
+- mode à deux nommé, sans règles : même carte, commerce, migrations.
+
+Le lore proposé (la Combe, origine d’Awa et Tor) reste à relire.
+
+## 2026-12-29 — GDD consigné
+
+L’auteur demande de consigner le GDD dans la documentation.
+
+Livrables : [gdd/README.md](gdd/README.md), [gdd/gdd.md](gdd/gdd.md). Spécification recadrée : [etape-3.md](etape-3.md).
+
+## 2026-12-29 — Première relecture du GDD, saut de générations
+
+L’auteur demande une première relecture du GDD. Constat : les durées de tenue totalisent 24 années jouées, alors que le jeu promet des millénaires et une lignée.
+
+Décision : chaque passage d’ère saute plusieurs générations. Le joueur retrouve le lieu, les ruines et les descendants de la lignée. Les modalités restent des propositions, dans [gdd/gdd.md](gdd/gdd.md), section 10.
+
+Points de la relecture encore ouverts :
+
+- peu de choix exclusifs par ère ; crises sans arbitrage écrit ;
+- époque moderne maigre, jeu à 600 habitants, sources manquantes.
+
+## 2026-12-29 — Arbre des technologies réécrit
+
+L’auteur demande de réécrire les tableaux de l’arbre, qui se bloquait aux passages d’ère. Les tableaux restent des propositions, à relire : [gdd/gdd.md](gdd/gdd.md), section 7.
+
+- Colonnes : demande, s’ouvre quand, débloque.
+- L’ouvrage d’ouverture est le dernier nœud de l’ère qui finit.
+- Les gestes de la maquette sont connus au départ.
+- Charbon passe à l’époque moderne. Le pas de tir vient après la centrale, dans l’âge spatial, et avant le satellite.
+- L’ouvrage civique est une salle ou une place ; le mur reste à l’enceinte.
+- Contact : un marchand passe. Commerce : un marchand s’installe.
+- Imprimerie ou manufacture, vapeur ou rails : le joueur choisit l’ordre.
+
+## 2026-12-29 — Incohérences du GDD, domestication en bonus d’ère
+
+L’auteur demande de corriger les incohérences. Il garde la domestication comme achèvement bonus d’une ère, complexe à débloquer, pour ajouter du challenge.
+
+- Domestication : bonus d’ère, jamais exigé par un passage. Tous les animaux restent accessibles à un bon joueur.
+- Bêtes de la vallée à capturer ; bêtes sans ancêtre local apportées par des gens de passage ou un marchand. Étapes, effets et tableau : propositions.
+- Poterie à la main connue au départ, comme les jarres de la maquette. La grande poterie s’ouvre au village.
+- Accueil de gens de passage : figé, selon la décision déjà consignée.
+- Cadrage aligné : une dizaine d’heures, plus de factions ni de schisme, un descendant du camp voit la fusée.
+
+## 2026-12-29 — Bonus des quatre dernières ères
+
+L’auteur demande un bonus d’ère, hors domestication, du Moyen Âge à l’âge spatial. Propositions : la cloche, le registre du ciel, la rivière vivante, le tison.
+
+Décision : l’auteur retient les quatre. Ils sont figés dans [gdd/gdd.md](gdd/gdd.md), section 8. Reste ouvert : la tolérance du registre du ciel aux jours manqués.
+
+## 2026-12-29 — Quatre voies vers la Lune
+
+Idée de l’auteur : différencier l’évolution par la civilisation qui atteint la Lune. Steampunk, pétrole (carbonpunk), plasma (électric punk), atome (atompunk).
+
+Décision : l’auteur retient les quatre voies, figées dans [gdd/gdd.md](gdd/gdd.md), section 8. Le choix est exclusif, à l’âge industriel. La règle « pas d’anachronie » reste stricte jusqu’à l’époque moderne comprise ; ensuite, une technique déjà connue peut aller plus loin que dans l’histoire réelle.
+
+## 2026-12-29 — Protecteur de la nature
+
+Idée de l’auteur : un achievement pour le joueur qui maîtrise la pollution, voire n’en génère pas. Décision : l’auteur retient l’achievement et ses deux rangs, vallée soignée et vallée intacte. Figé dans [gdd/gdd.md](gdd/gdd.md), section 10. L’équilibre entre les quatre voies se règle à l’étape 6.
+
+## 2026-12-29 — Progression des crises
+
+Décision de l’auteur : les crises touchent d’abord les conditions de survie, ensuite la santé et la prospérité, pour finir l’environnement. Figé dans [gdd/gdd.md](gdd/gdd.md), section 12. La répartition des neuf ères est une proposition. L’arbitrage de chaque crise reste à écrire.
+
+## État après ces échanges
+
+Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. Premier jet du GDD à relire. La vallée s’ouvre avec `pnpm dev`.

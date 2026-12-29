@@ -1,0 +1,628 @@
+# Game design document — Tison
+
+**Statut :** premier jet, à relire  
+**Date :** 29 déc. 2026  
+**Étape :** 3  
+**Index :** [README.md](README.md)  
+**Cadrage :** [../cadrage.md](../cadrage.md)  
+**Maquette jouable :** [../etape-2.md](../etape-2.md)
+
+Légende : **Figé** = déjà joué ou décidé. **Proposition** = à relire.
+
+Le lore n’est pas un roman. Chaque élément sert une décision, un lieu visible, ou une crise.
+
+---
+
+## 1. Identité, pitch, cap, piliers
+
+**Figé.** Titre : Tison. Un tison garde le feu d’un foyer à l’autre. Détail : [identite.md](../identite.md).
+
+**Figé.** C’est d’abord le jeu de son auteur. Le critère reste le plaisir de jouer.
+
+**Figé.** Colony sim, temps réel avec pause, navigateur, rendu w3dts. Solo comme jeu de base.
+
+**Pitch.** Tu fondes un camp néolithique dans une vallée d’Europe tempérée. Les mêmes familles, le même sol et les mêmes ruines traversent les millénaires. Le camp devient village, cité, capitale, puis porte vers la Lune. On survit d’abord, puis on fait grandir le groupe en nombre et en capacité.
+
+**Piliers.** Un lieu, une lignée. Survivre, puis prospérer. Grandir en nombre et en capacité. Les besoins changent d’ère. La chaîne de production est le jeu. Culture et technique sur la durée. Les événements racontent. Lisible et agréable à regarder. Détail : [cadrage.md](../cadrage.md).
+
+**Figé.** Minimum de crédibilité. Pas d’anachronie. La stylisation Nintendo reste le langage visuel. Elle n’autorise ni un outil, ni un matériau, ni un ouvrage, ni un savoir avant son temps.
+
+**Figé.** Exception d’uchronie, à partir de l’âge industriel seulement : une technique déjà connue peut aller plus loin que dans l’histoire réelle. Jusqu’à l’époque moderne comprise, la règle reste stricte. Détail : [quatre voies vers la Lune](#quatre-voies-vers-la-lune).
+
+**Figé.** Cadre : Europe tempérée. Forêt mixte, rivière, hiver, neige. C’est déjà la vallée jouée.
+
+---
+
+## 2. Boucle, session, échec, fin
+
+**Figé, maquette.** Minute par minute : observer, prioriser, affecter, construire, réagir à une crise courte. Affectation par nombre. Pause, x1, x2, x4.
+
+```mermaid
+flowchart LR
+  Needs[Besoins] --> Assign[Affecter]
+  Assign --> Produce[Collecter et transformer]
+  Produce --> Build[Construire et stocker]
+  Build --> Events[Saisons et evenements]
+  Events --> Work[Travail et ouvrages]
+  Work --> Era[Passage d ere]
+  Era --> Needs
+```
+
+**Figé.** Une partie complète vise une dizaine d’heures. Une ère se sent comme un chapitre.
+
+**Figé.** Après le premier printemps, les années sont compressées : quatre saisons courtes, comme la maquette. Les paliers d’ère restent jouables dans la dizaine d’heures. Le nombre exact de jours par saison après ce premier printemps est une **proposition** d’équilibrage, étape 6.
+
+**Figé.** Chaque passage d’ère saute plusieurs générations. Une ère se joue en années ; les siècles passent entre deux ères. Le joueur retrouve le même lieu, les ruines, et les descendants de la lignée. Détail : [section 10](#10-objectifs-et-achievements).
+
+**Figé, maquette.** La première saison va de la fin de l’été au premier jour du printemps. C’est le premier chapitre. Le printemps n’arrête plus la partie complète : l’année continue, et le palier néolithique commence vraiment.
+
+**Figé.** Échec : famine, exode, lignée sous le seuil de survie. Dans la maquette, moins de deux survivants arrête la partie. L’échec reste narratif.
+
+**Figé.** Fin solo : la première colonie lunaire. L’intergalactique complet reste hors des premières étapes.
+
+**Proposition.** La partie complète est sauvegardable. La maquette ne l’est pas encore.
+
+---
+
+## 3. Départ
+
+**Figé.** Awa et Tor, adultes, sans hutte ni feu. Stocks de départ, feu d’abord, hutte, puits, séchoir : [depart-couple.md](../gameplay/depart-couple.md), [etape-2.md](../etape-2.md).
+
+**Figé.** Outils de la maquette, déjà d’époque : hache de pierre, pic en bois de cerf, maillet, arc. [outils-glace-ressources.md](../gameplay/outils-glace-ressources.md).
+
+Ce que la première saison fait sentir : le feu tient la nuit, l’eau manque vite, l’hiver vide la cueillette, le coup de froid force un choix, le printemps peut montrer une naissance si les vivres tiennent.
+
+---
+
+## 4. Lieu
+
+**Figé.** Une implantation. Rivière, deux rives, gué, source, grotte, forêt mixte. La carte grandit à chaque ère. Le lieu de départ reste au centre. Pas de reset. Les ruines restent visibles.
+
+**Figé, solo.** Le territoire s’organise. Il ne se conquiert pas.
+
+**Proposition.** Nom de travail de la vallée : **la Combe**. Les gens du camp disent « la Combe », puis « notre rive ». Le nom écrit n’arrive qu’avec le contact et les signes.
+
+---
+
+## 5. Première lignée
+
+**Figé.** Awa et Tor sont la première lignée jouable.
+
+**Proposition.** Ils ont quitté un groupe plus large après un hiver dur. Ils portent un tison du foyer d’avant. Le titre dit ce geste : garder le feu d’un camp à l’autre, puis d’une ère à l’autre. Un descendant de cette lignée voit, des générations plus tard, la première fusée.
+
+Awa et Tor ne portent pas un destin écrit. Leurs noms restent ceux de la maquette. Leur métier de départ est le travail du camp, pas un titre.
+
+---
+
+## 6. Néolithique jouable
+
+**Figé, maquette.** Population nommée, faim, soif, froid, santé. Stocks : viande, fruits, légumes, œufs, séché, eau, bois, pierre. Postes : cueillette, chasse, bois, pierre, eau, séchoir, construction. Saisons, coup de froid, naissance au bilan de printemps sous conditions. Gibier réel, aliments qui se gâtent, rivière gelée. Détail : [etape-2.md](../etape-2.md).
+
+**Figé.** Au départ, chacun est en slip. Les vêtements viennent ensuite, par le travail.
+
+**Figé, partie complète.** Après le premier printemps, la population grandit de deux façons :
+- naissances au printemps, si vivres, adultes et places tiennent, comme la règle actuelle étendue ;
+- accueil de gens de passage, si le camp peut les nourrir et les loger.
+
+L’accueil existe avant le commerce. Ce n’est pas encore un marché. Les gens de passage peuvent laisser des graines ou des bêtes.
+
+**Proposition.** Santé complète, hors maquette : travail excessif, aliment avarié, diversité, environnement, maladies. Les maladies restent nommées ici, sans chiffres. L’étape 4 les jouera.
+
+---
+
+## 7. Arbre des technologies
+
+**Figé.** Un seul arbre, de fond, du feu jusqu’au voyage lunaire. Pas d’arbre de culture.
+
+**Figé.** Un nœud s’ouvre par le travail ou l’ouvrage tenu. On débloque en faisant. Un nœud rend possible un geste, un ouvrage, une recette ou un stock. Il ne remplace ni le palier de population, ni la durée de tenue.
+
+**Figé.** Chaque nœud respecte l’époque. Prérequis déjà ouverts, ère en cours ou déjà passée.
+
+**Proposition.** Lecture des tableaux :
+- **Demande** : les nœuds déjà ouverts.
+- **S’ouvre quand** : le travail qui ouvre le nœud. Il se fait avec ce que le camp sait déjà faire, jamais avec ce que le nœud débloque.
+- **Débloque** : ce qui devient possible.
+- **Ouvrage d’ouverture** : dernier nœud de chaque ère. Il se construit dans l’ère qui finit, et ouvre la suivante.
+- **Optionnel** : aucun ouvrage d’ouverture n’en dépend, même par un autre nœud.
+- **Bonus d’ère** : nœud optionnel et difficile. Une domestication jusqu’à la cité antique, puis un ouvrage de patience : [section 8](#domestication), [bonus des ères suivantes](#bonus-des-ères-suivantes).
+
+Les nœuds connus au départ sont déjà joués dans la maquette. La cloche, le registre du ciel, la rivière vivante, le tison et la voie d’énergie sont **figés**. Tous les autres sont des **propositions**.
+
+### Néolithique
+
+| Nœud | Demande | S’ouvre quand | Débloque |
+| ---- | ------- | ------------- | -------- |
+| Feu | — | Connu au départ | Chaleur, feu de camp |
+| Hache de pierre | — | Connu au départ | Bois, pierre, construction |
+| Chasse à l’arc | — | Connu au départ | Viande |
+| Cueillette | — | Connu au départ | Flore sauvage |
+| Eau portée | — | Connu au départ | Réserve d’eau, puits |
+| Hutte | — | Connu au départ | Places de logement |
+| Séchage | — | Connu au départ | Conserve avant le grain |
+| Poterie à la main | Feu | Connue au départ | Petites jarres d’eau |
+| Pierre polie | Hache de pierre | Assez de bois et de pierre travaillés à la hache taillée | Abattage durable, défrichage |
+| Peaux | Chasse à l’arc | Plusieurs bêtes abattues, peaux gardées | Vêtements, chaleur de base |
+| Pêche | Chasse à l’arc | Os gardés, premières journées passées à la berge | Poisson, séché comme la viande |
+| Chien (bonus d’ère) | Chasse à l’arc | Un jeune loup capturé, gardé un hiver, puis une portée née au camp | Aide à la chasse, garde du camp |
+| Champ et grenier (ouvrage d’ouverture) | Pierre polie, Cueillette, Hutte | Une terre défrichée, des graines laissées par des gens de passage | Semis, stock de grain, village |
+
+Ouvre le village : 4 habitants tenus une année, bois, pierre et nourriture pour le premier champ et le premier grenier.
+
+Les céréales n’ont pas d’ancêtre sauvage dans cette vallée. Des gens de passage apportent les premières graines. Leur venue est certaine ; les accueillir reste un choix.
+
+### Village agricole
+
+| Nœud | Demande | S’ouvre quand | Débloque |
+| ---- | ------- | ------------- | -------- |
+| Moisson | Champ et grenier | Le premier champ arrive à maturité | Grain, semence gardée, faucille de pierre |
+| Meule | Moisson | Le premier grain est au grenier | Farine moulue à la main |
+| Grande poterie | Poterie à la main, Champ et grenier | De l’argile en réserve, du grain à garder au sec | Grandes jarres, stockage du grain |
+| Tissage | Moisson, Peaux | Du lin récolté au champ | Tissu végétal, vêtements, sacs |
+| Élevage (bonus d’ère) | Champ et grenier | Des bêtes capturées ou amenées par des gens de passage, gardées un hiver, puis une portée née au camp | Enclos, mouton, chèvre, bœuf, porc |
+| Métiers | Meule, Grande poterie | Deux postes distincts tenus une année par les mêmes mains | Différenciation, meilleur rendement |
+| Foyer à cuivre (ouvrage d’ouverture) | Grande poterie, Métiers | Une cuisson de terre maîtrisée, un artisan disponible | Fonte du cuivre, âge des métaux |
+
+Ouvre l’âge des métaux : 12 habitants tenus deux années, grain, bois et pierre pour le premier foyer à cuivre. Le minerai apparaît avec la carte élargie.
+
+Pas de métal, pas de charrue à soc, pas de moulin à eau.
+
+### Âge des métaux
+
+| Nœud | Demande | S’ouvre quand | Débloque |
+| ---- | ------- | ------------- | -------- |
+| Outils de cuivre | Foyer à cuivre | Le premier minerai est fondu | Hache et ciseau de cuivre. La pierre reste dominante |
+| Four | Foyer à cuivre | Plusieurs fontes réussies au foyer | Chaleur d’alliage |
+| Bronze | Four, Outils de cuivre | De l’étain rapporté des bords de la carte | Outils d’alliage |
+| Atelier spécialisé | Métiers, Outils de cuivre | Un même artisan tient le métal une année | Rendement |
+| Cheval (bonus d’ère) | Élevage, Outils de cuivre | Une bête capturée ou amenée, gardée un hiver, puis un poulain né au camp | Traction, portage |
+| Laine (optionnel) | Élevage, Tissage | Des moutons à toison sélectionnés sur plusieurs années | Tissu de laine |
+| Bas fourneau (ouvrage d’ouverture) | Bronze, Atelier spécialisé | Le bronze se coule à l’atelier, le combustible est en réserve | Réduction du fer, âge du fer |
+
+Ouvre le fer : 24 habitants tenus deux années, cuivre puis bronze, bois et pierre pour le premier bas fourneau.
+
+### Âge du fer
+
+| Nœud | Demande | S’ouvre quand | Débloque |
+| ---- | ------- | ------------- | -------- |
+| Forge | Bas fourneau | Le premier fer est réduit | Outils de fer, encore rares |
+| Enceinte | Forge | De la pierre et du bois en réserve, une première alerte : bêtes ou crue | Mur ou fossé contre bêtes, crues, désordre |
+| Poule (bonus d’ère) | Élevage | Quelques poules laissées par des gens de passage, gardées un hiver, puis une couvée élevée | Œufs, basse-cour |
+| Ouvrage civique (ouvrage d’ouverture) | Forge, Enceinte | Le lieu est protégé, un chantier commun est décidé | Salle ou place commune, cité |
+
+Ouvre la cité : 40 habitants tenus trois années, fer, bois et pierre pour le premier ouvrage civique.
+
+Le mur appartient à l’enceinte. L’ouvrage civique est une salle ou une place.
+
+Les enceintes ne lancent pas une guerre. **Figé.** Menaces : nature, pénurie, accidents, maladies.
+
+### Cité antique
+
+| Nœud | Demande | S’ouvre quand | Débloque |
+| ---- | ------- | ------------- | -------- |
+| Voie | Ouvrage civique | Un passage très emprunté, de la pierre en réserve | Route de pierre, circulation |
+| Contact | Voie | La voie tient, un marchand méditerranéen passe | Échanges de passage, biens d’ailleurs |
+| Signes | Contact | Plusieurs échanges conclus avec des marchands | Comptes, stocks lisibles, mémoire écrite |
+| Commerce | Contact, Signes | Des comptes tenus une année | Marchand installé, achat d’animaux et de graines |
+| Eau amenée | Ouvrage civique | Le puits ne suffit plus à la population | Canal, puits collectif ou aqueduc simple, densité, santé |
+| Chat (bonus d’ère) | Contact | Un grenier plein, des chats laissés par un marchand, puis une portée née au camp | Moins de souris et de rats près des stocks |
+| Moulin (ouvrage d’ouverture) | Eau amenée, Meule, Forge | L’eau est conduite, la mouture à la main ne suffit plus | Farine en quantité, bourg |
+
+Ouvre le Moyen Âge : 80 habitants tenus trois années, pierre, bois et fer pour le premier moulin sur la rivière de **cette** vallée.
+
+En Europe, le moulin à eau existe déjà dans le monde romain. Dans Tison, le village et la cité peuvent moudre à la main. Le premier moulin de la Combe ouvre le bourg. C’est un découpage de jeu, consigné pour ne pas faire croire que le moulin naît au Moyen Âge.
+
+### Moyen Âge
+
+| Nœud | Demande | S’ouvre quand | Débloque |
+| ---- | ------- | ------------- | -------- |
+| Bourg | Moulin, Métiers | La farine du moulin nourrit plusieurs ateliers une année | Ateliers groupés, bien-être |
+| Outillage de fer courant | Forge, Bourg | La forge fournit plusieurs métiers | Rendement |
+| Église | Bourg | Le culte chrétien atteint la vallée, de la pierre est en réserve | Rites, cimetière auprès d’elle, bien-être |
+| Cloche (bonus d’ère) | Église, Bronze | Du cuivre et de l’étain réunis, un fondeur de passage accueilli, une coulée réussie | Alerte entendue de toute la vallée |
+| Imprimerie ou manufacture (ouvrage d’ouverture) | Outillage de fer courant, Signes | Des ateliers outillés, des comptes tenus | L’un des deux ateliers, époque moderne |
+
+Ouvre l’époque moderne : 150 habitants tenus quatre années, stocks pour le premier atelier d’imprimerie ou de manufacture, sans vapeur.
+
+Le joueur choisit l’un des deux. L’autre reste à ouvrir dans l’époque moderne.
+
+### Époque moderne
+
+| Nœud | Demande | S’ouvre quand | Débloque |
+| ---- | ------- | ------------- | -------- |
+| Second atelier | Imprimerie ou manufacture | Le premier atelier tourne une année | L’atelier non choisi : savoir copié, ou postes sur une même chaîne |
+| Mesure | Imprimerie ou manufacture | Des artisans fabriquent des pièces précises | Temps, poids, ciel, science utile au lieu |
+| Registre du ciel (bonus d’ère) | Mesure, Signes | Un relevé tenu chaque jour pendant une année entière | Crises du climat annoncées plus tôt |
+| Charbon | Outillage de fer courant | Le bois de chauffe manque, un gisement est atteint | Mine, combustible |
+| Vapeur ou rails (ouvrage d’ouverture) | Second atelier, Mesure, Charbon | Du charbon en réserve, des pièces de métal précises | La première machine ou la première voie, âge industriel |
+
+Ouvre l’industriel : 300 habitants tenus quatre années, charbon, fer et bois pour la vapeur ou la première voie ferrée.
+
+Le joueur choisit l’un des deux. L’autre reste à ouvrir dans l’âge industriel. Une voie sans vapeur se tire à bras ou au cheval.
+
+### Âge industriel
+
+| Nœud | Demande | S’ouvre quand | Débloque |
+| ---- | ------- | ------------- | -------- |
+| Seconde force | Vapeur ou rails | La première machine ou la première voie sert une année | L’ouvrage non choisi : vapeur, ou transport sur rails |
+| Usine | Seconde force | Une machine à vapeur et une voie servent ensemble | Atelier mû autrement, densité, pollution |
+| Rivière vivante (bonus d’ère) | Usine, Eau amenée | Des rejets détournés, une eau filtrée, une année sans souillure | Moins de maladies, pêche retrouvée |
+| Voie d’énergie | Usine | Le premier grand ouvrage d’une des quatre énergies est tenu une année | Vapeur, pétrole, plasma ou atome : une seule voie par partie |
+| Électricité d’usage | Usine, Mesure | L’usine tourne la nuit, les essais aboutissent | Lumière et moteurs |
+| Centrale de réseau (ouvrage d’ouverture) | Électricité d’usage, Charbon, Voie d’énergie | L’électricité d’usage manque hors de l’usine | Réseau qui alimente le lieu, âge spatial |
+
+Ouvre le spatial : 600 habitants tenus cinq années, stocks pour la première centrale de réseau.
+
+### Âge spatial
+
+| Nœud | Demande | S’ouvre quand | Débloque |
+| ---- | ------- | ------------- | -------- |
+| Vol | Centrale de réseau | L’usine fournit des moteurs légers | Premier engin qui quitte le sol |
+| Pas de tir | Vol | Des vols répétés, des stocks industriels réunis | Lanceurs |
+| Satellite | Pas de tir | Un premier tir réussi | Mise en orbite, signal, vue du lieu |
+| Le tison (bonus d’ère) | Satellite | Le premier foyer conservé, un descendant d’Awa et Tor formé au départ | Une autre fin : la lignée atteint la Lune |
+| Colonie lunaire (fin de partie solo) | Satellite | Des tirs répétés, assez de stocks et de gens pour partir | Des gens de la vallée sur la Lune |
+
+---
+
+## 8. Branches du même arbre
+
+**Figé.** Elles s’ouvrent par le travail. Chaque nœud respecte l’époque.
+
+### Vêtements
+
+Néolithique : peaux, aiguille d’os. Village : lin, fibres végétales, tissage. Laine : âge des métaux, avec les moutons à toison. Ensuite coupe, tannage, habits d’atelier. Le bonus de chaleur suit la matière.
+
+### Conservation et qualité nutritive
+
+Séchage dès le néolithique. Puis fumage, jarres, grenier, salaison quand le sel est disponible, cave, conserve plus tard. Un aliment mal conservé nourrit moins, ou pas du tout. La diversité compte.
+
+### Bâtiments
+
+Chaque logement et chaque atelier a des paliers : abri, isolation, taille, rendement. On améliore un bâtiment déjà posé. On ne saute pas à l’ouvrage d’une ère suivante.
+
+### Sources d’alimentation
+
+Cueillette, chasse, pêche dès le néolithique : hameçon d’os, nasse, plus tard filet. Agriculture, branche dédiée : semis, assolement, jachère, irrigation simple, sélection des semences, traction quand l’animal et l’époque le permettent. Pas de charrue à soc de métal avant l’âge des métaux. Un araire de bois peut précéder le soc.
+
+### Domestication
+
+**Figé.** Jamais une obligation d’ère. Domestiquer est le **bonus d’ère** : un achèvement en plus, long et difficile, pour le joueur qui veut du défi. Un bon joueur peut tout obtenir ainsi.
+
+**Figé.** Acheter est l’autre voie, dès le commerce, à la cité antique. Comme dans Banished. Le commerce n’ouvre pas une ère à lui seul.
+
+Deux départs possibles, selon l’animal :
+- **Bête de la vallée** : loup, aurochs, sanglier, cheval sauvage. Il faut l’approcher et la capturer jeune.
+- **Bête venue d’ailleurs** : mouton, chèvre, poule, chat. Son ancêtre sauvage ne vit pas ici. Des gens de passage, puis des marchands, en laissent quelques-unes. Le défi est d’en faire une lignée.
+
+**Proposition.** Trois étapes, chacune peut échouer :
+1. **Obtenir** : approcher et capturer, ou accueillir ceux qui amènent la bête.
+2. **Garder** : la nourrir et la surveiller tout un hiver, sur les vivres du camp. Elle peut fuir, tomber malade, mourir ou blesser.
+3. **Faire naître** : une portée ou une couvée née au camp, élevée jusqu’à l’âge adulte. Le bonus est acquis.
+
+Un échec coûte des vivres et du temps, jamais la partie. On peut recommencer tant que l’ère dure.
+
+**Proposition.** Ce que donne le bonus :
+- l’effet de l’animal, une ère ou plus avant de pouvoir l’acheter, sauf pour le chat ;
+- une lignée animale propre à la vallée, qui traverse le saut de générations et se lit dans le récit ;
+- une bête achetée rend le même service, sans le bonus. Un animal manqué reste domesticable plus tard, sans le bonus.
+
+Le vrai arbitrage : rester dans l’ère pour réussir le bonus, ou construire l’ouvrage d’ouverture et passer.
+
+| Bonus d’ère | Animal | Départ | Rôle |
+| ----------- | ------ | ------ | ---- |
+| Néolithique | Chien | Loup de la vallée | Chasse, garde |
+| Village agricole | Bœuf, porc | Aurochs, sanglier de la vallée | Viande, puis traction |
+| Village agricole | Mouton, chèvre | Gens de passage | Viande, lait |
+| Âge des métaux, après le cuivre | Cheval | Cheval sauvage, ou gens de passage | Traction, portage |
+| Âge du fer | Poule | Gens de passage | Œufs, basse-cour |
+| Cité antique | Chat | Marchand de passage | Greniers, maisons |
+
+Au village, une seule espèce suffit pour le bonus. Du Moyen Âge à l’âge spatial, le bonus change de nature : [bonus des ères suivantes](#bonus-des-ères-suivantes).
+
+**Note de crédibilité.** En Europe, chien, bœuf et porc domestiques arrivent avec les premiers fermiers, ou avant. Partir du loup, de l’aurochs ou du sanglier est le chemin long du joueur dans cette vallée, pas une date de première domestication. **Proposition.**
+
+### Bonus des ères suivantes
+
+**Figé.** Du Moyen Âge à l’âge spatial, le bonus d’ère n’est plus une bête. Il garde les mêmes règles que la domestication : optionnel, trois étapes, des échecs possibles, un effet et une trace dans la vallée. Il se gagne dans son ère.
+
+| Ère | Bonus | Trois étapes | Échec possible | Effet | Trace |
+| --- | ----- | ------------ | -------------- | ----- | ----- |
+| Moyen Âge | La cloche | Réunir cuivre et étain ; accueillir un fondeur de passage et creuser la fosse ; couler, puis laisser refroidir | Moule humide, cloche fêlée : une part du métal est perdue | À l’alerte, les habitants se rassemblent plus vite : crue, incendie, moulin arrêté | La cloche se voit et s’entend dans toutes les ères suivantes |
+| Époque moderne | Le registre du ciel | Fabriquer les instruments ; tenir un relevé chaque jour ; aller au bout d’une année entière, hiver compris | Un jour manqué, et l’année recommence | Coup de froid, sécheresse et crue s’annoncent plus tôt | La maison du registre, premier regard de la vallée vers la Lune |
+| Âge industriel | La rivière vivante | Trouver les rejets ; les détourner et filtrer l’eau ; tenir une année, usine en marche | Une panne ou une surproduction souille l’eau, et l’année recommence | Moins de maladies, pêche de nouveau possible | Une eau claire et des poissons, au pied des cheminées |
+| Âge spatial | Le tison | Garder le premier foyer de la vallée ; former un descendant d’Awa et Tor ; l’emmener avec un charbon éteint de ce foyer | Tir manqué, départ refusé, ou foyer laissé à l’abandon | Une autre fin : la lignée elle-même atteint la Lune | Le charbon du premier foyer, posé dans la colonie |
+
+**Proposition.** Le registre du ciel peut tolérer quelques jours manqués, si l’année à recommencer frustre plus qu’elle n’amuse. À trancher en jouant.
+
+Chaque bonus demande des gens et des stocks que l’ouvrage d’ouverture réclame aussi. C’est le même arbitrage : rester pour le bonus, ou passer.
+
+Le tison est le seul bonus qui se prépare depuis la première ère. Le premier foyer peut s’éteindre, devenir une ruine, puis se restaurer. S’il est démoli, le joueur est prévenu que ce bonus se ferme.
+
+### Quatre voies vers la Lune
+
+**Figé.** À l’âge industriel, la civilisation choisit son énergie. Le choix est exclusif et tient jusqu’à la fin de la partie. Il change les chaînes, les crises, l’allure de la vallée et la manière d’atteindre la Lune. La fin solo reste la même : la première colonie lunaire.
+
+| Voie | Chaîne propre | Force | Crise typique | Vers la Lune | Trace dans la vallée |
+| ---- | ------------- | ----- | ------------- | ------------ | -------------------- |
+| Vapeur (steampunk) | Charbon, eau, laiton, chaudières | Se bâtit avec les savoirs déjà acquis | Chaudière qui éclate, bois et charbon qui manquent | Canon géant et capsule à vapeur | Cheminées, tuyaux, engrenages |
+| Pétrole (carbonpunk) | Puits, raffinage, moteurs | Puissance rapide, transport facile | Nappe souillée, gisement qui s’épuise | Fusée à carburant liquide | Derricks, routes, réservoirs |
+| Plasma (électric punk) | Barrages, bobines, arcs électriques | Rivière propre, énergie qui se renouvelle | Surcharge, vallée dans le noir | Rampe électrique, puis moteur à plasma | Pylônes, arcs de lumière la nuit |
+| Atome (atompunk) | Minerai rare, réacteur, refroidissement | Beaucoup d’énergie pour peu de matière | Fuite, zone interdite pour des générations | Fusée à moteur nucléaire | Dômes, tours de refroidissement |
+
+**Figé.** Règles du choix :
+- La voie s’ouvre par le travail : c’est le premier grand ouvrage d’énergie tenu qui l’engage. Le joueur est prévenu avant.
+- Les quatre voies sont possibles dans chaque partie. Le passé en rend certaines plus faciles : vapeur choisie avant les rails, eau amenée, registre du ciel, rivière vivante.
+- Aucune voie n’est la bonne. Chacune a sa force et son prix.
+- Les nœuds communs gardent leur nom et changent de forme : usine, centrale, pas de tir.
+
+La vapeur et le plasma sont de l’uchronie assumée. Pétrole et atome restent plus proches de l’histoire réelle.
+
+**Coût à surveiller.** Quatre voies demandent quatre habillages des deux dernières ères. L’étape 4 peut les jouer toutes en blocking ; l’étape 5 peut n’en habiller qu’une d’abord.
+
+### Commerce
+
+**Figé.** Pas de marchand au camp de départ. Premier marchand à la cité antique, par contact méditerranéen, quand la voie tient. Avant cela, rien ne s’achète : graines et bêtes viennent de la vallée, ou de gens de passage.
+
+**Proposition.** D’abord le troc. La monnaie peut suivre le contact, sans être requise pour le premier échange.
+
+On n’achète pas une poule au néolithique. On n’achète pas un chat avant la cité.
+
+### Spirituel
+
+**Figé.** Pas un second arbre. Des lieux, des rites, des événements.
+
+- Néolithique : un mort se pose près du camp. Pas encore de cimetière.
+- Village agricole : premier cimetière, ou tombes groupées. Premiers rites.
+- Âge des métaux : le lieu des morts s’agrandit. Enclos ou tertre.
+- Cité antique : temple ou sanctuaire. Culte civique.
+- Moyen Âge : église, puis cimetière auprès d’elle. Le vieux lieu des morts peut rester visible.
+- Ensuite : le lieu de culte suit la cité. Il n’ouvre pas une ère à lui seul.
+
+En Europe tempérée, l’église arrive avec la christianisation. Elle n’appartient pas à la cité antique de cette vallée.
+
+### Bien-être
+
+**Figé.** Comme dans Banished, à partir du Moyen Âge. Avant, faim, soif, froid et abri restent le cœur.
+
+À partir du bourg : logement, vêtement, nourriture variée et conservée ; santé, cimetière, église ; plus tard marché, outils, chauffage, loisirs d’époque.
+
+Un bien-être bas ralentit le travail, pousse au départ, et peut empêcher de tenir le palier. La survie reste sous le bien-être.
+
+### Institutions
+
+**Figé.** Deux colonies de même ère peuvent différer. Pas d’arbre de culture. Les différences viennent des lieux tenus et des arbitrages de crise : cimetière, temple, église, signes, commerce. Chaque choix laisse une mémoire visible.
+
+---
+
+## 9. Neuf ères
+
+**Figé.** Ordre historique, sans saut de matériau. Cuivre et bronze dans la même ère. Les dates varient selon les régions ; le GDD retient l’ordre.
+
+Le village agricole est le deuxième temps du néolithique, pas une ère hors de cette période. Le camp de départ peut rester sans champs.
+
+### 9.1 Néolithique
+
+Plaisir : tenir à deux, puis à quatre, le feu, l’hiver. Besoins : faim, soif, froid, abri. Chaînes : cueillir, chasser, sécher, porter l’eau. Crise : coup de froid, gibier rare, feu éteint. Carte : la vallée actuelle. Reste : le foyer, la première hutte. Objectif : 4 habitants une année, stocks du premier champ et du premier grenier.
+
+### 9.2 Village agricole
+
+Plaisir : le camp devient un lieu à l’année. Besoins : mêmes survies, plus le grain. Chaînes : semer, moissonner, moudre à la main, garder le troupeau, cuire la terre. Crise : mauvaise récolte, bête malade, grenier vide. Carte : champs, enclos, autre rive. Reste : le premier champ, le premier grenier, le premier cimetière. Objectif : 12 habitants deux années, foyer à cuivre.
+
+### 9.3 Âge des métaux
+
+Plaisir : la pierre cède peu à peu. Besoins : minerai, combustible, ateliers. Chaînes : cuivre, puis bronze. Crise : mine, four, pénurie d’étain. Carte : affleurements, mines. Reste : le premier foyer à cuivre. Objectif : 24 habitants deux années, bas fourneau.
+
+### 9.4 Âge du fer
+
+Plaisir : outils plus durs, lieu tenu. Besoins : fer, bois de forge. Chaînes : réduction, forge. Crise : four, crue, bêtes contre l’enceinte. Carte : collines, carrières. Reste : le premier mur. Objectif : 40 habitants trois années, ouvrage civique.
+
+### 9.5 Cité antique
+
+Plaisir : la vallée entre en contact avec plus large qu’elle. Besoins : eau amenée, voie, comptes. Chaînes : pierre, fer, échanges. Crise : marchandise avariée, maladie apportée, crue. Carte : ville et voirie. Reste : la voie, le sanctuaire. Objectif : 80 habitants trois années, premier moulin de la Combe.
+
+### 9.6 Moyen Âge
+
+Plaisir : le bourg moud, prie, tient ses métiers. Besoins : bien-être en plus de la survie. Chaînes : moulin, fer courant, laine, grain. Crise : peste, famine, moulin arrêté. Carte : terroir élargi. Reste : le moulin, l’église, le vieux tertre. Objectif : 150 habitants quatre années, imprimerie ou manufacture.
+
+### 9.7 Époque moderne
+
+Plaisir : le savoir se copie, les ateliers se groupent. Besoins : mesure, papier, métiers. Chaînes : manufacture. Crise : incendie d’atelier, disette urbaine. Carte : faubourgs, routes. Reste : le premier atelier d’imprimerie. Objectif : 300 habitants quatre années, vapeur ou rails.
+
+### 9.8 Âge industriel
+
+Plaisir : la vallée produit plus vite qu’elle ne respire. Besoins : charbon, fer, eau propre. Chaînes : vapeur, rails, usine. Crise : accident, pollution, grève de fait — gens qui refusent l’atelier. Carte : vallée productive. Reste : la première cheminée, la première voie. Objectif : 600 habitants cinq années, centrale de réseau.
+
+### 9.9 Âge spatial
+
+Plaisir : le même lieu regarde la Lune. Besoins : énergie, savoir, cohésion. Chaînes : réseau, vol, lanceur. Crise : échec de tir, accident, doute collectif. Carte : la région, le pas de tir. Reste : tout ce qui précède, encore visible. Objectif : première colonie lunaire.
+
+Si la population retombe sous le palier, la durée de tenue reprend. Une famine ou un exode retarde l’ère. La carte ne se reset pas.
+
+Les paliers sont le point de départ. L’étape 6 les ajustera pour tenir la dizaine d’heures.
+
+---
+
+## 10. Objectifs et achievements
+
+**Figé.** Les objectifs d’ère sont les achievements. Pas d’écran séparé tant que l’auteur n’en demande pas.
+
+**Figé.** La domestication ajoute un achievement bonus à une ère. Il est difficile, et le passage d’ère ne le demande jamais. Détail : [section 8](#domestication).
+
+**Figé.** Les quatre dernières ères ont aussi leur bonus : la cloche, le registre du ciel, la rivière vivante, le tison. Détail : [section 8](#bonus-des-ères-suivantes).
+
+Chaque passage demande :
+1. la survie ;
+2. un palier de population tenu pendant une durée ;
+3. assez de ressources de l’ère pour construire l’ouvrage qui ouvre la suivante.
+
+L’arbre rend ces stocks et cet ouvrage possibles. Il ne les remplace pas. L’ouvrage d’ouverture est le dernier nœud de l’ère qui finit.
+
+| Passage | Population | Durée | Ouvrage d’ouverture |
+| ------- | ---------- | ----- | ------------------- |
+| Néolithique → Village | 4 | 1 année | Champ et grenier |
+| Village → Métaux | 12 | 2 années | Foyer à cuivre |
+| Métaux → Fer | 24 | 2 années | Bas fourneau |
+| Fer → Cité | 40 | 3 années | Ouvrage civique |
+| Cité → Moyen Âge | 80 | 3 années | Moulin de la Combe |
+| Moyen Âge → Moderne | 150 | 4 années | Imprimerie ou manufacture |
+| Moderne → Industriel | 300 | 4 années | Vapeur ou rails |
+| Industriel → Spatial | 600 | 5 années | Centrale de réseau |
+| Spatial | colonie capable | — | Colonie lunaire |
+
+### Saut de générations
+
+**Figé.** Quand l’ouvrage d’ouverture est achevé, plusieurs générations passent. Les durées du tableau comptent les années jouées dans l’ère, pas les siècles sautés. Le lieu, les ruines et la lignée continuent. La carte ne se reset pas.
+
+**Proposition.** Modalités, à relire :
+- Le saut dure plus ou moins longtemps selon l’ère, dans l’ordre historique de la section 9.
+- Les habitants du nouveau chapitre sont nouveaux. Certains descendent d’Awa et Tor, et leur fiche le dit.
+- La population repart au moins au palier tenu, et sous le palier suivant. Le saut porte une part de la croissance ; naissances et accueil portent le reste.
+- Les ouvrages importants restent, en usage ou en ruine. L’ouvrage d’ouverture reste toujours en usage.
+- Les stocks périssables ne traversent pas le saut. Une réserve de départ les remplace.
+- Un court récit rappelle deux ou trois arbitrages de l’ère finie, et ce qu’ils ont laissé dans la vallée.
+
+### Protecteur de la nature
+
+**Figé.** Un achievement de partie entière, en plus des bonus d’ère. Il se juge à la première colonie lunaire. Aucun passage ne le demande.
+
+| Rang | Condition |
+| ---- | --------- |
+| Vallée soignée | La vallée a été abîmée, puis réparée. À la fin, l’eau est claire, la forêt a repoussé, le gibier est revenu |
+| Vallée intacte | De la première ère à la Lune, aucun rejet et aucune coupe n’a dépassé ce que la vallée peut absorber |
+
+- **Avant l’industrie, cela compte déjà.** Forêt rasée, gibier épuisé, champ sans jachère, eau souillée par une mine.
+- **Cela se voit, sans jauge.** Couleur de l’eau, arbres, poissons, gibier, fumée. Le joueur est prévenu avant de perdre le rang « Vallée intacte ».
+- **Les quatre voies le permettent.** Le défi change : fumée pour la vapeur, nappes pour le pétrole, barrages pour le plasma, déchets pour l’atome.
+- **Le prix.** Produire moins vite, replanter, filtrer, tenir des postes qui ne nourrissent personne.
+- **La récompense.** Depuis la Lune, le dernier regard montre la vallée encore verte. Pas de bonus de production : la forêt, la pêche et le gibier gardés sont déjà l’avantage.
+
+**À équilibrer, étape 6.** Aucune voie ne doit rendre « Vallée intacte » facile. Les barrages du plasma abîment aussi la rivière.
+
+La rivière vivante récompense une année exemplaire à l’âge industriel. Elle aide, sans suffire.
+
+---
+
+## 11. Subtilités
+
+**Figé.** Un choix discret change un risque plus tard. Ce ne sont pas des quêtes.
+
+**Chat, calé.** Il arrive à la cité antique, devient courant au Moyen Âge. Il chasse souris et rats près des greniers et des maisons. Moins de rongeurs : moins de grain mangé ou souillé. La peste ne se réduit pas au rat : puces et poux humains comptent aussi. Un chat baisse le risque. Il ne l’annule pas. Pas de chat au néolithique.
+
+Autres liens, vérifiés pour entrer :
+
+| Lien | Effet de jeu | Crédibilité |
+| ---- | ------------ | ----------- |
+| Chien et troupeau | Moins de bêtes perdues | Garde attestée dès que le troupeau existe |
+| Drainage et eau amenée | Moins de fièvre | Eau stagnante et maladie, à tenir sans jargon |
+| Cimetière et santé | Mieux que des morts près des huttes | Lieu des morts à l’écart |
+| Laine et froid | Hiver moins dur dès l’âge des métaux | Laine après les premiers moutons à viande |
+| Jachère et rendement | Champ moins vite épuisé | Assolement, ère agricole |
+| Commerce et maladies | Le contact peut apporter un mal | Échanges et épidémies, cité et après |
+| Chat et grain | Moins de perte au grenier | Voir ci-dessus |
+| Moulin arrêté | Farine en baisse, bourg tendu | Dépendance nouvelle au Moyen Âge |
+
+Un lien sans source attend.
+
+---
+
+## 12. Événements
+
+**Figé, maquette.** Annonce, pause, arbitrage. Le coup de froid : rationner ou tenir.
+
+**Figé.** Cadre : annonce, arbitrage, mémoire. Le ton des crises reste ouvert dans le cadrage.
+
+**Figé.** Les crises changent de cible au fil de la partie : d’abord les conditions de survie, ensuite la santé et la prospérité, pour finir l’environnement.
+
+**Proposition.** Répartition des neuf ères :
+
+| Temps | Ères | Ce que la crise menace |
+| ----- | ---- | ---------------------- |
+| Survie | Néolithique, village agricole | Feu, eau, vivres, abri |
+| Santé et prospérité | Âge des métaux, âge du fer, cité antique, Moyen Âge, époque moderne | Maladies, ateliers, stocks, échanges, bien-être |
+| Environnement | Âge industriel, âge spatial | Eau, air, forêt, sol, selon la voie d’énergie choisie |
+
+- Un temps s’ajoute au précédent sans l’effacer : une disette reste possible à l’âge industriel.
+- La cause change aussi. Au début, la nature frappe le camp. À la fin, la colonie abîme la vallée, et la vallée répond.
+- Les choix anciens comptent : une forêt rasée tôt aggrave les crises de la fin. Lien : [protecteur de la nature](#protecteur-de-la-nature).
+
+**Proposition.** Liste courte, une crise typique par ère, plus le coup de froid déjà joué.
+
+- Néolithique : coup de froid ; gibier parti ; feu menacé.
+- Village : sécheresse de printemps ; bête malade ; grenier humide.
+- Métaux : four fendu ; mine noyée.
+- Fer : crue contre l’enceinte ; outil qui casse en série.
+- Cité : marchand malade ; compte faux ; aqueduc fissuré.
+- Moyen Âge : peste ; moulin arrêté ; hiver de disette.
+- Moderne : incendie d’atelier ; texte interdit ou perdu — **proposition** légère, sans anachronie de censure d’imprimerie avant l’imprimerie.
+- Industriel : accident d’usine ; rivière souillée.
+- Spatial : retombées d’un tir sur la vallée ; ressource épuisée ; panne de réseau.
+
+Le joueur arbitre. L’histoire de la partie est celle de ces arbitrages.
+
+---
+
+## 13. Culture, croissance, savoir
+
+**Figé.** Croissance en nombre et en capacité. Le savoir technologique passe par l’arbre. La culture passe par les lieux, les rites et les événements.
+
+Deux colonies de même ère peuvent avoir un cimetière plus tôt, un commerce plus tard, une église tenue ou négligée. Elles restent de la même ère tant que population, durée et ouvrage tiennent.
+
+---
+
+## 14. Mode à deux
+
+**Figé, nommé sans détail.** Le solo reste le jeu de base. Ce mode n’entre pas dans l’étape 3 comme livrable jouable, ni dans le code.
+
+- Deux joueurs. Chacun fait évoluer son village.
+- Une même carte, qui grandit avec les ères.
+- Victoire d’exemple, alignée sur le solo : première colonie lunaire. En mode à deux, le premier qui la pose gagne.
+- Interactions principales : échanges commerciaux, vagues d’émigration et d’immigration.
+- Pas de règles, de diplomatie, de combat, ni de rythme dans cette rédaction.
+- Le commerce entre joueurs n’arrive pas avant le commerce du jeu.
+
+---
+
+## 15. DA, caméra, UI, son
+
+Résumé. Détail : [cadrage.md](../cadrage.md).
+
+Vue de gestion 3/4. 3D colorée, simplifiée, Nintendo comme langage visuel seulement. UI 2D par-dessus le canvas. L’interface peut vieillir avec la civilisation. Son : vent, feu, travail, puis machines, puis signal. Un descendant du camp voit la première fusée.
+
+---
+
+## 16. Sources
+
+Notes courtes. Une affirmation sans source attend.
+
+- Néolithique européen : hache polie, poterie à la main, arc, chasse et cueillette en appoint, céréales et troupeau avec l’agriculture. [Neolithic Europe](https://en.wikipedia.org/wiki/Neolithic_Europe), [Ashmolean, Neolithic](https://britisharchaeology.ashmus.ox.ac.uk/collections/neolithic.html), [arcs de La Draga](https://digital.csic.es/handle/10261/122306).
+- Chien : domestiqué bien avant le néolithique ; présent avec les premiers fermiers européens. La voie loup du jeu est un chemin local optionnel.
+- Bétail : mouton et chèvre n’ont pas d’ancêtre sauvage en Europe ; ils arrivent avec les fermiers venus du Proche-Orient. Le porc se croise ensuite avec le sanglier local. [Dispersion du bétail](https://www.cambridge.org/core/books/human-dispersal-and-species-movement/out-of-the-fertile-crescent-the-dispersal-of-domestic-livestock-through-europe-and-africa/519E8E5F0EA170D42EFA8D335B44D002), [porc et Néolithique](https://pmc.ncbi.nlm.nih.gov/articles/PMC1976408).
+- Céréales : venues du Proche-Orient avec les premiers fermiers. [Spread of farming into central Europe](https://www.cambridge.org/core/product/E4B612DF1E8CAE29218473816BEBD3F3/core-reader).
+- Cuivre : Chalcolithique, avant le bronze répandu. [Balkan metallurgy](https://link.springer.com/article/10.1007/s10963-021-09155-7).
+- Laine : les premiers moutons donnent surtout viande et lait ; la laine textile se généralise plus tard, autour du IVe–IIIe millénaire av. J.-C. [From fleece to thread](https://curis.ku.dk/ws/files/410174683/vi_as_caron_et_al_2024_from_fleece_to_thread_interdisciplinary_evidence_for_the_origins_of_sheep_wool.pdf).
+- Cheval domestique moderne : expansion en Europe surtout à partir d’environ 2000 av. J.-C., donc dans l’âge des métaux, après l’ouverture au cuivre. [Librado et al., Nature 2021](https://www.nature.com/articles/s41586-021-04018-9).
+- Poule : pas en Europe avant le Ier millénaire av. J.-C., âge du fer, souvent par contact méditerranéen. [Peterson et al., Antiquity](https://www.cambridge.org/core/journals/antiquity/article/redefining-the-timing-and-circumstances-of-the-chickens-introduction-to-europe-and-northwest-africa/0797DAA570D51D988B0514C37C2EC534).
+- Chat domestique : Europe surtout à l’époque romaine, lié aux stocks de grain. [Antiquity, cat in Central Europe](https://www.cambridge.org/core/journals/antiquity/article/history-of-the-domestic-cat-in-central-europe/310159D75603E48DE19A357A65894AA0).
+- Rat noir : vagues romaine puis médiévale, liées au commerce et aux stocks. [University of York](https://www.york.ac.uk/news-and-events/news/2022/research/black-rat-europe/).
+- Peste : le rat et la puce comptent, sans tout expliquer. Le GDD refuse l’immunité par le chat.
+- Écriture en Europe tempérée : contact méditerranéen, puis latin. Pas une invention locale du village.
+- Moulin à eau : connu du monde romain, y compris en Gaule. [Barbegal](https://pmc.ncbi.nlm.nih.gov/articles/PMC7578838/), [Oxford Roman Economy Project](https://oxrep.classics.ox.ac.uk/oxrep/index.php?pg=23&t=10). Le moulin d’ouverture du Moyen Âge est le premier de cette vallée.
+- Imprimerie : milieu du XVe siècle, ouverture de l’époque moderne du jeu.
+- Cloche : souvent coulée sur place au Moyen Âge, dans une fosse, par un fondeur itinérant. [Fosse de Chalbury](https://heritage.dorsetcouncil.gov.uk/Monument/MDO5426), [Bellfounding](https://en.wikipedia.org/wiki/Bellfounding).
+- Registre du ciel : Louis Morin relève le temps chaque jour à Paris, de 1665 à 1713. [Pliemon et al., Climate of the Past 2022](https://cp.copernicus.org/articles/18/1685/2022/). La prévision tirée du registre est un effet de jeu.
+- Eau filtrée : filtre à sable à Londres en 1829. [Institution of Civil Engineers](https://www.ice.org.uk/what-is-civil-engineering/infrastructure-projects/london-s-water-supply-and-the-introduction-of-sand-filtration). Le retour des poissons est un effet de jeu, encore sans source.
+- Église : christianisation médiévale de l’Europe tempérée, pas un temple de la cité antique.
+
+---
+
+## 17. Figé et propositions
+
+**Figé.** Crises de survie, puis de santé et de prospérité, puis d’environnement, couple de départ, maquette néolithique, neuf ères, paliers de départ, arbre par le travail, anachronies interdites jusqu’à l’époque moderne comprise, uchronie possible dès l’âge industriel, quatre voies vers la Lune (vapeur, pétrole, plasma, atome), achievement protecteur de la nature à deux rangs, Europe tempérée, dizaine d’heures, années compressées, saut de plusieurs générations à chaque passage d’ère, premier printemps qui continue, naissances et accueil, commerce et écriture par contact à la cité, domestication optionnelle en bonus d’ère, bonus des quatre dernières ères (cloche, registre du ciel, rivière vivante, tison), spirituel progressif, bien-être au Moyen Âge, menaces hors guerre, institutions par lieux et événements, chat sans immunité, colonie lunaire, mode à deux nommé sans détail.
+
+**Proposition.** Modalités du saut de générations, nom la Combe, origine d’Awa et Tor, nœuds non encore joués, jours par saison après le premier printemps, troc puis monnaie, santé et maladies chiffrées, répartition des crises par ère, liste d’événements, étapes et effets du bonus de domestication, tolérance du registre du ciel, voie loup comme chemin local.
+
+---
+
+## 18. Hors GDD
+
+Blocking, assets finaux, équilibrage fin, code, règles du mode à deux.

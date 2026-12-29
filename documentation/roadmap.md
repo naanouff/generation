@@ -8,14 +8,14 @@ Chaque étape a un livrable relisable ou jouable, et un critère de plaisir. On 
 flowchart TD
   E1[Etape1 Definition spec maquette DA]
   E2[Etape2 Spec et maquette gameplay]
-  E3[Etape3 Scenario et lore]
+  E3[Etape3 Game design document]
   E4[Etape4 Developpement blocking]
   E5[Etape5 Assets 3D et 2D]
   E6[Etape6 Tests et equilibrage]
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 2. Maquette gameplay jouable. `MGP-6` : la saison tient, la rejouabilité ne donne pas encore envie de relancer. Relecture du 28 déc. 2026 après `BAN` : le gameplay reste trop contemplatif. Sprints `PLG`, `PFB`, `OCH`, `ICA`, `TCH` et `BAN` livrés. Camp organique spécifié, `VAB` en attente de code. État courant : [README.md](README.md).
+**Maintenant :** étape 3. Game design document. L’étape 2 est validée : saison jouable, envie de relancer après la partie 3194493506. Branche `feature/etape-3-lore`. État courant : [README.md](README.md).
 
 ## Étape 1 — Définition, spécification, maquette DA
 
@@ -75,24 +75,26 @@ Plan : [mocup/optimisation.md](mocup/optimisation.md). Sprint : [mocup/sprint-op
 - Banque d’animation et locomotion des habitants : [gameplay/banque-animation.md](gameplay/banque-animation.md). Sprint : [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md) (`BAN` livré).
 - Camp organique : [gameplay/camp-organique.md](gameplay/camp-organique.md) — spécifié. Tranche Foundation retenue, pose joueur conservée, procédural sous DA.
 - Variété d’abris : [gameplay/variete-abris.md](gameplay/variete-abris.md). Sprint : [gameplay/sprint-variete-abris.md](gameplay/sprint-variete-abris.md) (`VAB` spécifié, code en attente).
-- Maquette jouable : affecter, produire, construire, survivre une saison. Graphismes provisoires acceptés. Posée. Saison relue le 27 et le 28 déc. 2026 : elle tient. Rejouabilité encore faible. Gameplay trop contemplatif.
+- Maquette jouable : affecter, produire, construire, survivre une saison. Graphismes provisoires acceptés. Posée. Rapport de saison : [gameplay/rapport-saison-3194493506.md](gameplay/rapport-saison-3194493506.md).
 
 **Critère de passage :** une saison se joue, et la boucle donne envie d’en lancer une autre.
 
-**État :** ouverte. Saison jouable. Rejouabilité encore faible. Gameplay trop contemplatif après la relecture du 28 déc. 2026. Sprints `PLG`, `PFB`, `OCH`, `ICA`, `TCH` et `BAN` livrés. `VAB` spécifié, code en attente.
+**État :** validée. Saison jouable. Envie de relancer, relecture du 28 déc. 2026 au soir, départ à deux.
 
-## Étape 3 — Scénario et lore
+## Étape 3 — Game design document
 
-**Objectif :** écrire l’histoire du lieu, des lignées, des ères et des événements.
+**Objectif :** rédiger le GDD du jeu entier, lore compris, du couple néolithique jusqu’à la colonie lunaire.
 
 **Livrables :**
 
-- Lore du lieu et de la première lignée.
-- Cadre des ères et des événements, au service des parties.
+- GDD : [gdd/gdd.md](gdd/gdd.md).
+- Index : [gdd/README.md](gdd/README.md).
 
-**Critère de passage :** le lore rend les sessions plus désirables, sans précéder la boucle.
+Spécification : [etape-3.md](etape-3.md).
 
-**État :** à venir.
+**Critère de passage :** le GDD rend les sessions plus désirables, sans précéder la boucle.
+
+**État :** ouverte. Premier jet à relire. Branche `feature/etape-3-lore`.
 
 ## Étape 4 — Développement en blocking
 
