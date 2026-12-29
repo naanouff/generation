@@ -26,7 +26,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 | Ère | Lignes | Existe | Partiel | À faire | Pièces à faire ou à finir | Sans référence 2D |
 | --- | ------ | ------ | ------- | ------- | -------------------------- | ----------------- |
 | Néolithique | 35 | 8 | 7 | 20 | 78 | 17 |
-| Village agricole | 37 | 0 | 0 | 37 | 93 | 29 |
+| Village agricole | 37 | 0 | 2 | 35 | 93 | 29 |
 | Âge des métaux | 21 | 0 | 1 | 20 | 48 | 18 |
 | Âge du fer | 17 | 0 | 1 | 16 | 43 | 13 |
 | Cité antique | 22 | 0 | 0 | 22 | 49 | 19 |
@@ -39,7 +39,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 | Voie : plasma | 7 | 0 | 0 | 7 | 13 | 6 |
 | Voie : atome | 7 | 0 | 0 | 7 | 13 | 6 |
 | Ruines | 7 | 0 | 0 | 7 | 16 | 0 |
-| **Total** | **240** | **8** | **9** | **223** | **571** | **181** |
+| **Total** | **240** | **8** | **11** | **221** | **571** | **181** |
 
 Les nombres de pièces sont des estimations. Une partie ne montre qu’une voie sur quatre.
 
@@ -128,8 +128,8 @@ Vue d’ensemble : [10-village.jpg](illustrations/10-village.jpg). Première èr
 | `V-21` | Enclos couvert, abreuvoir, foin | Élevage | Bâtiment | 3 | — | Manque | 2 | **À faire** |
 | `V-22` | Mouton à poil court et agneau | Élevage | Animal | 2 | Marche, broute | Manque | 2 | **À faire** |
 | `V-23` | Chèvre et chevreau | Élevage | Animal | 2 | Marche, broute | [`ref-chevre`](references-assets/ref-chevre.jpg) | 2 | **À faire** |
-| `V-24` | Aurochs | Élevage, gibier | Animal | 1 | Marche, charge | [`ref-aurochs`](references-assets/ref-aurochs.jpg) | 2 | **À faire** |
-| `V-25` | Vache, bœuf et veau | Élevage | Animal | 3 | Marche, broute | [`ref-vache`](references-assets/ref-vache.jpg) à adapter | 2 | **À faire** |
+| `V-24` | Aurochs | Élevage, gibier | Animal | 1 | Marche, charge | [`ref-aurochs`](references-assets/ref-aurochs.jpg) | 2 | **Partiel** |
+| `V-25` | Vache, bœuf et veau | Élevage | Animal | 3 | Marche, broute | [`ref-vache`](references-assets/ref-vache.jpg) à adapter | 2 | **Partiel** |
 | `V-26` | Porc et porcelet | Élevage | Animal | 2 | Marche, fouille | Manque | 2 | **À faire** |
 | `V-27` | Lait et fromage | Élevage | Objet | 2 | — | Manque | 3 | **À faire** |
 | `V-28` | Araire de bois et joug | Champs, Élevage | Objet | 2 | Attelé | Manque | 2 | **À faire** |

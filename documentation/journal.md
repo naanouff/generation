@@ -2621,6 +2621,12 @@ L’auteur livre mouton, loup, poisson et poule, chacun avec un squelette et qua
 
 Les modèles sont prêts, mais hors scène : le jeu n’a encore ni pêche, ni élevage, ni menace. À reprendre : couleurs du poisson, clip d’attaque du loup, coq et poussin. Le mouton à toison attend l’âge des métaux ; le village garde besoin d’un mouton à poil court.
 
+## 2026-12-29 — Aurochs et vache
+
+L’auteur livre l’aurochs (reçu sous le nom `Taureau`) et la vache, avec le même squelette et quatre clips chacun. Préparés par `scripts/prepare-author-models.py`, prêts mais hors scène.
+
+À reprendre dans Blender : quand les pattes arrière se plient, une pointe sort du jarret, nette sur la vache ; son pis s’étire dans la course. Restent à faire : le clip de charge de l’aurochs, le bœuf de trait et le veau.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.

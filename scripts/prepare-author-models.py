@@ -33,9 +33,12 @@ RECEIVED = {
     'Loup-anime.glb': ('animal-loup.glb', 512),
     'Poisson-anime.glb': ('animal-poisson.glb', 512),
     'Poule-anime.glb': ('animal-poule.glb', 512),
+    'Taureau-anime.glb': ('animal-aurochs.glb', 512),
+    'Vache-anime.glb': ('animal-vache.glb', 512),
     'Puits-rustique-v3.glb': ('r8-s9-puits.glb', 1024),
 }
-FACETED = {'Mouton-anime.glb', 'Loup-anime.glb', 'Poisson-anime.glb', 'Poule-anime.glb'}
+FACETED = {'Mouton-anime.glb', 'Loup-anime.glb', 'Poisson-anime.glb', 'Poule-anime.glb', 'Taureau-anime.glb',
+           'Vache-anime.glb'}
 FACING_SIDE = {'Poisson-anime.glb', 'Poule-anime.glb'}
 QUARTER_TURN = [0, 0.5 ** 0.5, 0, 0.5 ** 0.5]
 WIDTHS = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
