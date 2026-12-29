@@ -43,7 +43,7 @@ La réserve d’eau s’est écartée de la nourriture, pour qu’on passe entre
 - Plus de terre nue héritée de l’ancien camp : l’herbe couvre tout, puis les chemins apparaissent avec les pas.
 - Restent la nature (arbres, buissons, rochers, fleurs, cailloux, plantes de berge) et les quatre réserves de départ.
 - L’herbe s’arrête sous chaque ouvrage et chaque réserve.
-- Le menu propose feu de camp, hutte, puits et séchoir. L’entrepôt est verrouillé par `locked` dans `structures.ts` ; retirer ce mot le rend au joueur.
+- Le menu propose feu de camp, hutte, puits et séchoir. L’entrepôt était verrouillé ; il est au menu depuis [la partie de l’auteur](../blocking/sprint-partie-qui-dure.md#partie-de-lauteur).
 - Les flaques suivent les chemins du moment : la nappe est refaite quand la pluie commence.
 - Rejouer efface chemins et flaques de la partie précédente.
 

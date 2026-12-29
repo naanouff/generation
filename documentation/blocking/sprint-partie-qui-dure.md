@@ -1,6 +1,6 @@
 # Sprint — La partie qui dure (`PQD`)
 
-**Statut :** ouvert, `PQD-0` à `PQD-7` livrés, `PQD-8` à jouer par l’auteur  
+**Statut :** `PQD-0` à `PQD-8` faits, reste l’essai de foule `PQD-F`  
 **Date :** 2026-12-29  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 1
@@ -36,7 +36,7 @@ Dans cet ordre. Chaque palier laisse le jeu jouable.
 | `PQD-5` Lignée, **livré** | Parents connus, descendance d’Awa et Tor sur la fiche. Pas d’enfant entre parents proches | La fiche d’un enfant nomme ses parents |
 | `PQD-6` Compte de la vallée, **livré** | Arbres coupés et repoussés, bêtes tuées et revenues, comptés dès le premier jour. Rien à l’écran, une ligne au journal en fin d’année | Le compte survit à une sauvegarde |
 | `PQD-7` Fin racontée, **livré** | Famine ou lignée éteinte : un court texte dit ce qui s’est passé, avec les noms | Aucune fin n’affiche « gagné » au printemps |
-| `PQD-8` Partie de l’auteur | Trois années jouées, notes au journal | L’auteur a envie d’une quatrième |
+| `PQD-8` Partie de l’auteur, **jouée** | Trois années jouées, notes au journal | L’auteur a envie d’une quatrième |
 
 **À côté, `PQD-F` Essai de foule.** 40, puis 300 silhouettes qui marchent, dans une page de test. Relever images par seconde, mémoire et temps de calcul des trajets. Aucun code de jeu n’en dépend.
 
@@ -49,7 +49,7 @@ Année et âges **figés** ; le reste en **proposition**. À mettre dans `src/ga
 | Première année | 5 jours de fin d’été, 10 d’automne, 10 d’hiver, comme la maquette |
 | Années suivantes | Printemps, été, automne, hiver : 6 jours chacun |
 | Cueillette de printemps | 2 par jour, entre l’hiver (0) et l’automne (3) |
-| Coup de froid | Un par hiver, 3 jours la première année, 2 ensuite. Il tombe entre le 2e et le 5e jour des hivers suivants |
+| Coup de froid | Un par hiver, 3 jours. −10 °C la première année, −12 °C ensuite. Il tombe entre le 2e et le 4e jour des hivers suivants |
 | Feu de printemps | 2 bois par jour, comme l’automne |
 | Naissances | Une au plus par couple et par printemps. 2 adultes, 15 rations et une place libre, comme aujourd’hui |
 | Enfant, adolescent, adulte | 2, 1 et 7 années jouées |
@@ -107,7 +107,7 @@ Contrôlé dans le jeu : une naissance, une adolescente au travail, une mort de 
 - La première naissance arrive entre l’an 4 et l’an 6. Il faut 15 rations au premier jour du printemps, et l’hiver vide la réserve.
 - Awa et Tor ont un à quatre enfants. Ils meurent entre l’an 10 et l’an 12.
 - Leurs enfants sont frères et sœurs. Sans gens de passage, la lignée s’éteint entre l’an 11 et l’an 19. L’accueil est au lot 3.
-- Les hivers restent doux, même avec des enfants à nourrir. **À trancher après `PQD-8`** : le froid des hivers suivants, et le seuil de 15 rations.
+- Les hivers restent doux, même avec des enfants à nourrir. Tranché après `PQD-8` : [voir plus bas](#partie-de-lauteur).
 
 ## Lignée : ce qui est livré
 
@@ -156,6 +156,29 @@ Contrôlé dans le jeu : une famine en hiver, une lignée éteinte, puis « Rejo
 
 L’exode n’existe pas encore : il attend les départs (`SN-14`).
 
+## Partie de l’auteur
+
+Graine 3267540616, cinq années et un jour, environ une heure de jeu hors pauses. Personne n’est mort. L’auteur veut continuer.
+
+| Retour | Constat | Décision |
+| ------ | ------- | -------- |
+| L’hiver n’est plus dangereux si les ressources sont bien gérées | Même mal préparé, le deuxième hiver laisse 96 de santé | Coups de froid suivants : 3 jours et −12 °C |
+| Première naissance vers l’an 4 | Runa naît au premier jour de l’an 5. Au printemps de l’an 6, la hutte était pleine, et rien ne le disait | Le seuil de 15 rations reste. Le jeu dit ce qui a manqué |
+| Attend de débloquer l’entrepôt | Il était fermé dans le code, sans condition | Ouvert : 18 bois, 8 pierre |
+| Il manque de la récompense | — | Le lot 2 commence par les savoirs |
+
+Autre constat : quatre jours au séchoir pour rien, avec seulement des œufs. Le panneau des métiers et le bilan du jour le disent.
+
+**Simulation, 24 graines, un joueur ordinaire**, santé la plus basse de l’hiver, médiane puis pire partie. Personne ne meurt.
+
+| Coup de froid, 3 jours | An 2 | An 3 | An 5 |
+| ---------------------- | ---- | ---- | ---- |
+| −10 °C | 67, 45 | 92, 85 | 95, 88 |
+| **−12 °C, retenu** | 52, 31 | 80, 53 | 94, 74 |
+| −14 °C | 39, 7 | 55, 5 | 93, 46 |
+
+Allonger le froid sans le durcir ne change presque rien.
+
 ## Sauvegarde
 
 - Une seule partie enregistrée, dans le navigateur. Une nouvelle partie demande confirmation avant de l’effacer.
@@ -168,7 +191,7 @@ L’exode n’existe pas encore : il attend les départs (`SN-14`).
 - Si le navigateur refuse d’écrire, une alerte le dit dans le journal.
 - À la reprise, chacun repart du camp et rejoint sa place quand le temps reprend. La place exacte n’est pas enregistrée.
 
-Code : `src/gameView/savedGame.ts`, `src/hud/resumeChoice.ts`. `SAVE_FORMAT` vaut 4 depuis la fin racontée. Les formats 1 à 3 sont convertis. Un palier qui ajoute un champ à l’état l’augmente, et décide de convertir ou de refuser.
+Code : `src/gameView/savedGame.ts`, `src/hud/resumeChoice.ts`. `SAVE_FORMAT` vaut 5 depuis les [savoirs](sprint-arbre-passage.md). Les formats 1 à 4 sont convertis. Un palier qui ajoute un champ à l’état l’augmente, et décide de convertir ou de refuser.
 
 ## TDD
 

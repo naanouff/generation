@@ -15,7 +15,7 @@ flowchart TD
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 4, développement en blocking. Spécification : [etape-4.md](etape-4.md). Premier lot : la partie qui dure. Branche `feature/etape-4-blocking`. État courant : [README.md](README.md).
+**Maintenant :** étape 4, développement en blocking. Spécification : [etape-4.md](etape-4.md). Premier lot joué : la partie qui dure. Deuxième lot ouvert : l’arbre et le passage. Branche `feature/etape-4-blocking`. État courant : [README.md](README.md).
 
 ## Étape 1 — Définition, spécification, maquette DA
 
@@ -105,7 +105,7 @@ Spécification : [etape-3.md](etape-3.md).
 **Livrables :**
 
 - Spécification : [etape-4.md](etape-4.md). Dossier : [blocking/](blocking/README.md).
-- Premier sprint : [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md) (`PQD`).
+- Premier sprint : [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md) (`PQD`). Deuxième : [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md) (`ARB`).
 - Volumes, timings, caméra, UI fonctionnelle.
 - Systèmes de base en greybox, rendus par w3dts.
 

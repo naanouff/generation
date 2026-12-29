@@ -2689,6 +2689,21 @@ Constat de simulation : un petit camp n’use pas la vallée. Reste à fixer ce 
 
 **Proposition** : les phrases, à relire par l’auteur. Le code du lot 1 est complet, sauf l’essai de foule (`PQD-F`). Reste la partie de l’auteur, `PQD-8`.
 
+## 2026-12-29 — L’auteur a joué cinq années
+
+`PQD-8` : environ une heure de jeu, personne n’est mort. La gestion des activités plaît beaucoup. Il manque de la récompense pour garder l’envie de continuer.
+
+Décisions :
+
+- L’entrepôt est rendu au joueur. Il attendait un déblocage qui n’existait pas.
+- Les hivers suivants mordent : 3 jours de coup de froid à −12 °C.
+- Le jeu dit pourquoi aucun enfant n’est né, et quand le séchoir n’a rien à sécher.
+- Le lot 2 s’ouvre par la récompense : le travail ouvre Pierre polie et Peaux, et chaque printemps dresse le bilan de l’année.
+
+**Propositions**, à juger en jouant : les seuils et les effets des deux savoirs.
+
+Détail : [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md#partie-de-lauteur), [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md).
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte, lot 1 à jouer par l’auteur : la partie se reprend, passe les années, des enfants grandissent au camp, la vallée tient ses comptes et la fin se raconte. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, reste l’essai de foule. Lot 2 commencé : deux savoirs s’ouvrent par le travail, et le printemps dresse le bilan de l’année. La vallée s’ouvre avec `pnpm dev`.

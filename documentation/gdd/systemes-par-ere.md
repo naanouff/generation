@@ -25,8 +25,8 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 
 | Ère | Lignes | Existe | Partiel | À faire | Moteurs restants | Extensions | Contenus | Gros |
 | --- | ------ | ------ | ------- | ------- | ---------------- | ---------- | -------- | ---- |
-| Socle commun | 24 | 11 | 4 | 9 | 11 | 2 | 0 | 4 |
-| Néolithique | 25 | 11 | 4 | 10 | 1 | 10 | 3 | 1 |
+| Socle commun | 24 | 11 | 5 | 8 | 11 | 2 | 0 | 4 |
+| Néolithique | 25 | 12 | 3 | 10 | 1 | 9 | 3 | 1 |
 | Village agricole | 15 | 0 | 0 | 15 | 5 | 4 | 6 | 3 |
 | Âge des métaux | 13 | 0 | 0 | 13 | 2 | 5 | 6 | 1 |
 | Âge du fer | 10 | 0 | 0 | 10 | 2 | 2 | 6 | 1 |
@@ -39,7 +39,7 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 | Voie : pétrole | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : plasma | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : atome | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **157** | **22** | **9** | **126** | **35** | **42** | **58** | **19** |
+| **Total** | **157** | **23** | **9** | **125** | **35** | **41** | **58** | **19** |
 
 « Moteurs restants », « Extensions », « Contenus » et « Gros » ne comptent que ce qui n’existe pas encore.
 
@@ -59,7 +59,7 @@ Les systèmes encore incomplets dont le plus de lignes dépendent :
 | `SO-15` Passage d’ère | 10 lignes | **À faire** |
 | `SI-05` Choix de la voie | 10 lignes | **À faire** |
 | `SV-01` Agriculture | 8 lignes | **À faire** |
-| `SO-14` Arbre des technologies | 7 lignes | **À faire** |
+| `SO-14` Arbre des technologies | 7 lignes | **Partiel** |
 
 ```mermaid
 flowchart LR
@@ -120,7 +120,7 @@ Ce qui porte toutes les ères. Rien d’autre ne tient sans les lignes de priori
 | `SO-11` | Années qui continuent | Le printemps n’arrête plus la partie. Les quatre saisons reviennent, les événements aussi | Durées de tenue | Extension | `SO-03` | Moyen | 1 | **Existe** |
 | `SO-12` | Échec et fin | Famine, exode, lignée sous le seuil. Fin racontée, jamais sèche | Toutes les ères | Extension | `SO-11` | Petit | 1 | **Partiel** |
 | `SO-13` | Description unique de la vallée | Relief, rivière, gué, gisements et camp lus au même endroit, shaders compris | Lieu, puis graine | Moteur | — | Gros | 1 | **Partiel** |
-| `SO-14` | Arbre des technologies | Nœuds, prérequis, travail compté, ouverture, prévenir le joueur | Les 59 nœuds | Moteur | `SO-01` | Gros | 1 | **À faire** |
+| `SO-14` | Arbre des technologies | Nœuds, prérequis, travail compté, ouverture, prévenir le joueur | Les 59 nœuds | Moteur | `SO-01` | Gros | 1 | **Partiel** |
 | `SO-15` | Passage d’ère | Palier de population, durée tenue, reprise si le palier retombe, ouvrage d’ouverture | Les huit passages | Moteur | `SO-11`, `SO-14` | Moyen | 1 | **À faire** |
 | `SO-16` | Saut de générations | Nouveaux habitants, lignée, ouvrages gardés, réserve de départ, court récit | Les huit passages | Moteur | `SO-15`, `SO-18`, `SO-20`, `SN-12` | Gros | 1 | **À faire** |
 | `SO-17` | Moteur de crises | Annonce, pause, deux options, coût annoncé avant le choix | Les neuf crises | Moteur | `SO-11` | Moyen | 1 | **Partiel** |
@@ -146,7 +146,7 @@ La maquette joue déjà la survie. Restent la famille qui grandit, l’arbre, et
 | `SN-06` | Aliments et séchage | Rations et pertes propres à chaque aliment | Séchage | Moteur | `SN-02` | Moyen | 1 | **Existe** |
 | `SN-07` | Feu et chaleur | Brûler du bois, chauffer autour du foyer | Feu | Moteur | `SN-02` | Petit | 1 | **Existe** |
 | `SN-08` | Eau portée | Rivière, puits, jarres, gel | Eau portée, Poterie à la main | Moteur | `SN-02` | Petit | 1 | **Existe** |
-| `SN-09` | Stockage par bâtiment | Capacité, aliments acceptés, avarie ralentie | Champ et grenier | Extension | `SN-03` | Petit | 1 | **Partiel** |
+| `SN-09` | Stockage par bâtiment | Capacité, aliments acceptés, avarie ralentie | Champ et grenier | Extension | `SN-03` | Petit | 1 | **Existe** |
 | `SN-10` | Naissances | Un enfant entre vraiment au camp, si vivres, adultes et places tiennent | Palier de 4 habitants | Extension | `SO-11`, `SN-01` | Petit | 1 | **Existe** |
 | `SN-11` | Âges de la vie | Grandir, travailler, vieillir, mourir | Toutes les ères | Extension | `SO-11`, `SN-01` | Moyen | 1 | **Existe** |
 | `SN-12` | Lignée | Parents et enfants connus. Un descendant d’Awa et Tor se reconnaît | Saut, Le tison | Moteur | `SN-10`, `SN-11` | Moyen | 1 | **Existe** |

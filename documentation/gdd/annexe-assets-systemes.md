@@ -87,7 +87,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Aliments distincts et avarie | Rations et pertes par aliment | **Existe** | [`resources.ts`](../../src/game/model/resources.ts) |
 | Séchage | Conserver avant le grain | **Existe** | [`production.ts`](../../src/game/systems/production.ts) |
 | Chaînes de production | Transformer en plusieurs étapes | **Partiel** | Une seule transformation, le séchage |
-| Stockage | Capacité par type de bâtiment | **Partiel** | Réserves de départ et puits. L’entrepôt est codé mais verrouillé au menu |
+| Stockage | Capacité par type de bâtiment | **Existe** | Réserves de départ, puits et entrepôt primitif |
 | Agriculture | Semis, moisson, jachère, rendement, potager | **À faire** | — |
 | Pêche | Poisson, nasse, filet | **À faire** | — |
 | Élevage | Troupeau, enclos, fourrage | **À faire** | — |
@@ -103,7 +103,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 
 | Système | Rôle | État | Dans la maquette |
 | ------- | ---- | ---- | ---------------- |
-| Arbre des technologies | Ouvrir par le travail | **À faire** | Tous les gestes de la maquette sont connus au départ |
+| Arbre des technologies | Ouvrir par le travail | **Partiel** | Pierre polie et Peaux s’ouvrent par le travail. Les autres gestes sont connus au départ |
 | Passage d’ère | Palier, durée, ouvrage d’ouverture | **À faire** | — |
 | Saut de générations | Traverser les siècles | **À faire** | — |
 | Moteur de crises | Annonce, pause, deux options | **Partiel** | [`events.ts`](../../src/game/systems/events.ts) accepte plusieurs événements. Un seul existe, le coup de froid |
@@ -229,7 +229,7 @@ La première colonne reprend les nœuds de l’[arbre](gdd.md#7-arbre-des-techno
 | Peaux | Cadre à peaux, tenues de peau | **À faire** | — |
 | Pêche | Poste de berge, nasse, poisson | **À faire** | — |
 | Chien | Loup, chien, niche | **À faire** | — |
-| Champ et grenier | Champ labouré, grenier sur poteaux | **À faire** | Un entrepôt primitif existe, `r8-s8-entrepot.glb`, verrouillé |
+| Champ et grenier | Champ labouré, grenier sur poteaux | **À faire** | Un entrepôt primitif existe, `r8-s8-entrepot.glb`, au menu |
 
 ### 3.2 Village agricole
 

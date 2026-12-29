@@ -8,7 +8,7 @@ La barre du bas range les ouvrages par catégorie, chacun avec son icône et son
 | --- | --- |
 | Logements | Feu de camp, hutte |
 | Ateliers | Séchoir, puits |
-| Stockages | Entrepôt, verrouillé pour l’instant |
+| Stockages | Entrepôt |
 
 - La catégorie vient des contrats de l’ouvrage ([`buildCategories.ts`](../../src/gameView/buildCategories.ts)) : un nouvel ouvrage se range seul.
 - Le puits stocke aussi de l’eau, mais on y travaille : c’est un atelier.
