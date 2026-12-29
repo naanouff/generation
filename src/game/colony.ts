@@ -1,7 +1,7 @@
 import { BALANCE, STARTING_PEOPLE } from './balance';
 import { createClock, type GameSpeed, type Season } from './clock';
 import { createInitialStructures } from './colonyState';
-import { JOBS, type AgeClass, type Job } from './model/inhabitants';
+import { AGE_CLASS_DEFS, JOBS, type AgeClass, type Job, type Sex } from './model/inhabitants';
 import type { Stocks } from './model/resources';
 import type { StructureInstance } from './model/campPreset';
 import type { ResourceNodeInstance } from './model/resourceNodes';
@@ -12,7 +12,7 @@ import { startColdSnapDay, type EventRuntime } from './systems/events';
 import { createRng, type Rng } from './rng';
 
 export { JOBS };
-export type { AgeClass, Job };
+export type { AgeClass, Job, Sex };
 export type { Stocks };
 export type { StructureInstance };
 export type { ResourceNodeInstance };
@@ -28,7 +28,12 @@ export type HealthToll = Record<HealthCause, number>;
 export type Person = {
   id: string;
   name: string;
+  sex: Sex;
   age: AgeClass;
+  /** L’année de sa naissance. Awa et Tor sont nés avant la partie. */
+  bornYear: number;
+  /** Les identifiants de ses parents, ou null s’il vient d’ailleurs. */
+  parents: { mother: string; father: string } | null;
   health: number;
   hunger: number;
   thirst: number;
@@ -88,19 +93,9 @@ export function createColony(seed: number): Colony {
     speed: clock.speed,
     paused: clock.paused,
     pauseReason: null,
-    people: STARTING_PEOPLE.map((person) => ({
-      id: person.id,
-      name: person.name,
-      age: person.age,
-      health: 100,
-      hunger: 0,
-      thirst: 0,
-      cold: 0,
-      clothingWarmthC: BALANCE.underwearWarmthC,
-      alive: true,
-      job: null,
-      toll: { hunger: 0, thirst: 0, cold: 0, heat: 0 },
-    })),
+    people: STARTING_PEOPLE.map((person) =>
+      createPerson({ ...person, age: 'adult', bornYear: 1 - BALANCE.childYears - BALANCE.adolescentYears, parents: null })
+    ),
     structures: createInitialStructures(),
     structureSerials: {},
     resourceNodes: createValleyResourceNodes(),
@@ -126,12 +121,26 @@ export function createColony(seed: number): Colony {
   };
 }
 
+export function createPerson(identity: Pick<Person, 'id' | 'name' | 'sex' | 'age' | 'bornYear' | 'parents'>): Person {
+  return {
+    ...identity,
+    health: 100,
+    hunger: 0,
+    thirst: 0,
+    cold: 0,
+    clothingWarmthC: BALANCE.underwearWarmthC,
+    alive: true,
+    job: null,
+    toll: { hunger: 0, thirst: 0, cold: 0, heat: 0 },
+  };
+}
+
 export function livingPeople(colony: Colony): Person[] {
   return colony.people.filter((person) => person.alive);
 }
 
 export function livingWorkers(colony: Colony): Person[] {
-  return livingPeople(colony).filter((person) => person.age !== 'child');
+  return livingPeople(colony).filter((person) => AGE_CLASS_DEFS[person.age].canWork);
 }
 
 export function assignedCount(colony: Colony): number {
@@ -190,13 +199,7 @@ function recountAssignments(people: readonly Person[], jobs: Map<string, Job | n
 }
 
 function byYieldRank(left: Person, right: Person): number {
-  return ageRank(left.age) - ageRank(right.age);
-}
-
-function ageRank(age: AgeClass): number {
-  if (age === 'adult') return 0;
-  if (age === 'adolescent') return 1;
-  return 2;
+  return AGE_CLASS_DEFS[right.age].workYield - AGE_CLASS_DEFS[left.age].workYield;
 }
 
 export {

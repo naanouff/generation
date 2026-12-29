@@ -1,5 +1,5 @@
 import { seasonForDay, isWorkHour } from '../game/clock';
-import { JOBS, stocksOf, storageCapacityOf, fireOf, type Colony, type HealthCause, type Job, type Person } from '../game/colony';
+import { JOBS, stocksOf, storageCapacityOf, fireOf, type AgeClass, type Colony, type HealthCause, type Job, type Person } from '../game/colony';
 import type { DomainEvent, StockReason, VegetationChange } from '../game/kernel/events';
 import type { GameCommand } from '../game/kernel/system';
 import { ANIMAL_DEFS } from '../game/model/animals';
@@ -8,10 +8,11 @@ import { FOOD_IDS, rationsIn, RESOURCE_IDS, type ResourceId, type Stocks } from 
 import { structureDef } from '../game/model/structures';
 import { outdoorTempC } from '../game/systems/climate';
 import { EVENT_DEFS } from '../game/systems/events';
-import { mainHealthCause } from '../game/systems/needs';
+import { deathCause, mainHealthCause } from '../game/systems/needs';
 import { placementTerrain, validateStructurePlacement } from '../game/systems/placement';
 import { feltTempC } from '../game/systems/thermal';
 import { JOB_LABELS } from './jobLabels';
+import { CAUSE_LABELS, ofName } from './peopleLabels';
 import { RESOURCE_LABELS } from './resourceLabels';
 import { REASON_LABELS } from './stats';
 import { seasonAndYear } from './seasonLabels';
@@ -62,11 +63,11 @@ type DayTally = {
   sampledHour: number;
 };
 
-export const CAUSE_LABELS: Record<HealthCause, string> = {
-  hunger: 'faim',
-  thirst: 'soif',
-  cold: 'froid',
-  heat: 'chaleur',
+const GROWTH_LABELS: Record<AgeClass, string> = {
+  child: 'grandit',
+  adolescent: 'grandit et peut prendre un poste',
+  adult: 'atteint l’âge adulte',
+  elder: 'vieillit et travaille moins',
 };
 
 const VEGETATION_LABELS: Record<VegetationChange, string> = {
@@ -151,6 +152,11 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
         if (event.type === 'vegetationChanged') {
           const { label } = resourceNodeDef(event.kind);
           add(after, 'info', `Végétation : ${label}, ${VEGETATION_LABELS[event.change]} (${event.count})`);
+        }
+        if (event.type === 'personBorn') add(after, 'info', birthLine(after, event.personId));
+        if (event.type === 'personGrew') {
+          const person = after.people.find((entry) => entry.id === event.personId);
+          if (person) add(after, 'info', `${person.name} ${GROWTH_LABELS[event.age]}`);
         }
         if (event.type === 'personDied') {
           const person = after.people.find((entry) => entry.id === event.personId);
@@ -416,8 +422,15 @@ function personDay(person: Person, tally: DayTally): string {
   ].join(' · ');
 }
 
+function birthLine(colony: Colony, id: string): string {
+  const nameOf = (wanted: string | undefined): string => colony.people.find((person) => person.id === wanted)?.name ?? '';
+  const child = colony.people.find((person) => person.id === id);
+  const line = child?.sex === 'woman' ? 'fille' : 'fils';
+  return `Naissance : ${nameOf(id)}, ${line} ${ofName(nameOf(child?.parents?.mother))} et ${ofName(nameOf(child?.parents?.father))}`;
+}
+
 function deathLine(person: Person): string {
-  const cause = mainHealthCause(person);
+  const cause = deathCause(person);
   return `${person.name} meurt : ${cause ? CAUSE_LABELS[cause] : 'cause inconnue'}`;
 }
 

@@ -4,7 +4,7 @@ import { spawnCampGhosts, type CampGhostHandle } from '../blockout/campGhost';
 import { spawnDraftHelper, type DraftHelperHandle } from '../blockout/draftHelper';
 import { type GrassLodHandle } from '../blockout/grassField';
 import { bakeGroundFields } from '../blockout/groundFields';
-import { buildInhabitants } from '../blockout/inhabitants';
+import { buildInhabitants, type InhabitantBodies } from '../blockout/inhabitants';
 import { spawnMeadowScatter, type MeadowScatterHandle } from '../blockout/meadowScatter';
 import { prefetchCampModels } from '../blockout/modelPrefetch';
 import { spawnRainPuddles, type RainPuddleHandle } from '../blockout/rainPuddles';
@@ -42,7 +42,7 @@ export type ValleySceneHandles = {
   campGhost: CampGhostHandle;
   draftHelper: DraftHelperHandle;
   selectionOutlines: SelectionOutlineHandle;
-  inhabitantEntities: number[];
+  inhabitantBodies: InhabitantBodies;
   campFire: CampFireHandle;
   resourceNodes: ResourceNodeSceneHandle;
   dynamicStructures: DynamicStructureHandle;
@@ -126,7 +126,7 @@ export async function buildValleyWorld(
   );
   const campGhost = await spawnCampGhosts(params.scene, params.world, params.resourceManager, field);
   const draftHelper = spawnDraftHelper(params.scene, params.world, params.resourceManager, field);
-  const inhabitantEntities = await buildInhabitants(
+  const inhabitantBodies = await buildInhabitants(
     params.scene,
     params.world,
     params.resourceManager,
@@ -148,7 +148,6 @@ export async function buildValleyWorld(
     field,
     ghosts: campGhost,
     dynamicStructures,
-    inhabitants: inhabitantEntities,
     animals: animalRoots(wildlife),
     resourceNodes,
   });
@@ -171,7 +170,7 @@ export async function buildValleyWorld(
     campGhost,
     draftHelper,
     selectionOutlines,
-    inhabitantEntities,
+    inhabitantBodies,
     campFire,
     resourceNodes,
     dynamicStructures,

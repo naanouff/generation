@@ -71,19 +71,19 @@ describe('selection outline proxy visibility', () => {
 
   it('leaves world.generation unchanged when called repeatedly with the same selected and hovered targets', () => {
     const world = new World();
-    const agent = outlinePair(world, 'agent-index:0');
+    const agent = outlinePair(world, 'agent-entity:7');
     const handle = {
-      proxies: new Map([['agent-index:0', agent]]),
+      proxies: new Map([['agent-entity:7', agent]]),
       activeSelectionKey: null as string | null,
       activeHoverKey: null as string | null,
     };
     const colony = { ...createSettledColony(1), hour: 10 };
     const selected = { kind: 'agent', id: 'awa' } as const;
 
-    syncSelectionOutlines(world, handle, colony, ['awa'], selected, null);
+    syncSelectionOutlines(world, handle, colony, new Map([['awa', { entity: 7 }]]), selected, null);
     const generation = world.generation;
-    syncSelectionOutlines(world, handle, colony, ['awa'], selected, null);
-    syncSelectionOutlines(world, handle, colony, ['awa'], selected, null);
+    syncSelectionOutlines(world, handle, colony, new Map([['awa', { entity: 7 }]]), selected, null);
+    syncSelectionOutlines(world, handle, colony, new Map([['awa', { entity: 7 }]]), selected, null);
 
     expect(world.generation).toBe(generation);
   });
@@ -113,7 +113,6 @@ describe('selection outline proxy visibility', () => {
       resourceManager,
       device,
       field,
-      inhabitants: [],
       resourceNodes,
     });
 
@@ -130,7 +129,7 @@ describe('selection outline proxy visibility', () => {
       world,
       handle,
       colony,
-      [],
+      new Map(),
       { kind: 'node', id: carrot.id },
       { kind: 'node', id: tree.id }
     );
@@ -159,7 +158,7 @@ describe('selection outline proxy visibility', () => {
       ),
     };
     await syncResourceNodes(resourceNodes, scene, world, resourceManager, device, field, depleted);
-    syncSelectionOutlines(world, handle, depleted, [], { kind: 'node', id: bush.id }, null);
+    syncSelectionOutlines(world, handle, depleted, new Map(), { kind: 'node', id: bush.id }, null);
 
     expect(
       (world.getComponent(handle.nodeSelection!.entityId, RenderableComponent)?.mesh as unknown as { name: string })
@@ -168,7 +167,7 @@ describe('selection outline proxy visibility', () => {
     expect(world.getComponent(handle.nodeHover!.entityId, RenderableComponent)?.visible).toBe(false);
     expect(world.hasComponent(handle.nodeHover!.entityId, HiddenComponent)).toBe(true);
 
-    syncSelectionOutlines(world, handle, depleted, [], null, null);
+    syncSelectionOutlines(world, handle, depleted, new Map(), null, null);
     expect(world.getComponent(handle.nodeSelection!.entityId, RenderableComponent)?.visible).toBe(false);
     expect(world.hasComponent(handle.nodeSelection!.entityId, HiddenComponent)).toBe(true);
   });
@@ -199,7 +198,6 @@ describe('selection outline proxy visibility', () => {
       field: bakeValley(),
       ghosts: { siteGhosts },
       dynamicStructures: { nodes: dynamicNodes, inFlight: new Map(), applied: new Map() },
-      inhabitants: [],
     });
     const base = { ...createSettledColony(1), hour: 10 };
     const colonyWith = (state: 'site' | 'standing') => ({
@@ -210,11 +208,11 @@ describe('selection outline proxy visibility', () => {
       ],
     });
 
-    syncSelectionOutlines(world, handle, colonyWith('site'), [], { kind: 'site', id }, null);
+    syncSelectionOutlines(world, handle, colonyWith('site'), new Map(), { kind: 'site', id }, null);
     expect(outlinedChildren(world, ghost)).toBe(1);
     expect(outlinedChildren(world, finished)).toBe(0);
 
-    syncSelectionOutlines(world, handle, colonyWith('standing'), [], built, null);
+    syncSelectionOutlines(world, handle, colonyWith('standing'), new Map(), built, null);
     expect(outlinedChildren(world, ghost)).toBe(0);
     expect(outlinedChildren(world, finished)).toBe(1);
   });

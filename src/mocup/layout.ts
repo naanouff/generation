@@ -1,12 +1,15 @@
 export type InhabitantRole = 'gatherer' | 'woodcarrier' | 'firekeeper' | 'hunter' | 'child';
 
-export type InhabitantBody =
-  | 'corps-h-adulte'
-  | 'corps-f-adulte'
-  | 'corps-h-adolescent'
-  | 'corps-f-adolescente'
-  | 'corps-h-enfant'
-  | 'corps-f-enfant';
+export const INHABITANT_BODIES = [
+  'corps-h-adulte',
+  'corps-f-adulte',
+  'corps-h-adolescent',
+  'corps-f-adolescente',
+  'corps-h-enfant',
+  'corps-f-enfant',
+] as const;
+
+export type InhabitantBody = (typeof INHABITANT_BODIES)[number];
 
 export type ShelterLayout = {
   x: number;

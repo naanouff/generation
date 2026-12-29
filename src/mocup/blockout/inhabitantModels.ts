@@ -1,5 +1,5 @@
 import type { ResourceManager, Scene, SceneNode, World } from '@naanouff/w3dts-core';
-import type { InhabitantBody, InhabitantLayout, InhabitantRole } from '../layout';
+import type { InhabitantBody, InhabitantLayout } from '../layout';
 import { SLEEP_CLIP } from '../../gameView/inhabitantClip';
 import { isStrideClip } from './locomotionPlayback';
 import { groundSleepClip, kneelClip, sitClip } from './sleepClip';
@@ -35,15 +35,11 @@ const MALE_MODEL: CharacterModelRef = {
 };
 
 export function characterModelForPerson(person: InhabitantLayout): CharacterModelRef {
-  return { id: person.body, url: `/models/${person.body}.glb` };
+  return modelRef(person.body);
 }
 
-export function characterIdleClipForRole(_role: InhabitantRole): string {
-  return MALE_IDLE_CLIP;
-}
-
-export function characterWalkClipForRole(_role: InhabitantRole): string {
-  return WALK_CLIP;
+function modelRef(body: InhabitantBody): CharacterModelRef {
+  return { id: body, url: `/models/${body}.glb` };
 }
 
 export function assembleCharacterClips(
@@ -89,39 +85,27 @@ export function characterPlacement(input: {
   };
 }
 
-export async function spawnCharacterInhabitants(
+/** Charge les corps demandés et leurs gestes. Ensuite, en poser un ne demande plus d’attendre. */
+export async function loadCharacterSpawner(
   scene: Scene,
   world: World,
   resourceManager: ResourceManager,
   device: GPUDevice,
   field: ValleyHeightfield,
-  people: readonly InhabitantLayout[]
-): Promise<number[]> {
-  const skinnedCache = new Map<string, Awaited<ReturnType<typeof loadSkinnedModel>>>();
+  bodies: readonly InhabitantBody[]
+): Promise<(body: InhabitantBody, place: { x: number; z: number; yaw: number }) => number> {
   const maleSource = await loadSkinnedModel(resourceManager, device, MALE_MODEL);
-  skinnedCache.set(MALE_MODEL.id, maleSource);
   const maleIdle = idleClipFrom(maleSource.parsed.clips, MALE_IDLE_CLIP);
   const bank = parseAnimBanque(await fetchModelBuffer(ANIM_BANQUE_URL));
   const workBank = parseAnimBanque(await fetchModelBuffer(WORK_BANK_URL));
   const tools = await loadToolModels(resourceManager, device);
-  const entities: number[] = [];
+  const models = new Map<InhabitantBody, { loaded: SkinnedModel; clips: SkinnedGlbClip[] }>();
 
-  for (const [index, person] of people.entries()) {
-    const model = characterModelForPerson(person);
-    const idleClipName = characterIdleClipForRole(person.role);
-    const groundY = sampleValleyHeight(field, person.x, person.z);
-
-    let loaded = skinnedCache.get(model.id);
-    if (!loaded) {
-      loaded = await loadSkinnedModel(resourceManager, device, model);
-      skinnedCache.set(model.id, loaded);
-    }
-
-    const idleClip =
-      model.id === MALE_MODEL.id
-        ? idleClipFrom(loaded.parsed.clips, MALE_IDLE_CLIP)
-        : retargetIdleClip(maleSource.parsed.nodes, maleIdle, loaded.parsed.nodes);
+  for (const body of bodies) {
+    const male = body === MALE_MODEL.id;
+    const loaded = male ? maleSource : await loadSkinnedModel(resourceManager, device, modelRef(body));
     const { nodes } = loaded.parsed;
+    const idleClip = male ? maleIdle : retargetIdleClip(maleSource.parsed.nodes, maleIdle, nodes);
     const bankClips = bank.clips.map((clip) => {
       const fitted = retargetClip(bank.nodes, clip, nodes, {
         dropHipsRotation: TURN_CLIPS.has(clip.name),
@@ -132,39 +116,29 @@ export async function spawnCharacterInhabitants(
       const fitted = retargetClip(workBank.nodes, clip, nodes);
       return clip.name === SLEEP_CLIP ? groundSleepClip(fitted, nodes) : loopWorkClip(fitted, nodes);
     });
-    const clips = assembleCharacterClips(model.id, loaded.parsed.clips, idleClip, [
+    const clips = assembleCharacterClips(body, loaded.parsed.clips, idleClip, [
       ...bankClips,
       ...tradeClips,
       sitClip(clipNamed(tradeClips, SLEEP_CLIP), nodes),
       kneelClip(clipNamed(bankClips, 'Pull_Radish')),
     ]);
-
-    const pose = characterPlacement({
-      groundY,
-      minY: loaded.parsed.min[1],
-      maxY: loaded.parsed.max[1],
-      x: person.x,
-      z: person.z,
-      yaw: person.yaw,
-      scale: characterScaleForModel(model.id),
-    });
-    entities.push(
-      spawnSkinnedAdult(
-        scene,
-        world,
-        resourceManager,
-        device,
-        `Inhabitant${index}`,
-        loaded,
-        pose,
-        clips,
-        idleClipName,
-        tools
-      )
-    );
+    models.set(body, { loaded, clips });
   }
 
-  return entities;
+  let serial = 0;
+  return (body, place) => {
+    const { loaded, clips } = models.get(body)!;
+    const pose = characterPlacement({
+      groundY: sampleValleyHeight(field, place.x, place.z),
+      minY: loaded.parsed.min[1],
+      maxY: loaded.parsed.max[1],
+      ...place,
+      scale: characterScaleForModel(body),
+    });
+    const name = `Inhabitant${serial}`;
+    serial += 1;
+    return spawnSkinnedAdult(scene, world, resourceManager, device, name, loaded, pose, clips, MALE_IDLE_CLIP, tools);
+  };
 }
 
 function idleClipFrom(clips: SkinnedGlbClip[], name: string): SkinnedGlbClip {

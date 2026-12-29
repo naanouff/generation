@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { BALANCE } from '../../src/game/balance';
 import {
   standingCount,
   stocksOf,
   structureById,
-  withStandingHuts,
-  withStocks,
 } from '../../src/game/colony';
-import { springBirth, tickOutcome } from '../../src/game/step';
+import { tickOutcome } from '../../src/game/step';
 import { createSettledColony } from '../support/settledCamp';
 
 describe('colony outcome', () => {
@@ -33,16 +30,5 @@ describe('colony outcome', () => {
       people: colony.people.map((person, index) => ({ ...person, alive: index < 1, health: index < 1 ? 10 : 0 })),
     });
     expect(lost.outcome).toBe('lost');
-  });
-
-  it('records a birth at the spring report only with 2 living adults, 15 rations, and a free hut place', () => {
-    const colony = createSettledColony(3);
-    expect(springBirth(colony).birth).toBe(false);
-
-    const ready = springBirth(
-      withStocks(withStandingHuts(colony, 3), { vegetable: 10, dried: 5, wood: 4 })
-    );
-    expect(ready.birth).toBe(true);
-    expect(BALANCE.birthRations).toBe(15);
   });
 });

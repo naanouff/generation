@@ -6,7 +6,6 @@ import { CAMP } from '../src/mocup/layout';
 import {
   ADULT_GROUND_SINK,
   assembleCharacterClips,
-  characterIdleClipForRole,
   characterModelForPerson,
   characterPlacement,
   characterScaleForModel,
@@ -57,14 +56,6 @@ describe('inhabitant body models', () => {
     expect(adult.x).toBe(-2.1);
     expect(adult.z).toBe(1.6);
     expect(adult.yaw).toBe(0.8);
-  });
-
-  it('plays the male breathe clip on every character role', () => {
-    expect(characterIdleClipForRole('woodcarrier')).toBe('Short_Breathe_and_Look_Around');
-    expect(characterIdleClipForRole('hunter')).toBe('Short_Breathe_and_Look_Around');
-    expect(characterIdleClipForRole('gatherer')).toBe('Short_Breathe_and_Look_Around');
-    expect(characterIdleClipForRole('firekeeper')).toBe('Short_Breathe_and_Look_Around');
-    expect(characterIdleClipForRole('child')).toBe('Short_Breathe_and_Look_Around');
   });
 
   it('keeps Walking and the retargeted idle on a body other than the adult male', () => {

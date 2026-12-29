@@ -147,6 +147,11 @@ export function mainHealthCause(person: Person): HealthCause | null {
   return worst && worst[1] > 0 ? worst[0] : null;
 }
 
+/** La vieillesse emporte quelqu’un qui avait encore de la santé ; tout le reste passe par elle. */
+export function deathCause(person: Person): HealthCause | 'age' | null {
+  return !person.alive && person.health > 0 ? 'age' : mainHealthCause(person);
+}
+
 export const applyNeeds = {
   workYield,
   tickHealth,

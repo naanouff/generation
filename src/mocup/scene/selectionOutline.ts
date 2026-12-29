@@ -51,7 +51,6 @@ export type OutlineSpawn = {
   field: ValleyHeightfield;
   ghosts?: Pick<CampGhostHandle, 'siteGhosts'>;
   dynamicStructures?: DynamicStructureHandle;
-  inhabitants: readonly number[];
   /** Racine du squelette de chaque bête. */
   animals?: ReadonlyMap<string, number>;
   resourceNodes?: ResourceNodeSceneHandle;
@@ -59,10 +58,6 @@ export type OutlineSpawn = {
 
 export function spawnSelectionOutlines(spawn: OutlineSpawn): SelectionOutlineHandle {
   const proxies = new Map<string, OutlineProxy>();
-  spawn.inhabitants.forEach((entity, index) => {
-    attachSkinnedProxy(spawn, proxies, `agent-index:${index}`, entity);
-  });
-
   const placeholderMesh = new Mesh(new Float32Array(0), new Uint32Array(0), 'NodeOutlineEmpty');
   const nodeHover = spawnReusableNodeProxy(spawn, placeholderMesh, 'Hover-resource-node', 'hover');
   const nodeSelection = spawnReusableNodeProxy(
@@ -91,7 +86,7 @@ export function syncSelectionOutlines(
   world: World,
   handle: SelectionOutlineHandle,
   colony: Colony,
-  inhabitantIds: readonly string[],
+  bodies: ReadonlyMap<string, { entity: number }>,
   selected: SelectionTarget | null,
   hovered: SelectionTarget | null
 ): void {
@@ -105,13 +100,13 @@ export function syncSelectionOutlines(
     passes.selection?.kind === 'node'
       ? selectionNode?.key ?? null
       : passes.selection
-        ? subjectKey(handle, colony, passes.selection, inhabitantIds)
+        ? subjectKey(handle, colony, passes.selection, bodies)
         : null;
   const hoverKey =
     passes.hover?.kind === 'node'
       ? hoverNode?.key ?? null
       : passes.hover
-        ? subjectKey(handle, colony, passes.hover, inhabitantIds)
+        ? subjectKey(handle, colony, passes.hover, bodies)
         : null;
 
   if (handle.activeSelectionKey === selectionKey && handle.activeHoverKey === hoverKey) return;
@@ -325,24 +320,25 @@ function subjectKey(
   handle: SelectionOutlineHandle,
   colony: Colony,
   subject: OutlineSubject,
-  inhabitantIds: readonly string[]
+  bodies: ReadonlyMap<string, { entity: number }>
 ): string | null {
   if (subject.kind === 'agent') {
-    const index = inhabitantIds.indexOf(subject.id);
-    return index >= 0 ? `agent-index:${index}` : null;
+    const entity = bodies.get(subject.id)?.entity;
+    return entity === undefined ? null : skinnedProxyKey(handle, `agent-entity:${entity}`, entity);
   }
-  if (subject.kind === 'animal') return animalProxyKey(handle, subject.id);
+  if (subject.kind === 'animal') return skinnedProxyKey(handle, subject.id, handle.spawn?.animals?.get(subject.id));
   if (subject.kind === 'hut' || subject.kind === 'ghost' || subject.kind === 'building') {
     return structureProxyKey(handle, structureNode(handle, colony, subject));
   }
   return subject.id;
 }
 
-function animalProxyKey(handle: SelectionOutlineHandle, id: string): string | null {
-  const root = handle.spawn?.animals?.get(id);
+/** Le contour d’un corps animé naît la première fois qu’on le montre. */
+function skinnedProxyKey(handle: SelectionOutlineHandle, key: string, root: number | undefined): string | null {
+  if (handle.proxies.has(key)) return key;
   if (!handle.spawn || root === undefined) return null;
-  if (!handle.proxies.has(id)) attachSkinnedProxy(handle.spawn, handle.proxies, id, root);
-  return handle.proxies.has(id) ? id : null;
+  attachSkinnedProxy(handle.spawn, handle.proxies, key, root);
+  return handle.proxies.has(key) ? key : null;
 }
 
 type StructureSubject = Extract<OutlineSubject, { kind: 'hut' | 'ghost' | 'building' }>;

@@ -15,7 +15,7 @@ import { FOOD_IDS, rationsIn, RESOURCE_IDS, type Stocks } from '../game/model/re
 import { isConstructibleArchetype, STRUCTURE_DEFS, type ConstructibleArchetype } from '../game/model/structures';
 import { canStartConstruction } from '../game/systems/buildings';
 import { pendingDilemma } from '../game/systems/events';
-import { mainHealthCause } from '../game/systems/needs';
+import { deathCause } from '../game/systems/needs';
 import { buildCategoryOf, type BuildCategory } from '../gameView/buildCategories';
 import { freeWorkerCount, jobStaffing, type JobStaffing } from '../gameView/jobStaffing';
 import { seasonAndYear } from '../gameView/seasonLabels';
@@ -23,6 +23,7 @@ import { seasonAndYear } from '../gameView/seasonLabels';
 export type HudPersonView = {
   id: string;
   name: string;
+  sex: Colony['people'][number]['sex'];
   age: Colony['people'][number]['age'];
   alive: boolean;
   job: Job | null;
@@ -53,7 +54,7 @@ export type HudDilemmaView = {
 
 export type HudReportView = {
   survivors: number;
-  deaths: Array<{ name: string; cause: HealthCause | null }>;
+  deaths: Array<{ name: string; cause: HealthCause | 'age' | null }>;
 };
 
 export type HudView = {
@@ -103,6 +104,7 @@ export function selectHudView(colony: Colony): HudView {
     people: colony.people.map((person) => ({
       id: person.id,
       name: person.name,
+      sex: person.sex,
       age: person.age,
       alive: person.alive,
       job: person.job,
@@ -129,7 +131,7 @@ export function selectHudView(colony: Colony): HudView {
             survivors: livingPeople(colony).length,
             deaths: colony.people
               .filter((person) => !person.alive)
-              .map((person) => ({ name: person.name, cause: mainHealthCause(person) })),
+              .map((person) => ({ name: person.name, cause: deathCause(person) })),
           },
   };
 }

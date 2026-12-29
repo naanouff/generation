@@ -5,6 +5,7 @@ import type { BuildDraft } from '../../gameView/buildPlacement';
 import { colonyView, type ColonyView } from '../../gameView/colonyView';
 import type { SeasonLook } from '../../gameView/seasonLook';
 import type { CampGhostHandle } from '../blockout/campGhost';
+import { restingBodies, syncInhabitantBodies, type InhabitantBodies } from '../blockout/inhabitants';
 import { syncDraftHelper, type DraftHelperHandle } from '../blockout/draftHelper';
 import type { ValleyHeightfield } from '../blockout/valleyHeight';
 import type { WeatherPrecipHandle } from '../blockout/weatherPrecip';
@@ -25,7 +26,7 @@ import { syncWildlife, type WildlifeHandle } from './wildlifeScene';
 export type ColonySceneHandles = {
   world: World;
   field: ValleyHeightfield;
-  inhabitantEntities: number[];
+  inhabitantBodies: InhabitantBodies;
   stockPiles: StockPileHandle;
   ghost: CampGhostHandle;
   draftHelper: DraftHelperHandle;
@@ -63,11 +64,12 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
     handles.field,
     colony
   );
+  syncInhabitantBodies(handles.world, handles.inhabitantBodies, colony.people);
   const presented = applyValleyPresentation(
     {
       world: handles.world,
       field: handles.field,
-      inhabitantEntities: handles.inhabitantEntities,
+      inhabitantEntities: handles.inhabitantBodies.entities,
       ghost: handles.ghost,
       indoor: handles.indoor,
       draft: handles.draft,
@@ -90,6 +92,9 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
     performance.now()
   );
   handles.navRuntime.wildlife = handles.wildlife.bodies;
+  for (const entity of restingBodies(handles.inhabitantBodies)) {
+    presented.drives.set(entity, { visible: false, destination: null, wander: false });
+  }
   setValleyInhabitantDrives(handles.navRuntime, presented.drives);
   setValleyPaused(handles.navRuntime, colony.paused);
   setValleyPace(handles.navRuntime, colony.speed, colony.paused);

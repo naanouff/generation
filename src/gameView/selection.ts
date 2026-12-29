@@ -6,6 +6,7 @@ import {
   structureById,
   type Colony,
   type Job,
+  type Sex,
 } from '../game/colony';
 import { feltTempC, hutIndexOf } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
@@ -32,6 +33,7 @@ export type InspectView =
       kind: 'agent';
       id: string;
       name: string;
+      sex: Sex;
       age: Colony['people'][number]['age'];
       hunger: number;
       thirst: number;
@@ -174,6 +176,7 @@ function inspectAgent(colony: Colony, id: string): InspectView | null {
     kind: 'agent',
     id: person.id,
     name: person.name,
+    sex: person.sex,
     age: person.age,
     hunger: person.hunger,
     thirst: person.thirst,

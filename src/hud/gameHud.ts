@@ -1,7 +1,7 @@
 import type { GameCommand } from '../game/step';
 import type { Colony } from '../game/colony';
 import { FOOD_IDS, RESOURCE_DEFS, RESOURCE_IDS } from '../game/model/resources';
-import { CAUSE_LABELS } from '../gameView/journal';
+import { ageLabel, CAUSE_LABELS } from '../gameView/peopleLabels';
 import { JOB_ICONS, JOB_LABELS } from '../gameView/jobLabels';
 import { foodTip } from '../gameView/resourceLabels';
 import { selectInspectView, type SelectionTarget } from '../gameView/selection';
@@ -38,12 +38,6 @@ const SEASON_ICONS = {
 
 /** Past the middle of a gauge, a need starts to cost work or health. */
 const ALERT_LEVEL = 50;
-
-const AGE_LABELS = {
-  adult: 'adulte',
-  adolescent: 'adolescent',
-  child: 'enfant',
-} as const;
 
 export function mountGameHud(
   onCommand: (command: GameCommand) => void,
@@ -173,7 +167,7 @@ export function mountGameHud(
       const peopleKey = view.people
         .map((person) =>
           person.alive
-            ? `${person.id}:${Math.round(person.hunger)}:${Math.round(person.thirst)}:${Math.round(person.cold)}:${Math.round(person.health)}:${Math.round(person.feltTempC)}:${person.job}`
+            ? `${person.id}:${person.age}:${Math.round(person.hunger)}:${Math.round(person.thirst)}:${Math.round(person.cold)}:${Math.round(person.health)}:${Math.round(person.feltTempC)}:${person.job}`
             : `${person.id}:dead`
         )
         .join('|');
@@ -258,7 +252,7 @@ function personRow(person: HudView['people'][number]): HTMLElement {
     return row;
   }
   const job = person.job ? JOB_LABELS[person.job] : 'camp';
-  row.dataset.tip = `${person.name} · ${AGE_LABELS[person.age]} · ${job}`;
+  row.dataset.tip = `${person.name} · ${ageLabel(person)} · ${job}`;
   row.innerHTML = `
     <div class="flex items-center justify-between gap-2">
       <span class="font-medium">${person.name}</span>

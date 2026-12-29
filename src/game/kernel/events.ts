@@ -1,4 +1,5 @@
 import type { AnimalKind } from '../model/animals';
+import type { AgeClass } from '../model/inhabitants';
 import type { ResourceNodeKind } from '../model/resourceNodes';
 import type { ResourceId } from '../model/resources';
 
@@ -10,6 +11,8 @@ export type VegetationChange = 'sprouted' | 'died' | 'fell' | 'froze';
 export type DomainEvent =
   | { type: 'stockMoved'; resource: ResourceId; amount: number; reason: StockReason; day: number }
   | { type: 'huntEnded'; animal: AnimalKind; hit: boolean; meat: number; day: number; hour: number }
+  | { type: 'personBorn'; personId: string; day: number }
+  | { type: 'personGrew'; personId: string; age: AgeClass; day: number }
   | { type: 'personDied'; personId: string; day: number; hour: number }
   | { type: 'dilemmaAnnounced'; eventId: string; day: number }
   | { type: 'buildingCompleted'; kind: string; day: number; hour: number }

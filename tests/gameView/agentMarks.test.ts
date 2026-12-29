@@ -21,6 +21,7 @@ function person(
     shown,
     view: {
       id,
+      body: 'corps-f-adulte',
       visible: shown,
       job: view.activity === 'idle' || view.activity === 'sleep' || view.activity === 'hidden' ? null : view.activity,
       hutIndex: null,

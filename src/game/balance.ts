@@ -130,11 +130,21 @@ export const BALANCE = {
   rationedIntake: 0.6,
   rationHungerRise: 10,
   failSurvivors: 2,
-  birthAdults: 2,
   birthRations: 15,
+  childYears: 2,
+  adolescentYears: 1,
+  adultYears: 7,
+  elderYield: 0.75,
+  elderYearsMin: 2,
+  elderYearsMax: 4,
 } as const;
 
 export const STARTING_PEOPLE = [
-  { id: 'awa', name: 'Awa', age: 'adult' },
-  { id: 'tor', name: 'Tor', age: 'adult' },
+  { id: 'awa', name: 'Awa', sex: 'woman' },
+  { id: 'tor', name: 'Tor', sex: 'man' },
 ] as const;
+
+export const CAMP_NAMES = {
+  woman: ['Nia', 'Lina', 'Oma', 'Sira', 'Una', 'Mira', 'Yla', 'Runa', 'Isa', 'Tala', 'Ena', 'Vara'],
+  man: ['Lio', 'Sami', 'Kero', 'Odo', 'Bran', 'Ilo', 'Naro', 'Dov', 'Arn', 'Milo', 'Teo', 'Ruk'],
+} as const;

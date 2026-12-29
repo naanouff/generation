@@ -6,7 +6,7 @@ import { structureDef } from '../game/model/structures';
 import type { Journal, JournalState } from './journal';
 
 /** À augmenter dès qu’une partie d’hier ne se lirait plus telle quelle. */
-export const SAVE_FORMAT = 1;
+export const SAVE_FORMAT = 2;
 export const SAVE_KEY = 'tison.save';
 
 type SaveStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -36,7 +36,7 @@ export function readGame(storage: SaveStorage): SaveRead {
   }
   if (text === null) return { status: 'none' };
   try {
-    const saved: unknown = JSON.parse(text);
+    const saved = upgraded(JSON.parse(text));
     if (!isRecord(saved) || saved.format !== SAVE_FORMAT) return { status: 'unreadable' };
     const { colony, journal } = saved;
     if (!isColony(colony) || !isJournalState(journal)) return { status: 'unreadable' };
@@ -62,6 +62,17 @@ export function resumeColony(colony: Colony): Colony {
 /** Une vallée ouverte puis refermée sans y toucher ne mérite pas de question au retour. */
 export function hasBegun(colony: Colony, journal: Journal): boolean {
   return colony.day > 1 || colony.hour > BALANCE.startHour || journal.entries.length > 1;
+}
+
+/** Format 1 : Awa et Tor seuls, sans sexe, année de naissance ni parents. */
+function upgraded(saved: unknown): unknown {
+  if (!isRecord(saved) || saved.format !== 1 || !isRecord(saved.colony) || !Array.isArray(saved.colony.people)) return saved;
+  const starters = createColony(1).people;
+  const people = saved.colony.people.map((person: Record<string, unknown>) => ({
+    ...starters.find(({ id }) => id === person.id),
+    ...person,
+  }));
+  return { ...saved, format: 2, colony: { ...saved.colony, people } };
 }
 
 function isColony(value: unknown): value is Colony {

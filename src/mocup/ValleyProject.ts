@@ -274,7 +274,7 @@ export class ValleyProject extends LitAbstractProject {
         {
           world: this.scene.world,
           field: this.scene.field,
-          inhabitantEntities: this.scene.inhabitantEntities,
+          inhabitantBodies: this.scene.inhabitantBodies,
           stockPiles: this.scene.stockPiles,
           ghost: this.scene.campGhost,
           draftHelper: this.scene.draftHelper,
@@ -305,7 +305,7 @@ export class ValleyProject extends LitAbstractProject {
       this.scene.world,
       this.scene.selectionOutlines,
       colony,
-      colony.people.map((person) => person.id),
+      this.scene.inhabitantBodies.held,
       this.selected,
       this.hovered
     );
@@ -364,7 +364,7 @@ export class ValleyProject extends LitAbstractProject {
       canvas,
       this.scene.world,
       colony.people,
-      this.scene.inhabitantEntities,
+      this.scene.inhabitantBodies.entities,
       this.presentedVisible
     );
   }
@@ -394,7 +394,7 @@ export class ValleyProject extends LitAbstractProject {
       {
         world: this.scene.world,
         field: this.scene.field,
-        inhabitantEntities: this.scene.inhabitantEntities,
+        inhabitantEntities: this.scene.inhabitantBodies.entities,
         animals: this.scene.wildlife.bodies,
       },
       colony,

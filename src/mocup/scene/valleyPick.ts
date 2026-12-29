@@ -42,7 +42,7 @@ export type ProjectedTarget = ScreenPoint & {
 export type PickScene = {
   world: World;
   field: ValleyHeightfield;
-  inhabitantEntities: readonly number[];
+  inhabitantEntities: readonly (number | undefined)[];
   /** Les bêtes là où on les voit : elles suivent de près leur position de jeu. */
   animals?: readonly PickableAnimal[];
 };

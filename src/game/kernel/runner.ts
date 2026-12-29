@@ -22,7 +22,8 @@ import { returnAnimals, stepHunting } from '../systems/hunting';
 import { announceDueEvents, applyEventChoice, openYear, pendingDilemma } from '../systems/events';
 import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../systems/needs';
 import { growVegetation } from '../systems/vegetation';
-import { springBirth, tickOutcome } from '../systems/outcome';
+import { turnOfYear } from '../systems/lineage';
+import { tickOutcome } from '../systems/outcome';
 import {
   burnFire,
   consumeFood,
@@ -160,7 +161,11 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     next = returnAnimals(regrowNodes({ ...next, day: before.day + step + 1 }));
     const season = seasonForDay(next.day);
     if (season !== previousSeason) next = refreshSeasonalNodes(next, season);
-    if (yearOf(next.day) !== yearOf(before.day + step)) next = openYear(next);
+    if (yearOf(next.day) !== yearOf(before.day + step)) {
+      const eve = next;
+      next = pauseOnDeath(eve, turnOfYear(openYear(eve), queue.emit));
+      emitDeaths(eve, next, queue.emit);
+    }
     next = growVegetation(next, queue.emit);
     next = tickOutcome(next);
     next = announceDueEvents(next, queue.emit);
@@ -178,7 +183,7 @@ export function createPlayedColony(seed: number): Colony {
   return refreshSeasonalNodes(announceDueEvents(createColony(seed), queue.emit), 'lateSummer');
 }
 
-export { springBirth, tickOutcome };
+export { tickOutcome };
 
 type Emit = (event: DomainEvent) => void;
 

@@ -55,6 +55,15 @@ describe('saved game', () => {
     expect(readGame(storage)).toEqual({ status: 'none' });
   });
 
+  it('goes on with a game saved before people had a birth year', () => {
+    const { storage, saved } = savedRun();
+    const people = saved.colony.people.map(({ sex: _sex, bornYear: _year, parents: _parents, ...person }) => person);
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 1, colony: { ...saved.colony, people } }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony).toEqual(saved.colony);
+  });
+
   it('refuses a save from an unknown format, without erasing it', () => {
     const { storage, saved } = savedRun();
     storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: SAVE_FORMAT + 1 }));

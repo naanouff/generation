@@ -14,6 +14,8 @@ import { ANIMAL_DEFS, type AnimalKind } from '../game/model/animals';
 import { structureDef } from '../game/model/structures';
 import { selectHarvestTarget } from '../game/systems/harvesting';
 import { selectPrey } from '../game/systems/hunting';
+import type { InhabitantBody } from '../mocup/layout';
+import { bodyOf } from './inhabitantBody';
 import { animalPose, animalStop, type AnimalPose } from '../game/systems/wildlife';
 
 /** Le chasseur bande son arc dans les dernières heures de piste : le temps d’un tir animé. */
@@ -37,6 +39,7 @@ export type PersonIntent =
 
 export type PersonView = {
   id: string;
+  body: InhabitantBody;
   visible: boolean;
   job: Job | null;
   hutIndex: number | null;
@@ -104,6 +107,7 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
   if (!person.alive) {
     return {
       id: person.id,
+      body: bodyOf(person),
       visible: false,
       job: null,
       hutIndex: null,
@@ -116,6 +120,7 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
   if (!work) {
     return {
       id: person.id,
+      body: bodyOf(person),
       visible: true,
       job: person.job,
       hutIndex,
@@ -128,6 +133,7 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
   if (person.job) {
     return {
       id: person.id,
+      body: bodyOf(person),
       visible: true,
       job: person.job,
       hutIndex,
@@ -139,6 +145,7 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
   }
   return {
     id: person.id,
+    body: bodyOf(person),
     visible: true,
     job: null,
     hutIndex,

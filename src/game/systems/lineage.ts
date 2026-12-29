@@ -1,0 +1,82 @@
+import { BALANCE, CAMP_NAMES } from '../balance';
+import { yearOf } from '../clock';
+import { createPerson, livingPeople, syncJobs, type Colony, type Person, type Sex } from '../colony';
+import type { EventSink } from '../kernel/events';
+import { resolveModifiers } from '../kernel/modifiers';
+import { AGE_CLASS_DEFS, ageAfter, ELDER_FROM_YEARS } from '../model/inhabitants';
+import { rollFor } from '../rng';
+import { totalRations } from './needs';
+
+/** Au printemps, chacun prend une année, les plus vieux s’éteignent, puis les enfants naissent. */
+export function turnOfYear(colony: Colony, emit: EventSink['emit'] = () => undefined): Colony {
+  const year = yearOf(colony.day);
+  const people = colony.people.map((person) => {
+    if (!person.alive) return person;
+    const years = year - person.bornYear;
+    if (years >= ELDER_FROM_YEARS + elderYears(colony.seed, person.id)) return { ...person, alive: false };
+    const age = ageAfter(years);
+    if (age === person.age) return person;
+    emit({ type: 'personGrew', personId: person.id, age, day: colony.day });
+    return { ...person, age };
+  });
+  return welcomeChildren(syncJobs({ ...colony, people }), emit);
+}
+
+/** Un couple réunit une femme et un homme adultes, jamais de la même famille proche. */
+export function couplesOf(colony: Colony): Array<[Person, Person]> {
+  const adults = livingPeople(colony).filter((person) => AGE_CLASS_DEFS[person.age].reproducesInSpring);
+  const taken = new Set<string>();
+  return adults
+    .filter((person) => person.sex === 'woman')
+    .flatMap((woman): Array<[Person, Person]> => {
+      const man = adults.find((other) => other.sex === 'man' && !taken.has(other.id) && !closeKin(woman, other));
+      if (!man) return [];
+      taken.add(man.id);
+      return [[woman, man]];
+    });
+}
+
+function welcomeChildren(colony: Colony, emit: EventSink['emit']): Colony {
+  let next = colony;
+  for (const [mother, father] of couplesOf(colony)) {
+    const roomLeft = resolveModifiers(next).housingPlaces > livingPeople(next).length;
+    if (!roomLeft || totalRations(next) < BALANCE.birthRations) break;
+    const id = `born:${next.people.length}`;
+    const sex: Sex = rollFor(next.seed, `${id}:sex`) < 0.5 ? 'woman' : 'man';
+    const child = createPerson({
+      id,
+      name: freeName(next, id, sex),
+      sex,
+      age: 'child',
+      bornYear: yearOf(next.day),
+      parents: { mother: mother.id, father: father.id },
+    });
+    next = { ...next, people: [...next.people, child] };
+    emit({ type: 'personBorn', personId: id, day: next.day });
+  }
+  return next;
+}
+
+/** Quand tous les prénoms ont servi, un enfant porte celui d’un mort. */
+function freeName(colony: Colony, id: string, sex: Sex): string {
+  const names: readonly string[] = CAMP_NAMES[sex];
+  const without = (people: readonly Person[]): string[] =>
+    names.filter((name) => !people.some((person) => person.name === name));
+  const choice = [without(colony.people), without(livingPeople(colony)), names].find((list) => list.length > 0)!;
+  return choice[Math.floor(rollFor(colony.seed, `${id}:name`) * choice.length)]!;
+}
+
+function closeKin(one: Person, other: Person): boolean {
+  const isParent = (parent: Person, child: Person): boolean =>
+    child.parents !== null && (child.parents.mother === parent.id || child.parents.father === parent.id);
+  const siblings =
+    one.parents !== null &&
+    other.parents !== null &&
+    (one.parents.mother === other.parents.mother || one.parents.father === other.parents.father);
+  return siblings || isParent(one, other) || isParent(other, one);
+}
+
+function elderYears(seed: number, id: string): number {
+  const { elderYearsMin: min, elderYearsMax: max } = BALANCE;
+  return min + Math.floor(rollFor(seed, `${id}:elder`) * (max - min + 1));
+}

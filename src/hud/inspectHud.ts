@@ -1,16 +1,11 @@
 import type { GameCommand } from '../game/step';
 import { JOB_LABELS } from '../gameView/jobLabels';
 import { freeWorkersLabel, type JobStaffing } from '../gameView/jobStaffing';
+import { ageLabel } from '../gameView/peopleLabels';
 import type { InspectView, SelectionTarget } from '../gameView/selection';
 import { structureLabel } from '../gameView/structureLabels';
 import { iconMarkup } from './icons';
 import { siteCancelCommand } from './draftHud';
-
-const AGE_LABELS = {
-  adult: 'adulte',
-  adolescent: 'adolescent',
-  child: 'enfant',
-} as const;
 
 const GAIT_LABELS = {
   graze: 'Broute',
@@ -58,7 +53,7 @@ export function inspectLines(view: InspectView): string[] {
   if (view.kind === 'agent') {
     const job = view.job ? JOB_LABELS[view.job] : 'camp';
     return [
-      `${AGE_LABELS[view.age]} · ${job}`,
+      `${ageLabel(view)} · ${job}`,
       `Faim ${Math.round(view.hunger)} · Soif ${Math.round(view.thirst)} · Froid ${Math.round(view.cold)} · Santé ${Math.round(view.health)}`,
       `Ressenti ${Math.round(view.feltTempC)} °C`,
     ];

@@ -4,7 +4,6 @@ import type { GroundPoint } from './jobPosts';
 import { nightStay, sleepSpot } from './hutStay';
 import { campWorkSpot } from '../mocup/blockout/valleyNavMesh';
 import type { InhabitantDrive } from '../mocup/navRuntime';
-import { CAMP } from '../mocup/layout';
 import { characterScaleForModel } from '../mocup/blockout/inhabitantModels';
 import { sampleValleyHeight, type ValleyHeightfield } from '../mocup/blockout/valleyHeight';
 import { archerFacing, hunterSpot } from './hunterStance';
@@ -15,7 +14,7 @@ import { showInhabitantTool, toolFor } from '../mocup/blockout/inhabitantTools';
 export type ValleyPresentationHandles = {
   world: World;
   field: ValleyHeightfield;
-  inhabitantEntities: readonly number[];
+  inhabitantEntities: readonly (number | undefined)[];
   ghost: {
     setSites: (sites: ColonyView['sites']) => void;
     setDraft: (
@@ -42,15 +41,16 @@ export function applyValleyPresentation(
   view.people.forEach((person, index) => {
     const entity = handles.inhabitantEntities[index];
     if (entity === undefined) {
+      handles.indoor.delete(person.id);
       visible.push(false);
       return;
     }
-    const scale = characterScaleForModel(CAMP.inhabitants[index]!.body);
+    const scale = characterScaleForModel(person.body);
     if (!person.visible) {
       handles.indoor.delete(person.id);
       setEntityVisible(handles.world, entity, false, scale);
-      drives.set(entity, hiddenDrive(person, index));
-      showDriveTool(handles.world, entity, hiddenDrive(person, index));
+      drives.set(entity, hiddenDrive(person));
+      showDriveTool(handles.world, entity, hiddenDrive(person));
       visible.push(false);
       return;
     }
@@ -87,13 +87,13 @@ export function applyValleyPresentation(
     setEntityVisible(handles.world, entity, shown, scale);
     visible.push(shown);
     if (!shown) {
-      const hidden = hiddenDrive(person, index);
+      const hidden = hiddenDrive(person);
       drives.set(entity, hidden);
       showDriveTool(handles.world, entity, hidden);
       return;
     }
     if (person.intent.kind === 'wander') {
-      const drive = liveDrive(handles, person, index, null, true);
+      const drive = liveDrive(handles, person, null, true);
       drives.set(entity, drive);
       showDriveTool(handles.world, entity, drive);
       return;
@@ -103,7 +103,6 @@ export function applyValleyPresentation(
     const drive = liveDrive(
       handles,
       person,
-      index,
       [point.x, sampleValleyHeight(handles.field, point.x, point.z), point.z],
       false
     );
@@ -131,8 +130,7 @@ function showDriveTool(world: World, entity: number, drive: InhabitantDrive): vo
 }
 
 function hiddenDrive(
-  person: ColonyView['people'][number],
-  index: number
+  person: ColonyView['people'][number]
 ): InhabitantDrive {
   return {
     visible: false,
@@ -140,7 +138,7 @@ function hiddenDrive(
     wander: false,
     workClip: null,
     health: person.health,
-    body: CAMP.inhabitants[index]?.body,
+    body: person.body,
     job: person.job,
     activity: person.activity,
   };
@@ -149,7 +147,6 @@ function hiddenDrive(
 function liveDrive(
   handles: ValleyPresentationHandles,
   person: ColonyView['people'][number],
-  index: number,
   destination: [number, number, number] | null,
   wander: boolean
 ): InhabitantDrive {
@@ -166,7 +163,7 @@ function liveDrive(
       onSite: person.intent.kind === 'site',
     }),
     health: person.health,
-    body: CAMP.inhabitants[index]?.body,
+    body: person.body,
     job: person.job,
     activity: person.activity,
   };
