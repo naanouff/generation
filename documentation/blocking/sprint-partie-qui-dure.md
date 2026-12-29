@@ -1,6 +1,6 @@
 # Sprint — La partie qui dure (`PQD`)
 
-**Statut :** ouvert, `PQD-0` à `PQD-5` livrés, `PQD-6` à suivre  
+**Statut :** ouvert, `PQD-0` à `PQD-6` livrés, `PQD-7` à suivre  
 **Date :** 2026-12-29  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 1
@@ -34,7 +34,7 @@ Dans cet ordre. Chaque palier laisse le jeu jouable.
 | `PQD-3` Naissances et âges, **livré** | Un enfant entre au camp au printemps. Il grandit, travaille, vieillit, meurt | Un enfant du camp prend un poste |
 | `PQD-4` Corps à l’écran, **livré** | Un corps apparaît à la naissance et change avec l’âge. Fin de la liste fixe du chargement | Sept habitants sont visibles, chacun à son âge |
 | `PQD-5` Lignée, **livré** | Parents connus, descendance d’Awa et Tor sur la fiche. Pas d’enfant entre parents proches | La fiche d’un enfant nomme ses parents |
-| `PQD-6` Compte de la vallée | Arbres coupés et repoussés, bêtes tuées et revenues, comptés dès le premier jour. Rien à l’écran, une ligne au journal en fin d’année | Le compte survit à une sauvegarde |
+| `PQD-6` Compte de la vallée, **livré** | Arbres coupés et repoussés, bêtes tuées et revenues, comptés dès le premier jour. Rien à l’écran, une ligne au journal en fin d’année | Le compte survit à une sauvegarde |
 | `PQD-7` Fin racontée | Famine ou lignée éteinte : un court texte dit ce qui s’est passé, avec les noms | Aucune fin n’affiche « gagné » au printemps |
 | `PQD-8` Partie de l’auteur | Trois années jouées, notes au journal | L’auteur a envie d’une quatrième |
 
@@ -121,6 +121,25 @@ Le journal écrit les naissances avec les mêmes mots. Le format de sauvegarde n
 
 Contrôlé dans le jeu avec trois générations, venues d’une sauvegarde préparée à la main. Sans accueil, une vraie partie s’arrête à la deuxième.
 
+## Compte de la vallée : ce qui est livré
+
+- Cinq nombres par année, depuis le premier jour : arbres coupés, nouvelles pousses, arbres morts de vieillesse, bêtes tuées, bêtes revenues. Code : [`valleyTally.ts`](../../src/game/systems/valleyTally.ts).
+- Un arbre compte quand il tombe, pas pendant la coupe. Le bois mort, les carottes et les champignons ne comptent pas.
+- Un test vérifie que ces nombres expliquent chaque arbre et chaque bête après deux années.
+- Rien à l’écran. Le journal écrit une ligne en fin d’année : « Vallée, an 2 : 5 arbres coupés, 10 nouvelles pousses, 3 morts de vieillesse ; 2 bêtes tuées, 2 revenues ».
+- `SAVE_FORMAT` passe à 3. Une partie plus ancienne se poursuit, mais son compte part de la reprise : le passé reste inconnu.
+
+**Simulation, 20 graines, huit années, un joueur qui couvre les besoins.** Moyennes par année ; 46 arbres vivants et 12 bêtes au départ.
+
+| Année | Coupés | Pousses | Morts | Arbres vivants à la fin | Bêtes tuées | Revenues |
+| ----- | ------ | ------- | ----- | ----------------------- | ----------- | -------- |
+| An 1 | 4,9 | 2,5 | 4,7 | 40 | 4,1 | 1,1 |
+| An 3 | 8,3 | 11,9 | 4,3 | 41 | 3,5 | 4,3 |
+| An 5 | 5,5 | 10,1 | 4,5 | 42 | 4,0 | 4,0 |
+| An 8 | 5,0 | 9,9 | 3,9 | 42 | 5,5 | 6,5 |
+
+Un petit camp n’use pas la vallée : la forêt reste stable dès l’an 2. Le seuil que la vallée peut absorber n’est pas fixé. Il viendra avec un camp plus grand.
+
 ## Sauvegarde
 
 - Une seule partie enregistrée, dans le navigateur. Une nouvelle partie demande confirmation avant de l’effacer.
@@ -133,7 +152,7 @@ Contrôlé dans le jeu avec trois générations, venues d’une sauvegarde prép
 - Si le navigateur refuse d’écrire, une alerte le dit dans le journal.
 - À la reprise, chacun repart du camp et rejoint sa place quand le temps reprend. La place exacte n’est pas enregistrée.
 
-Code : `src/gameView/savedGame.ts`, `src/hud/resumeChoice.ts`. `SAVE_FORMAT` vaut 2 depuis les naissances. Un palier qui ajoute un champ à l’état l’augmente, et décide de convertir ou de refuser.
+Code : `src/gameView/savedGame.ts`, `src/hud/resumeChoice.ts`. `SAVE_FORMAT` vaut 3 depuis le compte de la vallée. Les formats 1 et 2 sont convertis. Un palier qui ajoute un champ à l’état l’augmente, et décide de convertir ou de refuser.
 
 ## TDD
 

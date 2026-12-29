@@ -25,7 +25,7 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 
 | Ère | Lignes | Existe | Partiel | À faire | Moteurs restants | Extensions | Contenus | Gros |
 | --- | ------ | ------ | ------- | ------- | ---------------- | ---------- | -------- | ---- |
-| Socle commun | 24 | 11 | 3 | 10 | 11 | 2 | 0 | 4 |
+| Socle commun | 24 | 11 | 4 | 9 | 11 | 2 | 0 | 4 |
 | Néolithique | 25 | 11 | 4 | 10 | 1 | 10 | 3 | 1 |
 | Village agricole | 15 | 0 | 0 | 15 | 5 | 4 | 6 | 3 |
 | Âge des métaux | 13 | 0 | 0 | 13 | 2 | 5 | 6 | 1 |
@@ -39,7 +39,7 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 | Voie : pétrole | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : plasma | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : atome | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **157** | **22** | **8** | **127** | **35** | **42** | **58** | **19** |
+| **Total** | **157** | **22** | **9** | **126** | **35** | **42** | **58** | **19** |
 
 « Moteurs restants », « Extensions », « Contenus » et « Gros » ne comptent que ce qui n’existe pas encore.
 
@@ -128,7 +128,7 @@ Ce qui porte toutes les ères. Rien d’autre ne tient sans les lignes de priori
 | `SO-19` | Bonus d’ère en trois étapes | Avancer, échouer, recommencer dans l’ère, garder l’effet | Les neuf bonus | Moteur | `SO-14` | Moyen | 2 | **À faire** |
 | `SO-20` | Ruines et réemploi | Un ouvrage remplacé reste, se voit et rend une part de sa matière | Toutes les ères | Moteur | `SN-03` | Moyen | 1 | **À faire** |
 | `SO-21` | Paliers de bâtiment | Améliorer sur place : isolation, taille, rendement | Logements et ateliers | Extension | `SN-03`, `SO-14` | Moyen | 2 | **À faire** |
-| `SO-22` | Compte de la vallée | Coupes, gibier, sol et eau, comparés à ce que la vallée peut absorber. Compte dès le premier jour | Vallée intacte, crises | Moteur | `SN-04` | Moyen | 1 | **À faire** |
+| `SO-22` | Compte de la vallée | Coupes, gibier, sol et eau, comparés à ce que la vallée peut absorber. Compte dès le premier jour | Vallée intacte, crises | Moteur | `SN-04` | Moyen | 1 | **Partiel** |
 | `SO-23` | Générateur de vallées | Une graine remplit la description. Une vallée injouable est écartée | Une partie, une vallée | Moteur | `SO-02`, `SO-13` | Gros | 2 | **À faire** |
 | `SO-24` | Son | Ambiances, travail, alertes, musique rare | Toutes les ères | Moteur | — | Moyen | 2 | **À faire** |
 

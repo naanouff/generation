@@ -208,7 +208,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
 | P0 | Greybox jouable des systèmes de base, rendu w3dts | spécifié en cinq lots — [etape-4.md](etape-4.md) |
-| P0 | Années qui continuent, sauvegarde, naissances, âges, lignée | sprint `PQD` en cours ; sauvegarde, années, naissances, âges et lignée livrés — [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md) |
+| P0 | Années qui continuent, sauvegarde, naissances, âges, lignée | sprint `PQD` en cours ; sauvegarde, années, naissances, âges, lignée et compte de la vallée livrés — [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md) |
 | P0 | Essai de foule : 40, puis 300 silhouettes | `PQD-F`, pendant le lot 1 |
 | P2 | Exporter une partie dans un fichier | plus tard |
 | P1 | Caméra, timings, UI fonctionnelle | au fil des lots |

@@ -2677,6 +2677,12 @@ Il manque un corps d’ancien : il garde le corps adulte.
 
 `PQD-5` : la fiche d’un habitant nomme ses parents, ses enfants, et dit s’il descend d’Awa et Tor. Un enfant mort reste nommé.
 
+## 2026-12-29 — La vallée tient ses comptes
+
+`PQD-6` : arbres coupés, pousses, arbres morts, bêtes tuées et revenues, comptés par année depuis le premier jour. Une ligne au journal en fin d’année, rien à l’écran. Le compte se garde avec la partie.
+
+Constat de simulation : un petit camp n’use pas la vallée. Reste à fixer ce qu’elle peut absorber, puis à compter le sol et l’eau.
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte, lot 1 en cours : la partie se reprend, passe les années, des enfants grandissent au camp et leur famille se lit sur la fiche. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte, lot 1 en cours : la partie se reprend, passe les années, des enfants grandissent au camp et la vallée tient ses comptes. La vallée s’ouvre avec `pnpm dev`.
