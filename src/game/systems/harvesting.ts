@@ -8,9 +8,10 @@ import {
   type ResourceNodeInstance,
 } from '../model/resourceNodes';
 import { createValleyResourceNodes } from '../model/valleyNodesPreset';
-import { plantLife } from '../model/plants';
+import { isTree, plantLife } from '../model/plants';
 import { resolveModifiers } from '../kernel/modifiers';
 import { workYield } from './needs';
+import { countInValley } from './valleyTally';
 
 /** Le camp épuise sa rive avant de traverser, sauf ordre du joueur. */
 const FAR_BANK_DETOUR = 100;
@@ -44,7 +45,7 @@ export function harvestNode(colony: Colony, nodeId: string, amount: number): Col
   const stocked = addStock(colony, def.resource, taken);
   if (remaining === 0 && (def.regrowth === 'none' || def.regrowth.hideWhenEmpty)) {
     return {
-      ...stocked,
+      ...(isTree(node.kind) && node.diedOn === null ? countInValley(stocked, 'treesFelled') : stocked),
       resourceNodes: stocked.resourceNodes.filter((entry) => entry.id !== nodeId),
       priorityNodeId: stocked.priorityNodeId === nodeId ? null : stocked.priorityNodeId,
     };

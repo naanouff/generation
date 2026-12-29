@@ -4,6 +4,7 @@ import { createInitialStructures } from './colonyState';
 import { AGE_CLASS_DEFS, JOBS, type AgeClass, type Job, type Sex } from './model/inhabitants';
 import type { Stocks } from './model/resources';
 import type { StructureInstance } from './model/campPreset';
+import type { ValleyYear } from './systems/valleyTally';
 import type { ResourceNodeInstance } from './model/resourceNodes';
 import { createValleyAnimals, type AnimalInstance } from './model/animals';
 import { createValleyResourceNodes } from './model/valleyNodesPreset';
@@ -73,6 +74,8 @@ export type Colony = {
   priorityNodeId: string | null;
   animals: AnimalInstance[];
   hunt: Hunt | null;
+  /** Le compte de la vallée, par année, depuis le premier jour. */
+  valley: Record<number, ValleyYear>;
   assignments: Assignments;
   coldSnap: ColdSnapState;
   events: Record<string, EventRuntime>;
@@ -102,6 +105,7 @@ export function createColony(seed: number): Colony {
     priorityNodeId: null,
     animals: createValleyAnimals(),
     hunt: null,
+    valley: {},
     assignments: emptyAssignments(),
     coldSnap: {
       startDay: 0,

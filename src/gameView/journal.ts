@@ -1,4 +1,4 @@
-import { seasonForDay, isWorkHour } from '../game/clock';
+import { seasonForDay, isWorkHour, yearOf } from '../game/clock';
 import { JOBS, stocksOf, storageCapacityOf, fireOf, type AgeClass, type Colony, type HealthCause, type Job, type Person } from '../game/colony';
 import type { DomainEvent, StockReason, VegetationChange } from '../game/kernel/events';
 import type { GameCommand } from '../game/kernel/system';
@@ -11,6 +11,7 @@ import { EVENT_DEFS } from '../game/systems/events';
 import { deathCause, mainHealthCause } from '../game/systems/needs';
 import { placementTerrain, validateStructurePlacement } from '../game/systems/placement';
 import { feltTempC } from '../game/systems/thermal';
+import { valleyYear } from '../game/systems/valleyTally';
 import { JOB_LABELS } from './jobLabels';
 import { CAUSE_LABELS, parentsLabel } from './peopleLabels';
 import { RESOURCE_LABELS } from './resourceLabels';
@@ -174,6 +175,10 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
           settled.push(closed);
           days.push(dayFlows(closed));
           tally = openTally(after);
+          const year = yearOf(event.day);
+          if (yearOf(event.day + 1) !== year) {
+            entries.push({ day: event.day, hour: 24, kind: 'info', text: valleyLine(after, year), details: [] });
+          }
           const season = seasonForDay(event.day + 1);
           if (season !== seasonForDay(event.day)) add(after, 'info', `Saison : ${seasonAndYear(event.day + 1)}`);
         }
@@ -420,6 +425,21 @@ function personDay(person: Person, tally: DayTally): string {
     `froid ${Math.round(person.cold)}`,
     ...(felt ? [`ressenti ${degrees(felt)}`] : []),
   ].join(' · ');
+}
+
+function valleyLine(colony: Colony, year: number): string {
+  const { treesFelled, treesSprouted, treesDied, gameKilled, gameReturned } = valleyYear(colony, year);
+  const trees = [
+    counted(treesFelled, 'arbre coupé', 'arbres coupés'),
+    counted(treesSprouted, 'nouvelle pousse', 'nouvelles pousses'),
+    counted(treesDied, 'mort de vieillesse', 'morts de vieillesse'),
+  ];
+  const game = [counted(gameKilled, 'bête tuée', 'bêtes tuées'), counted(gameReturned, 'revenue', 'revenues')];
+  return `Vallée, an ${year} : ${trees.join(', ')} ; ${game.join(', ')}`;
+}
+
+function counted(count: number, one: string, many: string): string {
+  return `${count} ${count > 1 ? many : one}`;
 }
 
 function birthLine(colony: Colony, id: string): string {

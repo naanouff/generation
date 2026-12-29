@@ -57,11 +57,30 @@ describe('saved game', () => {
 
   it('goes on with a game saved before people had a birth year', () => {
     const { storage, saved } = savedRun();
-    const people = saved.colony.people.map(({ sex: _sex, bornYear: _year, parents: _parents, ...person }) => person);
-    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 1, colony: { ...saved.colony, people } }));
+    const { valley: _valley, ...colony } = saved.colony;
+    const people = colony.people.map(({ sex: _sex, bornYear: _year, parents: _parents, ...person }) => person);
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 1, colony: { ...colony, people } }));
     const read = readGame(storage);
     if (read.status !== 'ready') throw new Error(read.status);
-    expect(read.colony).toEqual(saved.colony);
+    expect(read.colony).toEqual({ ...saved.colony, valley: {} });
+  });
+
+  it('goes on with a game saved before the valley was counted', () => {
+    const { storage, saved } = savedRun();
+    const { valley: _valley, ...colony } = saved.colony;
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 2, colony }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony).toEqual({ ...colony, valley: {} });
+  });
+
+  it('keeps the valley tally in the save', () => {
+    const { storage, saved } = savedRun();
+    const valley = { 1: { treesFelled: 2, treesSprouted: 1, treesDied: 0, gameKilled: 3, gameReturned: 1 } };
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, colony: { ...saved.colony, valley } }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.valley).toEqual(valley);
   });
 
   it('refuses a save from an unknown format, without erasing it', () => {
@@ -81,6 +100,7 @@ describe('saved game', () => {
     ['a building nowhere', (saved) => withFirst(saved, 'structures', { position: null })],
     ['an unknown plant', (saved) => withFirst(saved, 'resourceNodes', { kind: 'cactus' })],
     ['an unknown animal', (saved) => withFirst(saved, 'animals', { kind: 'dragon' })],
+    ['a tally without its trees', (saved) => ({ ...saved, colony: { ...saved.colony, valley: { 1: { gameKilled: 1 } } } })],
     ['no journal', (saved) => ({ ...saved, journal: undefined })],
     ['a journal without its day', (saved) => ({ ...saved, journal: { ...saved.journal, tally: undefined } })],
   ])('refuses a damaged save: %s', (_name, damage) => {

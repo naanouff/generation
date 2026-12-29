@@ -2,10 +2,11 @@ import { BALANCE } from '../balance';
 import { firstDayOfYear, seasonForDay, yearOf } from '../clock';
 import type { Colony } from '../colony';
 import type { EventSink, VegetationChange } from '../kernel/events';
-import { growthRate, plantLife } from '../model/plants';
+import { growthRate, isTree, plantLife } from '../model/plants';
 import { resourceNodeDef, type ResourceNodeInstance, type ResourceNodeKind } from '../model/resourceNodes';
 import { createValleyResourceNodes } from '../model/valleyNodesPreset';
 import { rollFor } from '../rng';
+import { countInValley } from './valleyTally';
 
 /** Un jour de vie végétale : ce qui pousse, ce qui meurt, ce qui tombe, ce qui germe. */
 export function growVegetation(colony: Colony, emit: EventSink['emit'] = () => undefined): Colony {
@@ -40,7 +41,10 @@ export function growVegetation(colony: Colony, emit: EventSink['emit'] = () => u
   const sprouts = rate > 0 ? sproutsOf(colony) : [];
   for (const sprout of sprouts) note(sprout.kind, 'sprouted');
   for (const entry of tally.values()) emit({ type: 'vegetationChanged', ...entry, day: colony.day });
-  return { ...colony, resourceNodes: [...living, ...sprouts] };
+  const trees = (change: VegetationChange): number =>
+    [...tally.values()].reduce((sum, entry) => sum + (entry.change === change && isTree(entry.kind) ? entry.count : 0), 0);
+  const next = countInValley({ ...colony, resourceNodes: [...living, ...sprouts] }, 'treesSprouted', trees('sprouted'));
+  return countInValley(next, 'treesDied', trees('died'));
 }
 
 function grown(node: ResourceNodeInstance, step: number): ResourceNodeInstance {

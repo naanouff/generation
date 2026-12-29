@@ -3,10 +3,11 @@ import { createColony, type Colony } from '../game/colony';
 import { ANIMAL_DEFS } from '../game/model/animals';
 import { RESOURCE_NODE_DEFS } from '../game/model/resourceNodes';
 import { structureDef } from '../game/model/structures';
+import { EMPTY_VALLEY_YEAR } from '../game/systems/valleyTally';
 import type { Journal, JournalState } from './journal';
 
 /** À augmenter dès qu’une partie d’hier ne se lirait plus telle quelle. */
-export const SAVE_FORMAT = 2;
+export const SAVE_FORMAT = 3;
 export const SAVE_KEY = 'tison.save';
 
 type SaveStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -64,8 +65,18 @@ export function hasBegun(colony: Colony, journal: Journal): boolean {
   return colony.day > 1 || colony.hour > BALANCE.startHour || journal.entries.length > 1;
 }
 
-/** Format 1 : Awa et Tor seuls, sans sexe, année de naissance ni parents. */
 function upgraded(saved: unknown): unknown {
+  return withValley(withFamilies(saved));
+}
+
+/** Format 2 : la vallée n’était pas comptée. Le compte part de la reprise, le passé reste inconnu. */
+function withValley(saved: unknown): unknown {
+  if (!isRecord(saved) || saved.format !== 2 || !isRecord(saved.colony)) return saved;
+  return { ...saved, format: 3, colony: { ...saved.colony, valley: {} } };
+}
+
+/** Format 1 : Awa et Tor seuls, sans sexe, année de naissance ni parents. */
+function withFamilies(saved: unknown): unknown {
   if (!isRecord(saved) || saved.format !== 1 || !isRecord(saved.colony) || !Array.isArray(saved.colony.people)) return saved;
   const starters = createColony(1).people;
   const people = saved.colony.people.map((person: Record<string, unknown>) => ({
@@ -80,6 +91,7 @@ function isColony(value: unknown): value is Colony {
   const model = createColony(value.seed);
   return (
     hasShapeOf(value, model) &&
+    everyItem(Object.values(value.valley as object), (year) => hasShapeOf(year, EMPTY_VALLEY_YEAR)) &&
     everyItem(value.people, (person) => hasShapeOf(person, model.people[0]!)) &&
     everyItem(
       value.structures,
