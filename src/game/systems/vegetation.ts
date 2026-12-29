@@ -1,11 +1,11 @@
 import { BALANCE } from '../balance';
-import { seasonForDay } from '../clock';
+import { firstDayOfYear, seasonForDay, yearOf } from '../clock';
 import type { Colony } from '../colony';
 import type { EventSink, VegetationChange } from '../kernel/events';
 import { growthRate, plantLife } from '../model/plants';
 import { resourceNodeDef, type ResourceNodeInstance, type ResourceNodeKind } from '../model/resourceNodes';
 import { createValleyResourceNodes } from '../model/valleyNodesPreset';
-import { createRng, nextRng } from '../rng';
+import { rollFor } from '../rng';
 
 /** Un jour de vie végétale : ce qui pousse, ce qui meurt, ce qui tombe, ce qui germe. */
 export function growVegetation(colony: Colony, emit: EventSink['emit'] = () => undefined): Colony {
@@ -30,7 +30,7 @@ export function growVegetation(colony: Colony, emit: EventSink['emit'] = () => u
       return [{ ...node, diedOn: colony.day }];
     }
     if (node.growth >= 1) {
-      if (deathDay(colony.seed, node.id, plant.deathChance) !== colony.day) return [node];
+      if (deathDay(colony.seed, node.id, plant.deathChance, yearOf(colony.day)) !== colony.day) return [node];
       note(node.kind, 'died');
       return [{ ...node, diedOn: colony.day, remaining: node.remaining * BALANCE.deadTreeWood }];
     }
@@ -55,7 +55,7 @@ function sproutsOf(colony: Colony): ResourceNodeInstance[] {
   const present = new Set(colony.resourceNodes.map((node) => node.id));
   return createValleyResourceNodes()
     .filter((node) => plantLife(node.kind)?.resprouts && !present.has(node.id))
-    .filter((node) => roll(colony.seed, `${node.id}:${colony.day}`) < BALANCE.sproutChance)
+    .filter((node) => rollFor(colony.seed, `${node.id}:${colony.day}`) < BALANCE.sproutChance)
     .filter((node) => !builtOver(colony, node))
     .map((node) => ({
       ...node,
@@ -71,15 +71,11 @@ function builtOver(colony: Colony, node: ResourceNodeInstance): boolean {
   );
 }
 
-/** Le jour où un vieil arbre meurt, ou null s’il passe la partie. */
-export function deathDay(seed: number, id: string, chance: number): number | null {
-  if (roll(seed, `${id}:life`) >= chance) return null;
-  const span = BALANCE.lastTreeDeathDay - BALANCE.firstTreeDeathDay + 1;
-  return BALANCE.firstTreeDeathDay + Math.floor(roll(seed, `${id}:death`) * span);
-}
-
-function roll(seed: number, key: string): number {
-  let hash = 2166136261 ^ seed;
-  for (let index = 0; index < key.length; index += 1) hash = Math.imul(hash ^ key.charCodeAt(index), 16777619);
-  return nextRng(createRng(hash >>> 0)).value;
+/** Le jour où un vieil arbre meurt cette année-là, ou null s’il la passe. */
+export function deathDay(seed: number, id: string, chance: number, year = 1): number | null {
+  const key = year === 1 ? id : `${id}:${year}`;
+  if (rollFor(seed, `${key}:life`) >= chance) return null;
+  const first = year === 1 ? BALANCE.firstTreeDeathDay : firstDayOfYear(year);
+  const last = year === 1 ? BALANCE.lastTreeDeathDay : firstDayOfYear(year + 1) - 1;
+  return first + Math.floor(rollFor(seed, `${key}:death`) * (last - first + 1));
 }

@@ -64,7 +64,7 @@ export function stepHarvesting(colony: Colony, workDayFraction: number): Colony 
   let next = colony;
   const snow = season === 'winter' || modifiers.weatherOverride === 'snow';
   next = harvestJob(next, 'wood', (snow ? BALANCE.woodYieldSnow : BALANCE.woodYield) * jobYield(next, 'wood') * workDayFraction, season);
-  next = harvestJob(next, 'gathering', gatherDaily(season) * jobYield(next, 'gathering') * workDayFraction, season);
+  next = harvestJob(next, 'gathering', gatheringYield(season) * jobYield(next, 'gathering') * workDayFraction, season);
   next = harvestJob(next, 'stone', (snow ? BALANCE.stoneYieldSnow : BALANCE.stoneYield) * jobYield(next, 'stone') * workDayFraction, season);
   return next;
 }
@@ -133,7 +133,8 @@ function jobYield(colony: Colony, job: Job): number {
     .reduce((sum, person) => sum + workYield(person), 0);
 }
 
-function gatherDaily(season: Season): number {
+export function gatheringYield(season: Season): number {
+  if (season === 'spring') return BALANCE.gatherSpring;
   if (season === 'lateSummer') return BALANCE.gatherSummer;
   if (season === 'autumn') return BALANCE.gatherAutumn;
   return BALANCE.gatherWinter;

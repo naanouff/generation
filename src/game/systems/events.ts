@@ -1,7 +1,8 @@
 import { BALANCE } from '../balance';
+import { seasonStart, yearOf } from '../clock';
 import type { Colony } from '../colony';
 import type { PartialColonyModifiers } from '../kernel/modifiers';
-import { rngInt } from '../rng';
+import { rngInt, rollFor } from '../rng';
 
 export type EventChoiceDef = {
   id: string;
@@ -34,7 +35,7 @@ export const coldSnapEvent: EventDef = {
   announceDay: (colony) => colony.coldSnap.startDay - 1,
   isActive: (colony) =>
     colony.day >= colony.coldSnap.startDay &&
-    colony.day < colony.coldSnap.startDay + BALANCE.coldSnapDays,
+    colony.day < coldSnapEnd(colony),
   contributeModifiers: (colony) => {
     if (!coldSnapEvent.isActive(colony)) {
       return rationContribution(colony);
@@ -166,9 +167,22 @@ export function startColdSnapDay(colony: Colony): number {
   return rngInt(colony.rng, BALANCE.coldSnapFirstDay, BALANCE.coldSnapLastDay).value;
 }
 
+/** Au premier jour d’une année, le coup de froid de l’hiver à venir est tiré et la question se repose. */
+export function openYear(colony: Colony): Colony {
+  const winter = seasonStart(yearOf(colony.day), 'winter')!;
+  const { laterColdSnapFirstOffset: first, laterColdSnapLastOffset: last } = BALANCE;
+  const offset = first + Math.floor(rollFor(colony.seed, `coldSnap:${yearOf(colony.day)}`) * (last - first + 1));
+  return withEventRuntime(colony, 'coldSnap', { startDay: winter + offset, announced: false, choice: null });
+}
+
+/** Le premier jour sans coup de froid. */
+function coldSnapEnd({ coldSnap }: Colony): number {
+  return coldSnap.startDay + (yearOf(coldSnap.startDay) === 1 ? BALANCE.coldSnapDays : BALANCE.laterColdSnapDays);
+}
+
 function rationContribution(colony: Colony): PartialColonyModifiers {
   if (colony.coldSnap.choice !== 'ration' || !colony.coldSnap.announced) return {};
-  if (colony.day >= colony.coldSnap.startDay + BALANCE.coldSnapDays) return {};
+  if (colony.day >= coldSnapEnd(colony)) return {};
   return {
     rationPlan: { intake: BALANCE.rationedIntake, hungerRise: BALANCE.rationHungerRise },
   };

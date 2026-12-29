@@ -18,6 +18,13 @@ export function nextRng(rng: Rng): { rng: Rng; value: number } {
   };
 }
 
+/** Un tirage propre à une clé, le même à chaque fois : il ne fait pas avancer le hasard de la partie. */
+export function rollFor(seed: number, key: string): number {
+  let hash = 2166136261 ^ seed;
+  for (let index = 0; index < key.length; index += 1) hash = Math.imul(hash ^ key.charCodeAt(index), 16777619);
+  return nextRng(createRng(hash >>> 0)).value;
+}
+
 export function rngInt(rng: Rng, min: number, max: number): { rng: Rng; value: number } {
   const rolled = nextRng(rng);
   const span = max - min + 1;

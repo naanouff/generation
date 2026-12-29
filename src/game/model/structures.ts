@@ -96,7 +96,7 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
         lateSummer: BALANCE.fireWoodSummer,
         autumn: BALANCE.fireWoodAutumn,
         winter: BALANCE.fireWoodWinter,
-        spring: BALANCE.fireWoodWinter,
+        spring: BALANCE.fireWoodSpring,
       },
       nightOnlySeasons: ['lateSummer'],
     },

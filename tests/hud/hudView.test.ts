@@ -12,7 +12,7 @@ describe('hud view projection', () => {
 
     expect(view.day).toBe(1);
     expect(view.hourLabel).toBe('07:00');
-    expect(view.seasonLabel).toBe('Fin d’été');
+    expect(view.seasonLabel).toBe('Fin d’été, an 1');
     expect(view.outdoorTempC).toBeGreaterThan(0);
     expect(view.stocks.vegetable).toBe(20);
     expect(view.stocks.stone).toBe(4);

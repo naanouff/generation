@@ -10,7 +10,7 @@ import {
 import { dailyRationNeed } from '../../src/game/needs';
 
 describe('cold snap', () => {
-  it('is announced one day ahead, lasts 3 days, and rationing cuts intake to 0.6 while hunger rises', () => {
+  it('is announced one day ahead, lasts 3 days in the first year, and rationing cuts intake to 0.6 while hunger rises', () => {
     const colony = createColony(7);
     const startDay = startColdSnapDay(colony);
     expect(startDay).toBeGreaterThanOrEqual(18);

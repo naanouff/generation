@@ -1,4 +1,13 @@
-import { daysCrossed, seasonForDay, setClockPaused, setClockSpeed, tickClock, workDayHours, workHoursBetween } from '../clock';
+import {
+  daysCrossed,
+  seasonForDay,
+  setClockPaused,
+  setClockSpeed,
+  tickClock,
+  workDayHours,
+  workHoursBetween,
+  yearOf,
+} from '../clock';
 import {
   changeAssignment,
   createColony,
@@ -10,7 +19,7 @@ import {
 import { advanceConstruction, cancelConstruction, startConstruction } from '../systems/buildings';
 import { refreshSeasonalNodes, regrowNodes, stepHarvesting } from '../systems/harvesting';
 import { returnAnimals, stepHunting } from '../systems/hunting';
-import { announceDueEvents, applyEventChoice, pendingDilemma } from '../systems/events';
+import { announceDueEvents, applyEventChoice, openYear, pendingDilemma } from '../systems/events';
 import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../systems/needs';
 import { growVegetation } from '../systems/vegetation';
 import { springBirth, tickOutcome } from '../systems/outcome';
@@ -151,6 +160,7 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     next = returnAnimals(regrowNodes({ ...next, day: before.day + step + 1 }));
     const season = seasonForDay(next.day);
     if (season !== previousSeason) next = refreshSeasonalNodes(next, season);
+    if (yearOf(next.day) !== yearOf(before.day + step)) next = openYear(next);
     next = growVegetation(next, queue.emit);
     next = tickOutcome(next);
     next = announceDueEvents(next, queue.emit);

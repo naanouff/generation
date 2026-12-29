@@ -1,8 +1,7 @@
-import { seasonForDay } from '../game/clock';
 import { livingPeople } from '../game/colony';
 import { clockLabel } from '../gameView/journal';
 import type { SaveRead } from '../gameView/savedGame';
-import { SEASON_LABELS } from '../gameView/seasonLabels';
+import { seasonAndYear } from '../gameView/seasonLabels';
 
 export type ResumeAnswer = 'resume' | 'new';
 
@@ -12,7 +11,7 @@ export function resumeText(read: SaveRead): string | null {
   if (read.status === 'unreadable') return 'La partie enregistrée ne peut pas être relue par cette version du jeu.';
   const { colony } = read;
   const count = livingPeople(colony).length;
-  const season = SEASON_LABELS[seasonForDay(colony.day)].toLowerCase();
+  const season = seasonAndYear(colony.day).toLowerCase();
   return `Partie en cours : ${season}, jour ${colony.day}, ${clockLabel(colony.hour)}. ${count} habitant${count > 1 ? 's' : ''}.`;
 }
 

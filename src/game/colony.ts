@@ -16,7 +16,7 @@ export type { AgeClass, Job };
 export type { Stocks };
 export type { StructureInstance };
 export type { ResourceNodeInstance };
-export type Outcome = 'playing' | 'won' | 'lost';
+export type Outcome = 'playing' | 'lost';
 export type PauseReason = 'event' | 'death' | null;
 export type ColdSnapChoice = 'ration' | 'hold';
 export type BuildingKind = string;
@@ -72,7 +72,6 @@ export type Colony = {
   coldSnap: ColdSnapState;
   events: Record<string, EventRuntime>;
   outcome: Outcome;
-  birth: boolean;
 };
 
 export function emptyAssignments(): Assignments {
@@ -116,7 +115,6 @@ export function createColony(seed: number): Colony {
     },
     events: {},
     outcome: 'playing',
-    birth: false,
   };
   const startDay = startColdSnapDay(colony);
   return {
@@ -138,13 +136,6 @@ export function livingWorkers(colony: Colony): Person[] {
 
 export function assignedCount(colony: Colony): number {
   return JOBS.reduce((sum, job) => sum + colony.assignments[job], 0);
-}
-
-export function seasonOf(colony: Colony): Season {
-  if (colony.day <= BALANCE.lateSummerDays) return 'lateSummer';
-  if (colony.day <= BALANCE.lateSummerDays + BALANCE.autumnDays) return 'autumn';
-  if (colony.day < BALANCE.springDay) return 'winter';
-  return 'spring';
 }
 
 export function assignJob(colony: Colony, job: Job, count: number): Colony {

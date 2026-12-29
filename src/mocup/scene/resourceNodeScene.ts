@@ -421,7 +421,7 @@ function visualsOf(node: NodeEntry, season: Season, look: SeasonLook): Array<{ s
   if (kind === 'berry_bush') {
     return [{ spec: remaining <= 0 || resting ? EMPTY_BUSH : NODE_MODELS[kind], color: [1, 1, own] }];
   }
-  if (kind === 'nest' && (remaining < 1 || resting)) return [{ spec: EMPTY_NEST, color: HEALTHY }];
+  if (kind === 'nest' && (remaining < 1 || season === 'winter')) return [{ spec: EMPTY_NEST, color: HEALTHY }];
   return [{ spec: NODE_MODELS[kind], color: dead ? WITHERED : HEALTHY }];
 }
 

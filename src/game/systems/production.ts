@@ -15,14 +15,10 @@ import { resolveModifiers } from '../kernel/modifiers';
 import { RESOURCE_DEFS, type ResourceAmounts, type ResourceId } from '../model/resources';
 import { isStorageArchetype, structureDef, type WorkshopRecipe } from '../model/structures';
 import { eatRations, workYield } from './needs';
-import { stepHarvesting } from './harvesting';
+import { gatheringYield, stepHarvesting } from './harvesting';
 import { expectedMeatPerDay } from './hunting';
 
-export function gatheringYield(season: Season): number {
-  if (season === 'lateSummer') return BALANCE.gatherSummer;
-  if (season === 'autumn') return BALANCE.gatherAutumn;
-  return BALANCE.gatherWinter;
-}
+export { gatheringYield };
 
 export function woodYield(snow: boolean): number {
   return snow ? BALANCE.woodYieldSnow : BALANCE.woodYield;
@@ -176,5 +172,6 @@ export const applyProduction = {
 function seasonalFuelFallback(season: Season): number {
   if (season === 'lateSummer') return BALANCE.fireWoodSummer;
   if (season === 'autumn') return BALANCE.fireWoodAutumn;
+  if (season === 'spring') return BALANCE.fireWoodSpring;
   return BALANCE.fireWoodWinter;
 }

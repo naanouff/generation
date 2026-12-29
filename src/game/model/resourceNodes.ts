@@ -123,8 +123,8 @@ export const RESOURCE_NODE_DEFS: Record<ResourceNodeKind, ResourceNodeArchetype>
     maxAmount: BALANCE.nestAmount,
     footprintRadius: 0.45,
     regrowth: {
-      activeSeasons: ['lateSummer', 'autumn'],
-      refillOnSeason: 'lateSummer',
+      activeSeasons: ['spring', 'lateSummer', 'autumn'],
+      refillOnSeason: 'spring',
       hideWhenEmpty: false,
       perDay: BALANCE.nestLaysPerDay,
     },

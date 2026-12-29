@@ -18,7 +18,7 @@ import { pendingDilemma } from '../game/systems/events';
 import { mainHealthCause } from '../game/systems/needs';
 import { buildCategoryOf, type BuildCategory } from '../gameView/buildCategories';
 import { freeWorkerCount, jobStaffing, type JobStaffing } from '../gameView/jobStaffing';
-import { SEASON_LABELS } from '../gameView/seasonLabels';
+import { seasonAndYear } from '../gameView/seasonLabels';
 
 export type HudPersonView = {
   id: string;
@@ -52,12 +52,8 @@ export type HudDilemmaView = {
 };
 
 export type HudReportView = {
-  outcome: 'won' | 'lost';
   survivors: number;
   deaths: Array<{ name: string; cause: HealthCause | null }>;
-  rations: number;
-  wood: number;
-  birth: boolean;
 };
 
 export type HudView = {
@@ -87,7 +83,7 @@ export function selectHudView(colony: Colony): HudView {
 
   return {
     season,
-    seasonLabel: SEASON_LABELS[season],
+    seasonLabel: seasonAndYear(colony.day),
     day: colony.day,
     hourLabel: formatHour(colony.hour),
     outdoorTempC: outdoorTempC(colony),
@@ -130,14 +126,10 @@ export function selectHudView(colony: Colony): HudView {
       colony.outcome === 'playing'
         ? null
         : {
-            outcome: colony.outcome,
             survivors: livingPeople(colony).length,
             deaths: colony.people
               .filter((person) => !person.alive)
               .map((person) => ({ name: person.name, cause: mainHealthCause(person) })),
-            rations: rationsIn(stocks),
-            wood: stocks.wood,
-            birth: colony.birth,
           },
   };
 }

@@ -264,7 +264,7 @@ export class ValleyProject extends LitAbstractProject {
     this.scene.campFire.follow(view.fire);
     followFireLight(this.env, this.scene.field, view.fire);
     if (this.settings.weather !== view.weather) this.setWeather(view.weather);
-    const seasonLook = syncSeasonScene(this.season, colony, performance.now(), {
+    const seasonLook = syncSeasonScene(this.season, colony, {
       resourceManager: this.env.resourceManager,
       meadow: this.scene.meadowScatter,
       river: this.scene.riverLife,

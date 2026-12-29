@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { FIRST_SPRING_DAY, firstDayOfYear, seasonForDay, seasonStart } from '../../src/game/clock';
 import { standingCount, stocksOf, type Colony, type Job } from '../../src/game/colony';
 import { applyCommand, createGame, tickGame } from '../../src/game/step';
 import { canStartConstruction } from '../../src/game/systems/buildings';
@@ -26,20 +27,37 @@ describe('a season for two', () => {
   });
 
   it('survives the winter whatever the seed for a player who covers the basic needs', () => {
-    for (const seed of [2, 5, 7, 8]) expect(play(createGame(seed), steer).outcome, `seed ${seed}`).toBe('won');
+    for (const seed of [2, 5, 7, 8]) expect(play(createGame(seed), steer).outcome, `seed ${seed}`).toBe('playing');
   });
 
   it('reaches spring with a fire, a hut and a well for a player who covers the basic needs', () => {
     const end = play(createGame(1), steer);
-    expect(end.outcome).toBe('won');
+    expect(end.outcome).toBe('playing');
+    expect(end.day).toBe(FIRST_SPRING_DAY);
     for (const { kind } of PLAN) expect(standingCount(end, kind), kind).toBe(1);
+  });
+
+  it('lives through three years in a row with the same care', () => {
+    const end = play(createGame(1), steer, firstDayOfYear(4));
+    expect(end.outcome).toBe('playing');
+    expect(end.day).toBe(firstDayOfYear(4));
+  });
+
+  it('loses the couple in a later year when the autumn is wasted', () => {
+    const idle = (game: Colony): Colony =>
+      game.people.reduce(
+        (next, { job }) => (job ? applyCommand(next, { type: 'assign', job, delta: -1 }) : next),
+        game
+      );
+    const wasted = (game: Colony): Colony => (game.day >= seasonStart(3, 'autumn')! ? idle(game) : steer(game));
+    expect(play(createGame(1), wasted, firstDayOfYear(4)).outcome).toBe('lost');
   });
 });
 
-function play(start: Colony, decide: (game: Colony) => Colony): Colony {
+function play(start: Colony, decide: (game: Colony) => Colony, until = FIRST_SPRING_DAY): Colony {
   let game = start;
   let lastQuarter = -1;
-  while (game.outcome === 'playing') {
+  while (game.outcome === 'playing' && game.day < until) {
     if (game.paused) {
       game = applyCommand(game, { type: 'coldSnap', choice: 'hold' });
       game = applyCommand(game, { type: 'speed', speed: 1 });
@@ -67,7 +85,7 @@ function steer(game: Colony): Colony {
 
 function urgentJobs(game: Colony): Job[] {
   const stocks = stocksOf(game);
-  const winter = game.day > 15;
+  const winter = seasonForDay(game.day) === 'winter';
   const food = stocks.vegetable + stocks.dried;
   const jobs: Job[] = [];
   if (stocks.water < 4) jobs.push('water');

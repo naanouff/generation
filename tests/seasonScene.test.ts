@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import pbrGraph from '../public/shader-graphs/ValleyFoliagePBR.json';
 import { BALANCE } from '../src/game/balance';
+import { FIRST_SPRING_DAY } from '../src/game/clock';
 import { inBloom, type MeadowScatterInstance } from '../src/mocup/blockout/meadowScatter';
 import { parsePropGlb } from '../src/mocup/blockout/hutGlb';
 import {
@@ -43,19 +44,18 @@ describe('season on the scene', () => {
   it('writes to the scene only when the season has moved', () => {
     const scene = createSeasonScene();
     const goal = targets();
-    syncSeasonScene(scene, { day: firstWinterDay + 4, hour: 12 }, 0, goal);
-    syncSeasonScene(scene, { day: firstWinterDay + 4, hour: 12 }, 16, goal);
+    syncSeasonScene(scene, { day: firstWinterDay + 4, hour: 12 }, goal);
+    syncSeasonScene(scene, { day: firstWinterDay + 4, hour: 12 }, goal);
     expect(goal.meadow.setBloom).toHaveBeenCalledTimes(1);
     expect(goal.river.setSeason).toHaveBeenCalledTimes(1);
     expect(goal.river.setSeason).toHaveBeenCalledWith(0, true);
   });
 
-  it('lets the thaw run on once spring has won the game', () => {
+  it('thaws the valley over the first days of spring', () => {
     const scene = createSeasonScene();
     const goal = targets();
-    const spring = { day: BALANCE.springDay, hour: 0 };
-    expect(syncSeasonScene(scene, spring, 1000, goal).snow).toBeGreaterThan(0.5);
-    const after = syncSeasonScene(scene, spring, 31_000, goal);
+    expect(syncSeasonScene(scene, { day: FIRST_SPRING_DAY, hour: 0 }, goal).snow).toBeGreaterThan(0.5);
+    const after = syncSeasonScene(scene, { day: FIRST_SPRING_DAY + 3, hour: 0 }, goal);
     expect(after.snow).toBe(0);
     expect(after.leaves).toBe(1);
   });

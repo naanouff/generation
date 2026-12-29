@@ -14,7 +14,7 @@ import { feltTempC } from '../game/systems/thermal';
 import { JOB_LABELS } from './jobLabels';
 import { RESOURCE_LABELS } from './resourceLabels';
 import { REASON_LABELS } from './stats';
-import { SEASON_LABELS } from './seasonLabels';
+import { seasonAndYear } from './seasonLabels';
 import { structureLabel } from './structureLabels';
 
 export type JournalKind = 'start' | 'order' | 'refused' | 'info' | 'warning' | 'death' | 'day' | 'end';
@@ -169,7 +169,7 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
           days.push(dayFlows(closed));
           tally = openTally(after);
           const season = seasonForDay(event.day + 1);
-          if (season !== seasonForDay(event.day)) add(after, 'info', `Saison : ${SEASON_LABELS[season]}`);
+          if (season !== seasonForDay(event.day)) add(after, 'info', `Saison : ${seasonAndYear(event.day + 1)}`);
         }
         if (event.type === 'dilemmaAnnounced') {
           const def = EVENT_DEFS.find((entry) => entry.id === event.eventId);
@@ -370,7 +370,7 @@ function costText(kind: string): string {
 function dayTitle(day: number, tally: DayTally, after: Colony): string {
   const fire = fireOf(after);
   const fireText = fire ? (fire.lit ? 'feu allumé' : 'feu éteint') : 'pas de feu';
-  return `${SEASON_LABELS[seasonForDay(day)]}, dehors ${degrees(tally.outdoor)}, ${fireText}`;
+  return `${seasonAndYear(day)}, dehors ${degrees(tally.outdoor)}, ${fireText}`;
 }
 
 function dayDetails(tally: DayTally, after: Colony): string[] {
@@ -430,8 +430,7 @@ function tollText(toll: Record<HealthCause, number>): string {
 }
 
 function outcomeText(colony: Colony): string {
-  if (colony.outcome === 'playing') return 'partie en cours';
-  return colony.outcome === 'won' ? 'printemps atteint' : 'partie perdue';
+  return colony.outcome === 'playing' ? 'partie en cours' : 'partie perdue';
 }
 
 function structuresText(colony: Colony): string {

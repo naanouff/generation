@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ownShare, seasonLookAt, shownDay, type SeasonLook } from '../../src/gameView/seasonLook';
+import { seasonStart, type Season } from '../../src/game/clock';
+import { ownShare, seasonLookAt, type SeasonLook } from '../../src/gameView/seasonLook';
 
 describe('the look of the seasons', () => {
   it('gives each season its own face', () => {
@@ -16,7 +17,7 @@ describe('the look of the seasons', () => {
 
   it('never jumps from one hour to the next', () => {
     let last = seasonLookAt(1, 0);
-    for (let hour = 1; hour < 28 * 24; hour += 1) {
+    for (let hour = 1; hour < 80 * 24; hour += 1) {
       const next = seasonLookAt(1 + Math.floor(hour / 24), hour % 24);
       for (const key of Object.keys(next) as Array<keyof SeasonLook>) {
         expect(Math.abs(next[key] - last[key]), `${key} ${hour}`).toBeLessThan(0.12);
@@ -32,10 +33,14 @@ describe('the look of the seasons', () => {
     expect(seasonLookAt(25, 23).ice).toBe(1);
   });
 
-  it('goes on thawing by itself once spring has come', () => {
-    expect(shownDay(26, 0)).toBe(26);
-    expect(shownDay(26, 60)).toBeGreaterThan(28);
-    expect(shownDay(26, 60)).toBe(shownDay(26, 600));
+  it('turns through the same faces every year', () => {
+    for (const year of [2, 3, 4]) {
+      const at = (season: Season, into: number) => seasonLookAt(seasonStart(year, season)! + into, 12);
+      expect(at('spring', 3)).toEqual({ autumn: 0, leaves: 1, bloom: 1, snow: 0, ice: 0, spring: 1 });
+      expect(at('lateSummer', 2)).toEqual({ autumn: 0, leaves: 1, bloom: 1, snow: 0, ice: 0, spring: 0 });
+      expect(at('autumn', 1).autumn).toBeGreaterThan(0.2);
+      expect(at('winter', 3)).toMatchObject({ leaves: 0, bloom: 0, snow: 1, ice: 1 });
+    }
   });
 
   it('lets each tree shed at its own time, all bare and all leafy at the ends', () => {

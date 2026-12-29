@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   GAME_DAY_SECONDS,
-  SPRING_DAY,
+  FIRST_SPRING_DAY,
   createClock,
   seasonForDay,
   setClockPaused,
@@ -36,13 +36,13 @@ describe('game clock', () => {
     expect(seasonForDay(15)).toBe('autumn');
     expect(seasonForDay(16)).toBe('winter');
     expect(seasonForDay(25)).toBe('winter');
-    expect(seasonForDay(SPRING_DAY)).toBe('spring');
+    expect(seasonForDay(FIRST_SPRING_DAY)).toBe('spring');
 
     let clock = createClock();
-    for (let day = 1; day < SPRING_DAY; day += 1) {
+    for (let day = 1; day < FIRST_SPRING_DAY; day += 1) {
       clock = tickClock(clock, GAME_DAY_SECONDS);
     }
-    expect(clock.day).toBe(SPRING_DAY);
+    expect(clock.day).toBe(FIRST_SPRING_DAY);
     expect(seasonForDay(clock.day)).toBe('spring');
   });
 

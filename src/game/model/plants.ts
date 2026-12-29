@@ -9,7 +9,7 @@ export type PlantLife = {
   readonly ripeAt: number;
   /** Une annuelle gèle au premier jour d’hiver. */
   readonly annual: boolean;
-  /** Part des adultes qui meurent de vieillesse pendant la partie. */
+  /** Part des adultes qui meurent de vieillesse chaque année. */
   readonly deathChance: number;
   /** Jours où la plante morte reste debout. */
   readonly standsDeadDays: number;

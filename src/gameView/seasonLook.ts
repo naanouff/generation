@@ -1,4 +1,4 @@
-import { BALANCE } from '../game/balance';
+import { firstDayOfYear, seasonStart, yearOf } from '../game/clock';
 
 /** Ce que la saison change à l’image, en parts de 0 à 1 qui glissent d’un jour à l’autre. */
 export type SeasonLook = {
@@ -16,29 +16,27 @@ export type SeasonLook = {
   spring: number;
 };
 
-const AUTUMN = BALANCE.lateSummerDays;
-const WINTER = AUTUMN + BALANCE.autumnDays;
-const SPRING = BALANCE.springDay - 1;
-/** Le printemps gagne la partie : l’image continue seule jusqu’à la vallée reverdie. */
-const THAW_DAYS = 2.6;
-const THAW_SECONDS = 14;
-
 export function seasonLookAt(day: number, hour: number): SeasonLook {
   const at = day - 1 + hour / 24;
-  const spring = ramp(at, SPRING + 0.4, SPRING + 2.4);
+  const year = yearOf(day);
+  const open = firstDayOfYear(year) - 1;
+  const summer = seasonStart(year, 'lateSummer')! - 1;
+  const autumn = seasonStart(year, 'autumn')! - 1;
+  const winter = seasonStart(year, 'winter')! - 1;
+  const nextSpring = firstDayOfYear(year + 1) - 1;
+  // La première année s’ouvre en fin d’été : elle n’a rien à dégeler.
+  const passed = (from: number, to: number): number => (year === 1 ? 1 : ramp(at, open + from, open + to));
+  const regrown = passed(0.4, 2.4);
+  const thaw = passed(-0.8, 1.6);
+  const settled = ramp(at, winter - 0.5, winter + 2) * (1 - ramp(at, nextSpring - 0.8, nextSpring + 1.6));
   return {
-    autumn: ramp(at, AUTUMN - 1.5, AUTUMN + 4) * (1 - spring),
-    leaves: 1 - ramp(at, WINTER - 4.5, WINTER - 0.8) + spring,
-    bloom: 1 - ramp(at, AUTUMN + 2, WINTER - 2) + spring,
-    snow: ramp(at, WINTER - 0.5, WINTER + 2) * (1 - ramp(at, SPRING - 0.8, SPRING + 1.6)),
-    ice: ramp(at, WINTER - 0.6, WINTER) * (1 - ramp(at, SPRING, SPRING + 1)),
-    spring,
+    autumn: 1 - regrown + ramp(at, autumn - 1.5, autumn + 4),
+    leaves: regrown * (1 - ramp(at, winter - 4.5, winter - 0.8)),
+    bloom: regrown * (1 - ramp(at, autumn + 2, winter - 2)),
+    snow: 1 - thaw + settled,
+    ice: 1 - passed(0, 1) + ramp(at, winter - 0.6, winter),
+    spring: year === 1 ? 0 : regrown * (1 - ramp(at, summer - 1, summer + 1.5)),
   };
-}
-
-/** Le jour montré à l’écran : celui de la partie, puis le dégel une fois l’hiver passé. */
-export function shownDay(day: number, secondsSinceSpring: number): number {
-  return day + THAW_DAYS * Math.min(1, Math.max(0, secondsSinceSpring) / THAW_SECONDS);
 }
 
 /** La part de feuilles d’une plante donnée : chacune perd et retrouve les siennes à son heure. */

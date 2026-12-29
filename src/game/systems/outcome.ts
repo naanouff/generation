@@ -8,10 +8,6 @@ export function tickOutcome(colony: Colony): Colony {
   if (livingPeople(colony).length < BALANCE.failSurvivors) {
     return { ...colony, outcome: 'lost', paused: true };
   }
-  if (colony.day >= BALANCE.springDay) {
-    const report = springBirth(colony);
-    return { ...colony, outcome: 'won', paused: true, birth: report.birth };
-  }
   return colony;
 }
 

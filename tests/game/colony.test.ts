@@ -26,16 +26,13 @@ describe('colony outcome', () => {
     expect(colony.hour).toBe(7);
   });
 
-  it('fails below 2 survivors, and wins by reaching spring', () => {
+  it('fails below 2 survivors', () => {
     const colony = createSettledColony(3);
     const lost = tickOutcome({
       ...colony,
       people: colony.people.map((person, index) => ({ ...person, alive: index < 1, health: index < 1 ? 10 : 0 })),
     });
     expect(lost.outcome).toBe('lost');
-
-    const won = tickOutcome({ ...colony, day: 26 });
-    expect(won.outcome).toBe('won');
   });
 
   it('records a birth at the spring report only with 2 living adults, 15 rations, and a free hut place', () => {

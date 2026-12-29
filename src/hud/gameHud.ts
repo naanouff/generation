@@ -218,9 +218,7 @@ export function mountGameHud(
           .map(({ name, cause }) => `${name}, ${cause ? CAUSE_LABELS[cause] : 'cause inconnue'}`)
           .join(' ; ');
         report.querySelector('p')!.textContent =
-          view.report.outcome === 'won'
-            ? `Printemps. ${view.report.survivors} survivants. Stocks : ${formatQty(view.report.rations)} rations, ${formatQty(view.report.wood)} bois. ${view.report.birth ? 'Une naissance.' : 'Pas de naissance.'}`
-            : `La lignée s’arrête. ${view.report.survivors} survivant${view.report.survivors > 1 ? 's' : ''}. Cause des morts : ${deaths}.`;
+          `La lignée s’arrête. ${view.report.survivors} survivant${view.report.survivors > 1 ? 's' : ''}. Cause des morts : ${deaths}.`;
       }
 
       const inspectView = selection ? selectInspectView(colony, selection) : null;
