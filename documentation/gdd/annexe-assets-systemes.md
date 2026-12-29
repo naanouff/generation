@@ -45,9 +45,9 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Noyau de simulation | Pas de temps, ordre des systèmes, modificateurs | **Existe** | [`src/game/kernel/`](../../src/game/kernel/) |
 | Hasard à graine | Rejouer une même partie | **Existe** | [`rng.ts`](../../src/game/rng.ts) |
 | Horloge | Heure, jour, pause, x1, x2, x4 | **Existe** | [`clock.ts`](../../src/game/clock.ts) |
-| Saisons | Quatre saisons qui tournent | **Partiel** | Fin d’été, automne, hiver. La partie s’arrête au premier jour du printemps |
+| Saisons | Quatre saisons qui tournent | **Existe** | Première année de la maquette, puis quatre saisons de 6 jours chaque année |
 | Années compressées | Enchaîner les années d’une ère | **À faire** | — |
-| Fin de partie | Victoire, échec, bilan | **Partiel** | Bilan de printemps, échec sous deux survivants. Pas de fin lunaire |
+| Fin de partie | Victoire, échec, bilan | **Partiel** | Échec sous deux survivants. Pas de fin lunaire |
 | Sauvegarde | Reprendre une partie de dix heures | **Existe** | Une partie gardée dans le navigateur, journal compris |
 | Journal de partie | Raconter et exporter la partie | **Existe** | [`journal.ts`](../../src/gameView/journal.ts) |
 | Statistiques | Lire l’évolution des stocks et des gens | **Existe** | [`stats.ts`](../../src/gameView/stats.ts) |
@@ -61,7 +61,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Affectation par personne | Un nombre de gens par poste | **Existe** | Sept postes : cueillette, chasse, bois, pierre, eau, séchage, construction |
 | Faim, soif, froid, chaleur | Besoins de survie | **Existe** | [`needs.ts`](../../src/game/systems/needs.ts), [`thermal.ts`](../../src/game/systems/thermal.ts) |
 | Santé complète | Travail excessif, avarié, diversité, maladies, soin | **Partiel** | La santé suit faim, soif, froid et chaleur. Aucune maladie, aucun soin |
-| Naissances | Faire grandir la lignée | **Partiel** | Une ligne du bilan de printemps. Aucun enfant n’entre dans la partie |
+| Naissances | Faire grandir la lignée | **Partiel** | La règle existe, sans effet. Aucun enfant n’entre dans la partie |
 | Âges de la vie | Grandir, vieillir, mourir de vieillesse | **Partiel** | Trois classes d’âge et leurs rations. Personne ne change de classe |
 | Accueil de gens de passage | Grandir autrement, recevoir graines et bêtes | **À faire** | — |
 | Départs | Perdre des gens quand la vie est trop dure | **À faire** | — |
@@ -397,7 +397,7 @@ Chaque voie habille les deux dernières ères. Une seule peut être finie d’ab
 | Choix de la voie d’énergie | Prévenir avant d’engager | **À faire** | — |
 | Bonus et achievements | Suivre sans écran séparé | **À faire** | — |
 | Habillage par ère | Interface qui vieillit | **À faire** | — |
-| Écran de fin | Dernier regard depuis la Lune, autre fin du tison | **À faire** | Seul le bilan de printemps existe |
+| Écran de fin | Dernier regard depuis la Lune, autre fin du tison | **À faire** | Seul l’écran d’échec existe |
 
 ---
 

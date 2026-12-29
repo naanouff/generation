@@ -11,7 +11,7 @@ Livré le 28 décembre 2026, à relire en jeu. Quatre demandes de l’auteur : t
 | Fin d’été | les premières plantes roussissent un jour et demi avant l’automne |
 | Automne | l’herbe jaunit par plaques, les fleurs se fanent, les feuilles tombent dans les quatre derniers jours |
 | Début d’hiver | la rivière prend en une demi-journée, la neige se pose par plaques en deux jours et demi |
-| Printemps | la partie est gagnée, l’image continue seule : dégel et vallée reverdie en 14 secondes |
+| Printemps | dégel et vallée reverdie en deux jours et demi. Depuis l’étape 4, la partie continue |
 
 - Chaque plante a son heure : deux arbres voisins ne changent pas en même temps.
 - La neige au sol et la glace ne dépendent plus du temps du jour. Une éclaircie d’hiver garde la vallée blanche.
@@ -38,7 +38,7 @@ Rochers, cailloux, tas de bûches, huttes, entrepôt, puits, séchoir, paniers, 
 Les règles sont dans [`vegetation.ts`](../../src/game/systems/vegetation.ts), les chiffres dans [`balance.ts`](../../src/game/balance.ts).
 
 - Un arbre pousse en 24 jours de belle saison, plus lentement en automne, pas du tout en hiver. Il se coupe à partir de la moitié de sa taille et donne du bois selon cette taille.
-- Environ un arbre sur huit meurt dans la partie, entre le jour 4 et le jour 22. Il reste debout 6 jours, sec, avec 70 % de son bois, puis tombe. C’est du bois à prendre avant qu’il ne disparaisse.
+- Environ un arbre sur huit meurt chaque année, entre le jour 4 et le jour 22 la première. Il reste debout 6 jours, sec, avec 70 % de son bois, puis tombe. C’est du bois à prendre avant qu’il ne disparaisse.
 - Là où un arbre a été coupé ou est tombé, une pousse a chaque jour une chance sur quatre d’apparaître, hors hiver, si rien n’est construit à côté.
 - Les carottes sauvages grandissent. Celles qui restent en terre gèlent au premier jour d’hiver, comme les champignons.
 - Une pousse ne barre pas le chemin.

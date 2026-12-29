@@ -1,6 +1,6 @@
 # Sprint — La partie qui dure (`PQD`)
 
-**Statut :** ouvert, `PQD-0` livré, `PQD-1` à suivre  
+**Statut :** ouvert, `PQD-0` à `PQD-2` livrés, `PQD-3` à suivre  
 **Date :** 2026-12-29  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 1
@@ -29,8 +29,8 @@ Dans cet ordre. Chaque palier laisse le jeu jouable.
 | Palier | Contenu | Fini quand |
 | ------ | ------- | ---------- |
 | `PQD-0` Sauvegarde, **livré** | Une partie enregistrée à chaque fin de jour et à la fermeture. Numéro de format. Journal compris. Reprendre ou Nouvelle partie au lancement | Une partie rechargée donne la même suite qu’une partie jamais fermée |
-| `PQD-1` Calendrier | Année et saison calculées à un seul endroit, pour les règles et pour l’image. Première année inchangée, puis 24 jours par an | Aucun autre fichier ne compare un jour à une date de saison |
-| `PQD-2` Années qui continuent | Le printemps ouvre l’année suivante. Cueillette de printemps, baies et nids qui reviennent, vieux arbres qui meurent chaque année, coup de froid retiré chaque hiver | Trois années passent, l’hiver reste dangereux, le printemps nourrit |
+| `PQD-1` Calendrier, **livré** | Année et saison calculées à un seul endroit, pour les règles et pour l’image. Première année inchangée, puis 24 jours par an | Aucun autre fichier ne compare un jour à une date de saison |
+| `PQD-2` Années qui continuent, **livré** | Le printemps ouvre l’année suivante. Cueillette de printemps, baies et nids qui reviennent, vieux arbres qui meurent chaque année, coup de froid retiré chaque hiver | Trois années passent, l’hiver reste dangereux, le printemps nourrit |
 | `PQD-3` Naissances et âges | Un enfant entre au camp au printemps. Il grandit, travaille, vieillit, meurt | Un enfant du camp prend un poste |
 | `PQD-4` Corps à l’écran | Un corps apparaît à la naissance et change avec l’âge. Fin de la liste fixe du chargement | Sept habitants sont visibles, chacun à son âge |
 | `PQD-5` Lignée | Parents connus, descendance d’Awa et Tor sur la fiche. Pas d’enfant entre parents proches | La fiche d’un enfant nomme ses parents |
@@ -49,13 +49,36 @@ Année et âges **figés** ; le reste en **proposition**. À mettre dans `src/ga
 | Première année | 5 jours de fin d’été, 10 d’automne, 10 d’hiver, comme la maquette |
 | Années suivantes | Printemps, été, automne, hiver : 6 jours chacun |
 | Cueillette de printemps | 2 par jour, entre l’hiver (0) et l’automne (3) |
-| Coup de froid | Un par hiver, 3 jours la première année, 2 ensuite |
+| Coup de froid | Un par hiver, 3 jours la première année, 2 ensuite. Il tombe entre le 2e et le 5e jour des hivers suivants |
+| Feu de printemps | 2 bois par jour, comme l’automne |
 | Naissances | Une au plus par couple et par printemps. 2 adultes, 15 rations et une place libre, comme aujourd’hui |
 | Enfant, adolescent, adulte | 2, 1 et 7 années jouées |
 | Ancien | Travaille comme un adolescent, meurt après 2 à 4 années jouées |
 | Échec | Moins de 2 survivants, comme aujourd’hui |
 
 Awa et Tor commencent adultes, dans leur première année d’adulte.
+
+## Années : ce qui est livré
+
+- [`clock.ts`](../../src/game/clock.ts) est le seul fichier qui traduit un jour en année et en saison. `seasonLook.ts`, le coup de froid et la mort des arbres le lisent.
+- Première année inchangée : même état chaque jour, sur 10 graines jouées avant et après.
+- Une année s’ouvre au printemps. Le coup de froid de l’hiver à venir est tiré ce jour-là, et la question se repose.
+- Au printemps : carottes et nids. En été : baies. En automne : baies et champignons.
+- Le dégel suit les jours de la partie. Il ne se joue plus tout seul en 14 secondes.
+- L’écran dit la saison et l’année : « Printemps, an 2 ».
+- L’écran « gagné » du printemps est retiré. Reste à `PQD-7` : raconter les fins.
+- Le format de sauvegarde reste à 1 : une partie de la première année se poursuit.
+
+**Simulation, 40 graines, cinq années, un joueur qui couvre les besoins :** aucune partie perdue.
+
+| Fin de l’hiver | Vivres | Bois | Santé la plus basse |
+| -------------- | ------ | ---- | ------------------- |
+| An 1 | 3,8 | 2,9 | 36 |
+| An 2 | 11,3 | 25 | 71 |
+| An 3 | 16,6 | 25 | 100 |
+| An 5 | 22,1 | 26 | 100 |
+
+**À surveiller.** Sur 20 graines, un camp qui ne fait rien de tout l’automne et de l’hiver est perdu à chaque fois. S’il ne s’arrête que l’hiver, il survit toujours. À deux, un hiver de 6 jours pèse donc moins que le premier. Les enfants mangeront ce surplus : à rejuger après `PQD-3`, avant de toucher aux chiffres.
 
 ## Sauvegarde
 
@@ -93,8 +116,8 @@ Hors TDD : corps à l’écran et image des saisons, contrôlés dans `pnpm dev`
 ## Risques
 
 - **Famine de la deuxième année.** Un enfant mange sans travailler. Simuler plusieurs graines avant de jouer.
-- **Peu de place à bâtir.** Le nombre de huttes n’est pas limité, mais la clairière l’est. Vérifier qu’un camp de sept habitants s’y loge. `maxHuts` n’est lu nulle part dans `src/` : à retirer.
-- **Journal trop long.** Trois années triplent les lignes. Mesurer la taille enregistrée avant d’ajouter une limite.
+- **Peu de place à bâtir.** Le nombre de huttes n’est pas limité, mais la clairière l’est. Vérifier qu’un camp de sept habitants s’y loge.
+- **Journal trop long.** Mesuré sans les ordres du joueur : environ 21 Ko par année jouée, 128 Ko après cinq ans. Le navigateur accepte d’ordinaire quelques Mo. Pas de limite pour l’instant.
 - **Corps créés en cours de partie.** Le chargement d’un modèle peut figer une image. Précharger les six corps, comme aujourd’hui.
 
 ## Hors sprint

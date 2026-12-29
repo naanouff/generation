@@ -8,7 +8,7 @@ Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.m
 
 La maquette jouable s’ouvre avec `pnpm dev`. `MGP-6` est validé : une saison se joue, et l’auteur a envie de relancer. Rapport : [rapport-saison-3194493506.md](rapport-saison-3194493506.md). La suite est l’étape 4 : [../etape-4.md](../etape-4.md). GDD : [../gdd/gdd.md](../gdd/gdd.md).
 
-Une partie va de la fin de l’été au premier jour du printemps. Le joueur affecte, produit, construit, et tient le camp. La simulation reste hors w3dts. L’affichage 3D reste dans la vallée. Le HUD montre la température dehors et la température ressentie. Tailwind et Lucide allègent l’interface : les icônes portent les commandes, les nombres restent lisibles. Dans la vallée, un habitant logé dort dans sa hutte, l’icône Lucide du poste dit le travail, le survol ou la sélection ouvre une mini-fiche, et un chantier se lit comme un fantôme à taille réelle, masqué du bas vers le haut.
+Une partie s’ouvre en fin d’été. Depuis l’étape 4, elle continue après le printemps, à raison de 24 jours par an. Le joueur affecte, produit, construit, et tient le camp. La simulation reste hors w3dts. L’affichage 3D reste dans la vallée. Le HUD montre la température dehors et la température ressentie. Tailwind et Lucide allègent l’interface : les icônes portent les commandes, les nombres restent lisibles. Dans la vallée, un habitant logé dort dans sa hutte, l’icône Lucide du poste dit le travail, le survol ou la sélection ouvre une mini-fiche, et un chantier se lit comme un fantôme à taille réelle, masqué du bas vers le haut.
 
 ## Plans et sprints
 

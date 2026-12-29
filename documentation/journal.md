@@ -2659,6 +2659,12 @@ L’auteur retient les trois propositions : néolithique complet et premier saut
 
 `PQD-0` : la partie s’enregistre à chaque fin de jour et à la fermeture, journal compris. Au retour, on reprend ou on recommence, avec une confirmation avant d’effacer. Une sauvegarde abîmée ou d’un autre format est refusée sans bloquer le jeu.
 
+## 2026-12-29 — Les années continuent
+
+`PQD-1` et `PQD-2` : le printemps n’arrête plus la partie. Il ouvre l’année suivante, nourrit le camp, et chaque hiver a son coup de froid. La première année n’a pas changé.
+
+Constat de simulation : à deux, les hivers suivants sont plus doux que le premier. Un automne perdu tue encore. Les chiffres se rejugent après l’arrivée des enfants.
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte, lot 1 en cours : la partie se reprend, elle s’arrête encore au printemps. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte, lot 1 en cours : la partie se reprend et passe les années, le camp reste à deux. La vallée s’ouvre avec `pnpm dev`.

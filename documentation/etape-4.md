@@ -69,7 +69,7 @@ Le compte tombe juste. Les paliers du GDD demandent 24 années de tenue. À 24 j
 
 ## Ce que le code permet déjà
 
-Lu et essayé le 29 déc. 2026, sur la version 0.2.0.
+Lu et essayé le 29 déc. 2026, sur la version 0.2.0, avant le premier palier. Ce qui est fait depuis est dans le [sprint](blocking/sprint-partie-qui-dure.md).
 
 **Prêt.**
 - L’état de la partie est une donnée simple. Enregistrée puis relue, elle pèse environ 20 Ko au départ, et la suite se joue à l’identique.
