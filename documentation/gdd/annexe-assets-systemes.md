@@ -1,6 +1,6 @@
 # Annexe — Assets et systèmes
 
-**Statut :** premier inventaire, à relire  
+**Statut :** premier inventaire, à tenir à jour à l’étape 4  
 **Date :** 29 déc. 2026  
 **Étape :** 3  
 **GDD :** [gdd.md](gdd.md)  

@@ -2639,6 +2639,12 @@ Les deux défauts relevés à la réception sont corrigés dans `scripts/prepare
 
 Si l’auteur renvoie des modèles modifiés, relire les mesures de `HINDQUARTERS` avant de relancer le script.
 
+## 2026-12-29 — Étape 3 close
+
+L’auteur termine l’étape 3. Livrés : GDD illustré, annexe, listes des assets et des systèmes par ère, prompts des références manquantes. Six animaux sont prêts, hors scène.
+
+Restent des propositions : tailles, priorités et nombres de pièces des deux listes, et les cinq premiers lots de l’étape 4. La branche `feature/etape-3-lore` part en pull request vers `develop`.
+
 ## État après ces échanges
 
-Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. L’étape 4 n’est pas ouverte. La vallée s’ouvre avec `pnpm dev`.

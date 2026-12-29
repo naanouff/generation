@@ -1,6 +1,6 @@
 # Liste de production — assets par ère
 
-**Statut :** proposition, à relire  
+**Statut :** proposition, à ajuster à l’étape 4  
 **Date :** 29 déc. 2026  
 **Étape :** 3, pour servir aux étapes 4 et 5  
 **GDD :** [gdd.md](gdd.md)  

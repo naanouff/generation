@@ -1,6 +1,6 @@
 # Étape 3 — Spécification
 
-**Statut :** ouverte, GDD validé, annexe à relire  
+**Statut :** close le 29 déc. 2026, GDD validé  
 **Cadrage :** [cadrage.md](cadrage.md)  
 **Roadmap :** [roadmap.md](roadmap.md)  
 **Dossier :** [gdd/](gdd/README.md)
@@ -17,8 +17,11 @@ Le GDD rend les sessions plus désirables. Il ne précède pas la boucle, déjà
 
 - GDD : [gdd/gdd.md](gdd/gdd.md).
 - Annexe, assets et systèmes : [gdd/annexe-assets-systemes.md](gdd/annexe-assets-systemes.md).
+- Liste des assets par ère : [gdd/assets-par-ere.md](gdd/assets-par-ere.md).
+- Liste des systèmes par ère : [gdd/systemes-par-ere.md](gdd/systemes-par-ere.md).
+- Illustrations du GDD : [gdd/illustrations/](gdd/illustrations/).
 - Prompts des illustrations : [gdd/prompts-illustrations.md](gdd/prompts-illustrations.md).
-- Références 2D des assets manquants : [gdd/references-assets/](gdd/references-assets/README.md).
+- Références 2D reçues : [gdd/references-assets/](gdd/references-assets/README.md). Prompts des manquantes : [gdd/prompts-references-assets.md](gdd/prompts-references-assets.md).
 - Index du GDD : [gdd/README.md](gdd/README.md).
 
 ## Déjà figé
@@ -43,3 +46,5 @@ Blocking, assets finaux, équilibrage fin, règles du mode à deux. Un correctif
 ## Critère de passage
 
 Le GDD rend les sessions plus désirables, sans précéder la boucle. L’auteur peut relire la vision, le départ à deux, l’arbre nourri par le travail, et le passage d’ère.
+
+**État :** l’auteur clôt l’étape le 29 déc. 2026. Tailles, priorités et nombres de pièces des deux listes restent des **propositions**, à ajuster à l’étape 4.

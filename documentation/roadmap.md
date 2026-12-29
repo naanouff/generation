@@ -15,7 +15,7 @@ flowchart TD
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 3. Game design document. L’étape 2 est validée : saison jouable, envie de relancer après la partie 3194493506. Branche `feature/etape-3-lore`. État courant : [README.md](README.md).
+**Maintenant :** étape 3 close, GDD validé. L’étape 4 est la suivante : elle s’ouvre par sa spécification, à partir des [cinq lots proposés](gdd/systemes-par-ere.md#par-où-commencer). État courant : [README.md](README.md).
 
 ## Étape 1 — Définition, spécification, maquette DA
 
@@ -89,13 +89,14 @@ Plan : [mocup/optimisation.md](mocup/optimisation.md). Sprint : [mocup/sprint-op
 
 - GDD : [gdd/gdd.md](gdd/gdd.md).
 - Annexe, assets et systèmes : [gdd/annexe-assets-systemes.md](gdd/annexe-assets-systemes.md).
+- Listes par ère : [assets](gdd/assets-par-ere.md), [systèmes](gdd/systemes-par-ere.md).
 - Index : [gdd/README.md](gdd/README.md).
 
 Spécification : [etape-3.md](etape-3.md).
 
 **Critère de passage :** le GDD rend les sessions plus désirables, sans précéder la boucle.
 
-**État :** ouverte. GDD validé, annexe des assets et systèmes à relire. Branche `feature/etape-3-lore`.
+**État :** close le 29 déc. 2026. GDD validé.
 
 ## Étape 4 — Développement en blocking
 

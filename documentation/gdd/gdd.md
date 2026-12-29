@@ -11,7 +11,7 @@ Légende : **Figé** = déjà joué ou décidé. **Proposition** = à trancher e
 
 Annexe : [assets et systèmes nécessaires](annexe-assets-systemes.md), avec ce qui existe dans la maquette.
 
-Images : captures de la maquette pour le néolithique, illustrations générées pour le reste. Une illustration donne l’ambiance, pas la règle : en cas d’écart, le texte fait foi. Retouches attendues : [images reçues](prompts-illustrations.md#images-reçues).
+Images : captures de la maquette pour le néolithique, illustrations générées pour le reste. Une illustration donne l’ambiance, pas la règle : en cas d’écart, le texte fait foi. Provenance et retouches : [images reçues](prompts-illustrations.md#images-reçues).
 
 Le lore n’est pas un roman. Chaque élément sert une décision, un lieu visible, ou une crise.
 

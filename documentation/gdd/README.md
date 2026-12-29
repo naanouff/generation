@@ -1,6 +1,6 @@
 # GDD — Tison
 
-**Statut :** GDD validé le 29 déc. 2026, annexe à relire  
+**Statut :** GDD validé le 29 déc. 2026, étape 3 close  
 **Étape :** 3 — game design document  
 **Spécification :** [../etape-3.md](../etape-3.md)  
 **Cadrage :** [../cadrage.md](../cadrage.md)  
@@ -23,7 +23,7 @@ Le GDD dit le jeu entier : du couple néolithique jusqu’à la colonie lunaire.
 - [assets-par-ere.md](assets-par-ere.md) — liste de production : quoi fabriquer pour chaque ère, avec priorité et référence.
 - [systemes-par-ere.md](systemes-par-ere.md) — liste de développement : quels systèmes coder pour chaque ère, dépendances et premiers lots.
 - [prompts-references-assets.md](prompts-references-assets.md) — prompts des références 2D manquantes, première étape vers les références 3D.
-- [prompts-illustrations.md](prompts-illustrations.md) — prompts des images du GDD, images reçues et retouches attendues.
+- [prompts-illustrations.md](prompts-illustrations.md) — prompts des images du GDD, images reçues, retouches et montages.
 - [references-assets/](references-assets/README.md) — vingt et une références 2D : animaux, plantes, puits.
 - [illustrations/](illustrations/) — vallée de référence et 30 illustrations : lignée, ères, quatre voies, crises, bonus, fin.
 

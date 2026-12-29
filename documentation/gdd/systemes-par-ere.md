@@ -1,6 +1,6 @@
 # Liste de développement — systèmes par ère
 
-**Statut :** proposition, à relire  
+**Statut :** proposition, à ajuster à l’étape 4  
 **Date :** 29 déc. 2026  
 **Étape :** 3, pour servir à l’étape 4  
 **GDD :** [gdd.md](gdd.md)  
