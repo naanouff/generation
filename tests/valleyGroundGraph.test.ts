@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { ShaderGraph } from '@naanouff/w3dts-core';
 import valleyGrassGraph from '../public/shader-graphs/ValleyGrassPBR.json';
@@ -100,5 +101,22 @@ describe('valley ground shader graph', () => {
         expect(node?.inputs?.some((input) => input.id === 'wear')).toBe(true);
       }
     }
+  });
+
+  it('reads the ground noise from the baked fields instead of computing it per pixel', () => {
+    for (const graph of [valleyGroundGraph, valleyGrassGraph] as unknown as Array<{
+      nodes: Array<{ id: string; data?: { propertyName?: string; functionName?: string } }>;
+      connections: Array<{ fromNodeId: string; toNodeId: string; toSocketId: string }>;
+    }>) {
+      for (const name of ['valley_ground_look', 'valley_ground_normal']) {
+        const reader = graph.nodes.find((node) => node.data?.functionName === name);
+        const read = graph.connections
+          .filter((link) => link.toNodeId === reader?.id && link.toSocketId.endsWith('_fields'))
+          .map((link) => graph.nodes.find((node) => node.id === link.fromNodeId)?.data?.propertyName);
+        expect(read).toEqual(['baseColorTexture', 'emissiveTexture']);
+      }
+    }
+    const perPixel = readFileSync('public/shaders/shared/valley_ground_functions.wgsl', 'utf8');
+    expect(perPixel).not.toMatch(/valley_(fbm|noise|hash)\(|valley_ground_noise/);
   });
 });

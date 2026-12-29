@@ -45,16 +45,16 @@
       "name": "hbaoRaw",
       "format": "r8unorm",
       "sizeType": "relative",
-      "width": 1.0,
-      "height": 1.0,
+      "width": 0.5,
+      "height": 0.5,
       "usage": 22
     },
     {
-      "name": "hbaoBlurred",
-      "format": "r8unorm",
+      "name": "fogLight",
+      "format": "rgba16float",
       "sizeType": "relative",
-      "width": 1.0,
-      "height": 1.0,
+      "width": 0.5,
+      "height": 0.5,
       "usage": 22
     },
     {
@@ -152,6 +152,16 @@
       "clearColor": { "r": 0.02, "g": 0.02, "b": 0.02, "a": 1.0 }
     },
     {
+      "name": "02a_Ground",
+      "type": "raster",
+      "inputs": ["shadowMap"],
+      "outputs": ["sceneColor", "sceneDepth", "normalBuffer"],
+      "viewType": "main",
+      "queueTags": ["ground"],
+      "colorLoadOp": "load",
+      "depthLoadOp": "load"
+    },
+    {
       "name": "02b_Decals",
       "type": "decal",
       "inputs": ["sceneDepth", "normalBuffer"],
@@ -194,24 +204,13 @@
       }
     },
     {
-      "name": "04c_HBAO_Blur",
-      "type": "fullscreen",
-      "inputs": ["sceneDepth", "hbaoRaw"],
-      "outputs": ["hbaoBlurred"],
-      "outputFormat": "r8unorm",
-      "shaderPath": "/shaders/post-processing/hbao_blur.frag.wgsl",
-      "useFrameUniforms": true,
-      "uniforms": {
-        "blurParams": { "type": "struct", "value": [8.0, 0.0, 0.0, 0.0] }
-      }
-    },
-    {
       "name": "04d_HBAO_Apply",
       "type": "fullscreen",
-      "inputs": ["sceneColor", "hbaoBlurred"],
+      "useFrameUniforms": true,
+      "inputs": ["sceneColor", "sceneDepth", "hbaoRaw"],
       "outputs": ["aoSceneColor"],
       "outputFormat": "rgba16float",
-      "shaderPath": "/shaders/post-processing/hbao_apply.frag.wgsl"
+      "shaderPath": "/shaders/post-processing/valley_ao_apply.frag.wgsl"
     },
     {
       "name": "03b_CopySceneForRefraction",
@@ -234,12 +233,22 @@
       "type": "fullscreen",
       "useFrameUniforms": true,
       "bindShadows": true,
-      "inputs": ["sceneDepth", "aoSceneColor"],
-      "outputs": ["foggedColor"],
-      "shaderPath": "/shaders/post-processing/volumetric_fog.frag.wgsl",
+      "inputs": ["sceneDepth"],
+      "outputs": ["fogLight"],
+      "outputFormat": "rgba16float",
+      "shaderPath": "/shaders/post-processing/valley_fog_light.frag.wgsl",
       "uniforms": {
-        "fogParams": { "type": "vec4", "value": [0.0, 0.1, 0.0, 0.4, 24.0] }
+        "fogParams": { "type": "vec4", "value": [0.0, 0.1, 0.0, 0.4, 12.0] }
       }
+    },
+    {
+      "name": "04f_FogApply",
+      "type": "fullscreen",
+      "useFrameUniforms": true,
+      "inputs": ["aoSceneColor", "sceneDepth", "fogLight"],
+      "outputs": ["foggedColor"],
+      "outputFormat": "rgba16float",
+      "shaderPath": "/shaders/post-processing/valley_fog_apply.frag.wgsl"
     },
     {
       "name": "05_ToneMapping",

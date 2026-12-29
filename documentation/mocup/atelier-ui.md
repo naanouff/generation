@@ -19,7 +19,7 @@ Le panneau d’atelier est posé dans la maquette. `MUI-5` est validé.
 - Lumière : Auto, Jour et Nuit, pause, curseur d’heure. Jour fige 11 h. Nuit fige 22 h.
 - Herbe : visible, densité, draw distance, vent via `windStrength`.
 - Debug : FPS, ms / frame, draw calls, lus depuis `engine.perfMonitor`.
-- Debug : Navmesh, Vision, Waypoints, Emprise. Coupés au premier chargement. Le fil bleu du camp, les cônes jaunes, les chemins orange restants et le cercle rose d’emprise se lisent au zoom camp.
+- Debug : Navmesh, Vision, Waypoints, Emprise. Coupés au premier chargement. La surface bleue du camp, les cônes jaunes, les chemins orange restants et le cercle rose d’emprise se lisent au zoom camp.
 - Caméra : vue de gestion, zoom camp, reset.
 - Météo : Clair, Pluie, Brouillard, Neige.
 - Rendu : ombres et HBAO.
@@ -87,7 +87,7 @@ Le vent passe par une propriété `windStrength` : `0.22` sur l’herbe, `0.34` 
 
 Ombres : `renderer.shadowsEnabled`, et la passe `01_Shadows` si le graphe l’exige. Les cascades CSM restent en fit `frustum`.
 
-HBAO : la chaîne de passes reste en place. L’intensité tombe à 0 quand l’effet est coupé, pour que le tonemap reçoive encore une couleur.
+HBAO : la chaîne de passes reste en place. L’intensité et le nombre de pas tombent à 0 quand l’effet est coupé, pour que le tonemap reçoive encore une couleur.
 
 Caméra : réutiliser la pose de `configureCamera`. Zoom camp = `CAMERA.minDistance`, même foyer, mêmes angles. Reset = vue de gestion.
 
@@ -102,7 +102,7 @@ Chaque comportement commence par un test rouge, en anglais, sans GPU.
 - Presets caméra : distances et angles déjà bornés par `CAMERA`.
 - Persist : aller-retour des réglages ; entrée cassée → défauts.
 - FPS : formatage `60 FPS` / `16.7 ms`.
-- Waypoints restants depuis l’agent jusqu’à l’arrivée ; cône de vision devant l’agent ; arêtes uniques du navmesh relevées de 8 cm ; cercle d’emprise du rayon de corps.
+- Waypoints restants depuis l’agent jusqu’à l’arrivée ; cône de vision devant l’agent ; navmesh en un seul mesh bleu, relevé de 12 cm, avec ses bords ; cercle d’emprise du rayon de corps.
 
 Hors TDD : placement du panneau, chaleur de la palette, lisibilité du rappel Masquer. Ces lectures se font dans le navigateur.
 

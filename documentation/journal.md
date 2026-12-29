@@ -2367,3 +2367,17 @@ Décisions :
 - L’entrepôt reste verrouillé, mais visible : sans lui, Stockages serait vide.
 
 Détail : [gameplay/barre-construction-metiers.md](gameplay/barre-construction-metiers.md).
+
+## 2026-12-29 — Optimisation 4K
+
+Demande de l’auteur : avant de clore l’étape 2, tenir 100 images par seconde en 4K avec l’herbe, simplifier l’affichage du navmesh, remettre le compteur d’images avec la mémoire.
+
+Constat : 36 images par seconde en 4K. Le motif du sol se recalculait à chaque pixel, et le brouillard tournait par temps clair.
+
+Décisions :
+
+- L’image ne change pas : on ne touche ni à la densité de l’herbe, ni à la résolution.
+- Ce qui ne bouge jamais se calcule une fois ; ce qui ne se voit pas ne se calcule pas.
+- La vue de départ tient 100. Les vues rasantes et la neige restent entre 79 et 97.
+
+Détail : [mocup/optimisation-4k.md](mocup/optimisation-4k.md).

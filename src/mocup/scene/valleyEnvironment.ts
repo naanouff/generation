@@ -42,6 +42,7 @@ import {
   applyValleyShadowCascades,
   HBAO_PARAMS_OFF,
   HBAO_PARAMS_ON,
+  optionalValleyPasses,
 } from '../renderGraph';
 import { rampStops, skyGradientFor } from '../sky';
 import { blendWeatherLook, weatherLook, type WeatherLook, type WeatherMode } from '../weather';
@@ -49,6 +50,8 @@ import { blendWeatherLook, weatherLook, type WeatherLook, type WeatherMode } fro
 const FIRE_LIGHT_LIFT = 0.48;
 /** Durée d’un changement de temps, en secondes à vitesse normale. */
 const WEATHER_TURN_SECONDS = 7;
+/** Pas de calcul le long du regard : le brouillard est trop léger pour en montrer davantage. */
+const FOG_STEPS = 12;
 
 export type ValleyEnvironment = {
   clock: SkyClock;
@@ -226,7 +229,7 @@ export function applyValleyWeather(env: ValleyEnvironment): void {
     look.fogHeightFalloff,
     look.fogHeight,
     look.fogScattering,
-    24,
+    FOG_STEPS,
   ]);
 }
 
@@ -237,6 +240,15 @@ export function applyValleyRenderSettings(env: ValleyEnvironment): void {
   env.engine.togglePass('01_Shadows', env.settings.shadows);
   env.engine.toggleGamePass('01_Shadows', env.settings.shadows);
   env.engine.setPassUniform('04b_HBAO', 'hbaoParams', [...(env.settings.hbao ? HBAO_PARAMS_ON : HBAO_PARAMS_OFF)]);
+}
+
+export function syncOptionalPasses(env: ValleyEnvironment, outline: boolean): void {
+  if (!env.engine) return;
+  const passes = optionalValleyPasses({ fog: env.weather.shown.fogDensity > 0, outline });
+  for (const [name, active] of Object.entries(passes)) {
+    env.engine.togglePass(name, active);
+    env.engine.toggleGamePass(name, active);
+  }
 }
 
 export function initializeValleyRenderer(engine: Engine): void {

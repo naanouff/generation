@@ -17,8 +17,11 @@ let roughness_factor = {{roughness_factor}};
 let metallic_factor = {{metallic_factor}};
 let uv_orm_mr = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfOrmMrOs, material.uvTfOrmMrRs);
 let uv_orm_ao = w3dts_uv_transform_from_packed(input.uv, input.uv1.xy, material.uvTfOrmAoOs, material.uvTfOrmAoRs);
-let orm_mr_sample = textureSample(metallicRoughnessTexture, textureSampler, uv_orm_mr);
-let orm_mr_gb = select(vec2<f32>(1.0, 1.0), orm_mr_sample.gb, material.ormHasMrTex > 0.5);
+// Tison: textures of effects a material does not use are not read. Their result was multiplied by zero.
+var orm_mr_gb = vec2<f32>(1.0, 1.0);
+if (material.ormHasMrTex > 0.5) {
+    orm_mr_gb = textureSample(metallicRoughnessTexture, textureSampler, uv_orm_mr).gb;
+}
 // [[PBR_STRIP:s:khr_separate_occlusion]]
 let orm_ao_raw = textureSample(occlusionTexture, textureSampler, uv_orm_ao).r;
 // [[PBR_STRIP:e:khr_separate_occlusion]]
@@ -100,10 +103,16 @@ let hybridUv = (input.clip_position.xy / max(vec2<f32>(hybridAovDims), vec2<f32>
     * vec2<f32>(hybridIblParams.uvScaleX, hybridIblParams.uvScaleY);
 let hybridMaxPx = vec2<i32>(max(hybridAovDims, vec2<u32>(1u))) - vec2<i32>(1);
 let hybridPx = clamp(vec2<i32>(hybridUv * vec2<f32>(hybridAovDims)), vec2<i32>(0), hybridMaxPx);
-let hybridShadowTex = textureLoad(hybridShadowAov, hybridPx, 0);
-let hybridReflTex = textureLoad(hybridReflAov, hybridPx, 0);
-let hybridGiTex = textureLoad(hybridGiAov, hybridPx, 0);
-let hybridLightVisTex = textureLoad(hybridLightVisAov, hybridPx, 0);
+var hybridShadowTex = vec4<f32>(0.0);
+var hybridReflTex = vec4<f32>(0.0);
+var hybridGiTex = vec4<f32>(0.0);
+var hybridLightVisTex = vec4<f32>(0.0);
+if (hybridIblParams.enabled > 0.5) {
+    hybridShadowTex = textureLoad(hybridShadowAov, hybridPx, 0);
+    hybridReflTex = textureLoad(hybridReflAov, hybridPx, 0);
+    hybridGiTex = textureLoad(hybridGiAov, hybridPx, 0);
+    hybridLightVisTex = textureLoad(hybridLightVisAov, hybridPx, 0);
+}
 let hybridCamDist = length(frame.cameraPosition - input.world_position);
 let hybridDepthOk = hybridIblParams.enabled > 0.5
     && hybridShadowTex.g > 0.0
@@ -175,7 +184,10 @@ let sheenRoughness = clamp(material.sheenRoughnessFactor * sheenRoughTex, 0.07, 
 // [[PBR_STRIP:e:khr_sheen]]
 
 let maxSheenColor = max(sheenColor.r, max(sheenColor.g, sheenColor.b));
-let sheenLutV = textureSampleLevel(brdfLUT, iblSampler, vec2(NdotV, sheenRoughness), 0.0).b;
+var sheenLutV = 0.0;
+if (maxSheenColor > 0.0) {
+    sheenLutV = textureSampleLevel(brdfLUT, iblSampler, vec2(NdotV, sheenRoughness), 0.0).b;
+}
 let albedoSheenScalingV = clamp(1.0 - maxSheenColor * sheenLutV, 0.0, 1.0);
 
 let transRoughIbl = applyIorToRoughness(roughnessIbl, ior_safe);
@@ -432,7 +444,10 @@ if (hasBakedLightmap) {
 }
 // [[/PBR_LIGHTMAP]]
 
-let irradianceBack = textureSample(irradianceMap, iblSampler, -N).rgb;
+var irradianceBack = vec3<f32>(0.0);
+if (dtAmt > 0.0 || transmissionAmt > 0.0) {
+    irradianceBack = textureSampleLevel(irradianceMap, iblSampler, -N, 0.0).rgb;
+}
 var diffuseIBL = irradiance * albedo * (1.0 - dtAmt);
 let diffuseIBL_dt = irradianceBack * dtColor * dtAmt;
 let transmittedDiffuse = irradianceBack * albedo;
@@ -440,7 +455,10 @@ let transmittedDiffuse = irradianceBack * albedo;
 // Screen-space refraction (KHR_materials_transmission + KHR_materials_dispersion + KHR_materials_volume)
 let opaqueSize = vec2<f32>(textureDimensions(sceneOpaqueColor));
 let uv_s = input.clip_position.xy / max(opaqueSize, vec2<f32>(1.0));
-let dtBehind = textureSampleLevel(sceneOpaqueColor, sceneOpaqueSampler, uv_s, 0.0).rgb * dtColor;
+var dtBehind = vec3<f32>(0.0);
+if (dtAmt > 0.0) {
+    dtBehind = textureSampleLevel(sceneOpaqueColor, sceneOpaqueSampler, uv_s, 0.0).rgb * dtColor;
+}
 let pos_v = (frame.viewMatrix * vec4<f32>(input.world_position, 1.0)).xyz;
 let I_view = normalize(pos_v);
 let N_view = normalize((frame.viewMatrix * vec4<f32>(N, 0.0)).xyz);
@@ -480,10 +498,10 @@ let bgParallax = min(
 );
 // [[PBR_STRIP:e:khr_dispersion]]
 
-let bgAligned = min(
-    textureSampleLevel(sceneOpaqueColor, sceneOpaqueSampler, uv_s, 0.0).rgb,
-    vec3<f32>(8.0)
-);
+var bgAligned = vec3<f32>(0.0);
+if (transmissionAmt > 0.0) {
+    bgAligned = min(textureSampleLevel(sceneOpaqueColor, sceneOpaqueSampler, uv_s, 0.0).rgb, vec3<f32>(8.0));
+}
 let nestedAlignAmt = select(0.75, 0.0, material.dispersionFactor > 1e-4);
 let refractedBg = mix(bgParallax, bgAligned, nestedAlignAmt);
 let glassTint = albedo;
@@ -559,19 +577,26 @@ let multiScatterIBL = irradiance * FmsEms * ao;
 // Clearcoat IBL (KHR_materials_clearcoat: F0 = 0.04, F90 = 1.0, attenuates base substrate)
 let R_cc = reflect(-V, Nc);
 let hybridClearcoatGate = (1.0 - smoothstep(0.6 * hybridRoughMax, hybridRoughMax, clearcoatRoughnessIbl)) * hybridReflConf;
-let prefilteredClearcoat = mix(
-    textureSampleLevel(prefilterMap, iblSampler, R_cc, clearcoatRoughnessIbl * maxPrefilterLod).rgb,
-    hybridReflTex.rgb,
-    hybridClearcoatGate
-);
-let brdfCc = textureSampleLevel(brdfLUT, iblSampler, vec2(NcdotV, clearcoatRoughnessIbl), 0.0).rg;
+var prefilteredClearcoat = vec3<f32>(0.0);
+var brdfCc = vec2<f32>(0.0);
+if (clearcoatAmt > 0.0) {
+    prefilteredClearcoat = mix(
+        textureSampleLevel(prefilterMap, iblSampler, R_cc, clearcoatRoughnessIbl * maxPrefilterLod).rgb,
+        hybridReflTex.rgb,
+        hybridClearcoatGate
+    );
+    brdfCc = textureSampleLevel(brdfLUT, iblSampler, vec2(NcdotV, clearcoatRoughnessIbl), 0.0).rg;
+}
 let Fcc_ibl = vec3<f32>(0.04) * brdfCc.x + vec3<f32>(1.0) * brdfCc.y;
 let ccSpecOcc = clamp(pow(NcdotV + ao, exp2(-16.0 * clearcoatRoughnessIbl - 1.0)) - 1.0 + ao, 0.0, 1.0);
 let clearcoatIBL = prefilteredClearcoat * clearcoatAmt * Fcc_ibl * ccSpecOcc;
 let clearcoatBaseAttenIbl = vec3<f32>(1.0) - clearcoatAmt * Fcc_ibl;
 
 // Charlie microfiber sheen IBL (KHR_materials_sheen)
-let prefilteredSheen = textureSampleLevel(prefilterMap, iblSampler, R_vec, sheenRoughness * maxPrefilterLod).rgb;
+var prefilteredSheen = vec3<f32>(0.0);
+if (maxSheenColor > 0.0) {
+    prefilteredSheen = textureSampleLevel(prefilterMap, iblSampler, R_vec, sheenRoughness * maxPrefilterLod).rgb;
+}
 let sheenIBL = prefilteredSheen * sheenColor * sheenLutV * ao;
 
 // Energy-conserving coupling of diffuse, transmission (un-occluded by material AO), specular, sheen, and clearcoat

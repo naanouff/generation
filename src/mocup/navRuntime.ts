@@ -270,7 +270,7 @@ export function createValleyNavSystems(
       wear?.grassLod ?? null,
       wear?.meadowScatter ?? null
     ),
-    createNavDebugDrawSystem(runtime),
+    createNavDebugDrawSystem(runtime, resourceManager),
   ];
 }
 

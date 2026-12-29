@@ -323,8 +323,17 @@ export function createMatteMaterialOptions(
             ...Object.fromEntries(emptyGrassTramplers().map((none, index) => [`trampler${index}`, [...none]])),
           }
         : {}),
+      // Sa propre passe, après l’herbe : le sol qu’elle cache n’est alors pas calculé.
+      ...(name === 'ValleyGround' ? { tag: 'ground' } : {}),
       ...(name === 'ValleyGround' || name === 'ValleyGrass'
-        ? { weatherWet: 0, season: [0, 0, 0, 0], heatZone: [0, 0, 0, 0], pathMaskTexture: null }
+        ? {
+            weatherWet: 0,
+            season: [0, 0, 0, 0],
+            heatZone: [0, 0, 0, 0],
+            pathMaskTexture: null,
+            baseColorTexture: null,
+            emissiveTexture: null,
+          }
         : {}),
     },
   };
@@ -792,6 +801,28 @@ export function ghostMaterial(
       fillSoftness: 0.04,
       tag: 'transparent',
     },
+  });
+  resourceManager.uploadMaterial(material);
+  cache.set(name, material);
+  return material;
+}
+
+/** Calque de l’atelier : une teinte à plat, sans éclairage. */
+export function navOverlayMaterial(resourceManager: ResourceManager): Material {
+  const name = 'NavMeshOverlay';
+  const cached = cache.get(name);
+  if (cached) return cached;
+  if (!state.unlitGraph) {
+    throw new Error('Le graphe unlit w3dts n’est pas chargé.');
+  }
+
+  const material = new Material({
+    name,
+    shadingModel: 'unlit',
+    shaderGraph: state.unlitGraph,
+    doubleSided: true,
+    alphaMode: 'BLEND',
+    properties: { baseColor: [0.12, 0.45, 0.92], alpha: 0.45, tag: 'transparent' },
   });
   resourceManager.uploadMaterial(material);
   cache.set(name, material);

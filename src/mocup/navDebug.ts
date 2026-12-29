@@ -1,6 +1,7 @@
 import {
   Debug,
   TransformComponent,
+  type ResourceManager,
   type System,
   type World,
 } from '@naanouff/w3dts-core';
@@ -8,6 +9,7 @@ import { NavAgentComponent } from '@naanouff/w3dts-ai-agents';
 import { NavMeshSurfaceComponent } from '@naanouff/w3dts-navmesh';
 import { vec3, vec4 } from 'gl-matrix';
 import { ANIMAL_BODIES, type AnimalBodyState } from './blockout/animalMotion';
+import { spawnNavMeshOverlay, type NavMeshOverlay, type NavMeshTriangles } from './navMeshOverlay';
 import { CAMP_AGENT_RADIUS, CAMP_NAV_MESH_KEY } from './blockout/valleyNavMesh';
 
 export const NAV_VISION_RANGE = 6;
@@ -17,7 +19,6 @@ export const NAV_VISION_EYE_Y = 1.35;
 
 const WAYPOINT_COLOR = vec4.fromValues(1, 0.55, 0.12, 1);
 const VISION_COLOR = vec4.fromValues(0.95, 0.86, 0.28, 1);
-const NAVMESH_COLOR = vec4.fromValues(0.12, 0.45, 0.92, 1);
 const FOOTPRINT_COLOR = vec4.fromValues(0.95, 0.42, 0.72, 1);
 const FOOTPRINT_SEGMENTS = 20;
 
@@ -96,26 +97,6 @@ export function agentFootprintSegments(
   return segments;
 }
 
-export function navMeshEdgeSegments(
-  vertices: Float32Array,
-  indices: Uint32Array
-): Array<[[number, number, number], [number, number, number]]> {
-  const seen = new Set<string>();
-  const edges: Array<[[number, number, number], [number, number, number]]> = [];
-  for (let index = 0; index + 2 < indices.length; index += 3) {
-    const corners = [indices[index]!, indices[index + 1]!, indices[index + 2]!];
-    for (let corner = 0; corner < 3; corner += 1) {
-      const a = corners[corner]!;
-      const b = corners[(corner + 1) % 3]!;
-      const key = a < b ? `${a},${b}` : `${b},${a}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      edges.push([vertexAt(vertices, a), vertexAt(vertices, b)]);
-    }
-  }
-  return edges;
-}
-
 export function applyNavDebugFlags(world: World, flags: NavDebugFlags): void {
   const surfaces = world.query<[NavMeshSurfaceComponent]>([NavMeshSurfaceComponent]);
   for (const [, [surface]] of surfaces.iter()) {
@@ -127,12 +108,14 @@ export function applyNavDebugFlags(world: World, flags: NavDebugFlags): void {
 
 export function createNavDebugDrawSystem(runtime: {
   readonly debug: NavDebugFlags;
-  readonly mesh: { vertices: Float32Array; indices: Uint32Array } | null;
+  readonly mesh: NavMeshTriangles | null;
   readonly wildlife: readonly AnimalBodyState[];
-}): System {
+}, resourceManager?: ResourceManager | null): System {
+  let overlay: NavMeshOverlay | null = null;
   return (world) => {
     const current = runtime.debug;
-    if (current.navMeshVisible && runtime.mesh) drawNavMesh(runtime.mesh.vertices, runtime.mesh.indices);
+    if (current.navMeshVisible && resourceManager) overlay ??= spawnNavMeshOverlay(world, resourceManager);
+    overlay?.sync(runtime.mesh, current.navMeshVisible);
     if (
       !current.agentWaypointsVisible &&
       !current.agentVisionVisible &&
@@ -168,18 +151,6 @@ export function createNavDebugDrawSystem(runtime: {
     }
     for (const animal of runtime.wildlife) drawAnimal(animal, current);
   };
-}
-
-function drawNavMesh(vertices: Float32Array, indices: Uint32Array): void {
-  drawSegments(navMeshEdgeSegments(vertices, indices), NAVMESH_COLOR);
-}
-
-function vertexAt(vertices: Float32Array, index: number): [number, number, number] {
-  return [
-    vertices[index * 3]!,
-    vertices[index * 3 + 1]! + NAV_DEBUG_LIFT,
-    vertices[index * 3 + 2]!,
-  ];
 }
 
 type Segment = [[number, number, number], [number, number, number]];

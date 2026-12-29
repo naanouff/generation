@@ -76,6 +76,7 @@ import {
   createValleyEnvironment,
   initializeValleyRenderer,
   setValleyCyclePaused,
+  syncOptionalPasses,
   setValleyEnvironmentWeather,
   settleValleyWeather,
   setValleyLightMode,
@@ -308,6 +309,8 @@ export class ValleyProject extends LitAbstractProject {
       this.selected,
       this.hovered
     );
+    const { activeHoverKey, activeSelectionKey } = this.scene.selectionOutlines;
+    syncOptionalPasses(this.env, activeHoverKey !== null || activeSelectionKey !== null);
   }
 
   public setSelection(target: SelectionTarget | null): void {

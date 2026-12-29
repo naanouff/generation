@@ -7,7 +7,7 @@ import {
   GRASS_DRAW_DISTANCE_MIN,
   type MockupSettings,
 } from './mockupSettings';
-import { readFrameDebug } from './frameDebug';
+import { readFrameDebug, type FrameSource } from './frameDebug';
 import type { ValleyProject } from './ValleyProject';
 import type { CameraPreset } from './camera';
 
@@ -21,13 +21,12 @@ type PanelHandlers = {
   onCamera: (preset: CameraPreset) => void;
 };
 
+/** Assez lent pour se lire, et pour ne pas peser sur ce qu’il mesure. */
+const READOUT_INTERVAL_MS = 250;
+
 export function mountAtelierPanel(
   project: ValleyProject,
-  monitor: {
-    getFPS: () => number;
-    getFrameTime: () => number;
-    getDrawCalls: () => number;
-  },
+  frameSource: FrameSource,
   handlers: PanelHandlers
 ): AtelierPanel {
   const openButton = required<HTMLButtonElement>('#atelier-open');
@@ -95,7 +94,7 @@ export function mountAtelierPanel(
   grassWind.addEventListener('change', () => emit({ grassWind: grassWind.checked }));
   shadows.addEventListener('change', () => emit({ shadows: shadows.checked }));
   hbao.addEventListener('change', () => emit({ hbao: hbao.checked }));
-  debugVisible.addEventListener('change', () => emit({ debugVisible: debugVisible.checked }));
+  debugVisible.addEventListener('change', () => emit({ performanceVisible: debugVisible.checked }));
   debugNavmesh.addEventListener('change', () => emit({ navMeshVisible: debugNavmesh.checked }));
   debugVision.addEventListener('change', () => emit({ agentVisionVisible: debugVision.checked }));
   debugWaypoints.addEventListener('change', () =>
@@ -138,6 +137,7 @@ export function mountAtelierPanel(
   paintIcons(panel);
   let lastPause: boolean | null = null;
   let lastClosedKey = '';
+  let lastReadout = 0;
 
   return {
     sync(settings, liveProject) {
@@ -145,9 +145,9 @@ export function mountAtelierPanel(
       panel.hidden = !settings.panelOpen;
       openButton.setAttribute('aria-expanded', String(settings.panelOpen));
       openButton.setAttribute('aria-pressed', String(settings.panelOpen));
-      debug.hidden = !settings.debugVisible;
+      debug.hidden = !settings.performanceVisible;
       if (!settings.panelOpen) {
-        const closedKey = `${clock.mode}:${clock.paused}:${clock.hour}:${settings.weather}:${settings.debugVisible}`;
+        const closedKey = `${clock.mode}:${clock.paused}:${clock.hour}:${settings.weather}:${settings.performanceVisible}`;
         if (closedKey === lastClosedKey) return;
         lastClosedKey = closedKey;
         document.body.dataset.tod = liveProject.getTimeOfDay();
@@ -191,16 +191,17 @@ export function mountAtelierPanel(
       }
       shadows.checked = settings.shadows;
       hbao.checked = settings.hbao;
-      debugVisible.checked = settings.debugVisible;
+      debugVisible.checked = settings.performanceVisible;
       debugNavmesh.checked = settings.navMeshVisible;
       debugVision.checked = settings.agentVisionVisible;
       debugWaypoints.checked = settings.agentWaypointsVisible;
       debugFootprint.checked = settings.agentFootprintVisible;
     },
     tickDebug() {
-      if (debug.hidden) return;
-      const sample = readFrameDebug(monitor);
-      debug.textContent = `${sample.fps} · ${sample.frameMs} · ${sample.drawCalls}`;
+      const now = performance.now();
+      if (debug.hidden || now - lastReadout < READOUT_INTERVAL_MS) return;
+      lastReadout = now;
+      debug.textContent = readFrameDebug(frameSource);
     },
   };
 }

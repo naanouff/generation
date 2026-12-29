@@ -5,7 +5,6 @@ import {
   NAV_VISION_HALF_FOV_DEG,
   NAV_VISION_RANGE,
   agentFootprintSegments,
-  navMeshEdgeSegments,
   remainingWaypointPoints,
   visionConeLines,
 } from '../src/mocup/navDebug';
@@ -78,15 +77,5 @@ describe('nav debug overlays', () => {
       expect(start[1]).toBeCloseTo(0.4 + NAV_DEBUG_LIFT, 5);
       expect(end[1]).toBeCloseTo(0.4 + NAV_DEBUG_LIFT, 5);
     }
-  });
-
-  it('lifts each unique navmesh edge above the walkable triangles', () => {
-    const vertices = new Float32Array([0, 1, 0, 1, 1, 0, 0, 1, 1]);
-    const indices = new Uint32Array([0, 1, 2]);
-    const edges = navMeshEdgeSegments(vertices, indices);
-
-    expect(edges).toHaveLength(3);
-    expect(edges[0]![0][1]).toBeCloseTo(1 + NAV_DEBUG_LIFT, 5);
-    expect(edges[0]![1][1]).toBeCloseTo(1 + NAV_DEBUG_LIFT, 5);
   });
 });

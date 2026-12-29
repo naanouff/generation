@@ -47,7 +47,7 @@ Vitesse autour de 1,3 m/s, pour coller au clip d’environ 1 s. Le clip n’a pa
 
 Hors de ce premier jet : marche dans toute la vallée, clip `Running`, métiers simulés.
 
-Pour relire la marche, l’atelier propose quatre cases Debug, coupées au premier chargement : Navmesh (fil bleu, relevé de 8 cm), Vision (cône jaune, 6 m, demi-ouverture 55°), Waypoints (chemin orange restant), Emprise (cercle rose du rayon de corps).
+Pour relire la marche, l’atelier propose quatre cases Debug, coupées au premier chargement : Navmesh (surface bleue bordée, relevée de 12 cm), Vision (cône jaune, 6 m, demi-ouverture 55°), Waypoints (chemin orange restant), Emprise (cercle rose du rayon de corps).
 
 Plus tard : raccourcir la vision sous la pluie, le brouillard ou la neige, et la nuit.
 
@@ -178,7 +178,7 @@ Tests d’abord, en anglais, sans GPU :
 - à l’arrivée, le wander tire une autre destination marchable, distincte de la pose courante ;
 - le lecteur d’un corps hors homme adulte contient `Walking` et l’idle retargeté ;
 - le budget de 4 à 6 habitants tient toujours ;
-- les waypoints restants partent de l’agent ; le cône de vision s’ouvre devant lui ; chaque arête unique du navmesh est relevée de 8 cm ;
+- les waypoints restants partent de l’agent ; le cône de vision s’ouvre devant lui ; le navmesh se montre en un seul mesh, relevé de 12 cm ;
 - navmesh, vision, waypoints et emprise restent masqués par défaut, et un aller-retour les garde ;
 - le cercle d’emprise a le rayon de corps ;
 - un chemin de camp arrondit ses virages et reste sur le mesh ;

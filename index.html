@@ -136,7 +136,6 @@
             <p id="hud-jobs-free" class="m-0 mb-2 text-xs text-ink/75"></p>
             <ul id="hud-jobs" class="m-0 list-none space-y-1 p-0 text-xs"></ul>
           </aside>
-          <p id="frame-debug" hidden class="m-0 self-start rounded-full bg-parchment/90 px-3 py-1.5 text-xs"></p>
         </div>
         <div class="flex max-h-full w-80 flex-col gap-3">
           <aside id="hud-inspect" hidden class="pointer-events-auto shrink-0 rounded-2xl bg-parchment/95 shadow-lg p-3">
@@ -245,7 +244,7 @@
             <summary><i data-lucide="bug" class="size-4 shrink-0" aria-hidden="true"></i>Mise au point</summary>
             <div class="flex flex-col gap-2 pb-3 text-xs">
             <label class="flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1.5"><i data-lucide="gauge" class="size-4 shrink-0" aria-hidden="true"></i>Images par seconde</span>
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="gauge" class="size-4 shrink-0" aria-hidden="true"></i>Images par seconde et mémoire</span>
               <input id="debug-visible" type="checkbox" class="hud-check" />
             </label>
             <label class="flex items-center justify-between gap-2">
@@ -298,6 +297,11 @@
           </aside>
         </div>
       </div>
+      <p
+        id="frame-debug"
+        hidden
+        class="fixed bottom-4 left-4 m-0 rounded-xl bg-parchment/90 px-3 py-1.5 text-xs tabular-nums max-xl:max-w-48"
+      ></p>
       <footer
         id="hud-build"
         aria-label="Construire"

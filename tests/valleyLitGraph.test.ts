@@ -4,6 +4,7 @@ import valleyLitGraph from '../public/graphs/ValleyLitGraph.json';
 import { CAMERA } from '../src/mocup/camera';
 import {
   applyValleyShadowCascades,
+  optionalValleyPasses,
   VALLEY_CSM,
   VALLEY_LIT_GRAPH_PATH,
 } from '../src/mocup/renderGraph';
@@ -16,11 +17,49 @@ describe('valley lit graph', () => {
     expect(VALLEY_LIT_GRAPH_PATH).toBe('/graphs/ValleyLitGraph.json');
     expect(passNames).toContain('01_Shadows');
     expect(passNames).toContain('04b_HBAO');
-    expect(passNames).toContain('04c_HBAO_Blur');
     expect(passNames).toContain('04d_HBAO_Apply');
     expect(passNames.indexOf('04b_HBAO')).toBeGreaterThan(passNames.indexOf('03_Skybox'));
     expect(passNames.indexOf('04_Transparents')).toBeGreaterThan(passNames.indexOf('04d_HBAO_Apply'));
     expect(passNames.indexOf('05_ToneMapping')).toBeGreaterThan(passNames.indexOf('04_Transparents'));
+  });
+
+  it('computes occlusion and fog at half resolution', () => {
+    for (const name of ['hbaoRaw', 'fogLight']) {
+      const resource = valleyLitGraph.resources.find((item) => item.name === name);
+      expect([resource?.width, resource?.height]).toEqual([0.5, 0.5]);
+    }
+  });
+
+  it('draws the ground after the grass that hides it', () => {
+    const passNames = valleyLitGraph.passes.map((pass) => pass.name);
+    const ground = valleyLitGraph.passes.find((pass) => pass.name === '02a_Ground');
+
+    expect(passNames.indexOf('02a_Ground')).toBe(passNames.indexOf('02_Opaques') + 1);
+    expect(ground?.queueTags).toEqual(['ground']);
+    expect(ground?.colorLoadOp).toBe('load');
+    expect(ground?.depthLoadOp).toBe('load');
+  });
+
+  it('skips fog and outline passes when they would show nothing', () => {
+    const idle = optionalValleyPasses({ fog: false, outline: false });
+    const names = valleyLitGraph.passes.map((pass) => pass.name);
+
+    for (const name of Object.keys(idle)) expect(names).toContain(name);
+    expect(Object.values(idle)).not.toContain(true);
+    expect(Object.values(optionalValleyPasses({ fog: true, outline: true }))).not.toContain(false);
+    expect(optionalValleyPasses({ fog: true, outline: false })).toMatchObject({
+      '04e_Fog': true,
+      '04f_FogApply': true,
+      '06_HoverMask': false,
+    });
+  });
+
+  it('hands the scene over untouched when an optional pass is off', () => {
+    const firstInput = (name: string) => valleyLitGraph.passes.find((pass) => pass.name === name)?.inputs[0];
+
+    expect(firstInput('04f_FogApply')).toBe('aoSceneColor');
+    expect(firstInput('06b_HoverHighlight')).toBe('ldrBuffer');
+    expect(firstInput('06e_ComposeOutline')).toBe('ldrHover');
   });
 
   it('projects puddle decals after opaques, using scene depth and normals', () => {

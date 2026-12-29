@@ -3,6 +3,7 @@ import { spawnCampFire, type CampFireHandle } from '../blockout/campFire';
 import { spawnCampGhosts, type CampGhostHandle } from '../blockout/campGhost';
 import { spawnDraftHelper, type DraftHelperHandle } from '../blockout/draftHelper';
 import { type GrassLodHandle } from '../blockout/grassField';
+import { bakeGroundFields } from '../blockout/groundFields';
 import { buildInhabitants } from '../blockout/inhabitants';
 import { spawnMeadowScatter, type MeadowScatterHandle } from '../blockout/meadowScatter';
 import { prefetchCampModels } from '../blockout/modelPrefetch';
@@ -59,6 +60,7 @@ export async function buildValleyWorld(
     params.resourceManager,
     params.engine.webGPUContext.device
   );
+  await bakeGroundFields(params.resourceManager, params.engine.webGPUContext.device);
   const field = valley.field;
   bindValleyPlacementTerrain(field);
   await modelsReady;

@@ -4,6 +4,8 @@ import { createParticleSystem } from '@naanouff/w3dts-particles';
 import { installInhabitantLook } from './mocup/blockout/inhabitantLook';
 import { ValleyProject } from './mocup/ValleyProject';
 import { mountAtelierPanel } from './mocup/atelierPanel';
+import { scriptMemory, type FrameSource } from './mocup/frameDebug';
+import { trackGpuMemory } from './mocup/gpuMemory';
 import { createGame, dispatchCommand, openColony, stepGame, type GameCommand } from './game/step';
 import { createJournal } from './gameView/journal';
 import { colonyView } from './gameView/colonyView';
@@ -60,6 +62,7 @@ async function boot(): Promise<void> {
 
   const logger = new Logger();
   await GPUManager.initialize(logger);
+  const gpuMemory = trackGpuMemory(GPUManager.instance.device);
   const engine = await new EngineBuilder(canvas)
     .setLogger(logger)
     .withModelLoader(emptyLoader)
@@ -96,7 +99,15 @@ async function boot(): Promise<void> {
     if (settings.panelOpen) persist({ ...settings, panelOpen: false });
   });
 
-  const panel = mountAtelierPanel(project, engine.perfMonitor, {
+  const monitor = engine.perfMonitor;
+  const frameSource: FrameSource = {
+    getFPS: () => monitor.getFPS(),
+    getFrameTime: () => monitor.getFrameTime(),
+    getDrawCalls: () => monitor.getDrawCalls(),
+    scriptBytes: scriptMemory,
+    gpuBytes: () => gpuMemory.bytes(),
+  };
+  const panel = mountAtelierPanel(project, frameSource, {
     onChange(patch) {
       const next = { ...settings, ...patch };
       if (patch.lightMode) project.setLightMode(patch.lightMode);

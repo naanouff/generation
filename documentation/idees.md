@@ -105,7 +105,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Retirer les clips inutiles des cinq corps autres que l’homme adulte | validé — `MOP-4` |
 | P1 | Charger les GLB en parallèle | validé — `MOP-5` |
 | P2 | Ciel, lumière et panneau recalculés seulement quand l’affichage change | abandonné — `MOP-6`, le profil ne montre pas de gain |
-| P2 | Textures KTX2 / BC7 compressées en VRAM | plus tard — demande au moteur : `GPUManager` doit demander `texture-compression-bc` |
+| P2 | Textures KTX2 / BC7 compressées en VRAM | plus tard — le moteur sait les lire, il reste à convertir les textures |
 | P2 | Géométrie meshopt ou quantifiée | plus tard — géométrie déjà légère, pas de besoin mesuré |
 
 ## Étape 2 — spécification consignée
