@@ -2603,6 +2603,12 @@ L’auteur n’a plus de crédits de génération. Les sept retouches restantes 
 
 Les 30 illustrations sont en place. Défauts connus : la Terre de `50` montre l’Amérique, l’imprimerie de `42` reste en plein air. Détail : [gdd/prompts-illustrations.md](gdd/prompts-illustrations.md).
 
+## 2026-12-29 — Liste de production des assets par ère
+
+L’auteur demande la liste des assets à produire pour chaque ère. L’annexe les range par famille ; un document à part les range par ère : [gdd/assets-par-ere.md](gdd/assets-par-ere.md). Une ligne par asset : usage, type, nombre de pièces, mouvement, référence 2D, priorité, état.
+
+Les 59 nœuds de l’arbre y sont, ainsi que les quatre voies, les traces de crise et les ruines. Nombres et priorités sont des propositions, à relire par l’auteur.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.

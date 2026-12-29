@@ -4,6 +4,7 @@
 **Date :** 29 déc. 2026  
 **Étape :** 3  
 **GDD :** [gdd.md](gdd.md)  
+**Production :** [assets-par-ere.md](assets-par-ere.md), la même matière rangée ère par ère  
 **Maquette :** [../etape-2.md](../etape-2.md), version 0.2.0
 
 Ce que le jeu entier demande, du camp à la Lune, et ce que la maquette contient déjà. L’inventaire vient du code et des fichiers de `public/`, pas des seuls documents.
