@@ -2683,6 +2683,12 @@ Il manque un corps d’ancien : il garde le corps adulte.
 
 Constat de simulation : un petit camp n’use pas la vallée. Reste à fixer ce qu’elle peut absorber, puis à compter le sol et l’eau.
 
+## 2026-12-29 — La fin est racontée
+
+`PQD-7` : quand le camp s’arrête, un court texte dit combien de temps il a duré, qui y est né, qui est mort et de quoi, et qui reste. Le dernier survivant part avec une braise du foyer.
+
+**Proposition** : les phrases, à relire par l’auteur. Le code du lot 1 est complet, sauf l’essai de foule (`PQD-F`). Reste la partie de l’auteur, `PQD-8`.
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte, lot 1 en cours : la partie se reprend, passe les années, des enfants grandissent au camp et la vallée tient ses comptes. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte, lot 1 à jouer par l’auteur : la partie se reprend, passe les années, des enfants grandissent au camp, la vallée tient ses comptes et la fin se raconte. La vallée s’ouvre avec `pnpm dev`.

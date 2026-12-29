@@ -1,6 +1,6 @@
 # Sprint — La partie qui dure (`PQD`)
 
-**Statut :** ouvert, `PQD-0` à `PQD-6` livrés, `PQD-7` à suivre  
+**Statut :** ouvert, `PQD-0` à `PQD-7` livrés, `PQD-8` à jouer par l’auteur  
 **Date :** 2026-12-29  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 1
@@ -35,7 +35,7 @@ Dans cet ordre. Chaque palier laisse le jeu jouable.
 | `PQD-4` Corps à l’écran, **livré** | Un corps apparaît à la naissance et change avec l’âge. Fin de la liste fixe du chargement | Sept habitants sont visibles, chacun à son âge |
 | `PQD-5` Lignée, **livré** | Parents connus, descendance d’Awa et Tor sur la fiche. Pas d’enfant entre parents proches | La fiche d’un enfant nomme ses parents |
 | `PQD-6` Compte de la vallée, **livré** | Arbres coupés et repoussés, bêtes tuées et revenues, comptés dès le premier jour. Rien à l’écran, une ligne au journal en fin d’année | Le compte survit à une sauvegarde |
-| `PQD-7` Fin racontée | Famine ou lignée éteinte : un court texte dit ce qui s’est passé, avec les noms | Aucune fin n’affiche « gagné » au printemps |
+| `PQD-7` Fin racontée, **livré** | Famine ou lignée éteinte : un court texte dit ce qui s’est passé, avec les noms | Aucune fin n’affiche « gagné » au printemps |
 | `PQD-8` Partie de l’auteur | Trois années jouées, notes au journal | L’auteur a envie d’une quatrième |
 
 **À côté, `PQD-F` Essai de foule.** 40, puis 300 silhouettes qui marchent, dans une page de test. Relever images par seconde, mémoire et temps de calcul des trajets. Aucun code de jeu n’en dépend.
@@ -66,7 +66,7 @@ Awa et Tor commencent adultes, dans leur première année d’adulte.
 - Au printemps : carottes et nids. En été : baies. En automne : baies et champignons.
 - Le dégel suit les jours de la partie. Il ne se joue plus tout seul en 14 secondes.
 - L’écran dit la saison et l’année : « Printemps, an 2 ».
-- L’écran « gagné » du printemps est retiré. Reste à `PQD-7` : raconter les fins.
+- L’écran « gagné » du printemps est retiré.
 - Le format de sauvegarde reste à 1 : une partie de la première année se poursuit.
 
 **Simulation, 40 graines, cinq années, un joueur qui couvre les besoins :** aucune partie perdue.
@@ -140,6 +140,22 @@ Contrôlé dans le jeu avec trois générations, venues d’une sauvegarde prép
 
 Un petit camp n’use pas la vallée : la forêt reste stable dès l’an 2. Le seuil que la vallée peut absorber n’est pas fixé. Il viendra avec un camp plus grand.
 
+## Fin racontée : ce qui est livré
+
+L’écran de fin raconte la partie. Code : [`ending.ts`](../../src/gameView/ending.ts). Le journal garde le même texte.
+
+- **Un titre**, d’après la dernière mort : « La faim a vidé le camp », « L’eau a manqué », « Le froid a gagné », « La chaleur a gagné », « La lignée s’éteint ».
+- **La durée et les enfants :** « Le camp d’Awa et de Tor a duré 16 ans. Deux enfants y sont nés : Sira et Bran. »
+- **Pourquoi la lignée s’arrête**, si tous les enfants sont frères et sœurs.
+- **Les morts**, par cause, avec la saison et l’année.
+- **Qui reste :** « Bran reste seul. Il prend une braise du foyer et part chercher d’autres gens. »
+
+Les phrases sont une **proposition**, à relire par l’auteur. Le jour de chaque mort est noté dans l’état : `SAVE_FORMAT` passe à 4. Une partie plus ancienne se poursuit, sans la date de ses premiers morts.
+
+Contrôlé dans le jeu : une famine en hiver, une lignée éteinte, puis « Rejouer ». Les deux venaient de sauvegardes préparées à la main.
+
+L’exode n’existe pas encore : il attend les départs (`SN-14`).
+
 ## Sauvegarde
 
 - Une seule partie enregistrée, dans le navigateur. Une nouvelle partie demande confirmation avant de l’effacer.
@@ -152,7 +168,7 @@ Un petit camp n’use pas la vallée : la forêt reste stable dès l’an 2. Le 
 - Si le navigateur refuse d’écrire, une alerte le dit dans le journal.
 - À la reprise, chacun repart du camp et rejoint sa place quand le temps reprend. La place exacte n’est pas enregistrée.
 
-Code : `src/gameView/savedGame.ts`, `src/hud/resumeChoice.ts`. `SAVE_FORMAT` vaut 3 depuis le compte de la vallée. Les formats 1 et 2 sont convertis. Un palier qui ajoute un champ à l’état l’augmente, et décide de convertir ou de refuser.
+Code : `src/gameView/savedGame.ts`, `src/hud/resumeChoice.ts`. `SAVE_FORMAT` vaut 4 depuis la fin racontée. Les formats 1 à 3 sont convertis. Un palier qui ajoute un champ à l’état l’augmente, et décide de convertir ou de refuser.
 
 ## TDD
 

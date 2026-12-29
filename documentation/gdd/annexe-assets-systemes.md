@@ -47,7 +47,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Horloge | Heure, jour, pause, x1, x2, x4 | **Existe** | [`clock.ts`](../../src/game/clock.ts) |
 | Saisons | Quatre saisons qui tournent | **Existe** | Première année de la maquette, puis quatre saisons de 6 jours chaque année |
 | Années compressées | Enchaîner les années d’une ère | **À faire** | — |
-| Fin de partie | Victoire, échec, bilan | **Partiel** | Échec sous deux survivants. Pas de fin lunaire |
+| Fin de partie | Victoire, échec, bilan | **Partiel** | Échec sous deux survivants, raconté. Pas d’exode ni de fin lunaire |
 | Sauvegarde | Reprendre une partie de dix heures | **Existe** | Une partie gardée dans le navigateur, journal compris |
 | Journal de partie | Raconter et exporter la partie | **Existe** | [`journal.ts`](../../src/gameView/journal.ts) |
 | Statistiques | Lire l’évolution des stocks et des gens | **Existe** | [`stats.ts`](../../src/gameView/stats.ts) |

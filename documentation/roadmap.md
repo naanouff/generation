@@ -111,7 +111,7 @@ Spécification : [etape-3.md](etape-3.md).
 
 **Critère de passage :** une partie blocking se tient, du camp jusqu’à une première tension de saison.
 
-**État :** ouverte. Périmètre retenu. Lot 1 en cours, sauvegarde, années, naissances, âges, lignée et compte de la vallée livrés. Branche `feature/etape-4-blocking`.
+**État :** ouverte. Périmètre retenu. Lot 1 en cours, sauvegarde, années, naissances, âges, lignée, compte de la vallée et fin racontée livrés. Branche `feature/etape-4-blocking`.
 
 ## Étape 5 — Assets 3D / 2D
 
