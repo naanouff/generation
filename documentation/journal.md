@@ -2597,6 +2597,12 @@ Six images corrigées remplacent les anciennes : `02`, `10`, `21`, `22`, `23`, `
 
 Restent sept retouches : `11`, `31`, `35`, `36`, `42`, `50`, `51`. Reste la crise `32`, après `11`.
 
+## 2026-12-29 — Illustrations du GDD, montages
+
+L’auteur n’a plus de crédits de génération. Les sept retouches restantes sont faites par montage, à partir des images déjà reçues : `11`, `31`, `35`, `36`, `42`, `50`, `51`. La crise `32` est montée de la même façon.
+
+Les 30 illustrations sont en place. Défauts connus : la Terre de `50` montre l’Amérique, l’imprimerie de `42` reste en plein air. Détail : [gdd/prompts-illustrations.md](gdd/prompts-illustrations.md).
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.

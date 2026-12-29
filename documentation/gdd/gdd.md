@@ -975,6 +975,8 @@ La pluie ne vient pas. Le premier champ jaunit.
 
 #### Âge des métaux — Les fumées du four
 
+![Illustration : déplacer le four à l’écart, ou le garder entre les maisons](illustrations/32-crise-fumees.jpg)
+
 Ceux qui fondent le métal toussent et faiblissent.
 
 | Option | Tout de suite | Trace | Plus tard |

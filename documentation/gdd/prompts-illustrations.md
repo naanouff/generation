@@ -1,6 +1,6 @@
 # Prompts — illustrations du GDD
 
-**Statut :** 29 images sur 30 reçues et placées, sept retouches attendues ; reste la crise `32`  
+**Statut :** 30 images sur 30 placées. Huit sont des montages, à régénérer un jour si on veut mieux  
 **Date :** 29 déc. 2026  
 **GDD :** [gdd.md](gdd.md)
 
@@ -63,7 +63,7 @@ Seuls changent les bâtiments, les champs, les gens et la saison. Le premier foy
 
 ## Images reçues
 
-Vingt-neuf images de l’auteur, le 29 déc. 2026. Le style tient, et la vallée se reconnaît du village à la fusée. Toutes sont placées dans le GDD.
+Vingt-neuf images de l’auteur, le 29 déc. 2026. Sept d’entre elles sont corrigées par montage, à partir des autres images. La crise `32` est entièrement un montage. Le style tient, et la vallée se reconnaît du village à la fusée. Toutes sont placées dans le GDD.
 
 | Image | État | Remarque |
 | ----- | ---- | -------- |
@@ -71,7 +71,7 @@ Vingt-neuf images de l’auteur, le 29 déc. 2026. Le style tient, et la vallée
 | `02-saut-de-generations` | Retenue | Corrigée. Pointe de lance en silex, un peu brillante |
 | `03-trois-vallees` | Retenue | Trait plus dessiné que les autres, sans gêne |
 | `10-village` | Retenue | Corrigée. Faucille à éclats de silex, jarre au feu |
-| `11-metaux` | À retoucher | Caméra plus haute, colline du fond absente, tonneaux cerclés. Une première retouche, écartée, montrait l’âge du fer |
+| `11-metaux` | Montage | Village refait sur la caméra de `10`, avec le four, la fouille et le tertre de l’ancienne image. Quelques raccords visibles de près |
 | `12-fer` | Retenue | Une cheminée de pierre en trop, à droite |
 | `13-cite` | Retenue | Blé déjà mûr au printemps |
 | `14-moyen-age` | Retenue | — |
@@ -82,22 +82,25 @@ Vingt-neuf images de l’auteur, le 29 déc. 2026. Le style tient, et la vallée
 | `22-voie-plasma` | Retenue | Corrigée. Plus rien du pétrole |
 | `23-voie-atome` | Retenue | Corrigée. Plus rien du pétrole |
 | `30-crise-feu` | Retenue | Corrigée. Berge boisée à droite. Bûcherons toujours peu couverts : trop petits pour gêner |
-| `31-crise-secheresse` | À retoucher | Houes, faucille et marmite en métal, venues de l’image `10` |
+| `31-crise-secheresse` | Montage | Jarre au feu, plus de cheminée, outils assombris |
+| `32-crise-fumees` | Montage | Four au loin, puis four entre les maisons sur une terre noire. Personne ne tousse |
 | `33-crise-crue` | Retenue | — |
 | `34-crise-marchand` | Retenue | — |
-| `35-crise-peste` | À retoucher | À gauche, rien ne montre le bourg fermé : pas de porte, la roue tourne, la forge travaille |
-| `36-crise-incendie` | À retoucher | À gauche, la carrière a pris la place de la cascade |
+| `35-crise-peste` | Montage | Porte fermée au pont, roue arrêtée, forge éteinte. Les étals gardent quelques paniers |
+| `36-crise-incendie` | Montage | Cascade rétablie, carrière déplacée sur la colline |
 | `37-crise-vallee` | Retenue | Le train des familles n’a pas de locomotive : petit détail, gardé |
 | `38-crise-dernier-tir` | Retenue | Pont, église et cadrage différents des autres. À refaire seulement si la gêne se voit |
 | `40-domestication` | Retenue | — |
 | `41-cloche` | Retenue | — |
-| `42-registre-du-ciel` | À retoucher | Blé et légumes verts sous la neige, imprimerie en plein air la nuit. La femme au livre manque |
+| `42-registre-du-ciel` | Montage | Champ et jardins sous la neige. L’imprimerie en plein air reste, la femme au livre manque |
 | `43-riviere-vivante` | Retenue | — |
 | `44-tison` | Retenue | — |
-| `50-colonie-lunaire` | À retoucher | L’arbre est planté dehors, sans air. La Terre montre l’Amérique |
-| `51-dernier-regard` | À retoucher | Repères de viseur sur la vitre, moulins à vent, vallée différente de la nôtre |
+| `50-colonie-lunaire` | Montage | L’arbre et les habitants sont sous un petit dôme de verre. La Terre montre toujours l’Amérique |
+| `51-dernier-regard` | Montage | Plus de viseur. Le hublot montre la vallée de `23`, verte puis abîmée |
 
 ### Retouches
+
+Plus rien n’est attendu. Ces textes servent seulement à remplacer un montage par une image générée.
 
 Joindre l’image à corriger, puis coller le texte. Sans le socle ni le cadre : l’image les porte déjà. L’image corrigée remplace l’ancienne, sous le même nom.
 
@@ -168,7 +171,7 @@ Aucun moulin à vent.
 
 ## Suite
 
-Reste une crise : `32`. Attendre la retouche de `11` : elle en part.
+Les 30 images sont en place. Pour régénérer un montage, commencer par `50`, dont la Terre reste à corriger.
 
 ## Liste
 
