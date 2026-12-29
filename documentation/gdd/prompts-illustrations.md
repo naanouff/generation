@@ -1,6 +1,6 @@
 # Prompts — illustrations du GDD
 
-**Statut :** lots 1 à 3 et six crises reçus et placés, neuf retouches attendues ; restent `30`, `32`, `37` et les lots 5 et 6  
+**Statut :** 27 images sur 30 reçues et placées, douze retouches attendues ; restent les crises `30`, `32` et `37`  
 **Date :** 29 déc. 2026  
 **GDD :** [gdd.md](gdd.md)
 
@@ -63,7 +63,7 @@ Seuls changent les bâtiments, les champs, les gens et la saison. Le premier foy
 
 ## Images reçues
 
-Vingt images de l’auteur, le 29 déc. 2026. Le style tient, et la vallée se reconnaît du village à la fusée. Toutes sont placées dans le GDD.
+Vingt-sept images de l’auteur, le 29 déc. 2026. Le style tient, et la vallée se reconnaît du village à la fusée. Toutes sont placées dans le GDD.
 
 | Image | État | Remarque |
 | ----- | ---- | -------- |
@@ -87,6 +87,13 @@ Vingt images de l’auteur, le 29 déc. 2026. Le style tient, et la vallée se r
 | `35-crise-peste` | À retoucher | À gauche, rien ne montre le bourg fermé : pas de porte, la roue tourne, la forge travaille |
 | `36-crise-incendie` | À retoucher | À gauche, la carrière a pris la place de la cascade |
 | `38-crise-dernier-tir` | Retenue | Pont, église et cadrage différents des autres. À refaire seulement si la gêne se voit |
+| `40-domestication` | Retenue | — |
+| `41-cloche` | Retenue | — |
+| `42-registre-du-ciel` | À retoucher | Blé et légumes verts sous la neige, imprimerie en plein air la nuit. La femme au livre manque |
+| `43-riviere-vivante` | Retenue | — |
+| `44-tison` | Retenue | — |
+| `50-colonie-lunaire` | À retoucher | L’arbre est planté dehors, sans air. La Terre montre l’Amérique |
+| `51-dernier-regard` | À retoucher | Repères de viseur sur la vitre, moulins à vent, vallée différente de la nôtre |
 
 ### Retouches
 
@@ -110,7 +117,7 @@ Au-dessus du feu, enlève la marmite et le trépied. Pose une jarre de terre cui
 Enlève la cheminée de pierre de la maison en bas à droite. La fumée sort du toit de chaume.
 ```
 
-`11-metaux`, avec `10` et `12` jointes pour la caméra :
+`11-metaux`, avec [`10`](illustrations/10-village.jpg) et [`12`](illustrations/12-fer.jpg) jointes pour la caméra :
 
 ```text
 Refais la première image avec exactement la caméra et le cadrage des deux autres : ciel visible, colline au fond, double cascade en haut à droite, même forêt, même gué.
@@ -158,9 +165,37 @@ Remets la double cascade et les rochers en haut à droite, exactement comme dans
 Déplace la carrière de pierre claire sur la colline boisée, à gauche de la cascade, là où le panneau de droite montre les souches.
 ```
 
+`42-registre-du-ciel`
+
+```text
+Garde l’image identique, sauf quatre détails.
+En bas à gauche, le champ de blé devient un champ nu sous la neige. Dans les jardins, les légumes verts disparaissent sous la neige.
+En bas au centre, l’atelier d’imprimerie est vide et rangé, sans personne ni feuilles qui sèchent.
+À la fenêtre éclairée de la maison sur la colline, on voit une femme penchée sur un grand livre ouvert.
+```
+
+`50-colonie-lunaire`
+
+```text
+Garde l’image identique, sauf trois détails.
+Les habitants et le jeune arbre sont à l’intérieur de la serre, visibles à travers le verre. Dehors, aucune plante et aucune terre brune. Ils sont quatre.
+La Terre montre l’Europe et l’Afrique.
+Aucune inscription sur les combinaisons.
+```
+
+`51-dernier-regard`, avec [`21`](illustrations/21-voie-petrole.jpg) jointe en plus :
+
+```text
+Garde la première image : même diptyque, même fenêtre ronde, même silhouette de dos.
+Enlève tous les traits et repères dessinés sur la vitre et autour : une simple fenêtre, pas un viseur.
+Dans la vitre de gauche, montre la vallée de la seconde image : même rivière, double cascade, pont, église, moulin à eau, pas de tir. Forêt dense, eau claire.
+Dans la vitre de droite, exactement la même vallée et la même ville, avec une cicatrice brune autour du pas de tir et une forêt clairsemée.
+Aucun moulin à vent.
+```
+
 ## Suite
 
-Restent trois crises, `30`, `32` et `37`, puis les lots 5 et 6. Pour `32`, attendre la retouche de `11` : elle en part. Commencer le lot 6 par `50`, la colonie lunaire : le décor change, le style doit tenir.
+Restent trois crises : `30`, `32` et `37`. Pour `32`, attendre la retouche de `11` : elle en part.
 
 ## Liste
 
@@ -194,7 +229,7 @@ Restent trois crises, `30`, `32` et `37`, puis les lots 5 et 6. Pour `32`, atten
 | `42-registre-du-ciel` | Le registre du ciel | 8 |
 | `43-riviere-vivante` | La rivière vivante | 8 |
 | `44-tison` | Le tison | 8 |
-| `50-colonie-lunaire` | La première colonie | 10 |
+| `50-colonie-lunaire` | La première colonie | 9.9 |
 | `51-dernier-regard` | Le dernier regard sur la vallée | 10 |
 
 ## Lot 1 — Ouverture et lignée
@@ -260,7 +295,7 @@ Aucun métal, aucune charrue, aucune roue, aucun moulin.
 
 ### `11-metaux` — Âge des métaux
 
-Joindre : [référence](illustrations/reference-vallee.jpg), image `10`. **Avec le cadre.**
+Joindre : [référence](illustrations/reference-vallee.jpg), image [`10`](illustrations/10-village.jpg). **Avec le cadre.**
 
 ```text
 La même vallée, quelques siècles après le village.
@@ -275,7 +310,7 @@ Les outils de pierre restent les plus nombreux. Aucun fer, aucune brique, aucune
 
 ### `12-fer` — Âge du fer
 
-Joindre : [référence](illustrations/reference-vallee.jpg), image `11`. **Avec le cadre.**
+Joindre : [référence](illustrations/reference-vallee.jpg), image [`11`](illustrations/11-metaux.jpg). **Avec le cadre.**
 
 ```text
 La même vallée à l’âge du fer, en automne.
@@ -290,7 +325,7 @@ Aucun soldat, aucune bataille, aucun château, aucune pierre de taille.
 
 ### `13-cite` — Cité antique
 
-Joindre : [référence](illustrations/reference-vallee.jpg), image `12`. **Avec le cadre.**
+Joindre : [référence](illustrations/reference-vallee.jpg), image [`12`](illustrations/12-fer.jpg). **Avec le cadre.**
 
 ```text
 La même vallée au temps de la cité antique, en Europe tempérée, au printemps.
@@ -306,7 +341,7 @@ Petite ville de campagne. Aucune église, aucun colisée, aucune armée.
 
 ### `14-moyen-age` — Moyen Âge
 
-Joindre : [référence](illustrations/reference-vallee.jpg), image `13`. **Avec le cadre.**
+Joindre : [référence](illustrations/reference-vallee.jpg), image [`13`](illustrations/13-cite.jpg). **Avec le cadre.**
 
 ```text
 La même vallée au Moyen Âge, un matin d’automne.
@@ -322,7 +357,7 @@ Des restes de la voie antique et du temple servent de murets. Aucun château, au
 
 ### `15-moderne` — Époque moderne
 
-Joindre : [référence](illustrations/reference-vallee.jpg), image `14`. **Avec le cadre.**
+Joindre : [référence](illustrations/reference-vallee.jpg), image [`14`](illustrations/14-moyen-age.jpg). **Avec le cadre.**
 
 ```text
 La même vallée au dix-huitième siècle, en été.
@@ -338,7 +373,7 @@ Le moulin, l’église et le vieux tertre sont toujours là. Aucune cheminée d�
 
 ### `16-industriel` — Âge industriel
 
-Joindre : [référence](illustrations/reference-vallee.jpg), image `15`. **Avec le cadre.**
+Joindre : [référence](illustrations/reference-vallee.jpg), image [`15`](illustrations/15-moderne.jpg). **Avec le cadre.**
 
 ```text
 La même vallée au dix-neuvième siècle, avant le choix d’une grande énergie.
@@ -355,7 +390,7 @@ La scène reste lumineuse. La vallée paraît forte, mais fatiguée. Aucune voit
 
 ### `20-voie-vapeur` — Voie de la vapeur
 
-Joindre : [référence](illustrations/reference-vallee.jpg), image `16`. **Avec le cadre.**
+Joindre : [référence](illustrations/reference-vallee.jpg), image [`16`](illustrations/16-industriel.jpg). **Avec le cadre.**
 
 ```text
 La même vallée à l’âge spatial, dans une histoire imaginaire où la vapeur a tout construit.
@@ -369,7 +404,7 @@ Le bourg, l’église et le vieux moulin sont encore là.
 
 ### `21-voie-petrole` — Voie du pétrole
 
-Joindre : [référence](illustrations/reference-vallee.jpg), image `16`. **Avec le cadre.**
+Joindre : [référence](illustrations/reference-vallee.jpg), image [`16`](illustrations/16-industriel.jpg). **Avec le cadre.**
 
 ```text
 La même vallée à l’âge spatial, dans une histoire où le pétrole a tout construit.
@@ -383,7 +418,7 @@ Le bourg, l’église et le vieux moulin sont encore là. Aucune marque, aucun l
 
 ### `22-voie-plasma` — Voie du plasma
 
-Joindre : [référence](illustrations/reference-vallee.jpg), image `16`. **Avec le cadre.**
+Joindre : [référence](illustrations/reference-vallee.jpg), image [`16`](illustrations/16-industriel.jpg). **Avec le cadre.**
 
 ```text
 La même vallée à l’âge spatial, au crépuscule, dans une histoire imaginaire où l’électricité et le plasma ont tout construit.
@@ -397,7 +432,7 @@ Le bourg, l’église et le vieux moulin sont encore là.
 
 ### `23-voie-atome` — Voie de l’atome
 
-Joindre : [référence](illustrations/reference-vallee.jpg), image `16`. **Avec le cadre.**
+Joindre : [référence](illustrations/reference-vallee.jpg), image [`16`](illustrations/16-industriel.jpg). **Avec le cadre.**
 
 ```text
 La même vallée à l’âge spatial, dans une histoire où l’atome a tout construit, avec les formes optimistes des années cinquante.
@@ -425,7 +460,7 @@ Panneau droit : la berge est encore boisée. Une seule grande hutte est éclair�
 
 ### `31-crise-secheresse` — La sécheresse de printemps
 
-Joindre : image `10`.
+Joindre : image [`10`](illustrations/10-village.jpg).
 
 ```text
 Diptyque, village agricole sous un ciel blanc de chaleur. Même cadrage.
@@ -438,7 +473,7 @@ Aucun outil de métal.
 
 ### `32-crise-fumees` — Les fumées du four
 
-Joindre : image `11`.
+Joindre : image [`11`](illustrations/11-metaux.jpg).
 
 ```text
 Diptyque, village de l’âge du bronze. Même cadrage.
@@ -450,7 +485,7 @@ Panneau droit : le four reste entre les maisons, la terre est noire autour. Des 
 
 ### `33-crise-crue` — La crue
 
-Joindre : image `12`.
+Joindre : image [`12`](illustrations/12-fer.jpg).
 
 ```text
 Diptyque, village de l’âge du fer, rivière brune et très haute sous la pluie. Même cadrage.
@@ -463,7 +498,7 @@ Personne n’est blessé ni emporté.
 
 ### `34-crise-marchand` — Le marchand malade
 
-Joindre : image `13`.
+Joindre : image [`13`](illustrations/13-cite.jpg).
 
 ```text
 Diptyque, cité antique, entrée de la route pavée. Même cadrage.
@@ -475,7 +510,7 @@ Panneau droit : dans une maison ouverte et claire, des habitants soignent le mar
 
 ### `35-crise-peste` — La peste
 
-Joindre : image `14`.
+Joindre : image [`14`](illustrations/14-moyen-age.jpg).
 
 ```text
 Diptyque, bourg médiéval sous un ciel bas. Même cadrage.
@@ -488,7 +523,7 @@ Aucun corps, aucun masque à bec.
 
 ### `36-crise-incendie` — L’incendie de l’atelier
 
-Joindre : image `15`.
+Joindre : image [`15`](illustrations/15-moderne.jpg).
 
 ```text
 Diptyque, bourg du dix-huitième siècle, après l’incendie d’un atelier. Même cadrage.
@@ -500,7 +535,7 @@ Panneau droit : la rue est déjà rebâtie en bois neuf, l’atelier travaille. 
 
 ### `37-crise-vallee` — La vallée répond
 
-Joindre : image `16`.
+Joindre : image [`16`](illustrations/16-industriel.jpg).
 
 ```text
 Diptyque, vallée industrielle. Même cadrage.
@@ -512,7 +547,7 @@ Panneau droit : l’usine tourne à plein, la ville grandit. Au bout de la vall�
 
 ### `38-crise-dernier-tir` — Le dernier tir
 
-Joindre : image de la voie retenue, `21` par défaut.
+Joindre : image de la voie retenue, [`21`](illustrations/21-voie-petrole.jpg) par défaut.
 
 ```text
 Diptyque, âge spatial. Même cadrage.
@@ -542,7 +577,7 @@ Les bêtes sont calmes et vivantes. Aucun texte, aucun numéro.
 
 ### `41-cloche` — La cloche
 
-Joindre : image `14`.
+Joindre : image [`14`](illustrations/14-moyen-age.jpg).
 
 ```text
 Bourg médiéval, au crépuscule. Dans une fosse creusée près de l’église, un maître fondeur et ses aides coulent du bronze orange dans un moule de terre.
@@ -554,7 +589,7 @@ Le métal en fusion éclaire les visages. Un moment grave et heureux.
 
 ### `42-registre-du-ciel` — Le registre du ciel
 
-Joindre : image `15`.
+Joindre : image [`15`](illustrations/15-moderne.jpg).
 
 ```text
 Nuit d’hiver claire, époque moderne. Une petite maison sur la colline au-dessus du bourg enneigé.
@@ -566,7 +601,7 @@ La pleine Lune domine la vallée. C’est le premier regard du lieu vers elle.
 
 ### `43-riviere-vivante` — La rivière vivante
 
-Joindre : image `16`.
+Joindre : image [`16`](illustrations/16-industriel.jpg).
 
 ```text
 Âge industriel, matin clair. Au premier plan, une rivière transparente avec des poissons, des iris et des joncs. Un enfant et une personne âgée, habillés, pêchent depuis la berge.
@@ -578,7 +613,7 @@ L’eau claire et l’usine tiennent dans la même image.
 
 ### `44-tison` — Le tison
 
-Joindre : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg), image `02`.
+Joindre : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg), image [`02`](illustrations/02-saut-de-generations.jpg).
 
 ```text
 Gros plan calme, âge spatial. Deux mains gantées d’une combinaison blanche posent un morceau de charbon noir dans une petite boîte de verre.
@@ -592,7 +627,7 @@ Seule couleur chaude : une lueur orange sur le verre.
 
 ### `50-colonie-lunaire` — La première colonie
 
-Joindre : image de la voie retenue.
+Joindre : image de la voie retenue : [`20`](illustrations/20-voie-vapeur.jpg), [`21`](illustrations/21-voie-petrole.jpg), [`22`](illustrations/22-voie-plasma.jpg), [`23`](illustrations/23-voie-atome.jpg).
 
 ```text
 Surface de la Lune, ciel noir. Quelques modules ronds et une serre éclairée, pleine de plantes vertes.
@@ -605,7 +640,7 @@ Petite, fragile, accueillante : un nouveau camp, comme le premier. Aucun drapeau
 
 ### `51-dernier-regard` — Le dernier regard sur la vallée
 
-Joindre : [référence](illustrations/reference-vallee.jpg), image `50`.
+Joindre : [référence](illustrations/reference-vallee.jpg), image [`50`](illustrations/50-colonie-lunaire.jpg).
 
 ```text
 Diptyque. Une même fenêtre ronde de la colonie lunaire, vue de l’intérieur, avec la silhouette d’un habitant de dos. Dans la vitre, une vue très agrandie de la vallée, comme dans une longue-vue.

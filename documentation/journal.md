@@ -2579,6 +2579,12 @@ L’auteur fournit six des neuf crises : sécheresse, crue, marchand, peste, inc
 
 Retouches attendues : `31`, `35`, `36`. Pour l’incendie, deux versions reçues ; celle qui garde le cadre de la vallée est retenue. Restent à générer : `30`, `32`, `37`.
 
+## 2026-12-29 — Illustrations du GDD, bonus et fin
+
+L’auteur fournit les lots 5 et 6 : cinq images de bonus, la colonie lunaire, le dernier regard. Placées dans [gdd/gdd.md](gdd/gdd.md), sections 8, 9.9 et 10.
+
+Retouches attendues : `42`, `50`, `51`. Au total, 27 images sur 30 sont reçues. Restent trois crises : `30`, `32`, `37`.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.

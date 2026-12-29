@@ -22,7 +22,7 @@ Le GDD dit le jeu entier : du couple néolithique jusqu’à la colonie lunaire.
 - [annexe-assets-systemes.md](annexe-assets-systemes.md) — assets et systèmes nécessaires, avec ce qui existe dans la maquette.
 - [prompts-illustrations.md](prompts-illustrations.md) — prompts des images du GDD, images reçues et retouches attendues.
 - [references-assets/](references-assets/README.md) — vingt et une références 2D : animaux, plantes, puits.
-- [illustrations/](illustrations/) — vallée de référence et vingt illustrations : lignée, ères, quatre voies, crises.
+- [illustrations/](illustrations/) — vallée de référence et 27 illustrations : lignée, ères, quatre voies, crises, bonus, fin.
 
 ## Hors GDD
 

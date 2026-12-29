@@ -567,6 +567,8 @@ Les légumes sauvages de la cueillette restent. Rendements et effet sur la sant�
 
 ### Domestication
 
+![Illustration : loup, mouton et chèvre, cheval, poule, chat](illustrations/40-domestication.jpg)
+
 **Figé.** Jamais une obligation d’ère. Domestiquer est le **bonus d’ère** : un achèvement en plus, long et difficile, pour le joueur qui veut du défi. Un bon joueur peut tout obtenir ainsi.
 
 **Figé.** Acheter est l’autre voie, dès le commerce, à la cité antique. Comme dans Banished. Le commerce n’ouvre pas une ère à lui seul.
@@ -603,6 +605,14 @@ Au village, une seule espèce suffit pour le bonus. Du Moyen Âge à l’âge sp
 **Note de crédibilité.** En Europe, chien, bœuf et porc domestiques arrivent avec les premiers fermiers, ou avant. Partir du loup, de l’aurochs ou du sanglier est le chemin long du joueur dans cette vallée, pas une date de première domestication. **Figé.**
 
 ### Bonus des ères suivantes
+
+| La cloche | Le registre du ciel |
+| --------- | ------------------- |
+| ![Illustration : la cloche est coulée près de l’église](illustrations/41-cloche.jpg) | ![Illustration : la maison du registre sous la pleine Lune](illustrations/42-registre-du-ciel.jpg) |
+
+| La rivière vivante | Le tison |
+| ------------------ | -------- |
+| ![Illustration : une eau claire au pied de l’usine](illustrations/43-riviere-vivante.jpg) | ![Illustration : le charbon du premier foyer part vers la Lune](illustrations/44-tison.jpg) |
 
 **Figé.** Du Moyen Âge à l’âge spatial, le bonus d’ère n’est plus une bête. Il garde les mêmes règles que la domestication : optionnel, trois étapes, des échecs possibles, un effet et une trace dans la vallée. Il se gagne dans son ère.
 
@@ -765,6 +775,8 @@ Plaisir : la vallée produit plus vite qu’elle ne respire. Besoins : charbon, 
 
 ### 9.9 Âge spatial
 
+![Illustration : la première colonie lunaire](illustrations/50-colonie-lunaire.jpg)
+
 Plaisir : le même lieu regarde la Lune. Besoins : énergie, savoir, cohésion. Chaînes : réseau, vol, lanceur. Crise : échec de tir, accident, doute collectif. Carte : la région, le pas de tir. Reste : tout ce qui précède, encore visible. Objectif : première colonie lunaire.
 
 Si la population retombe sous le palier, la durée de tenue reprend. Une famine ou un exode retarde l’ère. La carte ne se reset pas.
@@ -860,6 +872,8 @@ flowchart TD
 - Un court récit rappelle deux ou trois arbitrages de l’ère finie, et ce qu’ils ont laissé dans la vallée.
 
 ### Protecteur de la nature
+
+![Illustration : le dernier regard, vallée préservée ou abîmée](illustrations/51-dernier-regard.jpg)
 
 **Figé.** Un achievement de partie entière, en plus des bonus d’ère. Il se juge à la première colonie lunaire. Aucun passage ne le demande.
 
