@@ -12,6 +12,9 @@ import {
   writeGame,
 } from '../../src/gameView/savedGame';
 
+/** Une ancienne partie ne connaît que le total perdu : ses blessures sont approchées. */
+const withoutWounds = (colony: Colony) => ({ ...colony, people: colony.people.map(({ wounds: _wounds, ...person }) => person) });
+
 describe('saved game', () => {
   it('steps to the same state as a run that was never closed', () => {
     const run = played(11);
@@ -62,7 +65,7 @@ describe('saved game', () => {
     storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 1, colony: { ...colony, people } }));
     const read = readGame(storage);
     if (read.status !== 'ready') throw new Error(read.status);
-    expect(read.colony).toEqual({ ...saved.colony, valley: {}, knowledge: read.colony.knowledge });
+    expect(withoutWounds(read.colony)).toEqual(withoutWounds({ ...saved.colony, valley: {}, knowledge: read.colony.knowledge }));
   });
 
   it('goes on with a game saved before the valley was counted', () => {
@@ -71,7 +74,7 @@ describe('saved game', () => {
     storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 2, colony }));
     const read = readGame(storage);
     if (read.status !== 'ready') throw new Error(read.status);
-    expect(read.colony).toEqual({ ...colony, valley: {}, knowledge: read.colony.knowledge });
+    expect(withoutWounds(read.colony)).toEqual(withoutWounds({ ...colony, valley: {}, knowledge: read.colony.knowledge }));
   });
 
   it('goes on with a game saved before days of death were noted', () => {
@@ -80,7 +83,7 @@ describe('saved game', () => {
     storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 3, colony: { ...saved.colony, people } }));
     const read = readGame(storage);
     if (read.status !== 'ready') throw new Error(read.status);
-    expect(read.colony).toEqual({ ...saved.colony, knowledge: read.colony.knowledge });
+    expect(withoutWounds(read.colony)).toEqual(withoutWounds({ ...saved.colony, knowledge: read.colony.knowledge }));
   });
 
   it('credits the work done before knowledge was counted', () => {
@@ -95,6 +98,19 @@ describe('saved game', () => {
     const read = readGame(storage);
     if (read.status !== 'ready') throw new Error(read.status);
     expect(read.colony.knowledge).toEqual({ work: { wood: 9, stone: 3, hides: 9 }, opened: {} });
+  });
+
+  it('shares the missing health between its causes in a game saved before wounds were kept', () => {
+    const { storage, saved } = savedRun();
+    const people = saved.colony.people.map(({ wounds: _wounds, ...person }) => ({
+      ...person,
+      health: 60,
+      toll: { hunger: 150, thirst: 50, cold: 0, heat: 0 },
+    }));
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 5, colony: { ...saved.colony, people } }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.people[0]!.wounds).toEqual({ hunger: 30, thirst: 10, cold: 0, heat: 0 });
   });
 
   it('keeps the valley tally in the save', () => {

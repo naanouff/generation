@@ -10,7 +10,7 @@ const born = (name: string, sex: Sex, age: Person['age'] = 'elder'): Person =>
 const diedOf = (person: Person, cause: HealthCause | 'age', diedOn: number): Person =>
   cause === 'age'
     ? { ...person, alive: false, diedOn }
-    : { ...person, alive: false, diedOn, health: 0, toll: { ...person.toll, [cause]: 100 } };
+    : { ...person, alive: false, diedOn, health: 0, wounds: { ...person.wounds, [cause]: 100 } };
 
 const [awa, tor] = createColony(1).people as [Person, Person];
 const lost = (day: number, people: Person[]): Colony => ({ ...createColony(1), day, people, outcome: 'lost' });

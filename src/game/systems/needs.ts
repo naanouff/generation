@@ -124,7 +124,7 @@ export function tickHealth(colony: Colony): Colony {
     people: colony.people.map((person) => {
       if (!person.alive) return person;
       if (Math.max(person.hunger, person.thirst, person.cold) < BALANCE.recoverNeedCeiling) {
-        return { ...person, health: clampNeed(person.health + BALANCE.healthRecover) };
+        return healed(person);
       }
       return hurt(person, {
         hunger: person.hunger >= BALANCE.hungerHealthThreshold ? BALANCE.hungerHealthLoss : 0,
@@ -139,9 +139,9 @@ export function applyCold(colony: Colony, fireLit: boolean): Colony {
   return withFireLit(colony, fireLit);
 }
 
-/** What took the most health from this person since the start, or null if nothing did. */
+/** Ce qui explique le plus la santé qui lui manque, ou null si rien ne lui manque. */
 export function mainHealthCause(person: Person): HealthCause | null {
-  const [worst] = (Object.entries(person.toll) as Array<[HealthCause, number]>).sort(
+  const [worst] = (Object.entries(person.wounds) as Array<[HealthCause, number]>).sort(
     (left, right) => right[1] - left[1]
   );
   return worst && worst[1] > 0 ? worst[0] : null;
@@ -157,16 +157,31 @@ export const applyNeeds = {
   tickHealth,
 };
 
+/** Toutes les blessures guérissent ensemble, chacune pour sa part. */
+function healed(person: Person): Person {
+  const health = clampNeed(person.health + BALANCE.healthRecover);
+  return { ...person, health, wounds: woundsFor(health, person.wounds) };
+}
+
+/** Répartit la santé qui manque entre les causes, dans les proportions données. */
+export function woundsFor(health: number, causes: HealthToll): HealthToll {
+  const total = Object.values(causes).reduce((sum, amount) => sum + amount, 0);
+  const share = total > 0 ? (100 - health) / total : 0;
+  return { hunger: causes.hunger * share, thirst: causes.thirst * share, cold: causes.cold * share, heat: causes.heat * share };
+}
+
 function hurt(person: Person, losses: Partial<HealthToll>, day: number): Person {
   const toll = { ...person.toll };
+  const wounds = { ...person.wounds };
   let health = person.health;
   for (const [cause, loss] of Object.entries(losses) as Array<[HealthCause, number]>) {
     toll[cause] += loss;
+    wounds[cause] += loss;
     health -= loss;
   }
   health = clampNeed(health);
   const alive = health > 0;
-  return { ...person, toll, health, alive, diedOn: alive ? null : day };
+  return { ...person, toll, wounds, health, alive, diedOn: alive ? null : day };
 }
 
 function clampNeed(value: number): number {

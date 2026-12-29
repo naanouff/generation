@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
 import { stocksOf, withStocks, type Colony } from '../../src/game/colony';
 import { applyNeeds, dailyRationNeed, eatRations } from '../../src/game/needs';
-import { mainHealthCause } from '../../src/game/systems/needs';
+import { deathCause, mainHealthCause } from '../../src/game/systems/needs';
 import { fireWoodCost } from '../../src/game/production';
 import { resolveDay } from '../../src/game/step';
 import { createSettledColony } from '../support/settledCamp';
@@ -55,6 +55,21 @@ describe('colony needs', () => {
     });
     expect(mainHealthCause(starving.people[0]!)).toBe('hunger');
     expect(mainHealthCause(colony.people[0]!)).toBeNull();
+  });
+
+  it('names what killed, not the small hunger healed day after day', () => {
+    const dayWith = (colony: Colony, water: number) =>
+      resolveDay(withStocks(colony, { vegetable: 30, dried: 0, wood: 40, water }));
+    let colony = createSettledColony(1);
+    for (let day = 0; day < 60; day += 1) colony = dayWith(colony, 12);
+    const [healthy] = colony.people;
+    expect(healthy!.toll.hunger).toBeGreaterThan(100);
+    expect(healthy!.wounds.hunger).toBeLessThan(5);
+    for (let day = 0; day < 10; day += 1) colony = dayWith(colony, 0);
+    const [dead] = colony.people;
+    expect(dead!.alive).toBe(false);
+    expect(dead!.toll.hunger).toBeGreaterThan(dead!.toll.thirst);
+    expect(deathCause(dead!)).toBe('thirst');
   });
 
   it('halves work yield when hunger is above 50, and drops health when hunger or cold stays high', () => {

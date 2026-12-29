@@ -23,7 +23,7 @@ export type PauseReason = 'event' | 'death' | null;
 export type ColdSnapChoice = 'ration' | 'hold';
 export type BuildingKind = string;
 
-/** Health lost since the start, by cause: the journal and the balancing read it. */
+/** Health taken, by cause. */
 export type HealthCause = 'hunger' | 'thirst' | 'cold' | 'heat';
 export type HealthToll = Record<HealthCause, number>;
 
@@ -45,7 +45,10 @@ export type Person = {
   /** Le jour de sa mort, ou null s’il vit, ou si une ancienne partie ne l’a pas noté. */
   diedOn: number | null;
   job: Job | null;
+  /** Tout ce qu’il a perdu depuis le début, même guéri : le bilan du jour s’en sert. */
   toll: HealthToll;
+  /** Ce qui lui manque encore, par cause. Guérir l’efface : c’est lui qui dit de quoi il meurt. */
+  wounds: HealthToll;
 };
 
 export type Assignments = Record<Job, number>;
@@ -143,6 +146,7 @@ export function createPerson(identity: Pick<Person, 'id' | 'name' | 'sex' | 'age
     diedOn: null,
     job: null,
     toll: { hunger: 0, thirst: 0, cold: 0, heat: 0 },
+    wounds: { hunger: 0, thirst: 0, cold: 0, heat: 0 },
   };
 }
 

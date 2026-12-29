@@ -163,7 +163,7 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
         }
         if (event.type === 'personDied') {
           const person = after.people.find((entry) => entry.id === event.personId);
-          if (person) add(after, 'death', deathLine(person), [`Santé perdue depuis le début : ${tollText(person.toll)}`]);
+          if (person) add(after, 'death', deathLine(person), [`Ce qui l’a emporté : ${tollText(person.wounds)}`]);
         }
         if (event.type === 'daySettled') {
           entries.push({
