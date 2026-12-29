@@ -1,4 +1,4 @@
-# Journal des échanges — Génération
+# Journal des échanges — Tison
 
 Mémoire des décisions. Les idées encore ouvertes sont dans [idees.md](idees.md). L’ordre de travail est dans la [roadmap](roadmap.md).
 
@@ -77,3 +77,2332 @@ Livré : [CONTRIBUTING.md](../CONTRIBUTING.md), règles Cursor, workflows gitflo
 ## État après ces échanges
 
 Étape 1 en cours. Définition macro consignée. Prochaine production de l’étape : spécification, puis maquette DA.
+
+## 2026-12-25 — Premier commit du dépôt
+
+Le dépôt GitHub était vide. Premier commit poussé sur `main`, branche `develop` créée, `develop` définie comme branche par défaut.
+
+Pas de PR : `main` et `develop` pointaient sur le même commit. La suite du travail passe par `feature/*` vers `develop`.
+
+## 2026-12-25 — Début de l’étape 1
+
+Décision : ouvrir le dossier des maquettes et commencer l’étape 1.
+
+Livré :
+
+- [etape-1.md](etape-1.md) — spécification de la maquette DA.
+- [mocup/](mocup/README.md) — dossier des maquettes.
+
+Prochaine production : la scène w3dts de la vallée néolithique.
+
+## État après ces échanges
+
+Étape 1 en cours. Définition et spécification consignées. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — Références de l’auteur
+
+Références données :
+
+- **Banished :** survie d’un petit groupe jusqu’à un village autonome et florissant. Plaisir de la survie, puis de faire grandir la colonie en nombre et en capacité.
+- **Civilization III, IV et V :** gestion du territoire, évolution culturelle et technologique, parties de plusieurs dizaines d’heures. La victoire contre les autres joueurs intéresse moins.
+
+Conséquences consignées dans le [cadrage](cadrage.md) :
+
+- le plaisir central est survivre, puis prospérer ;
+- la croissance se mesure en habitants et en capacité ;
+- le territoire se gère sur le lieu, sans conquête contre d’autres joueurs ;
+- la partie vise une durée longue, solo.
+
+## État après ces échanges
+
+Étape 1 en cours. Références de plaisir consignées. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — Direction artistique Nintendo
+
+Décision d’auteur : fan des univers Nintendo pour la DA. Univers non réaliste, coloré, « simpliste ».
+
+Conséquences consignées :
+
+- langage visuel seulement, sans reprendre de personnages, logos ou mondes Nintendo ;
+- 3D colorée, formes simples, lecture immédiate ;
+- la palette néolithique devient vive : verts francs, terre chaude, ciel clair, feu orange ;
+- le photoréalisme n’est plus la voie.
+
+Mise à jour : [cadrage.md](cadrage.md), [etape-1.md](etape-1.md), [mocup/README.md](mocup/README.md).
+
+## État après ces échanges
+
+Étape 1 en cours. DA Nintendo consignée. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — Personnages simplistes
+
+Décision d’auteur : personnages simplistes, sans ultra-réalisme.
+
+Première lecture trop pauvre : cela ne veut pas dire des bonhommes bâton.
+
+Correction : personnages stylisés et simplifiés, avec corps, vêtements, coiffure et outil lisibles. Habitants du monde Nintendo-like, pas des bâtons, pas de l’ultra-réalisme.
+
+Consigné dans le cadrage, la spécification d’étape 1 et le dossier des maquettes.
+
+## État après ces échanges
+
+Étape 1 en cours. Personnages stylisés consignés. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — Prompts Gemini pour la DA
+
+Décision : écrire des prompts Gemini pour produire des illustrations d’aide à la décision, avant la scène w3dts.
+
+Livré : [mocup/prompts-gemini-da.md](mocup/prompts-gemini-da.md) — socle commun, vue jour, nuit, planche personnages, comparaison de caméra, zoom camp.
+
+Ces images ne sont pas des assets du jeu.
+
+## État après ces échanges
+
+Étape 1 en cours. Prompts DA prêts. Prochaine production : générer les illustrations, puis trancher, puis maquette w3dts.
+
+## 2026-12-25 — Illustrations Gemini reçues
+
+Six planches reçues et rangées dans [mocup/illustrations/](mocup/illustrations/README.md).
+
+Lecture proposée, non encore validée :
+
+- le look coloré et les habitants stylisés tiennent ;
+- jour et nuit du même lieu tiennent ;
+- la vue haute lit mieux la colonie que le plan trop proche ;
+- le ton est très cozy, à équilibrer plus tard avec la survie.
+
+## État après ces échanges
+
+Étape 1 en cours. Illustrations consignées. En attente de décision d’auteur sur la DA.
+
+## 2026-12-25 — Cible DA acceptée, runtime à baisser
+
+Décision d’auteur : les illustrations Gemini sont une bonne cible.
+
+Réserve : il faudra probablement revoir à la baisse pour un jeu 3D navigateur.
+
+Conséquence : la cible d’ambiance est figée. La maquette w3dts reprend palette, habitants et vue de colonie, avec moins de props, une végétation plus simple et moins de détail peint.
+
+## État après ces échanges
+
+Étape 1 en cours. Cible DA acceptée. Prochaine production : maquette w3dts allégée.
+
+## 2026-12-25 — Prompts de niveau de détail 3D web
+
+Demande : proposer des prompts à partir de la cible pour voir le détail 3D possible en temps réel navigateur.
+
+Livré : [mocup/prompts-gemini-runtime-3d.md](mocup/prompts-gemini-runtime-3d.md) — triptyque A/B/C, puis nuit, personnages et zoom du niveau retenu.
+
+## État après ces échanges
+
+Étape 1 en cours. Prompts runtime prêts. Prochaine production : générer le triptyque des trois niveaux.
+
+## 2026-12-25 — Planches runtime 3D reçues
+
+Sept planches rangées dans [mocup/illustrations/runtime/](mocup/illustrations/runtime/README.md).
+
+Lecture proposée, non encore validée :
+
+- A reste charmant, trop dense si tout le décor suit ce niveau ;
+- B est le compromis proposé pour le navigateur ;
+- C lit la colonie, mais le lieu devient trop pauvre.
+
+Ces images imitent de la 3D. Elles ne mesurent pas le coût réel w3dts.
+
+## État après ces échanges
+
+Étape 1 en cours. Planches runtime consignées. En attente de validation du niveau de détail.
+
+## 2026-12-25 — Niveau B retenu
+
+Décision d’auteur : le niveau B ne semble pas si mal. Il devient le budget visuel de la maquette 3D navigateur.
+
+A reste trop dense. C reste trop pauvre.
+
+## État après ces échanges
+
+Étape 1 en cours. Budget B retenu. Prochaine production : maquette w3dts.
+
+## 2026-12-25 — Test B lissé, sans low-poly
+
+Demande : un test de rendu lissé, sans le côté low-poly.
+
+Livré : prompt R7 dans [mocup/prompts-gemini-runtime-3d.md](mocup/prompts-gemini-runtime-3d.md). Budget B conservé. Facettes interdites.
+
+## État après ces échanges
+
+Étape 1 en cours. Budget B retenu. Test lissé à générer avant la maquette w3dts.
+
+## 2026-12-25 — Image R7 reçue
+
+Planche rangée : [mocup/illustrations/runtime/r7-niveau-b-lisse.jpg](mocup/illustrations/runtime/r7-niveau-b-lisse.jpg).
+
+Constat : l’image est presque identique à `r2`. Le rendu lissé sans low-poly n’apparaît pas vraiment. Gemini a probablement suivi la référence jointe.
+
+## État après ces échanges
+
+Étape 1 en cours. Budget B retenu. Test lissé non concluant.
+
+## 2026-12-25 — Relance B lissé reçue
+
+Planche rangée : [mocup/illustrations/runtime/r8-relance-b-lisse.jpg](mocup/illustrations/runtime/r8-relance-b-lisse.jpg).
+
+Constat : cette fois le rendu est lissé. Arbres ronds, collines douces, habitants sans facettes, lieu encore désirable.
+
+Réserve : le camp a changé. Abris ronds, plus d’arbres, herbe et fleurs plus peintes que B.
+
+Lecture proposée, non encore validée : garder le budget B, viser le lissage de `r8` pour la maquette w3dts.
+
+## 2026-12-25 — Look B lissé retenu
+
+Décision d’auteur : ok.
+
+Conséquences :
+
+- budget visuel B conservé ;
+- maquette w3dts en rendu lissé, comme `r8`, sans facettes low-poly ;
+- densité de `r8` écartée : trop d’arbres, herbe et fleurs trop peintes.
+
+Prochaine production : la scène w3dts de la vallée néolithique.
+
+## État après ces échanges
+
+Étape 1 en cours. Budget B lissé retenu. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — Comment modéliser la maquette
+
+Demande : pratiquement, comment on modélise la suite.
+
+Proposition, non encore validée : blockout dans w3dts. Terrain et rivière du moteur, camp et habitants en primitives lisses assemblées, matériaux couleur. Pas de Blender, Meshy ni GLB à cette étape. Les assets finaux restent à l’étape 5.
+
+## 2026-12-25 — Méthode de blockout validée, sprint maquette
+
+Décision d’auteur : la méthode de blockout est parfaite.
+
+Demande : préparer le sprint d’implémentation de la maquette.
+
+Livré : [mocup/sprint-maquette-da.md](mocup/sprint-maquette-da.md) — tickets `MDA-0` à `MDA-9`.
+
+## État après ces échanges
+
+Étape 1 en cours. Sprint maquette prêt. Prochaine production : `MDA-1`, socle Vite + canvas w3dts.
+
+## 2026-12-25 — Illustrations retenues dans la documentation
+
+Demande : utiliser les illustrations retenues pour illustrer le README et la documentation.
+
+Livré : les planches retenues s’affichent dans [README.md](../README.md) et dans la documentation. Cible : `01`, `02`, `03`, `04`, `05`. Budget : `r2`, lissage `r8`, nuit `r4`, habitants `r5`, zoom `r6`. Les comparaisons A, C et `r7` restent dans la galerie runtime.
+
+## État après ces échanges
+
+Étape 1 en cours. Documentation illustrée. Prochaine production : `MDA-1`, socle Vite + canvas w3dts.
+
+## 2026-12-25 — Titre et logo : Tison
+
+Décision d’auteur : remplacer le titre de travail **Génération**.
+
+Titre retenu : **Tison**. Un tison garde le feu d’un foyer à l’autre. Il tient le camp, la lignée et le temps long, sans nommer une seule ère.
+
+Logo retenu : emblème d’un feu dans un cercle de pierres, plus le mot **Tison**. Fichiers : [`public/brand/`](../public/brand/).
+
+Écartés pour collision proche : Lignée / Lignées, Braises, Génération, Millennia, Âtre, Foyer, Hearth / Kindling.
+
+Conséquences :
+
+- le dossier local et le dépôt Git restent `generation` ;
+- l’id interne `generation_valley` reste inchangé ;
+- la maquette 3D reste sans HUD de marque.
+
+Livré : [identite.md](identite.md), logo SVG, titre et favicon de la maquette.
+
+## État après ces échanges
+
+Étape 1 en cours. Titre **Tison** et logo consignés. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — Maquette DA w3dts
+
+Demande : implémenter la maquette. w3dts via les paquets npm de production.
+
+Livré : page Vite, canvas w3dts, vallée, rivière, camp, habitants, caméra de gestion, bascule Jour / Nuit.
+
+Paquets : `@naanouff/w3dts-core` `0.0.38`, `@naanouff/w3dts-terrain` `0.0.28`, `@naanouff/w3dts-logger` `0.0.23`, `@naanouff/w3dts-input` `0.0.22`.
+
+`MDA-1` à `MDA-8` faits. `MDA-9` attend la relecture de l’auteur. L’étape 2 n’est pas commencée.
+
+## État après ces échanges
+
+Étape 1 en cours. Maquette DA ouverte. L’auteur tranche le plaisir de regard.
+
+## 2026-12-25 — Logo : piste 04 retenue
+
+Quatre explorations plus travaillées : géométrique, linéaire, artisanal, symbole dynamique. Planche : [identite/explorations-logo.jpg](identite/explorations-logo.jpg).
+
+Hésitation d’auteur entre 02 et 04. 02 faisait le pont du néolithique vers le futur.
+
+Décision : **04. Symbole dynamique**. Priorité à la lisibilité et à la DA colorée.
+
+Livré : SVG alignés sur 04 dans [`public/brand/`](../public/brand/), [identite.md](identite.md) mis à jour.
+
+## État après ces échanges
+
+Étape 1 en cours. Logo 04 retenu. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — SVG officiel du logo Tison
+
+L’auteur fournit le SVG définitif du logo : flamme dégradée, cercle de pierres, mot **Tison** vectorisé.
+
+Livré : [`public/brand/tison-logo.svg`](../public/brand/tison-logo.svg), plus l’emblème et le favicon dérivés du même dessin.
+
+## État après ces échanges
+
+Étape 1 en cours. Logo SVG officiel en place. Prochaine production : maquette DA dans w3dts.
+
+## 2026-12-25 — Lit de rivière
+
+L’auteur juge la maquette un bon point de départ. Le lit se lisait comme un ruban bleu irrégulier, avec un arbre dans l’eau.
+
+Livré : tracé lissé, eau dans le chenal, berges de sable, arbres et rochers hors du lit.
+
+`MDA-9` attend toujours la relecture de l’auteur.
+
+## État après ces échanges
+
+Étape 1 en cours. Lit de rivière repris. L’auteur tranche le plaisir de regard.
+
+## 2026-12-25 — Elevation map et berges
+
+L’auteur demande une elevation map : la rivière de la cuvette montait, descendait, puis remontait.
+
+Contrainte ajoutée : pour lire les berges, le niveau **0** reste **sous** le plan d’eau. Le lit est sous l’eau, la berge traverse le plan d’eau, la terrasse du camp est au-dessus.
+
+Planches : [elevation-map-proposee.png](mocup/elevation-map-proposee.png), [elevation-map-coupe-berges.png](mocup/elevation-map-coupe-berges.png). Pas encore posée dans la maquette.
+
+## 2026-12-25 — Elevation map dans la maquette
+
+L’auteur demande de tester la carte dans la maquette 3D.
+
+Livré : thalweg nord-sud qui descend, plan d’eau au-dessus de 0, lit sous l’eau, berges qui sortent de la rivière, terrasse du camp. Bake toujours amorcé par `@naanouff/w3dts-terrain`. Caméra recentrée sur la terrasse.
+
+`MDA-9` attend toujours la relecture de l’auteur.
+
+## État après ces échanges
+
+Étape 1 en cours. Elevation map visible dans la maquette, jour et nuit. L’auteur tranche le plaisir de regard.
+
+## 2026-12-25 — Plateau du village et plafond 6 m
+
+L’auteur annote la carte : plateaux hachurés de part et d’autre de la rivière, village à plat. Hauteur max **6 m** au lieu de 12.
+
+Livré dans la maquette : plateau est pour le camp, plateau ouest en face, rives plus basses, plafond à 6 m. Coupe et carte mises à jour.
+
+## État après ces échanges
+
+Étape 1 en cours. Village sur plateau, relief plafonné à 6 m. L’auteur tranche le plaisir de regard.
+
+## 2026-12-25 — Relief organique
+
+L’auteur juge le terrain trop peu organique. La terre sous le village et les berges ne doivent pas être des meshes. Pour l’instant, le travail porte sur le relief, pas sur les détails du sol.
+
+Livré : sol du camp et berges dans le heightfield, rivière en ruban d’eau seulement, landes plus vallonnées hors du pad du village, plafond toujours à 6 m. Cartes : [elevation-map-proposee.png](mocup/elevation-map-proposee.png), [elevation-map-coupe-berges.png](mocup/elevation-map-coupe-berges.png).
+
+## État après ces échanges
+
+Étape 1 en cours. Relief de vallée repris. L’auteur tranche le plaisir de regard.
+
+## 2026-12-25 — Village plat et berges basses
+
+L’auteur compare à l’artwork : relief moins prononcé, village entièrement sur du plat. Les berges font **20 à 60 cm** de haut.
+
+Livré : pad du village coplanaire, berges basses dans le heightfield, landes douces autour. Le plan d’eau reste au-dessus du niveau 0. Cartes mises à jour.
+
+## État après ces échanges
+
+Étape 1 en cours. Village à plat, berges de 20 à 60 cm. L’auteur tranche le plaisir de regard.
+
+## 2026-12-25 — Détails de sol
+
+L’auteur juge le relief bien mieux. Prochaine étape : chemins, berges, variation de couleur dans l’herbe.
+
+Méthode retenue : couleurs de sommets sur le heightfield, sans mesh de détail au sol, sans texture peinte. Plan : [mocup/details-sol.md](mocup/details-sol.md). Sprint : [mocup/sprint-details-sol.md](mocup/sprint-details-sol.md). Pas encore posé dans la maquette.
+
+## État après ces échanges
+
+Étape 1 en cours. Relief tenu. Sprint `MDS` prêt. L’auteur lance l’implémentation quand il le décide.
+
+## 2026-12-25 — Sol peint sur le heightfield
+
+L’auteur demande d’implémenter les détails de sol.
+
+Livré : terre du village, chemins de terre battue, berges sable, variation d’herbe, par couleurs de sommets. Pas de mesh de détail au sol. Résolution du heightfield portée à 193 pour lire les chemins.
+
+## État après ces échanges
+
+Étape 1 en cours. Sol lisible dans la maquette, jour et nuit. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Finesse du sol
+
+L’auteur juge le premier sol un bon début, trop loin du détail de l’artwork : herbe délavée, berges trop larges, clairière en aplat, chemins trop faibles.
+
+Livré : herbe olive en taches, liseré de berge étroit, clairière au bord irrégulier, chemins plus sombres. Lumière de jour moins lavée pour garder le chroma. Résolution du heightfield portée à 257. Toujours sans mesh de détail au sol, sans brins ni fleurs.
+
+## État après ces échanges
+
+Étape 1 en cours. Sol repris pour retrouver la finesse de l’artwork. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Bords de sol au pixel
+
+L’auteur constate, au zoom camp, des escaliers verts sur les bords de clairière. Il demande parfois une transition douce, parfois un bord franc.
+
+Méthode retenue : un seul mesh de vallée ; masques évalués au pixel depuis la position monde ; fondu court sur la clairière ; bords plus francs sur chemins et berges. Pas de mesh de détail au sol.
+
+Livré : graphe `ValleyGroundPBR`, fonction `valley_ground_look`, sommets de vallée blancs. Le contrat CPU des masques reste dans les tests.
+
+## État après ces échanges
+
+Étape 1 en cours. Bords de sol évalués au pixel. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Test Meshy de l’homme adulte
+
+L’auteur dépose un essai Meshy : [mocup/models/caveman_adult_male.glb](mocup/models/caveman_adult_male.glb).
+
+Constat : silhouette chibi lisible, plus habitant que les capsules. Texture cartoon. Palette sombre, fourrure lourde, métier peu lisible, fichier d’environ 7,1 Mo, rig et animations hors besoin de l’étape 1.
+
+Décision d’auteur : consigner le test et le verdict, sans poser le GLB dans la maquette. La méthode de blockout reste. Les habitants GLB attendent l’étape 5. Note : [mocup/models/README.md](mocup/models/README.md).
+
+## État après ces échanges
+
+Étape 1 en cours. Test Meshy consigné, maquette inchangée. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Sol organique
+
+L’auteur juge les bords nets, trop proches de coups de pinceau. Il demande un sol plus organique, comme l’artwork.
+
+Livré : clairière en lobes d’usage, anses d’herbe, chemins plus larges près du feu et des portes, teinte de terre usée, berge irrégulière, terre marbrée. Toujours un seul mesh, masques au pixel, sans brins ni fleurs.
+
+## État après ces échanges
+
+Étape 1 en cours. Sol organique posé dans la maquette. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Sol en taches
+
+L’auteur constate que le sol n’a pas encore le rendu en taches de l’artwork.
+
+Livré : herbe en plaques sombres et claires, clairière en taches de terre avec herbe restante, chemins en taches d’usure. Toujours un seul mesh, masques au pixel, sans brins ni fleurs.
+
+## 2026-12-25 — Relief aux transitions de tache
+
+L’auteur trouve les taches pas mal, et demande un relief de normale à chaque transition, pour voir.
+
+Livré : les mêmes masques portent une hauteur de tache. Le shader en tire une normale et la branche sur le PBR. Le heightfield ne change pas. Le village reste à plat.
+
+L’auteur aime ce relief et le garde.
+
+## État après ces échanges
+
+Étape 1 en cours. Relief de lumière aux transitions de tache gardé. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Ombres et HBAO
+
+L’auteur valide le jour et la nuit. Il constate que les ombres manquent, et demande aussi le HBAO.
+
+Livré : ombres directionnelles simples sur la vallée, soleil hors zénith pour qu’elles restent lisibles. Le graphe de la maquette ajoute le HBAO. Les lumières sont rattachées à la scène pour que leur transformée monde suive le soleil. Le ciel jour / nuit accepté reste.
+
+## État après ces échanges
+
+Étape 1 en cours. Ombres simples et HBAO posés. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Cycle automatique de la skybox
+
+L’auteur garde la bascule jour / nuit, et demande en plus le cycle automatique de la skybox.
+
+Livré : l’heure du ciel avance toute seule, le soleil, les ombres, le feu et le dégradé suivent. Les boutons Jour et Nuit sautent encore aux heures acceptées, 11 h et 22 h. Un jour de maquette dure huit minutes.
+
+## État après ces échanges
+
+Étape 1 en cours. Cycle de skybox posé, bascule jour / nuit conservée. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Herbe dense en relief
+
+L’auteur demande de l’herbe en relief sur la prairie : plus l’herbe du terrain est sombre, plus l’herbe est haute. Il précise ensuite un champ dense, comme une prairie couverte.
+
+Livré : un champ de brins sur l’herbe peinte. La hauteur suit la luminance du sol. Pas de brin sur la terre du village, les chemins, les berges ni l’eau. Le heightfield ne bouge pas. Le relief de tache reste.
+
+## État après ces échanges
+
+Étape 1 en cours. Herbe dense en relief posée. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Plan d’optimisation de l’herbe
+
+L’auteur demande comment un jeu comme Zelda limite le coût de l’herbe, puis un plan d’amélioration.
+
+Constat : le champ actuel est un mesh unique, trop lourd au chargement et en mémoire. La vue de gestion voit toute la vallée : on ne peut pas couper l’herbe lointaine comme dans un jeu à hauteur d’homme.
+
+Plan : touffe instanciée, cases hors-champ, LOD selon le zoom, densité utile seulement si le look le permet. Vent et package végétation restent hors passe. Implémentation non commencée.
+
+## État après ces échanges
+
+Étape 1 en cours. Plan d’optimisation de l’herbe consigné. `MDS-3` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Herbe instanciée
+
+L’auteur valide le plan d’optimisation et demande de commencer.
+
+Livré : une touffe unique, répétée par instances w3dts. Hauteur et couleur par instance. La vallée est découpée en cases. Au zoom camp, les cases lointaines passent en couche plus légère. En vue de gestion, le tapis reste dense. En vue de gestion, le p95 de frame revient près de 10 ms.
+
+## État après ces échanges
+
+Étape 1 en cours. Herbe instanciée posée. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Inventaire de l’artwork r8
+
+L’auteur demande la liste de tous les assets et personnages présents dans [mocup/illustrations/runtime/r8-relance-b-lisse.jpg](mocup/illustrations/runtime/r8-relance-b-lisse.jpg).
+
+Livré : [mocup/illustrations/runtime/r8-inventaire.md](mocup/illustrations/runtime/r8-inventaire.md) — cinq habitants, trois huttes, feu, stocks, séchoir, lieu, végétation, rochers, ciel. Planche d’aide à la décision. Pas des assets du jeu. Densité de `r8` toujours écartée.
+
+## État après ces échanges
+
+Étape 1 en cours. Inventaire `r8` consigné. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Prompts fond blanc des assets r8
+
+L’auteur demande un prompt sur fond blanc pour chaque asset de `r8`. Les personnages restent de côté.
+
+Livré : [mocup/prompts-gemini-assets-r8.md](mocup/prompts-gemini-assets-r8.md) — socle commun, un prompt par asset de l’inventaire, hors habitants. Images d’aide à la décision. Pas des assets du jeu.
+
+## État après ces échanges
+
+Étape 1 en cours. Prompts d’assets `r8` prêts. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Couleur et longueur des brins
+
+L’auteur demande que la couleur et la longueur des brins suivent l’herbe peinte du terrain : plus le sol est sombre, plus l’herbe est longue.
+
+Livré : les brins prennent le look live du sol, plus le vert menthe éclairci. La hauteur suit la luminance de cette peinture. Village, chemins, berges et eau restent dégagés.
+
+## État après ces échanges
+
+Étape 1 en cours. Couleur et longueur des brins calées sur le sol. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Terre nue et vent dans l’herbe
+
+L’auteur refuse l’herbe dans la terre, puis demande d’animer le champ avec des ondes de vent, comme un champ de blé au printemps.
+
+Livré : plus aucun brin dans la clairière, les chemins, les berges ni l’eau. Le vertex shader couche les brins en ondes voyageuses. La prairie reste dense hors de la terre.
+
+## État après ces échanges
+
+Étape 1 en cours. Terre du camp nue, herbe animée par le vent. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Lumière de l’herbe des deux côtés
+
+L’auteur constate qu’un côté de la vallée rend la prairie claire et l’autre sombre, puis demande de corriger.
+
+Livré : les normales vers le ciel restent vers le ciel sur les deux faces des brins. La prairie garde la même lecture de jour en tournant la caméra. Le sol, vu d’une seule face, ne change pas.
+
+## État après ces échanges
+
+Étape 1 en cours. Herbe éclairée des deux côtés. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Planches d’assets r8 dans la documentation
+
+L’auteur envoie les fiches fond blanc des assets de `r8`, puis demande de bien les exploiter dans la documentation.
+
+Livré : vingt-trois fiches rangées dans [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md), une par asset hors habitants. L’[inventaire r8](mocup/illustrations/runtime/r8-inventaire.md) montre chaque fiche à côté de son identifiant. La spécification, le cadrage, le sol et les index s’en servent pour lire le camp, le lieu et la terre. Ce ne sont pas des assets du jeu. La maquette reste en blockout.
+
+Encore absents : personnages, ciel `r8-c1`, lumière `r8-c2`.
+
+## État après ces échanges
+
+Étape 1 en cours. Fiches d’assets `r8` rangées et affichées. Ciel et lumière encore absents. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Budget tri / quad des fiches r8
+
+L’auteur demande le budget triangles / quads de chaque prop, puis de l’ajouter aux fiches d’assets.
+
+Livré : chaque fiche de [mocup/illustrations/assets-r8/](mocup/illustrations/assets-r8/README.md) porte son plafond. L’[inventaire r8](mocup/illustrations/runtime/r8-inventaire.md) reprend les mêmes chiffres. Un quad d’auteur = 2 triangles GPU. Sol, colline, rivière, ciel et lumière : 0 mesh de prop. Les props hors herbe restent vers 20 200 tris en densité B. L’herbe de la maquette reste le coût dominant, 641 224 tris. La maquette reste en blockout.
+
+## État après ces échanges
+
+Étape 1 en cours. Budget tri / quad porté sur les fiches `r8`. Ciel et lumière encore absents. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Plan d’atelier UI de la maquette
+
+L’auteur demande un plan d’UI/UX pour gérer la maquette : lumière jour / nuit / cycle, densité d’herbe et draw distance, frame debug et FPS. Il retient ensuite un panneau d’atelier discret et masquable, avec pause et curseur d’heure, masque et vent d’herbe, ombres et HBAO, presets caméra, persistance navigateur.
+
+Livré : [mocup/atelier-ui.md](mocup/atelier-ui.md) et [mocup/sprint-atelier-ui.md](mocup/sprint-atelier-ui.md). Tickets `MUI-0` consigné. Implémentation à venir. L’atelier reste hors HUD de jeu : Masquer rend la vallée à nu pour la relecture DA.
+
+## État après ces échanges
+
+Étape 1 en cours. Plan et sprint de l’atelier UI consignés. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Atelier UI de la maquette
+
+L’auteur valide le plan et demande l’implémentation.
+
+Livré : panneau d’atelier masquable. Auto, Jour, Nuit, pause et curseur d’heure. Herbe visible, densité, draw distance et vent. Ombres et HBAO. Vue de gestion, zoom camp, reset. Compteur FPS. Les réglages restent dans le navigateur. Masquer rend la vallée à nu.
+
+## État après ces échanges
+
+Étape 1 en cours. Atelier UI posé. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Foyer r8 sans flammes
+
+L’auteur remplace la fiche du foyer par une version sans feu, plus simple à modeler.
+
+Livré : [mocup/illustrations/assets-r8/r8-f1-foyer.png](mocup/illustrations/assets-r8/r8-f1-foyer.png) montre le cercle de pierres et le bois croisé, sans flammes ni fumée. L’inventaire, les prompts et les fiches suivent. Sur `r8`, le feu central garde ses flammes. La maquette reste en blockout.
+
+## État après ces échanges
+
+Étape 1 en cours. Fiche `r8-f1` sans flammes. Ciel et lumière encore absents. `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Huttes de la maquette
+
+L’auteur demande de remplacer les huttes de blocking par les modèles.
+
+Livré : les trois abris du camp portent les GLB `r8-h1`, `r8-h3` et `r8-h2`. Chaque mesh applique la rotation du nœud glTF, se pose au sol, et garde sa texture. Le feu, les stocks, les arbres et les habitants restent en primitives. Les autres props `r8` attendent.
+
+## État après ces échanges
+
+Étape 1 en cours. Huttes `r8` posées dans le camp. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Huttes un peu dans le sol
+
+L’auteur demande de descendre un tout petit peu les huttes dans le sol.
+
+Livré : chaque hutte s’enfonce de 8 cm. La base n’est plus pile sur le plan du village.
+
+## État après ces échanges
+
+Étape 1 en cours. Huttes `r8` légèrement enfoncées. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Blocking remplacé par les assets r8
+
+L’auteur demande de remplacer le blocking par les assets IA, comme pour les huttes.
+
+Livré : le foyer `r8-f1`, le tas de bûches `r8-s2`, les paniers `r8-s4`, les arbres `r8-v1` et les blocs `r8-r1` prennent la place des primitives. La flamme et la lumière du feu restent, hors mesh. Les habitants restent en capsules : aucun GLB `r8` de personnage. L’herbe garde le champ instancié. Fagot, petit tas, séchoir, aire, pierre de taille, buissons, fleurs et cailloux attendent : ils n’avaient pas de blocking à remplacer.
+
+## État après ces échanges
+
+Étape 1 en cours. Blocking du camp, des arbres et des rochers remplacé par les GLB `r8`. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Six corps types pour les habitants
+
+L’auteur propose d’avancer sur les personnages : six avatars types, sans vêtement — homme et femme, adulte, adolescent, enfant. Les vêtements viendraient par-dessus, adaptés aux ères. Chaque avatar serait un humanoïde skinné, tous avec le même squelette.
+
+Lecture : le découpage corps / vêtement tient pour une colonie qui traverse les ères. Le même squelette sert les animations. Les proportions d’os suivent l’âge et le sexe. En jeu, le métier reste lisible par le vêtement, la coiffure et l’outil, comme dans le [cadrage](cadrage.md). Les corps nus restent une base de modelage. Les planches `03` et `r5` montrent déjà adulte homme, adulte femme et enfant ; l’adolescent est nouveau. `r8` ne montre que des adultes.
+
+Proposition, non encore validée. La maquette garde les capsules. Les GLB d’habitants restent hors maquette jusqu’à l’étape 5, sauf décision contraire. Prochaine piste d’aide à la décision : fiches fond blanc des six corps, puis un essai skinné.
+
+## État après ces échanges
+
+Étape 1 en cours. Proposition de six corps types ouverte. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Fiches des corps types
+
+L’auteur demande une fiche pour travailler les personnages, comme pour les assets.
+
+Livré : [mocup/prompts-gemini-personnages.md](mocup/prompts-gemini-personnages.md) — socle commun, six prompts, un corps à la fois. Fond blanc, T-pose, face profil dos. Short de modelage uni, sans vêtement de camp, sans métier, sans outil. Références : planches `03` et `r5`. Images d’aide à la décision. Pas des assets du jeu. La maquette garde les capsules.
+
+## État après ces échanges
+
+Étape 1 en cours. Prompts des six corps types prêts. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Fiches des corps types reçues
+
+L’auteur envoie les six planches de corps types, puis demande de les ranger et de découper face, profil et arrière.
+
+Livré : [mocup/illustrations/corps-types/](mocup/illustrations/corps-types/README.md) — six fiches, dix-huit vues. Adulte et adolescent restent proches. L’enfant se lit à la tête et aux membres. Les adultes sont plus longs que les planches `03` et `r5`. Images d’aide à la décision. Pas des assets du jeu. La maquette garde les capsules.
+
+## État après ces échanges
+
+Étape 1 en cours. Six fiches de corps types rangées. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Feu de camp en particules
+
+L’auteur demande d’utiliser les particules pour le feu du feu de camp.
+
+Livré : le foyer `r8-f1` garde le cercle de pierres et le bois croisé. La flamme et la fumée viennent de `@naanouff/w3dts-particles` `0.1.5` : deux émetteurs, billboards cylindriques, passe transparente. La lumière ponctuelle du feu reste, surtout utile la nuit.
+
+## État après ces échanges
+
+Étape 1 en cours. Feu de camp en particules w3dts. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Feu cartoon, transparence et tempo
+
+L’auteur voit des problèmes de transparence, un feu trop peu cartoon, et une animation trop rapide pour le feu et la fumée.
+
+Livré : le graphe de particules reprend l’alpha d’instance, un masque plus net et des aplats de couleur. La flamme reste orange, la fumée laisse voir le camp. Le feu et la fumée montent plus lentement.
+
+## État après ces échanges
+
+Étape 1 en cours. Feu de camp en particules, plus cartoon, plus lent, transparence relue. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Carré de transparence du feu
+
+L’auteur voit encore un rectangle sombre autour de la fumée et des flammes.
+
+Cause : le HBAO lisait les normales des billboards transparents, puis assombrissait toute la carte carrée.
+
+Livré : le HBAO se calcule sur le G-buffer opaque. La flamme et la fumée se dessinent ensuite, sans tampon de normales. Le contact au sol du HBAO reste.
+
+## État après ces échanges
+
+Étape 1 en cours. Feu de camp sans carré de transparence. Habitants de la maquette toujours en capsules. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Corps adultes dans la maquette
+
+L’auteur demande de remplacer le blocking de l’homme et de la femme adultes.
+
+Livré : les quatre adultes du camp portent les GLB `corps-h-adulte` et `corps-f-adulte`. Le porteur de bois et le chasseur sont des hommes. La cueilleuse et la personne au feu sont des femmes. L’enfant reste en capsule. Les corps gardent la pose de modelage, bras ouverts. Copies runtime : `public/models/`.
+
+## État après ces échanges
+
+Étape 1 en cours. Adultes de la maquette en corps types. L’enfant reste en capsule. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Respiration de l’homme
+
+L’auteur demande d’utiliser l’animation de respiration normalement présente sur l’homme.
+
+Livré : le porteur de bois et le chasseur jouent en boucle `Short_Breathe_and_Look_Around` du GLB `corps-h-adulte`, avec skinning GPU w3dts. Les femmes restent en pose de modelage : leur GLB n’a pas ce clip. L’enfant reste en capsule.
+
+## État après ces échanges
+
+Étape 1 en cours. Hommes de la maquette en respiration. Femmes encore en pose de modelage. L’enfant reste en capsule. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Idle retargeté sur les femmes
+
+L’auteur demande de retargeter l’idle sur les autres types de personnage.
+
+Livré : la cueilleuse et la personne au feu jouent le même `Short_Breathe_and_Look_Around`, retargeté par nom d’os depuis `corps-h-adulte`. Les rotations suivent l’écart de pose de bind. Les hanches gardent le déplacement relatif. L’enfant reste en capsule.
+
+## État après ces échanges
+
+Étape 1 en cours. Adultes de la maquette en idle retargeté. L’enfant reste en capsule. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Six corps types dans la maquette
+
+L’auteur indique que tous les types de personnage sont disponibles, et demande de finaliser le remplacement du blocking.
+
+Livré : le camp porte les six GLB de corps types, un de chaque. La personne au feu est une femme adulte. Le porteur de bois est un homme adolescent. La cueilleuse est une femme adolescente. Le chasseur est un homme adulte. Les deux enfants portent le garçon et la fille. Plus aucune capsule. Tous jouent `Short_Breathe_and_Look_Around`, retargeté depuis l’homme adulte. Les GLB sortant tous vers 1,9 m, les adolescents sont à 0,9 et les enfants à 0,72. Copies runtime : `public/models/`.
+
+## État après ces échanges
+
+Étape 1 en cours. Six corps types dans la maquette, idle retargeté. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Semis de prairie
+
+L’auteur demande, de la même façon que l’herbe mais en plus petite quantité, de faire apparaître des petits cailloux, des buissons, des pierres et des fleurs dans l’herbe sur le terrain.
+
+Livré : un semis instancié pose `r8-r2`, `r8-v2`, `r8-l3` et `r8-v4` seulement là où l’herbe pousse. La terre du village, les chemins, les berges et l’eau restent nues. La densité reste loin sous celle des brins, et loin sous celle de `r8`. Copies runtime : `public/models/`.
+
+## État après ces échanges
+
+Étape 1 en cours. Semis de prairie dans la maquette. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Vent sur les fleurs, les buissons et les arbres
+
+L’auteur demande si l’on peut animer les marguerites, les buissons et les arbres, puis dit d’essayer. Les GLB `r8` de végétation n’ont ni squelette ni clip.
+
+Livré : le même vent que l’herbe couche les fleurs, les buissons et le feuillage des arbres. La base reste plantée. Les fleurs bougent le plus, les buissons moins, les arbres surtout en cime. Cailloux, pierres, rochers et huttes restent immobiles. La case Vent de l’atelier coupe aussi ce vent.
+
+## État après ces échanges
+
+Étape 1 en cours. Vent sur les fleurs, les buissons et les arbres. `MUI-5`, `MDS-3`, `MHP-5` et `MDA-9` attendent la relecture de l’auteur.
+
+## 2026-12-25 — Relecture de la maquette DA
+
+L’auteur valide les quatre relectures encore ouvertes :
+
+- `MDA-9` — maquette DA d’ensemble ;
+- `MDS-3` — sol, taches, herbe ;
+- `MHP-5` — densité et coût du champ d’herbe ;
+- `MUI-5` — atelier masquable.
+
+Le critère de passage de l’étape 1 tient : la maquette donne envie de poser les yeux sur le lieu et d’y jouer plus tard. L’étape 2 n’est pas commencée.
+
+Restent hors de cette validation, sans la bloquer : vêtements et outils des habitants, stocks de peaux et de nourriture, GLB `r8` encore hors scène, fiches ciel et lumière, option isométrique, ton des crises.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. L’étape 2 attend d’être ouverte.
+
+## 2026-12-25 — Navmesh et déplacement aléatoire
+
+L’auteur demande le prochain plan : exploiter le package navmesh pour le déplacement des personnages, en commençant par une marche aléatoire.
+
+Décision : rester en étape 1. Le déplacement sert la relecture du camp, hors boucle de jeu. Le navmesh calcule les trajets. Les agents suivent le chemin. Premier jet : les six habitants du camp, zone marchable du village, clip `Walking`, idle à l’arrêt.
+
+Livré : [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md), [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md). Tickets `NMH-1` à `NMH-6` à faire. Branche prévue : `feature/etape-1-navmesh-habitants`.
+
+Hors de ce premier jet : marche dans toute la vallée, évitement entre habitants, `Running`, overlay de debug, FSM de patrouille, physique de colonie.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Plan et sprint navmesh habitants prêts. L’étape 2 n’est pas commencée.
+
+## 2026-12-25 — Paufinage ciel, météo et rivière
+
+Avant d’ouvrir l’étape 2, l’auteur demande de paufiner la maquette : pas de nuage dans la skybox, étoiles de nuit sans scintillement, premiers tests de météo (pluie, brouillard, neige) avec impact sur l’atmosphère et le terrain, et une eau de rivière travaillée.
+
+Livré : skybox sans nuage, étoiles immobiles, rivière animée par un graphe d’eau, atelier météo Clair / Pluie / Brouillard / Neige. La pluie mouille le sol, la neige le blanchit, le brouillard voile le lointain. Ce sont des essais de relecture, pas une simulation de jeu.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Paufinage ciel, météo et rivière posé. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Pluie et neige sur la vallée
+
+L’auteur constate que la pluie et la neige ne tombent que sur une bande étroite. L’émetteur partage le même tirage pour décider l’émission et l’angle de chute : avec un faible taux, toutes les gouttes partent dans la même direction.
+
+Livré : la pluie et la neige tombent sur la vallée visible, plus seulement sur le camp. Ce sont toujours des essais de relecture.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Paufinage ciel, météo et rivière posé. La pluie et la neige couvrent la vallée. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Plan des flaques de pluie
+
+L’auteur demande si des flaques peuvent apparaître pendant la pluie, dans l’herbe et dans la terre, via le système de décalque. Le moteur a déjà `DecalComponent` et une passe `02b_Decals`. Le `layerMask` n’est pas lu. Un masque de layer, s’il existait, laisserait le sol caché sous les brins.
+
+Décision : essai dans la maquette, seulement sous Pluie, seulement sur la terre nue — village, chemins, berges. L’herbe reste en place, sans trouée.
+
+Livré : [mocup/flaques-pluie.md](mocup/flaques-pluie.md), [mocup/sprint-flaques-pluie.md](mocup/sprint-flaques-pluie.md). Ticket `MFP-0` consigné. Tickets `MFP-1` à `MFP-4` à faire. Branche prévue : `feature/etape-1-flaques-pluie`.
+
+Hors de ce premier jet : flaques dans l’herbe, reflet PBR, boue simulée, assets d’étape 5.
+
+## 2026-12-26 — Flaques de pluie posées
+
+L’auteur demande d’implémenter les flaques dans la branche actuelle, `feature/etape-1-atelier-ui`.
+
+Livré : douze décalques w3dts sur la terre nue du village, des chemins et des berges. Ils n’apparaissent que sous Pluie. L’herbe, le temps clair, le brouillard et la neige restent sans flaque. Le sol mouillé actuel tient. Tickets `MFP-1` à `MFP-3` posés. `MFP-4` attend la relecture de l’auteur.
+
+Hors de cette passe : flaques dans l’herbe, reflet PBR, boue simulée, assets d’étape 5.
+
+## 2026-12-26 — Flaques cartoon, reflet du ciel
+
+L’auteur demande des flaques plus cartoon, avec un reflet du ciel. Le décalque n’écrit que l’albédo.
+
+Livré : texture procédurale cyan, liseré bleu, taches blanches de ciel. Toujours seulement sous Pluie, sur la terre nue. `MFP-4` attend encore la relecture de l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Paufinage ciel, météo et rivière posé. La pluie et la neige couvrent la vallée. Flaques de pluie cartoon posées sous Pluie, sur la terre nue, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Rivière plus basse, plus large
+
+L’auteur finalise la rivière : transparence, reflet, écume de berge, courant dans le sens du lit, quelques pierres dans le lit. L’eau s’arrêtait avant les rives, puis elle passait au-dessus des berges.
+
+Livré : plan d’eau baissé de 50 cm, lit abaissé avec lui, berges et prairie tenues. Le plan dépasse les berges pour rejoindre les rives. L’eau reste transparente, le courant suit le lit, l’écume se pose sur les berges, quelques pierres restent dans le lit.
+
+## 2026-12-26 — Berges tenues sous le plan baissé
+
+L’auteur constate que le niveau d’eau n’a pas baissé. Le lit et le pied des berges avaient suivi le plan : la rive restait à la même hauteur relative.
+
+Livré : berges et prairie restent sur l’ancien profil. Seul le lit se creuse sous le plan baissé. L’eau siège environ 50 cm sous l’ancienne ligne de rive, et les berges se lisent au-dessus de l’eau.
+
+## 2026-12-26 — Rides, fond déformé, caustiques
+
+L’auteur valide la hauteur d’eau. Les ondulations restaient des bandes régulières, le fond ne se déformait pas, et le temps clair n’avait pas de caustiques.
+
+Livré : rides organiques sur un plan d’eau découpé en travers, réfraction du lit et des pierres, caustiques seulement sous Clair. Pluie, brouillard et neige les éteignent.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Rivière baissée, rides organiques, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Flaques d’eau PBR, plus de tas de neige
+
+L’auteur constate que les flaques cartoon, cyan et taches blanches, ressemblent à des tas de neige. Le reflet doit venir de la roughness PBR et du ciel dans l’eau.
+
+Livré : meshes d’eau transparents, albédo sombre, roughness basse, IOR `1.33`. Le ciel se reflète par l’IBL. Toujours seulement sous Pluie, sur la terre nue. Clair les éteint. `MFP-4` attend encore la relecture de l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Flaques d’eau PBR posées sous Pluie, sur la terre nue, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Flaques variées, relief de bord
+
+L’auteur valide le rendu d’eau. Il demande d’éviter n fois la même flaque, et d’ajouter un petit relief de normale sur le bord.
+
+Livré : une graine stable par flaque, silhouette procédurale unique, nmap de bord. Toujours seulement sous Pluie, sur la terre nue. `MFP-4` attend encore la relecture de l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Flaques d’eau PBR variées, relief de bord, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Écume de berge, profondeur, terre mouillée
+
+L’auteur demande de l’écume au contact des berges, une eau cristalline et bleue sur les bords et plus verdâtre au centre, et une terre plus foncée sous l’eau jusqu’au niveau des berges.
+
+Livré : écume au contact des rives, transparence et couleur selon la profondeur, lit et pied de berge assombris jusqu’à la ligne d’eau.
+
+## 2026-12-26 — Grosses pierres dans les virages
+
+L’auteur veut masquer un peu le changement de direction de l’eau. Il marque trois virages. Il demande ensuite des tailles et des rotations plus organiques, et de l’écume au contact de ces pierres.
+
+Livré : un gros bloc `r8-r1` sur l’extérieur de chaque virage marqué, taille et rotation variées, écume autour du contact avec l’eau.
+
+## 2026-12-26 — Nénuphares sur la rivière
+
+L’auteur a ajouté l’asset `r8-v6-nenuphar`. Il demande d’en poser quelques-uns sur l’eau. Il précise ensuite que, contrairement aux autres plantes, ils ne bougent pas avec le vent, mais avec les ondulations de l’eau.
+
+Livré : quelques nénuphares `r8-v6` flottent sur la rivière, hors des pierres de virage. Chaque pad suit les mêmes rides que le plan d’eau. Le vent de la prairie ne les couche pas.
+
+## 2026-12-26 — Iris et joncs le long des berges
+
+L’auteur demande des iris et des joncs le long des berges. Il précise ensuite que ce sont des plantes semi-aquatiques, plus proches de l’eau, avec de l’aléatoire de taille et de rotation. Les joncs peuvent mesurer jusqu’à 2 m.
+
+Livré : iris `r8-v5` et joncs `r8-v7` au bord de l’eau, pieds parfois dans le haut-fond. Tailles et rotations variées. Les joncs vont jusqu’à près de 2 m. Le vent de la prairie les couche.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Rivière : écume, profondeur, terre mouillée, pierres de virage, nénuphares, iris et joncs, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Sapin et petite forêt
+
+L’auteur demande d’ajouter le sapin comme type d’arbre. Il précise ensuite que les assets de terrain peuvent jouer sur l’aléatoire de position, de rotation et d’échelle, et qu’une petite forêt est permise.
+
+Livré : le sapin `r8-v8` pousse à côté du feuillu `r8-v1`. Une petite forêt mixte tient la colline gauche, avec des arbres isolés ailleurs. Position, rotation et échelle varient. Les blocs `r8-r1` suivent le même aléatoire. Les arbres restent hors du village, des berges et de l’eau. Le vent couche toujours le feuillage.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Sapin et petite forêt mixte posés, relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Branches fusionnées supprimées
+
+L’auteur constate que le gitflow n’a pas supprimé la branche fusionnée. Les branches de tête doivent disparaître au merge. Seules `main` et `develop` sont protégées.
+
+Livré : GitHub supprime désormais la branche de tête au merge. `main` et `develop` sont protégées. `feature/etape-1-atelier-ui` est retirée après la PR #1. [CONTRIBUTING.md](../CONTRIBUTING.md) garde la règle de suppression.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Gitflow : branches fusionnées supprimées, `main` et `develop` protégées. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Navmesh habitants posé
+
+L’auteur demande de préparer la branche et de commencer l’implémentation du déplacement aléatoire.
+
+Livré sur `feature/etape-1-navmesh-habitants` : paquets navmesh, agents et animation ; bake du pad du village ; six agents ; destinations au hasard, pause, clip `Walking`, yaw, collage au sol. Un triangle entre si son centroïde est marchable, pour que les poses près d’un stock restent sur le mesh. Tickets `NMH-1` à `NMH-5` posés. `NMH-6` attend la relecture de l’auteur.
+
+Hors de cette passe : marche dans toute la vallée, évitement, `Running`, overlay de debug, étape 2.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Déplacement aléatoire des habitants posé, `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Overlays atelier du navmesh
+
+L’auteur demande, dans l’UI atelier, des toggles pour afficher ou cacher le navmesh, les champs de vision des agents et leurs waypoints restants.
+
+Décision : trois cases Debug, coupées au premier chargement, pour garder le look DA. Le fil bleu du mesh est relevé de 8 cm, pour rester lisible sur le terrain. Les cônes jaunes et les chemins orange se lisent au zoom camp. Les réglages restent dans le navigateur.
+
+Livré sur `feature/etape-1-navmesh-habitants` : toggles Navmesh, Vision, Waypoints ; persist `tison.mocup.atelier`. `NMH-6` attend encore la relecture de la marche. `NMH-7` pose ces overlays.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Déplacement aléatoire des habitants posé, `NMH-6` relecture auteur. Overlays atelier du navmesh posés. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH-6 : rayon, courbe, regard
+
+L’auteur relit la marche et note trois écarts.
+
+- Les agents n’ont pas de rayon de corps. `arrivalRadius` 0,18 m ne sert qu’à l’arrivée. Le mesh traite un point. Les trous des huttes collent presque aux murs ; le tas de bûches n’est exclu que sur 0,5 m, alors que le GLB dépasse 0,7 m.
+- Un chemin de camp suit les centres de triangles : 33 waypoints, une trentaine de virages d’environ 70°, gauche puis droite. Le yaw du corps saute vers le prochain point.
+- Le regard tourne toute la racine. Les os `neck` et `Head` existent sur les six corps. `solveTwoBoneIk` du paquet animation reste une IK de positions, à poser après le clip.
+
+Ouvert pour la suite de `NMH-6` : rayon d’agent et trous élargis, chemin lissé, regard tête et cou borné. Rien n’est encore implémenté.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Relecture `NMH-6` : rayon, courbe et regard encore ouverts. Overlays atelier posés. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Correctifs NMH : rayon, courbe, regard
+
+L’auteur demande d’ajouter ces correctifs au sprint, puis de les implémenter.
+
+Décisions :
+
+- Rayon de corps unique `0,28 m`. Les trous du foyer, des huttes, des stocks, des rochers, de l’eau et du bord du pad s’élargissent de ce rayon. Les emprises des stocks suivent les GLB.
+- Le chemin des centres de triangles se tend par ligne de vue. Le corps suit ce chemin ; le yaw s’interpole.
+- Pendant la marche, la tête et le cou prennent l’écart de regard, bornés. À l’arrêt, l’idle de respiration garde le regard.
+
+Livré sur `feature/etape-1-navmesh-habitants` : tickets `NMH-8`, `NMH-9`, `NMH-10`. Trois poses du camp ont été décalées pour rester sur le mesh élargi. `NMH-6` attend encore la relecture de l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Rayon de corps, courbe lissée et regard de tête posés. `NMH-6` relecture auteur. Overlays atelier posés. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : emprise, Bézier, collisions
+
+L’auteur relit encore la marche.
+
+Demandes immédiates :
+
+- Dessin debug du cercle d’emprise au sol.
+- Virages en Bézier, le zigzag ayant disparu.
+- Les agents s’arrêtent après une certaine période.
+- Collisions encore avec les huttes, les grosses pierres et les buissons.
+
+Plus tard : raccourcir la vision sous pluie, brouillard ou neige, et la nuit. Cette idée reste dans le backlog.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-11` à `NMH-14`. Les emprises des huttes suivent les GLB. Les pierres suivent leur pose réelle. Les buissons du pad sont exclus. Un triangle n’entre que si sommets et centroïde sont marchables. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Emprise debug, virages Bézier, reprise de marche et écart des obstacles posés. Vision météo et heure reportée. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : emprise, glisse, allure
+
+L’auteur relit encore la marche.
+
+Demandes :
+
+- Augmenter l’emprise au sol de 50 à 100 %.
+- Dans les virages, les agents glissent.
+- Ajouter une transition entre marche et idle.
+- Au demi-tour, l’agent glisse : le déplacement ne se fait que lorsqu’il est dans la direction de son déplacement.
+
+Décisions :
+
+- Rayon de corps `0,49 m`, 75 % de plus que `0,28 m`. La grille du pad passe à `0,25 m` pour garder les couloirs connexes.
+- Le corps pivote d’abord. Le pas n’avance que si l’écart de lacet reste sous environ 18°.
+- `Blend1DMixer` mélange `Walking` et l’idle sur environ 0,28 s. Le pivot sur place reste en idle.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-15` à `NMH-17`. Une pose d’enfant a été décalée. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Emprise élargie, pas dans l’axe du corps et transition marche / idle posés. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : traversée et herbe
+
+L’auteur relit encore les habitants.
+
+Demandes :
+
+- Deux agents ne doivent pas pouvoir se traverser.
+- Si possible, quand ils marchent ou courent dans l’herbe, elle plie sous leurs pieds.
+
+Décisions :
+
+- Après le suivi de chemin, deux corps trop proches s’écartent d’un diamètre, `0,98 m`, en restant sur le mesh.
+- L’herbe de prairie se plie et s’abaisse sous les pieds. La terre du camp n’a pas d’herbe. Le clip `Running` reste hors sprint ; le pli suit la pose.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-18` et `NMH-19`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Écart entre habitants et pli de l’herbe sous les pieds posés. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : plan hors thread principal
+
+L’auteur constate des drops de frame. Les calculs de route n’ont pas besoin du thread principal.
+
+Demandes :
+
+- Sortir ces calculs du thread principal, un ou plusieurs workers.
+
+Décisions :
+
+- Un worker possède une copie du mesh et calcule destination, `findPath`, lissage et Bézier. Six habitants n’ont pas besoin d’un second worker.
+- Le thread principal ne bloque pas : l’habitant attend la réponse, puis marche. Une réponse trop ancienne est ignorée.
+- L’écart entre corps reste sur le thread principal, dans la même frame, pour que deux habitants ne se traversent pas.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-20`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Plan de marche hors thread principal posé. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Cascades d’ombres CSM
+
+L’auteur demande d’intégrer les shadow cascades de w3dts. La maquette tenait une seule carte `extent` sur toute la vallée.
+
+Décisions :
+
+- Fit `frustum`, trois cascades. Les splits 30 / 56 / 104 m suivent le zoom camp, la vue de gestion et le fond de vallée.
+- Les cascades restent calées sur le frustum caméra, pour garder le texel proche serré.
+- Filtre `hard` conservé.
+
+Livré sur `feature/etape-1-navmesh-habitants`.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Cascades d’ombres CSM posées. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : blocages de parcours
+
+L’auteur constate encore des blocages. Les habitants s’empilent près du foyer et du tas de bûches, puis ne reprennent pas leur route.
+
+Décisions :
+
+- Un pas qui entrerait dans un autre corps est refusé ; le marcheur contourne ou attend.
+- Un groupe tassé se disperse. Deux habitants bloqués près du tas de bûches reprennent la marche.
+- L’arrivée se mesure au sol.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-21`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Déblocage des parcours posé. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : replacement hors navmesh
+
+L’auteur demande un gestionnaire d’erreur sur le placement. Les habitants peuvent se pousser hors du navmesh.
+
+Décisions :
+
+- Après l’écart entre corps, un gestionnaire voit tous les habitants.
+- Un habitant hors mesh revient sur la case valide la plus proche.
+- Un habitant déjà sur le mesh y reste.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-22`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Replacement hors navmesh posé. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : demi-tour face à face
+
+L’auteur demande que, lorsque deux habitants ou plus se font face, l’un des deux fasse demi-tour.
+
+Décisions :
+
+- Deux marcheurs qui se dirigent l’un vers l’autre forment un face-à-face.
+- Celui dont l’identifiant est le plus haut cède : il pivote, puis recule.
+- Un voisin à l’arrêt ne force pas ce demi-tour.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-23`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Demi-tour face à face posé. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture NMH : écart entre chemins
+
+L’auteur constate que les garde-fous laissent encore des blocages, et demande que deux chemins ne puissent pas être plus proches l’un de l’autre que deux rayons d’emprise d’agent.
+
+Décisions :
+
+- Deux chemins restent à au moins deux rayons d’emprise, `0,98 m`.
+- Une nouvelle route évite les chemins déjà réservés ; une destination de flânerie ne se pose pas dessus.
+- Un plan se calcule à la fois.
+- Si le pas droit vers le waypoint quitte le mesh, le marcheur contourne et reprend sa route.
+
+Livré sur `feature/etape-1-navmesh-habitants` : `NMH-24`, `NMH-25`. `NMH-6` attend encore l’auteur.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Écart entre chemins et pas hors mesh posés. `NMH-6` relecture auteur. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Relecture étape 1 : marche, flaques, rivière, météo
+
+L’auteur valide `NMH-6`, `MFP-4`, la rivière et la météo.
+
+Décisions :
+
+- La marche des habitants tient, jour et nuit.
+- Les flaques de pluie tiennent.
+- La rivière et les essais météo tiennent.
+
+L’étape 2 n’est pas commencée.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. `NMH-6`, `MFP-4`, rivière et météo validés. L’étape 2 attend d’être ouverte.
+
+## 2026-12-26 — Relecture étape 1 : forêt mixte
+
+L’auteur valide le sapin `r8-v8`, la petite forêt mixte de la colline gauche, et la pose organique des assets de terrain.
+
+L’étape 2 n’est pas commencée.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. `NMH-6`, `MFP-4`, rivière, météo et forêt mixte validés. L’étape 2 attend d’être ouverte.
+
+## 2026-12-26 — Documentation : mise au propre et captures ingame
+
+L’auteur demande une mise au propre globale de la documentation, avec des images de la maquette dans le README et là où le lieu doit se voir.
+
+Décisions :
+
+- Le README montre le canvas w3dts. Les planches Gemini restent la cible peinte.
+- L’état courant tient dans l’index de documentation, en quelques phrases. Les autres pages pointent vers lui.
+- Les captures vivent dans `documentation/mocup/ingame/`.
+
+Livré : README racine, index, roadmap, étape 1, cadrage, dossier des maquettes, pages devenues fausses, catalogue des captures.
+
+L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Étape 1.5 : optimisation
+
+L’auteur ouvre une étape intermédiaire : passer le projet en revue et l’optimiser avant la suite. Taille et format des textures, FPS, mémoire.
+
+Constat :
+
+- les 22 GLB de `public/models/` pèsent 88,5 Mo, surtout à cause d’une texture PNG 2048 par modèle, pour 400 à 5 000 triangles ;
+- en VRAM, environ 470 Mo de textures d’albédo ;
+- herbe, arbres, plantes et cailloux déjà instanciés ; résolution de rendu déjà plafonnée par w3dts ;
+- GLB chargés en série ; ciel, lumière et panneau recalculés à chaque image ;
+- KTX2 / BC7 bloqué côté moteur : `GPUManager` ne demande pas `texture-compression-bc`.
+
+Décisions :
+
+- Correctif du livrable de l’étape 1, sans relancer la chaîne. Le look validé ne bouge pas.
+- Textures en paliers : 1024 pour huttes, foyer, arbres et habitants ; 512 pour les petits props. WebP.
+- Passe ponctuelle dans Blender, via le MCP Blender. Pas de nouvelle dépendance npm. Les originaux 2048 restent dans `documentation/mocup/models/`.
+- Les cinq corps autres que l’homme adulte ne gardent que `Walking`.
+- Chargement parallèle des GLB. Coût par image réduit seulement si le profil le montre.
+- KTX2 / BC7 et meshopt rangés en idées.
+
+Livré : plan [mocup/optimisation.md](mocup/optimisation.md), sprint [mocup/sprint-optimisation.md](mocup/sprint-optimisation.md), branche `feature/etape-1-5-optimisation`. `MOP-0` fait.
+
+## 2026-12-26 — Étape 1.5 : passe d’optimisation
+
+L’auteur demande d’implémenter le sprint. La conversation s’interrompt après le profil CPU. Elle reprend pour trancher `MOP-6` et mesurer la sortie.
+
+Décisions :
+
+- `MOP-6` abandonné. Sur 45 s, le ciel coûte 6,7 ms, la lumière 4,7 ms, le panneau 305 ms. Le navmesh reste le coût CPU visible. Le p95 est déjà au plafond vsync de 10,1 ms quand le GPU est libre.
+- Les originaux 2048 restent dans `documentation/mocup/models/`. `public/models/` porte les copies WebP.
+
+Livré :
+
+- lecture `EXT_texture_webp`, envoi de texture partagé, préchargement des 22 GLB ;
+- 22 GLB runtime, 3,96 Mo, paliers 1024 / 512 ;
+- cinq corps hors homme adulte : seul `Walking` ;
+- mesures dans [mocup/optimisation.md](mocup/optimisation.md).
+
+Relecture de l’auteur encore due. Rien n’est commité.
+
+## 2026-12-26 — Navmesh : marcheurs bloqués par un habitant à l’arrêt
+
+L’auteur constate encore des habitants qui se bloquent entre eux. Le cas vu : un marcheur arrêté par un habitant immobile sur son chemin.
+
+Constat dans le code :
+
+- l’écart de chemin et la distance d’évitement valent tous deux `0,98 m`, sans marge pour la dérive ;
+- aucun replan tant que le chemin n’est pas fini ;
+- l’habitant immobile, dans le chemin réservé, ne trouve aucune sortie ;
+- un habitant retenu par un autre plan relance sa pause complète ;
+- le recul du face-à-face n’a pas de limite de temps.
+
+Décisions :
+
+- Correctif du livrable navmesh validé, sans relancer la chaîne.
+- Garde-fou de progrès, environ 2 s, suivi d’un replan immédiat.
+- Pause retenue corrigée, recul du face-à-face borné à environ 1,5 s.
+- Marge d’écart, plan de secours et RVO / ORCA rangés en idées.
+
+Livré : section Blocages dans [mocup/navmesh-habitants.md](mocup/navmesh-habitants.md), tickets `NMH-26` à `NMH-30` dans [mocup/sprint-navmesh-habitants.md](mocup/sprint-navmesh-habitants.md), branche `fix/habitants-blocage` depuis `develop`.
+
+## 2026-12-26 — Étape 1.5 validée
+
+L’auteur valide la [PR #5](https://github.com/naanouff/generation/pull/5). Elle est fusionnée dans `develop`.
+
+Décisions :
+
+- `MOP-7` validé. L’étape 1.5 est close.
+- La branche `feature/etape-1-5-optimisation` est supprimée.
+- `feature/etape-1-mocup` était déjà dans `develop` : elle est supprimée.
+
+Le correctif des blocages d’habitants continue sur `fix/habitants-blocage`, rebasée sur `develop` à jour. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Navmesh : garde-fou des marcheurs bloqués
+
+L’auteur demande d’implémenter le sprint des blocages. Branche `fix/habitants-blocage`.
+
+Livré :
+
+- `inhabitantStall.ts` : un marcheur sans progrès de `0,05 m` pendant 2 s est signalé ;
+- replan immédiat, sans pause, avec la position des autres comme réserve ;
+- pause retenue : un habitant prêt ne relance pas ses 1,4 s ;
+- recul du face-à-face borné à 2,5 s, ou arrêté si le pas arrière quitte le mesh.
+
+`tsc` et les 233 tests passent. `NMH-30` attend la relecture auteur. L’étape 2 n’est pas commencée.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Étape 1.5 validée, sprint `MOP`. Correctif des blocages d’habitants posé, `NMH-30` en relecture. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Source et fin de rivière
+
+L’auteur apporte deux assets pour habiller le début et la fin de la rivière, puis précise l’intention : le jardin de pierres est la source, la grotte est la disparition de l’eau. Il demande ensuite le plan d’eau sur le prop de source, puis une échelle ×2 pour cacher le lit.
+
+Décisions :
+
+- `r8-l4` jardin de pierres à la source ; `r8-l5` grotte en fin de rivière, bouche tournée vers l’amont.
+- Copies runtime WebP 1024. Originaux 2048 gardés.
+- Les deux props sont à l’échelle ×2, largeur 12 m et 12,4 m, pour couvrir le lit.
+- Un plan d’eau du même look que la rivière se pose sur le jardin de source.
+- Meshy n’a pas livré l’eau. Cascade et bassin sont ajoutés dans Blender, dans le GLB de source, et suivent l’eau animée de la rivière.
+
+L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Grotte plus proche et un peu enfoncée
+
+L’auteur demande que la grotte de fin de rivière se rapproche et s’enfonce un peu dans le sol. L’eau s’arrêtait devant la bouche, le sol de la grotte restait visible.
+
+Décisions :
+
+- La grotte recule de 3 m vers l’amont, sur l’axe de la rivière, bouche toujours tournée vers l’amont.
+- Elle s’enfonce de 0,32 m, au lieu du calage commun des props à 0,04 m.
+- La source reste en place.
+
+L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Cascade de source comme la référence
+
+L’auteur valide la grotte. Il demande pour la source le rendu de la référence : cascade en marches entre les rochers, écume blanche, bassin. L’eau doit suivre le chemin dessiné par les rochers, sans onduler, avec quelques particules. Il signale ensuite que le courant de la cascade remonte.
+
+Décisions :
+
+- L’eau de source est refaite dans Blender : un ruban qui suit le lit de galets du jardin, six marches, puis un bassin juste au-dessus de la rivière.
+- Le shader d’eau blanchit les faces raides : écume sur chaque chute, rien sur la rivière plate.
+- L’eau de source n’ondule pas : propriété `waveAmplitude`, 1 pour la rivière, 0 pour la source.
+- Une gerbe blanche de particules au pied de chaque chute, placée à partir des faces raides du maillage.
+- Le V des UV descend avec l’eau. L’export glTF inversait le sens du courant.
+- Les aides d’émetteur de particules sont partagées par le feu, la météo et la source.
+
+L’étape 2 n’est pas commencée.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Étape 1.5 validée. Source et fin de rivière habillées. Grotte avancée sur l’eau et un peu enfoncée. Cascade de source en marches, écume, gerbes. Correctif des blocages d’habitants posé, `NMH-30` en relecture. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Blocages d’habitants validés
+
+L’auteur valide la [PR #8](https://github.com/naanouff/generation/pull/8). Elle est fusionnée dans `develop`.
+
+Décisions :
+
+- `NMH-30` validé. Le sprint des blocages est clos.
+- La branche `fix/habitants-blocage` est supprimée.
+- `feature/riviere-source-grotte` était déjà dans `develop` : elle est supprimée.
+
+L’étape 2 n’est pas commencée.
+
+## État après ces échanges
+
+Étape 1 : maquette DA validée. Étape 1.5 validée. Source et fin de rivière habillées. Blocages d’habitants validés, `NMH-30`. L’étape 2 n’est pas commencée.
+
+## 2026-12-26 — Ouverture de l’étape 2
+
+L’auteur ouvre l’étape 2 et demande un plan précis des spécifications, puis de le consigner, de préparer le sprint et la branche.
+
+Décisions :
+
+- La maquette gameplay se joue dans la vallée w3dts existante, avec un HUD en DOM. Graphismes provisoires acceptés.
+- Une partie va de la fin de l’été au premier jour du printemps, environ 20 à 30 minutes.
+- La simulation est en TypeScript. Elle n’importe aucun paquet w3dts. L’affichage 3D reste dans la vallée, via un adaptateur.
+- La sauvegarde, les liens familiaux, le territoire et le placement libre restent des idées.
+
+Livré :
+
+- [etape-2.md](etape-2.md) — population, besoins, stocks, construction, temps, pause, coup de froid.
+- [gameplay/](gameplay/README.md) et [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md) — tickets `MGP`.
+- Branche `feature/etape-2-gameplay`, depuis `develop`.
+
+`MGP-0` attend la relecture de l’auteur. Aucun code de boucle avant cette relecture.
+
+## 2026-12-26 — Install pnpm 11 pour ouvrir la maquette
+
+L’auteur n’arrive pas à exécuter la maquette. `pnpm install` s’arrête : pnpm 11 ignore le script d’`esbuild`, et `pnpm dev` relance cet install.
+
+Décisions :
+
+- `pnpm-workspace.yaml` autorise le build d’`esbuild`.
+- L’override `@naanouff/w3dts-core` `0.0.38` passe dans ce fichier. pnpm 11 ne lit plus le champ `pnpm` de `package.json`.
+
+`pnpm install` puis `pnpm dev` ouvrent à nouveau la vallée w3dts de l’étape 1.
+
+## État après ces échanges
+
+Étape 2 ouverte. Spécification et sprint consignés. Branche `feature/etape-2-gameplay`. `MGP-0` relecture auteur. La maquette jouable n’est pas commencée. La vallée de l’étape 1 s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Sprint maquette gameplay
+
+L’auteur demande d’implémenter le sprint de l’étape 2. Les chiffres de la spécification sont figés tels quels.
+
+Décisions :
+
+- `src/game/balance.ts` porte les réglages. La simulation n’importe pas w3dts.
+- La faim redescend de 25 par jour si la ration est couverte. Le froid redescend de 30. Ces deux reprises n’étaient pas chiffrées dans la spec.
+- La chasse d’hiver tire entre 0 et 4, pour une moyenne de 2.
+- Six habitants nommés : Awa, Lio, Nia, Tor, Sami, Lina.
+- Le séchoir `r8-s5` entre dans `public/models/` pour le chantier fini. L’original 2048 reste la source de cette passe.
+
+Livré : simulation testée, HUD DOM, vallée qui suit les postes, les stocks, les chantiers et la saison. `pnpm dev` ouvre la partie. `MGP-6` attend une saison jouée par l’auteur.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Faim visible pendant la journée
+
+L’auteur a joué : constructions et activités tiennent. Les jauges des habitants restaient à faim 0, froid 0, santé 100, parce qu’une colonie nourrie et chauffée soldait les besoins seulement en fin de journée.
+
+Décision : la faim monte de 25 par jour au fil des heures. Le repas de fin de journée la fait redescendre si la ration est couverte. Le froid et la santé restent un solde de journée : le froid ne monte que si le feu s’éteint ou qu’une place de hutte manque.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. La faim des habitants bouge pendant la journée. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Froid et santé visibles pendant la journée
+
+L’auteur demande le même suivi pour le froid et la santé. Les deux jauges restaient à 0 et 100 tant que le camp tenait.
+
+Décision : le froid monte de 30 par jour au fil des heures, deux fois plus vite sans place en hutte. Le feu de fin de journée le fait redescendre si l’abri tient. La faim et le froid usent la santé pendant la journée. La santé remonte de 5 en fin de journée si les deux besoins sont sous 30. À faim 100 ou froid au-delà de 50, les pertes de santé de la spec restent le solde de journée.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. Faim, froid et santé bougent pendant la journée. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Température extérieure
+
+L’auteur pose la boucle : pour la faim, il faut manger ; pour le froid, il faut se réchauffer. Le froid ne peut pas avancer sans une température extérieure lisible.
+
+Décision : la température suit la saison, l’heure et le coup de froid. Elle s’affiche dans la barre du haut. Sous 14 °C, le froid monte selon l’écart. Le feu et la hutte réchauffent en fin de journée.
+
+Chiffres figés : fin d’été 18 °C, automne 9 °C, hiver −1 °C, printemps 8 °C, amplitude jour/nuit 5 °C, coup de froid −10 °C, confort 14 °C.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. La température extérieure est lisible, et le froid en dépend. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Bonus de chaleur
+
+L’auteur préfère des bonus en degrés plutôt qu’un solde abstrait de froid.
+
+Décision : la hutte donne +10 °C la nuit à qui a une place. Le feu allumé donne +20 °C à 0 m, +4 °C à 20 m, dégradé linéaire, rien au-delà. Le slip de départ donne +0 °C. Les matières et la complexité des vêtements attendront d’avoir des habits. Sous 14 °C ressentis, le froid monte ; au-dessus, il redescend. Le panneau des habitants montre la température ressentie.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. Le froid suit la température ressentie. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Feu d’été et 37 °C
+
+L’auteur note qu’en été le feu de camp ne sert peut-être que la nuit, car au-delà de 37 °C le corps humain souffre.
+
+Décision : en fin d’été, le feu allumé ne réchauffe pas pendant les heures de travail. La nuit, il réchauffe seulement qui n’a pas de place en hutte, pour que hutte et feu ne s’empilent pas au-delà de 37 °C. Les autres saisons gardent le feu de jour et de nuit. Au-delà de 37 °C ressentis, la santé perd 2 points par degré et par jour. Le feu continue de brûler son bois d’été.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. En fin d’été, le camp de jour suit la température dehors. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Bonus et maladies
+
+L’auteur souligne l’intérêt des bonus en degrés, surtout quand des maladies influenceront la température corporelle des habitants.
+
+Décision : les maladies restent hors maquette d’étape 2. Elles entreront plus tard, à l’étape 4, comme un écart en degrés sur la même échelle que dehors, hutte, feu et vêtements. Rien n’est codé maintenant.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. En fin d’été, le camp de jour suit la température dehors. Les maladies attendent l’étape 4. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Santé, travail et nourriture
+
+L’auteur pense que le travail excessif peut impacter la santé, que les maladies viendront, et que la nourriture peut impacter la santé.
+
+Ouvert, sans coder : le travail n’use pas encore la santé. La faim l’use déjà ; l’effet du frais, du séché ou de la qualité reste à trancher. Les maladies restent à l’étape 4.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. La santé suit encore faim, froid et chaleur. Travail excessif et effet de la nourriture restent des propositions. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Nourriture avariée, diversité, environnement
+
+L’auteur précise : la nourriture avariée ou trop peu diversifiée pourrait impacter la santé. L’environnement pourrait aussi impacter la santé.
+
+Ouvert, sans coder : le frais se perd déjà à 3 % par jour, sans repas avarié. Cueillette et chasse vont dans le même stock. Froid et chaleur usent déjà la santé ; les autres effets d’environnement restent à trancher.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. Santé encore liée à faim, froid et chaleur. Avarié, diversité et environnement restent des propositions. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — Consigne des échanges de santé
+
+L’auteur demande de consigner les échanges dans la documentation.
+
+Consigne : [etape-2.md](etape-2.md) porte les règles déjà jouables — température, bonus, feu d’été, 37 °C, santé actuelle — et range hors spécification le travail excessif, l’avarié, la diversité, l’environnement et les maladies. [idees.md](idees.md) garde ces propositions. Rien de nouveau n’est codé.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. La documentation porte les règles de température et l’état incomplet de la santé. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-26 — HUD Tailwind et Lucide
+
+L’auteur demande une passe Tailwind et Lucide, en privilégiant les icônes pour alléger l’interface.
+
+Livré : le HUD et l’atelier passent aux icônes. Pause, vitesses, stocks, postes, habitants, chantier et atelier se lisent surtout par icône. Les nombres, les noms, Rationner, Tenir et Rejouer restent en texte. Les infobulles gardent le sens. `src/game` n’importe ni Tailwind ni Lucide.
+
+## État après ces échanges
+
+Étape 2 ouverte. Maquette gameplay jouable. `MGP-6` relecture auteur. L’interface de jeu est allégée. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Relecture MGP-6 : saison ok, rejouabilité faible
+
+L’auteur a joué. Sans intervention, la lignée meurt. Une partie peut atteindre le printemps : six survivants, stocks à 0 ration et 7,6 bois, pas de naissance.
+
+Décisions :
+
+- la boucle de saison tient ;
+- la rejouabilité ne donne pas encore envie de relancer ;
+- le gameplay reste trop contemplatif.
+
+L’étape 2 reste ouverte. Le critère de passage demande encore l’envie d’une autre partie. Rien n’est recodé dans cet échange.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Lisibilité : nuit, postes, chantier
+
+L’auteur demande trois lectures dans la vallée : la nuit, les habitants logés dans les huttes ; le jour, un retour visuel du poste ; un chantier qui n’est plus une boîte noire.
+
+Livré :
+
+- la nuit, un habitant logé marche vers la porte de sa hutte, disparaît, et ressort de cette porte le matin ; sans place, il reste au feu ;
+- un repère de couleur au-dessus d’un travailleur dit le poste ;
+- un chantier montre le fantôme du bâtiment, et le volume réel se remplit avec l’avancement, pendant les heures de travail.
+
+La marche suit la vitesse de l’horloge, pour que la nuit reste lisible à x2 et x4. L’étape 2 reste ouverte. La rejouabilité n’est pas tranchée par cette passe.
+
+## 2026-12-27 — Fantôme masqué, pause, nuit à x4
+
+L’auteur valide le fantôme de chantier, et refuse le remplissage par échelle verticale. Il demande un masque qui monte du bas vers le haut. Il constate aussi que la pause laisse marcher les habitants et tomber la météo, et qu’à x4 la nuit est trop courte pour rentrer dans les huttes.
+
+Livré :
+
+- le fantôme reste à taille réelle ; un masque de hauteur révèle la construction du bas vers le haut ;
+- la pause fige la marche, les poses et la pluie ou la neige ;
+- à x4, la marche, les virages et les déblocages suivent l’horloge, et un trajet vers une porte n’est plus vidé par les chemins réservés, pour que les habitants logés rentrent avant le matin.
+
+L’étape 2 reste ouverte. La rejouabilité n’est pas tranchée par cette passe.
+
+## 2026-12-27 — Animation des habitants à la vitesse de l’horloge
+
+L’auteur demande d’aligner la vitesse d’animation des agents sur la marche déjà accélérée à x2 et x4.
+
+Livré : les clips idle et marche, ainsi que le mélange entre les deux, avancent au rythme de l’horloge. La pause les fige toujours.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. Nuit, postes et chantier se lisent dans la vallée. `MGP-6` : rejouabilité encore faible. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Plan et sprint d’architecture des systèmes
+
+Avant d’ajouter des systèmes complexes (événements et crises dynamiques, santé et alimentation détaillées, nouveaux bâtiments et chaînes de transformation, autonomie individuelle des habitants), l’auteur demande de réorganiser l’architecture sur toute la pile pour ségréguer les systèmes et les rendre interopérables, puis de consigner le plan et de préparer le sprint.
+
+Décisions :
+
+- Périmètre complet : `src/game`, `src/gameView`, `src/hud` et `src/mocup` (`ValleyProject` et `navRuntime`).
+- Interopérabilité dans `src/game/kernel/` par trois contrats légers sans sur-abstraction YAGNI : modificateurs agrégés `ColonyModifiers`, file d’événements domaine `DomainEvent` (pause automatique et synchronisation des postes), et pipeline `SimulationSystem`.
+- Systèmes métier dans `src/game/systems/` ouverts par registres d’adaptateurs (`BUILDING_DEFS`, `JOB_DEFS`, `EVENT_DEFS` avec `coldSnap` migré comme premier événement, `thermal`, `needs`, `population`, `climate`, `outcome`), tout en gardant les façades publiques de `src/game/step.ts` compatibles.
+- Projection pure `src/hud/hudView.ts` hors DOM et choix de dilemmes génériques dans `src/hud/gameHud.ts` ; plus aucun calcul de règle dans l’UI.
+- Découpage des deux fichiers > 700 lignes : contrôleurs `src/mocup/scene/*` autour de `ValleyProject.ts`, et extraction de `navCrowdStep.ts` et `navPoseSystem.ts` hors de `navRuntime.ts`.
+- Aucune modification des chiffres de `balance.ts` ni ajout de mécanique nouvelle pendant cette refonte.
+
+Livré :
+
+- [gameplay/architecture-systemes.md](gameplay/architecture-systemes.md) — plan complet et contrats d’interopérabilité ;
+- [gameplay/sprint-architecture-systemes.md](gameplay/sprint-architecture-systemes.md) — tickets `MAS-0` à `MAS-6` ;
+- mise à jour des index, de la roadmap et du backlog d’idées. `MAS-0` est consigné.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Plan et sprint d’architecture modulaire consignés (`MAS-0`), prêts à implémenter (`MAS-1` à `MAS-6`). La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Implémentation de l’architecture des systèmes
+
+L’auteur demande d’implémenter le sprint `MAS` dans la branche active `feature/etape-2-gameplay`.
+
+Livré :
+
+- noyau `src/game/kernel/` (`ColonyModifiers`, `DomainEvent`, runner) et systèmes `src/game/systems/` ouverts par registres ; `coldSnap` est le premier événement ;
+- projection pure `src/hud/hudView.ts`, dilemme générique dans le HUD, `colonyView.ts` lit les modificateurs ;
+- `ValleyProject.ts` orchestré par `src/mocup/scene/*` ; `navRuntime.ts` découpé en `navCrowdStep.ts` et `navPoseSystem.ts` ;
+- `pnpm test` : 75 fichiers, 323 tests ; `pnpm build` passe ; session live : HUD, affectation, chantier masqué, nuit en hutte à x4, pause, annonce et choix du coup de froid.
+
+Les chiffres de `balance.ts` restent inchangés. Aucune mécanique nouvelle. L’étape 2 reste ouverte. La rejouabilité n’est pas tranchée par cette passe.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture des systèmes livrée (`MAS`). La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Sélection dans la vallée
+
+Pour rendre la saison moins contemplative, l’auteur propose de commencer par un système de sélection : bâtiments, agents, ressources.
+
+Décisions :
+
+- Première passe : sélection, fiche, et actions déjà connues du camp.
+- Cibles : habitants, bâtiments, postes de travail. Les tas de bois et de nourriture attendent.
+- L’affectation reste par nombre. Sélectionner un habitant ne l’envoie pas nommément à un poste.
+- Un emplacement constructible lance le chantier. Un poste accepte `+` / `−`.
+- La sélection reste hors de `Colony`. Le picking reste dans w3dts.
+
+Livré :
+
+- [gameplay/selection.md](gameplay/selection.md) — première passe ;
+- [gameplay/sprint-selection.md](gameplay/sprint-selection.md) — tickets `SEL-0` à `SEL-4` ;
+- mise à jour de la spec d’étape 2, des index, de la roadmap et du backlog. `SEL-0` est consigné.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection consignée (`SEL-0`), prête à implémenter. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Plan et sprint de sélection prêts
+
+L’auteur demande de consigner le plan de sélection dans la documentation, puis de préparer le sprint sur la branche en cours `feature/etape-2-gameplay`.
+
+Décisions déjà prises, précisées pour le sprint :
+
+- ids de cible : `agent:<id>`, `hut:0..2`, `dryer`, `site`, `fire`, `post:<job>` ;
+- les postes reçoivent une marque au sol cliquable, car ils n’ont pas encore de corps visible ;
+- la fiche pure vit dans `src/gameView/selection.ts` ; le HUD ne fait que l’afficher.
+
+Livré :
+
+- [gameplay/selection.md](gameplay/selection.md) — plan de la première passe ;
+- [gameplay/sprint-selection.md](gameplay/sprint-selection.md) — tickets `SEL-0` à `SEL-4`, prêts à lancer ;
+- critère de validation d’étape 2 : un clic ouvre la fiche et permet l’action du camp.
+
+Aucun code de sélection n’est encore écrit. `SEL-1` à `SEL-4` attendent le lancement.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Plan et sprint de sélection prêts (`SEL-0`) sur `feature/etape-2-gameplay`. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Sélection dans la vallée livrée
+
+L’auteur demande d’implémenter le sprint de sélection sur `feature/etape-2-gameplay`.
+
+Livré :
+
+- cibles et fiche pure dans `src/gameView/selection.ts`, hors `Colony` ;
+- panneau `#hud-inspect` : lecture projetée, `assign` / `build`, ouverture du poste ;
+- picking écran dans w3dts, marques au sol des postes, surbrillance, clic / orbite ;
+- la nuit, un habitant logé se sélectionne par sa hutte ;
+- `pnpm test` : 77 fichiers, 331 tests ; `pnpm build` passe ; session live : habitant, hutte, feu, poste, emplacement, chantier, nuit, désélection, orbite, HUD bas et menu chantier.
+
+Les tas de stock restent hors de cette passe. L’affectation reste par nombre. L’étape 2 reste ouverte. La rejouabilité n’est pas encore tranchée.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection livrée (`SEL`). La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Contour de sélection et survol
+
+L’auteur demande de revoir le visuel de la sélection : un contour autour des objets, plus une passe de survol.
+
+Décidé :
+
+- la sélection se lit par un trait autour de la silhouette ;
+- le survol teinte l’objet et pose un contour clair ;
+- un objet déjà sélectionné garde le trait de sélection ;
+- les postes gardent leur marque au sol, maintenant cerclée comme les autres cibles.
+
+Livré :
+
+- masques `hover` / `selection` en `rgba16float`, compatibles avec les pipelines de graphe w3dts ;
+- contour, highlight, composition avant FXAA ;
+- proxies unlit des huttes, habitants, feu, postes, emplacements et fantômes ;
+- session live : hutte, habitant, feu, poste, emplacement, survol, désélection.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection livrée (`SEL`), avec contour et survol. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Contour fin à taille d’écran
+
+L’auteur demande un contour plus fin, de taille constante à l’écran.
+
+Décidé :
+
+- le trait de sélection et le trait de survol mesurent un pixel d’écran ;
+- la largeur ne suit plus le zoom de la caméra.
+
+Livré :
+
+- masques à la taille du canvas, voisinage d’un texel, échantillonnage au centre du pixel ;
+- le shader garde le sampler du passe fullscreen w3dts, pour que la vallée continue de s’afficher ;
+- session live : hutte sélectionnée au zoom camp et en vue de gestion, survol, désélection.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection livrée (`SEL`), avec un contour d’un pixel d’écran et le survol. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Huttes plus faciles à sélectionner
+
+L’auteur constate que les huttes ne sont pas faciles à sélectionner.
+
+Décidé :
+
+- une hutte se sélectionne sur tout son corps visible, toit compris ;
+- un habitant devant la hutte reste prioritaire s’il est plus proche du clic.
+
+Livré :
+
+- picking sur le volume projeté de la hutte, de l’emplacement vide et du chantier de hutte ;
+- session live : toit et mur au zoom camp, vue de gestion, habitant encore cliquable.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection livrée (`SEL`), avec un contour d’un pixel d’écran, le survol, et un picking de hutte sur tout le corps. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Modèle de données par contrats et instances
+
+L’auteur demande s’il existe déjà un modèle de données, puis propose de structurer le jeu autour de contrats métier explicites : un logement avec `capacity` et `heat_bonus` dont hérite la hutte, et de même pour le feu, les ateliers de travail et les lieux de stockage.
+
+Décidé :
+
+- exprimer l’héritage et la spécialisation en TypeScript par **interfaces et composition de capacités** (`StructureArchetype`, `HousingContract`, `HeatSourceContract`, `WorkshopContract`, `StorageContract`, `ConstructibleContract`, plus `ResourceDef` et `AgeClassDef`) associées à un état d’instance pur et sérialisable dans `Colony` (`structures: StructureInstance[]`), sans classes mutables dans l’état ;
+- migrer sur ce socle le camp actuel d’étape 2 (huttes, séchoir, foyer, postes de travail, tas de stockage, habitants, ressources) **à règles et équilibrage constants**, en unifiant la source des stocks dans les dépôts et les coordonnées logiques du camp ;
+- garder `src/game/` intégralement hors de w3dts.
+
+Consigné :
+
+- plan du modèle de données : [gameplay/modele-donnees.md](gameplay/modele-donnees.md) ;
+- sprint prêt à lancer sur `feature/etape-2-gameplay` : [gameplay/sprint-modele-donnees.md](gameplay/sprint-modele-donnees.md) (`MOD-0` fait, `MOD-1` à `MOD-5` prêts).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` spécifié et sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Livraison du modèle de données
+
+L’auteur demande d’implémenter le sprint `MOD` dans la scène courante.
+
+Livré :
+
+- catalogue `src/game/model/` : ressources, classes d’âge, contrats de structures, preset du camp ;
+- `Colony.structures` comme seule source des huttes, du séchoir, du foyer, des postes, des chantiers et des stocks ;
+- systèmes, HUD, vues 3D et picking branchés sur ces instances, à règles d’étape 2 constantes ;
+- le poste de séchage reste une instance distincte du séchoir, pour ne pas déplacer la sélection ni la marche ;
+- `pnpm check`, Vitest, `pnpm build`, et session live : stocks, affectation, chantier, nuit en hutte, sélection et contour.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Placement libre, gisements et assets de flore
+
+L’auteur demande à sortir des emplacements figés et des stocks abstraits, puis fournit les assets de la passe.
+
+Décidé :
+
+- le joueur pose hutte, séchoir et entrepôt au sol, avec rotation, sans emplacement pré-posé ;
+- la récolte est automatique par métier, vers le gisement le plus proche, avec priorisation au clic ; une zone de déboisement dessinée attend dans [idees.md](idees.md) ;
+- bois, flore sauvage et pierre sont des gisements quantitatifs, au cas par cas : arbre, rocher et carotte s’épuisent ; buisson à baies et champignons reviennent selon la saison ;
+- quatre stocks : frais, séché, bois, pierre ; l’entrepôt primitif est un jalon de capacité et de conservation ;
+- cinq USDZ Meshy à convertir en GLB runtime : entrepôt (murs à refermer), buisson à baies, champignons, carotte sauvage, feuillu d’hiver.
+
+Consigné :
+
+- plan : [gameplay/placement-gisements.md](gameplay/placement-gisements.md) ;
+- sprint prêt à lancer sur `feature/etape-2-gameplay` : [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md) (`PLG-0` fait, `PLG-1` à `PLG-7` ouverts).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` spécifiés, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Livraison du placement libre et des gisements
+
+L’auteur demande d’implémenter le sprint `PLG` sur `feature/etape-2-gameplay`.
+
+Livré :
+
+- chantiers de hutte, séchoir et entrepôt posables au sol, avec rotation `R` de 45° ;
+- gisements quantitatifs rive camp : arbres, rochers, buissons à baies, champignons d’automne, carottes sauvages ;
+- stock et métier pierre ; entrepôt `120`, perte du frais ralentie ;
+- récolte automatique vers le gisement le plus proche, priorisation au clic ;
+- GLB runtime WebP : entrepôt aux murs refermés, flore, feuillu d’hiver, pierre de taille ;
+- `src/game/` reste isolé de w3dts.
+
+Corrigé pendant la passe : un buisson cueilli restait vide jusqu’à l’été suivant, au lieu de se remplir chaque jour de fin d’été.
+
+Vérifié : `pnpm check`, 365 tests Vitest, `pnpm build`, session `pnpm dev` (pose, stocks, gisements, entrepôt, contours). Le swap d’hiver des feuillus est couvert par les tests ; la session live s’est arrêtée en automne.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-27 — Analyse des chutes de performance après `PLG`
+
+L’auteur signale de grosses chutes de performance en session et demande d’analyser le problème, de consigner le diagnostic et le plan dans la documentation, puis de préparer le sprint.
+
+Diagnostic relevé dans le code :
+
+- `CAMP_NAV_RADIUS` à `30 m` (`CAMP_NAV_STEP = 0.25`) porte le navmesh à ~`50 000` triangles, parcourus linéairement par `TriangleNavMesh.findTriangleContainingXZ` ; chaque travailleur affecté à un arbre, un rocher ou un chantier appelle `nearestCampNavPoint` à chaque image sur un centre creusé hors maillage (`145` à `289` scans complets, jusqu’à ~`38` millions de tests de triangles par image) ;
+- `rebakeValleyNav` échantillonne `58 081` sommets et instancie deux fois `TriangleNavMesh` sur le thread principal lors d’un changement d’obstacle (~`400–900 ms` de gel) ;
+- `syncResourceNodes` et `syncDynamicStructures` sont appelés en `void` à chaque image sans verrou `inFlight` ni cache persistant, ce qui duplique textures WebGPU et `SceneNode` pendant les `await` ;
+- `syncSelectionOutlines` ajoute puis retire `HiddenComponent` à chaque image dès qu’une cible est sélectionnée ou survolée, incrémentant `world._generation` et invalidant tous les caches de requêtes ECS et le batching de `w3dts-core` ;
+- les gisements/fantômes masqués par `scale = 0` gardent `RenderableComponent.visible = true` et `castShadow = true` (dont `32 700` triangles de champignons hors automne et `17 107` triangles d’entrepôt fantôme) ;
+- le picking de survol tourne à chaque `pointermove` brut et le HUD / l’atelier réécrivent le DOM sans filtrer toutes les valeurs inchangées.
+
+Consigné :
+
+- analyse et plan : [gameplay/performance-boucle.md](gameplay/performance-boucle.md) ;
+- sprint prêt à lancer sur `feature/etape-2-gameplay` : [gameplay/sprint-performance-boucle.md](gameplay/sprint-performance-boucle.md) (`PFB-0` fait, `PFB-1` à `PFB-5` ouverts).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` spécifié, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Livraison du correctif de performance de la boucle
+
+L’auteur demande de committer la consigne `PFB`, puis d’implémenter le sprint sur `feature/etape-2-gameplay`. Les deux commits de consigne sont `a52d9f6` (`PLG`) et `e51f765` (analyse et sprint `PFB`). L’implémentation reste non committée.
+
+Livré :
+
+- grille spatiale XZ `1,0 m` et cache de `nearestCampNavPoint` invalidé par `navObstacleKey` ;
+- `bakeCampNavMesh` sans `TriangleNavMesh` intermédiaire ; `CAMP_NAV_STEP` reste `0,25 m` après échec des essais `0,4` et `0,3` ;
+- cache de props, verrous `inFlight`, masquage `visible = false` et `castShadow = false` sur les petits gisements et les fantômes ;
+- `syncSelectionOutlines` sans churn de `world.generation`, disques de gisements mutualisés ;
+- survol au plus une fois par image hors `draft`, un seul `colonyView` par `followColony`, HUD et atelier sans réécriture DOM inchangée ;
+- `src/game/` inchangé.
+
+Vérifié : `pnpm check`, 373 tests Vitest, `pnpm build`, session `pnpm dev` (jour, postes affectés, survol, sélection de hutte, pose de séchoir) à `65–67 FPS` et `~15 ms`. Résidu : une image à ~`580 ms` à la pose du chantier, consignée pour un bake hors thread principal.
+
+## 2026-12-28 — Chantier : fantôme seul avec masque du bas vers le haut
+
+L’auteur relève une régression introduite avec `PLG` : pendant la construction, un maillage plein apparaissait dans le fantôme, et le masque vertical du fantôme partait du pivot centré du GLB au lieu de sa base.
+
+Corrigé :
+
+- pendant `state === 'site'`, seul le fantôme translucide est visible ; le GLB plein est préchargé caché (`scale = 0`, `setEntityLocallyVisible(..., false)`) et n’apparaît qu’une fois `state === 'standing'` ;
+- `fillY` du shader `ConstructionGhostPBR` s’ancre sur le bas réel du maillage (`groundOffset + localMinY * scale`), si bien que le fantôme monte progressivement du sol jusqu’au sommet entre `0 %` et `100 %`, avec remise à zéro propre des uniformes entre `setDraft` et `setSite` ;
+- le masquage d’entité passe par `setEntityLocallyVisible`, ce qui retire bien `HiddenComponent` au passage `site -> standing`.
+
+Vérifié : tests TDD sur le masquage du bâtiment plein en chantier et l’ancrage bas de `fillY`, `pnpm check`, 376 tests Vitest, session `pnpm dev` (`0 %`, mi-chantier, `100 %`).
+
+## 2026-12-28 — Gisements collectables en GPU instancing
+
+L’auteur demande de passer les gisements collectables en GPU instancing, comme l’herbe et le décor, pour soulager le budget de rendu.
+
+Livré :
+
+- `src/mocup/scene/resourceNodeScene.ts` remplace les `SceneNode` individuels (43 entités au départ, jusqu’à 57 après bascules saisonnières) par un `InstancedMeshComponent` par variante visuelle (`r8-v1`, `r8-v8`, `r8-r1`, `r8-l3`, `r8-v9`, `r8-v2`, `r8-v10`, `r8-v11`, `r8-v12`), avec `castShadow = false` sur `mushroom_patch` et `wild_carrot` ;
+- signature globale et par lot : tant qu’un gisement perd du `remaining` au-dessus de `0` sans changer de visibilité ni de variante saisonnière, `syncResourceNodes` ne refait aucun calcul de matrice ni `device.queue.writeBuffer` ; seuls les lots affectés sont réécrits à l’abattage, à l’épuisement d’un buisson ou au changement de saison ;
+- sélection, contour et highlight portés directement par le maillage 3D du gisement via seulement 2 proxys réutilisables (`Hover-resource-node` et `Select-resource-node` dans `selectionOutline.ts`, soit 84 entités ECS en moins par rapport aux anciens disques au sol), avec graphe `ValleyFoliageMask` dérivé de `ValleyFoliagePBR` pour suivre exactement l’oscillation du vent sur les arbres et buissons.
+
+Vérifié : tests TDD `tests/resourceNodeScene.test.ts`, `tests/foliageWind.test.ts` et `tests/selectionOutlineVisibility.test.ts`, `pnpm check`, 378 tests Vitest, `pnpm build`, session `pnpm dev` mesurée à `~100 FPS` avec survol et sélection 3D sur arbres, buissons et blocs rocheux.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Spécification et préparation du sprint d’orientation et d’annulation des chantiers (`OCH`)
+
+L’auteur demande que, lors du placement d’un chantier, le joueur puisse en modifier l’orientation non pas seulement par la touche `R` (gardée en fallback), mais via un helper 3D directement sur la carte avec validation et annulation explicites, et qu’il puisse également annuler une construction sélectionnée (avec `Échap` en fallback). Il demande de consigner le plan dans la documentation et de préparer le sprint.
+
+Décisions consignées :
+
+- pose en deux temps : le clic dans `#hud-build` ouvre un brouillon mobile annulable (`Annuler` dans `#hud-build`, re-clic, clic droit ou `Échap`), puis le clic au sol épingle le fantôme sans débiter les ressources et ouvre le helper 3D sur la carte ;
+- helper 3D 100 % w3dts (`draftHelper.ts`) : anneau d’emprise, flèche directionnelle alignée sur l’entrée `(sin(yaw), cos(yaw))` et poignée avant orientable au glissé en capturant le pointeur pour ne pas faire orbiter la caméra, tout en laissant l’orbite caméra libre hors du helper ;
+- pastille d’actions `#hud-draft-actions` ancrée au bâtiment sur la carte (`Valider` / `Annuler`), avec `R`, `Entrée` et `Échap` conservés en fallback ;
+- séparation des fantômes de `draft` et de `site` dans `campGhost.ts` pour ne jamais perturber un chantier déjà ouvert du même type ;
+- annulation d’un chantier actif sélectionné (`kind: 'site'`) via `Annuler le chantier` dans `#hud-inspect` (`cancelConstruction` / commande `cancelSite`), avec remboursement du bois et de la pierre réservés et numérotation monotone des structures sans collision d’identifiant.
+
+Consigné :
+
+- plan : [gameplay/orientation-chantier.md](gameplay/orientation-chantier.md) ;
+- sprint prêt à lancer sur `feature/etape-2-gameplay` : [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md) (`OCH-0` fait, `OCH-1` à `OCH-5` ouverts).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` spécifiées, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Spécification et préparation du sprint d’usure des chemins (`TCH`)
+
+L’auteur demande de relier le dessin de la terre sur le terrain aux chemins fortement empruntés par les agents, de consigner le plan dans la documentation, puis de préparer le sprint sur `feature/etape-2-gameplay`.
+
+Décisions consignées :
+
+- plus de rubans `PATHS` peints : au chargement, le camp garde sa clairière ; la terre d’usage s’étale là où les habitants marchent réellement ;
+- l’usure s’accumule au passage et recule si plus personne ne passe ; sous le seuil d’herbe, les brins reviennent ;
+- carte d’usure sur le disque navmesh `30 m`, au pas `0,5 m` ; pause figée ; x2 / x4 suivent l’horloge comme la marche ;
+- le look DA des chemins tient : taches, bord franc ~`10 cm`, terre plus sombre, pas de mesh de chemin ;
+- `src/game/` inchangé ; tout le visuel reste dans w3dts, via `pathMaskTexture`.
+
+Consigné :
+
+- plan : [gameplay/usure-chemins.md](gameplay/usure-chemins.md) ;
+- sprint prêt à lancer sur `feature/etape-2-gameplay` : [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md) (`TCH-0` fait, `TCH-1` à `TCH-4` ouverts).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` spécifiées, sprint prêt à lancer. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Spécification et préparation du sprint d’icônes d’activité (`ICA`)
+
+L’auteur propose de remplacer le prisme de couleur au-dessus des habitants par une icône, ou une mini-fiche : action en cours, ressources transportées et capacité. Décisions retenues ensuite : icône Lucide du poste en permanence, mini-fiche au survol ou à la sélection ; le portage attend une passe de règle.
+
+Décisions consignées :
+
+- plus de prisme 3D : pastille DOM ancrée, icône Lucide du poste, teinte de la couleur déjà lue au sol ;
+- inactif, sommeil, mort, habitant caché dans sa hutte : pas d’icône ;
+- survol ou sélection d’un habitant visible : une mini-fiche, nom et action en cours (`activity` et `intent`) ; les jauges restent dans `#hud-inspect` ;
+- un inactif ou un habitant visible la nuit près du feu ouvre la mini-fiche sans icône permanente ;
+- les pastilles laissent passer le pointeur ; le clic reste celui de `SEL` ;
+- l’ancre suit la tête, plus basse pour un enfant ;
+- le portage et la capacité individuelle restent hors de cette passe : la simulation ne les porte pas encore.
+
+Consigné :
+
+- plan : [gameplay/icones-activite.md](gameplay/icones-activite.md) ;
+- sprint prêt à lancer sur `feature/etape-2-gameplay` : [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md) (`ICA-0` fait, `ICA-1` à `ICA-4` ouverts).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` spécifiées, sprint prêt à lancer. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. Icônes d’activité `ICA` spécifiées, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Livraison du sprint `OCH` et verrouillage de l’orbite caméra pendant la rotation d’un chantier
+
+Livraison complète en TDD de `OCH-1` à `OCH-5` sur `feature/etape-2-gameplay`, suivie d’une vérification interactive sous `pnpm dev` qui a permis de corriger quatre subtilités d’intégration :
+
+- **Simulation (`OCH-1`)** : `cancelConstruction` et `nextStructureId` dans `src/game/systems/buildings.ts`, commande `{ type: 'cancelSite'; siteId?: string }` dans le noyau, remboursement du bois et de la pierre réservés sans collision d’identifiant sur les poses suivantes ;
+- **Modèle de brouillon et contrôleur (`OCH-2`)** : `BuildDraft.pinned`, `toggleBuildDraft`, `pinBuildDraft`, `yawTowards`, `pickDraftZone` et `createDraftController` (`dragging()`, fallbacks `R` / `Entrée` / `Échap`) ;
+- **Rendu w3dts et HMR Vite (`OCH-3`)** : isolation des fantômes de `draft` (`HutDraftGhost`, `DryerDraftGhost`, `WarehouseDraftGhost`) vis-à-vis des fantômes de `site`, helper 3D procédural `draftHelper.ts` (anneau + tige + flèche d’entrée `+Z` + disque-poignée à normales `+Y`, surélevé au-dessus du périmètre en pente), et partage du store matériaux via `globalThis` (`src/mocup/blockout/materials.ts`) pour éviter le dédoublement de module sous HMR Vite 5 ;
+- **HUD et précision du picking (`OCH-4`)** : extraction de `src/hud/draftHud.ts` et `src/hud/inspectHud.ts`, pastille `#hud-draft-actions` (`Valider` / `Annuler`) ancrée au-dessus du toit du fantôme afin de ne jamais masquer la flèche 3D au sol, bouton `Annuler` dans `#hud-build`, bouton `Annuler le chantier` dans `#hud-inspect`, sélection de tout chantier actif (`hut`, `dryer`, `warehouse`) sur son emprise et bissection millimétrique de `raycastValleyTerrain` dans `src/mocup/scene/valleyPick.ts` ;
+- **Verrouillage de la caméra orbitale pendant l’orientation / le déplacement du chantier** : `InputManager` de `@naanouff/w3dts-core` écoutant `mousedown` / `mousemove` / `touchstart` en parallèle de `pointerdown`, le glissé sur le helper 3D faisait encore tourner `OrbitalCameraController`. Ajout de `setValleyCameraOrbitLocked` (`controller.leftMouseMode = locked ? null : 'rotate'`), interception `preventDefault()` + `stopImmediatePropagation()` sur `pointerdown` / `mousedown` / `touchstart`, et projection sans parallaxe de pente sur le plan horizontal du helper (`raycastHorizontalPlane`) ainsi que sur le volume écran du fantôme (`isClickInsideDraftBody`).
+
+Validation : `pnpm check` vert, 91 fichiers / 401 tests Vitest verts, `pnpm build` vert, essai live sous `pnpm dev` validé.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. Icônes d’activité `ICA` spécifiées, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Spécification et préparation du sprint de banque d’animation (`BAN`)
+
+L’auteur dépose un rig Meshy de l’homme adulte, d’abord `Meshy_AI_Friendly_3D_Character_20261225_animate (1).glb`, puis `(2)` avec demi-tours, marches, courses et attentes. Décisions retenues ensuite : banque commune aux six corps, lecture dans la vallée, mapping bois = `Attack` et cueillette = `Collect_Object` / `Pull_Radish`, locomotion à états plutôt qu’un Animator Unity générique.
+
+Décisions consignées :
+
+- source `(2)`, même squelette de 56 os que les corps types ; le mesh Friendly ne remplace pas la DA ;
+- runtime sans mesh ni texture, clips en place seulement ; root motion, arc, combo et charge hors lecture ;
+- machine Wait / Turn / Locomote / Work, blend 1D selon la vitesse réelle, fondus ~`0,22–0,28 s` ;
+- travail à l’arrêt : `Attack`, `Collect_Object`, `Pull_Radish` ; pierre, chasse, séchoir, construction restent en Wait ;
+- `src/game/` inchangé ; tout le visuel reste dans w3dts.
+
+Consigné :
+
+- plan : [gameplay/banque-animation.md](gameplay/banque-animation.md) ;
+- sprint prêt à lancer sur `feature/etape-2-gameplay` : [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md) (`BAN-0` fait, `BAN-1` à `BAN-5` ouverts).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. Icônes d’activité `ICA` livrées. Banque d’animation `BAN` spécifiée, sprint prêt à lancer. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Livraison du sprint d’icônes d’activité (`ICA`)
+
+Livraison en TDD de `ICA-1` à `ICA-4` sur `feature/etape-2-gameplay`. Le prisme 3D disparaît. Un travailleur visible porte l’icône Lucide du poste, teintée. Le survol ou la sélection ouvre une mini-fiche : nom et action en cours. `src/game/` reste inchangé. Le portage attend toujours une passe de règle.
+
+Livré :
+
+- vue : `activityMark` porte l’icône ; `selectAgentMarks` et `agentActionCopy` dans `src/gameView/agentMarks.ts` ; `JOB_ICONS` / `JOB_LABELS` extraits dans `src/gameView/jobLabels.ts` ;
+- HUD : `#hud-agent-marks`, `src/hud/agentMarksHud.ts`, `mountain` dans le registre Lucide ;
+- ancre : `src/mocup/scene/agentMarkAnchor.ts`, hauteur de tête selon l’échelle d’âge ;
+- prismes : `src/mocup/blockout/activityMarks.ts` supprimé ; peinture branchée dans `src/main.ts` après `followColony`.
+
+Essai live sous `pnpm dev` : plus de prisme ; pastilles des six postes au zoom camp et à la vue de gestion ; mini-fiche à la sélection et au survol, y compris un enfant inactif sans pastille permanente ; clic qui ouvre encore la fiche ; nuit sans pastille pour les habitants logés ; icône pierre du HUD peinte. La mini-fiche `Nuit · près du feu` reste couverte par le test : en session, les six habitants étaient logés. Chevauchement de pastilles au camp serré, hors règle.
+
+Validation : `pnpm check` vert, 93 fichiers / 410 tests Vitest verts, `pnpm build` vert.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. Icônes d’activité `ICA` livrées. Banque d’animation `BAN` spécifiée, sprint prêt à lancer. La vallée montre l’icône du poste à la place du repère de couleur. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Couche IK des mains dans le sprint `BAN`
+
+L’auteur ajoute une couche IK sur les avatars, a minima pour tenir un outil : hache, panier.
+
+Décisions consignées :
+
+- IK après le clip et le regard ; `solveTwoBoneIk` puis conversion en rotations d’os ;
+- bois : hache à deux mains ; cueillette : panier à une main ; enfants, nuit, inactifs, pierre, chasse, séchoir, construction : pas d’outil ;
+- outils provisoires d’étape 2 ; le portage simulé reste hors règle ;
+- ticket `BAN-5` ; la validation passe en `BAN-6`.
+
+Consigné : [gameplay/banque-animation.md](gameplay/banque-animation.md), [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` spécifiée, sprint prêt à lancer. Icônes d’activité `ICA` livrées. Banque d’animation `BAN` spécifiée, sprint prêt à lancer, IK des mains comprise. La vallée montre l’icône du poste à la place du repère de couleur. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Livraison du sprint d’usure des chemins (`TCH`)
+
+Livraison en TDD de `TCH-1` à `TCH-4` sur `feature/etape-2-gameplay`. Les six rubans `PATHS` disparaissent. Au chargement, le camp garde sa clairière. Un passage visible dépose de la terre plus sombre que le sol du camp, chasse brins et semis, et recule si plus personne ne passe. La pause fige dépôt et recul. x2 / x4 suivent l’horloge comme la marche. `src/game/` reste inchangé.
+
+Livré :
+
+- carte : `src/mocup/blockout/groundWear.ts`, grille `0,5 m` sur le disque navmesh `30 m`, dépôt `0,11 / m`, rayon `0,70 m`, recul `1/180` par seconde × rythme ;
+- peinture : `pathMaskTexture` sur `ValleyGroundPBR` et `ValleyGrassPBR`, jumeau CPU dans `valleyGroundLook.ts` et `groundColor.ts` ;
+- sync : `src/mocup/groundWearSystem.ts` à côté du piétinement d’herbe ; herbe et semis réécrits au franchissement du seuil ;
+- flaques : semis plus sur d’anciens rubans, toujours sur la terre nue du camp.
+
+Essai live sous `pnpm dev` : plus de rubans au chargement ; usure sous les trajets ; herbe absente des cellules usées ; pause figée ; x4 ; pluie sur la terre nue du camp.
+
+Validation : `pnpm check` vert, 94 fichiers / 424 tests Vitest verts, `pnpm build` vert.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` livrée. Icônes d’activité `ICA` livrées. Banque d’animation `BAN` spécifiée, sprint prêt à lancer, IK des mains comprise. La vallée montre l’icône du poste à la place du repère de couleur. La terre d’usage suit les trajets des habitants. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Correctifs de l’analyse technique avant commit de `TCH`
+
+L’auteur demande de suivre l’ordre du rapport : usure du sol, cinq bugs, maillage de navigation, identité des bâtiments. Livraison en TDD sur `feature/etape-2-gameplay`, sans commit.
+
+- `P1` : matrices d’herbe et semis filtrés depuis un cache ; hystérésis `0,12` / `0,06` ; texture d’usure au plus toutes les `0,25 s` ; deux carrés d’herbe par image.
+- `B1` : Rejouer sans graine en ouvre une nouvelle ; une graine explicite rejoue la même partie.
+- `B2` : les ids de bâtiments ne sont plus réutilisés ; la scène replace un modèle dont l’id revient.
+- `B3` : plusieurs chantiers restent ouverts, le plus ancien avance, chaque fantôme s’affiche, `buildingCompleted` part dès qu’un chantier se dresse.
+- `B4` : une commande de vitesse ne relance plus le temps tant qu’un dilemme attend.
+- `B5` : le navmesh ne bloque plus la troisième hutte de `CAMP.shelters` ; les obstacles viennent des huttes de `Colony`.
+- `P2` : `navObstacleKey` ignore l’état site/standing ; la clé d’ouverture évite un second bake ; chaque sommet n’est testé qu’une fois ; le rebake suivant part dans le worker.
+- `A1` : séchoir, entrepôt et chantier se sélectionnent et se contourent par id. Chaque chantier ouvert a son fantôme ; la fiche d’inspection suit l’id du bâtiment.
+
+`P3` et `P4` restent consignés. `BAN` n’est pas commencé.
+
+Validation : `pnpm check` vert, 94 fichiers / 443 tests Vitest verts. Essai live sous `pnpm dev` : vallée à ~95 FPS, clic sur la hutte 1 ouvre la fiche.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` livrée, avec le correctif d’usure du sol. Icônes d’activité `ICA` livrées. Banque d’animation `BAN` spécifiée, sprint prêt à lancer, IK des mains comprise. Les bugs `B1` à `B5`, le maillage `P2` et l’identité des bâtiments `A1` sont corrigés. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Livraison du sprint de banque d’animation (`BAN`)
+
+Livraison en TDD de `BAN-1` à `BAN-6` sur `feature/etape-2-gameplay`, sans commit. Les six corps types restent les meshes. La banque Meshy est retargetée : marches, courses, virages, attentes, `Attack`, `Collect_Object`, `Pull_Radish`. La machine Wait / Turn / Locomote / Work mélange idle, marche et course, avec fondus. Un cueilleur affecté tient un panier ; un bûcheron affecté tient une hache. Enfants, nuit, inactifs et pierre n’ont pas d’outil. `src/game/` reste inchangé.
+
+Livré :
+
+- banque : source `documentation/mocup/models/friendly-3d-character-animate.glb`, runtime `public/models/anim-banque.glb` sans mesh ni texture, clips en place seulement ;
+- retarget : `retargetClip` sur les six binds, virages sans rotation `Hips`, `Walking` natif conservé ;
+- locomotion : `inhabitantLocomotion.ts`, blend 1D, fondu `0,25 s`, `Injured_Walk` sous santé 50 ;
+- vue : `PersonView.health`, `workClipFor`, drive avec action et `kind` de gisement, prefetch de la banque ;
+- pose : machine par habitant, mixer blend + fondu, pause figée ;
+- IK et outils : os de bras mémorisés au spawn, `solveTwoBoneIk` après le regard, primitives provisoires parentées à la main.
+
+Essai live sous `pnpm dev` : vallée à ~86–100 FPS ; six silhouettes des corps types ; cueilleur avec panier, enfants sans outil ; stocks de nourriture et de bois qui montent après affectation ; x4 puis pause figée ; clic hutte encore ouvert. `P3`, `P4` et `A2`–`A5` restent consignés.
+
+Validation : `pnpm check` vert, 100 fichiers / 464 tests Vitest verts, `pnpm build` vert.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable (`MGP-6` : rejouabilité encore faible). Architecture `MAS` livrée. Sélection `SEL` livrée. Modèle de données `MOD` livré. Placement libre et gisements `PLG` livrés. Correctif de performance `PFB` (dont instancing GPU des gisements) livré. Orientation sur la carte et annulation des chantiers `OCH` livrées. Usure des chemins `TCH` livrée, avec le correctif d’usure du sol. Icônes d’activité `ICA` livrées. Banque d’animation `BAN` livrée, IK des mains comprise. Les bugs `B1` à `B5`, le maillage `P2` et l’identité des bâtiments `A1` sont corrigés. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Relecture MGP-6 après BAN : la saison tient encore, trop contemplative
+
+Une saison a été jouée dans la vallée après `TCH`, `ICA` et `BAN`. Quatre postes dès le départ, x4, séchoir posé en automne, séchage, chasse d’hiver, ration au coup de froid, bois plutôt que séchoir quand le frais est vide.
+
+Bilan : printemps, six survivants, 0 ration, 3,4 bois, pas de naissance. Les enfants finissent faim 100 et santé 28. Même fin que le 27 décembre.
+
+Constats :
+
+- après l’affectation des quatre postes, la partie se regarde jusqu’au séchoir ;
+- le frais reste autour du stock de départ, puis tombe à 0 en hiver ;
+- la chasse d’hiver peut tirer 0, et le tas de nourriture ne se reconstitue pas ;
+- la santé baisse sans changer le travail ;
+- `BAN`, `ICA` et `TCH` rendent la vallée plus lisible, sans ajouter de décision.
+
+Décisions :
+
+- la boucle de saison tient encore ;
+- la rejouabilité ne donne toujours pas envie de relancer ;
+- le gameplay reste trop contemplatif ;
+- l’étape 2 reste ouverte ;
+- aucun système nouveau n’est codé sans choix de l’auteur.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Catalogue des animations des habitants
+
+L’auteur demande la liste des clips, rangée par catégorie, puis sa consigne dans la documentation.
+
+Consigne : [gameplay/catalogue-animations.md](gameplay/catalogue-animations.md). La source Meshy compte 35 clips. La banque runtime en garde 21, plus `Walking` natif. Quatorze clips de la source restent hors banque : `Walking` source, root motion, arc, combo, charge, et `Alert_Quick_Turn_Right`.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. Le catalogue des clips est dans [gameplay/catalogue-animations.md](gameplay/catalogue-animations.md). La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Panier et bras des cueilleurs
+
+L’auteur montre un cueilleur dont le bras mouline pendant la marche, puis un bras cassé, et demande si le panier en est la cause.
+
+Le panier est déjà parenté à la main droite. L’IK du bras droit visait ce panier : la cible fuyait avec la main, le bras se tendait sur le côté. Les deux bras du cueilleur restent ceux du clip. La hache garde l’IK de la main gauche vers la prise secondaire.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. Le panier ne pilote plus l’IK du bras droit. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Marche synchronisée avec le déplacement
+
+L’auteur remarque que les habitants glissent : le corps avance sans que les pas suivent la même cadence.
+
+La vitesse de nav reste la vérité de jeu. Chaque clip de locomotion joue à `vitesse au sol / (foulée d’auteur × échelle du corps)`. Idle et travail restent à cadence 1. La nav n’est pas recalée sur un clip.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. Les pas suivent la vitesse au sol. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Bras du bûcheron et marche lisible
+
+L’auteur montre encore un bras cassé : bûcheron à l’arrêt, bras gauche plié contre le torse.
+
+La hache est portée dès l’affectation, y compris en marche. L’IK de la main gauche visait la prise secondaire dès que la hache était visible, sur une pose de marche ou d’idle. Les transforms monde n’étaient pas rafraîchis entre l’épaule et l’avant-bras, donc la main n’atteignait pas la prise. Hors `Work`, les bras restent ceux du clip. En `Attack`, l’IK pose la main gauche après un rafraîchissement monde.
+
+`Confident_Strut` plie les coudes au-delà de 100° et ramène les mains près de la poitrine. Il reste dans la banque, hors tirage de marche.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. Le bûcheron ne pose la main gauche sur la hache qu’en `Attack`. `Confident_Strut` n’est plus une marche. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Relecture des correctifs : navigation, contours, semis
+
+L’auteur demande de vérifier les correctifs de l’analyse, puis de corriger les quatre défauts trouvés.
+
+- maillage : le thread principal adopte celui du worker pour choisir ses destinations ; un constructeur ne vise plus le centre de son chantier ;
+- maillage : chaque bake porte sa clé d’obstacles ; une réponse périmée est ignorée, y compris après une annulation ;
+- contours : le contour suit le modèle affiché, du fantôme au bâtiment dressé ; la troisième hutte a enfin le sien ;
+- semis : les fleurs et buissons usés se lisent dans la grille d’usure, sans recalculer l’aspect du sol.
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. Les quatre défauts de la relecture sont corrigés. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Camp organique, procédural sous DA
+
+L’auteur aime la construction organique de Foundation et demande si elle est réaliste dans Tison. Tranche retenue ensuite : look de huttes distinctes, implantation hors grille, chemins nés des trajets, joueur qui pose encore chaque chantier. Plus tard : champs, reboisement, palissades, murets et murs procéduraux calés sur le terrain ; végétation et ressources qui suivent météo et saisons, sans perdre l’instancing GPU. Tout procédural conserve la DA actuelle. L’auteur demande aussi comment transformer les GLB déjà existants en graphes procéduraux, puis de consigner le plan.
+
+Décisions consignées :
+
+- Tison n’a besoin ni du moteur Hurricane, ni d’une zone d’habitat peinte ;
+- `PLG`, `OCH` et `TCH` portent déjà le plan hors grille et les chemins d’usage ;
+- la prochaine passe de look est `VAB` : variante déterministe parmi `r8-h1` `r8-h2` `r8-h3`, fantôme aligné, abris de départ inchangés ;
+- `VAB` n’ajoute pas de décision de jeu ; `MGP-6` reste ouvert ;
+- un GLB `r8` ne se convertit pas en générateur : on l’enveloppe en `MeshAsset` ; le cook identité part des buffers `parseHutGlb` puis `meshToGeometrySet`, pas de `loadGlbToGeometrySet` tant que la capture diverge ;
+- `@naanouff/w3dts-gproc` n’entre pas dans le dépôt tant que le spike d’enveloppe n’est pas demandé ;
+- le code `VAB` attend un go d’implémentation.
+
+Consigné :
+
+- plan parent : [gameplay/camp-organique.md](gameplay/camp-organique.md) ;
+- plan `VAB` : [gameplay/variete-abris.md](gameplay/variete-abris.md) ;
+- sprint prêt, code en attente : [gameplay/sprint-variete-abris.md](gameplay/sprint-variete-abris.md) (`VAB-0` fait, `VAB-1` à `VAB-3` ouverts).
+
+## 2026-12-28 — Départ à deux, feu, puits et trajets
+
+Remarques de jeu de l’auteur : agents bloqués ; à x4, pas le temps d’arriver au travail ; départ avec un homme et une femme, sans hutte ni feu ; feu constructible, en premier, en bois et pierre ; entrepôt pour augmenter les stocks ; puits pour l’eau ; agents répartis sur un même lieu ; ressources et ateliers sont-ils modulaires ?
+
+Décisions consignées :
+
+- départ, feu et puits suivent la demande ; les chiffres sont une proposition, à relire en jeu ;
+- l’entrepôt existait déjà et garde ses règles ;
+- la consommation du feu baisse, elle était calée sur six habitants ;
+- les bâtiments, leurs modèles, leur sélection et les recettes d’atelier passent par des tables communes ;
+- le camp reste à deux toute la saison, sans arrivée ni naissance avant le bilan : choix confirmé par l’auteur ;
+- les abris de départ n’existent plus : `VAB` perd son exception `hut:0` et `hut:1`.
+
+Consigné : [gameplay/depart-couple.md](gameplay/depart-couple.md).
+
+## État après ces échanges
+
+Étape 2 ouverte. Saison jouable. `MGP-6` : rejouabilité encore faible, gameplay trop contemplatif, y compris après `BAN`. Camp organique spécifié. `VAB` spécifié, code en attente. Départ à deux, feu constructible, puits et eau livrés, à relire. La vallée s’ouvre avec `pnpm dev`.
+
+## 2026-12-28 — Feu de camp et portée de chaleur
+
+L’auteur demande un meilleur rendu du feu : flammes, fumée, et portée de chaleur en dégradé sur le terrain à la sélection.
+
+Livré :
+
+- flamme : une carte face caméra, trois langues, quatre aplats du rouge au jaune clair, bord rongé par un bruit lent ;
+- étincelles et fumée : particules w3dts ; un nœud `FireLife` transmet l’âge au shader, les volutes grossissent, s’effilochent et s’assombrissent la nuit ;
+- chaleur : le sol et l’herbe peignent la portée du feu sélectionné, lue dans `heatSource` ; rien si le feu est éteint.
+
+Relecture de l’auteur attendue.
+
+## 2026-12-28 — Survie de l’hiver, journal de partie et réglages
+
+L’auteur constate que les deux habitants meurent et que l’hiver semble infranchissable. Il demande une interface réorganisée, des réglages mieux intégrés, et un journal de partie à fournir pour l’équilibrage.
+
+Constats et livraisons :
+
+- cause : un buisson vidé gardait une miette et bloquait la cueillette vers le jour 7 ; corrigé et figé en test ;
+- un repas incomplet soulage maintenant en proportion ;
+- journal exportable, avec bilan quotidien et cause de chaque mort ;
+- interface en une seule grille, réglages nommés et rangés en quatre sections.
+
+Décision de l’auteur : un repas complet enlève 40 de faim au lieu de 25, un repas manqué se rattrape en deux jours. « Rationner » ne tue plus en simulation.
+
+Ouvert : « Rationner » reste un peu moins bon que « Tenir ».
+
+Consigné : [gameplay/journal-partie.md](gameplay/journal-partie.md). Relecture de l’auteur attendue.
+
+## 2026-12-28 — Gibier, aliments, statistiques et ciel
+
+L’auteur joue plusieurs parties et liste six constats : dormir au sol sans hutte, retirer les cercles au sol, revoir le ciel, rendre la chasse réelle avec du gibier, consulter des statistiques, donner à chaque aliment son apport.
+
+Livré :
+
+- lapins, chevreuils et sangliers vivent dans la vallée ; le chasseur suit, tire à l’arc, touche ou manque ;
+- la nourriture fraîche se divise en viande, fruits, légumes et œufs, avec un apport et une perte propres ;
+- panneau de statistiques, touche `T` ;
+- sommeil au sol, cercles retirés, ciel couvert sous la pluie et la neige, étoiles fixes.
+
+Les chiffres sont une proposition. Trouvé en chemin : la rampe de ciel de w3dts perd une retenue en flottant 16 bits, contourné côté jeu.
+
+Consigné : [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md). Relecture de l’auteur attendue.
+
+## 2026-12-28 — Outils, gestes, glace et vraies ressources
+
+Six remarques de l’auteur après des parties : pas d’animation pour les constructions, outils à modéliser, rivière à geler en hiver, décors à remplacer par de vraies ressources, flaques à améliorer, chemins qui disparaissent trop vite.
+
+Décisions :
+
+- Chaque métier a son geste et son outil modélisé.
+- Plus aucun arbre, buisson ou rocher décoratif. Un gué donne accès à l’autre rive, que le camp n’entame qu’après la sienne, sauf ordre du joueur.
+- La rivière gèle tout l’hiver et se traverse à pied. Puiser l’eau reste inchangé, la question est ouverte.
+- Un chemin bien marqué tient environ trois semaines au lieu de trois jours.
+
+Détail : [gameplay/outils-glace-ressources.md](gameplay/outils-glace-ressources.md).
+
+## 2026-12-28 — Locomotion, sommeil sur le dos, pluie et neige
+
+Trois remarques de l’auteur : animations pas toujours jolies et machine de locomotion limitée, pluie et neige par paquets, sommeil sur le côté à remplacer par un sommeil sur le dos.
+
+Décisions :
+
+- La machine lit le mouvement réel du corps et gagne trois états : se coucher, dormir, se lever.
+- Marche et course partagent une foulée commune. On trotte vers son poste, on flâne au camp, et chacun garde sa démarche.
+- Le clip `Sleep_Normally` remplace la pose fabriquée sur le côté.
+- Chaque goutte a sa place dans une chute sans fin, au lieu de naître et mourir avec les autres.
+
+Détail : [gameplay/locomotion-sommeil-precipitations.md](gameplay/locomotion-sommeil-precipitations.md).
+
+## 2026-12-28 — Saisons et végétation
+
+Quatre propositions de l’auteur : passage d’une saison à l’autre, végétation aux quatre saisons, version d’hiver des rochers et des bâtiments, croissance et mort des plantes.
+
+Décisions :
+
+- Toute l’image suit des parts qui glissent avec le jour et l’heure. La neige au sol ne dépend plus du temps du jour.
+- La neige se pose dans le matériau, sans dupliquer de modèle. Elle vaut pour tout bâtiment à venir.
+- Les arbres poussent, meurent, sèchent et tombent. L’équilibre reste le même sur 40 parties simulées.
+- Le printemps gagne la partie, mais l’image continue jusqu’à la vallée reverdie.
+
+Trouvé en chemin : le modèle d’arbre d’hiver était décentré de 1,7 m, corrigé dans le fichier.
+
+Détail : [gameplay/saisons-vegetation.md](gameplay/saisons-vegetation.md).
+
+## 2026-12-28 — Animaux, pluie et rivière
+
+Remarques de l’auteur : animaux à mieux animer, avec quatre modèles fournis ; éclaboussures au sol et sur les objets ; flaques qui suivent le terrain et se rejoignent ; eau plus proche d’une rivière. Puis, en cours de route : tracé moins anguleux, écume autour des nénuphars et des canards, reflet du ciel, rides sans effet pixélisé.
+
+Décisions :
+
+- Les modèles de l’auteur remplacent les assemblages. Le canard rejoint le gibier.
+- Les flaques sont une seule nappe dont le niveau monte et descend.
+- Une seule courbe décrit la rivière, partout : lit, berges, eau, chemins.
+- L’eau reflète le ciel, calculé sur place. Arbres et berges restent hors du reflet.
+
+Détail : [gameplay/animaux-pluie-riviere.md](gameplay/animaux-pluie-riviere.md).
+
+## 2026-12-28 — Puits d’auteur
+
+L’auteur fournit un puits rustique. Il remplace l’assemblage provisoire, à 2,2 m de haut pour tenir dans la même emprise. L’herbe ne pousse plus à l’intérieur de la margelle.
+
+Détail : [gameplay/depart-couple.md](gameplay/depart-couple.md).
+
+## 2026-12-29 — Moteur w3dts 0.0.39
+
+Les huit paquets du moteur passent à leur dernière version. L’image doit rester celle d’avant : elle a été comparée à l’ancienne version, aux mêmes heures et au même cadrage.
+
+Décisions :
+
+- La lumière ambiante reste calculée sur un ciel de midi. Le nouveau moteur la fait suivre l’heure, et la nuit devenait trop sombre pour jouer.
+- Trois shaders du moteur gardent nos retouches. Les autres sont repris tels quels.
+- `pnpm check` vérifie que les shaders correspondent au moteur installé.
+
+Détail : [mocup/moteur.md](mocup/moteur.md).
+
+## 2026-12-29 — Finition de l’étape 2
+
+Remarques de l’auteur : animaux sans sélection, ni repères, ni effet sur l’herbe et le sol ; écran de chargement et départ en pause ; réserves à mieux représenter ; vallée sans décor au départ ; quatre ouvrages à construire ; feu qui scintille.
+
+Décisions :
+
+- Les animaux passent par les mêmes outils que les habitants, avec une trace plafonnée bien plus bas.
+- Une réserve montre ses pièces, au lieu d’un modèle qui grossit.
+- « Sans décor » retire la terre nue de l’ancien camp et garde la nature.
+- L’entrepôt est verrouillé, pas supprimé.
+- Rejouer repart d’un sol vierge.
+
+Détail : [gameplay/finition-etape-2.md](gameplay/finition-etape-2.md).
+
+## 2026-12-29 — Rentrer dans la hutte
+
+Remarque de l’auteur : la nuit, les habitants ne rentrent pas dans la hutte.
+
+Constat : ils y allaient, mais trop lentement (vers 23 h depuis un arbre à 22 m), et s’effaçaient à plus d’un mètre de la porte.
+
+Décisions :
+
+- Le retour du soir se fait à 3,9 m/s au lieu de 2,4. L’aller au travail ne change pas.
+- On passe la porte avant de disparaître.
+
+Détail : [gameplay/locomotion-sommeil-precipitations.md](gameplay/locomotion-sommeil-precipitations.md).
+
+## 2026-12-29 — Barre de construction et métiers
+
+Demande de l’auteur : en bas, un menu de construction à icônes, par catégories ; les assignations se font depuis la fiche d’un atelier ou un panneau des métiers.
+
+Décisions :
+
+- La barre du bas ne sert plus qu’à construire : Logements, Ateliers, Stockages.
+- Le panneau des métiers se tient à gauche, sous les habitants, et s’ouvre au départ.
+- L’entrepôt reste verrouillé, mais visible : sans lui, Stockages serait vide.
+
+Détail : [gameplay/barre-construction-metiers.md](gameplay/barre-construction-metiers.md).
+
+## 2026-12-29 — Optimisation 4K
+
+Demande de l’auteur : avant de clore l’étape 2, tenir 100 images par seconde en 4K avec l’herbe, simplifier l’affichage du navmesh, remettre le compteur d’images avec la mémoire.
+
+Constat : 36 images par seconde en 4K. Le motif du sol se recalculait à chaque pixel, et le brouillard tournait par temps clair.
+
+Décisions :
+
+- L’image ne change pas : on ne touche ni à la densité de l’herbe, ni à la résolution.
+- Ce qui ne bouge jamais se calcule une fois ; ce qui ne se voit pas ne se calcule pas.
+- La vue de départ tient 100. Les vues rasantes et la neige restent entre 79 et 97.
+
+Détail : [mocup/optimisation-4k.md](mocup/optimisation-4k.md).
+
+## 2026-12-29 — Mémoire graphique et occlusion
+
+Demande de l’auteur : réduire la mémoire graphique ; rendre l’occlusion moins sale.
+
+Constat : les textures des modèles ne pèsent que 60 Mo sur 2 000. Le reste vient du rendu, dont les images étaient réservées deux fois.
+
+Décisions :
+
+- La vue du moteur qui ne sert pas ne réserve plus rien. Les contours tiennent en une passe. On descend à 1 223 Mo en 4K.
+- Le bruit de l’occlusion suit un motif que le lissage annule.
+
+Détail : [mocup/optimisation-4k.md](mocup/optimisation-4k.md).
+
+## 2026-12-29 — Version, build et mise en ligne
+
+Demande de l’auteur : donner un numéro de version et de build au jeu, et diffuser une version jouable sur Vercel.
+
+Décisions :
+
+- La version passe à 0.2.0, pour l’étape 2. Elle s’affiche au chargement et en bas des réglages.
+- Le build se déduit de git : nombre de commits et identifiant du commit. Aucun compteur à tenir.
+- La mise en ligne part de la machine de l’auteur. Un push ne déploie rien.
+
+Détail : [diffusion.md](diffusion.md).

@@ -1,0 +1,180 @@
+import { BALANCE } from '../balance';
+import { seasonForDay, type Season } from '../clock';
+import {
+  addStock,
+  fireOf,
+  JOBS,
+  standingStructures,
+  stocksOf,
+  takeStock,
+  withFireLit,
+  type Colony,
+  type Job,
+} from '../colony';
+import { resolveModifiers } from '../kernel/modifiers';
+import { RESOURCE_DEFS, type ResourceAmounts, type ResourceId } from '../model/resources';
+import { isStorageArchetype, structureDef, type WorkshopRecipe } from '../model/structures';
+import { eatRations, workYield } from './needs';
+import { stepHarvesting } from './harvesting';
+import { expectedMeatPerDay } from './hunting';
+
+export function gatheringYield(season: Season): number {
+  if (season === 'lateSummer') return BALANCE.gatherSummer;
+  if (season === 'autumn') return BALANCE.gatherAutumn;
+  return BALANCE.gatherWinter;
+}
+
+export function woodYield(snow: boolean): number {
+  return snow ? BALANCE.woodYieldSnow : BALANCE.woodYield;
+}
+
+export function fireWoodCost(season: Season, coldSnap: boolean): number {
+  const source = structureDef('campfire')?.heatSource;
+  const base = source?.dailyFuelBySeason[season] ?? seasonalFuelFallback(season);
+  return coldSnap ? base * BALANCE.coldSnapFireFactor : base;
+}
+
+export function assignedYield(colony: Colony, job: Colony['people'][number]['job']): number {
+  return colony.people
+    .filter((person) => person.job === job)
+    .reduce((sum, person) => sum + workYield(person), 0);
+}
+
+export function estimateJobDailyGain(colony: Colony, job: Job): number {
+  const modifiers = resolveModifiers(colony);
+  if (modifiers.blockedJobs.has(job)) return 0;
+  if (job === 'drying' && !modifiers.unlockedJobs.has('drying')) return 0;
+  const yieldSum = assignedYield(colony, job);
+  const season = seasonForDay(colony.day);
+  if (job === 'gathering') return gatheringYield(season) * yieldSum;
+  if (job === 'hunting') return expectedMeatPerDay(colony) * yieldSum;
+  if (job === 'wood') {
+    const snow = season === 'winter' || modifiers.weatherOverride === 'snow';
+    return woodYield(snow) * yieldSum;
+  }
+  if (job === 'stone') {
+    const snow = season === 'winter' || modifiers.weatherOverride === 'snow';
+    return (snow ? BALANCE.stoneYieldSnow : BALANCE.stoneYield) * yieldSum;
+  }
+  if (job === 'drying') return (workshopRecipe(colony, job)?.preserve?.rations ?? 0) * yieldSum;
+  if (job === 'water') {
+    return (workshopRecipe(colony, job)?.outputs?.water ?? BALANCE.riverWater) * yieldSum;
+  }
+  return yieldSum;
+}
+
+export function gather(colony: Colony, _season: Season): Colony {
+  return stepHarvesting(colony, 1);
+}
+
+export function chopWood(colony: Colony, _snow: boolean): Colony {
+  return colony;
+}
+
+export function runWorkshops(colony: Colony): Colony {
+  let next = colony;
+  for (const job of JOBS) {
+    const recipe = workshopRecipe(next, job);
+    if (recipe) next = runRecipe(next, recipe, assignedYield(next, job));
+  }
+  return next;
+}
+
+export function carryRiverWater(colony: Colony): Colony {
+  if (workshopRecipe(colony, 'water')) return colony;
+  return addStock(colony, 'water', BALANCE.riverWater * assignedYield(colony, 'water'));
+}
+
+function runRecipe(colony: Colony, recipe: WorkshopRecipe, yieldSum: number): Colony {
+  const stocks = stocksOf(colony);
+  const inputs = amountsOf(recipe.inputs);
+  const runs = inputs.reduce(
+    (limit, [resource, amount]) => Math.min(limit, stocks[resource] / amount),
+    yieldSum
+  );
+  let next = colony;
+  for (const [resource, amount] of inputs) next = takeStock(next, resource, amount * runs);
+  for (const [resource, amount] of amountsOf(recipe.outputs)) next = addStock(next, resource, amount * runs);
+  if (recipe.preserve) next = preserveFood(next, recipe.preserve, runs);
+  return next;
+}
+
+function preserveFood(
+  colony: Colony,
+  { from, into, rations }: NonNullable<WorkshopRecipe['preserve']>,
+  runs: number
+): Colony {
+  let next = colony;
+  let wanted = rations * runs;
+  for (const resource of from) {
+    const taken = Math.min(wanted, stocksOf(next)[resource] * RESOURCE_DEFS[resource].rationValue);
+    if (taken <= 0) continue;
+    next = takeStock(next, resource, taken / RESOURCE_DEFS[resource].rationValue);
+    next = addStock(next, into, taken / RESOURCE_DEFS[into].rationValue);
+    wanted -= taken;
+  }
+  return next;
+}
+
+function workshopRecipe(colony: Colony, job: Job): WorkshopRecipe | undefined {
+  for (const structure of standingStructures(colony)) {
+    const workshop = structureDef(structure.kind)?.workshop;
+    if (workshop?.job === job && workshop.recipe) return workshop.recipe;
+  }
+  return undefined;
+}
+
+function amountsOf(amounts: Partial<ResourceAmounts> = {}): Array<[ResourceId, number]> {
+  return (Object.entries(amounts) as Array<[ResourceId, number]>).filter(([, amount]) => amount > 0);
+}
+
+export function consumeFood(colony: Colony): Colony {
+  return eatRations(colony);
+}
+
+export function spoilFood(colony: Colony): Colony {
+  return {
+    ...colony,
+    structures: colony.structures.map((structure) => {
+      if (structure.state !== 'standing' || !structure.stored) return structure;
+      const def = structureDef(structure.kind);
+      if (!def || !isStorageArchetype(def)) return structure;
+      const { acceptedResources, spoilFactor } = def.storage;
+      const stored = { ...structure.stored };
+      for (const id of acceptedResources) {
+        const rate = RESOURCE_DEFS[id].spoilRatePerDay;
+        if (rate > 0 && stored[id]) stored[id] *= 1 - rate * spoilFactor;
+      }
+      return { ...structure, stored };
+    }),
+  };
+}
+
+export function burnFire(colony: Colony, fireWoodFactor: number): { colony: Colony; fireLit: boolean } {
+  const fire = fireOf(colony);
+  if (!fire) return { colony, fireLit: false };
+  const fuel = (structureDef(fire.kind)?.heatSource?.fuelResource ?? 'wood') as ResourceId;
+  const cost = fireWoodCost(seasonForDay(colony.day), false) * fireWoodFactor;
+  if (stocksOf(colony)[fuel] + 1e-9 < cost) {
+    return { colony: withFireLit(colony, false), fireLit: false };
+  }
+  return {
+    colony: withFireLit(takeStock(colony, fuel, cost), true),
+    fireLit: true,
+  };
+}
+
+export const applyProduction = {
+  consumeFood,
+  spoilFood,
+  gather,
+  chopWood,
+  runWorkshops,
+  burnFire,
+};
+
+function seasonalFuelFallback(season: Season): number {
+  if (season === 'lateSummer') return BALANCE.fireWoodSummer;
+  if (season === 'autumn') return BALANCE.fireWoodAutumn;
+  return BALANCE.fireWoodWinter;
+}

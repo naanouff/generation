@@ -1,0 +1,108 @@
+import {
+  GltfAnimationPlayerComponent,
+  GltfNodeIndexComponent,
+  Mesh,
+  RenderableComponent,
+  SceneNode,
+  SkinnedMeshComponent,
+  TransformComponent,
+  type ResourceManager,
+  type Scene,
+  type World,
+} from '@naanouff/w3dts-core';
+import { quat, vec3 } from 'gl-matrix';
+import { skinnedPropMaterial } from './materials';
+import { fetchModelBuffer } from './modelPrefetch';
+import { parseSkinnedGlb, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
+import { uploadGlbTexture } from './uploadGlbTexture';
+
+export type SkinnedModel = { parsed: SkinnedGlbMesh; mesh: Mesh; texture: GPUTexture };
+
+/** Un corps animé dans la scène. `nodes` suit l’ordre des nœuds du GLB. */
+export type SkinnedBody = {
+  root: SceneNode;
+  meshNode: SceneNode;
+  nodes: SceneNode[];
+  player: GltfAnimationPlayerComponent;
+};
+
+export async function loadSkinnedModel(
+  resourceManager: ResourceManager,
+  device: GPUDevice,
+  model: { id: string; url: string }
+): Promise<SkinnedModel> {
+  const parsed = parseSkinnedGlb(await fetchModelBuffer(model.url));
+  const mesh = new Mesh(parsed.vertices, parsed.indices, model.id);
+  mesh.skinVertexData = parsed.skinVertexData;
+  resourceManager.uploadMesh(mesh);
+  const texture = await uploadGlbTexture(device, parsed.textureImage);
+  return { parsed, mesh, texture };
+}
+
+/** Monte le squelette d’un modèle partagé : chaque corps a ses os, sa peau et son lecteur de clips. */
+export function spawnSkinnedModel(
+  target: { scene: Scene; world: World; resourceManager: ResourceManager; device: GPUDevice },
+  name: string,
+  { parsed, mesh, texture }: SkinnedModel,
+  clips: SkinnedGlbClip[]
+): SkinnedBody {
+  const { scene, world, resourceManager, device } = target;
+  resourceManager.uploadMesh(mesh);
+  const root = new SceneNode(name, world);
+  scene.add(root);
+
+  const nodes = parsed.nodes.map((node, gltfIndex) => {
+    const sceneNode = new SceneNode(node.name, world);
+    world.addComponent(sceneNode.entityId, new GltfNodeIndexComponent(gltfIndex));
+    applyNodeBindPose(world, sceneNode, node);
+    return sceneNode;
+  });
+  for (const [gltfIndex, node] of parsed.nodes.entries()) {
+    for (const childIndex of node.children) {
+      const child = nodes[childIndex];
+      if (child) nodes[gltfIndex]?.add(child);
+    }
+  }
+  for (const rootIndex of parsed.sceneRoots) {
+    const sceneRoot = nodes[rootIndex];
+    if (sceneRoot) root.add(sceneRoot);
+  }
+
+  const meshNode = nodes[parsed.meshNodeIndex];
+  if (!meshNode) throw new Error(`Le squelette de ${name} n’a pas de mesh.`);
+  const skin = new SkinnedMeshComponent(parsed.jointIndices.length, device);
+  skin.jointCount = parsed.jointIndices.length;
+  skin.inverseBindMatrices = new Float32Array(parsed.inverseBindMatrices);
+  skin.jointEntities = parsed.jointIndices.map((jointIndex) => {
+    const joint = nodes[jointIndex];
+    if (!joint) throw new Error(`Le squelette de ${name} a un os manquant.`);
+    return joint.entityId;
+  });
+  skin.skinGltfIndex = parsed.nodes[parsed.meshNodeIndex]?.skin ?? 0;
+
+  const material = skinnedPropMaterial(
+    resourceManager,
+    `${name}-${mesh.name}`,
+    texture,
+    parsed.doubleSided,
+    skin.jointPaletteGpuBuffer!
+  );
+  world.addComponent(meshNode.entityId, new RenderableComponent(mesh, material));
+  world.addComponent(meshNode.entityId, skin);
+
+  const player = new GltfAnimationPlayerComponent(clips);
+  for (const [gltfIndex, node] of nodes.entries()) {
+    player.nodeEntityByGltfIndex.set(gltfIndex, node.entityId);
+  }
+  world.addComponent(root.entityId, player);
+  return { root, meshNode, nodes, player };
+}
+
+function applyNodeBindPose(world: World, node: SceneNode, bind: SkinnedGlbMesh['nodes'][number]): void {
+  const transform = world.getComponent(node.entityId, TransformComponent);
+  if (!transform) return;
+  vec3.set(transform.position, ...bind.translation);
+  quat.set(transform.rotation, ...bind.rotation);
+  vec3.set(transform.scale, ...bind.scale);
+  transform.updateLocalTransform();
+}

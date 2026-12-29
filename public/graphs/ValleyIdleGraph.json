@@ -1,0 +1,16 @@
+{
+  "name": "Tison idle: the engine's second view, never shown",
+  "resources": [],
+  "passes": [
+    {
+      "name": "03_Skybox",
+      "type": "raster",
+      "inputs": [],
+      "outputs": ["FINAL_OUTPUT"],
+      "viewType": "main",
+      "builtInPipeline": "skybox",
+      "colorLoadOp": "clear",
+      "vertexCount": 36
+    }
+  ]
+}

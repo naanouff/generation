@@ -1,0 +1,52 @@
+import type { Mesh, ResourceManager } from '@naanouff/w3dts-core';
+import type { HutGlbMesh } from './hutGlb';
+import { hutModelForShelter, HUT_GROUND_SINK, HUT_WORLD_HEIGHT } from './hutModels';
+import { loadUploadedProp, PROP_GROUND_SINK, type PropModelRef, type PropSurface } from './propModels';
+import type { propMaterial } from './materials';
+
+export type StructureModel = PropModelRef & {
+  height: number;
+  sink: number;
+  surface?: PropSurface;
+  /** Rayon sans herbe : rien ne pousse à travers un ouvrage. */
+  grassFreeRadius: number;
+};
+
+const STRUCTURE_MODELS: Record<string, StructureModel> = {
+  hut: { ...hutModelForShelter(2), height: HUT_WORLD_HEIGHT, sink: HUT_GROUND_SINK, grassFreeRadius: 1.5 },
+  campfire: { id: 'r8-f1', url: '/models/r8-f1-foyer.glb', height: 0.48, sink: PROP_GROUND_SINK, surface: 'sheltered', grassFreeRadius: 0.75 },
+  well: { id: 'r8-s9', url: '/models/r8-s9-puits.glb', height: 2.2, sink: PROP_GROUND_SINK, grassFreeRadius: 0.62 },
+  dryer: { id: 'r8-s5', url: '/models/r8-s5-sechoir.glb', height: 1.6, sink: PROP_GROUND_SINK, grassFreeRadius: 0.6 },
+  warehouse: { id: 'r8-s8', url: '/models/r8-s8-entrepot.glb', height: 2.8, sink: PROP_GROUND_SINK, grassFreeRadius: 2.1 },
+};
+
+export function structureModel(kind: string): StructureModel | undefined {
+  return STRUCTURE_MODELS[kind];
+}
+
+export function modelledStructureKinds(): string[] {
+  return Object.keys(STRUCTURE_MODELS);
+}
+
+export function structurePlacement(
+  model: StructureModel,
+  bounds: { minY: number; maxY: number },
+  ground: { x: number; y: number; z: number; yaw: number }
+): { x: number; y: number; z: number; yaw: number; scale: number } {
+  const scale = model.height / Math.max(bounds.maxY - bounds.minY, 1e-5);
+  return {
+    x: ground.x,
+    y: ground.y - bounds.minY * scale - model.sink,
+    z: ground.z,
+    yaw: ground.yaw,
+    scale,
+  };
+}
+
+export function loadStructureModel(
+  resourceManager: ResourceManager,
+  device: GPUDevice,
+  model: StructureModel
+): Promise<{ parsed: HutGlbMesh; mesh: Mesh; material: ReturnType<typeof propMaterial> }> {
+  return loadUploadedProp(resourceManager, device, model, undefined, model.surface);
+}

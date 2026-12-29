@@ -1,0 +1,2993 @@
+{
+  "id": "ValleyGrassPBR",
+  "properties": {
+    "baseColor": {
+      "type": "vec4f",
+      "defaultValue": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "name": "Albedo"
+    },
+    "roughness": {
+      "type": "f32",
+      "defaultValue": 0.92,
+      "name": "Roughness"
+    },
+    "metallic": {
+      "type": "f32",
+      "defaultValue": 0.0,
+      "name": "Metallic"
+    },
+    "opacity": {
+      "type": "f32",
+      "defaultValue": 1.0,
+      "name": "Opacity"
+    },
+    "emissiveColor": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "name": "Emissive Color"
+    },
+    "windStrength": {
+      "type": "f32",
+      "defaultValue": 0.22,
+      "name": "Wind Strength"
+    },
+    "weatherWet": {
+      "type": "f32",
+      "defaultValue": 0.0,
+      "name": "Weather Wet"
+    },
+    "heatZone": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Heat Zone"
+    },
+    "pathMaskTexture": {
+      "type": "texture_2d",
+      "defaultValue": null,
+      "name": "Path Mask"
+    },
+    "baseColorTexture": {
+      "type": "texture_2d",
+      "defaultValue": null,
+      "name": "Ground Patches"
+    },
+    "emissiveTexture": {
+      "type": "texture_2d",
+      "defaultValue": null,
+      "name": "Ground Places"
+    },
+    "trampler0": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 0"
+    },
+    "trampler1": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 1"
+    },
+    "trampler2": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 2"
+    },
+    "trampler3": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 3"
+    },
+    "trampler4": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 4"
+    },
+    "trampler5": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 5"
+    },
+    "trampler6": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 6"
+    },
+    "trampler7": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 7"
+    },
+    "trampler8": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 8"
+    },
+    "trampler9": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 9"
+    },
+    "trampler10": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 10"
+    },
+    "trampler11": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 11"
+    },
+    "season": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Season"
+    }
+  },
+  "nodes": [
+    {
+      "id": "v_master",
+      "type": "VertexMasterNode",
+      "stage": "vertex",
+      "inputs": [
+        {
+          "id": "position",
+          "name": "Position",
+          "dataType": "vec3f"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "get_pos",
+      "type": "GetPosition",
+      "stage": "vertex",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec3f"
+        }
+      ]
+    },
+    {
+      "id": "split_local",
+      "type": "SplitVec3",
+      "stage": "vertex",
+      "inputs": [
+        {
+          "id": "in",
+          "name": "In",
+          "dataType": "vec3f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "x",
+          "name": "X",
+          "dataType": "f32"
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "dataType": "f32"
+        },
+        {
+          "id": "z",
+          "name": "Z",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "get_inst_pos",
+      "type": "GetInstancePosition",
+      "stage": "vertex",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec3f"
+        }
+      ]
+    },
+    {
+      "id": "split_inst",
+      "type": "SplitVec3",
+      "stage": "vertex",
+      "inputs": [
+        {
+          "id": "in",
+          "name": "In",
+          "dataType": "vec3f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "x",
+          "name": "X",
+          "dataType": "f32"
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "dataType": "f32"
+        },
+        {
+          "id": "z",
+          "name": "Z",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "type": "Time",
+      "stage": "common",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Time",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "c_freq_x",
+      "type": "Constant",
+      "stage": "common",
+      "data": {
+        "value": 0.34
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "c_freq_z",
+      "type": "Constant",
+      "stage": "common",
+      "data": {
+        "value": 0.24
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "c_speed",
+      "type": "Constant",
+      "stage": "common",
+      "data": {
+        "value": 1.15
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "c_gust_x",
+      "type": "Constant",
+      "stage": "common",
+      "data": {
+        "value": 0.14
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "c_gust_z",
+      "type": "Constant",
+      "stage": "common",
+      "data": {
+        "value": 0.1
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "c_gust_speed",
+      "type": "Constant",
+      "stage": "common",
+      "data": {
+        "value": 0.58
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "c_gust_phase",
+      "type": "Constant",
+      "stage": "common",
+      "data": {
+        "value": 1.7
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "c_wave_w",
+      "type": "Constant",
+      "stage": "common",
+      "data": {
+        "value": 0.7
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "c_gust_w",
+      "type": "Constant",
+      "stage": "common",
+      "data": {
+        "value": 0.3
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "wind_strength",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "windStrength"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "c_dir_x",
+      "type": "Constant",
+      "stage": "common",
+      "data": {
+        "value": 0.82
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "c_dir_z",
+      "type": "Constant",
+      "stage": "common",
+      "data": {
+        "value": 0.57
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "mul_ix",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "mul_iz",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "add_travel",
+      "type": "Add",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "mul_time",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "sub_phase",
+      "type": "Subtract",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "sin_wave",
+      "type": "Sin",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "mul_gx",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "mul_gz",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "add_gtravel",
+      "type": "Add",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "mul_gtime",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "sub_gphase",
+      "type": "Subtract",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "add_goffset",
+      "type": "Add",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "sin_gust",
+      "type": "Sin",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "mul_wave",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "mul_gust",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "add_sway",
+      "type": "Add",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "mul_bend",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "mul_tip",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "mul_amp",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "mul_off_x",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "mul_off_z",
+      "type": "Multiply",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "add_x",
+      "type": "Add",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "add_z",
+      "type": "Add",
+      "stage": "common",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "trampler0",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler0"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler1",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler1"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler2",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler2"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler3",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler3"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler4",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler4"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler5",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler5"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler6",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler6"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler7",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler7"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler8",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler8"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler9",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler9"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler10",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler10"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler11",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler11"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trample_fn",
+      "type": "CustomFunction",
+      "stage": "vertex",
+      "data": {
+        "functionName": "valley_grass_trample"
+      },
+      "inputs": [
+        {
+          "id": "inst",
+          "name": "Instance",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "blade_y",
+          "name": "Blade Y",
+          "dataType": "f32"
+        },
+        {
+          "id": "t0",
+          "name": "T0",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t1",
+          "name": "T1",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t2",
+          "name": "T2",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t3",
+          "name": "T3",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t4",
+          "name": "T4",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t5",
+          "name": "T5",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t6",
+          "name": "T6",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t7",
+          "name": "T7",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t8",
+          "name": "T8",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t9",
+          "name": "T9",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t10",
+          "name": "T10",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t11",
+          "name": "T11",
+          "dataType": "vec4f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Offset",
+          "dataType": "vec3f"
+        }
+      ]
+    },
+    {
+      "id": "split_trample",
+      "type": "SplitVec3",
+      "stage": "vertex",
+      "inputs": [
+        {
+          "id": "in",
+          "name": "In",
+          "dataType": "vec3f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "x",
+          "name": "X",
+          "dataType": "f32"
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "dataType": "f32"
+        },
+        {
+          "id": "z",
+          "name": "Z",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "add_trample_x",
+      "type": "Add",
+      "stage": "vertex",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "add_trample_y",
+      "type": "Add",
+      "stage": "vertex",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "add_trample_z",
+      "type": "Add",
+      "stage": "vertex",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "combine_pos",
+      "type": "CombineVec3",
+      "stage": "vertex",
+      "inputs": [
+        {
+          "id": "x",
+          "name": "X",
+          "dataType": "f32"
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "dataType": "f32"
+        },
+        {
+          "id": "z",
+          "name": "Z",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec3f"
+        }
+      ]
+    },
+    {
+      "id": "world_pos",
+      "type": "GetWorldPosition",
+      "stage": "fragment",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        }
+      ]
+    },
+    {
+      "id": "world_normal",
+      "type": "GetWorldNormal",
+      "stage": "fragment",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "norm",
+          "name": "Normal",
+          "dataType": "vec3f"
+        }
+      ]
+    },
+    {
+      "id": "heat_time",
+      "type": "Time",
+      "stage": "common",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "heat_zone_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "heatZone"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "heat_albedo_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": {
+        "functionName": "valley_heat_albedo"
+      },
+      "inputs": [
+        {
+          "id": "ground",
+          "name": "Base",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "zone",
+          "name": "Heat Zone",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "time",
+          "name": "Time",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "heat_glow_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": {
+        "functionName": "valley_heat_glow"
+      },
+      "inputs": [
+        {
+          "id": "base",
+          "name": "Base",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "zone",
+          "name": "Heat Zone",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "time",
+          "name": "Time",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "ground_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": {
+        "functionName": "valley_ground_look"
+      },
+      "inputs": [
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "wet",
+          "name": "Wet",
+          "dataType": "f32"
+        },
+        {
+          "id": "season",
+          "name": "Season",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "wear",
+          "name": "Wear",
+          "dataType": "f32"
+        },
+        {
+          "id": "patch_fields",
+          "name": "Ground Patches",
+          "dataType": "texture_2d"
+        },
+        {
+          "id": "place_fields",
+          "name": "Ground Places",
+          "dataType": "texture_2d"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Look",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "wear_uv_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": {
+        "functionName": "valley_wear_uv"
+      },
+      "inputs": [
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "UV",
+          "dataType": "vec2f"
+        }
+      ]
+    },
+    {
+      "id": "path_mask_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "pathMaskTexture"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "texture_2d"
+        }
+      ]
+    },
+    {
+      "id": "patch_fields_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "baseColorTexture"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "texture_2d"
+        }
+      ]
+    },
+    {
+      "id": "place_fields_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "emissiveTexture"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "texture_2d"
+        }
+      ]
+    },
+    {
+      "id": "path_mask_sample",
+      "type": "TextureSample",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "texture",
+          "name": "Texture",
+          "dataType": "texture_2d"
+        },
+        {
+          "id": "uv",
+          "name": "UV",
+          "dataType": "vec2f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "rgba",
+          "name": "RGBA",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "split_wear",
+      "type": "SplitVec4",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "in",
+          "name": "In",
+          "dataType": "vec4f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "r",
+          "name": "R",
+          "dataType": "f32"
+        },
+        {
+          "id": "g",
+          "name": "G",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        },
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "split_world",
+      "type": "SplitVec3",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "in",
+          "name": "In",
+          "dataType": "vec3f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "x",
+          "name": "X",
+          "dataType": "f32"
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "dataType": "f32"
+        },
+        {
+          "id": "z",
+          "name": "Z",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "c_eps",
+      "type": "Constant",
+      "stage": "common",
+      "data": {
+        "value": 0.05
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "add_eps_x",
+      "type": "Add",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "add_eps_z",
+      "type": "Add",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "pos_x",
+      "type": "CombineVec3",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "x",
+          "name": "X",
+          "dataType": "f32"
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "dataType": "f32"
+        },
+        {
+          "id": "z",
+          "name": "Z",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec3f"
+        }
+      ]
+    },
+    {
+      "id": "pos_z",
+      "type": "CombineVec3",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "x",
+          "name": "X",
+          "dataType": "f32"
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "dataType": "f32"
+        },
+        {
+          "id": "z",
+          "name": "Z",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec3f"
+        }
+      ]
+    },
+    {
+      "id": "wear_uv_x_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": {
+        "functionName": "valley_wear_uv"
+      },
+      "inputs": [
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "UV",
+          "dataType": "vec2f"
+        }
+      ]
+    },
+    {
+      "id": "wear_uv_z_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": {
+        "functionName": "valley_wear_uv"
+      },
+      "inputs": [
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "UV",
+          "dataType": "vec2f"
+        }
+      ]
+    },
+    {
+      "id": "path_mask_sample_x",
+      "type": "TextureSample",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "texture",
+          "name": "Texture",
+          "dataType": "texture_2d"
+        },
+        {
+          "id": "uv",
+          "name": "UV",
+          "dataType": "vec2f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "rgba",
+          "name": "RGBA",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "path_mask_sample_z",
+      "type": "TextureSample",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "texture",
+          "name": "Texture",
+          "dataType": "texture_2d"
+        },
+        {
+          "id": "uv",
+          "name": "UV",
+          "dataType": "vec2f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "rgba",
+          "name": "RGBA",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "split_wear_x",
+      "type": "SplitVec4",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "in",
+          "name": "In",
+          "dataType": "vec4f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "r",
+          "name": "R",
+          "dataType": "f32"
+        },
+        {
+          "id": "g",
+          "name": "G",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        },
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "split_wear_z",
+      "type": "SplitVec4",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "in",
+          "name": "In",
+          "dataType": "vec4f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "r",
+          "name": "R",
+          "dataType": "f32"
+        },
+        {
+          "id": "g",
+          "name": "G",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        },
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "wet_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "weatherWet"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "season_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "season"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ],
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "ground_n_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": {
+        "functionName": "valley_ground_normal"
+      },
+      "inputs": [
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "base",
+          "name": "Base Normal",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "wear",
+          "name": "Wear",
+          "dataType": "f32"
+        },
+        {
+          "id": "wear_x",
+          "name": "Wear X",
+          "dataType": "f32"
+        },
+        {
+          "id": "wear_z",
+          "name": "Wear Z",
+          "dataType": "f32"
+        },
+        {
+          "id": "patch_fields",
+          "name": "Ground Patches",
+          "dataType": "texture_2d"
+        },
+        {
+          "id": "place_fields",
+          "name": "Ground Places",
+          "dataType": "texture_2d"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Normal",
+          "dataType": "vec3f"
+        }
+      ]
+    },
+    {
+      "id": "rough_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "roughness"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "metal_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "metallic"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "opacity_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "opacity"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "emis_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "emissiveColor"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "master",
+      "type": "PBRMasterNode",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "albedo",
+          "name": "Albedo",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "opacity",
+          "name": "Opacity",
+          "dataType": "f32"
+        },
+        {
+          "id": "normal",
+          "name": "Normal",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "emission",
+          "name": "Emission",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "roughness_factor",
+          "name": "Roughness F",
+          "dataType": "f32"
+        },
+        {
+          "id": "metallic_factor",
+          "name": "Metallic F",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": []
+    }
+  ],
+  "connections": [
+    {
+      "fromNodeId": "get_pos",
+      "fromSocketId": "out",
+      "toNodeId": "split_local",
+      "toSocketId": "in"
+    },
+    {
+      "fromNodeId": "get_inst_pos",
+      "fromSocketId": "out",
+      "toNodeId": "split_inst",
+      "toSocketId": "in"
+    },
+    {
+      "fromNodeId": "split_inst",
+      "fromSocketId": "x",
+      "toNodeId": "mul_ix",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "c_freq_x",
+      "fromSocketId": "out",
+      "toNodeId": "mul_ix",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "split_inst",
+      "fromSocketId": "z",
+      "toNodeId": "mul_iz",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "c_freq_z",
+      "fromSocketId": "out",
+      "toNodeId": "mul_iz",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "mul_ix",
+      "fromSocketId": "out",
+      "toNodeId": "add_travel",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "mul_iz",
+      "fromSocketId": "out",
+      "toNodeId": "add_travel",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "time",
+      "fromSocketId": "out",
+      "toNodeId": "mul_time",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "c_speed",
+      "fromSocketId": "out",
+      "toNodeId": "mul_time",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "add_travel",
+      "fromSocketId": "out",
+      "toNodeId": "sub_phase",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "mul_time",
+      "fromSocketId": "out",
+      "toNodeId": "sub_phase",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "sub_phase",
+      "fromSocketId": "out",
+      "toNodeId": "sin_wave",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "split_inst",
+      "fromSocketId": "x",
+      "toNodeId": "mul_gx",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "c_gust_x",
+      "fromSocketId": "out",
+      "toNodeId": "mul_gx",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "split_inst",
+      "fromSocketId": "z",
+      "toNodeId": "mul_gz",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "c_gust_z",
+      "fromSocketId": "out",
+      "toNodeId": "mul_gz",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "mul_gx",
+      "fromSocketId": "out",
+      "toNodeId": "add_gtravel",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "mul_gz",
+      "fromSocketId": "out",
+      "toNodeId": "add_gtravel",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "time",
+      "fromSocketId": "out",
+      "toNodeId": "mul_gtime",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "c_gust_speed",
+      "fromSocketId": "out",
+      "toNodeId": "mul_gtime",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "add_gtravel",
+      "fromSocketId": "out",
+      "toNodeId": "sub_gphase",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "mul_gtime",
+      "fromSocketId": "out",
+      "toNodeId": "sub_gphase",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "sub_gphase",
+      "fromSocketId": "out",
+      "toNodeId": "add_goffset",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "c_gust_phase",
+      "fromSocketId": "out",
+      "toNodeId": "add_goffset",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "add_goffset",
+      "fromSocketId": "out",
+      "toNodeId": "sin_gust",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "sin_wave",
+      "fromSocketId": "out",
+      "toNodeId": "mul_wave",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "c_wave_w",
+      "fromSocketId": "out",
+      "toNodeId": "mul_wave",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "sin_gust",
+      "fromSocketId": "out",
+      "toNodeId": "mul_gust",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "c_gust_w",
+      "fromSocketId": "out",
+      "toNodeId": "mul_gust",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "mul_wave",
+      "fromSocketId": "out",
+      "toNodeId": "add_sway",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "mul_gust",
+      "fromSocketId": "out",
+      "toNodeId": "add_sway",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "split_local",
+      "fromSocketId": "y",
+      "toNodeId": "mul_bend",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "split_local",
+      "fromSocketId": "y",
+      "toNodeId": "mul_bend",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "add_sway",
+      "fromSocketId": "out",
+      "toNodeId": "mul_tip",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "mul_bend",
+      "fromSocketId": "out",
+      "toNodeId": "mul_tip",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "mul_tip",
+      "fromSocketId": "out",
+      "toNodeId": "mul_amp",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "wind_strength",
+      "fromSocketId": "out",
+      "toNodeId": "mul_amp",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "mul_amp",
+      "fromSocketId": "out",
+      "toNodeId": "mul_off_x",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "c_dir_x",
+      "fromSocketId": "out",
+      "toNodeId": "mul_off_x",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "mul_amp",
+      "fromSocketId": "out",
+      "toNodeId": "mul_off_z",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "c_dir_z",
+      "fromSocketId": "out",
+      "toNodeId": "mul_off_z",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "split_local",
+      "fromSocketId": "x",
+      "toNodeId": "add_x",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "mul_off_x",
+      "fromSocketId": "out",
+      "toNodeId": "add_x",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "split_local",
+      "fromSocketId": "z",
+      "toNodeId": "add_z",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "mul_off_z",
+      "fromSocketId": "out",
+      "toNodeId": "add_z",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "get_inst_pos",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "inst"
+    },
+    {
+      "fromNodeId": "split_local",
+      "fromSocketId": "y",
+      "toNodeId": "trample_fn",
+      "toSocketId": "blade_y"
+    },
+    {
+      "fromNodeId": "trampler0",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t0"
+    },
+    {
+      "fromNodeId": "trampler1",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t1"
+    },
+    {
+      "fromNodeId": "trampler2",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t2"
+    },
+    {
+      "fromNodeId": "trampler3",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t3"
+    },
+    {
+      "fromNodeId": "trampler4",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t4"
+    },
+    {
+      "fromNodeId": "trampler5",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t5"
+    },
+    {
+      "fromNodeId": "trampler6",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t6"
+    },
+    {
+      "fromNodeId": "trampler7",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t7"
+    },
+    {
+      "fromNodeId": "trampler8",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t8"
+    },
+    {
+      "fromNodeId": "trampler9",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t9"
+    },
+    {
+      "fromNodeId": "trampler10",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t10"
+    },
+    {
+      "fromNodeId": "trampler11",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t11"
+    },
+    {
+      "fromNodeId": "trample_fn",
+      "fromSocketId": "out",
+      "toNodeId": "split_trample",
+      "toSocketId": "in"
+    },
+    {
+      "fromNodeId": "add_x",
+      "fromSocketId": "out",
+      "toNodeId": "add_trample_x",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "split_trample",
+      "fromSocketId": "x",
+      "toNodeId": "add_trample_x",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "add_z",
+      "fromSocketId": "out",
+      "toNodeId": "add_trample_z",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "split_trample",
+      "fromSocketId": "z",
+      "toNodeId": "add_trample_z",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "add_trample_x",
+      "fromSocketId": "out",
+      "toNodeId": "combine_pos",
+      "toSocketId": "x"
+    },
+    {
+      "fromNodeId": "split_local",
+      "fromSocketId": "y",
+      "toNodeId": "add_trample_y",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "split_trample",
+      "fromSocketId": "y",
+      "toNodeId": "add_trample_y",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "add_trample_y",
+      "fromSocketId": "out",
+      "toNodeId": "combine_pos",
+      "toSocketId": "y"
+    },
+    {
+      "fromNodeId": "add_trample_z",
+      "fromSocketId": "out",
+      "toNodeId": "combine_pos",
+      "toSocketId": "z"
+    },
+    {
+      "fromNodeId": "combine_pos",
+      "fromSocketId": "out",
+      "toNodeId": "v_master",
+      "toSocketId": "position"
+    },
+    {
+      "fromNodeId": "world_pos",
+      "fromSocketId": "pos",
+      "toNodeId": "ground_fn",
+      "toSocketId": "pos"
+    },
+    {
+      "fromNodeId": "wet_prop",
+      "fromSocketId": "out",
+      "toNodeId": "ground_fn",
+      "toSocketId": "wet"
+    },
+    {
+      "fromNodeId": "season_prop",
+      "fromSocketId": "out",
+      "toNodeId": "ground_fn",
+      "toSocketId": "season"
+    },
+    {
+      "fromNodeId": "world_pos",
+      "fromSocketId": "pos",
+      "toNodeId": "wear_uv_fn",
+      "toSocketId": "pos"
+    },
+    {
+      "fromNodeId": "path_mask_prop",
+      "fromSocketId": "out",
+      "toNodeId": "path_mask_sample",
+      "toSocketId": "texture"
+    },
+    {
+      "fromNodeId": "wear_uv_fn",
+      "fromSocketId": "out",
+      "toNodeId": "path_mask_sample",
+      "toSocketId": "uv"
+    },
+    {
+      "fromNodeId": "path_mask_sample",
+      "fromSocketId": "rgba",
+      "toNodeId": "split_wear",
+      "toSocketId": "in"
+    },
+    {
+      "fromNodeId": "split_wear",
+      "fromSocketId": "r",
+      "toNodeId": "ground_fn",
+      "toSocketId": "wear"
+    },
+    {
+      "fromNodeId": "world_pos",
+      "fromSocketId": "pos",
+      "toNodeId": "split_world",
+      "toSocketId": "in"
+    },
+    {
+      "fromNodeId": "split_world",
+      "fromSocketId": "x",
+      "toNodeId": "add_eps_x",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "c_eps",
+      "fromSocketId": "out",
+      "toNodeId": "add_eps_x",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "split_world",
+      "fromSocketId": "z",
+      "toNodeId": "add_eps_z",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "c_eps",
+      "fromSocketId": "out",
+      "toNodeId": "add_eps_z",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "add_eps_x",
+      "fromSocketId": "out",
+      "toNodeId": "pos_x",
+      "toSocketId": "x"
+    },
+    {
+      "fromNodeId": "split_world",
+      "fromSocketId": "y",
+      "toNodeId": "pos_x",
+      "toSocketId": "y"
+    },
+    {
+      "fromNodeId": "split_world",
+      "fromSocketId": "z",
+      "toNodeId": "pos_x",
+      "toSocketId": "z"
+    },
+    {
+      "fromNodeId": "split_world",
+      "fromSocketId": "x",
+      "toNodeId": "pos_z",
+      "toSocketId": "x"
+    },
+    {
+      "fromNodeId": "split_world",
+      "fromSocketId": "y",
+      "toNodeId": "pos_z",
+      "toSocketId": "y"
+    },
+    {
+      "fromNodeId": "add_eps_z",
+      "fromSocketId": "out",
+      "toNodeId": "pos_z",
+      "toSocketId": "z"
+    },
+    {
+      "fromNodeId": "pos_x",
+      "fromSocketId": "out",
+      "toNodeId": "wear_uv_x_fn",
+      "toSocketId": "pos"
+    },
+    {
+      "fromNodeId": "pos_z",
+      "fromSocketId": "out",
+      "toNodeId": "wear_uv_z_fn",
+      "toSocketId": "pos"
+    },
+    {
+      "fromNodeId": "path_mask_prop",
+      "fromSocketId": "out",
+      "toNodeId": "path_mask_sample_x",
+      "toSocketId": "texture"
+    },
+    {
+      "fromNodeId": "wear_uv_x_fn",
+      "fromSocketId": "out",
+      "toNodeId": "path_mask_sample_x",
+      "toSocketId": "uv"
+    },
+    {
+      "fromNodeId": "path_mask_prop",
+      "fromSocketId": "out",
+      "toNodeId": "path_mask_sample_z",
+      "toSocketId": "texture"
+    },
+    {
+      "fromNodeId": "wear_uv_z_fn",
+      "fromSocketId": "out",
+      "toNodeId": "path_mask_sample_z",
+      "toSocketId": "uv"
+    },
+    {
+      "fromNodeId": "path_mask_sample_x",
+      "fromSocketId": "rgba",
+      "toNodeId": "split_wear_x",
+      "toSocketId": "in"
+    },
+    {
+      "fromNodeId": "path_mask_sample_z",
+      "fromSocketId": "rgba",
+      "toNodeId": "split_wear_z",
+      "toSocketId": "in"
+    },
+    {
+      "fromNodeId": "world_pos",
+      "fromSocketId": "pos",
+      "toNodeId": "ground_n_fn",
+      "toSocketId": "pos"
+    },
+    {
+      "fromNodeId": "world_normal",
+      "fromSocketId": "norm",
+      "toNodeId": "ground_n_fn",
+      "toSocketId": "base"
+    },
+    {
+      "fromNodeId": "split_wear",
+      "fromSocketId": "r",
+      "toNodeId": "ground_n_fn",
+      "toSocketId": "wear"
+    },
+    {
+      "fromNodeId": "split_wear_x",
+      "fromSocketId": "r",
+      "toNodeId": "ground_n_fn",
+      "toSocketId": "wear_x"
+    },
+    {
+      "fromNodeId": "split_wear_z",
+      "fromSocketId": "r",
+      "toNodeId": "ground_n_fn",
+      "toSocketId": "wear_z"
+    },
+    {
+      "fromNodeId": "ground_fn",
+      "fromSocketId": "out",
+      "toNodeId": "heat_albedo_fn",
+      "toSocketId": "ground"
+    },
+    {
+      "fromNodeId": "world_pos",
+      "fromSocketId": "pos",
+      "toNodeId": "heat_albedo_fn",
+      "toSocketId": "pos"
+    },
+    {
+      "fromNodeId": "heat_zone_prop",
+      "fromSocketId": "out",
+      "toNodeId": "heat_albedo_fn",
+      "toSocketId": "zone"
+    },
+    {
+      "fromNodeId": "heat_time",
+      "fromSocketId": "out",
+      "toNodeId": "heat_albedo_fn",
+      "toSocketId": "time"
+    },
+    {
+      "fromNodeId": "heat_albedo_fn",
+      "fromSocketId": "out",
+      "toNodeId": "master",
+      "toSocketId": "albedo"
+    },
+    {
+      "fromNodeId": "ground_n_fn",
+      "fromSocketId": "out",
+      "toNodeId": "master",
+      "toSocketId": "normal"
+    },
+    {
+      "fromNodeId": "opacity_prop",
+      "fromSocketId": "out",
+      "toNodeId": "master",
+      "toSocketId": "opacity"
+    },
+    {
+      "fromNodeId": "emis_prop",
+      "fromSocketId": "out",
+      "toNodeId": "heat_glow_fn",
+      "toSocketId": "base"
+    },
+    {
+      "fromNodeId": "world_pos",
+      "fromSocketId": "pos",
+      "toNodeId": "heat_glow_fn",
+      "toSocketId": "pos"
+    },
+    {
+      "fromNodeId": "heat_zone_prop",
+      "fromSocketId": "out",
+      "toNodeId": "heat_glow_fn",
+      "toSocketId": "zone"
+    },
+    {
+      "fromNodeId": "heat_time",
+      "fromSocketId": "out",
+      "toNodeId": "heat_glow_fn",
+      "toSocketId": "time"
+    },
+    {
+      "fromNodeId": "heat_glow_fn",
+      "fromSocketId": "out",
+      "toNodeId": "master",
+      "toSocketId": "emission"
+    },
+    {
+      "fromNodeId": "rough_prop",
+      "fromSocketId": "out",
+      "toNodeId": "master",
+      "toSocketId": "roughness_factor"
+    },
+    {
+      "fromNodeId": "metal_prop",
+      "fromSocketId": "out",
+      "toNodeId": "master",
+      "toSocketId": "metallic_factor"
+    },
+    {
+      "fromNodeId": "patch_fields_prop",
+      "fromSocketId": "out",
+      "toNodeId": "ground_fn",
+      "toSocketId": "patch_fields"
+    },
+    {
+      "fromNodeId": "place_fields_prop",
+      "fromSocketId": "out",
+      "toNodeId": "ground_fn",
+      "toSocketId": "place_fields"
+    },
+    {
+      "fromNodeId": "patch_fields_prop",
+      "fromSocketId": "out",
+      "toNodeId": "ground_n_fn",
+      "toSocketId": "patch_fields"
+    },
+    {
+      "fromNodeId": "place_fields_prop",
+      "fromSocketId": "out",
+      "toNodeId": "ground_n_fn",
+      "toSocketId": "place_fields"
+    }
+  ]
+}

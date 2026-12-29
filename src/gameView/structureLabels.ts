@@ -1,0 +1,13 @@
+type StructureLabel = { name: string; icon: string; height: number };
+
+const STRUCTURE_LABELS: Record<string, StructureLabel> = {
+  hut: { name: 'Hutte', icon: 'house', height: 2.8 },
+  campfire: { name: 'Feu de camp', icon: 'flame-kindling', height: 0.9 },
+  well: { name: 'Puits', icon: 'droplets', height: 2.4 },
+  dryer: { name: 'Séchoir', icon: 'wind', height: 2 },
+  warehouse: { name: 'Entrepôt', icon: 'warehouse', height: 3.1 },
+};
+
+export function structureLabel(kind: string): StructureLabel {
+  return STRUCTURE_LABELS[kind] ?? { name: kind, icon: 'hammer', height: 2.6 };
+}
