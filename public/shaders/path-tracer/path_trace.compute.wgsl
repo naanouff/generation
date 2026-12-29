@@ -57,11 +57,11 @@ struct PathTracerInstance {
     _pad: u32,
 }
 
-/** One material record (80 bytes, must match CPU PATH_TRACER_MATERIAL_FLOATS / PATH_TRACER_MATERIAL_FIELD). */
+/** One material record (208 bytes, must match CPU PATH_TRACER_MATERIAL_FLOATS / PATH_TRACER_MATERIAL_FIELD). */
 struct PathTracerMaterial {
     /** x texSlot (255 = none), y bsdfKind, z envSlot, w alpha (0 opaque, >0 mask cutoff, <0 blend) */
     header: vec4<f32>,
-    /** x specularFactor, yzw specularColor */
+    /** x specularFactor, yzw specularColor (OpenPBR: specular_weight + specular_color / F82) */
     specular: vec4<f32>,
     /** x transmission, y opacity, z ior, w dispersion */
     transmission: vec4<f32>,
@@ -69,6 +69,22 @@ struct PathTracerMaterial {
     attenuation: vec4<f32>,
     /** x clearcoat, y clearcoatRoughness, z catcherReflect, w shadowCatcherCutoff */
     extra: vec4<f32>,
+    /** OpenPBR: x base_weight, y base_diffuse_roughness, z specular_roughness_anisotropy, w tangent_rotation */
+    openpbrBase: vec4<f32>,
+    /** OpenPBR: xyz coat_color, w coat_ior */
+    openpbrCoat: vec4<f32>,
+    /** OpenPBR: x coat_darkening, y coat_roughness_anisotropy, z thin_walled, w thin_film_weight */
+    openpbrCoatExt: vec4<f32>,
+    /** OpenPBR: x thin_film_thickness_nm, y thin_film_ior, z fuzz_weight, w fuzz_roughness */
+    openpbrThinFilmFuzz: vec4<f32>,
+    /** OpenPBR: xyz fuzz_color, w subsurface_weight */
+    openpbrFuzzColor: vec4<f32>,
+    /** OpenPBR: xyz subsurface_color, w subsurface_radius */
+    openpbrSubsurface: vec4<f32>,
+    /** OpenPBR: xyz subsurface_radius_scale, w subsurface_scatter_anisotropy */
+    openpbrSubsurfaceExt: vec4<f32>,
+    /** OpenPBR: xyz transmission_scatter, w transmission_scatter_anisotropy */
+    openpbrTransScatter: vec4<f32>,
 }
 
 @group(0) @binding(0) var<uniform> frame: FrameUniforms;
@@ -527,8 +543,12 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
             roughness = mr.y;
         }
         let emissive = eval_surface_emissive(matSlot, hitBu, hitBv, uvs, uvs1, emit0);
-        let baseColor = eval_surface_albedo(matSlot, hitBu, hitBv, uvs, baseF);
+        var baseColor = eval_surface_albedo(matSlot, hitBu, hitBv, uvs, baseF);
         let bsdfKind = u32(hitMat.header.y + 0.5);
+        // OpenPBR: triangle factors are raw; apply base_weight here (maps stay unbaked).
+        if (bsdfKind == BSDF_OPENPBR) {
+            baseColor *= hitMat.openpbrBase.x;
+        }
         if (bsdfKind == BSDF_UNLIT) {
             if ((featureFlags & FLAG_UNLIT_AS_DIFFUSE) == 0u) {
                 if (bounce == 0u) {
@@ -598,7 +618,11 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
         let transmission = material_transmission_opacity(hitMat).x;
         let rSel = rand2(globalPixel, frameIdx * 131u + bounce * 9u + 17u);
         if (material_is_dielectric(hitMat, metallic) && rSel.x < transmission) {
-            if (!frontFace) {
+            // OpenPBR thin-walled: no volume path / Beer–Lambert (entry≈exit).
+            let openPbrThinWalled =
+                bsdfKind == BSDF_OPENPBR && hitMat.openpbrCoatExt.z > 0.5;
+            var volumeHitDist = hitDist;
+            if (!frontFace && !openPbrThinWalled) {
                 throughput *= beer_lambert(hitMat.attenuation.xyz, hitMat.attenuation.w, hitDist);
             }
             var ior = max(hitMat.transmission.z, 1.0);
@@ -639,7 +663,28 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
                 let ll = smith_lambda(max(abs(dot(N, dielDir)), 1e-4), aD);
                 throughput *= (1.0 + lv) / (1.0 + lv + ll);
             }
-            currentRd = normalize(dielDir);
+            dielDir = normalize(dielDir);
+            // OpenPBR transmission_scatter: single HG event along the chord (honey / ketchup volume).
+            if (
+                !frontFace &&
+                bsdfKind == BSDF_OPENPBR &&
+                !openPbrThinWalled &&
+                !PREVIEW_MODE
+            ) {
+                let uSc = rand2(globalPixel, frameIdx * 307u + bounce * 41u + 11u);
+                let scEvt = openpbr_volume_scatter_event(
+                    dielDir,
+                    hitMat.openpbrTransScatter.xyz,
+                    hitMat.openpbrTransScatter.w,
+                    volumeHitDist,
+                    uSc
+                );
+                if (scEvt.w > 0.5) {
+                    dielDir = scEvt.xyz;
+                    throughput *= openpbr_volume_scatter_albedo(hitMat.openpbrTransScatter.xyz);
+                }
+            }
+            currentRd = dielDir;
             carryPdf = false;
             continue;
         }
@@ -649,7 +694,10 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
         let safeCcRough = max(hitMat.extra.y, 0.04);
         let dielectricF0 = dielectric_f0_specular_ext(hitMat);
         let F0 = pbr_f0(baseColor, metallic, dielectricF0);
-        let F90 = pbr_f90(hitMat, metallic);
+        var F90 = pbr_f90(hitMat, metallic);
+        if (bsdfKind == BSDF_OPENPBR) {
+            F90 = openpbr_adjust_f90(hitMat, metallic, F0, F90);
+        }
         let V = normalize(-currentRd);
 
         // GI bounces already darken occluded points. The extra AO rays only stand in when GI is off.
@@ -694,8 +742,8 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
                         L = sample_cone_around(L, sunAngularRadius, globalPixel, frameIdx * 401u + bounce * 7u);
                         let vis0 = shadow_transmittance(shadowOrigin, L, count, useBvh, useTlas, bvhRoot, bvhNodeCount, sceneFlags, lightT);
                         let vis1 = shadow_transmittance(shadowOrigin, L2, count, useBvh, useTlas, bvhRoot, bvhNodeCount, sceneFlags, lightT);
-                        let f0 = layered_opaque_f_cos(N, V, L, F0, F90, baseColor, metallic, safeRough, clearcoat, safeCcRough);
-                        let f1 = layered_opaque_f_cos(N, V, L2, F0, F90, baseColor, metallic, safeRough, clearcoat, safeCcRough);
+                        let f0 = shade_opaque_f_cos(hitMat, bsdfKind, N, V, L, F0, F90, baseColor, metallic, safeRough, clearcoat, safeCcRough);
+                        let f1 = shade_opaque_f_cos(hitMat, bsdfKind, N, V, L2, F0, F90, baseColor, metallic, safeRough, clearcoat, safeCcRough);
                         direct += 0.5 * (f0 * vis0 + f1 * vis1) * lightRadiance;
                         sawDirectional = true;
                         continue;
@@ -727,7 +775,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
                 lightRadiance *= att;
                 lightT = dist - 0.004;
             }
-            let fLit = layered_opaque_f_cos(N, V, L, F0, F90, baseColor, metallic, safeRough, clearcoat, safeCcRough);
+            let fLit = shade_opaque_f_cos(hitMat, bsdfKind, N, V, L, F0, F90, baseColor, metallic, safeRough, clearcoat, safeCcRough);
             if (shadowsOn != 0u) {
                 let vis = shadow_transmittance(shadowOrigin, L, count, useBvh, useTlas, bvhRoot, bvhNodeCount, sceneFlags, lightT);
                 direct += fLit * vis * lightRadiance;
@@ -740,16 +788,22 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
             let envRand = rand2(globalPixel, frameIdx * 307u + bounce * 19u + 9u);
             let envSamp = sample_env(pathEnv, envRand.x, envRand.y);
             if (envSamp.pdf > 1e-6 && dot(N, envSamp.dir) > 0.0) {
-                let pdfB = layered_bsdf_mixture_pdf(
-                    N, V, envSamp.dir, safeRough, safeCcRough, lobeProbs.x, lobeProbs.y, lobeProbs.z
+                let pdfB = select(
+                    layered_bsdf_mixture_pdf(
+                        N, V, envSamp.dir, safeRough, safeCcRough, lobeProbs.x, lobeProbs.y, lobeProbs.z
+                    ),
+                    openpbr_bsdf_mixture_pdf(
+                        hitMat, N, V, envSamp.dir, safeRough, safeCcRough, lobeProbs.x, lobeProbs.y, lobeProbs.z
+                    ),
+                    bsdfKind == BSDF_OPENPBR
                 );
                 let mis = envSamp.pdf / max(envSamp.pdf + pdfB, 1e-6);
                 var envVis = vec3<f32>(1.0);
                 if (shadowsOn != 0u) {
                     envVis = shadow_transmittance(shadowOrigin, envSamp.dir, count, useBvh, useTlas, bvhRoot, bvhNodeCount, sceneFlags, 1e10);
                 }
-                direct += layered_opaque_f_cos(
-                    N, V, envSamp.dir, F0, F90, baseColor, metallic, safeRough, clearcoat, safeCcRough
+                direct += shade_opaque_f_cos(
+                    hitMat, bsdfKind, N, V, envSamp.dir, F0, F90, baseColor, metallic, safeRough, clearcoat, safeCcRough
                 ) * env_equirect(pathEnv, envSamp.dir) * envVis * mis / envSamp.pdf;
             }
             let softCount = min(u32(pathTracerEnv[3]), 4u);
@@ -776,16 +830,16 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
                     softVis = shadow_transmittance(shadowOrigin, Ls, count, useBvh, useTlas, bvhRoot, bvhNodeCount, sceneFlags, 1e10);
                 }
                 let softLi = pathTracerEnv[sb + 3u] * vec3<f32>(pathTracerEnv[sb + 4u], pathTracerEnv[sb + 5u], pathTracerEnv[sb + 6u]) * mask;
-                direct += layered_opaque_f_cos(
-                    N, V, Ls, F0, F90, baseColor, metallic, safeRough, clearcoat, safeCcRough
+                direct += shade_opaque_f_cos(
+                    hitMat, bsdfKind, N, V, Ls, F0, F90, baseColor, metallic, safeRough, clearcoat, safeCcRough
                 ) * softLi * softVis * omega;
             }
         } else if (env_layer_count() == 0u && (featureFlags & FLAG_ENV_CUBEMAP) != 0u) {
             let envDir = cosine_sample_hemisphere(N, globalPixel, bounce * 31u + 13u, frameIdx);
             let pdfEnv = max(dot(N, envDir), 0.0) / PI;
             if (pdfEnv > 1e-6) {
-                let fEnv = layered_opaque_f_cos(
-                    N, V, envDir, F0, F90, baseColor, metallic, safeRough, clearcoat, safeCcRough
+                let fEnv = shade_opaque_f_cos(
+                    hitMat, bsdfKind, N, V, envDir, F0, F90, baseColor, metallic, safeRough, clearcoat, safeCcRough
                 );
                 if (PREVIEW_MODE) {
                     direct += fEnv * env_sample(envDir, envIblIntensity) / pdfEnv;
@@ -796,8 +850,14 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
                     }
                     var mis = 1.0;
                     if (enableGI != 0u) {
-                        let pdfB = layered_bsdf_mixture_pdf(
-                            N, V, envDir, safeRough, safeCcRough, lobeProbs.x, lobeProbs.y, lobeProbs.z
+                        let pdfB = select(
+                            layered_bsdf_mixture_pdf(
+                                N, V, envDir, safeRough, safeCcRough, lobeProbs.x, lobeProbs.y, lobeProbs.z
+                            ),
+                            openpbr_bsdf_mixture_pdf(
+                                hitMat, N, V, envDir, safeRough, safeCcRough, lobeProbs.x, lobeProbs.y, lobeProbs.z
+                            ),
+                            bsdfKind == BSDF_OPENPBR
                         );
                         mis = mis_balance_power(pdfEnv, pdfB);
                     }
@@ -832,7 +892,11 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
         } else if (enableReflection != 0u && rnd.x < lobeProbs.x + lobeProbs.y) {
             if (glossyCount >= glossyLimit || opaqueCount >= opaqueLimit) { break; }
             glossyCount += 1u;
-            if ((featureFlags & FLAG_GGX_REFLECTION) != 0u) {
+            if (bsdfKind == BSDF_OPENPBR) {
+                newDir = openpbr_sample_specular(
+                    hitMat, N, V, safeRough, globalPixel, frameIdx + bounce * 19u
+                );
+            } else if ((featureFlags & FLAG_GGX_REFLECTION) != 0u) {
                 newDir = sample_reflect_ggx(N, V, safeRough, globalPixel, frameIdx + bounce * 19u);
             } else {
                 let R = normalize(reflect(-currentRd, N));
@@ -847,15 +911,40 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
             diffuseCount += 1u;
             newDir = cosine_sample_hemisphere(N, globalPixel, bounce, frameIdx);
         }
-        let pdfMix = layered_bsdf_mixture_pdf(
-            N, V, newDir, safeRough, safeCcRough, lobeProbs.x, lobeProbs.y, lobeProbs.z
+        let pdfMix = select(
+            layered_bsdf_mixture_pdf(
+                N, V, newDir, safeRough, safeCcRough, lobeProbs.x, lobeProbs.y, lobeProbs.z
+            ),
+            openpbr_bsdf_mixture_pdf(
+                hitMat, N, V, newDir, safeRough, safeCcRough, lobeProbs.x, lobeProbs.y, lobeProbs.z
+            ),
+            bsdfKind == BSDF_OPENPBR
         );
         if (dot(N, newDir) <= 0.0 || pdfMix <= 1e-6) { break; }
-        let fTotalCos = layered_opaque_f_cos(
-            N, V, newDir, F0, F90, baseColor, metallic, safeRough, clearcoat, safeCcRough
+        let fTotalCos = shade_opaque_f_cos(
+            hitMat, bsdfKind, N, V, newDir, F0, F90, baseColor, metallic, safeRough, clearcoat, safeCcRough
         );
         throughput *= min(fTotalCos / pdfMix, vec3<f32>(16.0));
-        currentRo = hitPos + N * surface_bias(length(hitPos));
+        // OpenPBR SSS single-scatter preview: offset into the volume on diffuse exits.
+        var nextOrigin = hitPos + N * surface_bias(length(hitPos));
+        if (bsdfKind == BSDF_OPENPBR && rnd.x >= lobeProbs.x + lobeProbs.y) {
+            let sssW = clamp(hitMat.openpbrFuzzColor.w, 0.0, 1.0);
+            let thinW = hitMat.openpbrCoatExt.z > 0.5;
+            if (sssW > 1e-3 && !thinW && !PREVIEW_MODE) {
+                let radius = max(hitMat.openpbrSubsurface.w, 1e-3);
+                let uSss = rand2(globalPixel, frameIdx * 411u + bounce * 31u + 9u);
+                let depth = -log(max(1.0 - uSss.x * sssW, 1e-4)) * radius * 0.35;
+                nextOrigin = hitPos - N * min(depth, radius);
+                let scale = hitMat.openpbrSubsurfaceExt.xyz;
+                let sigma = 1.0 / max(radius * scale, vec3<f32>(1e-3));
+                throughput *= mix(
+                    vec3<f32>(1.0),
+                    hitMat.openpbrSubsurface.xyz * exp(-sigma * depth),
+                    sssW
+                );
+            }
+        }
+        currentRo = nextOrigin;
         currentRd = newDir;
         carryPdf = true;
         carryN = N;

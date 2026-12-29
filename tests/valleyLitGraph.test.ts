@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import valleyIdleGraph from '../public/graphs/ValleyIdleGraph.json';
 import valleyLitGraph from '../public/graphs/ValleyLitGraph.json';
 import { CAMERA } from '../src/mocup/camera';
 import {
   applyValleyShadowCascades,
+  optionalValleyPasses,
   VALLEY_CSM,
+  VALLEY_IDLE_GRAPH_PATH,
   VALLEY_LIT_GRAPH_PATH,
 } from '../src/mocup/renderGraph';
 import { VALLEY_WORLD_SIZE } from '../src/mocup/blockout/valleyGraph';
@@ -20,6 +23,44 @@ describe('valley lit graph', () => {
     expect(passNames.indexOf('04b_HBAO')).toBeGreaterThan(passNames.indexOf('03_Skybox'));
     expect(passNames.indexOf('04_Transparents')).toBeGreaterThan(passNames.indexOf('04d_HBAO_Apply'));
     expect(passNames.indexOf('05_ToneMapping')).toBeGreaterThan(passNames.indexOf('04_Transparents'));
+  });
+
+  it('computes occlusion and fog at half resolution', () => {
+    for (const name of ['hbaoRaw', 'hbaoBlurred', 'fogLight']) {
+      const resource = valleyLitGraph.resources.find((item) => item.name === name);
+      expect([resource?.width, resource?.height]).toEqual([0.5, 0.5]);
+    }
+  });
+
+  it('draws the ground after the grass that hides it', () => {
+    const passNames = valleyLitGraph.passes.map((pass) => pass.name);
+    const ground = valleyLitGraph.passes.find((pass) => pass.name === '02a_Ground');
+
+    expect(passNames.indexOf('02a_Ground')).toBe(passNames.indexOf('02_Opaques') + 1);
+    expect(ground?.queueTags).toEqual(['ground']);
+    expect(ground?.colorLoadOp).toBe('load');
+    expect(ground?.depthLoadOp).toBe('load');
+  });
+
+  it('skips fog and outline passes when they would show nothing', () => {
+    const idle = optionalValleyPasses({ fog: false, outline: false });
+    const names = valleyLitGraph.passes.map((pass) => pass.name);
+
+    for (const name of Object.keys(idle)) expect(names).toContain(name);
+    expect(Object.values(idle)).not.toContain(true);
+    expect(Object.values(optionalValleyPasses({ fog: true, outline: true }))).not.toContain(false);
+    expect(optionalValleyPasses({ fog: true, outline: false })).toMatchObject({
+      '04e_Fog': true,
+      '04f_FogApply': true,
+      '06_HoverMask': false,
+    });
+  });
+
+  it('hands the scene over untouched when an optional pass is off', () => {
+    const firstInput = (name: string) => valleyLitGraph.passes.find((pass) => pass.name === name)?.inputs[0];
+
+    expect(firstInput('04f_FogApply')).toBe('aoSceneColor');
+    expect(firstInput('06b_Outline')).toBe('ldrBuffer');
   });
 
   it('projects puddle decals after opaques, using scene depth and normals', () => {
@@ -53,6 +94,41 @@ describe('valley lit graph', () => {
     expect(VALLEY_CSM.cascadeSplits[2]).toBeGreaterThan(CAMERA.maxDistance + VALLEY_WORLD_SIZE / 2);
     expect(VALLEY_CSM.cascadeSplits[0]).toBeLessThan(VALLEY_CSM.cascadeSplits[1]);
     expect(VALLEY_CSM.cascadeSplits[1]).toBeLessThan(VALLEY_CSM.cascadeSplits[2]);
+  });
+
+  it('draws hover and selection from object masks in a single pass', () => {
+    const pass = (name: string) => valleyLitGraph.passes.find((item) => item.name === name);
+    const passNames = valleyLitGraph.passes.map((item) => item.name);
+
+    expect(passNames.indexOf('06_HoverMask')).toBeGreaterThan(passNames.indexOf('05_ToneMapping'));
+    expect(passNames.indexOf('06_HoverMask')).toBeGreaterThan(passNames.indexOf('Debug Lines Pass'));
+    expect(passNames.slice(-4)).toEqual(['06_HoverMask', '06_SelectionMask', '06b_Outline', '07_FXAA']);
+    for (const [name, tag, mask] of [
+      ['06_HoverMask', 'hover', 'hoverMask'],
+      ['06_SelectionMask', 'selection', 'selectionMask'],
+    ] as const) {
+      const resource = valleyLitGraph.resources.find((item) => item.name === mask);
+      expect(pass(name)?.queueTags).toEqual([tag]);
+      expect(pass(name)?.inputs).toContain('sceneDepth');
+      expect(pass(name)?.depthCompare).toBe('less-equal');
+      expect(resource).toMatchObject({ format: 'rgba16float', sizeType: 'relative', width: 1, height: 1 });
+    }
+    expect(pass('06b_Outline')?.inputs).toEqual(['ldrBuffer', 'hoverMask', 'selectionMask']);
+    expect(pass('06b_Outline')?.outputs).toEqual(['outlinedLdr']);
+    expect(pass('07_FXAA')?.inputs).toEqual(['outlinedLdr']);
+  });
+
+  it('reserves no intermediate image for the engine view that is never shown', () => {
+    expect(VALLEY_IDLE_GRAPH_PATH).toBe('/graphs/ValleyIdleGraph.json');
+    expect(valleyIdleGraph.resources).toEqual([]);
+    // Without a skybox pass, the engine adds its own, which reserves full size images.
+    expect(valleyIdleGraph.passes.map((pass) => pass.builtInPipeline)).toEqual(['skybox']);
+    expect(valleyIdleGraph.passes[0]?.outputs).toEqual(['FINAL_OUTPUT']);
+  });
+
+  it('reserves only images that a pass uses', () => {
+    const used = new Set(valleyLitGraph.passes.flatMap((pass) => [...pass.inputs, ...pass.outputs]));
+    for (const resource of valleyLitGraph.resources) expect(used).toContain(resource.name);
   });
 
   it('keeps near cascades tight to the camera instead of the full valley box', () => {

@@ -9,12 +9,17 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import { mat4, quat, vec3 } from 'gl-matrix';
+import { ownShare } from '../../gameView/seasonLook';
 import { grassCover } from './grassRelief';
+import { groundWearBlocksGrass, onGrassFreeSpot } from './groundWear';
 import { loadUploadedProp, PROP_GROUND_SINK, type PropModelRef } from './propModels';
 import { VALLEY_ORIGIN, VALLEY_WORLD_SIZE } from './valleyGraph';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
-export const MEADOW_SCATTER_KINDS = ['pebble', 'bush', 'stone', 'flower'] as const;
+/** Étendue d’une touffe de fleurs ou d’un lot de cailloux : elle ne déborde pas sous un ouvrage. */
+const CLUSTER_REACH = 0.35;
+
+export const MEADOW_SCATTER_KINDS = ['pebble', 'flower'] as const;
 export const MEADOW_SCATTER_STRIDE = 36;
 
 export type MeadowScatterKind = (typeof MEADOW_SCATTER_KINDS)[number];
@@ -57,28 +62,10 @@ const SCATTER: ScatterSpec[] = [
     seed: 8.7,
     castShadow: false,
   },
-  {
-    kind: 'stone',
-    model: { id: 'r8-l3', url: '/models/r8-l3-rocher-rive.glb' },
-    spacing: 7.2,
-    keep: 0.5,
-    targetHeight: 0.32,
-    seed: 14.2,
-    castShadow: true,
-  },
-  {
-    kind: 'bush',
-    model: { id: 'r8-v2', url: '/models/r8-v2-buisson.glb' },
-    spacing: 9.4,
-    keep: 0.52,
-    targetHeight: 0.74,
-    seed: 21.6,
-    castShadow: true,
-  },
 ];
 
 export function meadowScatterSways(kind: MeadowScatterKind): boolean {
-  return kind === 'flower' || kind === 'bush';
+  return kind === 'flower';
 }
 
 export function meadowScatterModel(kind: MeadowScatterKind): PropModelRef {
@@ -97,12 +84,20 @@ export function collectMeadowScatter(field: ValleyHeightfield): MeadowScatterIns
   return instances;
 }
 
+export function liveMeadowScatter(
+  placed: readonly MeadowScatterInstance[]
+): MeadowScatterInstance[] {
+  return placed.filter(({ x, z }) => !groundWearBlocksGrass(x, z) && !onGrassFreeSpot(x, z, CLUSTER_REACH));
+}
+
 export type PackedInstancePose = {
   x: number;
   y: number;
   z: number;
   yaw: number;
   scale: number;
+  /** Teinte d’un objet, ou vie d’une plante : vigueur, feuilles, nuance d’automne. */
+  color?: readonly [number, number, number];
 };
 
 export function packMeadowScatterInstances(instances: readonly PackedInstancePose[]): Float32Array {
@@ -124,14 +119,26 @@ export function packMeadowScatterInstances(instances: readonly PackedInstancePos
     const offset = index * MEADOW_SCATTER_STRIDE;
     packed.set(model, offset);
     packed.set(inverse, offset + 16);
-    packed[offset + 32] = 1;
-    packed[offset + 33] = 1;
-    packed[offset + 34] = 1;
+    packed.set(instance.color ?? [1, 1, 1], offset + 32);
     packed[offset + 35] = 1;
   });
 
   return packed;
 }
+
+export type MeadowScatterHandle = {
+  syncWear: () => void;
+  /** Les fleurs se fanent en automne et reviennent au printemps, chacune à son heure. */
+  setBloom: (share: number) => void;
+};
+
+type ScatterBatch = {
+  spec: ScatterSpec;
+  meshHeight: number;
+  minY: number;
+  instanced: InstancedMeshComponent;
+  buffer: GPUBuffer;
+};
 
 export async function spawnMeadowScatter(
   scene: Scene,
@@ -139,7 +146,8 @@ export async function spawnMeadowScatter(
   resourceManager: ResourceManager,
   device: GPUDevice,
   field: ValleyHeightfield
-): Promise<void> {
+): Promise<MeadowScatterHandle> {
+  const batches: ScatterBatch[] = [];
   const placed = collectMeadowScatter(field);
 
   for (const spec of SCATTER) {
@@ -147,22 +155,83 @@ export async function spawnMeadowScatter(
       resourceManager,
       device,
       spec.model,
-      spec.kind === 'flower' || spec.kind === 'bush' ? spec.kind : undefined
+      spec.kind === 'flower' ? spec.kind : undefined
     );
     resourceManager.uploadMesh(loaded.mesh);
     const meshHeight = Math.max(loaded.parsed.max[1] - loaded.parsed.min[1], 1e-5);
-    const instances = placed
-      .filter((instance) => instance.kind === spec.kind)
-      .map((instance) => {
-        const scale = instance.scale * (spec.targetHeight / meshHeight);
-        return {
-          ...instance,
-          y: instance.y - loaded.parsed.min[1] * scale - PROP_GROUND_SINK,
-          scale,
-        };
-      });
-    spawnScatterBatch(scene, world, device, loaded.mesh, loaded.material, instances, spec);
+    const instances = scatterInstances(placed, spec, meshHeight, loaded.parsed.min[1]);
+    batches.push(
+      spawnScatterBatch(
+        scene,
+        world,
+        device,
+        loaded.mesh,
+        loaded.material,
+        instances,
+        spec,
+        meshHeight,
+        loaded.parsed.min[1]
+      )
+    );
   }
+
+  let bloom = 1;
+  const handle: MeadowScatterHandle = {
+    setBloom(share) {
+      if (share === bloom) return;
+      bloom = share;
+      handle.syncWear();
+    },
+    syncWear() {
+      const live = inBloom(liveMeadowScatter(placed), bloom);
+      for (const batch of batches) {
+        const instances = scatterInstances(live, batch.spec, batch.meshHeight, batch.minY).slice(
+          0,
+          Math.floor(batch.buffer.size / (MEADOW_SCATTER_STRIDE * 4))
+        );
+        const packed = packMeadowScatterInstances(instances);
+        if (packed.byteLength > 0) {
+          device.queue.writeBuffer(
+            batch.buffer,
+            0,
+            packed.buffer as ArrayBuffer,
+            packed.byteOffset,
+            packed.byteLength
+          );
+        }
+        batch.instanced.instanceCount = instances.length;
+      }
+    },
+  };
+  return handle;
+}
+
+export function inBloom(placed: readonly MeadowScatterInstance[], bloom: number): MeadowScatterInstance[] {
+  return placed
+    .map((instance) =>
+      instance.kind === 'flower'
+        ? { ...instance, scale: instance.scale * ownShare(bloom, hash(instance.x, instance.z)) }
+        : instance
+    )
+    .filter((instance) => instance.scale > 0);
+}
+
+function scatterInstances(
+  placed: readonly MeadowScatterInstance[],
+  spec: ScatterSpec,
+  meshHeight: number,
+  minY: number
+): MeadowScatterInstance[] {
+  return placed
+    .filter((instance) => instance.kind === spec.kind)
+    .map((instance) => {
+      const scale = instance.scale * (spec.targetHeight / meshHeight);
+      return {
+        ...instance,
+        y: instance.y - minY * scale - PROP_GROUND_SINK,
+        scale,
+      };
+    });
 }
 
 function collectKind(field: ValleyHeightfield, spec: ScatterSpec): MeadowScatterInstance[] {
@@ -199,8 +268,10 @@ function spawnScatterBatch(
   mesh: Mesh,
   material: Material,
   instances: readonly MeadowScatterInstance[],
-  spec: ScatterSpec
-): void {
+  spec: ScatterSpec,
+  meshHeight: number,
+  minY: number
+): ScatterBatch {
   const capacity = Math.max(instances.length, 1);
   const buffer = device.createBuffer({
     label: `MeadowScatter-${spec.kind}`,
@@ -233,6 +304,7 @@ function spawnScatterBatch(
   );
   instanced.castShadow = spec.castShadow;
   world.addComponent(node.entityId, instanced);
+  return { spec, meshHeight, minY, instanced, buffer };
 }
 
 function hash(x: number, z: number): number {

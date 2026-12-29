@@ -5,57 +5,69 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@naanouff/w3dts-core': 0.0.38
+  '@naanouff/w3dts-core': 0.0.39
 
 importers:
 
   .:
     dependencies:
       '@naanouff/w3dts-ai-agents':
-        specifier: 0.0.21
-        version: 0.0.21(@webgpu/types@0.1.74)
-      '@naanouff/w3dts-animation':
-        specifier: 0.0.15
-        version: 0.0.15(gl-matrix@3.4.4)
-      '@naanouff/w3dts-core':
-        specifier: 0.0.38
-        version: 0.0.38(@webgpu/types@0.1.74)
-      '@naanouff/w3dts-input':
         specifier: 0.0.22
-        version: 0.0.22
-      '@naanouff/w3dts-logger':
+        version: 0.0.22(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-animation':
+        specifier: 0.0.16
+        version: 0.0.16(gl-matrix@3.4.4)
+      '@naanouff/w3dts-core':
+        specifier: 0.0.39
+        version: 0.0.39(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-input':
         specifier: 0.0.23
         version: 0.0.23
+      '@naanouff/w3dts-logger':
+        specifier: 0.0.24
+        version: 0.0.24
       '@naanouff/w3dts-navmesh':
-        specifier: 0.0.20
-        version: 0.0.20(@webgpu/types@0.1.74)
+        specifier: 0.0.21
+        version: 0.0.21(@webgpu/types@0.1.74)
       '@naanouff/w3dts-particles':
-        specifier: 0.1.5
-        version: 0.1.5(@webgpu/types@0.1.74)
+        specifier: 0.1.6
+        version: 0.1.6(@webgpu/types@0.1.74)
       '@naanouff/w3dts-terrain':
-        specifier: 0.0.28
-        version: 0.0.28(@webgpu/types@0.1.74)
+        specifier: 0.0.29
+        version: 0.0.29(@webgpu/types@0.1.74)
       fastnoise-lite:
         specifier: ^1.1.1
         version: 1.1.1
       gl-matrix:
         specifier: ^3.4.3
         version: 3.4.4
+      lucide:
+        specifier: ^1.96.0
+        version: 1.96.0
     devDependencies:
+      '@tailwindcss/vite':
+        specifier: ^4.3.5
+        version: 4.3.5(vite@5.4.21(lightningcss@1.33.0))
       '@webgpu/types':
         specifier: ^0.1.60
         version: 0.1.74
+      tailwindcss:
+        specifier: ^4.3.5
+        version: 4.3.5
       typescript:
         specifier: ^5.8.3
         version: 5.9.3
       vite:
         specifier: ^5.4.21
-        version: 5.4.21
+        version: 5.4.21(lightningcss@1.33.0)
       vitest:
         specifier: ^3.2.7
-        version: 3.2.7
+        version: 3.2.7(lightningcss@1.33.0)
 
 packages:
+
+  '@dimforge/rapier3d-compat@0.21.0':
+    resolution: {integrity: sha512-tCl1HPGwOhn5aCQbgqWbOH+Nx/5fnr3IPAnzQuR7zIhC/raqi2yxC6LhvZqjdI2El5hQgY5RDAwDrAjAi2FdPA==}
 
   '@esbuild/aix-ppc64@0.21.5':
     resolution: {integrity: sha512-1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ==}
@@ -195,48 +207,59 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@jridgewell/gen-mapping@0.3.13':
+    resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
+
+  '@jridgewell/remapping@2.3.5':
+    resolution: {integrity: sha512-LI9u/+laYG4Ds1TDKSJW2YPrIlcVYOwi2fUC6xB43lueCjgxV4lffOCZCtYFiH6TNOX+tQKXx97T4IKHbhyHEQ==}
+
+  '@jridgewell/resolve-uri@3.1.3':
+    resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
+    engines: {node: '>=6.0.0'}
+
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
-  '@naanouff/w3dts-ai-agents@0.0.21':
-    resolution: {integrity: sha512-4wb6kypguNNbSNnUZdjWt9kQF4l1JNXw7apX3pnWfdcFfaXG9BGODeq0tqVMhGv/8J7k/LkxRZCmMcB+WhhokA==}
+  '@jridgewell/trace-mapping@0.3.31':
+    resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@naanouff/w3dts-animation@0.0.15':
-    resolution: {integrity: sha512-ynVRco7KfB6MVYIydu96e4xBxLVv+ITbZxHKgcyifUT9FEA7C5uZ6JeZpt+eF1UAvloTyfFT8De637PBC3M88A==}
+  '@naanouff/w3dts-ai-agents@0.0.22':
+    resolution: {integrity: sha512-ihcBp2cFAMHqxGXW4UmCFwA9NTHDbbdSaRbnZBQGdUZZN796UFo8VUfWSnzkGGZdC1/Ty6S6MFS42d6kU5ePoQ==}
+
+  '@naanouff/w3dts-animation@0.0.16':
+    resolution: {integrity: sha512-wcYisCCauQvCkCBoRGu+Xx8G13NKyTuD5Q1WaeW/5ghjzm7O/HaNpZIy93g/qgOsOIs58+6dh8J3OoMWoQMUhQ==}
     peerDependencies:
       gl-matrix: '>=3.0.0'
 
-  '@naanouff/w3dts-core@0.0.38':
-    resolution: {integrity: sha512-X/oVZyYP3qDz487Sq2CDmbhpAgxUD/S1J4rHHs3tfqhflWiom8v23Ldz/QNzBreOxMF5+SxNENoQojreL3EMBw==}
+  '@naanouff/w3dts-core@0.0.39':
+    resolution: {integrity: sha512-pL7x0EQsK0ZoZoqbks/8PM3zJ+kzm4t86tqrZVNoRzHHAHgdfAaFMgEEqM9KrMU68zibOGyRIYjwRQvdzVXCYA==}
+    hasBin: true
     peerDependencies:
       '@webgpu/types': ^0.1.40
 
-  '@naanouff/w3dts-input@0.0.22':
-    resolution: {integrity: sha512-4gmNwRFmOl5pZqmxk5vokTVDFTB6KIhXgsO6ehXw5vLMOr3hqsIyZY79wrPH6MfQDRPPiI2jhqqZ2EUVTR34OQ==}
+  '@naanouff/w3dts-input@0.0.23':
+    resolution: {integrity: sha512-TWGDN1EdDmXu2SZFbOLWEnQ3Tw2XvhLzJIO4h/t5noKEqWp/E5Uk8Uy2AfUT72p8xVdS7TUQFrwIqK1FSNqBqg==}
 
-  '@naanouff/w3dts-loader-hdr@0.0.19':
-    resolution: {integrity: sha512-Fe2Zn9EdzLDELQkxl/FVlyFCrXhc3ivSPW+WxU7jbuQCm+05scJ/dpfpjTJkFi34/t8f9+sAon0iBuAdo9p3nA==}
+  '@naanouff/w3dts-loader-hdr@0.0.20':
+    resolution: {integrity: sha512-Chg82B2qivSu0BVUSuHHeuvuQbuOiSeU/tPJj96mmV9FokXst1cisD4tdrl+Ns+d+jf6Pz6zzi71o0y2AK3BrQ==}
 
-  '@naanouff/w3dts-logger@0.0.22':
-    resolution: {integrity: sha512-wsPpil+D5ATI4Ig1ssbzA7UUux90Edlfzg6xHad0Pcssmjv2gXhbRze8xHX2FLK/pxz8A3tuTK62dECUOYiq0Q==}
+  '@naanouff/w3dts-logger@0.0.24':
+    resolution: {integrity: sha512-nRkcfNaj1Txq8HBBztQSUlqLr7MKOq6dPj2Bf9SsvpMlkdpO3iSaO1dO8u/0VUUvVrzsBmb6RKaPhXFGaKrWuw==}
 
-  '@naanouff/w3dts-logger@0.0.23':
-    resolution: {integrity: sha512-zWzXr3XoHiscxC5JQPT9LbayBKIcv+kuusuFAfdX/wMf31CnhLLTCPJDtSebExTZLCtbXA6U9T/CWfb7STxYNw==}
+  '@naanouff/w3dts-navmesh@0.0.21':
+    resolution: {integrity: sha512-WlJWK6fnmlJWEBukwZXDFWUufSbybMVhwufZavzmyg3GGtbeUw9oyOBp9CbcdLbCuYpXFsSMr3btZURLV8s+NA==}
 
-  '@naanouff/w3dts-navmesh@0.0.20':
-    resolution: {integrity: sha512-Hk7wtfcDeq0xuuXqFChLZZwTRPrGR48ClBSEZ25peghsmAzsbzeeUVW0lLXBoE6cbj1GN3QGoSD/JiO+aeBlpQ==}
+  '@naanouff/w3dts-particles@0.1.6':
+    resolution: {integrity: sha512-JYByCJyM1VGmJtG0VsJlKSGtEzvd9V119SJziBgTDXDyAJvKMv0h12faNaM8SCHSGU84Bwqm8u8gWqttYPx2JA==}
 
-  '@naanouff/w3dts-particles@0.1.5':
-    resolution: {integrity: sha512-Qk0Nbk/XOzC/hYSgSda/hrGHP9yTAo+niccFTAQMkPLxOS9cHhB3kJf3mm69v5UNq93UjChWjssRceqCWmibwQ==}
+  '@naanouff/w3dts-physics@0.0.30':
+    resolution: {integrity: sha512-2poLxlKeC6fHBZB97W+zzvoXfwcapxg4pM8c7xnMMmJbrd8mizsU5Vt79DhJhUStqrO1lXxCesFUbzP6Z4aQiA==}
 
-  '@naanouff/w3dts-physics@0.0.29':
-    resolution: {integrity: sha512-SRqp1GZu2Ojz5dVcx5yYk3ncIy2nE1gQ+IZ2aX4G1mzaSvdy7rjiVKDLMwWadVgtLts6YjPIwWUcIMyyKPJ5tg==}
+  '@naanouff/w3dts-scripts@0.0.21':
+    resolution: {integrity: sha512-wv1oFt1zpemh5Y5EIEvhhyclRxVr11JmNfode3sMmOv2GWlVvFUZBL/x42sSwTyUqdOkNEicThRbafb8E3J+bw==}
 
-  '@naanouff/w3dts-scripts@0.0.20':
-    resolution: {integrity: sha512-ZS8O8xlDuv1FpZY+1QA9cwn1bQPemjoW5W3D9KacWhWfwJWBREXNa+UcIPbtblPs18BjalBB+2z8RvJ7a7Tvpw==}
-
-  '@naanouff/w3dts-terrain@0.0.28':
-    resolution: {integrity: sha512-c7FoY6gTWueFQmw3vHmY1APKBU/v7er41arIqIdAZQZJAtHrxRI/7HxB8P4fRL5hDRO5EZlX7ZyCSa30hiOgwg==}
+  '@naanouff/w3dts-terrain@0.0.29':
+    resolution: {integrity: sha512-oUijGr4E4gYkzjchBf/WrPlEJCnWypsjScpL8tEK1d1iEPwJk5W5Id1bdQi5Wx6isaIi5s4iCodlLmFqlCj7dQ==}
 
   '@rollup/rollup-android-arm-eabi@4.71.1':
     resolution: {integrity: sha512-fjrqCsxCK3mDnavo+hryrEbNpQFq2OzxPdYRPbJMnZ6462VKyv2Y+z8fWh/CZq+ET/vFmluDCRn8qkxt3ZpPUQ==}
@@ -368,6 +391,95 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@tailwindcss/node@4.3.5':
+    resolution: {integrity: sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g==}
+
+  '@tailwindcss/oxide-android-arm64@4.3.5':
+    resolution: {integrity: sha512-Se0z5xMqcSQanJD1IYmO0cGpK3iv0fp3ZsIT7xRJZ1Da5PghvNoc46zz4jIQn+aan3dV9T8AermFNN9QPmsh0Q==}
+    engines: {node: '>= 20'}
+    cpu: [arm64]
+    os: [android]
+
+  '@tailwindcss/oxide-darwin-arm64@4.3.5':
+    resolution: {integrity: sha512-UPrgTDuUbvmqGMZuCnmI3FKee/tYKzKdp00/kuB4oSGB213VYg8QTdF7lVhnPoBXq/mIfJ+ILoBFqNOboWcMwQ==}
+    engines: {node: '>= 20'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@tailwindcss/oxide-darwin-x64@4.3.5':
+    resolution: {integrity: sha512-E+p7HEtjI0b8D7kbbWxH067cGui6d4c79COGko9fAPVE3rwc1E7ld2HFCbaG86AOGWS5VKQYqZOaf38ya4uxTQ==}
+    engines: {node: '>= 20'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@tailwindcss/oxide-freebsd-x64@4.3.5':
+    resolution: {integrity: sha512-yWEWcWyAG7rWOcTpJTjdhQ3pcaFY2h+0bqTRfgU3G2fz87ZU3AKdvdZKhslD+kyHnjBUWKvNdRYwIYC5dI1tIg==}
+    engines: {node: '>= 20'}
+    cpu: [x64]
+    os: [freebsd]
+
+  '@tailwindcss/oxide-linux-arm-gnueabihf@4.3.5':
+    resolution: {integrity: sha512-WmeVjtJhZlr+smpqcdR2kQkkn6arHIJnUIBxTO2EJcTLGY1ecVXNo2hbSn8xc0IH2aEtys936iMWKGyj0GaKnA==}
+    engines: {node: '>= 20'}
+    cpu: [arm]
+    os: [linux]
+
+  '@tailwindcss/oxide-linux-arm64-gnu@4.3.5':
+    resolution: {integrity: sha512-DTCSyucc6ShMp1QMqV5R94Z7xlgNgUzkGmFF1rL5HH2Qjy4eSmEqy+YLGkqqYvWa4sILtgrBt1JjRKbneQtiFQ==}
+    engines: {node: '>= 20'}
+    cpu: [arm64]
+    os: [linux]
+
+  '@tailwindcss/oxide-linux-arm64-musl@4.3.5':
+    resolution: {integrity: sha512-H9lsvO4x9E4nE4Hi8h7NHHw0O/kcVSu+iOyFHNGdYzazGgDjFHZbE6S3hQ8kMcbNXSBlMdNi67LV5EVqtpaJtw==}
+    engines: {node: '>= 20'}
+    cpu: [arm64]
+    os: [linux]
+
+  '@tailwindcss/oxide-linux-x64-gnu@4.3.5':
+    resolution: {integrity: sha512-4uxQvtBvPuIdl13WfUBj9xMZHH14PtHZ8OZdtLmdyDtG66sCa1t599NZT+jagkUzRtWhuul1qRZQ1nAJscXN5g==}
+    engines: {node: '>= 20'}
+    cpu: [x64]
+    os: [linux]
+
+  '@tailwindcss/oxide-linux-x64-musl@4.3.5':
+    resolution: {integrity: sha512-0JQAzs7jwbA7O6+z/adU+Jk3AXwsu3npAhtr5escXS7TqEqWcaDV7qHuI+0Vy/KQRuVGnLQREcSJWYauyV3oqg==}
+    engines: {node: '>= 20'}
+    cpu: [x64]
+    os: [linux]
+
+  '@tailwindcss/oxide-wasm32-wasi@4.3.5':
+    resolution: {integrity: sha512-OJhFmlEfdzMr+avACdi40RPtnkW0B6hXyxL/8r+tnEHBWZji36CYRjEXrrvgBmaYsD3oEOBqwYFRKsYvzFe7Bw==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
+    bundledDependencies:
+      - '@napi-rs/wasm-runtime'
+      - '@emnapi/core'
+      - '@emnapi/runtime'
+      - '@tybys/wasm-util'
+      - '@emnapi/wasi-threads'
+      - tslib
+
+  '@tailwindcss/oxide-win32-arm64-msvc@4.3.5':
+    resolution: {integrity: sha512-9o8jgthi+QE5eandnboiJT64VQfnIArfZzSTdgbhEK5aafdiu2jTW9Honi/mwYHxBZuH1vAC57IFyrh+0iK5Gg==}
+    engines: {node: '>= 20'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@tailwindcss/oxide-win32-x64-msvc@4.3.5':
+    resolution: {integrity: sha512-XiKFfIy1RWe7qK4WqByxNW7Oz1/nkOy8o/BWhHminyV1PmpUd8Eedj5v2A8h2kpqeVlz6xRnwk9Fr/ZXNLcZfg==}
+    engines: {node: '>= 20'}
+    cpu: [x64]
+    os: [win32]
+
+  '@tailwindcss/oxide@4.3.5':
+    resolution: {integrity: sha512-PynqGLZsZvwM9tqD/CUxkOIfyd6K5elZ2MooauzJryP/UqXYgi3yYbtt3N0Xe+MHV/eFKPFQCEfIKAqlAS1CBg==}
+    engines: {node: '>= 20'}
+
+  '@tailwindcss/vite@4.3.5':
+    resolution: {integrity: sha512-BCNiY0a1ZjdOHVqw7kyb7U72BwfMF3dfUuN+tQsLWky/J5JOI/r7abibglXfygrZhVO/3u3V+E25kkKTeMkXaQ==}
+    peerDependencies:
+      vite: ^5.2.0 || ^6 || ^7 || ^8
+
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
 
@@ -438,6 +550,14 @@ packages:
     resolution: {integrity: sha512-h5k/5U50IJJFpzfL6nO9jaaumfjO/f2NjK/oYB2Djzm4p9L+3T9qWpZqZ2hAbLPuuYq9wrU08WQyBTL5GbPk5Q==}
     engines: {node: '>=6'}
 
+  detect-libc@2.1.2:
+    resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
+    engines: {node: '>=8'}
+
+  enhanced-resolve@5.27.3:
+    resolution: {integrity: sha512-2NjfiEb9rnQdwYRribMsOKy+XV7pCs4tMw3Irqmdfw6re4dHxGdTkrbdXH54kdkOy2SOPN191ORPDpWN4K9zQQ==}
+    engines: {node: '>=10.13.0'}
+
   es-module-lexer@1.7.0:
     resolution: {integrity: sha512-jEQoCwk8hyb2AZziIOLhDqpm5+2ww5uIE6lkO/6jcOCusfk6LhMHpXXfBLXTZ7Ydyt0j4VoUQv6uGNYbdW+kBA==}
 
@@ -473,14 +593,97 @@ packages:
   gl-matrix@3.4.4:
     resolution: {integrity: sha512-latSnyDNt/8zYUB6VIJ6PCh2jBjJX6gnDsoCZ7LyW7GkqrD51EWwa9qCoGixj8YqBtETQK/xY7OmpTF8xz1DdQ==}
 
+  graceful-fs@4.2.12:
+    resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
+
+  jiti@2.7.0:
+    resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
+    hasBin: true
+
   js-tokens@9.0.1:
     resolution: {integrity: sha512-mxa9E9ITFOt0ban3j6L5MpjwegGz6lBQmM1IJkWeBZGcMxto50+eWdjC/52xDbS2vy0k7vIMK0Fe2wfL9OQSpQ==}
+
+  lightningcss-android-arm64@1.33.0:
+    resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [arm64]
+    os: [android]
+
+  lightningcss-darwin-arm64@1.33.0:
+    resolution: {integrity: sha512-Sciaz8eenNTKn9b3t7+xr0ipTp9YxKQY4npwQ3mrRuL0BAVHBLyZxofhaKBAVtzmtRZ/zTyo0/to4B1uWG/Djg==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [arm64]
+    os: [darwin]
+
+  lightningcss-darwin-x64@1.33.0:
+    resolution: {integrity: sha512-Z5UPAxzrjlWNNyGy6i65cJzzvgJ5D3T6wMvs+gWpY9d7qRhANrxqAp6LhxIgZhWEw18RfJTGcRxjuLIBr+m8XQ==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [x64]
+    os: [darwin]
+
+  lightningcss-freebsd-x64@1.33.0:
+    resolution: {integrity: sha512-QQM/Ti/hQajJwCY+RiWuCZ9sdtI/XQk7nDK5vC8kkdwixezOlDgvDx7+RT+QjK6FcFT4MpsuoBnHIo/O3StRRg==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [x64]
+    os: [freebsd]
+
+  lightningcss-linux-arm-gnueabihf@1.33.0:
+    resolution: {integrity: sha512-N7FVBe6iS24MlM6R/4RBTxGhQheZGs7tiQ9U32UtF75NzP5Q7xWPRqLBCKxlRQRk3rY1jCIPLzx7WzOhuUIRLQ==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [arm]
+    os: [linux]
+
+  lightningcss-linux-arm64-gnu@1.33.0:
+    resolution: {integrity: sha512-j2v/itmy4HlNxlc6voKXYgBqNi0Ng2LShg4z7GufpEgs05P+2suBVyi9I6YHq5uoVFx9ETin3eCEhLVyXGQnKg==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [arm64]
+    os: [linux]
+
+  lightningcss-linux-arm64-musl@1.33.0:
+    resolution: {integrity: sha512-yiO5ROMuYQgXbC60yjZU5CYSFZGKXL0HFATXt9mHJn1+zW55oCtMI9NfcVhYLMFDL7gV7oBPon/EmMMGg2OvtQ==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [arm64]
+    os: [linux]
+
+  lightningcss-linux-x64-gnu@1.33.0:
+    resolution: {integrity: sha512-ar+Ju7LmcN0Jo4FpL4hpFybwNG9/3A/Br5KW2n2jyODg3MEZXaDYADdemoNS+BDNfMgKvylJLj4S5tyRActuAg==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [x64]
+    os: [linux]
+
+  lightningcss-linux-x64-musl@1.33.0:
+    resolution: {integrity: sha512-RYiYbkokw0trfKqqzfF55lginwEPrD3OJDfTuJzFs1MK6iFnDenaz1fqLLtX4ITG3OktJQXOeTaw1awrBAlZPw==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [x64]
+    os: [linux]
+
+  lightningcss-win32-arm64-msvc@1.33.0:
+    resolution: {integrity: sha512-1K+MPfLSFVpphzpdbfkhlWk6wBrTObBzS2T6db10PNOZgR9GoVsAWzwNyuhUYYbTp23j+4RrncfujZ4uAzXvwA==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [arm64]
+    os: [win32]
+
+  lightningcss-win32-x64-msvc@1.33.0:
+    resolution: {integrity: sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [x64]
+    os: [win32]
+
+  lightningcss@1.33.0:
+    resolution: {integrity: sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==}
+    engines: {node: '>= 12.0.0'}
 
   loupe@3.2.1:
     resolution: {integrity: sha512-CdzqowRJCeLU72bHvWqwRBBlLcMEtIvGrlvef74kMnV2AolS9Y8xUv1I0U/MNAWMhBlKIoyuEgoJ0t/bbwHbLQ==}
 
+  lucide@1.96.0:
+    resolution: {integrity: sha512-ghqF7plsmPz9v5I7i6bk26/y+wuv79yc6k0/0ZVj8rk+GcKYEvRbmXFHKzg9323yULu1BUudS5wBtZVJJ5yfQQ==}
+
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
+
+  magic-string@1.5.3:
+    resolution: {integrity: sha512-0sEF9Kk18C0lziFk/Dkn8b3q4pCSNp19gNJeWY1FfjMFAjIgq/PgGCq9qzwoTRSVNRkR+lNG0lM7wnsncgmB1w==}
 
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
@@ -528,6 +731,13 @@ packages:
 
   strip-literal@3.1.0:
     resolution: {integrity: sha512-8r3mkIM/2+PpjHoOtiAW8Rg3jJLHaV7xPwG+YRGrv6FP0wwk/toTpATxWYOW0BKdWwl82VT2tFYi5DlROa0Mxg==}
+
+  tailwindcss@4.3.5:
+    resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
+
+  tapable@2.3.6:
+    resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
+    engines: {node: '>=6'}
 
   tinybench@2.9.0:
     resolution: {integrity: sha512-0+DUvqWMValLmha6lr4kD8iAMK1HzV0/aKnCtWb9v9641TnP/MFb7Pc2bxoxQjTXAErryXVgUOfv2YqNllqGeg==}
@@ -627,6 +837,8 @@ packages:
 
 snapshots:
 
+  '@dimforge/rapier3d-compat@0.21.0': {}
+
   '@esbuild/aix-ppc64@0.21.5':
     optional: true
 
@@ -696,72 +908,89 @@ snapshots:
   '@esbuild/win32-x64@0.21.5':
     optional: true
 
+  '@jridgewell/gen-mapping@0.3.13':
+    dependencies:
+      '@jridgewell/sourcemap-codec': 1.6.0
+      '@jridgewell/trace-mapping': 0.3.31
+
+  '@jridgewell/remapping@2.3.5':
+    dependencies:
+      '@jridgewell/gen-mapping': 0.3.13
+      '@jridgewell/trace-mapping': 0.3.31
+
+  '@jridgewell/resolve-uri@3.1.3': {}
+
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
-  '@naanouff/w3dts-ai-agents@0.0.21(@webgpu/types@0.1.74)':
+  '@jridgewell/trace-mapping@0.3.31':
     dependencies:
-      '@naanouff/w3dts-core': 0.0.38(@webgpu/types@0.1.74)
-      '@naanouff/w3dts-navmesh': 0.0.20(@webgpu/types@0.1.74)
-      '@naanouff/w3dts-physics': 0.0.29(@webgpu/types@0.1.74)
-      '@naanouff/w3dts-scripts': 0.0.20(@webgpu/types@0.1.74)
+      '@jridgewell/resolve-uri': 3.1.3
+      '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@naanouff/w3dts-ai-agents@0.0.22(@webgpu/types@0.1.74)':
+    dependencies:
+      '@naanouff/w3dts-core': 0.0.39(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-navmesh': 0.0.21(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-physics': 0.0.30(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-scripts': 0.0.21(@webgpu/types@0.1.74)
       gl-matrix: 3.4.4
     transitivePeerDependencies:
       - '@webgpu/types'
 
-  '@naanouff/w3dts-animation@0.0.15(gl-matrix@3.4.4)':
+  '@naanouff/w3dts-animation@0.0.16(gl-matrix@3.4.4)':
     dependencies:
       gl-matrix: 3.4.4
 
-  '@naanouff/w3dts-core@0.0.38(@webgpu/types@0.1.74)':
+  '@naanouff/w3dts-core@0.0.39(@webgpu/types@0.1.74)':
     dependencies:
-      '@naanouff/w3dts-animation': 0.0.15(gl-matrix@3.4.4)
-      '@naanouff/w3dts-input': 0.0.22
-      '@naanouff/w3dts-loader-hdr': 0.0.19
-      '@naanouff/w3dts-logger': 0.0.23
+      '@naanouff/w3dts-animation': 0.0.16(gl-matrix@3.4.4)
+      '@naanouff/w3dts-input': 0.0.23
+      '@naanouff/w3dts-loader-hdr': 0.0.20
+      '@naanouff/w3dts-logger': 0.0.24
       '@webgpu/types': 0.1.74
       gl-matrix: 3.4.4
 
-  '@naanouff/w3dts-input@0.0.22': {}
+  '@naanouff/w3dts-input@0.0.23': {}
 
-  '@naanouff/w3dts-loader-hdr@0.0.19': {}
+  '@naanouff/w3dts-loader-hdr@0.0.20': {}
 
-  '@naanouff/w3dts-logger@0.0.22': {}
+  '@naanouff/w3dts-logger@0.0.24': {}
 
-  '@naanouff/w3dts-logger@0.0.23': {}
-
-  '@naanouff/w3dts-navmesh@0.0.20(@webgpu/types@0.1.74)':
+  '@naanouff/w3dts-navmesh@0.0.21(@webgpu/types@0.1.74)':
     dependencies:
-      '@naanouff/w3dts-core': 0.0.38(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-core': 0.0.39(@webgpu/types@0.1.74)
       gl-matrix: 3.4.4
     transitivePeerDependencies:
       - '@webgpu/types'
 
-  '@naanouff/w3dts-particles@0.1.5(@webgpu/types@0.1.74)':
+  '@naanouff/w3dts-particles@0.1.6(@webgpu/types@0.1.74)':
     dependencies:
-      '@naanouff/w3dts-core': 0.0.38(@webgpu/types@0.1.74)
-      '@naanouff/w3dts-logger': 0.0.22
+      '@naanouff/w3dts-core': 0.0.39(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-logger': 0.0.24
     transitivePeerDependencies:
       - '@webgpu/types'
 
-  '@naanouff/w3dts-physics@0.0.29(@webgpu/types@0.1.74)':
+  '@naanouff/w3dts-physics@0.0.30(@webgpu/types@0.1.74)':
     dependencies:
-      '@naanouff/w3dts-core': 0.0.38(@webgpu/types@0.1.74)
+      '@dimforge/rapier3d-compat': 0.21.0
+      '@naanouff/w3dts-core': 0.0.39(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-scripts': 0.0.21(@webgpu/types@0.1.74)
       gl-matrix: 3.4.4
     transitivePeerDependencies:
       - '@webgpu/types'
 
-  '@naanouff/w3dts-scripts@0.0.20(@webgpu/types@0.1.74)':
+  '@naanouff/w3dts-scripts@0.0.21(@webgpu/types@0.1.74)':
     dependencies:
-      '@naanouff/w3dts-core': 0.0.38(@webgpu/types@0.1.74)
-      '@naanouff/w3dts-logger': 0.0.23
+      '@naanouff/w3dts-core': 0.0.39(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-logger': 0.0.24
       gl-matrix: 3.4.4
     transitivePeerDependencies:
       - '@webgpu/types'
 
-  '@naanouff/w3dts-terrain@0.0.28(@webgpu/types@0.1.74)':
+  '@naanouff/w3dts-terrain@0.0.29(@webgpu/types@0.1.74)':
     dependencies:
-      '@naanouff/w3dts-core': 0.0.38(@webgpu/types@0.1.74)
-      '@naanouff/w3dts-logger': 0.0.23
+      '@naanouff/w3dts-core': 0.0.39(@webgpu/types@0.1.74)
+      '@naanouff/w3dts-logger': 0.0.24
       fastnoise-lite: 1.1.1
       gl-matrix: 3.4.4
     transitivePeerDependencies:
@@ -845,6 +1074,74 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.71.1':
     optional: true
 
+  '@tailwindcss/node@4.3.5':
+    dependencies:
+      '@jridgewell/remapping': 2.3.5
+      enhanced-resolve: 5.27.3
+      jiti: 2.7.0
+      lightningcss: 1.33.0
+      magic-string: 1.5.3
+      source-map-js: 1.3.0
+      tailwindcss: 4.3.5
+
+  '@tailwindcss/oxide-android-arm64@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-darwin-arm64@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-darwin-x64@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-freebsd-x64@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-linux-arm-gnueabihf@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-linux-arm64-gnu@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-linux-arm64-musl@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-linux-x64-gnu@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-linux-x64-musl@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-wasm32-wasi@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-win32-arm64-msvc@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-win32-x64-msvc@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide@4.3.5':
+    optionalDependencies:
+      '@tailwindcss/oxide-android-arm64': 4.3.5
+      '@tailwindcss/oxide-darwin-arm64': 4.3.5
+      '@tailwindcss/oxide-darwin-x64': 4.3.5
+      '@tailwindcss/oxide-freebsd-x64': 4.3.5
+      '@tailwindcss/oxide-linux-arm-gnueabihf': 4.3.5
+      '@tailwindcss/oxide-linux-arm64-gnu': 4.3.5
+      '@tailwindcss/oxide-linux-arm64-musl': 4.3.5
+      '@tailwindcss/oxide-linux-x64-gnu': 4.3.5
+      '@tailwindcss/oxide-linux-x64-musl': 4.3.5
+      '@tailwindcss/oxide-wasm32-wasi': 4.3.5
+      '@tailwindcss/oxide-win32-arm64-msvc': 4.3.5
+      '@tailwindcss/oxide-win32-x64-msvc': 4.3.5
+
+  '@tailwindcss/vite@4.3.5(vite@5.4.21(lightningcss@1.33.0))':
+    dependencies:
+      '@tailwindcss/node': 4.3.5
+      '@tailwindcss/oxide': 4.3.5
+      tailwindcss: 4.3.5
+      vite: 5.4.21(lightningcss@1.33.0)
+
   '@types/chai@5.2.3':
     dependencies:
       '@types/deep-eql': 4.0.2
@@ -862,13 +1159,13 @@ snapshots:
       chai: 5.3.3
       tinyrainbow: 2.0.0
 
-  '@vitest/mocker@3.2.7(vite@5.4.21)':
+  '@vitest/mocker@3.2.7(vite@5.4.21(lightningcss@1.33.0))':
     dependencies:
       '@vitest/spy': 3.2.7
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 5.4.21
+      vite: 5.4.21(lightningcss@1.33.0)
 
   '@vitest/pretty-format@3.2.7':
     dependencies:
@@ -918,6 +1215,13 @@ snapshots:
 
   deep-eql@5.0.2: {}
 
+  detect-libc@2.1.2: {}
+
+  enhanced-resolve@5.27.3:
+    dependencies:
+      graceful-fs: 4.2.12
+      tapable: 2.3.6
+
   es-module-lexer@1.7.0: {}
 
   esbuild@0.21.5:
@@ -963,11 +1267,70 @@ snapshots:
 
   gl-matrix@3.4.4: {}
 
+  graceful-fs@4.2.12: {}
+
+  jiti@2.7.0: {}
+
   js-tokens@9.0.1: {}
+
+  lightningcss-android-arm64@1.33.0:
+    optional: true
+
+  lightningcss-darwin-arm64@1.33.0:
+    optional: true
+
+  lightningcss-darwin-x64@1.33.0:
+    optional: true
+
+  lightningcss-freebsd-x64@1.33.0:
+    optional: true
+
+  lightningcss-linux-arm-gnueabihf@1.33.0:
+    optional: true
+
+  lightningcss-linux-arm64-gnu@1.33.0:
+    optional: true
+
+  lightningcss-linux-arm64-musl@1.33.0:
+    optional: true
+
+  lightningcss-linux-x64-gnu@1.33.0:
+    optional: true
+
+  lightningcss-linux-x64-musl@1.33.0:
+    optional: true
+
+  lightningcss-win32-arm64-msvc@1.33.0:
+    optional: true
+
+  lightningcss-win32-x64-msvc@1.33.0:
+    optional: true
+
+  lightningcss@1.33.0:
+    dependencies:
+      detect-libc: 2.1.2
+    optionalDependencies:
+      lightningcss-android-arm64: 1.33.0
+      lightningcss-darwin-arm64: 1.33.0
+      lightningcss-darwin-x64: 1.33.0
+      lightningcss-freebsd-x64: 1.33.0
+      lightningcss-linux-arm-gnueabihf: 1.33.0
+      lightningcss-linux-arm64-gnu: 1.33.0
+      lightningcss-linux-arm64-musl: 1.33.0
+      lightningcss-linux-x64-gnu: 1.33.0
+      lightningcss-linux-x64-musl: 1.33.0
+      lightningcss-win32-arm64-msvc: 1.33.0
+      lightningcss-win32-x64-msvc: 1.33.0
 
   loupe@3.2.1: {}
 
+  lucide@1.96.0: {}
+
   magic-string@0.30.21:
+    dependencies:
+      '@jridgewell/sourcemap-codec': 1.6.0
+
+  magic-string@1.5.3:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
@@ -1033,6 +1396,10 @@ snapshots:
     dependencies:
       js-tokens: 9.0.1
 
+  tailwindcss@4.3.5: {}
+
+  tapable@2.3.6: {}
+
   tinybench@2.9.0: {}
 
   tinyexec@0.3.2: {}
@@ -1050,13 +1417,13 @@ snapshots:
 
   typescript@5.9.3: {}
 
-  vite-node@3.2.4:
+  vite-node@3.2.4(lightningcss@1.33.0):
     dependencies:
       cac: 6.7.14
       debug: 4.4.3
       es-module-lexer: 1.7.0
       pathe: 2.0.3
-      vite: 5.4.21
+      vite: 5.4.21(lightningcss@1.33.0)
     transitivePeerDependencies:
       - '@types/node'
       - less
@@ -1068,19 +1435,20 @@ snapshots:
       - supports-color
       - terser
 
-  vite@5.4.21:
+  vite@5.4.21(lightningcss@1.33.0):
     dependencies:
       esbuild: 0.21.5
       postcss: 8.5.35
       rollup: 4.71.1
     optionalDependencies:
       fsevents: 2.3.3
+      lightningcss: 1.33.0
 
-  vitest@3.2.7:
+  vitest@3.2.7(lightningcss@1.33.0):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/expect': 3.2.7
-      '@vitest/mocker': 3.2.7(vite@5.4.21)
+      '@vitest/mocker': 3.2.7(vite@5.4.21(lightningcss@1.33.0))
       '@vitest/pretty-format': 3.2.7
       '@vitest/runner': 3.2.7
       '@vitest/snapshot': 3.2.7
@@ -1098,8 +1466,8 @@ snapshots:
       tinyglobby: 0.2.17
       tinypool: 1.1.1
       tinyrainbow: 2.0.0
-      vite: 5.4.21
-      vite-node: 3.2.4
+      vite: 5.4.21(lightningcss@1.33.0)
+      vite-node: 3.2.4(lightningcss@1.33.0)
       why-is-node-running: 2.3.0
     transitivePeerDependencies:
       - less

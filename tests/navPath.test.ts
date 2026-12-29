@@ -1,15 +1,15 @@
 import { TriangleNavMesh } from '@naanouff/w3dts-navmesh';
 import { describe, expect, it } from 'vitest';
-import { CAMP } from '../src/mocup/layout';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
 import { bakeCampNavMesh } from '../src/mocup/blockout/valleyNavMesh';
 import { countSharpTurns, filletNavPath, smoothNavPath } from '../src/mocup/blockout/navPath';
+import { SETTLED_SPOTS, createSettledColony } from './support/settledCamp';
 
 describe('camp nav path', () => {
   it('straightens a triangle-center camp path while staying on the mesh', () => {
     const mesh = campMesh();
-    const start = CAMP.inhabitants[3]!;
-    const goal = CAMP.inhabitants[2]!;
+    const start = SETTLED_SPOTS[3]!;
+    const goal = SETTLED_SPOTS[2]!;
     const raw = mesh.findPath([start.x, 0, start.z], [goal.x, 0, goal.z]);
     const smoothed = smoothNavPath(mesh, raw);
 
@@ -30,8 +30,8 @@ describe('camp nav path', () => {
 
   it('rounds remaining corners with a curve that stays on the mesh', () => {
     const mesh = campMesh();
-    const start = CAMP.inhabitants[3]!;
-    const goal = CAMP.inhabitants[0]!;
+    const start = SETTLED_SPOTS[3]!;
+    const goal = SETTLED_SPOTS[0]!;
     const smoothed = smoothNavPath(mesh, mesh.findPath([start.x, 0, start.z], [goal.x, 0, goal.z]));
     const curved = filletNavPath(mesh, smoothed);
 
@@ -50,7 +50,7 @@ describe('camp nav path', () => {
 });
 
 function campMesh(): TriangleNavMesh {
-  const baked = bakeCampNavMesh(bakeValley());
+  const baked = bakeCampNavMesh(bakeValley(), createSettledColony(1));
   return new TriangleNavMesh(baked.vertices, baked.indices);
 }
 

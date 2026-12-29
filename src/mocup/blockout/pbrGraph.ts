@@ -4,6 +4,17 @@ export async function loadPbrGraph(): Promise<ShaderGraph> {
   return loadGraph('/shader-graphs/PBRGraph.json', 'Le graphe PBR w3dts est introuvable.');
 }
 
+export async function loadUnlitGraph(): Promise<ShaderGraph> {
+  return loadGraph('/shader-graphs/UnlitGraph.json', 'Le graphe unlit w3dts est introuvable.');
+}
+
+export async function loadConstructionGhostGraph(): Promise<ShaderGraph> {
+  return loadGraph(
+    '/shader-graphs/ConstructionGhostPBR.json',
+    'Le graphe de fantôme de chantier w3dts est introuvable.'
+  );
+}
+
 export async function loadValleyGroundGraph(): Promise<ShaderGraph> {
   return loadGraph(
     '/shader-graphs/ValleyGroundPBR.json',

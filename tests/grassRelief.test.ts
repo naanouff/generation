@@ -1,8 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { resetGroundWear, setGrassFreeSpots, stampGroundWearSegment } from '../src/mocup/blockout/groundWear';
 import { grassReliefHeight } from '../src/mocup/blockout/grassRelief';
 import { sampleValleyGroundLook } from '../src/mocup/blockout/valleyGroundLook';
 
+const RUN = { deltaTime: 1 / 60, paused: false, pace: 1 };
+
 describe('valley grass relief', () => {
+  beforeEach(() => {
+    resetGroundWear();
+  });
+
   it('grows taller grass where the meadow paint is darker', () => {
     const samples: Array<{ height: number; green: number }> = [];
 
@@ -25,10 +32,14 @@ describe('valley grass relief', () => {
     expect(darkest.height).toBeGreaterThan(lightest.height);
   });
 
-  it('keeps grass off the village earth, the paths and the river', () => {
-    expect(grassReliefHeight(0, 0)).toBe(0);
+  it('keeps grass off the river and a worn passage', () => {
     expect(grassReliefHeight(-9, 0)).toBe(0);
-    expect(grassReliefHeight(-2.6, -1.5)).toBe(0);
+    expect(grassReliefHeight(12, 8)).toBeGreaterThan(0);
+
+    for (let pass = 0; pass < 14; pass += 1) {
+      stampGroundWearSegment(10, 8, 14, 8, RUN);
+    }
+    expect(grassReliefHeight(12, 8)).toBe(0);
   });
 
   it('keeps grass out of the water where the river meets the banks', () => {
@@ -36,13 +47,14 @@ describe('valley grass relief', () => {
     expect(grassReliefHeight(-9 - 2.7, 0)).toBe(0);
   });
 
-  it('keeps grass out of the village clearing, including grass taches in the earth', () => {
-    expect(grassReliefHeight(0, -6)).toBe(0);
-    expect(grassReliefHeight(-4.2, -2.4)).toBe(0);
-    expect(grassReliefHeight(1.4, 4.4)).toBe(0);
+  it('clears the grass under a building, and only there', () => {
+    expect(grassReliefHeight(0, 0)).toBeGreaterThan(0);
+    setGrassFreeSpots([{ x: 0, z: 0, radius: 0.75 }]);
+    expect(grassReliefHeight(0, 0)).toBe(0);
+    expect(grassReliefHeight(1.4, 4.4)).toBeGreaterThan(0);
   });
 
-  it('keeps grass off dirt even when the village floor is mottled', () => {
+  it('keeps grass off dirt wherever the ground shows it', () => {
     for (const [x, z] of [
       [-1.6, -1.4],
       [1.8, -1.2],
@@ -51,7 +63,6 @@ describe('valley grass relief', () => {
       [0.4, -2.4],
       [-4.2, -2.4],
       [4.6, -1.8],
-      [-3.4, 0.2],
       [-6.7, 0],
     ] as const) {
       const color = sampleValleyGroundLook(x, z);

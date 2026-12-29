@@ -7,7 +7,7 @@ import {
   loadMockupSettings,
   saveMockupSettings,
 } from '../src/mocup/mockupSettings';
-import { formatDrawCalls, formatFps, formatFrameMs } from '../src/mocup/frameDebug';
+import { formatDrawCalls, formatFps, formatFrameMs, readFrameDebug } from '../src/mocup/frameDebug';
 import { grassWindStrength } from '../src/mocup/blockout/grassField';
 
 describe('atelier mockup settings', () => {
@@ -21,8 +21,8 @@ describe('atelier mockup settings', () => {
     expect(DEFAULT_MOCKUP_SETTINGS.grassWind).toBe(true);
     expect(DEFAULT_MOCKUP_SETTINGS.shadows).toBe(true);
     expect(DEFAULT_MOCKUP_SETTINGS.hbao).toBe(true);
-    expect(DEFAULT_MOCKUP_SETTINGS.panelOpen).toBe(true);
-    expect(DEFAULT_MOCKUP_SETTINGS.debugVisible).toBe(true);
+    expect(DEFAULT_MOCKUP_SETTINGS.panelOpen).toBe(false);
+    expect(DEFAULT_MOCKUP_SETTINGS.performanceVisible).toBe(true);
     expect(DEFAULT_MOCKUP_SETTINGS.navMeshVisible).toBe(false);
     expect(DEFAULT_MOCKUP_SETTINGS.agentVisionVisible).toBe(false);
     expect(DEFAULT_MOCKUP_SETTINGS.agentWaypointsVisible).toBe(false);
@@ -78,6 +78,21 @@ describe('atelier frame debug labels', () => {
     expect(formatFps(59.6)).toBe('60 FPS');
     expect(formatFrameMs(16.66)).toBe('16.7 ms');
     expect(formatDrawCalls(128)).toBe('128 draws');
+  });
+
+  it('adds the memory of the game and of the graphics card, when the browser gives it', () => {
+    const megabyte = 1024 * 1024;
+    const source = {
+      getFPS: () => 100,
+      getFrameTime: () => 10,
+      getDrawCalls: () => 158,
+      scriptBytes: () => 164 * megabyte as number | null,
+      gpuBytes: () => 812.4 * megabyte,
+    };
+    expect(readFrameDebug(source)).toBe('100 FPS · 10.0 ms · 158 draws · RAM 164 Mo · VRAM 812 Mo');
+    expect(readFrameDebug({ ...source, scriptBytes: () => null })).toBe(
+      '100 FPS · 10.0 ms · 158 draws · VRAM 812 Mo'
+    );
   });
 });
 

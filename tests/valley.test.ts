@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRiverMesh, createValleyMesh } from '../src/mocup/blockout/heightMesh';
+import { fordShare, sampleRiverHit } from '../src/mocup/blockout/valleyElevation';
 import {
   bakeValley,
   densifyRiverPath,
@@ -56,7 +57,7 @@ describe('valley heightfield', () => {
     expect(maxHeight).toBeLessThanOrEqual(6);
   });
 
-  it('lets the river fall from upstream to downstream without climbing', () => {
+  it('lets the river fall from upstream to downstream without climbing, the raised ford aside', () => {
     const valley = bakeValley();
     const path = densifyRiverPath(RIVER_SPLINE, 8);
     let previous = sampleValleyHeight(valley, path[0]?.x ?? 0, path[0]?.z ?? 0);
@@ -64,6 +65,7 @@ describe('valley heightfield', () => {
     for (let i = 1; i < path.length; i += 1) {
       const point = path[i];
       const height = sampleValleyHeight(valley, point?.x ?? 0, point?.z ?? 0);
+      if (point && fordShare(sampleRiverHit(point.x, point.z)) > 0) continue;
       expect(height).toBeLessThanOrEqual(previous + 0.02);
       previous = height;
     }

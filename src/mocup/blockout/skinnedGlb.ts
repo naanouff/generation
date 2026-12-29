@@ -24,6 +24,11 @@ export type SkinnedGlbClip = {
   }>;
 };
 
+export type AnimBanqueGlb = {
+  nodes: SkinnedGlbNode[];
+  clips: SkinnedGlbClip[];
+};
+
 export type SkinnedGlbMesh = {
   vertices: Float32Array;
   indices: Uint32Array;
@@ -102,6 +107,14 @@ type GltfJson = {
 
 const STRIDE = 20;
 const SKIN_STRIDE = 32;
+
+export function parseAnimBanque(buffer: ArrayBuffer): AnimBanqueGlb {
+  const { json, bin } = readGlb(buffer);
+  return {
+    nodes: readNodes(json),
+    clips: readClips(json, bin),
+  };
+}
 
 export function parseSkinnedGlb(buffer: ArrayBuffer): SkinnedGlbMesh {
   const { json, bin } = readGlb(buffer);
@@ -185,19 +198,23 @@ export function parseSkinnedGlb(buffer: ArrayBuffer): SkinnedGlbMesh {
     skinVertexData: skinBuffer,
     jointIndices: [...skin.joints],
     inverseBindMatrices,
-    nodes: (json.nodes ?? []).map((node, index) => ({
-      name: node.name ?? `node-${index}`,
-      children: [...(node.children ?? [])],
-      mesh: node.mesh,
-      skin: node.skin,
-      translation: node.translation ?? [0, 0, 0],
-      rotation: node.rotation ?? [0, 0, 0, 1],
-      scale: node.scale ?? [1, 1, 1],
-    })),
+    nodes: readNodes(json),
     sceneRoots: [...(json.scenes?.[json.scene ?? 0]?.nodes ?? [])],
     meshNodeIndex,
     clips: readClips(json, bin),
   };
+}
+
+function readNodes(json: GltfJson): SkinnedGlbNode[] {
+  return (json.nodes ?? []).map((node, index) => ({
+    name: node.name ?? `node-${index}`,
+    children: [...(node.children ?? [])],
+    mesh: node.mesh,
+    skin: node.skin,
+    translation: node.translation ?? [0, 0, 0],
+    rotation: node.rotation ?? [0, 0, 0, 1],
+    scale: node.scale ?? [1, 1, 1],
+  }));
 }
 
 function readClips(json: GltfJson, bin: Uint8Array): SkinnedGlbClip[] {

@@ -149,6 +149,26 @@
       "type": "f32",
       "defaultValue": 1,
       "name": "Foliage Height"
+    },
+    "season": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Season"
+    },
+    "deciduous": {
+      "type": "f32",
+      "defaultValue": 1,
+      "name": "Deciduous"
+    },
+    "snowCanopy": {
+      "type": "f32",
+      "defaultValue": 0,
+      "name": "Snow Canopy"
     }
   },
   "nodes": [
@@ -1643,6 +1663,156 @@
           "dataType": "f32"
         }
       ]
+    },
+    {
+      "id": "season_prop",
+      "type": "Property",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "stage": "common",
+      "data": {
+        "propertyName": "season"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "deciduous_prop",
+      "type": "Property",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "stage": "common",
+      "data": {
+        "propertyName": "deciduous"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "snow_canopy_prop",
+      "type": "Property",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "stage": "common",
+      "data": {
+        "propertyName": "snowCanopy"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "world_pos",
+      "type": "GetWorldPosition",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "stage": "fragment",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "pos",
+          "name": "Pos",
+          "dataType": "vec3f"
+        }
+      ]
+    },
+    {
+      "id": "world_normal",
+      "type": "GetWorldNormal",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "stage": "fragment",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "norm",
+          "name": "Norm",
+          "dataType": "vec3f"
+        }
+      ]
+    },
+    {
+      "id": "season_fn",
+      "type": "CustomFunction",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "stage": "fragment",
+      "data": {
+        "functionName": "season_foliage_look"
+      },
+      "inputs": [
+        {
+          "id": "texel",
+          "name": "texel",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "life",
+          "name": "life",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "pos",
+          "name": "pos",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "normal",
+          "name": "normal",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "season",
+          "name": "season",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "deciduous",
+          "name": "deciduous",
+          "dataType": "f32"
+        },
+        {
+          "id": "snow_canopy",
+          "name": "snow_canopy",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
     }
   ],
   "connections": [
@@ -1965,18 +2135,6 @@
       "toSocketId": "b"
     },
     {
-      "fromNodeId": "multiply_color",
-      "fromSocketId": "out",
-      "toNodeId": "master",
-      "toSocketId": "albedo"
-    },
-    {
-      "fromNodeId": "vertex_color_node",
-      "fromSocketId": "out",
-      "toNodeId": "master",
-      "toSocketId": "vertex_color"
-    },
-    {
       "fromNodeId": "opacity_prop",
       "fromSocketId": "out",
       "toNodeId": "master",
@@ -2125,6 +2283,54 @@
       "fromSocketId": "out",
       "toNodeId": "mul_bend",
       "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "multiply_color",
+      "fromSocketId": "out",
+      "toNodeId": "season_fn",
+      "toSocketId": "texel"
+    },
+    {
+      "fromNodeId": "vertex_color_node",
+      "fromSocketId": "out",
+      "toNodeId": "season_fn",
+      "toSocketId": "life"
+    },
+    {
+      "fromNodeId": "world_pos",
+      "fromSocketId": "pos",
+      "toNodeId": "season_fn",
+      "toSocketId": "pos"
+    },
+    {
+      "fromNodeId": "world_normal",
+      "fromSocketId": "norm",
+      "toNodeId": "season_fn",
+      "toSocketId": "normal"
+    },
+    {
+      "fromNodeId": "season_prop",
+      "fromSocketId": "out",
+      "toNodeId": "season_fn",
+      "toSocketId": "season"
+    },
+    {
+      "fromNodeId": "deciduous_prop",
+      "fromSocketId": "out",
+      "toNodeId": "season_fn",
+      "toSocketId": "deciduous"
+    },
+    {
+      "fromNodeId": "snow_canopy_prop",
+      "fromSocketId": "out",
+      "toNodeId": "season_fn",
+      "toSocketId": "snow_canopy"
+    },
+    {
+      "fromNodeId": "season_fn",
+      "fromSocketId": "out",
+      "toNodeId": "master",
+      "toSocketId": "albedo"
     }
   ]
 }

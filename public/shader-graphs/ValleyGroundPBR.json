@@ -1,13 +1,81 @@
 {
   "id": "ValleyGroundPBR",
   "properties": {
-    "baseColor": { "type": "vec4f", "defaultValue": [1, 1, 1, 1], "name": "Albedo" },
-    "roughness": { "type": "f32", "defaultValue": 0.92, "name": "Roughness" },
-    "metallic": { "type": "f32", "defaultValue": 0.0, "name": "Metallic" },
-    "opacity": { "type": "f32", "defaultValue": 1.0, "name": "Opacity" },
-    "emissiveColor": { "type": "vec4f", "defaultValue": [0, 0, 0, 1], "name": "Emissive Color" },
-    "weatherWet": { "type": "f32", "defaultValue": 0.0, "name": "Weather Wet" },
-    "weatherSnow": { "type": "f32", "defaultValue": 0.0, "name": "Weather Snow" }
+    "baseColor": {
+      "type": "vec4f",
+      "defaultValue": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "name": "Albedo"
+    },
+    "roughness": {
+      "type": "f32",
+      "defaultValue": 0.92,
+      "name": "Roughness"
+    },
+    "metallic": {
+      "type": "f32",
+      "defaultValue": 0.0,
+      "name": "Metallic"
+    },
+    "opacity": {
+      "type": "f32",
+      "defaultValue": 1.0,
+      "name": "Opacity"
+    },
+    "emissiveColor": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "name": "Emissive Color"
+    },
+    "weatherWet": {
+      "type": "f32",
+      "defaultValue": 0.0,
+      "name": "Weather Wet"
+    },
+    "heatZone": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Heat Zone"
+    },
+    "pathMaskTexture": {
+      "type": "texture_2d",
+      "defaultValue": null,
+      "name": "Path Mask"
+    },
+    "baseColorTexture": {
+      "type": "texture_2d",
+      "defaultValue": null,
+      "name": "Ground Patches"
+    },
+    "emissiveTexture": {
+      "type": "texture_2d",
+      "defaultValue": null,
+      "name": "Ground Places"
+    },
+    "season": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Season"
+    }
   },
   "nodes": [
     {
@@ -15,112 +83,1107 @@
       "type": "GetWorldPosition",
       "stage": "fragment",
       "inputs": [],
-      "outputs": [{ "id": "pos", "name": "Position", "dataType": "vec3f" }]
+      "outputs": [
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        }
+      ]
     },
     {
       "id": "world_normal",
       "type": "GetWorldNormal",
       "stage": "fragment",
       "inputs": [],
-      "outputs": [{ "id": "norm", "name": "Normal", "dataType": "vec3f" }]
+      "outputs": [
+        {
+          "id": "norm",
+          "name": "Normal",
+          "dataType": "vec3f"
+        }
+      ]
+    },
+    {
+      "id": "heat_time",
+      "type": "Time",
+      "stage": "common",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "heat_zone_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "heatZone"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "heat_albedo_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": {
+        "functionName": "valley_heat_albedo"
+      },
+      "inputs": [
+        {
+          "id": "ground",
+          "name": "Base",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "zone",
+          "name": "Heat Zone",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "time",
+          "name": "Time",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "heat_glow_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": {
+        "functionName": "valley_heat_glow"
+      },
+      "inputs": [
+        {
+          "id": "base",
+          "name": "Base",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "zone",
+          "name": "Heat Zone",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "time",
+          "name": "Time",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
     },
     {
       "id": "ground_fn",
       "type": "CustomFunction",
       "stage": "fragment",
-      "data": { "functionName": "valley_ground_look" },
+      "data": {
+        "functionName": "valley_ground_look"
+      },
       "inputs": [
-        { "id": "pos", "name": "Position", "dataType": "vec3f" },
-        { "id": "wet", "name": "Wet", "dataType": "f32" },
-        { "id": "snow", "name": "Snow", "dataType": "f32" }
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "wet",
+          "name": "Wet",
+          "dataType": "f32"
+        },
+        {
+          "id": "season",
+          "name": "Season",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "wear",
+          "name": "Wear",
+          "dataType": "f32"
+        },
+        {
+          "id": "patch_fields",
+          "name": "Ground Patches",
+          "dataType": "texture_2d"
+        },
+        {
+          "id": "place_fields",
+          "name": "Ground Places",
+          "dataType": "texture_2d"
+        }
       ],
-      "outputs": [{ "id": "out", "name": "Look", "dataType": "vec4f" }]
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Look",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "wear_uv_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": {
+        "functionName": "valley_wear_uv"
+      },
+      "inputs": [
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "UV",
+          "dataType": "vec2f"
+        }
+      ]
+    },
+    {
+      "id": "path_mask_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "pathMaskTexture"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "texture_2d"
+        }
+      ]
+    },
+    {
+      "id": "patch_fields_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "baseColorTexture"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "texture_2d"
+        }
+      ]
+    },
+    {
+      "id": "place_fields_prop",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "emissiveTexture"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "texture_2d"
+        }
+      ]
+    },
+    {
+      "id": "path_mask_sample",
+      "type": "TextureSample",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "texture",
+          "name": "Texture",
+          "dataType": "texture_2d"
+        },
+        {
+          "id": "uv",
+          "name": "UV",
+          "dataType": "vec2f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "rgba",
+          "name": "RGBA",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "split_wear",
+      "type": "SplitVec4",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "in",
+          "name": "In",
+          "dataType": "vec4f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "r",
+          "name": "R",
+          "dataType": "f32"
+        },
+        {
+          "id": "g",
+          "name": "G",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        },
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "split_world",
+      "type": "SplitVec3",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "in",
+          "name": "In",
+          "dataType": "vec3f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "x",
+          "name": "X",
+          "dataType": "f32"
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "dataType": "f32"
+        },
+        {
+          "id": "z",
+          "name": "Z",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "c_eps",
+      "type": "Constant",
+      "stage": "common",
+      "data": {
+        "value": 0.05
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "add_eps_x",
+      "type": "Add",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "add_eps_z",
+      "type": "Add",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "pos_x",
+      "type": "CombineVec3",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "x",
+          "name": "X",
+          "dataType": "f32"
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "dataType": "f32"
+        },
+        {
+          "id": "z",
+          "name": "Z",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec3f"
+        }
+      ]
+    },
+    {
+      "id": "pos_z",
+      "type": "CombineVec3",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "x",
+          "name": "X",
+          "dataType": "f32"
+        },
+        {
+          "id": "y",
+          "name": "Y",
+          "dataType": "f32"
+        },
+        {
+          "id": "z",
+          "name": "Z",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec3f"
+        }
+      ]
+    },
+    {
+      "id": "wear_uv_x_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": {
+        "functionName": "valley_wear_uv"
+      },
+      "inputs": [
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "UV",
+          "dataType": "vec2f"
+        }
+      ]
+    },
+    {
+      "id": "wear_uv_z_fn",
+      "type": "CustomFunction",
+      "stage": "fragment",
+      "data": {
+        "functionName": "valley_wear_uv"
+      },
+      "inputs": [
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "UV",
+          "dataType": "vec2f"
+        }
+      ]
+    },
+    {
+      "id": "path_mask_sample_x",
+      "type": "TextureSample",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "texture",
+          "name": "Texture",
+          "dataType": "texture_2d"
+        },
+        {
+          "id": "uv",
+          "name": "UV",
+          "dataType": "vec2f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "rgba",
+          "name": "RGBA",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "path_mask_sample_z",
+      "type": "TextureSample",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "texture",
+          "name": "Texture",
+          "dataType": "texture_2d"
+        },
+        {
+          "id": "uv",
+          "name": "UV",
+          "dataType": "vec2f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "rgba",
+          "name": "RGBA",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "split_wear_x",
+      "type": "SplitVec4",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "in",
+          "name": "In",
+          "dataType": "vec4f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "r",
+          "name": "R",
+          "dataType": "f32"
+        },
+        {
+          "id": "g",
+          "name": "G",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        },
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "split_wear_z",
+      "type": "SplitVec4",
+      "stage": "fragment",
+      "inputs": [
+        {
+          "id": "in",
+          "name": "In",
+          "dataType": "vec4f"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "r",
+          "name": "R",
+          "dataType": "f32"
+        },
+        {
+          "id": "g",
+          "name": "G",
+          "dataType": "f32"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "dataType": "f32"
+        },
+        {
+          "id": "a",
+          "name": "A",
+          "dataType": "f32"
+        }
+      ]
     },
     {
       "id": "wet_prop",
       "type": "Property",
       "stage": "common",
-      "data": { "propertyName": "weatherWet" },
+      "data": {
+        "propertyName": "weatherWet"
+      },
       "inputs": [],
-      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
     },
     {
-      "id": "snow_prop",
+      "id": "season_prop",
       "type": "Property",
       "stage": "common",
-      "data": { "propertyName": "weatherSnow" },
+      "data": {
+        "propertyName": "season"
+      },
       "inputs": [],
-      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ],
+      "position": {
+        "x": 0,
+        "y": 0
+      }
     },
     {
       "id": "ground_n_fn",
       "type": "CustomFunction",
       "stage": "fragment",
-      "data": { "functionName": "valley_ground_normal" },
+      "data": {
+        "functionName": "valley_ground_normal"
+      },
       "inputs": [
-        { "id": "pos", "name": "Position", "dataType": "vec3f" },
-        { "id": "base", "name": "Base Normal", "dataType": "vec3f" }
+        {
+          "id": "pos",
+          "name": "Position",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "base",
+          "name": "Base Normal",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "wear",
+          "name": "Wear",
+          "dataType": "f32"
+        },
+        {
+          "id": "wear_x",
+          "name": "Wear X",
+          "dataType": "f32"
+        },
+        {
+          "id": "wear_z",
+          "name": "Wear Z",
+          "dataType": "f32"
+        },
+        {
+          "id": "patch_fields",
+          "name": "Ground Patches",
+          "dataType": "texture_2d"
+        },
+        {
+          "id": "place_fields",
+          "name": "Ground Places",
+          "dataType": "texture_2d"
+        }
       ],
-      "outputs": [{ "id": "out", "name": "Normal", "dataType": "vec3f" }]
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Normal",
+          "dataType": "vec3f"
+        }
+      ]
     },
     {
       "id": "rough_prop",
       "type": "Property",
       "stage": "common",
-      "data": { "propertyName": "roughness" },
+      "data": {
+        "propertyName": "roughness"
+      },
       "inputs": [],
-      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
     },
     {
       "id": "metal_prop",
       "type": "Property",
       "stage": "common",
-      "data": { "propertyName": "metallic" },
+      "data": {
+        "propertyName": "metallic"
+      },
       "inputs": [],
-      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
     },
     {
       "id": "opacity_prop",
       "type": "Property",
       "stage": "common",
-      "data": { "propertyName": "opacity" },
+      "data": {
+        "propertyName": "opacity"
+      },
       "inputs": [],
-      "outputs": [{ "id": "out", "name": "Out", "dataType": "f32" }]
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
     },
     {
       "id": "emis_prop",
       "type": "Property",
       "stage": "common",
-      "data": { "propertyName": "emissiveColor" },
+      "data": {
+        "propertyName": "emissiveColor"
+      },
       "inputs": [],
-      "outputs": [{ "id": "out", "name": "Out", "dataType": "vec4f" }]
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
     },
     {
       "id": "master",
       "type": "PBRMasterNode",
       "stage": "fragment",
       "inputs": [
-        { "id": "albedo", "name": "Albedo", "dataType": "vec4f" },
-        { "id": "opacity", "name": "Opacity", "dataType": "f32" },
-        { "id": "normal", "name": "Normal", "dataType": "vec3f" },
-        { "id": "emission", "name": "Emission", "dataType": "vec4f" },
-        { "id": "roughness_factor", "name": "Roughness F", "dataType": "f32" },
-        { "id": "metallic_factor", "name": "Metallic F", "dataType": "f32" }
+        {
+          "id": "albedo",
+          "name": "Albedo",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "opacity",
+          "name": "Opacity",
+          "dataType": "f32"
+        },
+        {
+          "id": "normal",
+          "name": "Normal",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "emission",
+          "name": "Emission",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "roughness_factor",
+          "name": "Roughness F",
+          "dataType": "f32"
+        },
+        {
+          "id": "metallic_factor",
+          "name": "Metallic F",
+          "dataType": "f32"
+        }
       ],
       "outputs": []
     }
   ],
   "connections": [
-    { "fromNodeId": "world_pos", "fromSocketId": "pos", "toNodeId": "ground_fn", "toSocketId": "pos" },
-    { "fromNodeId": "wet_prop", "fromSocketId": "out", "toNodeId": "ground_fn", "toSocketId": "wet" },
-    { "fromNodeId": "snow_prop", "fromSocketId": "out", "toNodeId": "ground_fn", "toSocketId": "snow" },
-    { "fromNodeId": "world_pos", "fromSocketId": "pos", "toNodeId": "ground_n_fn", "toSocketId": "pos" },
-    { "fromNodeId": "world_normal", "fromSocketId": "norm", "toNodeId": "ground_n_fn", "toSocketId": "base" },
-    { "fromNodeId": "ground_fn", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "albedo" },
-    { "fromNodeId": "ground_n_fn", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "normal" },
-    { "fromNodeId": "opacity_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "opacity" },
-    { "fromNodeId": "emis_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "emission" },
-    { "fromNodeId": "rough_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "roughness_factor" },
-    { "fromNodeId": "metal_prop", "fromSocketId": "out", "toNodeId": "master", "toSocketId": "metallic_factor" }
+    {
+      "fromNodeId": "world_pos",
+      "fromSocketId": "pos",
+      "toNodeId": "ground_fn",
+      "toSocketId": "pos"
+    },
+    {
+      "fromNodeId": "wet_prop",
+      "fromSocketId": "out",
+      "toNodeId": "ground_fn",
+      "toSocketId": "wet"
+    },
+    {
+      "fromNodeId": "season_prop",
+      "fromSocketId": "out",
+      "toNodeId": "ground_fn",
+      "toSocketId": "season"
+    },
+    {
+      "fromNodeId": "world_pos",
+      "fromSocketId": "pos",
+      "toNodeId": "wear_uv_fn",
+      "toSocketId": "pos"
+    },
+    {
+      "fromNodeId": "path_mask_prop",
+      "fromSocketId": "out",
+      "toNodeId": "path_mask_sample",
+      "toSocketId": "texture"
+    },
+    {
+      "fromNodeId": "wear_uv_fn",
+      "fromSocketId": "out",
+      "toNodeId": "path_mask_sample",
+      "toSocketId": "uv"
+    },
+    {
+      "fromNodeId": "path_mask_sample",
+      "fromSocketId": "rgba",
+      "toNodeId": "split_wear",
+      "toSocketId": "in"
+    },
+    {
+      "fromNodeId": "split_wear",
+      "fromSocketId": "r",
+      "toNodeId": "ground_fn",
+      "toSocketId": "wear"
+    },
+    {
+      "fromNodeId": "world_pos",
+      "fromSocketId": "pos",
+      "toNodeId": "split_world",
+      "toSocketId": "in"
+    },
+    {
+      "fromNodeId": "split_world",
+      "fromSocketId": "x",
+      "toNodeId": "add_eps_x",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "c_eps",
+      "fromSocketId": "out",
+      "toNodeId": "add_eps_x",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "split_world",
+      "fromSocketId": "z",
+      "toNodeId": "add_eps_z",
+      "toSocketId": "a"
+    },
+    {
+      "fromNodeId": "c_eps",
+      "fromSocketId": "out",
+      "toNodeId": "add_eps_z",
+      "toSocketId": "b"
+    },
+    {
+      "fromNodeId": "add_eps_x",
+      "fromSocketId": "out",
+      "toNodeId": "pos_x",
+      "toSocketId": "x"
+    },
+    {
+      "fromNodeId": "split_world",
+      "fromSocketId": "y",
+      "toNodeId": "pos_x",
+      "toSocketId": "y"
+    },
+    {
+      "fromNodeId": "split_world",
+      "fromSocketId": "z",
+      "toNodeId": "pos_x",
+      "toSocketId": "z"
+    },
+    {
+      "fromNodeId": "split_world",
+      "fromSocketId": "x",
+      "toNodeId": "pos_z",
+      "toSocketId": "x"
+    },
+    {
+      "fromNodeId": "split_world",
+      "fromSocketId": "y",
+      "toNodeId": "pos_z",
+      "toSocketId": "y"
+    },
+    {
+      "fromNodeId": "add_eps_z",
+      "fromSocketId": "out",
+      "toNodeId": "pos_z",
+      "toSocketId": "z"
+    },
+    {
+      "fromNodeId": "pos_x",
+      "fromSocketId": "out",
+      "toNodeId": "wear_uv_x_fn",
+      "toSocketId": "pos"
+    },
+    {
+      "fromNodeId": "pos_z",
+      "fromSocketId": "out",
+      "toNodeId": "wear_uv_z_fn",
+      "toSocketId": "pos"
+    },
+    {
+      "fromNodeId": "path_mask_prop",
+      "fromSocketId": "out",
+      "toNodeId": "path_mask_sample_x",
+      "toSocketId": "texture"
+    },
+    {
+      "fromNodeId": "wear_uv_x_fn",
+      "fromSocketId": "out",
+      "toNodeId": "path_mask_sample_x",
+      "toSocketId": "uv"
+    },
+    {
+      "fromNodeId": "path_mask_prop",
+      "fromSocketId": "out",
+      "toNodeId": "path_mask_sample_z",
+      "toSocketId": "texture"
+    },
+    {
+      "fromNodeId": "wear_uv_z_fn",
+      "fromSocketId": "out",
+      "toNodeId": "path_mask_sample_z",
+      "toSocketId": "uv"
+    },
+    {
+      "fromNodeId": "path_mask_sample_x",
+      "fromSocketId": "rgba",
+      "toNodeId": "split_wear_x",
+      "toSocketId": "in"
+    },
+    {
+      "fromNodeId": "path_mask_sample_z",
+      "fromSocketId": "rgba",
+      "toNodeId": "split_wear_z",
+      "toSocketId": "in"
+    },
+    {
+      "fromNodeId": "world_pos",
+      "fromSocketId": "pos",
+      "toNodeId": "ground_n_fn",
+      "toSocketId": "pos"
+    },
+    {
+      "fromNodeId": "world_normal",
+      "fromSocketId": "norm",
+      "toNodeId": "ground_n_fn",
+      "toSocketId": "base"
+    },
+    {
+      "fromNodeId": "split_wear",
+      "fromSocketId": "r",
+      "toNodeId": "ground_n_fn",
+      "toSocketId": "wear"
+    },
+    {
+      "fromNodeId": "split_wear_x",
+      "fromSocketId": "r",
+      "toNodeId": "ground_n_fn",
+      "toSocketId": "wear_x"
+    },
+    {
+      "fromNodeId": "split_wear_z",
+      "fromSocketId": "r",
+      "toNodeId": "ground_n_fn",
+      "toSocketId": "wear_z"
+    },
+    {
+      "fromNodeId": "ground_fn",
+      "fromSocketId": "out",
+      "toNodeId": "heat_albedo_fn",
+      "toSocketId": "ground"
+    },
+    {
+      "fromNodeId": "world_pos",
+      "fromSocketId": "pos",
+      "toNodeId": "heat_albedo_fn",
+      "toSocketId": "pos"
+    },
+    {
+      "fromNodeId": "heat_zone_prop",
+      "fromSocketId": "out",
+      "toNodeId": "heat_albedo_fn",
+      "toSocketId": "zone"
+    },
+    {
+      "fromNodeId": "heat_time",
+      "fromSocketId": "out",
+      "toNodeId": "heat_albedo_fn",
+      "toSocketId": "time"
+    },
+    {
+      "fromNodeId": "heat_albedo_fn",
+      "fromSocketId": "out",
+      "toNodeId": "master",
+      "toSocketId": "albedo"
+    },
+    {
+      "fromNodeId": "ground_n_fn",
+      "fromSocketId": "out",
+      "toNodeId": "master",
+      "toSocketId": "normal"
+    },
+    {
+      "fromNodeId": "opacity_prop",
+      "fromSocketId": "out",
+      "toNodeId": "master",
+      "toSocketId": "opacity"
+    },
+    {
+      "fromNodeId": "emis_prop",
+      "fromSocketId": "out",
+      "toNodeId": "heat_glow_fn",
+      "toSocketId": "base"
+    },
+    {
+      "fromNodeId": "world_pos",
+      "fromSocketId": "pos",
+      "toNodeId": "heat_glow_fn",
+      "toSocketId": "pos"
+    },
+    {
+      "fromNodeId": "heat_zone_prop",
+      "fromSocketId": "out",
+      "toNodeId": "heat_glow_fn",
+      "toSocketId": "zone"
+    },
+    {
+      "fromNodeId": "heat_time",
+      "fromSocketId": "out",
+      "toNodeId": "heat_glow_fn",
+      "toSocketId": "time"
+    },
+    {
+      "fromNodeId": "heat_glow_fn",
+      "fromSocketId": "out",
+      "toNodeId": "master",
+      "toSocketId": "emission"
+    },
+    {
+      "fromNodeId": "rough_prop",
+      "fromSocketId": "out",
+      "toNodeId": "master",
+      "toSocketId": "roughness_factor"
+    },
+    {
+      "fromNodeId": "metal_prop",
+      "fromSocketId": "out",
+      "toNodeId": "master",
+      "toSocketId": "metallic_factor"
+    },
+    {
+      "fromNodeId": "patch_fields_prop",
+      "fromSocketId": "out",
+      "toNodeId": "ground_fn",
+      "toSocketId": "patch_fields"
+    },
+    {
+      "fromNodeId": "place_fields_prop",
+      "fromSocketId": "out",
+      "toNodeId": "ground_fn",
+      "toSocketId": "place_fields"
+    },
+    {
+      "fromNodeId": "patch_fields_prop",
+      "fromSocketId": "out",
+      "toNodeId": "ground_n_fn",
+      "toSocketId": "patch_fields"
+    },
+    {
+      "fromNodeId": "place_fields_prop",
+      "fromSocketId": "out",
+      "toNodeId": "ground_n_fn",
+      "toSocketId": "place_fields"
+    }
   ]
 }

@@ -1,6 +1,7 @@
 // packages/public/shaders/graph_templates/graph_vertex.vert.wgsl
 
 #include "../shared/math_common.wgsl"
+#include "../shared/view_dir.wgsl"
 
 // [[UTILITY_FUNCTIONS]]
 
@@ -53,13 +54,15 @@ struct VertexOutput {
     @location(10) inverseModel_r4: vec4<f32>,
     @location(11) world_tangent: vec3<f32>,
     @location(12) world_bitangent: vec3<f32>,
-    @location(13) uv1: vec2<f32>,
+    // xy = authored UV1, zw = lightmap UV. Packed so 15 user varyings + front_facing stay ≤ 16.
+    @location(13) uv1: vec4<f32>,
     @location(14) world_scale: f32,
 };
 
 @group(0) @binding(0) var<uniform> frame: FrameUniforms;
 // [[MATERIAL_UNIFORMS_STRUCT]]
 // [[TEXTURE_BINDINGS]]
+@group(3) @binding(21) var<storage, read> lightmapUvBuf: array<vec2<f32>>;
 
 // [[VERTEX_ENTRY]]
 // [[GPU_SKIN_VERTEX_UNPACK]]
@@ -79,6 +82,9 @@ struct VertexOutput {
     var local_normal = vertex.normal;
     var output: VertexOutput;
     // [[VERTEX_UV_OUTPUT]]
+    let lmCount = arrayLength(&lightmapUvBuf);
+    let lmUv = select(vec2<f32>(0.0), lightmapUvBuf[vertexIndex], vertexIndex < lmCount);
+    output.uv1 = vec4<f32>(output.uv1.xy, lmUv);
     output.color = vertex.color * vec4<f32>(instance.color.rgb, min(instance.color.a, 1.0));
 
     // [[VERTEX_FUNCTION_BODY]]
@@ -93,7 +99,7 @@ struct VertexOutput {
     let tbn = mat3x3<f32>(world_tangent, world_bitangent, world_normal);
     
     output.tangent_space_light_dir = normalize(-frame.lightDirection) * tbn;
-    output.tangent_space_view_dir = normalize(frame.cameraPosition - output.world_position) * tbn;
+    output.tangent_space_view_dir = viewDirToCamera(frame.projectionMatrix, frame.viewMatrix, frame.cameraPosition, output.world_position) * tbn;
 
     output.clip_position = frame.projectionMatrix * frame.viewMatrix * world_pos_4d;
     output.shadowPos = frame.lightMatrix * world_pos_4d;

@@ -119,12 +119,58 @@ fn main(
         instance.inverseModel_r4,
     );
 
-    // LOD Geomorphing — smoothly blend the fine vertex Y towards the coarse Y.
-    // When morph.lodMorph == 0: position unchanged (fine LOD).
-    // When morph.lodMorph == 1: position snapped to coarse LOD (matches the
-    // coarser mesh exactly, so the transition is seam-free).
+    // Detect boundary skirt vertices appended after the (res+1)^2 top grid in terrain.worker.ts:
+    // totalVerts = (R+1)^2 + 4*(R+1) = (R+3)^2 - 4.
+    let totalVerts = arrayLength(&coarseYBuffer);
+    let rootWithSkirt = u32(round(sqrt(f32(totalVerts + 4u))));
+    let hasSkirts = (rootWithSkirt >= 3u) && (rootWithSkirt * rootWithSkirt == totalVerts + 4u);
+    let resPlusOne = select(u32(round(sqrt(f32(totalVerts)))), rootWithSkirt - 2u, hasSkirts);
+    let topVertexCount = resPlusOne * resPlusOne;
+
     var localPos = vertex.position;
-    localPos.y = mix(vertex.position.y, coarseYBuffer[vertexIndex], morph.lodMorph);
+    if (hasSkirts && vertexIndex >= topVertexCount) {
+        let skirtOffset = vertexIndex - topVertexCount;
+        let skirtSide = skirtOffset / max(resPlusOne, 1u);
+
+        // Distinguish updated worker (SKIRT_OUTWARD=0, SKIRT_HEIGHT=2, coarseY=topCoarseY-2)
+        // from legacy @naanouff/w3dts-terrain@0.0.28 (SKIRT_OUTWARD=2, SKIRT_HEIGHT=20, coarseY=0).
+        let s0 = topVertexCount;
+        let s1 = topVertexCount + resPlusOne - 1u;
+        let isUpdatedSkirt =
+            abs((coarseYBuffer[0u] - coarseYBuffer[s0]) - 2.0) < 1e-3 &&
+            abs((coarseYBuffer[resPlusOne - 1u] - coarseYBuffer[s1]) - 2.0) < 1e-3;
+
+        var topX = vertex.position.x;
+        var topY = vertex.position.y + 2.0;
+        var topZ = vertex.position.z;
+        if (!isUpdatedSkirt) {
+            topY = vertex.position.y + 20.0;
+            if (skirtSide == 0u) {
+                topZ += 2.0;
+            } else if (skirtSide == 1u) {
+                topZ -= 2.0;
+            } else if (skirtSide == 2u) {
+                topX += 2.0;
+            } else {
+                topX -= 2.0;
+            }
+        }
+
+        // Collapse skirts completely near/below sea level (no coastal shelf or underwater wall),
+        // and keep only a strictly vertical (0 outward offset) micro-skirt inland to seal 1px T-junctions.
+        let verticalDrop = clamp((topY - 1.5) * 0.25, 0.0, 0.6);
+        localPos = vec3<f32>(topX, topY - verticalDrop, topZ);
+    } else {
+        // Exact integer grid distance to chunk perimeter: 0 on all 4 shared borders.
+        // Keeping border vertices at edgeMorphMask == 0 preserves snapEdge stitching across all LODs.
+        let row = vertexIndex / max(resPlusOne, 1u);
+        let col = vertexIndex % max(resPlusOne, 1u);
+        let maxIdx = max(resPlusOne, 1u) - 1u;
+        let distToBorder = min(min(row, maxIdx - row), min(col, maxIdx - col));
+        let morphFadeVerts = f32(max(resPlusOne / 16u, 2u));
+        let edgeMorphMask = smoothstep(0.0, morphFadeVerts, f32(distToBorder));
+        localPos.y = mix(vertex.position.y, coarseYBuffer[vertexIndex], morph.lodMorph * edgeMorphMask);
+    }
 
     // Transform to world space.
     let worldPos4    = modelMatrix * vec4<f32>(localPos, 1.0);

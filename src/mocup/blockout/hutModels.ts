@@ -1,17 +1,3 @@
-import {
-  Mesh,
-  type ResourceManager,
-  type Scene,
-  type World,
-} from '@naanouff/w3dts-core';
-import { CAMP } from '../layout';
-import { hutMaterial } from './materials';
-import { parseHutGlb, type HutGlbMesh } from './hutGlb';
-import { spawnMesh } from './spawn';
-import { fetchModelBuffer } from './modelPrefetch';
-import { uploadGlbTexture } from './uploadGlbTexture';
-import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
-
 export const HUT_WORLD_HEIGHT = 2.6;
 export const HUT_GROUND_SINK = 0.08;
 
@@ -52,40 +38,3 @@ export function hutPlacement(input: {
     scale,
   };
 }
-
-export async function spawnCampHuts(
-  scene: Scene,
-  world: World,
-  resourceManager: ResourceManager,
-  device: GPUDevice,
-  field: ValleyHeightfield
-): Promise<void> {
-  for (const [index, shelter] of CAMP.shelters.entries()) {
-    const model = hutModelForShelter(index);
-    const parsed = await loadHutModel(model.url);
-    const mesh = new Mesh(parsed.vertices, parsed.indices, model.id);
-    const texture = await uploadGlbTexture(device, parsed.textureImage);
-    const material = hutMaterial(resourceManager, model.id, texture, parsed.doubleSided);
-    const groundY = sampleValleyHeight(field, shelter.x, shelter.z);
-    const pose = hutPlacement({
-      groundY,
-      minY: parsed.min[1],
-      maxY: parsed.max[1],
-      x: shelter.x,
-      z: shelter.z,
-      yaw: shelter.yaw,
-    });
-    spawnMesh(scene, world, resourceManager, `Hut${index}`, mesh, material, {
-      x: pose.x,
-      y: pose.y,
-      z: pose.z,
-      yaw: pose.yaw,
-      scale: [pose.scale, pose.scale, pose.scale],
-    });
-  }
-}
-
-async function loadHutModel(url: string): Promise<HutGlbMesh> {
-  return parseHutGlb(await fetchModelBuffer(url));
-}
-

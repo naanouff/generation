@@ -12,7 +12,7 @@ import { packMeadowScatterInstances } from './meadowScatter';
 import { loadUploadedProp, PROP_GROUND_SINK, type PropModelRef } from './propModels';
 import { collectRiverEnds, isNearRiverEnd } from './riverEnds';
 import { collectRiverBendStones } from './riverStones';
-import { sampleRiverHit, sampleRiverWaterHeight } from './valleyElevation';
+import { fordShare, sampleRiverHit, sampleRiverWaterHeight } from './valleyElevation';
 import { densifyRiverPath, sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 export const RIVER_BANK_PLANT_KINDS = ['iris', 'rush'] as const;
@@ -73,7 +73,7 @@ export function collectRiverBankPlants(field: ValleyHeightfield): RiverBankPlant
       if (hit.dist <= RIVER.waterHalfWidth - 0.15 || hit.dist >= 2.85) continue;
       if (ground <= water - 0.24) continue;
       if (stones.some((stone) => Math.hypot(x - stone.x, z - stone.z) < 1.35)) continue;
-      if (isNearRiverEnd(x, z, ends)) continue;
+      if (isNearRiverEnd(x, z, ends) || fordShare(hit) > 0) continue;
 
       plants.push({
         kind,

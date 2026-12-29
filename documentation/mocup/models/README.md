@@ -1,6 +1,6 @@
 # Modèles — tests d’aide à la décision
 
-Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking sont dans la maquette. Les six habitants portent les six GLB de corps types. Ils marchent, puis jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. Fagot, petit tas, séchoir, aire et pierre de taille restent hors scène.
+Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking sont dans la maquette. Les six habitants portent les six GLB de corps types. Ils marchent, puis jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. Fagot, petit tas et aire restent hors scène. Le sprint `PLG` a converti cinq USDZ Meshy (entrepôt aux murs refermés, buisson à baies, champignons, carotte sauvage, feuillu d’hiver) et réexporté la pierre de taille en GLB runtime ; voir [../../gameplay/placement-gisements.md](../../gameplay/placement-gisements.md).
 
 ## Blocking `r8` dans la maquette
 
@@ -8,20 +8,31 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-h2-hutte-fond.glb](r8-h2-hutte-fond.glb) — abri du fond, treillis ;
 - [r8-h3-hutte-droite.glb](r8-h3-hutte-droite.glb) — abri droit, peau sur le toit ;
 - [r8-f1-foyer.glb](r8-f1-foyer.glb) — foyer, sans flammes ;
-- [r8-s2-tas-buches.glb](r8-s2-tas-buches.glb) — tas de bûches ;
-- [r8-s4-paniers.glb](r8-s4-paniers.glb) — paniers ;
+- [r8-s2-tas-buches.glb](r8-s2-tas-buches.glb) — tas de bûches, source des bûches de la réserve ;
+- [r8-s4-paniers.glb](r8-s4-paniers.glb) — paniers, source du panier de la réserve ;
 - [r8-v1-arbre.glb](r8-v1-arbre.glb) — feuillu, mesh partagé ;
 - [r8-v8-sapin.glb](r8-v8-sapin.glb) — sapin, mesh partagé ;
 - [r8-r1-gros-bloc.glb](r8-r1-gros-bloc.glb) — bloc, mesh partagé ;
 - [r8-r2-cailloux.glb](r8-r2-cailloux.glb) — petits cailloux, semés dans l’herbe ;
-- [r8-l3-rocher-rive.glb](r8-l3-rocher-rive.glb) — pierres, semées dans l’herbe ;
-- [r8-v2-buisson.glb](r8-v2-buisson.glb) — buisson, semé dans l’herbe ;
+- [r8-l3-rocher-rive.glb](r8-l3-rocher-rive.glb) — pierres ;
+- [r8-v2-buisson.glb](r8-v2-buisson.glb) — buisson à baies vide ;
 - [r8-v4-fleurs.glb](r8-v4-fleurs.glb) — fleurs, semées dans l’herbe ;
 - [r8-v5-iris-berge.glb](r8-v5-iris-berge.glb) — iris, au bord de l’eau ;
 - [r8-v6-nenuphar.glb](r8-v6-nenuphar.glb) — nénuphare, quelques pads sur l’eau de la rivière ;
 - [r8-v7-jonc-berge.glb](r8-v7-jonc-berge.glb) — jonc, au bord de l’eau, jusqu’à 2 m ;
 - [r8-l4-source-jardin.glb](r8-l4-source-jardin.glb) — jardin de pierres, source de la rivière, avec cascade et bassin animés ;
-- [r8-l5-fin-grotte.glb](r8-l5-fin-grotte.glb) — grotte, disparition de l’eau en fin de rivière.
+- [r8-l5-fin-grotte.glb](r8-l5-fin-grotte.glb) — grotte, disparition de l’eau en fin de rivière ;
+- [r8-s7-pierre-taille.glb](r8-s7-pierre-taille.glb) — pierre de taille, source des blocs de la réserve ;
+- [r8-s8-entrepot.glb](r8-s8-entrepot.glb) — entrepôt primitif, murs refermés ;
+- [r8-s9-puits.glb](r8-s9-puits.glb) — puits rustique ;
+- [r8-s10-reserves.glb](r8-s10-reserves.glb) — pièces des réserves, produites par `scripts/build-stock-models.py` ;
+- [r8-v9-buisson-baies.glb](r8-v9-buisson-baies.glb) — buisson à baies ;
+- [r8-v10-champignons.glb](r8-v10-champignons.glb) — rond de champignons ;
+- [r8-v11-carotte-sauvage.glb](r8-v11-carotte-sauvage.glb) — touffe de carottes sauvages ;
+- [r8-v12-arbre-hiver.glb](r8-v12-arbre-hiver.glb) — feuillu d’hiver ;
+- [r8-v13-nid.glb](r8-v13-nid.glb) et [r8-v14-nid-vide.glb](r8-v14-nid-vide.glb) — nid, plein et vide, assemblages provisoires de `scripts/build-nest-models.py` ;
+- [r8-o1-outils.glb](r8-o1-outils.glb) — hache, pic, maillet, panier, jarre et arc, produits par `scripts/build-tool-models.py` ;
+- [animal-lievre.glb](animal-lievre.glb), [animal-canard.glb](animal-canard.glb), [animal-biche.glb](animal-biche.glb), [animal-sanglier.glb](animal-sanglier.glb) — bêtes animées de l’auteur, préparées par `scripts/prepare-author-models.py`.
 
 Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et garde la texture. Les huttes s’enfoncent de 8 cm. Les originaux 2048 restent ici. Copies runtime : `public/models/`, textures WebP en paliers 1024 / 512, [../optimisation.md](../optimisation.md). La flamme et la fumée du foyer brûlent en particules, hors mesh.
 
@@ -34,7 +45,9 @@ Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et gard
 - [corps-h-enfant.glb](corps-h-enfant.glb) — garçon enfant, échelle 0,72 ;
 - [corps-f-enfant.glb](corps-f-enfant.glb) — fille enfant, échelle 0,72.
 
-À l’arrêt, tous jouent `Short_Breathe_and_Look_Around`. En marche, `Walking`. Le clip de l’homme adulte est retargeté sur les cinq autres corps. Les GLB runtime des cinq autres corps ne gardent que `Walking`. Les GLB sortent tous vers 1,9 m : l’échelle rattrape l’âge. Copies runtime : `public/models/`.
+À l’arrêt, les attentes de la banque s’enchaînent. En marche, `Walking` natif reste une variante parmi les clips retargetés. Les GLB runtime des cinq autres corps ne gardent que `Walking`. Les GLB sortent tous vers 1,9 m : l’échelle rattrape l’âge. Copies runtime : `public/models/`.
+
+La source Meshy est [friendly-3d-character-animate.glb](friendly-3d-character-animate.glb). Le runtime [`public/models/anim-banque.glb`](../../../public/models/anim-banque.glb) ne garde ni mesh ni texture Friendly, seulement les clips de la banque. Les six corps types restent les meshes. Plan : [../../gameplay/banque-animation.md](../../gameplay/banque-animation.md). Catalogue : [../../gameplay/catalogue-animations.md](../../gameplay/catalogue-animations.md). Sprint : [`BAN`](../../gameplay/sprint-banque-animation.md).
 
 Cible peinte : [../illustrations/README.md](../illustrations/README.md).  
 Budget runtime : [../illustrations/runtime/README.md](../illustrations/runtime/README.md).  

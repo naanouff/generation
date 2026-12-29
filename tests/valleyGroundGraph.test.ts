@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { ShaderGraph } from '@naanouff/w3dts-core';
 import valleyGrassGraph from '../public/shader-graphs/ValleyGrassPBR.json';
@@ -77,5 +78,45 @@ describe('valley ground shader graph', () => {
         (node) => node.type === 'CustomFunction' && node.data?.functionName === 'valley_ground_look'
       )
     ).toBe(true);
+  });
+
+  it('samples pathMaskTexture on the ground and grass graphs so live wear can paint dirt', () => {
+    for (const graph of [valleyGroundGraph, valleyGrassGraph] as unknown as Array<{
+      properties: Record<string, { type?: string }>;
+      nodes: Array<{
+        type: string;
+        data?: { propertyName?: string; functionName?: string };
+        inputs?: Array<{ id: string }>;
+      }>;
+    }>) {
+      expect(graph.properties.pathMaskTexture?.type).toBe('texture_2d');
+      expect(
+        graph.nodes.some(
+          (node) => node.type === 'Property' && node.data?.propertyName === 'pathMaskTexture'
+        )
+      ).toBe(true);
+      expect(graph.nodes.some((node) => node.type === 'TextureSample')).toBe(true);
+      for (const name of ['valley_ground_look', 'valley_ground_normal']) {
+        const node = graph.nodes.find((item) => item.data?.functionName === name);
+        expect(node?.inputs?.some((input) => input.id === 'wear')).toBe(true);
+      }
+    }
+  });
+
+  it('reads the ground noise from the baked fields instead of computing it per pixel', () => {
+    for (const graph of [valleyGroundGraph, valleyGrassGraph] as unknown as Array<{
+      nodes: Array<{ id: string; data?: { propertyName?: string; functionName?: string } }>;
+      connections: Array<{ fromNodeId: string; toNodeId: string; toSocketId: string }>;
+    }>) {
+      for (const name of ['valley_ground_look', 'valley_ground_normal']) {
+        const reader = graph.nodes.find((node) => node.data?.functionName === name);
+        const read = graph.connections
+          .filter((link) => link.toNodeId === reader?.id && link.toSocketId.endsWith('_fields'))
+          .map((link) => graph.nodes.find((node) => node.id === link.fromNodeId)?.data?.propertyName);
+        expect(read).toEqual(['baseColorTexture', 'emissiveTexture']);
+      }
+    }
+    const perPixel = readFileSync('public/shaders/shared/valley_ground_functions.wgsl', 'utf8');
+    expect(perPixel).not.toMatch(/valley_(fbm|noise|hash)\(|valley_ground_noise/);
   });
 });

@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import type { Colony } from '../../src/game/colony';
+import { withStocks } from '../../src/game/colony';
+import { createPlayedColony, dispatchCommand, stepGame, type GameCommand } from '../../src/game/kernel/runner';
+import { createJournal, journalText, type Journal } from '../../src/gameView/journal';
+
+describe('game journal', () => {
+  it('opens with the seed and the starting stocks, so a run can be replayed', () => {
+    const { journal, colony } = start(42);
+    const text = journalText(journal, colony);
+    expect(text).toContain('graine 42');
+    expect(text).toContain('nourriture 20/35');
+    expect(text).toContain('Awa');
+  });
+
+  it('writes orders, and says why an order had no effect', () => {
+    const run = start(1);
+    order(run, { type: 'assign', job: 'wood', delta: 1 });
+    order(run, { type: 'build', kind: 'campfire', x: 5, z: 8, yaw: 0 });
+    order(run, { type: 'build', kind: 'well', x: -5, z: 8, yaw: 0 });
+    const texts = run.journal.entries.map((entry) => entry.text);
+    expect(texts).toContain('Bois : 0 → 1 (Awa)');
+    expect(texts.some((text) => text.startsWith('Chantier ouvert : Feu de camp'))).toBe(true);
+    expect(texts.some((text) => text.startsWith('Refusé : Puits') && text.includes('pierre'))).toBe(true);
+  });
+
+  it('settles each day with what every source gave and every need took', () => {
+    const run = start(1);
+    order(run, { type: 'assign', job: 'gathering', delta: 1 });
+    playUntil(run, (colony) => colony.day === 3);
+    const days = run.journal.entries.filter((entry) => entry.kind === 'day');
+    expect(days).toHaveLength(2);
+    expect(days[1]!.day).toBe(2);
+    const details = days[1]!.details.join('\n');
+    expect(details).toMatch(/nourriture .*récolte \+4.*repas −2/);
+    expect(details).toMatch(/eau .*bue −2/);
+    expect(details).toMatch(/Awa.*Cueillette 12 h.*santé/);
+  });
+
+  it('names what killed a person, and how the game ended', () => {
+    const run = start(1);
+    run.colony = withStocks(run.colony, { vegetable: 0, water: 0, wood: 25, stone: 4 });
+    playUntil(run, (colony) => colony.outcome !== 'playing');
+    const death = run.journal.entries.find((entry) => entry.kind === 'death');
+    expect(death?.text).toMatch(/^(Awa|Tor) meurt : soif/);
+    expect(death?.details[0]).toMatch(/soif \d+.*faim \d+/);
+    expect(run.journal.entries.at(-1)!.kind).toBe('end');
+    expect(journalText(run.journal, run.colony)).toContain('partie perdue');
+  });
+
+  it('warns once when a need crosses its threshold', () => {
+    const run = start(1);
+    run.colony = withStocks(run.colony, { vegetable: 30, water: 0, wood: 25, stone: 4 });
+    playUntil(run, (colony) => colony.day === 4);
+    const warnings = run.journal.entries.filter((entry) => entry.kind === 'warning' && entry.text.startsWith('Awa : soif'));
+    expect(warnings).toHaveLength(2);
+  });
+});
+
+type Run = { colony: Colony; journal: Journal };
+
+function start(seed: number): Run {
+  const colony = createPlayedColony(seed);
+  return { colony, journal: createJournal(colony) };
+}
+
+function order(run: Run, command: GameCommand): void {
+  const before = run.colony;
+  run.colony = dispatchCommand(before, command).colony;
+  run.journal.recordCommand(command, before, run.colony);
+}
+
+function playUntil(run: Run, done: (colony: Colony) => boolean): void {
+  for (let step = 0; step < 20000 && !done(run.colony); step += 1) {
+    const before = run.colony.paused ? dispatchCommand(run.colony, { type: 'speed', speed: 1 }).colony : run.colony;
+    const { colony, events } = stepGame(before, 0.25);
+    run.journal.recordStep(before, colony, events);
+    run.colony = colony;
+  }
+}

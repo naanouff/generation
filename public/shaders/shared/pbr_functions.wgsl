@@ -514,10 +514,19 @@ fn ltcSample(tex: texture_2d<f32>, uv: vec2<f32>) -> vec4<f32> {
     return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
-fn reflectionProbeWeight(worldPos: vec3<f32>, center: vec3<f32>, radius: f32, boxHalf: vec3<f32>) -> f32 {
+fn reflectionProbeWeight(worldPos: vec3<f32>, center: vec3<f32>, radius: f32, boxHalf: vec3<f32>, influenceMargin: f32) -> f32 {
     let d = abs(worldPos - center);
+    let isBox = boxHalf.x > 1e-3 && boxHalf.y > 1e-3 && boxHalf.z > 1e-3;
+    if (isBox && influenceMargin > 1e-4) {
+        let outside = max(d.x - boxHalf.x, max(d.y - boxHalf.y, d.z - boxHalf.z));
+        let fullUntil = influenceMargin * 0.6;
+        if (outside <= fullUntil) {
+            return 1.0;
+        }
+        return 1.0 - smoothstep(fullUntil, influenceMargin, outside);
+    }
     var m: f32;
-    if (boxHalf.x > 1e-3 && boxHalf.y > 1e-3 && boxHalf.z > 1e-3) {
+    if (isBox) {
         let q = d / boxHalf;
         m = max(q.x, max(q.y, q.z));
     } else if (radius > 1e-4) {

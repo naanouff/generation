@@ -1,4 +1,5 @@
 import { type TriangleNavMesh } from '@naanouff/w3dts-navmesh';
+import { findMeshTriangleAtXZ } from './navSpatialGrid';
 
 export const PATH_SIGHT_STEP = 0.15;
 export const PATH_SHARP_TURN = 0.35;
@@ -7,10 +8,12 @@ export const PATH_FILLET_STEP = 0.18;
 
 export type NavPathPoint = [number, number, number];
 export type NavPathInput = ArrayLike<number>;
+export type NavTriangleFilter = (triangle: number) => boolean;
 
 export function smoothNavPath(
   mesh: TriangleNavMesh,
-  path: ReadonlyArray<NavPathInput>
+  path: ReadonlyArray<NavPathInput>,
+  isOpen?: NavTriangleFilter
 ): NavPathPoint[] {
   if (path.length <= 2) {
     return path.map((point) => [point[0], point[1], point[2]]);
@@ -21,7 +24,7 @@ export function smoothNavPath(
   while (anchor < path.length - 1) {
     let farthest = anchor + 1;
     for (let index = path.length - 1; index > anchor; index -= 1) {
-      if (hasNavLineOfSight(mesh, path[anchor]!, path[index]!)) {
+      if (hasNavLineOfSight(mesh, path[anchor]!, path[index]!, isOpen)) {
         farthest = index;
         break;
       }
@@ -35,7 +38,8 @@ export function smoothNavPath(
 
 export function filletNavPath(
   mesh: TriangleNavMesh,
-  path: ReadonlyArray<NavPathInput>
+  path: ReadonlyArray<NavPathInput>,
+  isOpen?: NavTriangleFilter
 ): NavPathPoint[] {
   if (path.length <= 2) {
     return path.map((point) => [point[0], point[1], point[2]]);
@@ -46,7 +50,7 @@ export function filletNavPath(
     const previous = path[index - 1]!;
     const current = path[index]!;
     const next = path[index + 1]!;
-    const fillet = cornerFillet(mesh, previous, current, next);
+    const fillet = cornerFillet(mesh, previous, current, next, isOpen);
     if (!fillet) {
       curved.push([current[0], current[1], current[2]]);
       continue;
@@ -80,7 +84,8 @@ export function countSharpTurns(
 export function hasNavLineOfSight(
   mesh: TriangleNavMesh,
   from: NavPathInput,
-  to: NavPathInput
+  to: NavPathInput,
+  isOpen?: NavTriangleFilter
 ): boolean {
   const distance = Math.hypot(to[0] - from[0], to[2] - from[2]);
   const steps = Math.max(1, Math.ceil(distance / PATH_SIGHT_STEP));
@@ -88,7 +93,7 @@ export function hasNavLineOfSight(
     const t = step / steps;
     const x = from[0] + (to[0] - from[0]) * t;
     const z = from[2] + (to[2] - from[2]) * t;
-    if (mesh.findTriangleContainingXZ(x, z) < 0) return false;
+    if (!isOpenAt(mesh, x, z, isOpen)) return false;
   }
   return true;
 }
@@ -97,7 +102,8 @@ function cornerFillet(
   mesh: TriangleNavMesh,
   previous: NavPathInput,
   current: NavPathInput,
-  next: NavPathInput
+  next: NavPathInput,
+  isOpen?: NavTriangleFilter
 ): NavPathPoint[] | null {
   const inX = current[0] - previous[0];
   const inZ = current[2] - previous[2];
@@ -125,10 +131,20 @@ function cornerFillet(
   for (let step = 0; step <= samples; step += 1) {
     const t = step / samples;
     const point = quadraticPoint(start, current, end, t);
-    if (mesh.findTriangleContainingXZ(point[0], point[2]) < 0) return null;
+    if (!isOpenAt(mesh, point[0], point[2], isOpen)) return null;
     points.push(point);
   }
   return points;
+}
+
+function isOpenAt(
+  mesh: TriangleNavMesh,
+  x: number,
+  z: number,
+  isOpen?: NavTriangleFilter
+): boolean {
+  const triangle = findMeshTriangleAtXZ(mesh, x, z);
+  return triangle >= 0 && (!isOpen || isOpen(triangle));
 }
 
 function quadraticPoint(

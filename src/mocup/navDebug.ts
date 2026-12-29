@@ -1,12 +1,15 @@
 import {
   Debug,
   TransformComponent,
+  type ResourceManager,
   type System,
   type World,
 } from '@naanouff/w3dts-core';
 import { NavAgentComponent } from '@naanouff/w3dts-ai-agents';
 import { NavMeshSurfaceComponent } from '@naanouff/w3dts-navmesh';
 import { vec3, vec4 } from 'gl-matrix';
+import { ANIMAL_BODIES, type AnimalBodyState } from './blockout/animalMotion';
+import { spawnNavMeshOverlay, type NavMeshOverlay, type NavMeshTriangles } from './navMeshOverlay';
 import { CAMP_AGENT_RADIUS, CAMP_NAV_MESH_KEY } from './blockout/valleyNavMesh';
 
 export const NAV_VISION_RANGE = 6;
@@ -16,7 +19,6 @@ export const NAV_VISION_EYE_Y = 1.35;
 
 const WAYPOINT_COLOR = vec4.fromValues(1, 0.55, 0.12, 1);
 const VISION_COLOR = vec4.fromValues(0.95, 0.86, 0.28, 1);
-const NAVMESH_COLOR = vec4.fromValues(0.12, 0.45, 0.92, 1);
 const FOOTPRINT_COLOR = vec4.fromValues(0.95, 0.42, 0.72, 1);
 const FOOTPRINT_SEGMENTS = 20;
 
@@ -95,26 +97,6 @@ export function agentFootprintSegments(
   return segments;
 }
 
-export function navMeshEdgeSegments(
-  vertices: Float32Array,
-  indices: Uint32Array
-): Array<[[number, number, number], [number, number, number]]> {
-  const seen = new Set<string>();
-  const edges: Array<[[number, number, number], [number, number, number]]> = [];
-  for (let index = 0; index + 2 < indices.length; index += 3) {
-    const corners = [indices[index]!, indices[index + 1]!, indices[index + 2]!];
-    for (let corner = 0; corner < 3; corner += 1) {
-      const a = corners[corner]!;
-      const b = corners[(corner + 1) % 3]!;
-      const key = a < b ? `${a},${b}` : `${b},${a}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      edges.push([vertexAt(vertices, a), vertexAt(vertices, b)]);
-    }
-  }
-  return edges;
-}
-
 export function applyNavDebugFlags(world: World, flags: NavDebugFlags): void {
   const surfaces = world.query<[NavMeshSurfaceComponent]>([NavMeshSurfaceComponent]);
   for (const [, [surface]] of surfaces.iter()) {
@@ -124,16 +106,16 @@ export function applyNavDebugFlags(world: World, flags: NavDebugFlags): void {
   }
 }
 
-export function createNavDebugDrawSystem(
-  flags: () => NavDebugFlags,
-  mesh: () => { vertices: Float32Array; indices: Uint32Array } | null
-): System {
+export function createNavDebugDrawSystem(runtime: {
+  readonly debug: NavDebugFlags;
+  readonly mesh: NavMeshTriangles | null;
+  readonly wildlife: readonly AnimalBodyState[];
+}, resourceManager?: ResourceManager | null): System {
+  let overlay: NavMeshOverlay | null = null;
   return (world) => {
-    const current = flags();
-    if (current.navMeshVisible) {
-      const baked = mesh();
-      if (baked) drawNavMesh(baked.vertices, baked.indices);
-    }
+    const current = runtime.debug;
+    if (current.navMeshVisible && resourceManager) overlay ??= spawnNavMeshOverlay(world, resourceManager);
+    overlay?.sync(runtime.mesh, current.navMeshVisible);
     if (
       !current.agentWaypointsVisible &&
       !current.agentVisionVisible &&
@@ -148,77 +130,58 @@ export function createNavDebugDrawSystem(
     ]);
     for (const [, [transform, agent]] of agents.iter()) {
       if (current.agentWaypointsVisible) {
-        drawWaypointPath(transform, agent);
+        drawPath({
+          position: positionOf(transform),
+          path: agent.path.map((point) => [point[0], point[1], point[2]]),
+          pathIndex: agent.pathIndex,
+        });
       }
       if (current.agentVisionVisible) {
-        drawVisionCone(transform, agent);
+        const [x, y, z] = positionOf(transform);
+        drawVisionCone({
+          origin: [x, y + NAV_VISION_EYE_Y, z],
+          yaw: agentLookYaw(transform, agent),
+          range: NAV_VISION_RANGE,
+          halfFovDeg: NAV_VISION_HALF_FOV_DEG,
+        });
       }
       if (current.agentFootprintVisible) {
-        drawFootprint(transform);
+        drawFootprint(positionOf(transform), CAMP_AGENT_RADIUS);
       }
     }
+    for (const animal of runtime.wildlife) drawAnimal(animal, current);
   };
 }
 
-function drawNavMesh(vertices: Float32Array, indices: Uint32Array): void {
-  for (const [start, end] of navMeshEdgeSegments(vertices, indices)) {
-    Debug.drawLine(vec3.fromValues(...start), vec3.fromValues(...end), NAVMESH_COLOR);
-  }
+type Segment = [[number, number, number], [number, number, number]];
+
+function drawAnimal(animal: AnimalBodyState, flags: NavDebugFlags): void {
+  const { x, y, z, yaw, goal, kind, radius, height } = animal;
+  if (flags.agentWaypointsVisible && goal) drawPath({ position: [x, y, z], path: [[goal.x, y, goal.z]], pathIndex: 0 });
+  if (flags.agentVisionVisible) drawVisionCone({ origin: [x, y + height * 0.8, z], yaw, ...ANIMAL_BODIES[kind].sight });
+  if (flags.agentFootprintVisible) drawFootprint([x, y, z], radius);
 }
 
-function vertexAt(vertices: Float32Array, index: number): [number, number, number] {
-  return [
-    vertices[index * 3]!,
-    vertices[index * 3 + 1]! + NAV_DEBUG_LIFT,
-    vertices[index * 3 + 2]!,
-  ];
+function drawPath(input: WaypointPathInput): void {
+  const points = remainingWaypointPoints(input).map(([x, y, z]): [number, number, number] => [x, y + NAV_DEBUG_LIFT, z]);
+  drawSegments(points.slice(1).map((point, index): Segment => [points[index]!, point]), WAYPOINT_COLOR);
 }
 
-function drawWaypointPath(transform: TransformComponent, agent: NavAgentComponent): void {
-  const points = remainingWaypointPoints({
-    position: [transform.position[0], transform.position[1], transform.position[2]],
-    path: agent.path.map((point) => [point[0], point[1], point[2]]),
-    pathIndex: agent.pathIndex,
-  });
-  for (let index = 0; index < points.length - 1; index += 1) {
-    const start = points[index]!;
-    const end = points[index + 1]!;
-    Debug.drawLine(
-      vec3.fromValues(start[0], start[1] + NAV_DEBUG_LIFT, start[2]),
-      vec3.fromValues(end[0], end[1] + NAV_DEBUG_LIFT, end[2]),
-      WAYPOINT_COLOR
-    );
-  }
+function drawFootprint(position: [number, number, number], radius: number): void {
+  drawSegments(agentFootprintSegments({ position, radius }), FOOTPRINT_COLOR);
 }
 
-function drawFootprint(transform: TransformComponent): void {
-  const segments = agentFootprintSegments({
-    position: [transform.position[0], transform.position[1], transform.position[2]],
-    radius: CAMP_AGENT_RADIUS,
-  });
-  for (const [start, end] of segments) {
-    Debug.drawLine(vec3.fromValues(...start), vec3.fromValues(...end), FOOTPRINT_COLOR);
-  }
+function drawVisionCone(input: VisionConeInput): void {
+  const lines = visionConeLines(input);
+  drawSegments([...lines, [lines[1]![1], lines[2]![1]]], VISION_COLOR);
 }
 
-function drawVisionCone(transform: TransformComponent, agent: NavAgentComponent): void {
-  const origin: [number, number, number] = [
-    transform.position[0],
-    transform.position[1] + NAV_VISION_EYE_Y,
-    transform.position[2],
-  ];
-  const lines = visionConeLines({
-    origin,
-    yaw: agentLookYaw(transform, agent),
-    range: NAV_VISION_RANGE,
-    halfFovDeg: NAV_VISION_HALF_FOV_DEG,
-  });
-  for (const [start, end] of lines) {
-    Debug.drawLine(vec3.fromValues(...start), vec3.fromValues(...end), VISION_COLOR);
-  }
-  const left = lines[1]![1];
-  const right = lines[2]![1];
-  Debug.drawLine(vec3.fromValues(...left), vec3.fromValues(...right), VISION_COLOR);
+function drawSegments(segments: readonly Segment[], color: vec4): void {
+  for (const [start, end] of segments) Debug.drawLine(vec3.fromValues(...start), vec3.fromValues(...end), color);
+}
+
+function positionOf({ position }: TransformComponent): [number, number, number] {
+  return [position[0], position[1], position[2]];
 }
 
 function agentLookYaw(transform: TransformComponent, agent: NavAgentComponent): number {

@@ -7,12 +7,15 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import { vec3 } from 'gl-matrix';
+import { ownShare } from '../../gameView/seasonLook';
 import { RIVER, RIVER_SPLINE } from '../layout';
+import { setValleyWaterFloaters, WATER_LILY_SLOTS } from './materials';
 import { packMeadowScatterInstances } from './meadowScatter';
 import { loadUploadedProp, type PropModelRef } from './propModels';
+import type { RiverLifeHandle } from './riverIce';
 import { collectRiverEnds, isNearRiverEnd } from './riverEnds';
 import { collectRiverBendStones } from './riverStones';
-import { sampleRiverHit, sampleRiverWaterHeight } from './valleyElevation';
+import { fordShare, sampleRiverHit, sampleRiverWaterHeight } from './valleyElevation';
 import { densifyRiverPath, type ValleyHeightfield } from './valleyHeight';
 import { sampleValleyWaterVertexWave } from './valleyWaterLook';
 
@@ -68,7 +71,7 @@ export function collectRiverLilies(field: ValleyHeightfield): RiverLilyInstance[
       nextAt += 2.8;
       continue;
     }
-    if (isNearRiverEnd(x, z, ends)) {
+    if (isNearRiverEnd(x, z, ends) || fordShare(sampleRiverHit(x, z)) > 0) {
       nextAt += 2.8;
       continue;
     }
@@ -81,7 +84,7 @@ export function collectRiverLilies(field: ValleyHeightfield): RiverLilyInstance[
       scale: 0.82 + hash(point.x + 3.2, point.z) * 0.36,
     });
     nextAt += 7.6 + hash(point.x, point.z + 2.4) * 2.8;
-    if (lilies.length >= 8) break;
+    if (lilies.length >= WATER_LILY_SLOTS) break;
   }
 
   return lilies;
@@ -93,7 +96,7 @@ export async function spawnRiverLilies(
   resourceManager: ResourceManager,
   device: GPUDevice,
   field: ValleyHeightfield
-): Promise<void> {
+): Promise<RiverLifeHandle> {
   const placed = collectRiverLilies(field);
   const loaded = await loadUploadedProp(resourceManager, device, riverLilyModel(), undefined, 'lily');
   resourceManager.uploadMesh(loaded.mesh);
@@ -115,10 +118,19 @@ export async function spawnRiverLilies(
     size: capacity * 36 * 4,
     usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
   });
-  const packed = packMeadowScatterInstances(instances);
-  if (packed.byteLength > 0) {
-    device.queue.writeBuffer(buffer, 0, packed.buffer as ArrayBuffer, packed.byteOffset, packed.byteLength);
-  }
+  const write = (bloom: number): void => {
+    const shown = instances.map((lily, index) => ({ ...lily, scale: lily.scale * ownShare(bloom, hash(index, 3.7)) }));
+    setValleyWaterFloaters(
+      resourceManager,
+      0,
+      placed.map((lily, index) => [lily.x, lily.z, lilyRadius(lily) * ownShare(bloom, hash(index, 3.7)), 0])
+    );
+    const packed = packMeadowScatterInstances(shown);
+    if (packed.byteLength > 0) {
+      device.queue.writeBuffer(buffer, 0, packed.buffer as ArrayBuffer, packed.byteOffset, packed.byteLength);
+    }
+  };
+  write(1);
 
   const node = new SceneNode('RiverLilies', world);
   scene.add(node);
@@ -141,6 +153,17 @@ export async function spawnRiverLilies(
   );
   instanced.castShadow = false;
   world.addComponent(node.entityId, instanced);
+
+  return {
+    setSeason(bloom) {
+      write(bloom);
+      instanced.instanceCount = bloom > 0 ? instances.length : 0;
+    },
+  };
+}
+
+function lilyRadius({ scale }: RiverLilyInstance): number {
+  return (scale * LILY_TARGET_WIDTH) / 2;
 }
 
 function hash(x: number, z: number): number {

@@ -1,6 +1,5 @@
 import { TriangleNavMesh } from '@naanouff/w3dts-navmesh';
 import { describe, expect, it } from 'vitest';
-import { CAMP } from '../src/mocup/layout';
 import { planCampRoute } from '../src/mocup/blockout/campNavPlanner';
 import {
   PATH_CLEARANCE,
@@ -11,6 +10,7 @@ import {
 import { AGENT_SEPARATION } from '../src/mocup/blockout/inhabitantSeparation';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
 import { bakeCampNavMesh } from '../src/mocup/blockout/valleyNavMesh';
+import { SETTLED_SPOTS, createSettledColony } from './support/settledCamp';
 
 describe('path clearance', () => {
   it('keeps path clearance at two inhabitant footprint radii', () => {
@@ -47,8 +47,8 @@ describe('path clearance', () => {
 
   it('plans a camp route that stays two radii away from an already reserved path', () => {
     const mesh = campMesh();
-    const firstStart = CAMP.inhabitants[3]!;
-    const firstGoal = CAMP.inhabitants[2]!;
+    const firstStart = SETTLED_SPOTS[3]!;
+    const firstGoal = SETTLED_SPOTS[2]!;
     const reserved = planCampRoute(
       mesh,
       [firstStart.x, 0, firstStart.z],
@@ -79,13 +79,13 @@ describe('path clearance', () => {
 
   it('does not pick a wander destination on a reserved path', () => {
     const mesh = campMesh();
-    const first = CAMP.inhabitants[3]!;
+    const first = SETTLED_SPOTS[3]!;
     const reserved = planCampRoute(
       mesh,
       [first.x, 0, first.z],
-      [CAMP.inhabitants[2]!.x, 0, CAMP.inhabitants[2]!.z]
+      [SETTLED_SPOTS[2]!.x, 0, SETTLED_SPOTS[2]!.z]
     );
-    const start = CAMP.inhabitants[0]!;
+    const start = SETTLED_SPOTS[0]!;
     const planned = planCampRoute(
       mesh,
       [start.x, 0, start.z],
@@ -107,7 +107,7 @@ describe('path clearance', () => {
 });
 
 function campMesh(): TriangleNavMesh {
-  const baked = bakeCampNavMesh(bakeValley());
+  const baked = bakeCampNavMesh(bakeValley(), createSettledColony(1));
   return new TriangleNavMesh(baked.vertices, baked.indices);
 }
 

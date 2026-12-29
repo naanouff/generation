@@ -1,0 +1,207 @@
+import { BALANCE } from '../balance';
+import {
+  addStock,
+  replaceStructure,
+  stocksOf,
+  takeStock,
+  type Colony,
+  type Job,
+} from '../colony';
+import {
+  housingPlacesOf,
+  unlockedWorkshopJobs,
+} from '../colonyState';
+import type { PartialColonyModifiers } from '../kernel/modifiers';
+import type { ResourceId } from '../model/resources';
+import {
+  isConstructibleArchetype,
+  registerStructureDef,
+  resetStructureDefs,
+  STRUCTURE_DEFS,
+  structureDef,
+  type StructureArchetype,
+} from '../model/structures';
+import { placementTerrain, validateStructurePlacement } from './placement';
+
+export type BuildingDef = {
+  kind: string;
+  wood: number;
+  points: number;
+  maxCount: number | null;
+  housingPlaces: number;
+  unlocksJobs: readonly Job[];
+};
+
+export let BUILDING_DEFS: Record<string, BuildingDef> = buildingDefsFromCatalog();
+
+export function registerBuildingDef(def: BuildingDef): void {
+  registerStructureDef(archetypeFromBuilding(def));
+  BUILDING_DEFS = { ...BUILDING_DEFS, [def.kind]: def };
+}
+
+export function resetBuildingDefs(): void {
+  resetStructureDefs();
+  BUILDING_DEFS = buildingDefsFromCatalog();
+}
+
+export function buildingDef(kind: string): BuildingDef | undefined {
+  return BUILDING_DEFS[kind];
+}
+
+export function contributeBuildingModifiers(colony: Colony): PartialColonyModifiers {
+  return {
+    housingPlaces: housingPlacesOf(colony),
+    unlockedJobs: unlockedWorkshopJobs(colony) as Job[],
+  };
+}
+
+export function canStartConstruction(colony: Colony, kind: string): boolean {
+  const def = structureDef(kind);
+  if (!def || !isConstructibleArchetype(def) || colony.outcome !== 'playing') return false;
+  const { maxCount, locked } = def.constructible;
+  if (locked) return false;
+  if (maxCount !== null && colony.structures.filter((structure) => structure.kind === kind).length >= maxCount) {
+    return false;
+  }
+  return canAfford(colony, def.constructible.cost);
+}
+
+export function startConstruction(
+  colony: Colony,
+  kind: string,
+  pose?: { x: number; z: number; yaw: number }
+): Colony {
+  if (!canStartConstruction(colony, kind) || !pose) return colony;
+  const check = validateStructurePlacement(colony, placementTerrain(), kind, pose);
+  if (!check.ok) return colony;
+  const def = structureDef(kind)!;
+  const paid = payCost(colony, def.constructible!.cost);
+  const issued = issueStructureId(paid, kind);
+  return {
+    ...issued.colony,
+    structures: [
+      ...issued.colony.structures,
+      {
+        id: issued.id,
+        kind,
+        position: { x: pose.x, z: pose.z },
+        yaw: pose.yaw,
+        state: 'site',
+        buildPoints: 0,
+      },
+    ],
+  };
+}
+
+export function cancelConstruction(colony: Colony, siteId?: string): Colony {
+  if (colony.outcome !== 'playing') return colony;
+  const site = siteId
+    ? colony.structures.find((structure) => structure.id === siteId && structure.state === 'site')
+    : colony.structures.find((structure) => structure.state === 'site');
+  if (!site) return colony;
+  const def = structureDef(site.kind);
+  if (!def?.constructible) return colony;
+  let next: Colony = {
+    ...colony,
+    structures: colony.structures.filter((structure) => structure.id !== site.id),
+  };
+  for (const [resource, amount] of Object.entries(def.constructible.cost) as Array<[ResourceId, number]>) {
+    next = addStock(next, resource, amount);
+  }
+  return next;
+}
+
+function issueStructureId(
+  colony: Colony,
+  kind: string
+): { id: string; colony: Colony } {
+  const prefix = `${kind}:`;
+  let issued = colony.structureSerials[kind] ?? -1;
+  for (const structure of colony.structures) {
+    if (structure.kind !== kind) continue;
+    if (structure.id === kind) {
+      issued = Math.max(issued, 0);
+      continue;
+    }
+    if (!structure.id.startsWith(prefix)) continue;
+    const serial = Number(structure.id.slice(prefix.length));
+    if (Number.isInteger(serial)) issued = Math.max(issued, serial);
+  }
+  const next = issued + 1;
+  return {
+    id: `${kind}:${next}`,
+    colony: {
+      ...colony,
+      structureSerials: { ...colony.structureSerials, [kind]: next },
+    },
+  };
+}
+
+export function advanceConstruction(colony: Colony, dayFraction = 1, yieldSum = 0): Colony {
+  const site = colony.structures.find((structure) => structure.state === 'site');
+  if (!site || dayFraction <= 0) return colony;
+  const def = structureDef(site.kind);
+  const required = def?.constructible?.buildPoints ?? 0;
+  const points = (site.buildPoints ?? 0) + yieldSum * BALANCE.buildPointPerYield * dayFraction;
+  if (points + 1e-9 < required) {
+    return replaceStructure(colony, { ...site, buildPoints: points });
+  }
+  return replaceStructure(colony, {
+    ...site,
+    state: 'standing',
+    buildPoints: undefined,
+    ...(def?.heatSource ? { lit: true } : {}),
+  });
+}
+
+function canAfford(colony: Colony, cost: Partial<Record<ResourceId, number>>): boolean {
+  const stocks = stocksOf(colony);
+  return (Object.entries(cost) as Array<[ResourceId, number]>).every(
+    ([resource, amount]) => stocks[resource] + 1e-9 >= amount
+  );
+}
+
+function payCost(colony: Colony, cost: Partial<Record<ResourceId, number>>): Colony {
+  let next = colony;
+  for (const [resource, amount] of Object.entries(cost) as Array<[ResourceId, number]>) {
+    next = takeStock(next, resource, amount);
+  }
+  return next;
+}
+
+function buildingDefsFromCatalog(): Record<string, BuildingDef> {
+  const defs: Record<string, BuildingDef> = {};
+  for (const def of Object.values(STRUCTURE_DEFS)) {
+    if (!def.constructible) continue;
+    defs[def.kind] = buildingFromArchetype(def);
+  }
+  return defs;
+}
+
+function buildingFromArchetype(def: StructureArchetype): BuildingDef {
+  return {
+    kind: def.kind,
+    wood: def.constructible?.cost.wood ?? 0,
+    points: def.constructible?.buildPoints ?? 0,
+    maxCount: def.constructible?.maxCount ?? 0,
+    housingPlaces: def.housing?.capacity ?? 0,
+    unlocksJobs: def.workshop?.requiresStanding ? [def.workshop.job] : [],
+  };
+}
+
+function archetypeFromBuilding(def: BuildingDef): StructureArchetype {
+  return {
+    kind: def.kind,
+    constructible: {
+      cost: { wood: def.wood },
+      buildPoints: def.points,
+      maxCount: def.maxCount,
+      footprintRadius: 1.5,
+    },
+    housing: def.housingPlaces > 0 ? { capacity: def.housingPlaces, heatBonusC: BALANCE.hutWarmthC } : undefined,
+    workshop:
+      def.unlocksJobs[0] !== undefined
+        ? { job: def.unlocksJobs[0], workerSlots: null, requiresStanding: true }
+        : undefined,
+  };
+}

@@ -6,6 +6,15 @@ export function retargetIdleClip(
   clip: SkinnedGlbClip,
   targetNodes: readonly SkinnedGlbNode[]
 ): SkinnedGlbClip {
+  return retargetClip(sourceNodes, clip, targetNodes);
+}
+
+export function retargetClip(
+  sourceNodes: readonly SkinnedGlbNode[],
+  clip: SkinnedGlbClip,
+  targetNodes: readonly SkinnedGlbNode[],
+  options: { dropHipsRotation?: boolean } = {}
+): SkinnedGlbClip {
   const targetIndexByName = new Map(targetNodes.map((node, index) => [node.name, index]));
   const channels: SkinnedGlbClip['channels'] = [];
   const samplers: SkinnedGlbClip['samplers'] = [];
@@ -19,6 +28,7 @@ export function retargetIdleClip(
     const sampler = clip.samplers[channel.samplerIndex];
     if (!sourceNode || targetIndex === undefined || !targetNode || !sampler) continue;
     if (channel.path === 'translation' && sourceNode.name !== 'Hips') continue;
+    if (options.dropHipsRotation && channel.path === 'rotation' && sourceNode.name === 'Hips') continue;
 
     channels.push({
       samplerIndex: samplers.length,

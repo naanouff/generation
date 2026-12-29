@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { CAMP } from '../src/mocup/layout';
 import {
@@ -8,24 +11,17 @@ import {
   characterPlacement,
   characterScaleForModel,
 } from '../src/mocup/blockout/inhabitantModels';
-import { retargetIdleClip } from '../src/mocup/blockout/retargetIdleClip';
-import { parseSkinnedGlb } from '../src/mocup/blockout/skinnedGlb';
+import { retargetClip, retargetIdleClip } from '../src/mocup/blockout/retargetIdleClip';
+import { parseAnimBanque, parseSkinnedGlb } from '../src/mocup/blockout/skinnedGlb';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('inhabitant body models', () => {
-  it('replaces every blocking inhabitant with one of the six body models', () => {
-    const models = CAMP.inhabitants.map((person) => characterModelForPerson(person)?.id);
+  it('gives the starting woman and man their adult body models', () => {
+    const models = CAMP.inhabitants.map((person) => characterModelForPerson(person));
 
-    expect(CAMP.inhabitants).toHaveLength(6);
-    expect(models).toEqual([
-      'corps-f-adulte',
-      'corps-h-adolescent',
-      'corps-f-adolescente',
-      'corps-h-adulte',
-      'corps-h-enfant',
-      'corps-f-enfant',
-    ]);
-    expect(characterModelForPerson(CAMP.inhabitants[3]!)?.url).toBe('/models/corps-h-adulte.glb');
-    expect(characterModelForPerson(CAMP.inhabitants[5]!)?.url).toBe('/models/corps-f-enfant.glb');
+    expect(models.map((model) => model.id)).toEqual(['corps-f-adulte', 'corps-h-adulte']);
+    expect(models[1]?.url).toBe('/models/corps-h-adulte.glb');
   });
 
   it('stands each body on the former blocking spot and scales adolescents and children', () => {
@@ -85,6 +81,54 @@ describe('inhabitant body models', () => {
     const clips = assembleCharacterClips('corps-f-adulte', [walk, { name: 'Running', channels: [], samplers: [] }], idle);
 
     expect(clips.map((clip) => clip.name)).toEqual(['Short_Breathe_and_Look_Around', 'Walking']);
+  });
+
+  it('retargets Attack onto a child bind, following the idle contract', () => {
+    const bank = parseAnimBanque(readGlb('public/models/anim-banque.glb'));
+    const child = parseSkinnedGlb(readGlb('public/models/corps-h-enfant.glb'));
+    const attack = bank.clips.find((clip) => clip.name === 'Attack');
+    expect(attack).toBeDefined();
+
+    const retargeted = retargetClip(bank.nodes, attack!, child.nodes);
+    const hips = retargeted.channels.find((channel) => {
+      const node = child.nodes[channel.targetNodeIndex];
+      return node?.name === 'Hips' && channel.path === 'translation';
+    });
+    const spine = retargeted.channels.find((channel) => {
+      const node = child.nodes[channel.targetNodeIndex];
+      return node?.name === 'Spine' && channel.path === 'rotation';
+    });
+
+    expect(retargeted.name).toBe('Attack');
+    expect(hips).toBeDefined();
+    expect(spine).toBeDefined();
+    expect(retargeted.channels.every((channel) => channel.path !== 'scale')).toBe(true);
+  });
+
+  it('drops Hips rotation when retargeting a turn clip', () => {
+    const bank = parseAnimBanque(readGlb('public/models/anim-banque.glb'));
+    const child = parseSkinnedGlb(readGlb('public/models/corps-f-enfant.glb'));
+    const turn = bank.clips.find((clip) => clip.name === 'Idle_Turn_Left');
+    expect(turn).toBeDefined();
+    expect(
+      turn!.channels.some((channel) => bank.nodes[channel.targetNodeIndex]?.name === 'Hips' && channel.path === 'rotation')
+    ).toBe(true);
+
+    const retargeted = retargetClip(bank.nodes, turn!, child.nodes, { dropHipsRotation: true });
+    expect(
+      retargeted.channels.some(
+        (channel) => child.nodes[channel.targetNodeIndex]?.name === 'Hips' && channel.path === 'rotation'
+      )
+    ).toBe(false);
+  });
+
+  it('assembles native Walking and the retargeted bank clips on a child body', () => {
+    const idle = { name: 'Short_Breathe_and_Look_Around', channels: [], samplers: [] };
+    const walk = { name: 'Walking', channels: [], samplers: [] };
+    const attack = { name: 'Attack', channels: [], samplers: [] };
+    const clips = assembleCharacterClips('corps-h-enfant', [walk], idle, [idle, attack]);
+
+    expect(clips.map((clip) => clip.name)).toEqual(['Short_Breathe_and_Look_Around', 'Walking', 'Attack']);
   });
 
   it('retargets the male idle clip onto another skeleton by bone name', () => {
@@ -175,6 +219,11 @@ describe('inhabitant body models', () => {
     expect(parsed.textureImage.bytes.byteLength).toBeGreaterThan(8);
   });
 });
+
+function readGlb(relative: string): ArrayBuffer {
+  const bytes = readFileSync(join(ROOT, relative));
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+}
 
 function node(
   name: string,

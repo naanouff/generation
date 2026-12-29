@@ -22,6 +22,7 @@ import { planCampRoute } from '../src/mocup/blockout/campNavPlanner';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
 import { bakeCampNavMesh } from '../src/mocup/blockout/valleyNavMesh';
 import { TriangleNavMesh } from '@naanouff/w3dts-navmesh';
+import { createSettledColony } from './support/settledCamp';
 
 const WALK_SPEED = 1.3;
 const ARRIVAL_RADIUS = 0.18;
@@ -271,6 +272,6 @@ function closePairCount(walkers: readonly { x: number; z: number }[]): number {
 }
 
 function campMesh(): TriangleNavMesh {
-  const baked = bakeCampNavMesh(bakeValley());
+  const baked = bakeCampNavMesh(bakeValley(), createSettledColony(1));
   return new TriangleNavMesh(baked.vertices, baked.indices);
 }

@@ -105,19 +105,86 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Retirer les clips inutiles des cinq corps autres que l’homme adulte | validé — `MOP-4` |
 | P1 | Charger les GLB en parallèle | validé — `MOP-5` |
 | P2 | Ciel, lumière et panneau recalculés seulement quand l’affichage change | abandonné — `MOP-6`, le profil ne montre pas de gain |
-| P2 | Textures KTX2 / BC7 compressées en VRAM | plus tard — demande au moteur : `GPUManager` doit demander `texture-compression-bc` |
+| P2 | Textures KTX2 / BC7 compressées en VRAM | plus tard — le moteur sait les lire, il reste à convertir les textures |
 | P2 | Géométrie meshopt ou quantifiée | plus tard — géométrie déjà légère, pas de besoin mesuré |
 
-## Étape 2 — ensuite
+## Étape 2 — spécification consignée
 
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
-| P0 | Spécifier population, besoins, stocks, construction, temps, pause, un événement | plus tard |
-| P0 | Maquette gameplay : affecter, produire, construire, survivre une saison | plus tard |
-| P0 | Faire sentir la croissance : plus d’habitants et plus de capacité, comme Banished | plus tard |
-| P1 | Individus nommés, métiers, liens familiaux simples | plus tard |
+| P0 | Spécifier population, besoins, stocks, construction, temps, pause, un événement | figée — [etape-2.md](etape-2.md), `src/game/balance.ts` |
+| P0 | Maquette gameplay : affecter, produire, construire, survivre une saison | saison ok — `MGP-6`, rejouabilité encore faible, [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md) |
+| P0 | Rendre la saison moins contemplative, pour donner envie de relancer | ouvert — relectures 2026-12-27 et 2026-12-28 : le gameplay est trop contemplatif, y compris après `BAN` |
+| P0 | Placement libre des chantiers, gisements quantitatifs, pierre et entrepôt primitif | livré — `PLG`, [gameplay/placement-gisements.md](gameplay/placement-gisements.md), [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md) |
+| P0 | Corriger les chutes de FPS et les freezes post-`PLG` (navmesh `30 m`, syncs async, contours `world.generation`, masquage GPU) | livré — `PFB`, [gameplay/performance-boucle.md](gameplay/performance-boucle.md), [gameplay/sprint-performance-boucle.md](gameplay/sprint-performance-boucle.md) |
+| P1 | Helper 3D d’orientation sur la carte, validation et annulation des chantiers (clavier `R` / `Échap` en fallback) | livré — `OCH`, [gameplay/orientation-chantier.md](gameplay/orientation-chantier.md), [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md) |
+| P1 | Relier la terre du terrain aux chemins fortement empruntés par les habitants | livré — `TCH`, [gameplay/usure-chemins.md](gameplay/usure-chemins.md), [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md) |
+| P1 | Remplacer le prisme de poste par une icône, et ouvrir une mini-fiche au survol ou à la sélection | livré — `ICA`, [gameplay/icones-activite.md](gameplay/icones-activite.md), [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md) |
+| P1 | Banque d’animation commune et locomotion à états : marche, course, virage, attentes, gestes de cueillette et de bois | livré — `BAN`, [gameplay/banque-animation.md](gameplay/banque-animation.md), [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md) |
+| P0 | Nouveau départ : une femme et un homme, sans hutte ni feu ; feu constructible en bois et pierre | livré, à relire — [gameplay/depart-couple.md](gameplay/depart-couple.md) |
+| P0 | Besoin en eau : ressource, soif, poste, puits | livré, à relire — [gameplay/depart-couple.md](gameplay/depart-couple.md) |
+| P0 | Agents bloqués, trajets trop longs à x4, travailleurs superposés | livré, à relire — [gameplay/depart-couple.md](gameplay/depart-couple.md) |
+| P0 | Survie de l’hiver : la cueillette s’arrêtait au premier buisson vidé | livré, à relire — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
+| P0 | Un geste et un outil modélisé par métier, vraies ressources sur les deux rives, gué, rivière gelée | livré, à relire — [gameplay/outils-glace-ressources.md](gameplay/outils-glace-ressources.md) |
+| P0 | Locomotion à états, sommeil sur le dos, pluie et neige continues | livré, à relire — [gameplay/locomotion-sommeil-precipitations.md](gameplay/locomotion-sommeil-precipitations.md) |
+| P0 | Saisons qui glissent, végétation aux quatre saisons, neige sur les bâtiments, croissance et mort des plantes | livré, à relire — [gameplay/saisons-vegetation.md](gameplay/saisons-vegetation.md) |
+| P1 | Eau en hiver : casser la glace ou faire fondre la neige au feu, au lieu de puiser comme en été | à décider |
+| P0 | Journal de partie exportable, cause des morts, réglages intégrés à la grille du HUD | livré, à relire — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
+| P0 | Gibier dans la vallée et vraie chasse | livré, à relire — [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md) |
+| P0 | Apport propre à chaque aliment : viande, œufs, légumes, fruits, séché | livré, à relire — [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md) |
+| P0 | Statistiques consultables en jeu | livré, à relire — [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md) |
+| P1 | Dormir au sol sans hutte, retirer les cercles de poste, ciel selon le temps | livré, à relire — [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md) |
+| P0 | Animaux animés de l’auteur, éclaboussures, flaques qui se rejoignent, rivière en courbe qui reflète le ciel | livré, à relire — [gameplay/animaux-pluie-riviere.md](gameplay/animaux-pluie-riviere.md) |
+| P2 | Modèle d’auteur du nid, à la place de l’assemblage provisoire | plus tard |
+| P2 | Sélectionner une bête et la désigner au chasseur | plus tard |
+| P1 | Rattraper un repas manqué | livré, repas à 40 — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
+| P1 | Rendre « Rationner » vraiment intéressant face à « Tenir » | ouvert — [gameplay/journal-partie.md](gameplay/journal-partie.md) |
+| P1 | Faire grandir le camp pendant la saison : arrivées ou naissances avant le bilan | écarté le 28 déc. 2026 — le camp reste à deux jusqu’au bilan de printemps |
+| P2 | Clairière de départ sans la trace des anciennes huttes | plus tard |
+| P2 | Modèle d’auteur du puits, à la place de l’assemblage provisoire | plus tard |
+| P1 | Variété d’abris : chaque hutte posée prend `r8-h1`, `r8-h2` ou `r8-h3`, fantôme aligné, abris de départ inchangés | spécifié — `VAB`, code en attente, [gameplay/variete-abris.md](gameplay/variete-abris.md), [gameplay/sprint-variete-abris.md](gameplay/sprint-variete-abris.md) ; plan parent [gameplay/camp-organique.md](gameplay/camp-organique.md) |
+| P2 | Spike d’enveloppe gproc : un GLB `r8` en graphe identité (`MeshAsset`), capture DA indiscernable, sans MeshLOD | plus tard — après `VAB` ; pas d’ajout de `@naanouff/w3dts-gproc` tant que le spike n’est pas demandé ; [gameplay/camp-organique.md](gameplay/camp-organique.md) |
+| P1 | Synchroniser la lecture des clips de marche et de course avec la vitesse au sol, sans changer la nav | livré — foulée calée sur le déplacement, [gameplay/banque-animation.md](gameplay/banque-animation.md) |
+| P1 | Couche IK des mains pour tenir hache et panier, outils provisoires | livré — dans `BAN`, [gameplay/banque-animation.md](gameplay/banque-animation.md) |
+| P1 | Stocks physiquement portés par les marcheurs, avec capacité individuelle | plus tard — hors `ICA` ; la mini-fiche lira le portage quand la règle existera |
+| P1 | Déporter `bakeCampNavMesh` hors du thread principal : la pose d’un chantier a encore mesuré ~`580 ms` à pas `0,25 m` | livré — sommets évalués une fois, clé sans état, bake dans le worker |
+| P1 | Alléger l’usure du sol : cache d’herbe et de semis, hystérésis, envois de texture regroupés | livré — correctif `TCH` avant commit |
+| P1 | Corriger les cinq bugs hors tests : rejouer, ids, chantiers multiples, vitesse pendant un dilemme, hutte fantôme du navmesh | livré — analyse du 28 déc. 2026 |
+| P1 | Désigner chaque bâtiment par son id dans la sélection, les contours et la scène | livré — séchoir, entrepôt et chantier multiples |
+| P2 | Trajets qui évitent les autres habitants : coût pendant la recherche, délai en temps réel | plus tard — `P3` de l’analyse du 28 déc. 2026 |
+| P2 | `colonyView` et logements une fois par état, une seule vue par image | plus tard — `P4`, pas urgent à six habitants |
+| P0 | Sélectionner un habitant, un bâtiment ou un poste dans la vallée, lire sa fiche, agir | livré — `SEL`, contour d’un pixel d’écran et survol, [gameplay/selection.md](gameplay/selection.md), [gameplay/sprint-selection.md](gameplay/sprint-selection.md) |
+| P1 | Sélectionner les tas de bois et de nourriture | plus tard — hors première passe de sélection |
+| P0 | Ségréguer les systèmes et les rendre interopérables sur toute la pile avant l’ajout de systèmes complexes | livré — `MAS`, [gameplay/architecture-systemes.md](gameplay/architecture-systemes.md), [gameplay/sprint-architecture-systemes.md](gameplay/sprint-architecture-systemes.md) |
+| P0 | Poser un modèle de données par contrats (`Logement`, `SourceChaleur`, `Atelier`, `Stockage`, `Ressource`, `Habitant`) et instances pures dans `Colony` | livré — `MOD`, [gameplay/modele-donnees.md](gameplay/modele-donnees.md), [gameplay/sprint-modele-donnees.md](gameplay/sprint-modele-donnees.md) |
+| P1 | Lire la nuit, les postes et le chantier dans la vallée | posé — hutte la nuit, icône de poste, fantôme de chantier masqué du bas vers le haut |
+| P0 | Faire bouger la faim des habitants pendant la journée, pas seulement au solde | posé — montée continue, repas en fin de journée |
+| P0 | Faire bouger le froid et la santé des habitants pendant la journée | posé — froid continu, feu en fin de journée, santé usée par les besoins |
+| P0 | Afficher la température extérieure et en faire dépendre le froid | posé — saison, heure, coup de froid ; confort 14 °C |
+| P0 | Bonus de chaleur : hutte, feu à 20 m, vêtements | posé — hutte +10 °C, feu +20 à +4, slip +0 |
+| P0 | Feu d’été seulement la nuit, souffrance au-delà de 37 °C | posé — fin d’été : feu de jour éteint pour la chaleur ; nuit hors hutte ; santé −2 / °C / jour |
+| P1 | Travail excessif qui use la santé | proposition ouverte — aujourd’hui le travail ne touche pas la santé |
+| P1 | Nourriture avariée qui impacte la santé | proposition ouverte — chaque aliment perd sa part par jour comme stock ; personne ne mange encore d’avarié |
+| P1 | Nourriture trop peu diversifiée qui impacte la santé | proposition ouverte — les aliments sont distincts, la variété n’a pas encore d’effet |
+| P1 | Environnement qui impacte la santé | proposition ouverte — froid et chaleur au-delà de 37 °C usent déjà ; le reste attend |
+| P1 | Santé comme gestion à part : effet sur le travail, récupération, soin | proposition ouverte — aujourd’hui la santé suit faim, froid et chaleur ; elle ne change pas le travail |
+| P1 | HUD allégé : Tailwind et icônes Lucide | posé — icônes pour les commandes, nombres et noms conservés |
+| P1 | Bonus de vêtement selon la matière et la complexité | plus tard — étape 5, habits encore absents ; slip au départ |
+| P0 | Faire sentir la croissance : plus d’habitants et plus de capacité, comme Banished | dans la spec : naissance au bilan de printemps |
+| P1 | Individus nommés, postes de travail | dans la spec : six habitants nommés, affectation par poste |
+| P1 | Liens familiaux simples | plus tard |
 | P1 | Sauvegarde d’une partie longue | plus tard |
-| P1 | Territoire local à organiser : champs, bois, pierre, implantation | plus tard |
+| P1 | Territoire local à organiser : champs, bois, pierre, implantation | en partie dans `PLG` — implantation libre, bois, pierre, flore sauvage ; champs et pêche plus tard |
+| P1 | Zone de déboisement ou de récolte dessinée à la main | plus tard — `selectHarvestTarget` prépare le branchement ; hors sprint `PLG` |
+| P2 | Champs dessinés, procéduraux, calés sur le terrain : terre peinte, plants `r8` instanciés | plus tard — sédentarisation ; [gameplay/camp-organique.md](gameplay/camp-organique.md) |
+| P2 | Zone de reboisement dessinée, jeunes arbres instanciés sur le relief | plus tard — même geste que le déboisement dessiné ; [gameplay/camp-organique.md](gameplay/camp-organique.md) |
+| P2 | Palissades, murets et murs procéduraux suivant une polyligne et le heightfield | plus tard — ères ; pieu d’auteur au palier DA, pas un cylindre gris ; [gameplay/camp-organique.md](gameplay/camp-organique.md) |
+| P2 | Végétation et ressources qui suivent saisons et météo, sans perdre l’instancing GPU | livré, à relire — [gameplay/saisons-vegetation.md](gameplay/saisons-vegetation.md) |
+| P2 | Zone d’habitat peinte, fondations posées par les habitants | hors tranche — pas l’étape 2 ; pose joueur conservée |
+| P2 | Morphing de volume entre huttes voisines, kit de pièces, outil monuments | hors tranche — kit éventuel en étape 4 ou 5 |
+| P2 | Habitat qui change d’aspect avec la densité ou le rang | hors tranche — hors étape 2 |
+| P2 | Placement libre des bâtiments | livré — `PLG` |
+| P2 | Pêche, peaux, métiers au-delà des postes | plus tard |
 
 ## Étape 3 — lore
 
@@ -133,6 +200,7 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | -------- | ---- | ---- |
 | P0 | Greybox jouable des systèmes de base, rendu w3dts | plus tard |
 | P1 | Caméra, timings, UI fonctionnelle | plus tard |
+| P1 | Maladies, dont celles qui déplacent la température corporelle | plus tard — hors maquette d’étape 2 ; fièvre ou refroidissement s’ajoutent aux bonus en degrés |
 
 ## Étape 5 — assets
 

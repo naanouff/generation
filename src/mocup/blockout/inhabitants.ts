@@ -14,7 +14,7 @@ export async function buildInhabitants(
   resourceManager: ResourceManager,
   device: GPUDevice,
   field: ValleyHeightfield
-): Promise<void> {
+): Promise<number[]> {
   const entities = await spawnCharacterInhabitants(
     scene,
     world,
@@ -24,6 +24,7 @@ export async function buildInhabitants(
     CAMP.inhabitants
   );
   attachInhabitantAgents(world, entities);
+  return entities;
 }
 
 export function inhabitantCount(): number {

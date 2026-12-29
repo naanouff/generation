@@ -22,7 +22,7 @@ export type MockupSettings = {
   shadows: boolean;
   hbao: boolean;
   panelOpen: boolean;
-  debugVisible: boolean;
+  performanceVisible: boolean;
   weather: WeatherMode;
   navMeshVisible: boolean;
   agentVisionVisible: boolean;
@@ -42,8 +42,8 @@ export const DEFAULT_MOCKUP_SETTINGS: MockupSettings = {
   grassWind: true,
   shadows: true,
   hbao: true,
-  panelOpen: true,
-  debugVisible: true,
+  panelOpen: false,
+  performanceVisible: true,
   weather: 'clear',
   navMeshVisible: false,
   agentVisionVisible: false,
@@ -76,7 +76,7 @@ export function clampMockupSettings(input: Partial<MockupSettings> | null | unde
     shadows: asBoolean(source.shadows, DEFAULT_MOCKUP_SETTINGS.shadows),
     hbao: asBoolean(source.hbao, DEFAULT_MOCKUP_SETTINGS.hbao),
     panelOpen: asBoolean(source.panelOpen, DEFAULT_MOCKUP_SETTINGS.panelOpen),
-    debugVisible: asBoolean(source.debugVisible, DEFAULT_MOCKUP_SETTINGS.debugVisible),
+    performanceVisible: asBoolean(source.performanceVisible, DEFAULT_MOCKUP_SETTINGS.performanceVisible),
     weather: isWeatherMode(source.weather) ? source.weather : DEFAULT_MOCKUP_SETTINGS.weather,
     navMeshVisible: asBoolean(source.navMeshVisible, DEFAULT_MOCKUP_SETTINGS.navMeshVisible),
     agentVisionVisible: asBoolean(

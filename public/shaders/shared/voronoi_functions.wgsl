@@ -17,11 +17,13 @@ fn hash_2_2(p: vec2f) -> vec2f {
 }
 
 /**
- * Calcule un bruit de Voronoi 2D simple.
+ * Calcule un bruit de Voronoi 2D simple avec filtrage écran (`fwidth`).
+ * Fragment-only : `fwidth` n'est pas valide en vertex.
  *
  * @param uv Les coordonnées d'échantillonnage.
  * @param scale L'échelle du motif de bruit.
- * @returns f32 La distance au centre de la cellule la plus proche (plage [0, 1+]).
+ * @returns f32 La distance au centre de la cellule la plus proche (plage [0, 1+]),
+ *          mixée vers ~0.5 quand les cellules passent sous le pixel (anti-scintillement).
  */
 fn voronoi_noise(uv: vec2f, scale: f32) -> f32 {
     let p = uv * scale;
@@ -35,12 +37,12 @@ fn voronoi_noise(uv: vec2f, scale: f32) -> f32 {
         for (var i: i32 = -1; i <= 1; i = i + 1) {
             let cell_offset = vec2f(f32(i), f32(j));
             let cell_coord = i_part + cell_offset;
-            
+
             // Point aléatoire à l'intérieur de la cellule voisine
             // 'hash_2_2' donne un point (0-1), 'cell_offset' place ce point
             // par rapport à notre cellule (ex: -1, 0, 1)
             let point_in_cell = cell_offset + hash_2_2(cell_coord);
-            
+
             // Calculer la distance entre notre fragment (f_part)
             // et le point aléatoire de cette cellule.
             let dist_to_point = length(point_in_cell - f_part);
@@ -49,5 +51,8 @@ fn voronoi_noise(uv: vec2f, scale: f32) -> f32 {
         }
     }
 
-    return min_dist;
+    // Procedural mip: fade toward a stable mean when cell frequency exceeds pixel footprint.
+    let px = max(fwidth(p.x), fwidth(p.y));
+    let fade = smoothstep(0.15, 0.85, px);
+    return mix(min_dist, 0.5, fade);
 }

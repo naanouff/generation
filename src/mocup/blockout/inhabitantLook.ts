@@ -1,13 +1,15 @@
 import {
+  ENGINE_SYSTEMS,
   TransformComponent,
+  createTransformSystem,
   type Scheduler,
-  type System,
   type World,
 } from '@naanouff/w3dts-core';
 import { NavAgentComponent } from '@naanouff/w3dts-ai-agents';
 import { quat } from 'gl-matrix';
 import { lookAheadPoint, wrapAngle } from './navPath';
 import { yawToward } from './inhabitantWander';
+import { applyInhabitantIk } from './inhabitantIk';
 
 export const NECK_YAW_MAX = 0.55;
 export const HEAD_YAW_MAX = 0.7;
@@ -19,7 +21,9 @@ export class InhabitantLookComponent {
 
   public constructor(
     public neckEntity: number,
-    public headEntity: number
+    public headEntity: number,
+    /** Angle du regard à l’écran, qui rejoint sa cible en douceur. */
+    public yaw = 0
   ) {}
 }
 
@@ -45,48 +49,53 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-export function createInhabitantLookSystem(): System {
-  return (world) => {
-    applyInhabitantLook(world);
-  };
+const refreshWorldTransforms = createTransformSystem();
+
+export function installInhabitantLook(
+  scheduler: Scheduler,
+  isPaused: () => boolean = () => false,
+  pace: () => number = () => 1
+): void {
+  scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
+    if (isPaused()) return;
+    const animDelta = deltaTime * Math.max(1, pace());
+    animation(world, animDelta, totalTime);
+    refreshWorldTransforms(world);
+    applyInhabitantLook(world, animDelta);
+    refreshWorldTransforms(world);
+    applyInhabitantIk(world);
+  });
 }
 
-export function installInhabitantLook(scheduler: Scheduler): void {
-  const systems = (scheduler as unknown as { systems: System[] }).systems;
-  const index = systems.findIndex(isAnimationApplySystem);
-  if (index < 0) {
-    scheduler.addSystem(createInhabitantLookSystem());
-    return;
-  }
-  const animation = systems[index]!;
-  systems[index] = (world, deltaTime, totalTime) => {
-    animation(world, deltaTime, totalTime);
-    applyInhabitantLook(world);
-  };
-}
+const LOOK_SMOOTHING_SECONDS = 0.18;
 
-export function applyInhabitantLook(world: World): void {
+export function applyInhabitantLook(world: World, deltaTime: number): void {
   const agents = world.query<[TransformComponent, NavAgentComponent, InhabitantLookComponent]>([
     TransformComponent,
     NavAgentComponent,
     InhabitantLookComponent,
   ]);
+  const share = 1 - Math.exp(-deltaTime / LOOK_SMOOTHING_SECONDS);
   for (const [, [transform, agent, look]] of agents.iter()) {
-    if (agent.destination === null || agent.pathIndex >= agent.path.length) continue;
-    const target = lookAheadPoint(
-      [transform.position[0], transform.position[1], transform.position[2]],
-      agent.path,
-      agent.pathIndex,
-      LOOK_AHEAD_DISTANCE
-    );
-    if (!target) continue;
-
-    const bodyYaw = yawFromRotation(transform.rotation);
-    const lookYaw = yawToward(target[0] - transform.position[0], target[2] - transform.position[2]);
-    const split = splitLookYaw(wrapAngle(lookYaw - bodyYaw));
+    look.yaw += (pathLookYaw(transform, agent) - look.yaw) * share;
+    const split = splitLookYaw(look.yaw);
     applyLocalYaw(world, look.neckEntity, split.neck);
     applyLocalYaw(world, look.headEntity, split.head);
   }
+}
+
+function pathLookYaw(transform: TransformComponent, agent: NavAgentComponent): number {
+  if (agent.destination === null || agent.pathIndex >= agent.path.length) return 0;
+  const target = lookAheadPoint(
+    [transform.position[0], transform.position[1], transform.position[2]],
+    agent.path,
+    agent.pathIndex,
+    LOOK_AHEAD_DISTANCE
+  );
+  if (!target) return 0;
+  const lookYaw = yawToward(target[0] - transform.position[0], target[2] - transform.position[2]);
+  const reach = NECK_YAW_MAX + HEAD_YAW_MAX;
+  return clamp(wrapAngle(lookYaw - yawFromRotation(transform.rotation)), -reach, reach);
 }
 
 function applyLocalYaw(world: World, entity: number, yaw: number): void {
@@ -103,9 +112,4 @@ function yawFromRotation(rotation: ArrayLike<number>): number {
   const sine = 2 * (rotation[3]! * rotation[1]! + rotation[0]! * rotation[2]!);
   const cosine = 1 - 2 * (rotation[1]! * rotation[1]! + rotation[2]! * rotation[2]!);
   return Math.atan2(sine, cosine);
-}
-
-function isAnimationApplySystem(system: System): boolean {
-  const source = Function.prototype.toString.call(system);
-  return source.includes('.advance(') && source.includes('.apply(');
 }

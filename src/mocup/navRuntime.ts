@@ -1,5 +1,4 @@
 import {
-  GltfAnimationPlayerComponent,
   TransformComponent,
   type Engine,
   type ResourceManager,
@@ -7,75 +6,105 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import { NavAgentComponent } from '@naanouff/w3dts-ai-agents';
-import { AnimationMixer, Blend1DMixer } from '@naanouff/w3dts-animation';
 import {
   NavMeshRegistry,
   NavMeshSurfaceComponent,
   createNavMeshSystem,
 } from '@naanouff/w3dts-navmesh';
-import { quat, vec3 } from 'gl-matrix';
-import {
-  ADULT_GROUND_SINK,
-  MALE_IDLE_CLIP,
-  WALK_CLIP,
-} from './blockout/inhabitantModels';
-import { BODY_TURN_RATE } from './blockout/inhabitantLook';
-import {
-  WALK_BLEND_SECONDS,
-  stepInhabitantGait,
-  stepWalkBlendSpeed,
-} from './blockout/inhabitantGait';
+import { vec3 } from 'gl-matrix';
 import {
   acceptCampNavPlan,
   createCampNavPlanner,
   type CampNavPlanner,
 } from './campNavPlannerClient';
-import { avoidInhabitantStep } from './blockout/inhabitantAvoidance';
-import {
-  refreshFacingYields,
-  releaseFacingYield,
-  stepFacingTurnBack,
-  type FacingAgent,
-  type FacingYield,
-} from './blockout/inhabitantFacing';
-import {
-  createStallWatch,
-  stepStallWatch,
-  type StallWatchState,
-} from './blockout/inhabitantStall';
-import { restoreInhabitantPlacements } from './blockout/inhabitantPlacementGuard';
-import {
-  AGENT_SEPARATION,
-  separateInhabitantPositions,
-} from './blockout/inhabitantSeparation';
-import { emptyGrassTramplers, type GrassTrampler } from './blockout/grassTrample';
-import { setValleyGrassTramplers } from './blockout/materials';
+import type { AnimalBodyState } from './blockout/animalMotion';
+import type { FacingYield } from './blockout/inhabitantFacing';
+import type { StallWatchState } from './blockout/inhabitantStall';
 import {
   WANDER_PAUSE_SECONDS,
   agentNeedsNewDestination,
   stepWanderPause,
 } from './blockout/inhabitantWander';
-import { CAMP_NAV_MESH_KEY, bakeCampNavMesh, type CampNavMeshBake } from './blockout/valleyNavMesh';
-import { sampleValleyHeight, type ValleyHeightfield } from './blockout/valleyHeight';
+import {
+  CAMP_NAV_MESH_KEY,
+  adoptCampNavBake,
+  bakeCampNavMesh,
+  navObstacleKey,
+  type CampNavMeshBake,
+} from './blockout/valleyNavMesh';
+import { INJURED_HEALTH } from './blockout/inhabitantLocomotion';
+import { isRiverFrozen } from './blockout/riverIce';
+import type { ValleyHeightfield } from './blockout/valleyHeight';
 import {
   applyNavDebugFlags,
   createNavDebugDrawSystem,
   type NavDebugFlags,
 } from './navDebug';
+import {
+  createCampFollowSystem,
+  createInhabitantPlacementGuardSystem,
+  createInhabitantSeparationSystem,
+  isDrivenWalk,
+  reservedPathsFor,
+} from './navCrowdStep';
+import { NAV_ARRIVAL_RADIUS, NAV_WALK_SPEED, navGaitFactor, navWalkSpeed } from './navPace';
+import type { GrassLodHandle } from './blockout/grassField';
+import type { MeadowScatterHandle } from './blockout/meadowScatter';
+import { createGroundWearSystem } from './groundWearSystem';
+import { createGrassTrampleSystem, createInhabitantPoseSystem } from './navPoseSystem';
 
-export const NAV_WALK_SPEED = 1.3;
-export const NAV_ARRIVAL_RADIUS = 0.18;
+export {
+  NAV_ARRIVAL_RADIUS,
+  NAV_WALK_SPEED,
+  navAnimDelta,
+  navTurnRate,
+  navWalkSpeed,
+} from './navPace';
+
+const PLAN_TIMEOUT_SECONDS = 2.5;
+
+export type InhabitantDrive = {
+  visible: boolean;
+  destination: [number, number, number] | null;
+  wander: boolean;
+  /** Entre dans sa hutte, hors du sol praticable : on y va tout droit. */
+  crossing?: boolean;
+  lookAt?: { x: number; z: number };
+  workClip?: string | null;
+  health?: number;
+  body?: string;
+  job?: string | null;
+  activity?: string;
+};
 
 export type ValleyNavRuntime = {
   registry: NavMeshRegistry;
   field: ValleyHeightfield;
   debug: NavDebugFlags;
   mesh: CampNavMeshBake | null;
+  surfaceEntity: number | null;
+  obstacleKey: string;
+  bakePending: string | null;
   planner: CampNavPlanner | null;
   pendingPlans: Map<number, number>;
+  pendingSince: Map<number, number>;
+  planClock: number;
   facingYields: Map<number, FacingYield>;
   stallWatches: Map<number, StallWatchState>;
   stalled: Set<number>;
+  /** Élan de chacun, de 0 (arrêté) à 1 (à pleine allure). */
+  strides: Map<number, number>;
+  /** Couchés ou en train de se lever : ils ne bougent pas encore. */
+  grounded: Set<number>;
+  drives: Map<number, InhabitantDrive>;
+  driveKeys: Map<number, string>;
+  paused: boolean;
+  pace: number;
+  riverFrozen: boolean;
+  /** Les bêtes de la vallée : elles vont sans navmesh, mais foulent le même sol. */
+  wildlife: readonly AnimalBodyState[];
+  /** Où se tient la caméra, vue de haut. */
+  cameraPlace: { x: number; z: number };
 };
 
 export function createValleyNavRuntime(field: ValleyHeightfield): ValleyNavRuntime {
@@ -89,27 +118,114 @@ export function createValleyNavRuntime(field: ValleyHeightfield): ValleyNavRunti
       agentFootprintVisible: false,
     },
     mesh: null,
+    surfaceEntity: null,
+    obstacleKey: '',
+    bakePending: null,
     planner: null,
     pendingPlans: new Map(),
+    pendingSince: new Map(),
+    planClock: 0,
     facingYields: new Map(),
     stallWatches: new Map(),
     stalled: new Set(),
+    strides: new Map(),
+    grounded: new Set(),
+    drives: new Map(),
+    driveKeys: new Map(),
+    paused: false,
+    pace: 1,
+    riverFrozen: false,
+    wildlife: [],
+    cameraPlace: { x: 0, z: 0 },
   };
+}
+
+export function setValleyPaused(runtime: ValleyNavRuntime, paused: boolean): void {
+  runtime.paused = paused;
+}
+
+export function setValleyInhabitantDrives(
+  runtime: ValleyNavRuntime,
+  drives: ReadonlyMap<number, InhabitantDrive>
+): void {
+  runtime.drives = new Map(drives);
+}
+
+export function setValleyWalkSpeed(
+  world: World,
+  gameSpeed: number,
+  paused = false,
+  runtime?: ValleyNavRuntime
+): void {
+  const speed = navWalkSpeed(gameSpeed, paused);
+  const agents = world.query<[NavAgentComponent]>([NavAgentComponent]);
+  for (const [entity, [agent]] of agents.iter()) {
+    if (!runtime) {
+      agent.speed = speed;
+      continue;
+    }
+    const drive = runtime.drives.get(entity);
+    agent.speed =
+      speed *
+      navGaitFactor({
+        commuting: isDrivenWalk(runtime, entity),
+        homeward: drive?.activity === 'sleep',
+        injured: (drive?.health ?? 100) < INJURED_HEALTH,
+      });
+  }
+}
+
+export function setValleyPace(runtime: ValleyNavRuntime, gameSpeed: number, paused = false): void {
+  runtime.pace = paused ? 1 : Math.max(1, gameSpeed);
 }
 
 export function spawnCampNavSurface(
   world: World,
   field: ValleyHeightfield,
-  runtime?: ValleyNavRuntime
+  runtime?: ValleyNavRuntime,
+  colony?: import('../game/colony').Colony
 ): void {
-  const baked = bakeCampNavMesh(field);
-  if (runtime) runtime.mesh = baked;
+  const baked = bakeCampNavMesh(field, colony);
+  if (runtime) {
+    runtime.mesh = baked;
+    if (colony) runtime.obstacleKey = navObstacleKey(colony);
+  }
   const entity = world.createEntity();
   world.addComponent(entity, new TransformComponent());
   world.addComponent(
     entity,
     new NavMeshSurfaceComponent(CAMP_NAV_MESH_KEY, baked.vertices, baked.indices)
   );
+  if (runtime) runtime.surfaceEntity = entity;
+}
+
+export function rebakeValleyNav(
+  world: World,
+  field: ValleyHeightfield,
+  runtime: ValleyNavRuntime,
+  colony: import('../game/colony').Colony
+): void {
+  const key = navObstacleKey(colony);
+  runtime.riverFrozen = isRiverFrozen(colony);
+  applyPendingNavBake(world, runtime, key, colony);
+  if (key === runtime.obstacleKey && runtime.mesh) {
+    if (runtime.bakePending) {
+      runtime.bakePending = null;
+      runtime.planner?.start(runtime.mesh);
+    }
+    return;
+  }
+  if (!runtime.obstacleKey && runtime.mesh) {
+    runtime.obstacleKey = key;
+    return;
+  }
+  if (runtime.bakePending === key) return;
+  runtime.bakePending = key;
+  if (runtime.planner?.requestBake) {
+    runtime.planner.requestBake(colony);
+    return;
+  }
+  applyNavBake(world, runtime, key, colony, bakeCampNavMesh(field, colony));
 }
 
 export function attachInhabitantAgents(world: World, entities: readonly number[]): void {
@@ -129,33 +245,75 @@ export function setValleyNavDebug(
 
 export function createValleyNavSystems(
   runtime: ValleyNavRuntime,
-  _engine: Engine,
-  resourceManager?: ResourceManager | null
+  engine: Engine,
+  resourceManager?: ResourceManager | null,
+  wear?: {
+    grassLod?: GrassLodHandle | null;
+    meadowScatter?: MeadowScatterHandle | null;
+  }
 ): System[] {
-  const translating = new Map<number, boolean>();
   if (!runtime.planner) runtime.planner = createCampNavPlanner();
   if (runtime.mesh) runtime.planner.start(runtime.mesh);
   return [
     createNavMeshSystem(runtime.registry),
     createApplyCampNavPlanSystem(runtime),
     createWanderSystem(runtime),
-    createCampFollowSystem(runtime, translating),
+    createCampFollowSystem(runtime),
     createInhabitantSeparationSystem(runtime),
     createInhabitantPlacementGuardSystem(runtime),
-    createInhabitantPoseSystem(runtime.field, translating),
-    createGrassTrampleSystem(resourceManager ?? null),
-    createNavDebugDrawSystem(() => runtime.debug, () => runtime.mesh),
+    createInhabitantPoseSystem(runtime),
+    createGrassTrampleSystem(runtime, resourceManager ?? null),
+    createGroundWearSystem(
+      runtime,
+      resourceManager ?? null,
+      engine?.webGPUContext?.device ?? null,
+      wear?.grassLod ?? null,
+      wear?.meadowScatter ?? null
+    ),
+    createNavDebugDrawSystem(runtime, resourceManager),
   ];
+}
+
+function applyPendingNavBake(
+  world: World,
+  runtime: ValleyNavRuntime,
+  key: string,
+  colony: import('../game/colony').Colony
+): void {
+  const reply = runtime.planner?.drainBake?.();
+  if (!reply || !runtime.bakePending || reply.key !== key) return;
+  applyNavBake(world, runtime, key, colony, reply.bake);
+}
+
+function applyNavBake(
+  world: World,
+  runtime: ValleyNavRuntime,
+  key: string,
+  colony: import('../game/colony').Colony,
+  baked: CampNavMeshBake
+): void {
+  runtime.obstacleKey = key;
+  runtime.bakePending = null;
+  runtime.mesh = baked;
+  adoptCampNavBake(baked, colony);
+  runtime.planner?.start(baked);
+  if (runtime.surfaceEntity === null) return;
+  const surface = world.getComponent(runtime.surfaceEntity, NavMeshSurfaceComponent);
+  if (!surface) return;
+  surface.vertices = baked.vertices;
+  surface.indices = baked.indices;
 }
 
 function createApplyCampNavPlanSystem(runtime: ValleyNavRuntime): System {
   return (world) => {
+    if (runtime.paused) return;
     const planner = runtime.planner;
     if (!planner) return;
 
     for (const reply of planner.drain()) {
       if (!acceptCampNavPlan(runtime.pendingPlans.get(reply.entity), reply)) continue;
       runtime.pendingPlans.delete(reply.entity);
+      runtime.pendingSince.delete(reply.entity);
       const agent = world.getComponent(reply.entity, NavAgentComponent);
       if (!agent) continue;
       agent.destination = reply.destination
@@ -172,39 +330,100 @@ function createWanderSystem(runtime: ValleyNavRuntime): System {
   const ready = new Map<number, boolean>();
 
   return (world, deltaTime) => {
+    if (runtime.paused) return;
     const planner = runtime.planner;
     if (!planner) return;
+    const paceDelta = deltaTime * runtime.pace;
+    runtime.planClock += deltaTime;
+    for (const [entity, since] of runtime.pendingSince) {
+      if (runtime.planClock - since > PLAN_TIMEOUT_SECONDS) {
+        runtime.pendingPlans.delete(entity);
+        runtime.pendingSince.delete(entity);
+      }
+    }
 
     const agents = world.query<[TransformComponent, NavAgentComponent]>([
       TransformComponent,
       NavAgentComponent,
     ]);
     for (const [entity, [transform, agent]] of agents.iter()) {
+      const drive = runtime.drives.get(entity);
+      if (drive && !drive.visible) {
+        agent.destination = null;
+        agent.path.length = 0;
+        agent.pathIndex = 0;
+        continue;
+      }
+
+      if (drive?.crossing && drive.destination) {
+        const inside = vec3.fromValues(...drive.destination);
+        runtime.pendingPlans.delete(entity);
+        runtime.pendingSince.delete(entity);
+        agent.destination = inside;
+        agent.path = [inside];
+        agent.pathIndex = 0;
+        continue;
+      }
+
+      const driveKey = drive
+        ? `${drive.wander}:${drive.destination?.[0] ?? ''}:${drive.destination?.[2] ?? ''}`
+        : 'wander';
+      const driveChanged = runtime.driveKeys.get(entity) !== driveKey;
+
+      const driveDestination = drive && !drive.wander ? drive.destination : null;
+      const followingDrive =
+        !driveDestination ||
+        (agent.destination !== null &&
+          Math.hypot(
+            agent.destination[0] - driveDestination[0],
+            agent.destination[2] - driveDestination[2]
+          ) < 0.05);
+      const nearDrive =
+        Boolean(driveDestination) &&
+        Math.hypot(transform.position[0] - driveDestination![0], transform.position[2] - driveDestination![2]) <=
+          0.55;
+      const drivePathMissing = Boolean(driveDestination && agent.path.length === 0 && !nearDrive);
+      const mustFollowDrive = Boolean(
+        driveDestination && !nearDrive && !followingDrive && !runtime.pendingPlans.has(entity)
+      );
+
+      const arrived = agentNeedsNewDestination({
+        destination: agent.destination,
+        pathLength: agent.path.length,
+        pathIndex: agent.pathIndex,
+        pathPending: runtime.pendingPlans.has(entity),
+      });
+      const holdPost = Boolean(
+        driveDestination && arrived && !driveChanged && followingDrive && !drivePathMissing
+      );
       const stalled = runtime.stalled.has(entity);
-      const pause = stalled
+      const pause = stalled || driveChanged || mustFollowDrive || drivePathMissing
         ? { waitRemaining: 0, pickNext: true, ready: true }
-        : stepWanderPause({
-            arrived: agentNeedsNewDestination({
-              destination: agent.destination,
-              pathLength: agent.path.length,
-              pathIndex: agent.pathIndex,
-              pathPending: runtime.pendingPlans.has(entity),
-            }),
-            waitRemaining: waits.get(entity) ?? 0,
-            ready: ready.get(entity) ?? false,
-            deltaTime,
-            pauseSeconds: WANDER_PAUSE_SECONDS,
-          });
+        : holdPost
+          ? { waitRemaining: 0, pickNext: false, ready: true }
+          : stepWanderPause({
+              arrived,
+              waitRemaining: waits.get(entity) ?? 0,
+              ready: ready.get(entity) ?? false,
+              deltaTime: paceDelta,
+              pauseSeconds: WANDER_PAUSE_SECONDS,
+            });
       waits.set(entity, pause.waitRemaining);
       ready.set(entity, pause.ready);
-      if (!pause.pickNext || runtime.pendingPlans.size > 0) continue;
+      const awaitingPlan = runtime.pendingPlans.has(entity) && !driveChanged;
+      if (!pause.pickNext || awaitingPlan) continue;
+      if (!driveDestination && wanderPlanPending(runtime)) continue;
+      runtime.driveKeys.set(entity, driveKey);
 
+      const reserved = driveDestination && !stalled ? [] : reservedPathsFor(runtime, agents, entity);
       const requestId = planner.requestPlan(
         entity,
         [transform.position[0], transform.position[1], transform.position[2]],
-        reservedPathsFor(agents, entity)
+        reserved,
+        driveDestination
       );
       runtime.pendingPlans.set(entity, requestId);
+      runtime.pendingSince.set(entity, runtime.planClock);
       runtime.stalled.delete(entity);
       runtime.stallWatches.delete(entity);
       ready.set(entity, false);
@@ -215,349 +434,9 @@ function createWanderSystem(runtime: ValleyNavRuntime): System {
   };
 }
 
-function createCampFollowSystem(
-  runtime: ValleyNavRuntime,
-  translating: Map<number, boolean>
-): System {
-  return (world, deltaTime) => {
-    const agents = world.query<[TransformComponent, NavAgentComponent]>([
-      TransformComponent,
-      NavAgentComponent,
-    ]);
-    const bodies: Array<{ entity: number; x: number; z: number }> = [];
-    for (const [entity, [transform]] of agents.iter()) {
-      bodies.push({
-        entity,
-        x: transform.position[0],
-        z: transform.position[2],
-      });
-    }
-    const mesh = runtime.registry.get(CAMP_NAV_MESH_KEY);
-    const isWalkable = mesh
-      ? (x: number, z: number) => mesh.findTriangleContainingXZ(x, z) >= 0
-      : undefined;
-
-    const movers: Array<{
-      entity: number;
-      transform: TransformComponent;
-      from: { x: number; z: number };
-      intended: { x: number; z: number };
-      y: number;
-      yaw: number;
-      translating: boolean;
-    }> = [];
-
-    const facing: FacingAgent[] = [];
-    for (const [entity, [transform, agent]] of agents.iter()) {
-      facing.push({
-        id: entity,
-        x: transform.position[0],
-        z: transform.position[2],
-        yaw: yawFromRotation(transform.rotation),
-        walking:
-          Boolean(agent.destination) &&
-          !runtime.pendingPlans.has(entity) &&
-          agent.path.length > 0 &&
-          agent.pathIndex < agent.path.length,
-      });
-    }
-    refreshFacingYields(facing, runtime.facingYields, deltaTime);
-
-    for (const [entity, [transform, agent]] of agents.iter()) {
-      if (!agent.destination || runtime.pendingPlans.has(entity)) {
-        translating.set(entity, false);
-        runtime.stallWatches.delete(entity);
-        continue;
-      }
-
-      const yielding = runtime.facingYields.get(entity);
-      if (yielding) {
-        const turned = stepFacingTurnBack({
-          position: { x: transform.position[0], z: transform.position[2] },
-          yaw: yawFromRotation(transform.rotation),
-          reverseYaw: yielding.reverseYaw,
-          speed: agent.speed,
-          deltaTime,
-          turnRate: BODY_TURN_RATE,
-        });
-        const blocked = Boolean(
-          turned.translating && isWalkable && !isWalkable(turned.position.x, turned.position.z)
-        );
-        if (blocked) releaseFacingYield(runtime.facingYields, entity);
-        const next = blocked
-          ? { x: transform.position[0], z: transform.position[2] }
-          : turned.position;
-        movers.push({
-          entity,
-          transform,
-          from: { x: transform.position[0], z: transform.position[2] },
-          intended: next,
-          y: transform.position[1],
-          yaw: turned.yaw,
-          translating: turned.translating && !blocked,
-        });
-        continue;
-      }
-
-      const gait = stepInhabitantGait({
-        position: [transform.position[0], transform.position[1], transform.position[2]],
-        yaw: yawFromRotation(transform.rotation),
-        path: agent.path,
-        pathIndex: agent.pathIndex,
-        speed: agent.speed,
-        arrivalRadius: agent.arrivalRadius,
-        deltaTime,
-        turnRate: BODY_TURN_RATE,
-      });
-      movers.push({
-        entity,
-        transform,
-        from: { x: transform.position[0], z: transform.position[2] },
-        intended: { x: gait.position[0], z: gait.position[2] },
-        y: gait.position[1],
-        yaw: gait.yaw,
-        translating: gait.translating,
-      });
-      agent.pathIndex = gait.pathIndex;
-    }
-
-    for (const mover of movers) {
-      const others = bodies.filter((body) => body.entity !== mover.entity);
-      const avoided = avoidInhabitantStep(
-        mover.from,
-        mover.intended,
-        others,
-        AGENT_SEPARATION,
-        isWalkable
-      );
-      mover.transform.position[0] = avoided.x;
-      mover.transform.position[1] = mover.y;
-      mover.transform.position[2] = avoided.z;
-      const body = bodies.find((entry) => entry.entity === mover.entity);
-      if (body) {
-        body.x = avoided.x;
-        body.z = avoided.z;
-      }
-    }
-
-    const jammedPairs = closeBodyPairCount(bodies);
-    if (jammedPairs >= 1) {
-      const crowd = jammedPairs >= 2;
-      for (let pass = 0; pass < 2; pass += 1) {
-        for (const [entity, [transform]] of agents.iter()) {
-          const mover = movers.find((entry) => entry.entity === entity);
-          const from = { x: transform.position[0], z: transform.position[2] };
-          const target = crowd && mover ? mover.intended : from;
-          const others = bodies.filter((body) => body.entity !== entity);
-          const avoided = avoidInhabitantStep(from, target, others, AGENT_SEPARATION, isWalkable);
-          transform.position[0] = avoided.x;
-          transform.position[2] = avoided.z;
-          const body = bodies.find((entry) => entry.entity === entity);
-          if (body) {
-            body.x = avoided.x;
-            body.z = avoided.z;
-          }
-        }
-      }
-    }
-
-    for (const mover of movers) {
-      quat.fromEuler(mover.transform.rotation, 0, (mover.yaw * 180) / Math.PI, 0);
-      translating.set(
-        mover.entity,
-        mover.translating ||
-          mover.transform.position[0] !== mover.from.x ||
-          mover.transform.position[2] !== mover.from.z
-      );
-      mover.transform.updateLocalTransform();
-    }
-
-    for (const [entity, [transform, agent]] of agents.iter()) {
-      const walking =
-        Boolean(agent.destination) &&
-        !runtime.pendingPlans.has(entity) &&
-        agent.path.length > 0 &&
-        agent.pathIndex < agent.path.length;
-      if (!walking) {
-        runtime.stallWatches.delete(entity);
-        continue;
-      }
-      const waypoint = agent.path[agent.pathIndex]!;
-      const watched = stepStallWatch(runtime.stallWatches.get(entity) ?? createStallWatch(), {
-        waypointIndex: agent.pathIndex,
-        distance: Math.hypot(waypoint[0]! - transform.position[0], waypoint[2]! - transform.position[2]),
-        deltaTime,
-      });
-      runtime.stallWatches.set(entity, watched.state);
-      if (watched.stalled) runtime.stalled.add(entity);
-    }
-  };
-}
-
-function createInhabitantSeparationSystem(runtime: ValleyNavRuntime): System {
-  return (world) => {
-    const mesh = runtime.registry.get(CAMP_NAV_MESH_KEY);
-    if (!mesh) return;
-
-    const agents = world.query<[TransformComponent, NavAgentComponent]>([
-      TransformComponent,
-      NavAgentComponent,
-    ]);
-    const entries: Array<{ transform: TransformComponent; x: number; z: number }> = [];
-    for (const [, [transform]] of agents.iter()) {
-      entries.push({
-        transform,
-        x: transform.position[0],
-        z: transform.position[2],
-      });
-    }
-    if (entries.length < 2) return;
-
-    const separated = separateInhabitantPositions(
-      entries,
-      AGENT_SEPARATION,
-      (x, z) => mesh.findTriangleContainingXZ(x, z) >= 0
-    );
-    for (const [index, entry] of entries.entries()) {
-      const next = separated[index]!;
-      if (mesh.findTriangleContainingXZ(next.x, next.z) < 0) continue;
-      entry.transform.position[0] = next.x;
-      entry.transform.position[2] = next.z;
-      entry.transform.updateLocalTransform();
-    }
-  };
-}
-
-function createInhabitantPlacementGuardSystem(runtime: ValleyNavRuntime): System {
-  return (world) => {
-    const mesh = runtime.registry.get(CAMP_NAV_MESH_KEY);
-    if (!mesh) return;
-
-    const agents = world.query<[TransformComponent, NavAgentComponent]>([
-      TransformComponent,
-      NavAgentComponent,
-    ]);
-    const entries: Array<{ transform: TransformComponent; x: number; z: number }> = [];
-    for (const [, [transform]] of agents.iter()) {
-      entries.push({
-        transform,
-        x: transform.position[0],
-        z: transform.position[2],
-      });
-    }
-
-    const restored = restoreInhabitantPlacements(mesh, entries);
-    for (const [index, entry] of entries.entries()) {
-      const next = restored[index]!;
-      if (next.x === entry.x && next.z === entry.z) continue;
-      entry.transform.position[0] = next.x;
-      entry.transform.position[2] = next.z;
-      entry.transform.updateLocalTransform();
-    }
-  };
-}
-
-function createGrassTrampleSystem(resourceManager: ResourceManager | null): System {
-  return (world) => {
-    if (!resourceManager) return;
-    const tramplers = emptyGrassTramplers();
-    const agents = world.query<[TransformComponent, NavAgentComponent]>([
-      TransformComponent,
-      NavAgentComponent,
-    ]);
-    let index = 0;
-    for (const [, [transform]] of agents.iter()) {
-      if (index >= tramplers.length) break;
-      tramplers[index] = [
-        transform.position[0],
-        transform.position[1],
-        transform.position[2],
-        1,
-      ] as GrassTrampler;
-      index += 1;
-    }
-    setValleyGrassTramplers(resourceManager, tramplers);
-  };
-}
-
-function createInhabitantPoseSystem(
-  field: ValleyHeightfield,
-  translating: Map<number, boolean>
-): System {
-  return (world, deltaTime) => {
-    const agents = world.query<[TransformComponent, GltfAnimationPlayerComponent]>([
-      TransformComponent,
-      GltfAnimationPlayerComponent,
-    ]);
-    for (const [entity, [transform, player]] of agents.iter()) {
-      const groundY = sampleValleyHeight(field, transform.position[0], transform.position[2]);
-      transform.position[1] = groundY - ADULT_GROUND_SINK;
-      applyWalkBlend(player, translating.get(entity) === true, deltaTime);
-      transform.updateLocalTransform();
-    }
-  };
-}
-
-function applyWalkBlend(
-  player: GltfAnimationPlayerComponent,
-  translating: boolean,
-  deltaTime: number
-): void {
-  const mixer = walkBlendMixer(player);
-  if (!mixer) return;
-  mixer.speed = stepWalkBlendSpeed({
-    speed: mixer.speed,
-    translating,
-    deltaTime,
-    blendSeconds: WALK_BLEND_SECONDS,
-    walkSpeed: NAV_WALK_SPEED,
-  });
-}
-
-function walkBlendMixer(player: GltfAnimationPlayerComponent): Blend1DMixer | null {
-  if (player.mixer instanceof Blend1DMixer) return player.mixer;
-  const idle = player.clips.find((clip) => clip.name === MALE_IDLE_CLIP);
-  const walk = player.clips.find((clip) => clip.name === WALK_CLIP);
-  if (!idle || !walk) return null;
-  const mixer = new Blend1DMixer(idle, walk, NAV_WALK_SPEED);
-  player.mixer = mixer as unknown as AnimationMixer;
-  return mixer;
-}
-
-function reservedPathsFor(
-  agents: ReturnType<World['query']>,
-  self: number
-): Array<Array<[number, number, number]>> {
-  const reserved: Array<Array<[number, number, number]>> = [];
-  for (const [entity, pair] of agents.iter()) {
-    if (entity === self) continue;
-    const transform = pair[0] as TransformComponent;
-    const agent = pair[1] as NavAgentComponent;
-    if (agent.path.length > agent.pathIndex) {
-      reserved.push(
-        agent.path.slice(agent.pathIndex).map((point) => [point[0], point[1], point[2]] as [number, number, number])
-      );
-      continue;
-    }
-    reserved.push([[transform.position[0], transform.position[1], transform.position[2]]]);
+function wanderPlanPending(runtime: ValleyNavRuntime): boolean {
+  for (const entity of runtime.pendingPlans.keys()) {
+    if (!isDrivenWalk(runtime, entity)) return true;
   }
-  return reserved;
-}
-
-function closeBodyPairCount(bodies: ReadonlyArray<{ x: number; z: number }>): number {
-  let count = 0;
-  for (let i = 0; i < bodies.length; i += 1) {
-    for (let j = i + 1; j < bodies.length; j += 1) {
-      if (Math.hypot(bodies[j]!.x - bodies[i]!.x, bodies[j]!.z - bodies[i]!.z) < AGENT_SEPARATION + 0.05) {
-        count += 1;
-      }
-    }
-  }
-  return count;
-}
-
-function yawFromRotation(rotation: ArrayLike<number>): number {
-  const sine = 2 * (rotation[3]! * rotation[1]! + rotation[0]! * rotation[2]!);
-  const cosine = 1 - 2 * (rotation[1]! * rotation[1]! + rotation[2]! * rotation[2]!);
-  return Math.atan2(sine, cosine);
+  return false;
 }

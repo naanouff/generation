@@ -7,20 +7,14 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import { vec3 } from 'gl-matrix';
-import { RIVER, RIVER_SPLINE } from '../layout';
+import { RIVER, RIVER_FORD, RIVER_SPLINE } from '../layout';
 import { packMeadowScatterInstances } from './meadowScatter';
-import { loadUploadedProp, PROP_GROUND_SINK, propPlacement, type PropModelRef } from './propModels';
-import { spawnMesh } from './spawn';
+import { loadUploadedProp, PROP_GROUND_SINK, type PropModelRef } from './propModels';
 import { collectRiverEnds, isNearRiverEnd } from './riverEnds';
 import { sampleRiverHit } from './valleyElevation';
 import { densifyRiverPath, sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
-export const RIVER_STONE_KINDS = ['stone', 'pebble'] as const;
-
-export type RiverStoneKind = (typeof RIVER_STONE_KINDS)[number];
-
 export type RiverStoneInstance = {
-  kind: RiverStoneKind;
   x: number;
   y: number;
   z: number;
@@ -36,28 +30,17 @@ export type RiverBendStone = {
   height: number;
 };
 
-const MODELS: Record<RiverStoneKind, PropModelRef> = {
-  stone: { id: 'r8-l3', url: '/models/r8-l3-rocher-rive.glb' },
-  pebble: { id: 'r8-r2', url: '/models/r8-r2-cailloux.glb' },
-};
+const PEBBLE_MODEL: PropModelRef = { id: 'r8-r2', url: '/models/r8-r2-cailloux.glb' };
+const PEBBLE_HEIGHT = 0.14;
 
-const BEND_MODEL: PropModelRef = { id: 'r8-r1', url: '/models/r8-r1-gros-bloc.glb' };
 const BEND_OUTSIDE_OFFSET = 2.35;
 const SHARP_BEND_RAD = (15 * Math.PI) / 180;
 
-const TARGET_HEIGHT: Record<RiverStoneKind, number> = {
-  stone: 0.3,
-  pebble: 0.14,
-};
-
-export function riverStoneModel(kind: RiverStoneKind): PropModelRef {
-  return MODELS[kind];
+export function riverStoneModel(): PropModelRef {
+  return PEBBLE_MODEL;
 }
 
-export function riverBendStoneModel(): PropModelRef {
-  return BEND_MODEL;
-}
-
+/** Un gros bloc à l’extérieur de chaque coude : l’eau écume autour, et le camp peut l’exploiter. */
 export function collectRiverBendStones(field: ValleyHeightfield): RiverBendStone[] {
   const stones: RiverBendStone[] = [];
 
@@ -132,9 +115,7 @@ export function collectRiverStones(field: ValleyHeightfield): RiverStoneInstance
       continue;
     }
 
-    const kind: RiverStoneKind = stones.length % 3 === 0 ? 'pebble' : 'stone';
     stones.push({
-      kind,
       x,
       y: sampleValleyHeight(field, x, z),
       z,
@@ -148,6 +129,25 @@ export function collectRiverStones(field: ValleyHeightfield): RiverStoneInstance
   return stones;
 }
 
+/** Galets serrés en travers du lit : ils montrent où passer. */
+export function collectFordStones(field: ValleyHeightfield): RiverStoneInstance[] {
+  const stones: RiverStoneInstance[] = [];
+  for (let across = -2.1; across <= 2.1; across += 0.42) {
+    for (const row of [-1, 0, 1]) {
+      const x = RIVER_FORD.x + across + (hash(across, row) - 0.5) * 0.3;
+      const z = RIVER_FORD.z + row * 0.8 + (hash(row, across) - 0.5) * 0.5;
+      stones.push({
+        x,
+        y: sampleValleyHeight(field, x, z),
+        z,
+        yaw: hash(z, x) * Math.PI * 2,
+        scale: 0.8 + hash(x + 1.3, z) * 0.7,
+      });
+    }
+  }
+  return stones;
+}
+
 export async function spawnRiverStones(
   scene: Scene,
   world: World,
@@ -155,58 +155,14 @@ export async function spawnRiverStones(
   device: GPUDevice,
   field: ValleyHeightfield
 ): Promise<void> {
-  const placed = collectRiverStones(field);
-  await spawnRiverBendStones(scene, world, resourceManager, device, field);
-
-  for (const kind of RIVER_STONE_KINDS) {
-    const loaded = await loadUploadedProp(resourceManager, device, riverStoneModel(kind));
-    resourceManager.uploadMesh(loaded.mesh);
-    const meshHeight = Math.max(loaded.parsed.max[1] - loaded.parsed.min[1], 1e-5);
-    const instances = placed
-      .filter((stone) => stone.kind === kind)
-      .map((stone) => {
-        const scale = stone.scale * (TARGET_HEIGHT[kind] / meshHeight);
-        return {
-          kind,
-          x: stone.x,
-          y: stone.y - loaded.parsed.min[1] * scale - PROP_GROUND_SINK,
-          z: stone.z,
-          yaw: stone.yaw,
-          scale,
-        };
-      });
-    spawnStoneBatch(scene, world, device, loaded.mesh, loaded.material, instances, kind);
-  }
-}
-
-async function spawnRiverBendStones(
-  scene: Scene,
-  world: World,
-  resourceManager: ResourceManager,
-  device: GPUDevice,
-  field: ValleyHeightfield
-): Promise<void> {
-  const loaded = await loadUploadedProp(resourceManager, device, riverBendStoneModel());
+  const loaded = await loadUploadedProp(resourceManager, device, riverStoneModel());
   resourceManager.uploadMesh(loaded.mesh);
-
-  collectRiverBendStones(field).forEach((stone, index) => {
-    const pose = propPlacement({
-      groundY: stone.y,
-      minY: loaded.parsed.min[1],
-      maxY: loaded.parsed.max[1],
-      targetHeight: stone.height,
-      x: stone.x,
-      z: stone.z,
-      yaw: stone.yaw,
-    });
-    spawnMesh(scene, world, resourceManager, `RiverBendStone${index}`, loaded.mesh, loaded.material, {
-      x: pose.x,
-      y: pose.y,
-      z: pose.z,
-      yaw: pose.yaw,
-      scale: [pose.scale, pose.scale, pose.scale],
-    });
+  const meshHeight = Math.max(loaded.parsed.max[1] - loaded.parsed.min[1], 1e-5);
+  const instances = [...collectRiverStones(field), ...collectFordStones(field)].map((stone) => {
+    const scale = stone.scale * (PEBBLE_HEIGHT / meshHeight);
+    return { ...stone, y: stone.y - loaded.parsed.min[1] * scale - PROP_GROUND_SINK, scale };
   });
+  spawnStoneBatch(scene, world, device, loaded.mesh, loaded.material, instances);
 }
 
 function spawnStoneBatch(
@@ -215,12 +171,11 @@ function spawnStoneBatch(
   device: GPUDevice,
   mesh: Awaited<ReturnType<typeof loadUploadedProp>>['mesh'],
   material: Awaited<ReturnType<typeof loadUploadedProp>>['material'],
-  instances: readonly RiverStoneInstance[],
-  kind: RiverStoneKind
+  instances: readonly RiverStoneInstance[]
 ): void {
   const capacity = Math.max(instances.length, 1);
   const buffer = device.createBuffer({
-    label: `RiverStones-${kind}`,
+    label: 'RiverStones',
     size: capacity * 36 * 4,
     usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
   });
@@ -229,7 +184,7 @@ function spawnStoneBatch(
     device.queue.writeBuffer(buffer, 0, packed.buffer as ArrayBuffer, packed.byteOffset, packed.byteLength);
   }
 
-  const node = new SceneNode(`RiverStones-${kind}`, world);
+  const node = new SceneNode('RiverStones', world);
   scene.add(node);
   const transform = world.getComponent(node.entityId, TransformComponent);
   if (transform) {

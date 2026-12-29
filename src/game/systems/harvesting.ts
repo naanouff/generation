@@ -1,0 +1,145 @@
+import { BALANCE } from '../balance';
+import { seasonForDay, type Season } from '../clock';
+import { addStock, storageSpaceOf, type Colony } from '../colony';
+import type { Job } from '../model/inhabitants';
+import {
+  nodeIsHarvestable,
+  resourceNodeDef,
+  type ResourceNodeInstance,
+} from '../model/resourceNodes';
+import { createValleyResourceNodes } from '../model/valleyNodesPreset';
+import { plantLife } from '../model/plants';
+import { resolveModifiers } from '../kernel/modifiers';
+import { workYield } from './needs';
+
+/** Le camp épuise sa rive avant de traverser, sauf ordre du joueur. */
+const FAR_BANK_DETOUR = 100;
+
+export function selectHarvestTarget(
+  colony: Colony,
+  job: Job,
+  season: Season
+): ResourceNodeInstance | null {
+  const valid = colony.resourceNodes.filter(
+    (node) => resourceNodeDef(node.kind).job === job && nodeIsHarvestable(node, season)
+  );
+  if (valid.length === 0) return null;
+  if (colony.priorityNodeId) {
+    const priority = valid.find((node) => node.id === colony.priorityNodeId);
+    if (priority) return priority;
+  }
+  return [...valid].sort((left, right) => tripLength(left) - tripLength(right))[0] ?? null;
+}
+
+export function harvestNode(colony: Colony, nodeId: string, amount: number): Colony {
+  const node = colony.resourceNodes.find((entry) => entry.id === nodeId);
+  if (!node || amount <= 0) return colony;
+  const def = resourceNodeDef(node.kind);
+  const space = storageSpaceOf(colony, def.resource);
+  const taken = Math.min(amount, node.remaining, space);
+  if (taken <= 0) return colony;
+  // A float residue would keep an emptied bush harvestable, and hold every gatherer on it.
+  const left = node.remaining - taken;
+  const remaining = left <= 1e-9 ? 0 : left;
+  const stocked = addStock(colony, def.resource, taken);
+  if (remaining === 0 && (def.regrowth === 'none' || def.regrowth.hideWhenEmpty)) {
+    return {
+      ...stocked,
+      resourceNodes: stocked.resourceNodes.filter((entry) => entry.id !== nodeId),
+      priorityNodeId: stocked.priorityNodeId === nodeId ? null : stocked.priorityNodeId,
+    };
+  }
+  return {
+    ...stocked,
+    resourceNodes: stocked.resourceNodes.map((entry) =>
+      entry.id === nodeId ? { ...entry, remaining } : entry
+    ),
+  };
+}
+
+export function stepHarvesting(colony: Colony, workDayFraction: number): Colony {
+  if (workDayFraction <= 0 || colony.outcome !== 'playing') return colony;
+  const season = seasonForDay(colony.day);
+  const modifiers = resolveModifiers(colony);
+  let next = colony;
+  const snow = season === 'winter' || modifiers.weatherOverride === 'snow';
+  next = harvestJob(next, 'wood', (snow ? BALANCE.woodYieldSnow : BALANCE.woodYield) * jobYield(next, 'wood') * workDayFraction, season);
+  next = harvestJob(next, 'gathering', gatherDaily(season) * jobYield(next, 'gathering') * workDayFraction, season);
+  next = harvestJob(next, 'stone', (snow ? BALANCE.stoneYieldSnow : BALANCE.stoneYield) * jobYield(next, 'stone') * workDayFraction, season);
+  return next;
+}
+
+/** Les nids regagnent des œufs chaque nuit, tant que la saison le permet. */
+export function regrowNodes(colony: Colony): Colony {
+  const season = seasonForDay(colony.day);
+  const resourceNodes = colony.resourceNodes.map((node) => {
+    const { regrowth, maxAmount } = resourceNodeDef(node.kind);
+    if (regrowth === 'none' || !regrowth.perDay || !regrowth.activeSeasons.includes(season)) return node;
+    return { ...node, remaining: Math.min(maxAmount, node.remaining + regrowth.perDay) };
+  });
+  return { ...colony, resourceNodes };
+}
+
+export function refreshSeasonalNodes(colony: Colony, season: Season): Colony {
+  const kept = colony.resourceNodes.filter((node) => {
+    const def = resourceNodeDef(node.kind);
+    if (def.regrowth === 'none') return true;
+    if (def.regrowth.hideWhenEmpty && node.remaining <= 0) return false;
+    return true;
+  });
+  const present = new Set(kept.map((node) => node.id));
+  const restored = createValleyResourceNodes()
+    .filter((node) => {
+      const def = resourceNodeDef(node.kind);
+      return def.regrowth !== 'none' && def.regrowth.refillOnSeason === season && !present.has(node.id);
+    })
+    .map((node) => ({ ...node, remaining: resourceNodeDef(node.kind).maxAmount, active: true }));
+
+  const resourceNodes = [...kept, ...restored].map((node) => {
+    const def = resourceNodeDef(node.kind);
+    if (def.regrowth === 'none') return node;
+    if (def.regrowth.refillOnSeason === season) {
+      const growth = plantLife(node.kind) ? BALANCE.mushroomFirstGrowth : 1;
+      return { ...node, remaining: def.maxAmount, active: true, growth };
+    }
+    if (!def.regrowth.activeSeasons.includes(season)) {
+      return { ...node, active: def.kind === 'berry_bush' };
+    }
+    return { ...node, active: true };
+  });
+  return { ...colony, resourceNodes };
+}
+
+function harvestJob(colony: Colony, job: Job, amount: number, season: Season): Colony {
+  let next = colony;
+  let left = amount;
+  while (left > 1e-9) {
+    const target = selectHarvestTarget(next, job, season);
+    if (!target) break;
+    const before = left;
+    const space = storageSpaceOf(next, resourceNodeDef(target.kind).resource);
+    const take = Math.min(left, target.remaining, space);
+    if (take <= 1e-9) break;
+    next = harvestNode(next, target.id, take);
+    left -= take;
+    if (left >= before - 1e-12) break;
+  }
+  return next;
+}
+
+function jobYield(colony: Colony, job: Job): number {
+  return colony.people
+    .filter((person) => person.job === job)
+    .reduce((sum, person) => sum + workYield(person), 0);
+}
+
+function gatherDaily(season: Season): number {
+  if (season === 'lateSummer') return BALANCE.gatherSummer;
+  if (season === 'autumn') return BALANCE.gatherAutumn;
+  return BALANCE.gatherWinter;
+}
+
+function tripLength(node: ResourceNodeInstance): number {
+  const detour = node.farBank ? FAR_BANK_DETOUR : 0;
+  return Math.hypot(node.position.x, node.position.z) + detour;
+}

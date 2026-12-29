@@ -3,36 +3,40 @@ import {
   PrimitiveFactory,
   type ResourceManager,
   type Scene,
-  type ShaderGraph,
   type World,
 } from '@naanouff/w3dts-core';
-import { type ParticleGraph, type ParticleGraphNode } from '@naanouff/w3dts-particles';
+import type { ParticleGraph } from '@naanouff/w3dts-particles';
 import { CAMP } from '../layout';
-import type { WeatherPrecip } from '../weather';
-import { createCampFireParticleMaterialOptions } from './campFire';
+import { createCampFireParticleMaterialOptions, particleLookGraph } from './campFire';
 import {
   particleFlowGraph,
   particleNode as node,
   spawnParticleEmitter as spawnEmitter,
 } from './particleEmitters';
+import { PRECIPITATION_NODE, registerPrecipitationNode, type PrecipitationFall } from './precipitationNode';
+import { spawnRainSplashes, type RainSplashHandle } from './rainSplashes';
 import { VALLEY_WORLD_SIZE } from './valleyGraph';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
-export const WEATHER_RAIN_COUNT = 900;
-export const WEATHER_SNOW_COUNT = 560;
+export const WEATHER_RAIN_COUNT = 9000;
+export const WEATHER_SNOW_COUNT = 9000;
 export const WEATHER_PRECIP_SPREAD = VALLEY_WORLD_SIZE / 2;
-const WEATHER_PRECIP_DT = 1 / 60;
+const AIR_HEIGHT = 16;
+/** Le bas de la colonne passe sous le point le plus creux de la vallée. */
+const AIR_FLOOR = -3;
 
-export function weatherPrecipEmitChance(rate: number, count: number): number {
-  return (rate * WEATHER_PRECIP_DT) / Math.max(count, 1);
-}
+registerPrecipitationNode();
 
-function weatherPrecipRate(count: number): number {
-  return count / WEATHER_PRECIP_DT;
+export function weatherPrecipPlaying(amount: number, paused: boolean): boolean {
+  return !paused && amount > 0;
 }
 
 export type WeatherPrecipHandle = {
-  setPrecip: (precip: WeatherPrecip) => void;
+  /** Densité de la pluie et de la neige, de 0 à 1 : les deux se croisent quand le temps change. */
+  setAmounts: (rain: number, snow: number) => void;
+  setPaused: (paused: boolean) => void;
+  /** Où la pluie éclabousse : suit les arbres, les rochers et les constructions. */
+  followSurfaces: RainSplashHandle['follow'];
 };
 
 export function weatherPrecipGraphs(): { rain: ParticleGraph; snow: ParticleGraph } {
@@ -46,88 +50,100 @@ export function spawnWeatherPrecip(
   scene: Scene,
   world: World,
   resourceManager: ResourceManager,
-  graph: ShaderGraph,
+  device: GPUDevice,
   field: ValleyHeightfield
 ): WeatherPrecipHandle {
   const ground = sampleValleyHeight(field, CAMP.fire.x, CAMP.fire.z);
   const mesh = PrimitiveFactory.createQuad();
   resourceManager.uploadMesh(mesh);
-  const material = new Material({
-    ...createCampFireParticleMaterialOptions(graph),
-    name: 'WeatherPrecipParticle',
-  });
-  resourceManager.uploadMaterial(material);
+  const materials = { rain: fallMaterial(resourceManager, 'Rain'), snow: fallMaterial(resourceManager, 'Snow') };
   const graphs = weatherPrecipGraphs();
-  const rain = spawnEmitter(scene, world, 'WeatherRain', mesh, material, graphs.rain, {
+  const { emitter: rain } = spawnEmitter(scene, world, 'WeatherRain', mesh, materials.rain, graphs.rain, {
     x: CAMP.fire.x,
-    y: ground + 12,
+    y: ground + AIR_FLOOR,
     z: CAMP.fire.z,
     maxParticles: WEATHER_RAIN_COUNT,
   });
-  const snow = spawnEmitter(scene, world, 'WeatherSnow', mesh, material, graphs.snow, {
+  const { emitter: snow } = spawnEmitter(scene, world, 'WeatherSnow', mesh, materials.snow, graphs.snow, {
     x: CAMP.fire.x,
-    y: ground + 11,
+    y: ground + AIR_FLOOR,
     z: CAMP.fire.z,
     maxParticles: WEATHER_SNOW_COUNT,
   });
   rain.enabled = false;
   snow.enabled = false;
+  const splashes = spawnRainSplashes(scene, world, resourceManager, device, field);
+  const amounts = { rain: 0, snow: 0 };
+  let paused = false;
+
+  const apply = (): void => {
+    rain.enabled = weatherPrecipPlaying(amounts.rain, paused);
+    snow.enabled = weatherPrecipPlaying(amounts.snow, paused);
+    splashes.setAmount(paused ? 0 : amounts.rain);
+  };
+  const thin = (kind: 'rain' | 'snow', amount: number): void => {
+    if (amounts[kind] === amount) return;
+    amounts[kind] = amount;
+    materials[kind].properties.set('amount', amount);
+    resourceManager.updateMaterialUniforms(materials[kind]);
+  };
 
   return {
-    setPrecip(precip) {
-      rain.enabled = precip === 'rain';
-      snow.enabled = precip === 'snow';
+    setAmounts(rainShare, snowShare) {
+      thin('rain', rainShare);
+      thin('snow', snowShare);
+      apply();
     },
+    setPaused(next) {
+      paused = next;
+      apply();
+    },
+    followSurfaces: splashes.follow,
   };
 }
 
+function fallMaterial(resourceManager: ResourceManager, name: string): Material {
+  const options = createCampFireParticleMaterialOptions(particleLookGraph('weather_fall_look', 0));
+  const material = new Material({
+    ...options,
+    name: `Weather${name}Particle`,
+    properties: { ...options.properties, amount: 0 },
+  });
+  resourceManager.uploadMaterial(material);
+  return material;
+}
+
 function rainGraph(): ParticleGraph {
-  const life = 1.9;
-  return precipGraph('weather-rain', [
-    node('emit', 'EmitPoint', {
-      rate: weatherPrecipRate(WEATHER_RAIN_COUNT),
-      speed: -7.4,
-      life,
-      spread: WEATHER_PRECIP_SPREAD,
-      lateral: 0.01,
-      colorR: 0.7,
-      colorG: 0.82,
-      colorB: 0.95,
-      colorA: 0.72,
-    }),
-    node('integrate', 'IntegrateEuler'),
-    node('gravity', 'ForceGravity', { gravity: -4.5 }),
-    node('kill', 'KillByAge', { maxAge: life }),
-    node('size', 'SizeOverLife', { startSize: 0.16, shrink: 0.08 }),
-    node('billboard', 'BillboardOutput', { flutter: 0.01 }),
-    node('out', 'ParticleOutput'),
-  ]);
+  return precipGraph('weather-rain', {
+    height: AIR_HEIGHT,
+    spread: WEATHER_PRECIP_SPREAD,
+    speed: 13,
+    wind: 0.9,
+    sway: 0,
+    width: 0.02,
+    length: 0.6,
+    closest: 6,
+    opacity: 0.55,
+  });
 }
 
 function snowGraph(): ParticleGraph {
-  const life = 4.4;
-  return precipGraph('weather-snow', [
-    node('emit', 'EmitPoint', {
-      rate: weatherPrecipRate(WEATHER_SNOW_COUNT),
-      speed: -0.85,
-      life,
-      spread: WEATHER_PRECIP_SPREAD,
-      lateral: 0.02,
-      colorR: 0.94,
-      colorG: 0.96,
-      colorB: 0.99,
-      colorA: 0.86,
-    }),
-    node('integrate', 'IntegrateEuler'),
-    node('gravity', 'ForceGravity', { gravity: -0.55 }),
-    node('turbulence', 'ForceTurbulence', { strength: 0.22, frequency: 0.18 }),
-    node('kill', 'KillByAge', { maxAge: life }),
-    node('size', 'SizeOverLife', { startSize: 0.18, shrink: 0.06 }),
-    node('billboard', 'BillboardOutput', { flutter: 0.05 }),
-    node('out', 'ParticleOutput'),
-  ]);
+  return precipGraph('weather-snow', {
+    height: AIR_HEIGHT,
+    spread: WEATHER_PRECIP_SPREAD,
+    speed: 1.5,
+    wind: 2.5,
+    sway: 0.35,
+    width: 0.11,
+    length: 0.11,
+    closest: 34,
+    opacity: 0.95,
+  });
 }
 
-function precipGraph(id: string, nodes: ParticleGraphNode[]): ParticleGraph {
-  return particleFlowGraph(id, 'weather', nodes);
+function precipGraph(id: string, fall: PrecipitationFall): ParticleGraph {
+  return particleFlowGraph(id, 'weather', [
+    node('fall', PRECIPITATION_NODE, fall),
+    node('out', 'ParticleOutput'),
+  ]);
 }

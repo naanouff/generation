@@ -8,6 +8,7 @@ import { createRiverMesh, RIVER_MESH_COLUMNS } from '../src/mocup/blockout/heigh
 import {
   createValleySourceWaterMaterialOptions,
   createValleyWaterMaterialOptions,
+  WATER_LILY_SLOTS,
 } from '../src/mocup/blockout/materials';
 import { bakeValley, densifyRiverPath, sampleRiverWaterHeight, sampleValleyHeight } from '../src/mocup/blockout/valleyHeight';
 import {
@@ -22,7 +23,7 @@ import {
   sampleValleyWaterOpacity,
   sampleValleyWaterTransmission,
 } from '../src/mocup/blockout/valleyWaterLook';
-import { RIVER, RIVER_SPLINE } from '../src/mocup/layout';
+import { RIVER, RIVER_FORD, RIVER_SPLINE } from '../src/mocup/layout';
 
 describe('valley river water', () => {
   it('flows and ripples the river surface instead of a flat painted ribbon', () => {
@@ -102,18 +103,77 @@ describe('valley river water', () => {
     expect(uvNodes.every((node) => node.stage === 'fragment')).toBe(true);
   });
 
+  it('freezes every part of the look from one ice property', () => {
+    for (const id of ['water_look', 'water_opacity', 'water_transmission', 'water_normal', 'water_roughness']) {
+      const edge = valleyWaterGraph.connections.find((entry) => entry.toNodeId === id && entry.toSocketId === 'ice');
+      expect(edge?.fromNodeId, id).toBe('ice_prop');
+    }
+    expect(valleyWaterGraph.properties.weatherIce.defaultValue).toBe(0);
+  });
+
   it('foams the water where it meets the banks', () => {
     const graph = valleyWaterGraph as unknown as ShaderGraph & {
       nodes: Array<{ type: string; data?: { functionName?: string } }>;
       connections: Array<{ fromNodeId: string; toNodeId: string; toSocketId: string }>;
     };
-    const shore = sampleValleyWaterFoam([0.015, 7.5], 1.4, [-6.4, 2.1, 0]);
+    const shore = sampleValleyWaterFoam([0.002, 7.5], 1.4, [-6.4, 2.1, 0]);
     const center = sampleValleyWaterFoam([0.5, 7.5], 1.4, [-9, 2.1, 0]);
 
     expect(shore).toBeGreaterThan(0.42);
     expect(center).toBeLessThan(0.08);
     expect(graph.nodes.some((node) => node.type === 'GetWorldPosition')).toBe(true);
     expect(graph.nodes.some((node) => node.data?.functionName === 'valley_water_transmission')).toBe(true);
+  });
+
+  it('breaks into white water over the ford stones, and stays calm away from them', () => {
+    const over = Array.from({ length: 60 }, (_, index) =>
+      sampleValleyWaterFoam([0.3 + (index % 10) * 0.04, 33 + index * 0.05], 1.4, [RIVER_FORD.x, 2.1, RIVER_FORD.z])
+    );
+    expect(Math.max(...over)).toBeGreaterThan(0.4);
+    expect(Math.min(...over)).toBeLessThan(0.1);
+  });
+
+  it('trails foam downstream of a stone, not upstream', () => {
+    const stone = collectRiverBendStones(bakeValley())[1]!;
+    const strongest = (side: 1 | -1): number => {
+      let foam = 0;
+      for (let along = 1.3; along < 2.6; along += 0.05) {
+        for (let across = -1.4; across <= 1.4; across += 0.05) {
+          foam = Math.max(foam, sampleValleyWaterFoam([0.5, 4], 1.1, [stone.x + across, 2, stone.z + side * along]));
+        }
+      }
+      return foam;
+    };
+    expect(strongest(1)).toBeGreaterThan(0.3);
+    expect(strongest(-1)).toBeLessThan(0.1);
+  });
+
+  it('feeds every part of the look with what floats on it', () => {
+    for (const id of ['water_look', 'water_opacity', 'water_transmission', 'water_normal']) {
+      const edge = valleyWaterGraph.connections.find((entry) => entry.toNodeId === id && entry.toSocketId === 'life');
+      expect(edge?.fromNodeId, id).toBe('water_life');
+    }
+    const material = createValleyWaterMaterialOptions(valleyWaterGraph as unknown as ShaderGraph);
+    for (let slot = 0; slot < WATER_LILY_SLOTS + 3; slot += 1) {
+      expect(material.properties?.[`floater${slot}`]).toEqual([0, 0, 0, 0]);
+      expect(valleyWaterGraph.connections.some((entry) => entry.fromNodeId === `floater${slot}_prop`)).toBe(true);
+    }
+  });
+
+  it('mirrors the sky of the moment instead of a fixed glow', () => {
+    const into = (node: string, socket: string) =>
+      valleyWaterGraph.connections.find((entry) => entry.toNodeId === node && entry.toSocketId === socket)?.fromNodeId;
+    expect(into('master', 'emission')).toBe('water_reflection');
+    expect(into('water_reflection', 'horizon')).toBe('sky_horizon_prop');
+    expect(into('water_reflection', 'zenith')).toBe('sky_zenith_prop');
+    expect(into('water_reflection', 'clouds')).toBe('sky_clouds_prop');
+    expect(into('water_reflection', 'normal')).toBe('water_normal');
+  });
+
+  it('opens rings on the river where rain falls', () => {
+    const edge = valleyWaterGraph.connections.find((entry) => entry.toNodeId === 'water_normal' && entry.toSocketId === 'rain');
+    expect(edge?.fromNodeId).toBe('rain_prop');
+    expect(valleyWaterGraph.properties.weatherRain.defaultValue).toBe(0);
   });
 
   it('keeps the river waves and stills the source cascade water', () => {

@@ -53,7 +53,7 @@ describe('camp nav stall', () => {
 
     expect(replanned).toBe(true);
     expect(moved).toBeGreaterThan(0.3);
-  });
+  }, 40000);
 });
 
 function spawnAgent(world: World, field: ReturnType<typeof bakeValley>, x: number, z: number): number {

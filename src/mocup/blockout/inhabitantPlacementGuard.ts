@@ -1,5 +1,6 @@
 import { pointInTriangleXZ, type TriangleNavMesh } from '@naanouff/w3dts-navmesh';
 import type { InhabitantPoint } from './inhabitantSeparation';
+import { findMeshTriangleAtXZ } from './navSpatialGrid';
 
 const EDGE_NUDGE = 1e-4;
 
@@ -11,7 +12,7 @@ export function restoreInhabitantPlacements(
 }
 
 function restorePlacement(mesh: TriangleNavMesh, placement: InhabitantPoint): InhabitantPoint {
-  if (mesh.findTriangleContainingXZ(placement.x, placement.z) >= 0) {
+  if (findMeshTriangleAtXZ(mesh, placement.x, placement.z) >= 0) {
     return { x: placement.x, z: placement.z };
   }
 
@@ -38,7 +39,7 @@ function nearestNavMeshPoint(
   }
 
   if (!best || bestTriangle < 0) return null;
-  if (mesh.findTriangleContainingXZ(best.x, best.z) >= 0) return best;
+  if (findMeshTriangleAtXZ(mesh, best.x, best.z) >= 0) return best;
   return nudgeInsideTriangle(mesh, bestTriangle, best);
 }
 

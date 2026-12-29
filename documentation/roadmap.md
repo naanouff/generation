@@ -15,7 +15,7 @@ flowchart TD
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 1. Maquette DA w3dts validée. Étape 1.5 validée. Correctif des blocages d’habitants en cours. L’étape 2 n’est pas commencée. État courant : [README.md](README.md).
+**Maintenant :** étape 2. Maquette gameplay jouable. `MGP-6` : la saison tient, la rejouabilité ne donne pas encore envie de relancer. Relecture du 28 déc. 2026 après `BAN` : le gameplay reste trop contemplatif. Sprints `PLG`, `PFB`, `OCH`, `ICA`, `TCH` et `BAN` livrés. Camp organique spécifié, `VAB` en attente de code. État courant : [README.md](README.md).
 
 ## Étape 1 — Définition, spécification, maquette DA
 
@@ -44,7 +44,7 @@ flowchart TD
 
 **Hors étape :** boucle jouable, lore détaillé, blocking gameplay, assets finaux, équilibrage.
 
-**État :** maquette DA validée. Détail : [mocup/README.md](mocup/README.md). L’étape 2 n’est pas commencée.
+**État :** maquette DA validée. Détail : [mocup/README.md](mocup/README.md).
 
 ### Étape 1.5 — optimisation intermédiaire
 
@@ -62,12 +62,24 @@ Plan : [mocup/optimisation.md](mocup/optimisation.md). Sprint : [mocup/sprint-op
 
 **Livrables :**
 
-- Spécification gameplay : population, besoins, stocks, construction, temps, pause, un événement.
-- Maquette jouable : affecter, produire, construire, survivre une saison. Graphismes provisoires acceptés.
+- Spécification gameplay : [etape-2.md](etape-2.md) — chiffres figés dans `src/game/balance.ts`.
+- Dossier : [gameplay/](gameplay/README.md). Sprint : [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md).
+- Architecture modulaire et interopérable des systèmes : [gameplay/architecture-systemes.md](gameplay/architecture-systemes.md). Sprint : [gameplay/sprint-architecture-systemes.md](gameplay/sprint-architecture-systemes.md) (`MAS` livré).
+- Sélection dans la vallée : [gameplay/selection.md](gameplay/selection.md). Sprint : [gameplay/sprint-selection.md](gameplay/sprint-selection.md) (`SEL` livré).
+- Modèle de données par contrats et instances : [gameplay/modele-donnees.md](gameplay/modele-donnees.md). Sprint : [gameplay/sprint-modele-donnees.md](gameplay/sprint-modele-donnees.md) (`MOD` livré).
+- Placement libre, gisements et entrepôt : [gameplay/placement-gisements.md](gameplay/placement-gisements.md). Sprint : [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md) (`PLG` livré).
+- Correctif de performance de la boucle jouable : [gameplay/performance-boucle.md](gameplay/performance-boucle.md). Sprint : [gameplay/sprint-performance-boucle.md](gameplay/sprint-performance-boucle.md) (`PFB` livré).
+- Orientation sur la carte et annulation des chantiers : [gameplay/orientation-chantier.md](gameplay/orientation-chantier.md). Sprint : [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md) (`OCH` livré).
+- Usure des chemins par les habitants : [gameplay/usure-chemins.md](gameplay/usure-chemins.md). Sprint : [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md) (`TCH` livré).
+- Icônes d’activité au-dessus des habitants : [gameplay/icones-activite.md](gameplay/icones-activite.md). Sprint : [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md) (`ICA` livré).
+- Banque d’animation et locomotion des habitants : [gameplay/banque-animation.md](gameplay/banque-animation.md). Sprint : [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md) (`BAN` livré).
+- Camp organique : [gameplay/camp-organique.md](gameplay/camp-organique.md) — spécifié. Tranche Foundation retenue, pose joueur conservée, procédural sous DA.
+- Variété d’abris : [gameplay/variete-abris.md](gameplay/variete-abris.md). Sprint : [gameplay/sprint-variete-abris.md](gameplay/sprint-variete-abris.md) (`VAB` spécifié, code en attente).
+- Maquette jouable : affecter, produire, construire, survivre une saison. Graphismes provisoires acceptés. Posée. Saison relue le 27 et le 28 déc. 2026 : elle tient. Rejouabilité encore faible. Gameplay trop contemplatif.
 
 **Critère de passage :** une saison se joue, et la boucle donne envie d’en lancer une autre.
 
-**État :** à venir.
+**État :** ouverte. Saison jouable. Rejouabilité encore faible. Gameplay trop contemplatif après la relecture du 28 déc. 2026. Sprints `PLG`, `PFB`, `OCH`, `ICA`, `TCH` et `BAN` livrés. `VAB` spécifié, code en attente.
 
 ## Étape 3 — Scénario et lore
 

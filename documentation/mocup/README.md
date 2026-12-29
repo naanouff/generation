@@ -1,12 +1,12 @@
 # Maquettes — Tison
 
-Dossier des maquettes. L’étape en cours fixe ce qu’on a le droit d’y mettre.
+Dossier des maquettes de l’étape 1. La maquette gameplay de l’étape 2 vivra dans [../gameplay/](../gameplay/README.md), sur cette même vallée.
 
-Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.md). Spécification d’étape 1 : [../etape-1.md](../etape-1.md). État courant : [../README.md](../README.md).
+Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.md). Spécification d’étape 1 : [../etape-1.md](../etape-1.md). Spécification d’étape 2 : [../etape-2.md](../etape-2.md). État courant : [../README.md](../README.md).
 
 ## Étape 1 — maquette DA
 
-La maquette s’ouvre avec `pnpm dev`. Paquets : `@naanouff/w3dts-core` `0.0.38`, terrain `0.0.28`, logger `0.0.23`, input `0.0.22`, particles `0.1.5`, navmesh `0.0.20`, ai-agents `0.0.21`, animation `0.0.15`.
+La maquette s’ouvre avec `pnpm dev`. Paquets : `@naanouff/w3dts-core` `0.0.39`, terrain `0.0.29`, logger `0.0.24`, input `0.0.23`, particles `0.1.6`, navmesh `0.0.21`, ai-agents `0.0.22`, animation `0.0.16`. Pour en changer : [moteur.md](moteur.md).
 
 ![Vue de gestion, jour](ingame/01-gestion-jour.jpg)
 
@@ -39,6 +39,7 @@ Captures : [ingame/](ingame/README.md).
 - Navmesh habitants : [navmesh-habitants.md](navmesh-habitants.md). Sprint : [sprint-navmesh-habitants.md](sprint-navmesh-habitants.md).
 - Flaques de pluie : [flaques-pluie.md](flaques-pluie.md). Sprint : [sprint-flaques-pluie.md](sprint-flaques-pluie.md).
 - Optimisation, étape 1.5 : [optimisation.md](optimisation.md). Sprint : [sprint-optimisation.md](sprint-optimisation.md).
+- Optimisation 4K, fin de l’étape 2 : [optimisation-4k.md](optimisation-4k.md).
 - Modèles : [models/](models/README.md).
 
 ## Ce que la maquette montre
@@ -49,7 +50,7 @@ Critère : donner envie de poser les yeux sur le lieu et d’y jouer plus tard. 
 
 ## Plus tard
 
-- Étape 2 : maquette gameplay des fonctions de base et de la boucle.
+- Étape 2 : la maquette gameplay se joue sur cette vallée. Dossier : [../gameplay/](../gameplay/README.md).
 - Les assets 3D / 2D finaux n’entrent qu’à l’étape 5.
 
 ## Rendu

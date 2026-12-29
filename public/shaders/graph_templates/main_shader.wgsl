@@ -5,6 +5,7 @@
 // [[DEFINES]]
 
 #include "../shared/math_common.wgsl"
+#include "../shared/view_dir.wgsl"
 
 // [[UTILITY_FUNCTIONS]]
 
@@ -85,7 +86,8 @@ struct VertexOutput {
     @location(10) inverseModel_r4: vec4<f32>,
     @location(11) world_tangent: vec3<f32>,
     @location(12) world_bitangent: vec3<f32>,
-    @location(13) uv1: vec2<f32>,
+    // xy = authored UV1, zw = lightmap UV. Packed so 15 user varyings + front_facing stay ≤ 16.
+    @location(13) uv1: vec4<f32>,
     @location(14) world_scale: f32,
 };
 

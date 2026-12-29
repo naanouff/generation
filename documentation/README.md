@@ -27,6 +27,41 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Flaques de pluie](mocup/flaques-pluie.md) — flaques d’eau PBR sur la terre nue.
 - [Optimisation](mocup/optimisation.md) — étape 1.5 : textures, VRAM, chargement, coût par image.
 
+## Étape 2
+
+- [Étape 2](etape-2.md) — spécification gameplay : population, besoins, stocks, construction, temps, pause, un événement.
+- [Gameplay](gameplay/README.md) — dossier de la maquette jouable.
+- [Sprint maquette gameplay](gameplay/sprint-maquette-gameplay.md) — tickets `MGP`.
+- [Architecture des systèmes](gameplay/architecture-systemes.md) — ségrégation et interopérabilité de toute la pile.
+- [Sprint architecture systèmes](gameplay/sprint-architecture-systemes.md) — tickets `MAS`.
+- [Sélection dans la vallée](gameplay/selection.md) — clic sur un habitant, un bâtiment, un poste ou un gisement.
+- [Sprint sélection](gameplay/sprint-selection.md) — tickets `SEL`.
+- [Modèle de données](gameplay/modele-donnees.md) — contrats (`Housing`, `HeatSource`, `Workshop`, `Storage`) et instances pures dans `Colony`.
+- [Sprint modèle de données](gameplay/sprint-modele-donnees.md) — tickets `MOD`.
+- [Placement libre, gisements et entrepôt](gameplay/placement-gisements.md) — chantiers au sol, gisements quantitatifs, pierre, entrepôt primitif.
+- [Sprint placement et gisements](gameplay/sprint-placement-gisements.md) — tickets `PLG`.
+- [Performance de la boucle jouable](gameplay/performance-boucle.md) — analyse et correctif des chutes de FPS et freezes post-`PLG`.
+- [Sprint performance boucle](gameplay/sprint-performance-boucle.md) — tickets `PFB`.
+- [Orientation sur la carte et annulation des chantiers](gameplay/orientation-chantier.md) — helper 3D d’orientation, validation et annulation sur la carte et dans le HUD.
+- [Sprint orientation des chantiers](gameplay/sprint-orientation-chantier.md) — tickets `OCH`.
+- [Usure des chemins par les habitants](gameplay/usure-chemins.md) — terre live sous les trajets, recul si plus personne ne passe.
+- [Sprint usure des chemins](gameplay/sprint-usure-chemins.md) — tickets `TCH`.
+- [Icônes d’activité au-dessus des habitants](gameplay/icones-activite.md) — icône Lucide du poste, mini-fiche au survol ou à la sélection.
+- [Sprint icônes d’activité](gameplay/sprint-icones-activite.md) — tickets `ICA`.
+- [Banque d’animation et locomotion](gameplay/banque-animation.md) — clips Meshy retargetés, machine Wait / Turn / Locomote / Work, blend, fondus, IK des mains.
+- [Catalogue des animations](gameplay/catalogue-animations.md) — clips joués et clips hors banque, rangés par catégorie.
+- [Sprint banque d’animation](gameplay/sprint-banque-animation.md) — tickets `BAN`.
+- [Camp organique](gameplay/camp-organique.md) — tranche Foundation retenue, enveloppe GLB `r8` vers graphes gproc, horizons procéduraux sous DA.
+- [Variété d’abris](gameplay/variete-abris.md) — trois silhouettes `r8` pour les huttes posées, fantôme aligné.
+- [Sprint variété d’abris](gameplay/sprint-variete-abris.md) — tickets `VAB`.
+- [Départ à deux, feu, puits et eau](gameplay/depart-couple.md) — nouveau départ, besoin en eau, trajets, modularité.
+- [Journal de partie, survie de l’hiver et réglages](gameplay/journal-partie.md) — cause des morts, journal exportable, interface en une grille.
+- [Gibier, aliments, statistiques et ciel](gameplay/chasse-aliments-statistiques.md) — vraie chasse, apport par aliment, panneau de statistiques.
+- [Locomotion, sommeil sur le dos, pluie et neige](gameplay/locomotion-sommeil-precipitations.md) — états, foulée commune, chute continue.
+- [Saisons et végétation](gameplay/saisons-vegetation.md) — passage d’une saison à l’autre, neige, croissance et mort des plantes.
+- [Animaux, pluie et rivière](gameplay/animaux-pluie-riviere.md) — bêtes animées, éclaboussures, flaques, rivière en courbe.
+- [Outils, gestes, glace et vraies ressources](gameplay/outils-glace-ressources.md) — un geste par métier, gué, rivière gelée.
+
 ## Sprints
 
 - [Sprint maquette DA](mocup/sprint-maquette-da.md) — tickets `MDA`.
@@ -36,6 +71,17 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Sprint navmesh habitants](mocup/sprint-navmesh-habitants.md) — tickets `NMH`.
 - [Sprint flaques de pluie](mocup/sprint-flaques-pluie.md) — tickets `MFP`.
 - [Sprint optimisation](mocup/sprint-optimisation.md) — tickets `MOP`.
+- [Sprint maquette gameplay](gameplay/sprint-maquette-gameplay.md) — tickets `MGP`.
+- [Sprint architecture systèmes](gameplay/sprint-architecture-systemes.md) — tickets `MAS`.
+- [Sprint sélection](gameplay/sprint-selection.md) — tickets `SEL`.
+- [Sprint modèle de données](gameplay/sprint-modele-donnees.md) — tickets `MOD`.
+- [Sprint placement et gisements](gameplay/sprint-placement-gisements.md) — tickets `PLG`.
+- [Sprint performance boucle](gameplay/sprint-performance-boucle.md) — tickets `PFB`.
+- [Sprint orientation des chantiers](gameplay/sprint-orientation-chantier.md) — tickets `OCH`.
+- [Sprint usure des chemins](gameplay/sprint-usure-chemins.md) — tickets `TCH`.
+- [Sprint icônes d’activité](gameplay/sprint-icones-activite.md) — tickets `ICA`.
+- [Sprint banque d’animation](gameplay/sprint-banque-animation.md) — tickets `BAN`.
+- [Sprint variété d’abris](gameplay/sprint-variete-abris.md) — tickets `VAB`, code en attente.
 
 ## Cible DA
 
@@ -52,11 +98,12 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 
 ## Mémoire
 
+- [Version et diffusion](diffusion.md) — numéro de version, build, mise en ligne sur Vercel.
 - [Journal](journal.md) — échanges et décisions.
 - [Idées](idees.md) — backlog priorisé, rangé par étape.
 
 ## État actuel
 
-Étape 1. Maquette DA w3dts validée. Étape 1.5 validée : optimisation de la maquette, [sprint `MOP`](mocup/sprint-optimisation.md). Correctif des blocages d’habitants validé, `NMH-30` : [sprint `NMH`](mocup/sprint-navmesh-habitants.md). L’étape 2 n’est pas commencée.
+Étape 2. Maquette gameplay jouable dans la vallée w3dts, [etape-2.md](etape-2.md). Sprint : [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md). `MGP-6` : sans intervention la lignée meurt, une saison se joue. Relue le 28 déc. 2026 après `BAN` : six survivants, 0 ration, pas de naissance. La rejouabilité ne donne pas encore envie de relancer. Le gameplay reste trop contemplatif. L’architecture modulaire et interopérable est livrée ([gameplay/architecture-systemes.md](gameplay/architecture-systemes.md), sprint [gameplay/sprint-architecture-systemes.md](gameplay/sprint-architecture-systemes.md), `MAS`). La sélection dans la vallée est livrée : clic sur un habitant, un bâtiment, un poste ou un gisement, contour d’un pixel d’écran, survol, fiche et action du camp ([gameplay/selection.md](gameplay/selection.md), sprint [gameplay/sprint-selection.md](gameplay/sprint-selection.md), `SEL`). Le modèle de données par contrats et instances est livré ([gameplay/modele-donnees.md](gameplay/modele-donnees.md), sprint [gameplay/sprint-modele-donnees.md](gameplay/sprint-modele-donnees.md), `MOD`). Le placement libre, les gisements quantitatifs et l’entrepôt primitif sont livrés ([gameplay/placement-gisements.md](gameplay/placement-gisements.md), [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md), `PLG`). Le correctif des chutes de performance post-`PLG` est livré ([gameplay/performance-boucle.md](gameplay/performance-boucle.md), [gameplay/sprint-performance-boucle.md](gameplay/sprint-performance-boucle.md), `PFB`). L’orientation 3D sur la carte et l’annulation des chantiers sont livrées ([gameplay/orientation-chantier.md](gameplay/orientation-chantier.md), sprint [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md), `OCH`). L’usure des chemins par les habitants est livrée : plus de rubans figés, terre sous les trajets, recul si plus personne ne passe, cache d’herbe et hystérésis ([gameplay/usure-chemins.md](gameplay/usure-chemins.md), sprint [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md), `TCH`). Les correctifs de l’analyse du 28 déc. 2026 sont livrés : Rejouer, ids de bâtiments, chantiers multiples, dilemme, navmesh, sélection par id. Les icônes d’activité au-dessus des habitants sont livrées ([gameplay/icones-activite.md](gameplay/icones-activite.md), sprint [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md), `ICA`). La banque d’animation, la locomotion à états et l’IK des mains sont livrées : marches et courses retargetées, gestes de cueillette et de bois, hache et panier provisoires ([gameplay/banque-animation.md](gameplay/banque-animation.md), sprint [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md), `BAN`). Le camp organique est spécifié : tranche Foundation retenue, enveloppe des GLB `r8` vers graphes gproc plus tard, horizons de champs, reboisement, palissades et végétation de saison sous la DA actuelle ([gameplay/camp-organique.md](gameplay/camp-organique.md)). La variété d’abris `VAB` est spécifiée, sprint prêt, code en attente ([gameplay/variete-abris.md](gameplay/variete-abris.md), sprint [gameplay/sprint-variete-abris.md](gameplay/sprint-variete-abris.md)). Toute hutte posée charge encore `r8-h2`. Faim, froid, température ressentie et santé bougent pendant la journée. La santé n’a pas encore sa gestion complète : travail, avarié, diversité, environnement et maladies restent ouverts. Le HUD et l’atelier s’appuient sur Tailwind et des icônes Lucide. La nuit, les habitants logés rentrent dans leur hutte, y compris à x4. Leur marche et leur animation suivent la vitesse de l’horloge. L’icône Lucide du poste dit le travail ; le survol ou la sélection ouvre une mini-fiche. Un chantier se lit comme un fantôme à taille réelle, masqué du bas vers le haut. La pause fige les habitants et la météo. `pnpm dev` ouvre la vallée, le HUD et l’atelier masquable.
 
-La vallée néolithique s’ouvre avec `pnpm dev`. Vue de gestion, jour et nuit, camp, habitants qui marchent, rivière, source et grotte, météo, forêt mixte. Le détail vit dans [mocup/README.md](mocup/README.md). Les captures sont dans [mocup/ingame/](mocup/ingame/README.md).
+Étape 1 : maquette DA w3dts validée. Étape 1.5 validée. Correctif des blocages d’habitants validé, `NMH-30`. La vallée néolithique s’ouvre avec `pnpm dev`. Vue de gestion, jour et nuit, camp, habitants qui marchent, rivière, source et grotte, météo, forêt mixte. Le détail vit dans [mocup/README.md](mocup/README.md). Les captures sont dans [mocup/ingame/](mocup/ingame/README.md).

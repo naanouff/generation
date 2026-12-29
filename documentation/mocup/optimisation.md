@@ -2,7 +2,7 @@
 
 Passe intermédiaire, avant l’étape 2. La maquette DA est validée : on baisse son coût sans changer son look. C’est un correctif du livrable de l’étape 1, il ne relance pas la chaîne.
 
-Sprint : [sprint-optimisation.md](sprint-optimisation.md). Captures de référence : [ingame/](ingame/README.md).
+Sprint : [sprint-optimisation.md](sprint-optimisation.md). Suite, en 4K : [optimisation-4k.md](optimisation-4k.md). Captures de référence : [ingame/](ingame/README.md).
 
 ## Constat
 
@@ -19,7 +19,6 @@ w3dts envoie chaque image en `rgba8unorm`, avec ses mipmaps (`TextureLoader.from
 Déjà en place, rien à reprendre :
 
 - herbe, arbres, plantes et cailloux instanciés ;
-- résolution de rendu plafonnée par w3dts à 1080p, réduite seule au-delà de 22 ms par image ;
 - carte d’ombres 2048, trois cascades CSM ;
 - heightfield 257 × 257.
 
@@ -31,7 +30,7 @@ Coûts secondaires repérés :
 
 ## Hors de portée
 
-KTX2 / BC7 garderait les textures compressées en VRAM. w3dts sait les envoyer (`TextureLoader.fromCompressed`), mais `GPUManager` ne demande pas la feature `texture-compression-bc` au navigateur. C’est une demande au moteur, pas du code de ce dépôt. Rangé dans [../idees.md](../idees.md).
+KTX2 / BC7 garderait les textures compressées en VRAM. w3dts sait les envoyer (`TextureLoader.fromCompressed`), et `GPUManager` demande `texture-compression-bc` depuis une version plus récente du moteur. Il reste à convertir les textures. Rangé dans [../idees.md](../idees.md).
 
 ## Décisions
 

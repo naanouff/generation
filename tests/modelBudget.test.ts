@@ -16,6 +16,10 @@ const TIER_1024 = [
   'r8-f1-foyer.glb',
   'r8-v1-arbre.glb',
   'r8-v8-sapin.glb',
+  'r8-s8-entrepot.glb',
+  'r8-s9-puits.glb',
+  'r8-s10-reserves.glb',
+  'r8-v12-arbre-hiver.glb',
   'r8-l4-source-jardin.glb',
   'r8-l5-fin-grotte.glb',
   'corps-h-adulte.glb',
@@ -27,8 +31,6 @@ const TIER_1024 = [
 ] as const;
 
 const TIER_512 = [
-  'r8-s2-tas-buches.glb',
-  'r8-s4-paniers.glb',
   'r8-r1-gros-bloc.glb',
   'r8-r2-cailloux.glb',
   'r8-l3-rocher-rive.glb',
@@ -37,11 +39,30 @@ const TIER_512 = [
   'r8-v5-iris-berge.glb',
   'r8-v6-nenuphar.glb',
   'r8-v7-jonc-berge.glb',
+  'r8-v9-buisson-baies.glb',
+  'r8-v10-champignons.glb',
+  'r8-v11-carotte-sauvage.glb',
+  'r8-v13-nid.glb',
+  'r8-v14-nid-vide.glb',
+  'animal-lievre.glb',
+  'animal-canard.glb',
+  'animal-biche.glb',
+  'animal-sanglier.glb',
+  'r8-o1-outils.glb',
 ] as const;
 
 const RUNTIME_MODELS = [...TIER_1024, ...TIER_512];
 const SKINNED_MODELS = RUNTIME_MODELS.filter((name) => name.startsWith('corps-'));
 const ADULT_MALE = 'corps-h-adulte.glb';
+
+/** Pied ramené à l’origine par `scripts/fix-winter-tree.py` : seule la taille reste celle de la source. */
+const RECENTRED_MODELS = new Set(['r8-v12-arbre-hiver.glb']);
+
+type Corner = [number, number, number];
+
+function sizeOf({ min, max }: { min: Corner; max: Corner }): Corner {
+  return [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
+}
 
 describe('runtime model budget', () => {
   it('keeps each runtime texture within its tier, as WebP', () => {
@@ -62,6 +83,10 @@ describe('runtime model budget', () => {
       const source = readGlb(join(SOURCE_DIR, name));
       const runtime = readGlb(join(RUNTIME_DIR, name));
       expect(runtime.triangles, name).toBe(source.triangles);
+      if (RECENTRED_MODELS.has(name)) {
+        expectBoundsClose(sizeOf(runtime), sizeOf(source), name);
+        continue;
+      }
       expectBoundsClose(runtime.min, source.min, name);
       expectBoundsClose(runtime.max, source.max, name);
     }
@@ -115,7 +140,7 @@ function readGlb(path: string): {
     bytes.byteOffset,
     bytes.byteOffset + bytes.byteLength
   ) as ArrayBuffer;
-  if (path.includes('corps-')) {
+  if (/(corps|animal)-/.test(path)) {
     const parsed = parseSkinnedGlb(arrayBuffer);
     return { triangles: parsed.indexCount / 3, min: parsed.min, max: parsed.max };
   }

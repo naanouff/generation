@@ -45,16 +45,24 @@
       "name": "hbaoRaw",
       "format": "r8unorm",
       "sizeType": "relative",
-      "width": 1.0,
-      "height": 1.0,
+      "width": 0.5,
+      "height": 0.5,
       "usage": 22
     },
     {
       "name": "hbaoBlurred",
       "format": "r8unorm",
       "sizeType": "relative",
-      "width": 1.0,
-      "height": 1.0,
+      "width": 0.5,
+      "height": 0.5,
+      "usage": 22
+    },
+    {
+      "name": "fogLight",
+      "format": "rgba16float",
+      "sizeType": "relative",
+      "width": 0.5,
+      "height": 0.5,
       "usage": 22
     },
     {
@@ -66,7 +74,15 @@
       "usage": 23
     },
     {
-      "name": "foggedColor",
+      "name": "ldrBuffer",
+      "format": "rgba8unorm",
+      "sizeType": "relative",
+      "width": 1.0,
+      "height": 1.0,
+      "usage": 22
+    },
+    {
+      "name": "hoverMask",
       "format": "rgba16float",
       "sizeType": "relative",
       "width": 1.0,
@@ -74,7 +90,15 @@
       "usage": 22
     },
     {
-      "name": "ldrBuffer",
+      "name": "selectionMask",
+      "format": "rgba16float",
+      "sizeType": "relative",
+      "width": 1.0,
+      "height": 1.0,
+      "usage": 22
+    },
+    {
+      "name": "outlinedLdr",
       "format": "rgba8unorm",
       "sizeType": "relative",
       "width": 1.0,
@@ -104,6 +128,16 @@
       "clearColor": { "r": 0.02, "g": 0.02, "b": 0.02, "a": 1.0 }
     },
     {
+      "name": "02a_Ground",
+      "type": "raster",
+      "inputs": ["shadowMap"],
+      "outputs": ["sceneColor", "sceneDepth", "normalBuffer"],
+      "viewType": "main",
+      "queueTags": ["ground"],
+      "colorLoadOp": "load",
+      "depthLoadOp": "load"
+    },
+    {
       "name": "02b_Decals",
       "type": "decal",
       "inputs": ["sceneDepth", "normalBuffer"],
@@ -121,11 +155,11 @@
       "depthLoadOp": "load",
       "vertexCount": 36,
       "skyboxParams": {
-        "sunSize": 0.05,
+        "sunSize": 0.006,
         "sunBloom": 1.0,
-        "starsThreshold": 0.995,
+        "starsThreshold": 0.93,
         "timeOfDay": 12.0,
-        "clouds": { "density": 0.0, "scale": 2.5, "speed": 0.0, "brightness": 1.0 },
+        "clouds": { "density": 0.5, "scale": 3.2, "speed": 0.012, "brightness": 1.15 },
         "gradientStops": [
           { "offset": 0.0, "color": [0.01, 0.01, 0.02] },
           { "offset": 0.5, "color": [0.4, 0.6, 1.0] },
@@ -139,10 +173,10 @@
       "inputs": ["sceneDepth", "normalBuffer"],
       "outputs": ["hbaoRaw"],
       "outputFormat": "r8unorm",
-      "shaderPath": "/shaders/post-processing/hbao.frag.wgsl",
+      "shaderPath": "/shaders/post-processing/valley_ao.frag.wgsl",
       "useFrameUniforms": true,
       "uniforms": {
-        "hbaoParams": { "type": "struct", "value": [2.0, 1.5, 0.1, 4.0] }
+        "hbaoParams": { "type": "struct", "value": [2.0, 1.3, 0.1, 4.0] }
       }
     },
     {
@@ -151,19 +185,17 @@
       "inputs": ["sceneDepth", "hbaoRaw"],
       "outputs": ["hbaoBlurred"],
       "outputFormat": "r8unorm",
-      "shaderPath": "/shaders/post-processing/hbao_blur.frag.wgsl",
-      "useFrameUniforms": true,
-      "uniforms": {
-        "blurParams": { "type": "struct", "value": [8.0, 0.0, 0.0, 0.0] }
-      }
+      "shaderPath": "/shaders/post-processing/valley_ao_blur.frag.wgsl",
+      "useFrameUniforms": true
     },
     {
       "name": "04d_HBAO_Apply",
       "type": "fullscreen",
-      "inputs": ["sceneColor", "hbaoBlurred"],
+      "useFrameUniforms": true,
+      "inputs": ["sceneColor", "sceneDepth", "hbaoBlurred"],
       "outputs": ["aoSceneColor"],
       "outputFormat": "rgba16float",
-      "shaderPath": "/shaders/post-processing/hbao_apply.frag.wgsl"
+      "shaderPath": "/shaders/post-processing/valley_ao_apply.frag.wgsl"
     },
     {
       "name": "03b_CopySceneForRefraction",
@@ -186,17 +218,27 @@
       "type": "fullscreen",
       "useFrameUniforms": true,
       "bindShadows": true,
-      "inputs": ["sceneDepth", "aoSceneColor"],
-      "outputs": ["foggedColor"],
-      "shaderPath": "/shaders/post-processing/volumetric_fog.frag.wgsl",
+      "inputs": ["sceneDepth"],
+      "outputs": ["fogLight"],
+      "outputFormat": "rgba16float",
+      "shaderPath": "/shaders/post-processing/valley_fog_light.frag.wgsl",
       "uniforms": {
-        "fogParams": { "type": "vec4", "value": [0.0, 0.1, 0.0, 0.4, 24.0] }
+        "fogParams": { "type": "vec4", "value": [0.0, 0.1, 0.0, 0.4, 12.0] }
       }
+    },
+    {
+      "name": "04f_FogApply",
+      "type": "fullscreen",
+      "useFrameUniforms": true,
+      "inputs": ["aoSceneColor", "sceneDepth", "fogLight"],
+      "outputs": ["sceneColor"],
+      "outputFormat": "rgba16float",
+      "shaderPath": "/shaders/post-processing/valley_fog_apply.frag.wgsl"
     },
     {
       "name": "05_ToneMapping",
       "type": "fullscreen",
-      "inputs": ["foggedColor"],
+      "inputs": ["sceneColor"],
       "outputs": ["ldrBuffer"],
       "outputFormat": "rgba8unorm",
       "shaderPath": "/shaders/post-processing/tonemapping.frag.wgsl",
@@ -213,9 +255,47 @@
       "builtInPipeline": "debug"
     },
     {
+      "name": "06_HoverMask",
+      "type": "raster",
+      "inputs": ["sceneDepth"],
+      "outputs": ["hoverMask", "sceneDepth"],
+      "viewType": "main",
+      "queueTags": ["hover"],
+      "colorLoadOp": "clear",
+      "depthLoadOp": "load",
+      "depthCompare": "less-equal",
+      "clearColor": { "r": 0.0, "g": 0.0, "b": 0.0, "a": 1.0 }
+    },
+    {
+      "name": "06_SelectionMask",
+      "type": "raster",
+      "inputs": ["sceneDepth"],
+      "outputs": ["selectionMask", "sceneDepth"],
+      "viewType": "main",
+      "queueTags": ["selection"],
+      "colorLoadOp": "clear",
+      "depthLoadOp": "load",
+      "depthCompare": "less-equal",
+      "clearColor": { "r": 0.0, "g": 0.0, "b": 0.0, "a": 1.0 }
+    },
+    {
+      "name": "06b_Outline",
+      "type": "fullscreen",
+      "inputs": ["ldrBuffer", "hoverMask", "selectionMask"],
+      "outputs": ["outlinedLdr"],
+      "outputFormat": "rgba8unorm",
+      "shaderPath": "/shaders/post-processing/valley_outline.wgsl",
+      "uniforms": {
+        "params": {
+          "type": "struct",
+          "value": [1.0, 0.93, 0.62, 0.22, 1.0, 0.96, 0.86, 0.92, 0.98, 0.82, 0.18, 1.0]
+        }
+      }
+    },
+    {
       "name": "07_FXAA",
       "type": "fullscreen",
-      "inputs": ["ldrBuffer"],
+      "inputs": ["outlinedLdr"],
       "outputs": ["FINAL_OUTPUT"],
       "shaderPath": "/shaders/post-processing/fxaa.frag.wgsl"
     }

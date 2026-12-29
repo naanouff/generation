@@ -1,7 +1,6 @@
 import FastNoiseLite from 'fastnoise-lite';
 import { TerrainPipelineExecutor } from '@naanouff/w3dts-terrain';
-import { RIVER_SPLINE } from '../layout';
-import { sampleValleyElevation } from './valleyElevation';
+import { sampleRiverHit, sampleValleyElevation } from './valleyElevation';
 import {
   VALLEY_GRAPH,
   VALLEY_ORIGIN,
@@ -9,6 +8,7 @@ import {
   VALLEY_WORLD_SIZE,
 } from './valleyGraph';
 
+export { densifyRiverPath } from './riverCourse';
 export { sampleRiverWaterHeight } from './valleyElevation';
 
 export type ValleyHeightfield = {
@@ -41,27 +41,6 @@ export function bakeValley(): ValleyHeightfield {
   return field;
 }
 
-export function densifyRiverPath(
-  points: readonly { x: number; z: number }[],
-  samplesPerSegment: number
-): { x: number; z: number }[] {
-  if (points.length < 2) return points.map((point) => ({ x: point.x, z: point.z }));
-
-  const path: { x: number; z: number }[] = [];
-  for (let i = 0; i < points.length - 1; i += 1) {
-    const p0 = points[Math.max(0, i - 1)];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[Math.min(points.length - 1, i + 2)];
-    for (let sample = 0; sample < samplesPerSegment; sample += 1) {
-      path.push(catmullRom(p0, p1, p2, p3, sample / samplesPerSegment));
-    }
-  }
-  const last = points[points.length - 1];
-  path.push({ x: last.x, z: last.z });
-  return path;
-}
-
 export function sampleValleyHeight(field: ValleyHeightfield, x: number, z: number): number {
   const step = field.worldSize / Math.max(1, field.resolution - 1);
   const gx = (x - field.originX) / step;
@@ -88,45 +67,7 @@ function applyElevationMap(field: ValleyHeightfield): void {
 }
 
 export function distanceToRiver(x: number, z: number): number {
-  let best = Number.POSITIVE_INFINITY;
-  for (let i = 0; i < RIVER_SPLINE.length - 1; i += 1) {
-    const a = RIVER_SPLINE[i];
-    const b = RIVER_SPLINE[i + 1];
-    best = Math.min(best, distanceToSegment(x, z, a.x, a.z, b.x, b.z));
-  }
-  return best;
-}
-
-function catmullRom(
-  p0: { x: number; z: number },
-  p1: { x: number; z: number },
-  p2: { x: number; z: number },
-  p3: { x: number; z: number },
-  t: number
-): { x: number; z: number } {
-  const t2 = t * t;
-  const t3 = t2 * t;
-  return {
-    x: 0.5 * (2 * p1.x + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
-    z: 0.5 * (2 * p1.z + (-p0.z + p2.z) * t + (2 * p0.z - 5 * p1.z + 4 * p2.z - p3.z) * t2 + (-p0.z + 3 * p1.z - 3 * p2.z + p3.z) * t3),
-  };
-}
-
-function distanceToSegment(
-  px: number,
-  pz: number,
-  ax: number,
-  az: number,
-  bx: number,
-  bz: number
-): number {
-  const abx = bx - ax;
-  const abz = bz - az;
-  const lengthSq = abx * abx + abz * abz;
-  const t = lengthSq === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * abx + (pz - az) * abz) / lengthSq));
-  const dx = px - (ax + abx * t);
-  const dz = pz - (az + abz * t);
-  return Math.hypot(dx, dz);
+  return sampleRiverHit(x, z).dist;
 }
 
 function forEachCell(

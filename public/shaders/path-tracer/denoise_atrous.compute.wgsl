@@ -101,3 +101,4 @@ fn main_s4(@builtin(global_invocation_id) gid: vec3<u32>) {
 fn main_s8(@builtin(global_invocation_id) gid: vec3<u32>) {
     atrous_kernel(gid, 8);
 }
+

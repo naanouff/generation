@@ -1,5 +1,6 @@
 import FastNoiseLite from 'fastnoise-lite';
-import { RIVER, RIVER_SPLINE } from '../layout';
+import { RIVER, RIVER_FORD } from '../layout';
+import { RIVER_COURSE, RIVER_COURSE_METERS } from './riverCourse';
 
 const PLATEAU_HEIGHT = 3.02;
 const MAX_HEIGHT = 6;
@@ -15,55 +16,61 @@ export type RiverHit = {
 };
 
 export function sampleRiverHit(x: number, z: number): RiverHit {
-  let best: RiverHit = { dist: Number.POSITIVE_INFINITY, t: 0, x: 0, z: 0 };
-  let traveled = 0;
-  const lengths: number[] = [];
-  let total = 0;
-
-  for (let i = 0; i < RIVER_SPLINE.length - 1; i += 1) {
-    const a = RIVER_SPLINE[i];
-    const b = RIVER_SPLINE[i + 1];
-    const length = Math.hypot((b?.x ?? 0) - (a?.x ?? 0), (b?.z ?? 0) - (a?.z ?? 0));
-    lengths.push(length);
-    total += length;
-  }
-
-  for (let i = 0; i < RIVER_SPLINE.length - 1; i += 1) {
-    const a = RIVER_SPLINE[i];
-    const b = RIVER_SPLINE[i + 1];
-    if (!a || !b) continue;
+  let nearest = Number.POSITIVE_INFINITY;
+  let at = 0;
+  let share = 0;
+  for (let i = 0; i < RIVER_COURSE.length - 1; i += 1) {
+    const a = RIVER_COURSE[i]!;
+    const b = RIVER_COURSE[i + 1]!;
     const abx = b.x - a.x;
     const abz = b.z - a.z;
-    const lengthSq = abx * abx + abz * abz;
-    const u =
-      lengthSq === 0 ? 0 : Math.max(0, Math.min(1, ((x - a.x) * abx + (z - a.z) * abz) / lengthSq));
-    const px = a.x + abx * u;
-    const pz = a.z + abz * u;
-    const dist = Math.hypot(x - px, z - pz);
-    if (dist < best.dist) {
-      best = { dist, t: total === 0 ? 0 : (traveled + (lengths[i] ?? 0) * u) / total, x: px, z: pz };
-    }
-    traveled += lengths[i] ?? 0;
+    const u = Math.max(0, Math.min(1, ((x - a.x) * abx + (z - a.z) * abz) / (abx * abx + abz * abz)));
+    const dx = x - a.x - abx * u;
+    const dz = z - a.z - abz * u;
+    const squared = dx * dx + dz * dz;
+    if (squared >= nearest) continue;
+    nearest = squared;
+    at = i;
+    share = u;
   }
+  const a = RIVER_COURSE[at]!;
+  const b = RIVER_COURSE[at + 1]!;
+  const meters = RIVER_COURSE_METERS[at]! + (RIVER_COURSE_METERS[at + 1]! - RIVER_COURSE_METERS[at]!) * share;
+  return {
+    dist: Math.sqrt(nearest),
+    t: meters / RIVER_COURSE_METERS[RIVER_COURSE_METERS.length - 1]!,
+    x: a.x + (b.x - a.x) * share,
+    z: a.z + (b.z - a.z) * share,
+  };
+}
 
-  return best;
+/** 1 au milieu du gué, 0 dès que le lit retrouve sa profondeur. */
+export function fordShare(hit: RiverHit): number {
+  const along = Math.hypot(hit.x - RIVER_FORD.x, hit.z - RIVER_FORD.z);
+  return 1 - smoothstep((along - RIVER_FORD.halfLength) / 1.2);
 }
 
 export function sampleRiverWaterHeight(x: number, z: number): number {
-  const hit = sampleRiverHit(x, z);
+  return waterHeightAt(sampleRiverHit(x, z));
+}
+
+function waterHeightAt(hit: RiverHit): number {
   return RIVER.waterUpstream + (RIVER.waterDownstream - RIVER.waterUpstream) * hit.t;
 }
 
 export function sampleRiverTerrainWaterHeight(x: number, z: number): number {
-  const hit = sampleRiverHit(x, z);
+  return terrainWaterHeightAt(sampleRiverHit(x, z));
+}
+
+function terrainWaterHeightAt(hit: RiverHit): number {
   return RIVER.terrainUpstream + (RIVER.terrainDownstream - RIVER.terrainUpstream) * hit.t;
 }
 
 export function sampleValleyElevation(x: number, z: number): number {
   const hit = sampleRiverHit(x, z);
-  const water = sampleRiverWaterHeight(x, z);
-  const terrainWater = sampleRiverTerrainWaterHeight(x, z);
-  const bed = water - RIVER.depth;
+  const water = waterHeightAt(hit);
+  const terrainWater = terrainWaterHeightAt(hit);
+  const bed = water - RIVER.depth + (RIVER.depth - RIVER_FORD.waterDepth) * fordShare(hit);
   const bankBed = terrainWater - RIVER.depth;
   const warp = warpNoise.GetNoise(x, z);
   const n = noise.GetNoise(x + warp * 3.2, z - warp * 2.8);

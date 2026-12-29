@@ -3,6 +3,7 @@ import {
   SKY_CYCLE_SECONDS,
   advanceSkyHour,
   applySkyClockMode,
+  fireFlicker,
   createSkyClock,
   formatSkyHour,
   lightingFor,
@@ -32,6 +33,14 @@ describe('day and night lighting', () => {
     const [fr, fg, fb] = night.fireColor;
     expect(fr).toBeGreaterThan(fg);
     expect(fg).toBeGreaterThan(fb);
+  });
+
+  it('lets the fire glow breathe a little, without a visible beat or a jump', () => {
+    const glow = Array.from({ length: 1200 }, (_, frame) => fireFlicker(frame / 60));
+    expect(Math.min(...glow)).toBeGreaterThanOrEqual(0.9);
+    expect(Math.max(...glow)).toBeLessThanOrEqual(1.1);
+    expect(Math.max(...glow) - Math.min(...glow)).toBeGreaterThan(0.1);
+    for (let frame = 1; frame < glow.length; frame += 1) expect(Math.abs(glow[frame]! - glow[frame - 1]!)).toBeLessThan(0.02);
   });
 
   it('darkens the night sky without turning it gray', () => {

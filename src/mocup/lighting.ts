@@ -92,6 +92,11 @@ export function timeOfDayFromHour(hour: number): TimeOfDay {
   return wrapped >= 6 && wrapped < 18 ? 'day' : 'night';
 }
 
+/** Éclat du feu autour de 1 : trois ondes sans rythme commun, jamais plus d’un dixième d’écart. */
+export function fireFlicker(seconds: number): number {
+  return 1 + 0.045 * Math.sin(seconds * 3.1) + 0.035 * Math.sin(seconds * 7.7 + 1.3) + 0.02 * Math.sin(seconds * 17.3 + 0.6);
+}
+
 export function lightingForHour(hour: number): LightingState {
   const wrapped = wrapSkyHour(hour);
   if (wrapped === DAY_HOUR) return lightingFor('day');
