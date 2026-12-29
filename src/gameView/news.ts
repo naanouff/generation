@@ -4,6 +4,7 @@ import type { DomainEvent } from '../game/kernel/events';
 import { FOOD_IDS, RESOURCE_DEFS } from '../game/model/resources';
 import type { DayFlows } from './journal';
 import { KNOWLEDGE_LABELS } from './knowledgeLabels';
+import { milestoneNews } from './milestoneLabels';
 import { birthLine, birthMissedLine, growthLine } from './peopleLabels';
 
 /** Ce que le camp a gagné, dit au joueur au moment où cela arrive. */
@@ -17,6 +18,7 @@ export function newsOf(colony: Colony, events: readonly DomainEvent[], days: rea
       const { name, icon, gain } = KNOWLEDGE_LABELS[event.id];
       news.push({ icon, title: `Savoir ouvert : ${name}`, lines: [`${gain}.`] });
     }
+    if (event.type === 'milestoneMoved') news.push(milestoneNews(colony, event.change));
     if (event.type === 'daySettled' && yearOf(event.day + 1) !== yearOf(event.day)) {
       news.push(yearNews(colony, yearOf(event.day), events, days));
     }

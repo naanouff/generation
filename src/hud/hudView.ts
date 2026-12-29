@@ -1,4 +1,4 @@
-import { seasonForDay, type Season } from '../game/clock';
+import { seasonForDay, yearProgress, type Season } from '../game/clock';
 import {
   JOBS,
   stocksOf,
@@ -14,11 +14,13 @@ import { FOOD_IDS, rationsIn, RESOURCE_IDS, type Stocks } from '../game/model/re
 import { isConstructibleArchetype, STRUCTURE_DEFS, type ConstructibleArchetype } from '../game/model/structures';
 import { canStartConstruction } from '../game/systems/buildings';
 import { pendingDilemma } from '../game/systems/events';
+import { milestoneOf } from '../game/systems/milestone';
 import { knows } from '../game/systems/knowledge';
 import { buildCategoryOf, type BuildCategory } from '../gameView/buildCategories';
 import { ending, type Ending } from '../gameView/ending';
 import { freeWorkerCount, jobStaffing, type JobStaffing } from '../gameView/jobStaffing';
 import { CRAFT_LABELS, KNOWLEDGE_LABELS } from '../gameView/knowledgeLabels';
+import { milestoneHint, MILESTONE_TITLE } from '../gameView/milestoneLabels';
 import { seasonAndYear } from '../gameView/seasonLabels';
 
 export type HudPersonView = {
@@ -53,8 +55,12 @@ export type HudKnowledgeView = {
   icon: string;
   gain: string;
   opened: boolean;
-  steps: Array<{ label: string; done: number; needed: number }>;
+  steps: HudStepView[];
 };
+
+export type HudStepView = { label: string; done: number; needed: number };
+
+export type HudMilestoneView = { title: string; hint: string; reached: boolean; steps: HudStepView[] };
 
 export type HudDilemmaView = {
   eventId: string;
@@ -65,6 +71,7 @@ export type HudDilemmaView = {
 export type HudView = {
   season: Season;
   seasonLabel: string;
+  year: { done: number; seasonStarts: number[] };
   day: number;
   hourLabel: string;
   outdoorTempC: number;
@@ -78,6 +85,7 @@ export type HudView = {
   people: HudPersonView[];
   buildings: HudBuildingView[];
   activeDilemma: HudDilemmaView | null;
+  milestone: HudMilestoneView;
   knowledge: HudKnowledgeView[];
   ending: Ending | null;
 };
@@ -91,6 +99,7 @@ export function selectHudView(colony: Colony): HudView {
   return {
     season,
     seasonLabel: seasonAndYear(colony.day),
+    year: yearProgress(colony.day, colony.hour),
     day: colony.day,
     hourLabel: formatHour(colony.hour),
     outdoorTempC: outdoorTempC(colony),
@@ -130,6 +139,7 @@ export function selectHudView(colony: Colony): HudView {
           choices: dilemma.choices.map((choice) => ({ choiceId: choice.id, label: choice.label })),
         }
       : null,
+    milestone: milestoneView(colony),
     knowledge: Object.values(KNOWLEDGE_DEFS).map(({ id, needs }) => ({
       id,
       ...KNOWLEDGE_LABELS[id],
@@ -141,6 +151,19 @@ export function selectHudView(colony: Colony): HudView {
       })),
     })),
     ending: ending(colony),
+  };
+}
+
+function milestoneView(colony: Colony): HudMilestoneView {
+  const { people, peopleNeeded, heldDays, daysNeeded, reachedOn } = milestoneOf(colony);
+  return {
+    title: MILESTONE_TITLE,
+    hint: milestoneHint(colony),
+    reached: reachedOn !== null,
+    steps: [
+      { label: 'Habitants', done: Math.min(people, peopleNeeded), needed: peopleNeeded },
+      { label: 'Jours tenus', done: Math.floor(heldDays), needed: daysNeeded },
+    ],
   };
 }
 

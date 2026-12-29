@@ -137,6 +137,8 @@ export const BALANCE = {
   elderYield: 0.75,
   elderYearsMin: 2,
   elderYearsMax: 4,
+  milestonePeople: 4,
+  milestoneYears: 1,
   polishedStoneWood: 120,
   polishedStoneStone: 20,
   polishedStoneYield: 1.25,

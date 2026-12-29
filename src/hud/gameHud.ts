@@ -50,6 +50,8 @@ export function mountGameHud(
   const root = required<HTMLElement>('#game-hud');
   const season = required<HTMLElement>('#hud-season');
   const seasonLabel = required<HTMLElement>('#hud-season-label');
+  const year = required<HTMLElement>('#hud-year');
+  const yearDone = required<HTMLElement>('#hud-year-done');
   const day = required<HTMLElement>('#hud-day-label');
   const hour = required<HTMLElement>('#hud-hour-label');
   const temp = required<HTMLElement>('#hud-temp-label');
@@ -81,6 +83,8 @@ export function mountGameHud(
   let lastDilemma = '';
   let lastInspect = '';
   let lastInspectBody = '';
+  let lastYearDone = '';
+  let lastSeasonStarts = '';
   let lastDay = '';
   let lastHour = '';
   let lastTemp = '';
@@ -125,6 +129,16 @@ export function mountGameHud(
         season.querySelector('svg, i')?.replaceWith(iconNode(SEASON_ICONS[view.season]));
         paintIcons(season);
       }
+      const doneWidth = `${(view.year.done * 100).toFixed(1)}%`;
+      if (doneWidth !== lastYearDone) {
+        lastYearDone = doneWidth;
+        yearDone.style.width = doneWidth;
+      }
+      const seasonStarts = view.year.seasonStarts.join();
+      if (seasonStarts !== lastSeasonStarts) {
+        lastSeasonStarts = seasonStarts;
+        year.replaceChildren(yearDone, ...view.year.seasonStarts.slice(1).map(seasonMark));
+      }
       setText(day, String(view.day), lastDay, (value) => {
         lastDay = value;
       });
@@ -167,7 +181,7 @@ export function mountGameHud(
       }
 
       jobs.sync(view.jobs, view.freeWorkers);
-      knowledge.sync(view.knowledge);
+      knowledge.sync(view.milestone, view.knowledge);
 
       const peopleKey = view.people
         .map((person) =>
@@ -314,6 +328,14 @@ function dilemmaButton(
   button.innerHTML = `${iconMarkup(choiceId === 'ration' ? 'wheat' : 'flame')}<span>${label}</span>`;
   button.addEventListener('click', () => onCommand({ type: 'eventChoice', eventId, choiceId }));
   return button;
+}
+
+/** Un trait sur la barre de l’année, là où une saison commence. */
+function seasonMark(start: number): HTMLElement {
+  const mark = document.createElement('i');
+  mark.className = 'absolute inset-y-0 w-0.5 bg-parchment';
+  mark.style.left = `${start * 100}%`;
+  return mark;
 }
 
 function iconNode(name: string): HTMLElement {

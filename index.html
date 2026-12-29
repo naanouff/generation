@@ -36,9 +36,14 @@
         id="hud-top"
         class="pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-parchment/95 px-3 py-2 shadow-lg"
       >
-        <span id="hud-season" class="inline-flex items-center gap-1.5 text-sm" data-tip="Saison">
-          <i data-lucide="sun" class="size-4 shrink-0" aria-hidden="true"></i>
-          <span id="hud-season-label">Fin d’été, an 1</span>
+        <span class="flex w-32 flex-col gap-1" data-tip="Saison et avancée de l’année">
+          <span id="hud-season" class="inline-flex items-center gap-1.5 text-sm">
+            <i data-lucide="sun" class="size-4 shrink-0" aria-hidden="true"></i>
+            <span id="hud-season-label">Fin d’été, an 1</span>
+          </span>
+          <span id="hud-year" class="relative block h-1.5 overflow-hidden rounded-full bg-ink/15" aria-hidden="true">
+            <span id="hud-year-done" class="block h-full bg-use" style="width: 0%"></span>
+          </span>
         </span>
         <span id="hud-day" class="inline-flex items-center gap-1.5 text-sm" data-tip="Jour"><span class="sr-only">Jour</span>
           <i data-lucide="calendar-days" class="size-4 shrink-0" aria-hidden="true"></i>
@@ -117,7 +122,7 @@
             <i data-lucide="pickaxe" class="size-4" aria-hidden="true"></i>
             <span id="hud-jobs-badge" hidden class="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-use text-[0.625rem] font-bold text-white"></span>
           </button>
-          <button id="hud-knowledge-toggle" type="button" class="hud-btn" data-tip="Savoirs (K)" aria-label="Savoirs" aria-expanded="true" aria-controls="hud-knowledge-panel">
+          <button id="hud-knowledge-toggle" type="button" class="hud-btn" data-tip="Objectif et savoirs (K)" aria-label="Objectif et savoirs" aria-expanded="true" aria-controls="hud-knowledge-panel">
             <i data-lucide="flame-kindling" class="size-4" aria-hidden="true"></i>
           </button>
           <button id="hud-stats-toggle" type="button" class="hud-btn" data-tip="Statistiques (T)" aria-label="Statistiques" aria-expanded="false" aria-controls="hud-stats">
@@ -151,11 +156,13 @@
         <div class="flex max-h-full w-80 flex-col gap-3">
           <aside id="hud-knowledge-panel" class="pointer-events-auto w-60 shrink-0 self-end rounded-2xl bg-parchment/95 shadow-lg p-3">
             <header class="mb-1 flex items-center justify-between gap-2">
-              <h2 class="hud-title mb-0"><i data-lucide="flame-kindling" class="size-4 shrink-0" aria-hidden="true"></i>Savoirs</h2>
-              <button id="hud-knowledge-close" type="button" class="hud-btn" data-tip="Fermer" aria-label="Fermer les savoirs">
+              <h2 class="hud-title mb-0"><i data-lucide="flame-kindling" class="size-4 shrink-0" aria-hidden="true"></i>Objectif</h2>
+              <button id="hud-knowledge-close" type="button" class="hud-btn" data-tip="Fermer" aria-label="Fermer l’objectif et les savoirs">
                 <i data-lucide="x" class="size-4" aria-hidden="true"></i>
               </button>
             </header>
+            <div id="hud-milestone" class="mb-2 rounded-xl bg-ink/5 px-2 py-1.5 text-xs"></div>
+            <h3 class="m-0 mb-1 text-sm font-medium">Savoirs</h3>
             <ul id="hud-knowledge" class="m-0 list-none space-y-1.5 p-0 text-xs"></ul>
             <p id="hud-knowledge-more" hidden class="m-0 mt-2 text-xs text-ink/75">Les savoirs suivants ne sont pas encore dans cette version.</p>
           </aside>

@@ -15,6 +15,7 @@ import { valleyYear } from '../game/systems/valleyTally';
 import { JOB_LABELS } from './jobLabels';
 import { ending } from './ending';
 import { KNOWLEDGE_LABELS } from './knowledgeLabels';
+import { milestoneNews } from './milestoneLabels';
 import { birthLine, birthMissedLine, CAUSE_LABELS, growthLine } from './peopleLabels';
 import { RESOURCE_LABELS } from './resourceLabels';
 import { REASON_LABELS } from './stats';
@@ -155,6 +156,10 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
         if (event.type === 'knowledgeOpened') {
           const { name, gain } = KNOWLEDGE_LABELS[event.id];
           add(after, 'info', `Savoir ouvert : ${name}`, [gain]);
+        }
+        if (event.type === 'milestoneMoved') {
+          const { title, lines } = milestoneNews(after, event.change);
+          add(after, event.change === 'lost' ? 'warning' : 'info', title, lines);
         }
         if (event.type === 'personDied') {
           const person = after.people.find((entry) => entry.id === event.personId);

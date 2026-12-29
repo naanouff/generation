@@ -22,6 +22,7 @@ import { returnAnimals, stepHunting } from '../systems/hunting';
 import { announceDueEvents, applyEventChoice, openYear, pendingDilemma } from '../systems/events';
 import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../systems/needs';
 import { openKnowledge } from '../systems/knowledge';
+import { announceMilestone } from '../systems/milestone';
 import { growVegetation } from '../systems/vegetation';
 import { turnOfYear } from '../systems/lineage';
 import { tickOutcome } from '../systems/outcome';
@@ -173,6 +174,7 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     next = announceDueEvents(next, queue.emit);
     if (next.outcome !== 'playing') break;
   }
+  announceMilestone(colony, next, queue.emit);
   return { colony: next, events: queue.events };
 }
 

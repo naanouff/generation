@@ -12,12 +12,16 @@ export type VegetationChange = 'sprouted' | 'died' | 'fell' | 'froze';
 /** Ce qui a manqué à un couple pour avoir un enfant, ou l’absence de couple. */
 export type BirthLack = 'couple' | 'place' | 'food';
 
+/** Le compte de l’objectif commence, retombe, ou est tenu. */
+export type MilestoneChange = 'started' | 'lost' | 'reached';
+
 export type DomainEvent =
   | { type: 'stockMoved'; resource: ResourceId; amount: number; reason: StockReason; day: number }
   | { type: 'huntEnded'; animal: AnimalKind; hit: boolean; meat: number; day: number; hour: number }
   | { type: 'personBorn'; personId: string; day: number }
   | { type: 'birthMissed'; parents: readonly string[]; lack: BirthLack; rations: number; day: number }
   | { type: 'knowledgeOpened'; id: KnowledgeId; day: number }
+  | { type: 'milestoneMoved'; change: MilestoneChange; day: number }
   | { type: 'personGrew'; personId: string; age: AgeClass; day: number }
   | { type: 'personDied'; personId: string; day: number; hour: number }
   | { type: 'dilemmaAnnounced'; eventId: string; day: number }

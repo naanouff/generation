@@ -1,12 +1,13 @@
-import type { HudKnowledgeView } from './hudView';
+import type { HudKnowledgeView, HudMilestoneView, HudStepView } from './hudView';
 import { iconMarkup, paintIcons } from './icons';
 
-export type KnowledgePanel = { sync: (knowledge: readonly HudKnowledgeView[]) => void };
+export type KnowledgePanel = { sync: (milestone: HudMilestoneView, knowledge: readonly HudKnowledgeView[]) => void };
 
-/** Le panneau des savoirs : ce que le travail a ouvert, et ce qu’il manque pour le suivant. */
+/** Le panneau de ce qui reste à atteindre : l’objectif de l’ère, puis les savoirs que le travail ouvre. */
 export function mountKnowledgePanel(): KnowledgePanel {
   const panel = required<HTMLElement>('#hud-knowledge-panel');
   const toggle = required<HTMLButtonElement>('#hud-knowledge-toggle');
+  const goal = required<HTMLElement>('#hud-milestone');
   const list = required<HTMLElement>('#hud-knowledge');
   const more = required<HTMLElement>('#hud-knowledge-more');
   let paintedKey = '';
@@ -26,27 +27,41 @@ export function mountKnowledgePanel(): KnowledgePanel {
   });
 
   return {
-    sync(knowledge) {
-      const key = JSON.stringify(knowledge);
+    sync(milestone, knowledge) {
+      const key = JSON.stringify([milestone, knowledge]);
       if (key === paintedKey) return;
       paintedKey = key;
       list.replaceChildren(...knowledge.map(knowledgeRow));
       more.hidden = knowledge.some(({ opened }) => !opened);
+      goal.innerHTML = milestoneMarkup(milestone);
+      paintIcons(goal);
       paintIcons(list);
     },
   };
 }
 
-function knowledgeRow({ name, icon, gain, opened, steps }: HudKnowledgeView): HTMLElement {
-  const row = document.createElement('li');
-  row.className = 'rounded-xl bg-ink/5 px-2 py-1.5';
-  const progress = steps
+function milestoneMarkup({ title, hint, reached, steps }: HudMilestoneView): string {
+  return `
+    <div class="flex items-center gap-1.5 font-medium">${iconMarkup('users')}<span class="flex-1">${title}</span>${reached ? iconMarkup('check') : ''}</div>
+    ${reached ? '' : stepsMarkup(title, steps)}
+    <p class="m-0 mt-1 text-ink/75">${hint}</p>
+  `;
+}
+
+function stepsMarkup(name: string, steps: readonly HudStepView[]): string {
+  return steps
     .map(
       ({ label, done, needed }) => `
         <div class="mt-1 flex justify-between gap-2 text-ink/75"><span>${label}</span><span class="tabular-nums">${done} / ${needed}</span></div>
         <progress class="hud-progress" max="${needed}" value="${done}" aria-label="${name}, ${label}"></progress>`
     )
     .join('');
+}
+
+function knowledgeRow({ name, icon, gain, opened, steps }: HudKnowledgeView): HTMLElement {
+  const row = document.createElement('li');
+  row.className = 'rounded-xl bg-ink/5 px-2 py-1.5';
+  const progress = stepsMarkup(name, steps);
   row.innerHTML = `
     <div class="flex items-center gap-1.5 font-medium">${iconMarkup(icon)}<span class="flex-1">${name}</span>${opened ? iconMarkup('check') : ''}</div>
     <p class="m-0 mt-0.5 text-ink/75">${gain}</p>

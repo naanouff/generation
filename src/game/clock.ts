@@ -34,7 +34,7 @@ const LATER_YEAR: readonly SeasonLength[] = (['spring', 'lateSummer', 'autumn', 
   season,
   days: BALANCE.seasonDays,
 }));
-const YEAR_DAYS = lengthOf(LATER_YEAR);
+export const YEAR_DAYS = lengthOf(LATER_YEAR);
 
 export const FIRST_SPRING_DAY = 1 + lengthOf(FIRST_YEAR);
 
@@ -56,6 +56,17 @@ export function yearOf(day: number): number {
 
 export function firstDayOfYear(year: number): number {
   return year <= 1 ? 1 : FIRST_SPRING_DAY + (year - 2) * YEAR_DAYS;
+}
+
+/** Où l’on en est de l’année, de 0 à 1, et où chaque saison y commence. */
+export function yearProgress(day: number, hour: number): { done: number; seasonStarts: number[] } {
+  const year = yearOf(day);
+  const firstDay = firstDayOfYear(year);
+  const days = firstDayOfYear(year + 1) - firstDay;
+  return {
+    done: (day - firstDay + hour / 24) / days,
+    seasonStarts: seasonsOf(year).map((span) => (span.firstDay - firstDay) / days),
+  };
 }
 
 /** Le premier jour d’une saison, ou null si l’année ne l’a pas. */
