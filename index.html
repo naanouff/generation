@@ -105,6 +105,10 @@
           </button>
         </div>
         <div class="flex items-center gap-1 border-l border-ink/15 pl-3">
+          <button id="hud-jobs-toggle" type="button" class="hud-btn relative" data-tip="Métiers (M)" aria-label="Métiers" aria-expanded="true" aria-controls="hud-jobs-panel">
+            <i data-lucide="pickaxe" class="size-4" aria-hidden="true"></i>
+            <span id="hud-jobs-badge" hidden class="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-use text-[0.625rem] font-bold text-white"></span>
+          </button>
           <button id="hud-stats-toggle" type="button" class="hud-btn" data-tip="Statistiques (T)" aria-label="Statistiques" aria-expanded="false" aria-controls="hud-stats">
             <i data-lucide="chart-column" class="size-4" aria-hidden="true"></i>
           </button>
@@ -121,6 +125,16 @@
           <aside id="hud-side" class="pointer-events-auto min-h-0 overflow-auto rounded-2xl bg-parchment/95 shadow-lg p-3">
             <h2 class="hud-title"><i data-lucide="users" class="size-4 shrink-0" aria-hidden="true"></i>Habitants</h2>
             <ul id="hud-people" class="m-0 list-none space-y-2 p-0 text-xs"></ul>
+          </aside>
+          <aside id="hud-jobs-panel" class="pointer-events-auto shrink-0 rounded-2xl bg-parchment/95 shadow-lg p-3">
+            <header class="mb-1 flex items-center justify-between gap-2">
+              <h2 class="hud-title mb-0"><i data-lucide="pickaxe" class="size-4 shrink-0" aria-hidden="true"></i>Métiers</h2>
+              <button id="hud-jobs-close" type="button" class="hud-btn" data-tip="Fermer" aria-label="Fermer les métiers">
+                <i data-lucide="x" class="size-4" aria-hidden="true"></i>
+              </button>
+            </header>
+            <p id="hud-jobs-free" class="m-0 mb-2 text-xs text-ink/75"></p>
+            <ul id="hud-jobs" class="m-0 list-none space-y-1 p-0 text-xs"></ul>
           </aside>
           <p id="frame-debug" hidden class="m-0 self-start rounded-full bg-parchment/90 px-3 py-1.5 text-xs"></p>
         </div>
@@ -284,16 +298,11 @@
           </aside>
         </div>
       </div>
-      <footer class="pointer-events-auto flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl bg-parchment/95 shadow-lg px-3 py-2">
-        <section class="flex flex-wrap items-center gap-2" aria-label="Postes">
-          <h2 class="hud-title mb-0">Postes</h2>
-          <div id="hud-jobs" class="flex flex-wrap gap-2"></div>
-        </section>
-        <section class="flex flex-wrap items-center gap-2" aria-label="Construire">
-          <h2 class="hud-title mb-0">Construire</h2>
-          <div id="hud-build" class="flex flex-wrap gap-1.5"></div>
-        </section>
-      </footer>
+      <footer
+        id="hud-build"
+        aria-label="Construire"
+        class="pointer-events-auto flex max-w-full flex-wrap gap-x-4 gap-y-2 self-center rounded-2xl bg-parchment/95 px-3 py-2 shadow-lg"
+      ></footer>
       <button
         id="hud-paused"
         type="button"

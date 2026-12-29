@@ -1,5 +1,6 @@
 import type { GameCommand } from '../game/step';
 import { JOB_LABELS } from '../gameView/jobLabels';
+import { freeWorkersLabel, type JobStaffing } from '../gameView/jobStaffing';
 import type { InspectView, SelectionTarget } from '../gameView/selection';
 import { structureLabel } from '../gameView/structureLabels';
 import { iconMarkup } from './icons';
@@ -35,7 +36,9 @@ export function inspectStructureKey(view: InspectView): string {
   if (view.kind === 'agent') return `agent:${view.id}:${view.openPost ?? ''}`;
   if (view.kind === 'animal') return view.id;
   if (view.kind === 'hut') return `hut:${view.index}:${view.standing}:${view.canBuild}`;
-  if (view.kind === 'building') return view.id;
+  if (view.kind === 'building') {
+    return view.staffing ? `${view.id}:${view.staffing.canIncrement}:${view.staffing.canDecrement}` : view.id;
+  }
   if (view.kind === 'site') return `site:${view.siteId}:${view.building}`;
   if (view.kind === 'node') return `node:${view.id}:${view.canPrioritize}`;
   return `post:${view.job}:${view.canIncrement}:${view.canDecrement}`;
@@ -79,7 +82,7 @@ export function inspectLines(view: InspectView): string[] {
     return [`${formatQty(view.remaining)} / ${view.maxAmount} · ${view.label}`, view.hint];
   }
   const state = view.locked ? 'fermé' : view.blocked ? 'bloqué' : 'ouvert';
-  return [`${view.assigned} personnes · ${state}`, `Gain estimé ${formatQty(view.estimatedGain)}`];
+  return [`${peopleCount(view.assigned)} · ${state}`, `Gain estimé ${formatQty(view.estimatedGain)}`];
 }
 
 function animalLines(view: Extract<InspectView, { kind: 'animal' }>): string[] {
@@ -99,9 +102,19 @@ function buildingLines(view: Extract<InspectView, { kind: 'building' }>): string
       `${view.heat.warmthNearC} °C → ${view.heat.warmthFarC} °C jusqu’à ${view.heat.radiusM} m`
     );
   }
-  if (view.workshopJob) lines.push(`Poste ouvert : ${JOB_LABELS[view.workshopJob]}`);
+  if (view.staffing) {
+    const { job, assigned, estimatedGain, blocked, freeWorkers } = view.staffing;
+    lines.push(`Métier ${JOB_LABELS[job]} : ${peopleCount(assigned)}`);
+    if (blocked) lines.push('Travail bloqué');
+    else if (assigned > 0) lines.push(`Gain estimé ${formatQty(estimatedGain)} / jour`);
+    lines.push(freeWorkersLabel(freeWorkers));
+  }
   if (view.storageCapacity !== null) lines.push(`Capacité ${view.storageCapacity}`);
   return lines;
+}
+
+function peopleCount(count: number): string {
+  return `${count} personne${count > 1 ? 's' : ''}`;
 }
 
 export function inspectLine(text: string): HTMLElement {
@@ -143,16 +156,20 @@ function inspectButtons(
     });
     return [button];
   }
-  if (view.kind === 'post') {
-    const minus = actionButton('Retirer', 'minus');
-    minus.disabled = !view.canDecrement;
-    minus.addEventListener('click', () => onCommand({ type: 'assign', job: view.job, delta: -1 }));
-    const plus = actionButton('Ajouter', 'plus');
-    plus.disabled = !view.canIncrement;
-    plus.addEventListener('click', () => onCommand({ type: 'assign', job: view.job, delta: 1 }));
-    return [minus, plus];
-  }
+  if (view.kind === 'post') return staffingButtons(view, onCommand);
+  if (view.kind === 'building' && view.staffing) return staffingButtons(view.staffing, onCommand);
   return [];
+}
+
+function staffingButtons(staffing: JobStaffing, onCommand: (command: GameCommand) => void): HTMLButtonElement[] {
+  const { job } = staffing;
+  const minus = actionButton('Retirer', 'minus');
+  minus.disabled = !staffing.canDecrement;
+  minus.addEventListener('click', () => onCommand({ type: 'assign', job, delta: -1 }));
+  const plus = actionButton('Ajouter', 'plus');
+  plus.disabled = !staffing.canIncrement;
+  plus.addEventListener('click', () => onCommand({ type: 'assign', job, delta: 1 }));
+  return [minus, plus];
 }
 
 export function actionButton(label: string, icon: string): HTMLButtonElement {

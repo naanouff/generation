@@ -244,7 +244,7 @@ describe('inspect view projection', () => {
     }
 
     const dryer = selectInspectView(withDryerBuilt(createSettledColony(3)), { kind: 'building', id: 'dryer' });
-    expect(dryer).toMatchObject({ kind: 'building', building: 'dryer', workshopJob: 'drying' });
+    expect(dryer).toMatchObject({ kind: 'building', building: 'dryer', staffing: { job: 'drying', assigned: 0, canIncrement: true, canDecrement: false } });
   });
 
   it('selects an animal until its remains are gone, and tells what it does, what it gives and whether it is hunted', () => {

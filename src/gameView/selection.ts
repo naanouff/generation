@@ -13,9 +13,10 @@ import { ANIMAL_DEFS } from '../game/model/animals';
 import { plantStage, type PlantStage } from '../game/model/plants';
 import { nodeIsHarvestable, resourceNodeDef, type ResourceNodeInstance } from '../game/model/resourceNodes';
 import { structureDef } from '../game/model/structures';
-import { estimateJobDailyGain, fireWoodCost } from '../game/production';
+import { fireWoodCost } from '../game/production';
 import { animalPose, type AnimalPose } from '../game/systems/wildlife';
 import { colonyView } from './colonyView';
+import { jobStaffing, type JobStaffing } from './jobStaffing';
 
 export type SelectionTarget =
   | { kind: 'agent'; id: string }
@@ -67,7 +68,8 @@ export type InspectView =
       id: string;
       building: string;
       storageCapacity: number | null;
-      workshopJob: Job | null;
+      /** Le métier de l’atelier, partagé par tous les ateliers du même genre. */
+      staffing: JobStaffing | null;
       heat: {
         lit: boolean;
         woodCost: number;
@@ -85,16 +87,7 @@ export type InspectView =
       stoneReserved: number;
       canCancel: boolean;
     }
-  | {
-      kind: 'post';
-      job: Job;
-      assigned: number;
-      estimatedGain: number;
-      canIncrement: boolean;
-      canDecrement: boolean;
-      locked: boolean;
-      blocked: boolean;
-    }
+  | ({ kind: 'post' } & JobStaffing)
   | {
       kind: 'node';
       id: string;
@@ -242,7 +235,7 @@ function inspectBuilding(colony: Colony, id: string): InspectView | null {
     id,
     building: structure.kind,
     storageCapacity: def.storage?.capacity ?? null,
-    workshopJob: def.workshop?.job ?? null,
+    staffing: def.workshop ? jobStaffing(colony, def.workshop.job) : null,
     heat: heat
       ? {
           lit: structure.lit === true,
@@ -291,22 +284,7 @@ function inspectNode(colony: Colony, id: string): InspectView | null {
 }
 
 function inspectPost(colony: Colony, job: Job): InspectView {
-  const modifiers = resolveModifiers(colony);
-  const locked = !modifiers.unlockedJobs.has(job);
-  const blocked = modifiers.blockedJobs.has(job);
-  const assigned = colony.assignments[job];
-  const workers = colony.people.filter((person) => person.alive && person.age !== 'child').length;
-  const totalAssigned = JOBS.reduce((sum, entry) => sum + colony.assignments[entry], 0);
-  return {
-    kind: 'post',
-    job,
-    assigned,
-    estimatedGain: locked || blocked ? 0 : estimateJobDailyGain(colony, job),
-    canIncrement: !locked && !blocked && totalAssigned < workers,
-    canDecrement: assigned > 0,
-    locked,
-    blocked,
-  };
+  return { kind: 'post', ...jobStaffing(colony, job) };
 }
 
 const STAGE_LABELS: Record<PlantStage, string> = {

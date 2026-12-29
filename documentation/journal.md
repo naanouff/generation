@@ -2355,3 +2355,15 @@ Décisions :
 - On passe la porte avant de disparaître.
 
 Détail : [gameplay/locomotion-sommeil-precipitations.md](gameplay/locomotion-sommeil-precipitations.md).
+
+## 2026-12-29 — Barre de construction et métiers
+
+Demande de l’auteur : en bas, un menu de construction à icônes, par catégories ; les assignations se font depuis la fiche d’un atelier ou un panneau des métiers.
+
+Décisions :
+
+- La barre du bas ne sert plus qu’à construire : Logements, Ateliers, Stockages.
+- Le panneau des métiers se tient à gauche, sous les habitants, et s’ouvre au départ.
+- L’entrepôt reste verrouillé, mais visible : sans lui, Stockages serait vide.
+
+Détail : [gameplay/barre-construction-metiers.md](gameplay/barre-construction-metiers.md).

@@ -2,7 +2,6 @@ import { seasonForDay, type Season } from '../game/clock';
 import {
   JOBS,
   livingPeople,
-  livingWorkers,
   stocksOf,
   storageCapacityOf,
   type Colony,
@@ -13,19 +12,13 @@ import { outdoorTempC } from '../game/climate';
 import { feltTempC } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
 import { FOOD_IDS, rationsIn, RESOURCE_IDS, type Stocks } from '../game/model/resources';
-import { isConstructibleArchetype, STRUCTURE_DEFS } from '../game/model/structures';
+import { isConstructibleArchetype, STRUCTURE_DEFS, type ConstructibleArchetype } from '../game/model/structures';
 import { canStartConstruction } from '../game/systems/buildings';
 import { pendingDilemma } from '../game/systems/events';
 import { mainHealthCause } from '../game/systems/needs';
+import { buildCategoryOf, type BuildCategory } from '../gameView/buildCategories';
+import { freeWorkerCount, jobStaffing, type JobStaffing } from '../gameView/jobStaffing';
 import { SEASON_LABELS } from '../gameView/seasonLabels';
-import { estimateJobDailyGain } from '../game/production';
-
-export type HudJobView = {
-  id: Job;
-  assigned: number;
-  canIncrement: boolean;
-  estimatedGain: number;
-};
 
 export type HudPersonView = {
   id: string;
@@ -42,10 +35,14 @@ export type HudPersonView = {
 
 export type HudBuildingView = {
   kind: string;
+  category: BuildCategory;
   woodCost: number;
   stoneCost: number;
   points: number;
-  canBuild: boolean;
+  lacksWood: boolean;
+  lacksStone: boolean;
+  /** Ce qui empêche de poser l’ouvrage maintenant. */
+  obstacle: 'locked' | 'built' | 'cost' | null;
 };
 
 export type HudDilemmaView = {
@@ -74,7 +71,8 @@ export type HudView = {
   stocks: Stocks;
   capacities: Stocks;
   pantry: { units: number; capacity: number; rations: number };
-  jobs: HudJobView[];
+  jobs: JobStaffing[];
+  freeWorkers: number;
   people: HudPersonView[];
   buildings: HudBuildingView[];
   activeDilemma: HudDilemmaView | null;
@@ -84,8 +82,6 @@ export type HudView = {
 export function selectHudView(colony: Colony): HudView {
   const season = seasonForDay(colony.day);
   const modifiers = resolveModifiers(colony);
-  const workers = livingWorkers(colony).length;
-  const assigned = JOBS.reduce((sum, job) => sum + colony.assignments[job], 0);
   const dilemma = pendingDilemma(colony);
   const stocks = stocksOf(colony);
 
@@ -106,12 +102,8 @@ export function selectHudView(colony: Colony): HudView {
       capacity: storageCapacityOf(colony, 'dried'),
       rations: rationsIn(stocks),
     },
-    jobs: JOBS.filter((job) => modifiers.unlockedJobs.has(job)).map((job) => ({
-      id: job,
-      assigned: colony.assignments[job],
-      canIncrement: assigned < workers,
-      estimatedGain: estimateJobDailyGain(colony, job),
-    })),
+    jobs: JOBS.filter((job) => modifiers.unlockedJobs.has(job)).map((job) => jobStaffing(colony, job)),
+    freeWorkers: freeWorkerCount(colony),
     people: colony.people.map((person) => ({
       id: person.id,
       name: person.name,
@@ -126,14 +118,7 @@ export function selectHudView(colony: Colony): HudView {
     })),
     buildings: Object.values(STRUCTURE_DEFS)
       .filter(isConstructibleArchetype)
-      .filter((def) => !def.constructible.locked)
-      .map((def) => ({
-        kind: def.kind,
-        woodCost: def.constructible.cost.wood ?? 0,
-        stoneCost: def.constructible.cost.stone ?? 0,
-        points: def.constructible.buildPoints,
-        canBuild: canStartConstruction(colony, def.kind),
-      })),
+      .map((def) => buildingView(colony, def, stocks)),
     activeDilemma: dilemma
       ? {
           eventId: dilemma.id,
@@ -154,6 +139,27 @@ export function selectHudView(colony: Colony): HudView {
             wood: stocks.wood,
             birth: colony.birth,
           },
+  };
+}
+
+function buildingView(colony: Colony, def: ConstructibleArchetype, stocks: Stocks): HudBuildingView {
+  const { cost, buildPoints, locked } = def.constructible;
+  const woodCost = cost.wood ?? 0;
+  const stoneCost = cost.stone ?? 0;
+  const lacksWood = stocks.wood < woodCost;
+  const lacksStone = stocks.stone < stoneCost;
+  let obstacle: HudBuildingView['obstacle'] = null;
+  if (locked) obstacle = 'locked';
+  else if (!canStartConstruction(colony, def.kind)) obstacle = lacksWood || lacksStone ? 'cost' : 'built';
+  return {
+    kind: def.kind,
+    category: buildCategoryOf(def),
+    woodCost,
+    stoneCost,
+    points: buildPoints,
+    lacksWood,
+    lacksStone,
+    obstacle,
   };
 }
 

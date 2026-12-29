@@ -36,18 +36,28 @@ describe('construction draft hud state', () => {
   });
 
   it('keys a building inspect panel by structure id', () => {
-    const building = { kind: 'building', workshopJob: null, storageCapacity: null, heat: null } as const;
+    const building = { kind: 'building', staffing: null, storageCapacity: null, heat: null } as const;
     expect(inspectStructureKey({ ...building, id: 'dryer:1', building: 'dryer' })).toBe('dryer:1');
     expect(inspectStructureKey({ ...building, id: 'warehouse:0', building: 'warehouse' })).toBe('warehouse:0');
   });
 
   it('tells the state of a fire and the capacity of a well', () => {
     const heat = { lit: false, woodCost: 1, radiusM: 6, warmthNearC: 12, warmthFarC: 3 };
-    const fire = { kind: 'building', id: 'campfire:0', building: 'campfire', workshopJob: null, storageCapacity: null, heat } as const;
-    const well = { kind: 'building', id: 'well:0', building: 'well', workshopJob: 'water', storageCapacity: 30, heat: null } as const;
+    const fire = { kind: 'building', id: 'campfire:0', building: 'campfire', staffing: null, storageCapacity: null, heat } as const;
+    const staffing = {
+      job: 'water',
+      assigned: 2,
+      estimatedGain: 8,
+      canIncrement: false,
+      canDecrement: true,
+      locked: false,
+      blocked: false,
+      freeWorkers: 0,
+    } as const;
+    const well = { kind: 'building', id: 'well:0', building: 'well', staffing, storageCapacity: 30, heat: null } as const;
     expect(inspectTitleText(fire)).toBe('Feu de camp');
     expect(inspectLines(fire)[0]).toBe('Éteint');
     expect(inspectTitleText(well)).toBe('Puits');
-    expect(inspectLines(well)).toEqual(['Poste ouvert : Eau', 'Capacité 30']);
+    expect(inspectLines(well)).toEqual(['Métier Eau : 2 personnes', 'Gain estimé 8 / jour', 'Tout le monde a un métier', 'Capacité 30']);
   });
 });

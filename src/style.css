@@ -64,9 +64,38 @@ body[data-tod='night'] {
   color: var(--color-parchment);
 }
 
-.hud-btn:disabled {
+.hud-btn:is(:disabled, [aria-disabled='true']) {
   opacity: 0.45;
   cursor: default;
+}
+
+.hud-build {
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 4rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.875rem;
+}
+
+.hud-build[aria-disabled='true'] {
+  opacity: 1;
+}
+
+/* Ce qui manque reste bien lisible, le reste s’efface. */
+.hud-build[aria-disabled='true'] > svg,
+.hud-build[aria-disabled='true'] > span > :not(.hud-alert) {
+  opacity: 0.45;
+}
+
+.hud-build-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.hud-build-group + .hud-build-group {
+  padding-left: 1rem;
+  border-left: 1px solid color-mix(in srgb, var(--color-ink) 15%, transparent);
 }
 
 [hidden] {

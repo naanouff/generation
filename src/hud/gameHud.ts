@@ -4,10 +4,10 @@ import { FOOD_IDS, RESOURCE_DEFS, RESOURCE_IDS } from '../game/model/resources';
 import { CAUSE_LABELS } from '../gameView/journal';
 import { JOB_ICONS, JOB_LABELS } from '../gameView/jobLabels';
 import { foodTip } from '../gameView/resourceLabels';
-import { structureLabel } from '../gameView/structureLabels';
 import { selectInspectView, type SelectionTarget } from '../gameView/selection';
 import { iconMarkup, paintIcons } from './icons';
-import { setTip } from './tooltip';
+import { mountJobsPanel } from './jobsPanel';
+import { paintBuildBar } from './buildBar';
 import { selectHudView, type HudView } from './hudView';
 import { buildDraftHud, draftActionsPosition, draftActionsVisible } from './draftHud';
 import type { BuildDraft } from '../gameView/buildPlacement';
@@ -61,7 +61,7 @@ export function mountGameHud(
   const stocks = new Map(RESOURCE_IDS.map((id) => [id, required<HTMLElement>(`#hud-${id}`)]));
   const pantry = required<HTMLElement>('#hud-pantry');
   for (const id of FOOD_IDS) stocks.get(id)!.parentElement!.setAttribute('data-tip', foodTip(id));
-  const jobs = required<HTMLElement>('#hud-jobs');
+  const jobs = mountJobsPanel(onCommand);
   const people = required<HTMLElement>('#hud-people');
   const build = required<HTMLElement>('#hud-build');
   const eventBox = required<HTMLElement>('#hud-event');
@@ -77,7 +77,6 @@ export function mountGameHud(
 
   root.hidden = false;
   paintIcons(root);
-  let lastJobs = '';
   let lastPeople = '';
   let lastBuild = '';
   let lastSeason: HudView['season'] | null = null;
@@ -169,12 +168,7 @@ export function mountGameHud(
         });
       }
 
-      const jobsKey = view.jobs.map((job) => `${job.id}:${job.assigned}:${job.estimatedGain}:${job.canIncrement}`).join('|');
-      if (jobsKey !== lastJobs) {
-        lastJobs = jobsKey;
-        jobs.replaceChildren(...view.jobs.map((job) => jobRow(job, onCommand)));
-        paintIcons(jobs);
-      }
+      jobs.sync(view.jobs, view.freeWorkers);
 
       const peopleKey = view.people
         .map((person) =>
@@ -190,15 +184,10 @@ export function mountGameHud(
       }
 
       const draftHud = buildDraftHud(draft);
-      const buildKey = `${draftHud.activeKind}:${draftHud.cancelVisible}:${view.buildings.map((building) => `${building.kind}:${building.canBuild}:${building.woodCost}`).join('|')}`;
+      const buildKey = `${draftHud.activeKind}:${view.buildings.map((building) => `${building.kind}:${building.obstacle}:${building.lacksWood}:${building.lacksStone}`).join('|')}`;
       if (buildKey !== lastBuild) {
         lastBuild = buildKey;
-        const buttons = view.buildings.map((building) =>
-          buildButton(building, onBuildDraft, draftHud.activeKind === building.kind)
-        );
-        if (draftHud.cancelVisible) buttons.push(cancelDraftButton(onCancelDraft));
-        build.replaceChildren(...buttons);
-        paintIcons(build);
+        paintBuildBar(build, view.buildings, draftHud.activeKind, onBuildDraft, onCancelDraft);
       }
 
       const draftActionsKey = `${draftActionsVisible(draft)}:${draft?.valid ?? false}:${draftAnchor?.x ?? ''}:${draftAnchor?.y ?? ''}`;
@@ -292,61 +281,6 @@ function personRow(person: HudView['people'][number]): HTMLElement {
 
 function needGauge(label: string, icon: string, value: number, alert: boolean): string {
   return `<span class="inline-flex items-center gap-0.5${alert ? ' hud-alert' : ''}" data-tip="${label}"><span class="sr-only">${label}</span>${iconMarkup(icon, 'size-3.5')}${Math.round(value)}</span>`;
-}
-
-function jobRow(job: HudView['jobs'][number], onCommand: (command: GameCommand) => void): HTMLElement {
-  const row = document.createElement('div');
-  row.className = 'hud-job inline-flex items-center gap-1';
-  row.dataset.tip = JOB_LABELS[job.id];
-  const minus = document.createElement('button');
-  minus.type = 'button';
-  minus.className = 'hud-btn';
-  setTip(minus, `Retirer ${JOB_LABELS[job.id]}`);
-  minus.innerHTML = iconMarkup('minus');
-  minus.addEventListener('click', () => onCommand({ type: 'assign', job: job.id, delta: -1 }));
-  const plus = document.createElement('button');
-  plus.type = 'button';
-  plus.className = 'hud-btn';
-  setTip(plus, `Ajouter ${JOB_LABELS[job.id]}`);
-  plus.innerHTML = iconMarkup('plus');
-  plus.disabled = !job.canIncrement;
-  plus.addEventListener('click', () => onCommand({ type: 'assign', job: job.id, delta: 1 }));
-  const label = document.createElement('span');
-  label.className = 'inline-flex items-center gap-1 text-sm';
-  label.innerHTML = `${iconMarkup(JOB_ICONS[job.id])}<span>${job.assigned}</span>${
-    job.assigned > 0 ? `<span class="text-ink/70" data-tip="Gain estimé par jour">+${formatQty(job.estimatedGain)}</span>` : ''
-  }`;
-  row.append(minus, label, plus);
-  return row;
-}
-
-function buildButton(
-  building: HudView['buildings'][number],
-  onBuildDraft: (kind: string) => void,
-  active = false
-): HTMLButtonElement {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'hud-btn gap-1.5 px-2';
-  const { name: label, icon } = structureLabel(building.kind);
-  const stone = building.stoneCost > 0 ? ` · ${building.stoneCost} pierre` : '';
-  setTip(button, `${label} · ${building.woodCost} bois${stone} · ${building.points} pts`);
-  button.setAttribute('aria-pressed', active ? 'true' : 'false');
-  button.innerHTML = `${iconMarkup(icon)}<span class="inline-flex items-center gap-0.5">${iconMarkup('tree-pine', 'size-3.5')}${building.woodCost}</span>${
-    building.stoneCost > 0
-      ? `<span class="inline-flex items-center gap-0.5">${iconMarkup('mountain', 'size-3.5')}${building.stoneCost}</span>`
-      : ''
-  }<span class="opacity-70">${building.points}</span>`;
-  button.disabled = !building.canBuild && !active;
-  button.addEventListener('click', () => onBuildDraft(building.kind));
-  return button;
-}
-
-function cancelDraftButton(onCancelDraft: () => void): HTMLButtonElement {
-  const button = actionButton('Annuler', 'x');
-  button.className = 'hud-btn gap-1.5 px-2';
-  button.addEventListener('click', () => onCancelDraft());
-  return button;
 }
 
 function paintDraftActions(

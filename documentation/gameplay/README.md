@@ -32,6 +32,7 @@ Une partie va de la fin de l’été au premier jour du printemps. Le joueur aff
 - Saisons, neige, croissance et mort des plantes : [saisons-vegetation.md](saisons-vegetation.md) (livré, à relire en jeu).
 - Animaux, éclaboussures, flaques et rivière : [animaux-pluie-riviere.md](animaux-pluie-riviere.md) (livré, à relire en jeu).
 - Finition de l’étape 2, animaux, réserves et départ : [finition-etape-2.md](finition-etape-2.md) (livré, à relire en jeu).
+- Barre de construction et métiers : [barre-construction-metiers.md](barre-construction-metiers.md) (livré, à relire en jeu).
 - Outils, gestes, glace et vraies ressources : [outils-glace-ressources.md](outils-glace-ressources.md) (livré, à relire en jeu).
 - Gibier, aliments, statistiques et ciel : [chasse-aliments-statistiques.md](chasse-aliments-statistiques.md) (livré, à relire en jeu).
 
