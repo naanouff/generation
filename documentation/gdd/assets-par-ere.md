@@ -15,7 +15,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 - **Sert à** : le nœud de l’[arbre](gdd.md#7-arbre-des-technologies), ou l’usage s’il n’y a pas de nœud.
 - **Type** : bâtiment, objet, terrain, animal, habitant, geste (animation) ou effet.
 - **Pièces** : nombre d’éléments à livrer, stades, variantes, gestes et effets compris. **Proposition**, à réduire dès qu’un kit suffit.
-- **Référence 2D** : l’image qui guide le modèle. « À adapter » renvoie aux remarques des [références](references-assets/README.md). « Manque » : aucune image de l’asset seul ; la vue d’ensemble de l’ère donne l’allure. Gestes, effets et ruines n’en demandent pas.
+- **Référence 2D** : l’image qui guide le modèle. « À adapter » renvoie aux remarques des [références](references-assets/README.md). « Manque » : aucune image de l’asset seul ; son prompt est dans [prompts-references-assets.md](prompts-references-assets.md), sous le même numéro. Gestes, effets et ruines n’en demandent pas.
 - **Priorité 1** : l’ère ne se joue pas sans lui. **2** : bonus, trace de crise, confort de lecture. **3** : décor.
 - **État** : comme dans l’annexe. « Existe » ne veut pas dire « final ».
 
@@ -25,7 +25,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 
 | Ère | Lignes | Existe | Partiel | À faire | Pièces à faire ou à finir | Sans référence 2D |
 | --- | ------ | ------ | ------- | ------- | -------------------------- | ----------------- |
-| Néolithique | 35 | 8 | 5 | 22 | 78 | 18 |
+| Néolithique | 35 | 8 | 5 | 22 | 78 | 17 |
 | Village agricole | 37 | 0 | 0 | 37 | 93 | 29 |
 | Âge des métaux | 21 | 0 | 0 | 21 | 48 | 18 |
 | Âge du fer | 17 | 0 | 0 | 17 | 43 | 13 |
@@ -39,7 +39,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 | Voie : plasma | 7 | 0 | 0 | 7 | 13 | 6 |
 | Voie : atome | 7 | 0 | 0 | 7 | 13 | 6 |
 | Ruines | 7 | 0 | 0 | 7 | 16 | 0 |
-| **Total** | **240** | **8** | **5** | **227** | **571** | **182** |
+| **Total** | **240** | **8** | **5** | **227** | **571** | **181** |
 
 Les nombres de pièces sont des estimations. Une partie ne montre qu’une voie sur quatre.
 
@@ -74,7 +74,7 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-09` | Tas de bois et de pierre | Hache de pierre | Objet | 2 | Pièce par pièce | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
 | `N-10` | Entrepôt primitif | Stockage | Bâtiment | 1 | — | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 2 | **Partiel** |
 | `N-11` | Lièvre, canard mâle, biche, sanglier | Chasse à l’arc | Animal | 4 | Marche, fuite, mort | [`ref-lievre`](references-assets/ref-lievre.jpg), [`ref-canard`](references-assets/ref-canard.jpg), [`ref-biche`](references-assets/ref-biche.jpg), [`ref-sanglier`](references-assets/ref-sanglier.jpg) | 1 | **Existe** |
-| `N-12` | Corps d’adultes, d’adolescents et d’enfants | Tous les métiers, naissances | Habitant | 6 | Banque commune | Manque | 1 | **Partiel** |
+| `N-12` | Corps d’adultes, d’adolescents et d’enfants | Tous les métiers, naissances | Habitant | 6 | Banque commune | [Corps types](../mocup/illustrations/corps-types/README.md) | 1 | **Partiel** |
 | `N-13` | Anciens, homme et femme | Vieillesse, mémoire | Habitant | 2 | Marche lente | Manque | 1 | **À faire** |
 | `N-14` | Visages et coiffures | Reconnaître la lignée | Habitant | 8 | — | Manque | 2 | **À faire** |
 | `N-15` | Hache polie et polissoir | Pierre polie | Objet | 2 | En main | Manque | 1 | **À faire** |

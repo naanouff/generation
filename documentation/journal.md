@@ -2609,6 +2609,12 @@ L’auteur demande la liste des assets à produire pour chaque ère. L’annexe 
 
 Les 59 nœuds de l’arbre y sont, ainsi que les quatre voies, les traces de crise et les ruines. Nombres et priorités sont des propositions, à relire par l’auteur.
 
+## 2026-12-29 — Prompts des références 2D manquantes
+
+Décision de l’auteur : les assets manquants passeront par des références 3D, tirées de références 2D. Prompts écrits dans [gdd/prompts-references-assets.md](gdd/prompts-references-assets.md), un sujet par image, rangés par ère et par priorité : 350 images.
+
+Proposition : essayer d’abord la suite 2D puis 3D sur trois sujets, puis la priorité 1 du néolithique et du village. La référence 3D guide le modèle du jeu, elle ne le remplace pas.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.

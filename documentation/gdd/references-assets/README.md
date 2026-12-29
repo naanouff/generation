@@ -55,6 +55,8 @@ Le socle de terre des plantes sert à la fiche. Il ne se modélise pas : le sol 
 
 ## Encore sans référence
 
+Tous les prompts sont dans [prompts-references-assets.md](../prompts-references-assets.md).
+
 - Animaux de l’annexe : cheval sauvage, porc, poussins, rat, souris.
 - Petits des bêtes : chaque bonus d’élevage finit par une naissance.
 - Plantes : lin, pois, lentille, chou à feuilles, et les stades avant la maturité des céréales.
