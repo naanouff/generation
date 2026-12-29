@@ -2394,3 +2394,15 @@ Décisions :
 - Le bruit de l’occlusion suit un motif que le lissage annule.
 
 Détail : [mocup/optimisation-4k.md](mocup/optimisation-4k.md).
+
+## 2026-12-29 — Version, build et mise en ligne
+
+Demande de l’auteur : donner un numéro de version et de build au jeu, et diffuser une version jouable sur Vercel.
+
+Décisions :
+
+- La version passe à 0.2.0, pour l’étape 2. Elle s’affiche au chargement et en bas des réglages.
+- Le build se déduit de git : nombre de commits et identifiant du commit. Aucun compteur à tenir.
+- La mise en ligne part de la machine de l’auteur. Un push ne déploie rien.
+
+Détail : [diffusion.md](diffusion.md).

@@ -27,6 +27,7 @@ import {
   saveMockupSettings,
   type MockupSettings,
 } from './mocup/mockupSettings';
+import { paintVersion } from './version';
 import { WEBGPU_MISSING_MESSAGE, isWebGpuAvailable } from './webgpu';
 import './style.css';
 
@@ -45,6 +46,7 @@ async function boot(): Promise<void> {
   const status = document.querySelector<HTMLElement>('#status');
   const debug = document.querySelector<HTMLElement>('#frame-debug');
   if (!canvas || !status || !debug) return;
+  paintVersion(document, __APP_VERSION__, __APP_BUILD__);
 
   if (!isWebGpuAvailable()) {
     document.querySelector<HTMLElement>('#loading')?.setAttribute('hidden', '');

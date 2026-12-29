@@ -98,6 +98,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 
 ## Mémoire
 
+- [Version et diffusion](diffusion.md) — numéro de version, build, mise en ligne sur Vercel.
 - [Journal](journal.md) — échanges et décisions.
 - [Idées](idees.md) — backlog priorisé, rangé par étape.
 
