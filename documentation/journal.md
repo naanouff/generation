@@ -2615,6 +2615,12 @@ Décision de l’auteur : les assets manquants passeront par des références 3D
 
 Proposition : essayer d’abord la suite 2D puis 3D sur trois sujets, puis la priorité 1 du néolithique et du village. La référence 3D guide le modèle du jeu, elle ne le remplace pas.
 
+## 2026-12-29 — Quatre nouveaux animaux
+
+L’auteur livre mouton, loup, poisson et poule, chacun avec un squelette et quatre clips. Ils sont préparés comme le gibier, par `scripts/prepare-author-models.py`. Le script lisse maintenant leurs facettes et tourne la poule et le poisson vers l’avant.
+
+Les modèles sont prêts, mais hors scène : le jeu n’a encore ni pêche, ni élevage, ni menace. À reprendre : couleurs du poisson, clip d’attaque du loup, coq et poussin. Le mouton à toison attend l’âge des métaux ; le village garde besoin d’un mouton à poil court.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.

@@ -17,7 +17,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 - **Pièces** : nombre d’éléments à livrer, stades, variantes, gestes et effets compris. **Proposition**, à réduire dès qu’un kit suffit.
 - **Référence 2D** : l’image qui guide le modèle. « À adapter » renvoie aux remarques des [références](references-assets/README.md). « Manque » : aucune image de l’asset seul ; son prompt est dans [prompts-references-assets.md](prompts-references-assets.md), sous le même numéro. Gestes, effets et ruines n’en demandent pas.
 - **Priorité 1** : l’ère ne se joue pas sans lui. **2** : bonus, trace de crise, confort de lecture. **3** : décor.
-- **État** : comme dans l’annexe. « Existe » ne veut pas dire « final ».
+- **État** : comme dans l’annexe. « Existe » ne veut pas dire « final ». « Partiel » vaut aussi pour un modèle prêt qui n’est pas encore dans la scène.
 
 À l’étape 4, tout ce qui est à faire commence en volume gris. Le modèle fini vient à l’étape 5, au [budget B lissé](../mocup/illustrations/runtime/README.md).
 
@@ -25,10 +25,10 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 
 | Ère | Lignes | Existe | Partiel | À faire | Pièces à faire ou à finir | Sans référence 2D |
 | --- | ------ | ------ | ------- | ------- | -------------------------- | ----------------- |
-| Néolithique | 35 | 8 | 5 | 22 | 78 | 17 |
+| Néolithique | 35 | 8 | 7 | 20 | 78 | 17 |
 | Village agricole | 37 | 0 | 0 | 37 | 93 | 29 |
-| Âge des métaux | 21 | 0 | 0 | 21 | 48 | 18 |
-| Âge du fer | 17 | 0 | 0 | 17 | 43 | 13 |
+| Âge des métaux | 21 | 0 | 1 | 20 | 48 | 18 |
+| Âge du fer | 17 | 0 | 1 | 16 | 43 | 13 |
 | Cité antique | 22 | 0 | 0 | 22 | 49 | 19 |
 | Moyen Âge | 20 | 0 | 0 | 20 | 53 | 17 |
 | Époque moderne | 18 | 0 | 0 | 18 | 47 | 14 |
@@ -39,7 +39,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 | Voie : plasma | 7 | 0 | 0 | 7 | 13 | 6 |
 | Voie : atome | 7 | 0 | 0 | 7 | 13 | 6 |
 | Ruines | 7 | 0 | 0 | 7 | 16 | 0 |
-| **Total** | **240** | **8** | **5** | **227** | **571** | **181** |
+| **Total** | **240** | **8** | **9** | **223** | **571** | **181** |
 
 Les nombres de pièces sont des estimations. Une partie ne montre qu’une voie sur quatre.
 
@@ -84,8 +84,8 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-19` | Tenues de peau, été et hiver | Peaux | Habitant | 12 | Suit le corps | Manque | 1 | **À faire** |
 | `N-20` | Poste de pêche sur la berge | Pêche | Bâtiment | 1 | — | Manque | 1 | **À faire** |
 | `N-21` | Hameçon, ligne et nasse | Pêche | Objet | 3 | En main | Manque | 1 | **À faire** |
-| `N-22` | Poisson, vivant et pêché | Pêche | Animal | 2 | Nage | [`ref-poisson`](references-assets/ref-poisson.jpg) à adapter | 1 | **À faire** |
-| `N-23` | Loup | Chien, menace | Animal | 2 | Marche, course, attaque | [`ref-loup`](references-assets/ref-loup.jpg) | 2 | **À faire** |
+| `N-22` | Poisson, vivant et pêché | Pêche | Animal | 2 | Nage | [`ref-poisson`](references-assets/ref-poisson.jpg) à adapter | 1 | **Partiel** |
+| `N-23` | Loup | Chien, menace | Animal | 2 | Marche, course, attaque | [`ref-loup`](references-assets/ref-loup.jpg) | 2 | **Partiel** |
 | `N-24` | Chien et chiots | Chien | Animal | 2 | Marche, course, garde | [`ref-chien`](references-assets/ref-chien.jpg) | 2 | **À faire** |
 | `N-25` | Couche du chien | Chien | Objet | 1 | — | Manque | 3 | **À faire** |
 | `N-26` | Terre défrichée et champ labouré à la houe | Champ et grenier | Terrain | 2 | — | Manque | 1 | **À faire** |
@@ -162,7 +162,7 @@ Vue d’ensemble : [11-metaux.jpg](illustrations/11-metaux.jpg). Le métal est r
 | `M-11` | Cheval sauvage, petit cheval trapu et poulain | Cheval | Animal | 3 | Marche, trot, attelé | Manque | 2 | **À faire** |
 | `M-12` | Abri à chevaux, harnais | Cheval | Bâtiment | 2 | — | Manque | 2 | **À faire** |
 | `M-13` | Traîneau et chariot à roues pleines | Cheval | Objet | 2 | Roues, attelé | Manque | 2 | **À faire** |
-| `M-14` | Mouton à toison | Laine | Animal | 1 | Marche, broute | [`ref-mouton`](references-assets/ref-mouton.jpg) | 2 | **À faire** |
+| `M-14` | Mouton à toison | Laine | Animal | 1 | Marche, broute | [`ref-mouton`](references-assets/ref-mouton.jpg) | 2 | **Partiel** |
 | `M-15` | Toisons et étoffes de laine | Laine | Objet | 2 | — | Manque | 2 | **À faire** |
 | `M-16` | Tenues de laine | Laine | Habitant | 6 | Suit le corps | Manque | 2 | **À faire** |
 | `M-17` | Bas fourneau et scories | Bas fourneau | Bâtiment | 2 | Feu, fumée | Manque | 1 | **À faire** |
@@ -188,7 +188,7 @@ Vue d’ensemble : [12-fer.jpg](illustrations/12-fer.jpg). Peu d’objets, mais 
 | `F-09` | Crue : eau brune et haute | Crise | Effet | 1 | Eau | — | 2 | **À faire** |
 | `F-10` | Grande maison de bois | Logement | Bâtiment | 2 | — | Manque | 1 | **À faire** |
 | `F-11` | Salle commune et place | Ouvrage civique | Bâtiment | 2 | — | Manque | 1 | **À faire** |
-| `F-12` | Poule, coq et poussins | Poule | Animal | 3 | Marche, picore | [`ref-poule`](references-assets/ref-poule.jpg) à adapter | 2 | **À faire** |
+| `F-12` | Poule, coq et poussins | Poule | Animal | 3 | Marche, picore | [`ref-poule`](references-assets/ref-poule.jpg) à adapter | 2 | **Partiel** |
 | `F-13` | Poulailler et nid | Poule | Bâtiment | 1 | — | Manque | 2 | **À faire** |
 | `F-14` | Avoine | Champ | Terrain | 4 | Quatre stades, vent | [`ref-avoine`](references-assets/ref-avoine.jpg) | 2 | **À faire** |
 | `F-15` | Meule tournante à main, tour de potier | Meule, Grande poterie | Objet | 2 | Rotation | Manque | 3 | **À faire** |

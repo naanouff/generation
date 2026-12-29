@@ -6,6 +6,10 @@ seconde, tombent à 30 ; les échelles d’os, toujours à 1, sont retirées.
 
 Deux sorties : la source de référence (couleur 2048) et la copie du jeu (512 pour une bête, 1024 pour un
 bâtiment). Un fichier absent du dossier est passé.
+
+Certaines bêtes arrivent en facettes, chaque triangle avec ses propres sommets : leurs normales sont
+lissées et leurs sommets ressoudés. Le jeu veut une bête tournée vers +Z : celles qui regardent vers -X
+reçoivent un quart de tour sur leur racine.
 """
 
 import io
@@ -25,8 +29,15 @@ RECEIVED = {
     'Biche-anime.glb': ('animal-biche.glb', 512),
     'Sanglier-anime.glb': ('animal-sanglier.glb', 512),
     'Canard-anime-v2.glb': ('animal-canard.glb', 512),
+    'Mouton-anime.glb': ('animal-mouton.glb', 512),
+    'Loup-anime.glb': ('animal-loup.glb', 512),
+    'Poisson-anime.glb': ('animal-poisson.glb', 512),
+    'Poule-anime.glb': ('animal-poule.glb', 512),
     'Puits-rustique-v3.glb': ('r8-s9-puits.glb', 1024),
 }
+FACETED = {'Mouton-anime.glb', 'Loup-anime.glb', 'Poisson-anime.glb', 'Poule-anime.glb'}
+FACING_SIDE = {'Poisson-anime.glb', 'Poule-anime.glb'}
+QUARTER_TURN = [0, 0.5 ** 0.5, 0, 0.5 ** 0.5]
 WIDTHS = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 TYPES = {5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}
 FRAME = 1 / 30
@@ -62,6 +73,30 @@ class Packer:
         return len(self.accessors) - 1
 
 
+def smooth(attributes, indices):
+    """Normales moyennées par position, pondérées par l’angle, puis sommets identiques réunis."""
+    positions = attributes['POSITION'].astype('f8')
+    _, places = np.unique(positions.round(5), axis=0, return_inverse=True)
+    places = places.reshape(-1)
+    triangles = indices.reshape(-1, 3)
+    corners = positions[triangles]
+    faces = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    faces /= np.maximum(np.linalg.norm(faces, axis=1, keepdims=True), 1e-12)
+    sums = np.zeros((places.max() + 1, 3))
+    for corner in range(3):
+        a = corners[:, (corner + 1) % 3] - corners[:, corner]
+        b = corners[:, (corner + 2) % 3] - corners[:, corner]
+        lengths = np.maximum(np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1), 1e-12)
+        angles = np.arccos(np.clip((a * b).sum(axis=1) / lengths, -1, 1))
+        np.add.at(sums, places[triangles[:, corner]], faces * angles[:, None])
+    lengths = np.linalg.norm(sums, axis=1, keepdims=True)
+    normals = np.where(lengths[places] > 1e-9, sums[places] / np.maximum(lengths[places], 1e-9), attributes['NORMAL'])
+    attributes = {**attributes, 'NORMAL': normals.astype('<f4')}
+    keys = np.hstack([places[:, None], attributes['TEXCOORD_0'].astype('f8').round(5)])
+    _, kept, welded = np.unique(keys, axis=0, return_index=True, return_inverse=True)
+    return {name: data[kept] for name, data in attributes.items()}, welded.reshape(-1)[indices]
+
+
 def lighten(path, size):
     gltf, blob = read_glb(path)
     pack = Packer()
@@ -78,9 +113,23 @@ def lighten(path, size):
         return pack.accessor(values(index), entry['componentType'], entry['type'], bounds)
 
     primitive = gltf['meshes'][0]['primitives'][0]
-    attributes = {name: copy(index, name == 'POSITION') for name, index in primitive['attributes'].items()}
+    if path.name in FACETED:
+        smoothed, order = smooth({name: values(index) for name, index in primitive['attributes'].items()},
+                                 values(primitive['indices']))
+        attributes = {name: pack.accessor(smoothed[name], gltf['accessors'][index]['componentType'],
+                                          gltf['accessors'][index]['type'], name == 'POSITION')
+                      for name, index in primitive['attributes'].items()}
+        indices = pack.accessor(order, 5123, 'SCALAR')
+    else:
+        attributes = {name: copy(index, name == 'POSITION') for name, index in primitive['attributes'].items()}
+        indices = copy(primitive['indices'])
     mesh = {'name': gltf['meshes'][0]['name'],
-            'primitives': [{'attributes': attributes, 'indices': copy(primitive['indices']), 'material': 0}]}
+            'primitives': [{'attributes': attributes, 'indices': indices, 'material': 0}]}
+    nodes = [dict(node) for node in gltf['nodes']]
+    if path.name in FACING_SIDE:
+        for root in gltf['scenes'][gltf.get('scene', 0)]['nodes']:
+            assert 'rotation' not in nodes[root], f'{path.name} : racine déjà tournée'
+            nodes[root]['rotation'] = QUARTER_TURN
     skins = [{'joints': skin['joints'], 'inverseBindMatrices': copy(skin['inverseBindMatrices'])}
              for skin in gltf.get('skins', [])]
 
@@ -116,7 +165,7 @@ def lighten(path, size):
         'extensionsRequired': ['EXT_texture_webp'],
         'scene': 0,
         'scenes': gltf['scenes'],
-        'nodes': gltf['nodes'],
+        'nodes': nodes,
         'meshes': [mesh],
         **({'skins': skins} if skins else {}),
         **({'animations': animations} if animations else {}),

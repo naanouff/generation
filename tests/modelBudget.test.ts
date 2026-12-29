@@ -48,6 +48,10 @@ const TIER_512 = [
   'animal-canard.glb',
   'animal-biche.glb',
   'animal-sanglier.glb',
+  'animal-mouton.glb',
+  'animal-loup.glb',
+  'animal-poisson.glb',
+  'animal-poule.glb',
   'r8-o1-outils.glb',
 ] as const;
 
