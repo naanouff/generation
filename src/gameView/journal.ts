@@ -32,6 +32,16 @@ export type Journal = {
   readonly days: readonly DayFlows[];
   recordCommand: (command: GameCommand, before: Colony, after: Colony) => void;
   recordStep: (before: Colony, after: Colony, events: readonly DomainEvent[]) => void;
+  /** Une alerte qui ne vient pas de la partie, mais que le joueur doit lire. */
+  warn: (colony: Colony, text: string) => void;
+  /** Tout le journal en données simples, à ranger avec la partie. */
+  state: () => JournalState;
+};
+
+export type JournalState = {
+  entries: JournalEntry[];
+  days: { day: number; flows: Record<string, number> }[];
+  tally: DayTally;
 };
 
 /** Ce qui est entré et sorti des stocks pendant un jour soldé. */
@@ -44,10 +54,10 @@ type Range = { min: number; max: number };
 
 /** What happened since the last settled day. */
 type DayTally = {
-  opening: Colony;
-  flows: Map<string, number>;
-  jobHours: Map<string, Map<Job, number>>;
-  felt: Map<string, Range>;
+  opening: readonly Person[];
+  flows: Record<string, number>;
+  jobHours: Record<string, Partial<Record<Job, number>>>;
+  felt: Record<string, Range>;
   outdoor: Range;
   sampledHour: number;
 };
@@ -94,23 +104,29 @@ const NEED_THRESHOLDS: readonly NeedThreshold[] = [
 
 const HEALTH_THRESHOLDS = [50, 25] as const;
 
-export function createJournal(colony: Colony): Journal {
-  const entries: JournalEntry[] = [];
-  const days: DayFlows[] = [];
-  let tally = openTally(colony);
+/** Avec un état enregistré, le journal reprend où il s’était arrêté. */
+export function createJournal(colony: Colony, saved?: JournalState): Journal {
+  const entries: JournalEntry[] = [...(saved?.entries ?? [])];
+  const settled = [...(saved?.days ?? [])];
+  const days = settled.map(dayFlows);
+  let tally = saved?.tally ?? openTally(colony);
 
   const add = (at: Colony, kind: JournalKind, text: string, details: string[] = []): void => {
     entries.push({ day: at.day, hour: at.hour, kind, text, details });
   };
 
-  add(colony, 'start', `Début de partie, graine ${colony.seed}`, [
-    `Stocks : ${stockSummary(colony)}`,
-    `Habitants : ${colony.people.map((person) => person.name).join(', ')}`,
-  ]);
+  if (!saved) {
+    add(colony, 'start', `Début de partie, graine ${colony.seed}`, [
+      `Stocks : ${stockSummary(colony)}`,
+      `Habitants : ${colony.people.map((person) => person.name).join(', ')}`,
+    ]);
+  }
 
   return {
     entries,
     days,
+    warn: (at, text) => add(at, 'warning', text),
+    state: () => ({ entries, days: settled, tally }),
     recordCommand(command, before, after) {
       const line = commandLine(command, before, after);
       if (line) add(before, line.kind, line.text);
@@ -148,8 +164,9 @@ export function createJournal(colony: Colony): Journal {
             text: dayTitle(event.day, tally, after),
             details: dayDetails(tally, after),
           });
-          const { flows } = tally;
-          days.push({ day: event.day, amount: (resource, reason) => flows.get(flowKey(resource, reason)) ?? 0 });
+          const closed = { day: event.day, flows: tally.flows };
+          settled.push(closed);
+          days.push(dayFlows(closed));
           tally = openTally(after);
           const season = seasonForDay(event.day + 1);
           if (season !== seasonForDay(event.day)) add(after, 'info', `Saison : ${SEASON_LABELS[season]}`);
@@ -197,13 +214,17 @@ export function clockLabel(hour: number): string {
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
+function dayFlows({ day, flows }: JournalState['days'][number]): DayFlows {
+  return { day, amount: (resource, reason) => flows[flowKey(resource, reason)] ?? 0 };
+}
+
 function openTally(colony: Colony): DayTally {
   const outdoor = outdoorTempC(colony);
   return {
-    opening: colony,
-    flows: new Map(),
-    jobHours: new Map(),
-    felt: new Map(),
+    opening: colony.people,
+    flows: {},
+    jobHours: {},
+    felt: {},
     outdoor: { min: outdoor, max: outdoor },
     sampledHour: -1,
   };
@@ -212,7 +233,7 @@ function openTally(colony: Colony): DayTally {
 function addFlow(tally: DayTally, resource: ResourceId, reason: StockReason, amount: number): void {
   if (Math.abs(amount) < 1e-9) return;
   const key = flowKey(resource, reason);
-  tally.flows.set(key, (tally.flows.get(key) ?? 0) + amount);
+  tally.flows[key] = (tally.flows[key] ?? 0) + amount;
 }
 
 function sample(tally: DayTally, before: Colony, after: Colony): void {
@@ -220,9 +241,8 @@ function sample(tally: DayTally, before: Colony, after: Colony): void {
   if (hours > 0 && isWorkHour(before.hour)) {
     for (const person of before.people) {
       if (!person.job) continue;
-      const worked = tally.jobHours.get(person.id) ?? new Map<Job, number>();
-      worked.set(person.job, (worked.get(person.job) ?? 0) + hours);
-      tally.jobHours.set(person.id, worked);
+      const worked = (tally.jobHours[person.id] ??= {});
+      worked[person.job] = (worked[person.job] ?? 0) + hours;
     }
   }
   const hour = Math.floor(before.hour);
@@ -232,9 +252,9 @@ function sample(tally: DayTally, before: Colony, after: Colony): void {
   for (const person of before.people) {
     if (!person.alive) continue;
     const felt = feltTempC(before, person);
-    const range = tally.felt.get(person.id);
+    const range = tally.felt[person.id];
     if (range) widen(range, felt);
-    else tally.felt.set(person.id, { min: felt, max: felt });
+    else tally.felt[person.id] = { min: felt, max: felt };
   }
 }
 
@@ -356,13 +376,13 @@ function dayTitle(day: number, tally: DayTally, after: Colony): string {
 function dayDetails(tally: DayTally, after: Colony): string[] {
   const stocks = STOCK_LINES.map(({ label, ids }) => {
     const moves = (Object.keys(REASON_LABELS) as StockReason[]).flatMap((reason) => {
-      const amount = ids.reduce((sum, id) => sum + (tally.flows.get(flowKey(id, reason)) ?? 0), 0);
+      const amount = ids.reduce((sum, id) => sum + (tally.flows[flowKey(id, reason)] ?? 0), 0);
       return Math.abs(amount) >= 0.05 ? [`${REASON_LABELS[reason]} ${signed(amount)}`] : [];
     });
     return `${stockLine(label, ids, after)}${moves.length > 0 ? ` (${moves.join(', ')})` : ''}`;
   });
   const people = after.people
-    .filter((person) => tally.opening.people.some((before) => before.id === person.id && before.alive))
+    .filter((person) => tally.opening.some((before) => before.id === person.id && before.alive))
     .map((person) => personDay(person, tally));
   return [...stocks, `garde-manger : ${pantryText(after)}`, ...people];
 }
@@ -374,10 +394,10 @@ function pantryText(colony: Colony): string {
 }
 
 function personDay(person: Person, tally: DayTally): string {
-  const opening = tally.opening.people.find((entry) => entry.id === person.id)!;
-  const worked = tally.jobHours.get(person.id);
-  const jobs = JOBS.filter((job) => (worked?.get(job) ?? 0) >= 0.5).map(
-    (job) => `${JOB_LABELS[job]} ${Math.round(worked!.get(job)!)} h`
+  const opening = tally.opening.find((entry) => entry.id === person.id)!;
+  const worked = tally.jobHours[person.id];
+  const jobs = JOBS.filter((job) => (worked?.[job] ?? 0) >= 0.5).map(
+    (job) => `${JOB_LABELS[job]} ${Math.round(worked![job]!)} h`
   );
   const lost = tollText({
     hunger: person.toll.hunger - opening.toll.hunger,
@@ -385,7 +405,7 @@ function personDay(person: Person, tally: DayTally): string {
     cold: person.toll.cold - opening.toll.cold,
     heat: person.toll.heat - opening.toll.heat,
   });
-  const felt = tally.felt.get(person.id);
+  const felt = tally.felt[person.id];
   return [
     `${person.name} : ${jobs.join(' + ') || 'sans poste'}`,
     `santé ${Math.round(opening.health)} → ${Math.round(person.health)}${lost ? ` (perdu : ${lost})` : ''}`,

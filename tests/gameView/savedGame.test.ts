@@ -1,0 +1,163 @@
+import { describe, expect, it } from 'vitest';
+import { withStocks, type Colony } from '../../src/game/colony';
+import { openColony, dispatchCommand, stepGame, type GameCommand } from '../../src/game/kernel/runner';
+import { createJournal, journalText, type Journal } from '../../src/gameView/journal';
+import {
+  eraseGame,
+  hasBegun,
+  readGame,
+  resumeColony,
+  SAVE_FORMAT,
+  SAVE_KEY,
+  writeGame,
+} from '../../src/gameView/savedGame';
+
+describe('saved game', () => {
+  it('steps to the same state as a run that was never closed', () => {
+    const run = played(11);
+    const storage = memoryStorage();
+    expect(writeGame(storage, run.colony, run.journal)).toBe(true);
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    const restored = { colony: resumeColony(read.colony), journal: createJournal(read.colony, read.journal) };
+    expect(restored.colony.paused).toBe(true);
+
+    advance(run, 3000);
+    advance(restored, 3000);
+    expect(restored.colony).toEqual(run.colony);
+    expect(journalText(restored.journal, restored.colony)).toBe(journalText(run.journal, run.colony));
+    const lastDay = (journal: Journal) => journal.days.at(-1)!.amount('water', 'drink');
+    expect(lastDay(restored.journal)).toBe(lastDay(run.journal));
+    expect(restored.journal.days).toHaveLength(run.journal.days.length);
+  });
+
+  it('keeps an unanswered dilemma on screen after a reload', () => {
+    const run = played(11);
+    playUntil(run, (colony) => {
+      run.colony = withStocks(colony, { vegetable: 30, water: 12, wood: 40 });
+      return colony.pauseReason === 'event';
+    });
+    const storage = memoryStorage();
+    writeGame(storage, run.colony, run.journal);
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    const resumed = resumeColony(read.colony);
+    expect(resumed.pauseReason).toBe('event');
+    expect(dispatchCommand(resumed, { type: 'speed', speed: 1 }).colony.paused).toBe(true);
+  });
+
+  it('finds nothing in a new browser, and nothing once erased', () => {
+    const storage = memoryStorage();
+    expect(readGame(storage)).toEqual({ status: 'none' });
+    const run = played(3);
+    writeGame(storage, run.colony, run.journal);
+    eraseGame(storage);
+    expect(readGame(storage)).toEqual({ status: 'none' });
+  });
+
+  it('refuses a save from an unknown format, without erasing it', () => {
+    const { storage, saved } = savedRun();
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: SAVE_FORMAT + 1 }));
+    expect(readGame(storage)).toEqual({ status: 'unreadable' });
+    expect(storage.getItem(SAVE_KEY)).not.toBeNull();
+  });
+
+  it.each<[string, (saved: Saved) => unknown]>([
+    ['no text', () => 'oops'],
+    ['no colony', (saved) => ({ ...saved, colony: null })],
+    ['no people', (saved) => ({ ...saved, colony: { ...saved.colony, people: undefined } })],
+    ['a day that is not a number', (saved) => ({ ...saved, colony: { ...saved.colony, day: null } })],
+    ['a person without health', (saved) => withFirst(saved, 'people', { health: null })],
+    ['an unknown building', (saved) => withFirst(saved, 'structures', { kind: 'castle' })],
+    ['a building nowhere', (saved) => withFirst(saved, 'structures', { position: null })],
+    ['an unknown plant', (saved) => withFirst(saved, 'resourceNodes', { kind: 'cactus' })],
+    ['an unknown animal', (saved) => withFirst(saved, 'animals', { kind: 'dragon' })],
+    ['no journal', (saved) => ({ ...saved, journal: undefined })],
+    ['a journal without its day', (saved) => ({ ...saved, journal: { ...saved.journal, tally: undefined } })],
+  ])('refuses a damaged save: %s', (_name, damage) => {
+    const { storage, saved } = savedRun();
+    storage.setItem(SAVE_KEY, JSON.stringify(damage(saved)));
+    expect(readGame(storage)).toEqual({ status: 'unreadable' });
+  });
+
+  it('refuses a cut text', () => {
+    const { storage } = savedRun();
+    storage.setItem(SAVE_KEY, storage.getItem(SAVE_KEY)!.slice(0, 500));
+    expect(readGame(storage)).toEqual({ status: 'unreadable' });
+  });
+
+  it('says when the browser cannot keep the game', () => {
+    const run = played(3);
+    const full = {
+      ...memoryStorage(),
+      setItem: () => {
+        throw new Error('full');
+      },
+    };
+    expect(writeGame(full, run.colony, run.journal)).toBe(false);
+  });
+
+  it('has nothing to keep before the first order or the first minute', () => {
+    const colony = openColony(5);
+    const run = { colony, journal: createJournal(colony) };
+    expect(hasBegun(run.colony, run.journal)).toBe(false);
+    order(run, { type: 'assign', job: 'wood', delta: 1 });
+    expect(hasBegun(run.colony, run.journal)).toBe(true);
+  });
+});
+
+type Run = { colony: Colony; journal: Journal };
+type Saved = { format: number; colony: Colony; journal: Record<string, unknown> };
+
+function memoryStorage() {
+  const cells = new Map<string, string>();
+  return {
+    getItem: (key: string) => cells.get(key) ?? null,
+    setItem: (key: string, value: string) => void cells.set(key, value),
+    removeItem: (key: string) => void cells.delete(key),
+  };
+}
+
+/** Un feu, une hutte en chantier, deux postes, arrêtés au milieu du quatrième jour. */
+function played(seed: number): Run {
+  const colony = openColony(seed);
+  const run = { colony, journal: createJournal(colony) };
+  order(run, { type: 'assign', job: 'building', delta: 1 });
+  order(run, { type: 'assign', job: 'hunting', delta: 1 });
+  order(run, { type: 'build', kind: 'campfire', x: 5, z: 8, yaw: 0 });
+  playUntil(run, (current) => current.day === 4 && current.hour > 12.3);
+  return run;
+}
+
+function savedRun(): { storage: ReturnType<typeof memoryStorage>; saved: Saved } {
+  const run = played(3);
+  const storage = memoryStorage();
+  writeGame(storage, run.colony, run.journal);
+  return { storage, saved: JSON.parse(storage.getItem(SAVE_KEY)!) as Saved };
+}
+
+function withFirst(saved: Saved, list: 'people' | 'structures' | 'resourceNodes' | 'animals', patch: object): unknown {
+  const [first, ...rest] = saved.colony[list];
+  return { ...saved, colony: { ...saved.colony, [list]: [{ ...first, ...patch }, ...rest] } };
+}
+
+function order(run: Run, command: GameCommand): void {
+  const before = run.colony;
+  run.colony = dispatchCommand(before, command).colony;
+  run.journal.recordCommand(command, before, run.colony);
+}
+
+function step(run: Run): void {
+  const before = run.colony.paused ? dispatchCommand(run.colony, { type: 'speed', speed: 1 }).colony : run.colony;
+  const { colony, events } = stepGame(before, 0.25);
+  run.journal.recordStep(before, colony, events);
+  run.colony = colony;
+}
+
+function advance(run: Run, steps: number): void {
+  for (let index = 0; index < steps; index += 1) step(run);
+}
+
+function playUntil(run: Run, done: (colony: Colony) => boolean): void {
+  for (let index = 0; index < 20000 && !done(run.colony); index += 1) step(run);
+}

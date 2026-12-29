@@ -6,8 +6,10 @@ import { ValleyProject } from './mocup/ValleyProject';
 import { mountAtelierPanel } from './mocup/atelierPanel';
 import { scriptMemory, type FrameSource } from './mocup/frameDebug';
 import { trackGpuMemory } from './mocup/gpuMemory';
+import type { Colony } from './game/colony';
 import { createGame, dispatchCommand, openColony, stepGame, type GameCommand } from './game/step';
 import { createJournal } from './gameView/journal';
+import { eraseGame, hasBegun, readGame, resumeColony, writeGame } from './gameView/savedGame';
 import { colonyView } from './gameView/colonyView';
 import { selectAgentMarks } from './gameView/agentMarks';
 import { isTargetSelectable, type SelectionTarget } from './gameView/selection';
@@ -18,6 +20,7 @@ import { bindGameHudEvents, mountGameHud } from './hud/gameHud';
 import { mountStatsPanel } from './hud/statsPanel';
 import { mountJournalPanel } from './hud/journalPanel';
 import { mountLoadingScreen } from './hud/loadingScreen';
+import { askResume } from './hud/resumeChoice';
 import { mountTooltip } from './hud/tooltip';
 import { paintIcons } from './hud/icons';
 import { prefetchCampModels } from './mocup/blockout/modelPrefetch';
@@ -58,6 +61,16 @@ async function boot(): Promise<void> {
   }
 
   const loading = mountLoadingScreen();
+  // La question se pose pendant le chargement : la vallée se prépare derrière elle.
+  const saved = readGame(localStorage);
+  let colony = saved.status === 'ready' ? resumeColony(saved.colony) : openColony(Date.now() >>> 0);
+  let journal = createJournal(colony, saved.status === 'ready' ? saved.journal : undefined);
+  let choosing = saved.status !== 'none';
+  let abandoned = false;
+  askResume(saved, (answer) => {
+    choosing = false;
+    abandoned = answer === 'new';
+  });
   const modelsReady = prefetchCampModels((share) => loading.progress(share * MODELS_SHARE));
   // Une panne de réseau se signale plus bas, à l’attente des modèles.
   modelsReady.catch(() => undefined);
@@ -152,18 +165,30 @@ async function boot(): Promise<void> {
 
   loading.progress(SCENE_SHARE);
 
-  let colony = openColony(Date.now() >>> 0);
   let warmup: Warmup | null = createWarmup();
-  let journal = createJournal(colony);
+  const startOver = (fresh: Colony): void => {
+    colony = fresh;
+    journal = createJournal(colony);
+    project.freshenGround();
+    warmup = createWarmup();
+    loading.show();
+  };
+  if (saved.status === 'ready') journalPanel.resume(journal);
+  let warnedUnsaved = false;
+  const keepGame = (): void => {
+    // Tant que le joueur n’a pas choisi, la partie enregistrée reste la sienne.
+    if (choosing || abandoned) return;
+    if (colony.outcome !== 'playing') return eraseGame(localStorage);
+    if (!hasBegun(colony, journal) || writeGame(localStorage, colony, journal) || warnedUnsaved) return;
+    warnedUnsaved = true;
+    journal.warn(colony, 'Ce navigateur refuse d’enregistrer la partie : elle sera perdue à la fermeture');
+  };
   const dispatch = (command: GameCommand): void => {
     if (warmup) return;
     const before = colony;
     colony = dispatchCommand(before, command).colony;
     if (command.type === 'restart') {
-      journal = createJournal(colony);
-      project.freshenGround();
-      warmup = createWarmup();
-      loading.show();
+      startOver(colony);
     } else journal.recordCommand(command, before, colony);
   };
   let selected: SelectionTarget | null = null;
@@ -210,6 +235,11 @@ async function boot(): Promise<void> {
     applyBuild
   );
   bindGameHudEvents(dispatch);
+  // Fermer l’onglet, changer d’application ou recharger : la partie se range à chaque fois.
+  window.addEventListener('pagehide', keepGame);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') keepGame();
+  });
   paintIcons(document);
   mountTooltip();
   hud.sync(colony);
@@ -218,12 +248,17 @@ async function boot(): Promise<void> {
   let lastTick = performance.now();
   const follow = (): void => {
     const now = performance.now();
+    if (abandoned) {
+      abandoned = false;
+      eraseGame(localStorage);
+      if (saved.status === 'ready') startOver(openColony(Date.now() >>> 0));
+    }
     if (warmup) {
       const seconds = (now - lastTick) / 1000;
       lastTick = now;
       // Derrière le rideau la scène tourne sans que la partie avance : chacun y prend sa pose avant la pause.
       project.followColony({ ...colony, paused: false });
-      if (warmup.tick(project.isSceneSettled(), seconds)) {
+      if (!choosing && warmup.tick(project.isSceneSettled(), seconds)) {
         warmup = null;
         loading.hide();
       }
@@ -233,6 +268,7 @@ async function boot(): Promise<void> {
     const step = stepGame(colony, Math.min(0.1, (now - lastTick) / 1000));
     journal.recordStep(colony, step.colony, step.events);
     colony = step.colony;
+    if (step.events.some((event) => event.type === 'daySettled')) keepGame();
     lastTick = now;
     selectionInput.resolveHover();
     if (selected && !isTargetSelectable(colony, selected)) selected = null;

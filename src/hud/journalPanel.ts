@@ -8,6 +8,8 @@ type JournalStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 export type JournalPanel = {
   sync: (journal: Journal, colony: Colony) => void;
+  /** Une partie reprise continue son journal : la précédente reste la précédente. */
+  resume: (journal: Journal) => void;
   setOpen: (open: boolean) => void;
 };
 
@@ -108,6 +110,9 @@ export function mountJournalPanel(storage: JournalStorage, onOpen: () => void): 
 
   return {
     setOpen,
+    resume(journal) {
+      savedJournal = journal;
+    },
     sync(journal, colony) {
       live = { journal, colony };
       if (journal !== savedJournal || journal.entries.length !== savedCount) {
