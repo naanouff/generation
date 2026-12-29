@@ -8,7 +8,7 @@ Spécification : [../etape-4.md](../etape-4.md). Roadmap : [../roadmap.md](../ro
 
 | Lot | Sprint | État |
 | --- | ------ | ---- |
-| 1. La partie qui dure | [sprint-partie-qui-dure.md](sprint-partie-qui-dure.md) (`PQD`) | ouvert, `PQD-0` à `PQD-4` livrés |
+| 1. La partie qui dure | [sprint-partie-qui-dure.md](sprint-partie-qui-dure.md) (`PQD`) | ouvert, `PQD-0` à `PQD-5` livrés |
 | 2. L’arbre et le passage | à écrire à la fin du lot 1 | à venir |
 | 3. La fin du néolithique | à écrire à la fin du lot 2 | à venir |
 | 4. Le premier choix qui reste | à écrire à la fin du lot 3 | à venir |

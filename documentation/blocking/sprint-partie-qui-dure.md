@@ -1,6 +1,6 @@
 # Sprint — La partie qui dure (`PQD`)
 
-**Statut :** ouvert, `PQD-0` à `PQD-4` livrés, `PQD-5` à suivre  
+**Statut :** ouvert, `PQD-0` à `PQD-5` livrés, `PQD-6` à suivre  
 **Date :** 2026-12-29  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 1
@@ -33,7 +33,7 @@ Dans cet ordre. Chaque palier laisse le jeu jouable.
 | `PQD-2` Années qui continuent, **livré** | Le printemps ouvre l’année suivante. Cueillette de printemps, baies et nids qui reviennent, vieux arbres qui meurent chaque année, coup de froid retiré chaque hiver | Trois années passent, l’hiver reste dangereux, le printemps nourrit |
 | `PQD-3` Naissances et âges, **livré** | Un enfant entre au camp au printemps. Il grandit, travaille, vieillit, meurt | Un enfant du camp prend un poste |
 | `PQD-4` Corps à l’écran, **livré** | Un corps apparaît à la naissance et change avec l’âge. Fin de la liste fixe du chargement | Sept habitants sont visibles, chacun à son âge |
-| `PQD-5` Lignée | Parents connus, descendance d’Awa et Tor sur la fiche. Pas d’enfant entre parents proches | La fiche d’un enfant nomme ses parents |
+| `PQD-5` Lignée, **livré** | Parents connus, descendance d’Awa et Tor sur la fiche. Pas d’enfant entre parents proches | La fiche d’un enfant nomme ses parents |
 | `PQD-6` Compte de la vallée | Arbres coupés et repoussés, bêtes tuées et revenues, comptés dès le premier jour. Rien à l’écran, une ligne au journal en fin d’année | Le compte survit à une sauvegarde |
 | `PQD-7` Fin racontée | Famine ou lignée éteinte : un court texte dit ce qui s’est passé, avec les noms | Aucune fin n’affiche « gagné » au printemps |
 | `PQD-8` Partie de l’auteur | Trois années jouées, notes au journal | L’auteur a envie d’une quatrième |
@@ -84,7 +84,7 @@ Awa et Tor commencent adultes, dans leur première année d’adulte.
 
 - Tout se joue au premier jour du printemps : chacun prend un an, les plus vieux meurent, puis les enfants naissent. Règles : [`lineage.ts`](../../src/game/systems/lineage.ts).
 - Un couple, c’est une femme et un homme adultes. Jamais un parent et son enfant, ni un frère et une sœur.
-- L’enfant garde le nom de ses parents dans l’état de la partie. Le montrer sur la fiche : `PQD-5`.
+- L’enfant garde ses parents dans l’état de la partie.
 - Un adolescent prend un poste. Un ancien travaille comme lui et ne fait plus d’enfant.
 - La mort de vieillesse met la partie en pause, comme les autres morts. Le journal donne la cause.
 - Chaque vivant porte le corps de son âge. Le nouveau-né apparaît près de sa mère. Qui grandit change de corps sur place.
@@ -108,6 +108,18 @@ Contrôlé dans le jeu : une naissance, une adolescente au travail, une mort de 
 - Awa et Tor ont un à quatre enfants. Ils meurent entre l’an 10 et l’an 12.
 - Leurs enfants sont frères et sœurs. Sans gens de passage, la lignée s’éteint entre l’an 11 et l’an 19. L’accueil est au lot 3.
 - Les hivers restent doux, même avec des enfants à nourrir. **À trancher après `PQD-8`** : le froid des hivers suivants, et le seuil de 15 rations.
+
+## Lignée : ce qui est livré
+
+La fiche d’un habitant ajoute jusqu’à trois lignes, si elles ont un sens :
+
+- ses parents : « Fille d’Awa et de Tor » ;
+- ses premiers ancêtres, à partir des petits-enfants : « Descend d’Awa et de Tor ». Seul l’ancêtre réel est nommé ;
+- ses enfants, morts compris : « Enfants : Sira, Nia (morte) ».
+
+Le journal écrit les naissances avec les mêmes mots. Le format de sauvegarde ne change pas.
+
+Contrôlé dans le jeu avec trois générations, venues d’une sauvegarde préparée à la main. Sans accueil, une vraie partie s’arrête à la deuxième.
 
 ## Sauvegarde
 

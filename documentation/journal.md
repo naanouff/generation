@@ -2673,6 +2673,10 @@ Constat de simulation, 20 graines : première naissance entre l’an 4 et l’an
 
 Il manque un corps d’ancien : il garde le corps adulte.
 
+## 2026-12-29 — La fiche dit la famille
+
+`PQD-5` : la fiche d’un habitant nomme ses parents, ses enfants, et dit s’il descend d’Awa et Tor. Un enfant mort reste nommé.
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte, lot 1 en cours : la partie se reprend, passe les années, et des enfants grandissent au camp. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte, lot 1 en cours : la partie se reprend, passe les années, des enfants grandissent au camp et leur famille se lit sur la fiche. La vallée s’ouvre avec `pnpm dev`.

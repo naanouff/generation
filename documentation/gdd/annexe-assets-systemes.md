@@ -65,7 +65,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Âges de la vie | Grandir, vieillir, mourir de vieillesse | **Existe** | Quatre âges. Mort de vieillesse après 2 à 4 ans d’ancien |
 | Accueil de gens de passage | Grandir autrement, recevoir graines et bêtes | **À faire** | — |
 | Départs | Perdre des gens quand la vie est trop dure | **À faire** | — |
-| Lignée | Filiation, descendants mis en avant | **À faire** | — |
+| Lignée | Filiation, descendants mis en avant | **Partiel** | Parents, premiers ancêtres et enfants sur la fiche. Pas de descendants mis en avant |
 | Affectation par famille | Gérer de 40 à 300 habitants | **À faire** | — |
 | Affectation par quartier | Gérer 300 habitants et plus | **À faire** | — |
 | Vêtements et chaleur | Bonus selon la matière | **Partiel** | Le bonus existe dans le calcul, à zéro. Aucun vêtement |
