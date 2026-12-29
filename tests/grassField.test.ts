@@ -52,7 +52,7 @@ describe('valley grass field', () => {
     expect(instances.length).toBeGreaterThan(50_000);
   });
 
-  it('skips instances on village earth, worn passages and the river', () => {
+  it('skips instances on worn passages and the river', () => {
     for (let pass = 0; pass < 14; pass += 1) {
       stampGroundWearSegment(10, 8, 14, 8, RUN);
     }
@@ -60,7 +60,6 @@ describe('valley grass field', () => {
     const near = (x: number, z: number) =>
       instances.some((instance) => Math.hypot(instance.x - x, instance.z - z) < 0.2);
 
-    expect(near(0, 0)).toBe(false);
     expect(near(-9, 0)).toBe(false);
     expect(near(12, 8)).toBe(false);
   });
@@ -75,13 +74,11 @@ describe('valley grass field', () => {
     expect(onDirt).toEqual([]);
   });
 
-  it('keeps the village clearing free of grass blades', () => {
-    const instances = unstampedGrass();
-    const inClearing = instances.filter(
-      (instance) => Math.hypot(instance.x, instance.z) < 5.4
-    );
+  it('grows as thick where the camp will stand as on the rest of the meadow', () => {
+    const within = (cx: number, cz: number) =>
+      unstampedGrass().filter(({ x, z }) => Math.hypot(x - cx, z - cz) < 4).length;
 
-    expect(inClearing.length).toBe(0);
+    expect(within(0, 0)).toBeGreaterThan(within(16, 16) * 0.7);
   });
 
   it('paints each tuft with the ground color under it', () => {
@@ -154,7 +151,7 @@ describe('valley grass field', () => {
     expect(empty).toEqual([]);
   });
 
-  it('keeps village earth, worn passages and the river free of grass after thinning', () => {
+  it('keeps worn passages and the river free of grass after thinning', () => {
     for (let pass = 0; pass < 14; pass += 1) {
       stampGroundWearSegment(10, 8, 14, 8, RUN);
     }
@@ -162,7 +159,6 @@ describe('valley grass field', () => {
     const near = (x: number, z: number) =>
       thinned.some((instance) => Math.hypot(instance.x - x, instance.z - z) < 0.2);
 
-    expect(near(0, 0)).toBe(false);
     expect(near(-9, 0)).toBe(false);
     expect(near(12, 8)).toBe(false);
   });

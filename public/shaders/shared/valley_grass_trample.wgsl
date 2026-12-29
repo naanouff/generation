@@ -1,3 +1,4 @@
+// A trampler is x, radius, z, strength: people and animals each push the grass by their own size.
 fn valley_grass_trample(
     inst: vec3<f32>,
     blade_y: f32,
@@ -6,21 +7,29 @@ fn valley_grass_trample(
     t2: vec4<f32>,
     t3: vec4<f32>,
     t4: vec4<f32>,
-    t5: vec4<f32>
+    t5: vec4<f32>,
+    t6: vec4<f32>,
+    t7: vec4<f32>,
+    t8: vec4<f32>,
+    t9: vec4<f32>,
+    t10: vec4<f32>,
+    t11: vec4<f32>
 ) -> vec3<f32> {
-    var offset = vec2<f32>(0.0, 0.0);
-    var squash = 0.0;
-    let a0 = valley_grass_trample_one(inst.xz, t0);
-    let a1 = valley_grass_trample_one(inst.xz, t1);
-    let a2 = valley_grass_trample_one(inst.xz, t2);
-    let a3 = valley_grass_trample_one(inst.xz, t3);
-    let a4 = valley_grass_trample_one(inst.xz, t4);
-    let a5 = valley_grass_trample_one(inst.xz, t5);
-    offset = a0.xy + a1.xy + a2.xy + a3.xy + a4.xy + a5.xy;
-    squash = a0.z + a1.z + a2.z + a3.z + a4.z + a5.z;
+    var push = valley_grass_trample_one(inst.xz, t0);
+    push += valley_grass_trample_one(inst.xz, t1);
+    push += valley_grass_trample_one(inst.xz, t2);
+    push += valley_grass_trample_one(inst.xz, t3);
+    push += valley_grass_trample_one(inst.xz, t4);
+    push += valley_grass_trample_one(inst.xz, t5);
+    push += valley_grass_trample_one(inst.xz, t6);
+    push += valley_grass_trample_one(inst.xz, t7);
+    push += valley_grass_trample_one(inst.xz, t8);
+    push += valley_grass_trample_one(inst.xz, t9);
+    push += valley_grass_trample_one(inst.xz, t10);
+    push += valley_grass_trample_one(inst.xz, t11);
     let height = max(blade_y, 0.0);
     let tip = height * height;
-    return vec3<f32>(offset.x * tip, -squash * height * 0.5, offset.y * tip);
+    return vec3<f32>(push.x * tip, -push.z * height * 0.5, push.y * tip);
 }
 
 fn valley_grass_trample_one(blade: vec2<f32>, trampler: vec4<f32>) -> vec3<f32> {
@@ -29,7 +38,7 @@ fn valley_grass_trample_one(blade: vec2<f32>, trampler: vec4<f32>) -> vec3<f32> 
     }
     let delta = blade - trampler.xz;
     let distance = length(delta);
-    let radius = 1.32;
+    let radius = trampler.y;
     if (distance >= radius) {
         return vec3<f32>(0.0, 0.0, 0.0);
     }

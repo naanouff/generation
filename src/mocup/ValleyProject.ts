@@ -8,7 +8,7 @@ import {
   type System,
 } from '@naanouff/w3dts-core';
 import { initializeParticleEmitters } from '@naanouff/w3dts-particles';
-import { resetGroundWear } from './blockout/groundWear';
+import { clearGroundWear, resetGroundWear } from './blockout/groundWear';
 import { resetValleyPathMask } from './blockout/groundWearGpu';
 import { resetMaterialCache } from './blockout/materials';
 import { resetUploadedPropCache } from './blockout/propModels';
@@ -212,6 +212,19 @@ export class ValleyProject extends LitAbstractProject {
     });
   }
 
+  /** Vrai quand tout ce que la colonie demande est chargé et posé. */
+  public isSceneSettled(): boolean {
+    if (!this.scene) return false;
+    const { resourceNodes, dynamicStructures } = this.scene;
+    return resourceNodes.appliedSignature !== '' && resourceNodes.pendingSyncs === 0 && dynamicStructures.inFlight.size === 0;
+  }
+
+  /** Une nouvelle partie commence dans l’herbe : les chemins et les flaques de la précédente s’effacent. */
+  public freshenGround(): void {
+    clearGroundWear();
+    this.scene?.rainPuddles.dry();
+  }
+
   public isColonyPaused(): boolean {
     return this.navRuntime?.paused ?? false;
   }
@@ -228,6 +241,7 @@ export class ValleyProject extends LitAbstractProject {
 
   public override update(deltaTime: number, _totalTime: number): void {
     clampValleyCamera(this.cameraParams);
+    this.followCameraPlace();
     syncValleyGrassLod(this.env.engine, this.grassLod);
     tickValleyEnvironment(this.env, deltaTime, this.colonyPace(), this.isColonyPaused());
     if (this.env.engine) this.updateTime(this.env.clock.hour);
@@ -254,14 +268,13 @@ export class ValleyProject extends LitAbstractProject {
       meadow: this.scene.meadowScatter,
       river: this.scene.riverLife,
     });
-    if (this.navRuntime && this.scene.woodHandle && this.scene.foodHandle) {
+    if (this.navRuntime) {
       const followed = followColonyScene(
         {
           world: this.scene.world,
           field: this.scene.field,
           inhabitantEntities: this.scene.inhabitantEntities,
-          wood: this.scene.woodHandle,
-          food: this.scene.foodHandle,
+          stockPiles: this.scene.stockPiles,
           ghost: this.scene.campGhost,
           draftHelper: this.scene.draftHelper,
           indoor: this.indoor,
@@ -379,6 +392,7 @@ export class ValleyProject extends LitAbstractProject {
         world: this.scene.world,
         field: this.scene.field,
         inhabitantEntities: this.scene.inhabitantEntities,
+        animals: this.scene.wildlife.bodies,
       },
       colony,
       click
@@ -456,6 +470,12 @@ export class ValleyProject extends LitAbstractProject {
       agentWaypointsVisible: this.settings.agentWaypointsVisible,
       agentFootprintVisible: this.settings.agentFootprintVisible,
     });
+  }
+
+  private followCameraPlace(): void {
+    const camera = this.env.engine?.getEditorCamera();
+    if (!this.navRuntime || !camera) return;
+    this.navRuntime.cameraPlace = { x: camera.transform.position[0], z: camera.transform.position[2] };
   }
 
   private applyGrassSettings(): void {

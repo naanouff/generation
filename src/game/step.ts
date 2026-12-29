@@ -2,6 +2,7 @@ import type { Colony } from './colony';
 import {
   createPlayedColony,
   dispatchCommand,
+  openColony,
   resolveDay as resolveSimDay,
   springBirth,
   stepGame,
@@ -27,4 +28,4 @@ export function resolveDay(colony: Colony): Colony {
   return resolveSimDay(colony);
 }
 
-export { dispatchCommand, springBirth, stepGame, tickOutcome };
+export { dispatchCommand, openColony, springBirth, stepGame, tickOutcome };

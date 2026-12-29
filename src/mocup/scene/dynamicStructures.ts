@@ -9,6 +9,7 @@ import type { Colony } from '../../game/colony';
 import { setGrassFreeSpots } from '../blockout/groundWear';
 import { applyMeshVisibility } from '../blockout/meshVisibility';
 import { applyPose, spawnMesh } from '../blockout/spawn';
+import { isStockPile, STOCK_PILE_RADIUS } from '../blockout/stockLayout';
 import {
   loadStructureModel,
   structureModel,
@@ -45,7 +46,8 @@ export async function syncDynamicStructures(
 ): Promise<void> {
   setGrassFreeSpots(
     colony.structures.flatMap(({ kind, state, position }) => {
-      const radius = state === 'standing' ? structureModel(kind)?.grassFreeRadius : undefined;
+      if (state !== 'standing') return [];
+      const radius = isStockPile(kind) ? STOCK_PILE_RADIUS[kind] : structureModel(kind)?.grassFreeRadius;
       return radius ? [{ x: position.x, z: position.z, radius }] : [];
     })
   );

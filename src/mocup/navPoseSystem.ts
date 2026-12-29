@@ -10,7 +10,7 @@ import type { InhabitantBody } from './layout';
 import { InhabitantIkComponent, armIkForTool } from './blockout/inhabitantIk';
 import { isGrounded } from './blockout/inhabitantLocomotion';
 import { applyInhabitantLocomotion } from './blockout/inhabitantPose';
-import { emptyGrassTramplers, type GrassTrampler } from './blockout/grassTrample';
+import { grassTramplers } from './blockout/grassTrample';
 import { setValleyGrassTramplers } from './blockout/materials';
 import { walkHeight } from './blockout/riverIce';
 import { isHiddenDrive } from './navCrowdStep';
@@ -23,24 +23,16 @@ export function createGrassTrampleSystem(
 ): System {
   return (world) => {
     if (!resourceManager) return;
-    const tramplers = emptyGrassTramplers();
+    const people: Array<{ x: number; z: number }> = [];
     const agents = world.query<[TransformComponent, NavAgentComponent]>([
       TransformComponent,
       NavAgentComponent,
     ]);
-    let index = 0;
     for (const [entity, [transform]] of agents.iter()) {
-      if (index >= tramplers.length) break;
       if (isHiddenDrive(runtime, entity)) continue;
-      tramplers[index] = [
-        transform.position[0],
-        transform.position[1],
-        transform.position[2],
-        1,
-      ] as GrassTrampler;
-      index += 1;
+      people.push({ x: transform.position[0], z: transform.position[2] });
     }
-    setValleyGrassTramplers(resourceManager, tramplers);
+    setValleyGrassTramplers(resourceManager, grassTramplers(people, runtime.wildlife, runtime.cameraPlace));
   };
 }
 

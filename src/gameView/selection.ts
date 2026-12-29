@@ -9,14 +9,17 @@ import {
 } from '../game/colony';
 import { feltTempC, hutIndexOf } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
+import { ANIMAL_DEFS } from '../game/model/animals';
 import { plantStage, type PlantStage } from '../game/model/plants';
 import { nodeIsHarvestable, resourceNodeDef, type ResourceNodeInstance } from '../game/model/resourceNodes';
 import { structureDef } from '../game/model/structures';
 import { estimateJobDailyGain, fireWoodCost } from '../game/production';
+import { animalPose, type AnimalPose } from '../game/systems/wildlife';
 import { colonyView } from './colonyView';
 
 export type SelectionTarget =
   | { kind: 'agent'; id: string }
+  | { kind: 'animal'; id: string }
   | { kind: 'hut'; index: number; id?: string }
   | { kind: 'building'; id: string }
   | { kind: 'site'; id: string }
@@ -37,6 +40,16 @@ export type InspectView =
       job: Job | null;
       activity: string;
       openPost: Job | null;
+    }
+  | {
+      kind: 'animal';
+      id: string;
+      label: string;
+      gait: AnimalPose['gait'];
+      meat: number;
+      escapes: number;
+      /** Avancement de la piste, de 0 à 1, si les chasseurs suivent cette bête. */
+      trackedShare: number | null;
     }
   | {
       kind: 'hut';
@@ -105,6 +118,9 @@ export function selectableTargets(colony: Colony): SelectionTarget[] {
   for (const person of colony.people) {
     if (agentSelectable(colony, person.id)) targets.push({ kind: 'agent', id: person.id });
   }
+  for (const animal of colony.animals) {
+    if (animalPose(colony, animal)) targets.push({ kind: 'animal', id: animal.id });
+  }
   standingHousing(colony).forEach((hut, index) => {
     if (hutSelectable(colony, index)) targets.push({ kind: 'hut', index, id: hut.id });
   });
@@ -128,6 +144,7 @@ export function isTargetSelectable(colony: Colony, target: SelectionTarget): boo
 export function selectInspectView(colony: Colony, target: SelectionTarget): InspectView | null {
   if (!isTargetSelectable(colony, target)) return null;
   if (target.kind === 'agent') return inspectAgent(colony, target.id);
+  if (target.kind === 'animal') return inspectAnimal(colony, target.id);
   if (target.kind === 'hut') return inspectHut(colony, target.index);
   if (target.kind === 'building') return inspectBuilding(colony, target.id);
   if (target.kind === 'site') return inspectSite(colony, target.id);
@@ -173,6 +190,22 @@ function inspectAgent(colony: Colony, id: string): InspectView | null {
     job: person.job,
     activity: view?.activity ?? 'idle',
     openPost: person.job,
+  };
+}
+
+function inspectAnimal(colony: Colony, id: string): InspectView | null {
+  const animal = colony.animals.find((entry) => entry.id === id);
+  const pose = animal && animalPose(colony, animal);
+  if (!animal || !pose) return null;
+  const { label, meat } = ANIMAL_DEFS[animal.kind];
+  return {
+    kind: 'animal',
+    id,
+    label,
+    gait: pose.gait,
+    meat,
+    escapes: animal.escapes,
+    trackedShare: colony.hunt?.animalId === id ? colony.hunt.progress : null,
   };
 }
 

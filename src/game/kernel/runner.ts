@@ -34,10 +34,15 @@ export type StepResult = {
   events: DomainEvent[];
 };
 
+/** Une partie s’ouvre en pause : le temps ne part que quand le joueur est prêt. */
+export function openColony(seed: number): Colony {
+  return { ...createPlayedColony(seed), paused: true };
+}
+
 export function dispatchCommand(colony: Colony, command: GameCommand): StepResult {
   const queue = createEventQueue();
   if (command.type === 'restart') {
-    return { colony: createPlayedColony(command.seed ?? nextSeed(colony.seed)), events: [] };
+    return { colony: openColony(command.seed ?? nextSeed(colony.seed)), events: [] };
   }
   if (command.type === 'coldSnap') {
     return {

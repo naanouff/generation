@@ -11,10 +11,13 @@ import {
 import { mat4, quat, vec3 } from 'gl-matrix';
 import { ownShare } from '../../gameView/seasonLook';
 import { grassCover } from './grassRelief';
-import { groundWearBlocksGrass } from './groundWear';
+import { groundWearBlocksGrass, onGrassFreeSpot } from './groundWear';
 import { loadUploadedProp, PROP_GROUND_SINK, type PropModelRef } from './propModels';
 import { VALLEY_ORIGIN, VALLEY_WORLD_SIZE } from './valleyGraph';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
+
+/** Étendue d’une touffe de fleurs ou d’un lot de cailloux : elle ne déborde pas sous un ouvrage. */
+const CLUSTER_REACH = 0.35;
 
 export const MEADOW_SCATTER_KINDS = ['pebble', 'flower'] as const;
 export const MEADOW_SCATTER_STRIDE = 36;
@@ -84,7 +87,7 @@ export function collectMeadowScatter(field: ValleyHeightfield): MeadowScatterIns
 export function liveMeadowScatter(
   placed: readonly MeadowScatterInstance[]
 ): MeadowScatterInstance[] {
-  return placed.filter((instance) => !groundWearBlocksGrass(instance.x, instance.z));
+  return placed.filter(({ x, z }) => !groundWearBlocksGrass(x, z) && !onGrassFreeSpot(x, z, CLUSTER_REACH));
 }
 
 export type PackedInstancePose = {

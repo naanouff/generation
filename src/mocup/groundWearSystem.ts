@@ -11,11 +11,16 @@ import {
   stampGroundWearSegment,
   stepGroundWear,
   takeDirtyGrassChunks,
+  type GroundTrail,
 } from './blockout/groundWear';
+import { ANIMAL_BODIES } from './blockout/animalMotion';
 import { uploadValleyPathMask } from './blockout/groundWearGpu';
 import type { MeadowScatterHandle } from './blockout/meadowScatter';
 import { isHiddenDrive } from './navCrowdStep';
 import type { ValleyNavRuntime } from './navRuntime';
+
+/** Au-delà, le marcheur n’a pas marché : il a été replacé, ou une autre bête a pris sa place. */
+const LONGEST_STEP_METERS = 2;
 
 export function createGroundWearSystem(
   runtime: ValleyNavRuntime,
@@ -24,7 +29,7 @@ export function createGroundWearSystem(
   grassLod: GrassLodHandle | null,
   meadowScatter: MeadowScatterHandle | null
 ): System {
-  const last = new Map<number, { x: number; z: number }>();
+  const last = new Map<number | string, { x: number; z: number }>();
 
   return (world, deltaTime) => {
     const clock = { deltaTime, paused: runtime.paused, pace: runtime.pace };
@@ -33,16 +38,20 @@ export function createGroundWearSystem(
       NavAgentComponent,
     ]);
 
+    const tread = (walker: number | string, x: number, z: number, touching: boolean, trail?: GroundTrail): void => {
+      const previous = last.get(walker);
+      last.delete(walker);
+      if (!touching || runtime.paused) return;
+      const leapt = previous && Math.hypot(x - previous.x, z - previous.z) > LONGEST_STEP_METERS;
+      if (previous && !leapt) stampGroundWearSegment(previous.x, previous.z, x, z, clock, trail);
+      last.set(walker, { x, z });
+    };
+
     for (const [entity, [transform]] of agents.iter()) {
-      const x = transform.position[0];
-      const z = transform.position[2];
-      if (isHiddenDrive(runtime, entity) || runtime.paused) {
-        last.delete(entity);
-        continue;
-      }
-      const previous = last.get(entity);
-      if (previous) stampGroundWearSegment(previous.x, previous.z, x, z, clock);
-      last.set(entity, { x, z });
+      tread(entity, transform.position[0], transform.position[2], !isHiddenDrive(runtime, entity));
+    }
+    for (const { id, kind, x, z, afloat } of runtime.wildlife) {
+      tread(id, x, z, !afloat, ANIMAL_BODIES[kind].tread.trail);
     }
 
     stepGroundWear(clock);

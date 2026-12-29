@@ -126,6 +126,7 @@ export function selectHudView(colony: Colony): HudView {
     })),
     buildings: Object.values(STRUCTURE_DEFS)
       .filter(isConstructibleArchetype)
+      .filter((def) => !def.constructible.locked)
       .map((def) => ({
         kind: def.kind,
         woodCost: def.constructible.cost.wood ?? 0,

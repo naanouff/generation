@@ -8,8 +8,8 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-h2-hutte-fond.glb](r8-h2-hutte-fond.glb) — abri du fond, treillis ;
 - [r8-h3-hutte-droite.glb](r8-h3-hutte-droite.glb) — abri droit, peau sur le toit ;
 - [r8-f1-foyer.glb](r8-f1-foyer.glb) — foyer, sans flammes ;
-- [r8-s2-tas-buches.glb](r8-s2-tas-buches.glb) — tas de bûches ;
-- [r8-s4-paniers.glb](r8-s4-paniers.glb) — paniers ;
+- [r8-s2-tas-buches.glb](r8-s2-tas-buches.glb) — tas de bûches, source des bûches de la réserve ;
+- [r8-s4-paniers.glb](r8-s4-paniers.glb) — paniers, source du panier de la réserve ;
 - [r8-v1-arbre.glb](r8-v1-arbre.glb) — feuillu, mesh partagé ;
 - [r8-v8-sapin.glb](r8-v8-sapin.glb) — sapin, mesh partagé ;
 - [r8-r1-gros-bloc.glb](r8-r1-gros-bloc.glb) — bloc, mesh partagé ;
@@ -22,9 +22,10 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-v7-jonc-berge.glb](r8-v7-jonc-berge.glb) — jonc, au bord de l’eau, jusqu’à 2 m ;
 - [r8-l4-source-jardin.glb](r8-l4-source-jardin.glb) — jardin de pierres, source de la rivière, avec cascade et bassin animés ;
 - [r8-l5-fin-grotte.glb](r8-l5-fin-grotte.glb) — grotte, disparition de l’eau en fin de rivière ;
-- [r8-s7-pierre-taille.glb](r8-s7-pierre-taille.glb) — tas de pierre du camp ;
+- [r8-s7-pierre-taille.glb](r8-s7-pierre-taille.glb) — pierre de taille, source des blocs de la réserve ;
 - [r8-s8-entrepot.glb](r8-s8-entrepot.glb) — entrepôt primitif, murs refermés ;
 - [r8-s9-puits.glb](r8-s9-puits.glb) — puits rustique ;
+- [r8-s10-reserves.glb](r8-s10-reserves.glb) — pièces des réserves, produites par `scripts/build-stock-models.py` ;
 - [r8-v9-buisson-baies.glb](r8-v9-buisson-baies.glb) — buisson à baies ;
 - [r8-v10-champignons.glb](r8-v10-champignons.glb) — rond de champignons ;
 - [r8-v11-carotte-sauvage.glb](r8-v11-carotte-sauvage.glb) — touffe de carottes sauvages ;

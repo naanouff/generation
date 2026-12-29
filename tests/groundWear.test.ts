@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  clearGroundWear,
   GROUND_WEAR_DISK,
   GROUND_WEAR_GRASS_RETURN,
   GROUND_WEAR_GRASS_THRESHOLD,
@@ -7,6 +8,7 @@ import {
   GROUND_WEAR_UPLOAD_INTERVAL,
   consumeGroundWearUpload,
   groundWearBlocksGrass,
+  groundWearDirty,
   packGroundWearTexture,
   resetGroundWear,
   setGrassFreeSpots,
@@ -15,6 +17,7 @@ import {
   stepGroundWear,
   takeDirtyGrassChunks,
 } from '../src/mocup/blockout/groundWear';
+import { ANIMAL_BODIES } from '../src/mocup/blockout/animalMotion';
 import { CAMP_NAV_RADIUS } from '../src/mocup/blockout/valleyNavMesh';
 
 const RUN = { deltaTime: 1, paused: false, pace: 1 };
@@ -23,6 +26,16 @@ const PAUSED = { ...RUN, paused: true };
 describe('valley ground wear', () => {
   beforeEach(() => {
     resetGroundWear();
+  });
+
+  it('forgets every path at once when a new game starts', () => {
+    for (let pass = 0; pass < 14; pass += 1) stampGroundWearSegment(10, 8, 14, 8, { deltaTime: 1 / 60, paused: false, pace: 1 });
+    takeDirtyGrassChunks();
+    clearGroundWear();
+    expect(sampleGroundWear(12, 8)).toBe(0);
+    expect(groundWearBlocksGrass(12, 8)).toBe(false);
+    expect(groundWearDirty()).toBe(true);
+    expect(takeDirtyGrassChunks().length).toBeGreaterThan(0);
   });
 
   it('deposits wear along a travelled segment and saturates at 1', () => {
@@ -211,5 +224,24 @@ describe('valley ground wear', () => {
 
     expect(uploaded).toBeGreaterThan(0);
     expect(uploaded).toBeLessThanOrEqual(Math.ceil(1 / GROUND_WEAR_UPLOAD_INTERVAL) + 1);
+  });
+
+  it('lets animals leave a light trace that never becomes a path, and never erases a human one', () => {
+    for (const { tread } of Object.values(ANIMAL_BODIES)) {
+      resetGroundWear();
+      stampGroundWearSegment(10, 8, 14, 8, RUN, tread.trail);
+      const once = sampleGroundWear(12, 8);
+      expect(once).toBeGreaterThan(0.05);
+
+      for (let pass = 0; pass < 40; pass += 1) stampGroundWearSegment(10, 8, 14, 8, RUN, tread.trail);
+      const often = sampleGroundWear(12, 8);
+      expect(often).toBeGreaterThan(GROUND_WEAR_GRASS_THRESHOLD);
+      expect(often).toBeLessThan(0.3);
+    }
+
+    for (let pass = 0; pass < 20; pass += 1) stampGroundWearSegment(10, 8, 14, 8, RUN);
+    const path = sampleGroundWear(12, 8);
+    stampGroundWearSegment(10, 8, 14, 8, RUN, ANIMAL_BODIES.boar.tread.trail);
+    expect(sampleGroundWear(12, 8)).toBe(path);
   });
 });

@@ -11,6 +11,7 @@ import {
   findTriangleAtXZ,
   type NavSpatialGrid,
 } from './navSpatialGrid';
+import { STOCK_PILE_RADIUS } from './stockLayout';
 import { sampleRiverHit } from './valleyElevation';
 import { bakeValley, sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
@@ -20,9 +21,12 @@ export const CAMP_NAV_STEP = 0.25;
 export const CAMP_AGENT_RADIUS = 0.49;
 
 const WATER_CLEARANCE = RIVER.waterHalfWidth + 0.45;
-const WOOD_STOCK_RADIUS = 0.87;
-const FOOD_STOCK_RADIUS = 0.53;
-const STONE_STOCK_RADIUS = 0.7;
+const STOCKS = [
+  { ...CAMP.woodStock, radius: STOCK_PILE_RADIUS.wood_pile },
+  { ...CAMP.foodStock, radius: STOCK_PILE_RADIUS.food_cache },
+  { ...CAMP.stoneStock, radius: STOCK_PILE_RADIUS.stone_pile },
+  { ...CAMP.waterStock, radius: STOCK_PILE_RADIUS.water_jar },
+];
 
 export type CampNavMeshBake = {
   vertices: Float32Array;
@@ -48,15 +52,7 @@ const WORK_SPOT_SPACING = CAMP_AGENT_RADIUS * 2;
 export function isCampWalkable(x: number, z: number): boolean {
   if (Math.hypot(x, z) > CAMP_NAV_RADIUS - CAMP_AGENT_RADIUS) return false;
   if (!riverFrozen && isDeepWater(x, z)) return false;
-  if (Math.hypot(x - CAMP.woodStock.x, z - CAMP.woodStock.z) < WOOD_STOCK_RADIUS + CAMP_AGENT_RADIUS) {
-    return false;
-  }
-  if (Math.hypot(x - CAMP.foodStock.x, z - CAMP.foodStock.z) < FOOD_STOCK_RADIUS + CAMP_AGENT_RADIUS) {
-    return false;
-  }
-  if (Math.hypot(x - CAMP.stoneStock.x, z - CAMP.stoneStock.z) < STONE_STOCK_RADIUS + CAMP_AGENT_RADIUS) {
-    return false;
-  }
+  if (STOCKS.some((stock) => Math.hypot(x - stock.x, z - stock.z) < stock.radius + CAMP_AGENT_RADIUS)) return false;
   for (const obstacle of activeObstacles) {
     if (Math.hypot(x - obstacle.x, z - obstacle.z) < obstacle.radius) return false;
   }

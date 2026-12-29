@@ -3,6 +3,7 @@ import { BALANCE } from '../../src/game/balance';
 import { assignJob, withDryerBuilt, withStandingHuts } from '../../src/game/colony';
 import { applyCommand } from '../../src/game/step';
 import { setPlacementTerrain } from '../../src/game/systems/placement';
+import { inspectLines } from '../../src/hud/inspectHud';
 import {
   isTargetSelectable,
   selectInspectView,
@@ -244,5 +245,26 @@ describe('inspect view projection', () => {
 
     const dryer = selectInspectView(withDryerBuilt(createSettledColony(3)), { kind: 'building', id: 'dryer' });
     expect(dryer).toMatchObject({ kind: 'building', building: 'dryer', workshopJob: 'drying' });
+  });
+
+  it('selects an animal until its remains are gone, and tells what it does, what it gives and whether it is hunted', () => {
+    const colony = { ...createSettledColony(1), day: 1, hour: 12 };
+    const animal = colony.animals.find((entry) => entry.kind === 'deer')!;
+    const target = { kind: 'animal', id: animal.id } as const;
+    const calm = selectInspectView(colony, target);
+    expect(calm).toMatchObject({ kind: 'animal', label: 'Biche', meat: 4, trackedShare: null });
+
+    const hunted = selectInspectView({ ...colony, hunt: { animalId: animal.id, progress: 0.4 } }, target);
+    expect(hunted && inspectLines(hunted)).toContain('Suivi par la chasse, approche 40 %');
+
+    const downed = {
+      ...colony,
+      animals: colony.animals.map((entry) =>
+        entry.id === animal.id ? { ...entry, downed: { x: 0, z: 0, day: 1, hour: 11 } } : entry
+      ),
+    };
+    const remains = selectInspectView(downed, target);
+    expect(remains && inspectLines(remains)).toEqual(['Abattu', 'Donne 4 de viande']);
+    expect(isTargetSelectable({ ...downed, hour: 18 }, target)).toBe(false);
   });
 });

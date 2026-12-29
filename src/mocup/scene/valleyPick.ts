@@ -43,7 +43,11 @@ export type PickScene = {
   world: World;
   field: ValleyHeightfield;
   inhabitantEntities: readonly number[];
+  /** Les bêtes là où on les voit : elles suivent de près leur position de jeu. */
+  animals?: readonly PickableAnimal[];
 };
+
+type PickableAnimal = { id: string; x: number; y: number; z: number; radius: number; height: number };
 
 export function isClickGesture(dx: number, dy: number, slop = CLICK_SLOP_PX): boolean {
   return Math.hypot(dx, dy) <= slop;
@@ -122,6 +126,10 @@ export function targetWorldPoint(
     if (!transform) return null;
     return [transform.position[0], transform.position[1] + 1, transform.position[2]];
   }
+  if (target.kind === 'animal') {
+    const animal = scene.animals?.find((entry) => entry.id === target.id);
+    return animal ? [animal.x, animal.y + animal.height / 2, animal.z] : null;
+  }
   if (target.kind === 'hut') {
     const shelter = standingHousing(colony)[target.index]?.position;
     if (!shelter) return null;
@@ -166,9 +174,12 @@ function buildingScreenBox(
   width: number,
   height: number
 ): ScreenBox | undefined {
-  const volume = buildingPickVolume(colony, target);
+  const animal = target.kind === 'animal' ? scene.animals?.find((entry) => entry.id === target.id) : undefined;
+  const volume = animal
+    ? { x: animal.x, z: animal.z, half: animal.radius, height: animal.height }
+    : buildingPickVolume(colony, target);
   if (!volume) return undefined;
-  const groundY = sampleValleyHeight(scene.field, volume.x, volume.z);
+  const groundY = animal?.y ?? sampleValleyHeight(scene.field, volume.x, volume.z);
   const corners: Array<[number, number, number]> = [];
   for (const x of [volume.x - volume.half, volume.x + volume.half]) {
     for (const z of [volume.z - volume.half, volume.z + volume.half]) {

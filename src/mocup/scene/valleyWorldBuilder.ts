@@ -1,4 +1,4 @@
-import { type ProjectLoadParams, type Scene, type SceneNode, type ShaderGraph, type World } from '@naanouff/w3dts-core';
+import { type ProjectLoadParams, type Scene, type ShaderGraph, type World } from '@naanouff/w3dts-core';
 import { spawnCampFire, type CampFireHandle } from '../blockout/campFire';
 import { spawnCampGhosts, type CampGhostHandle } from '../blockout/campGhost';
 import { spawnDraftHelper, type DraftHelperHandle } from '../blockout/draftHelper';
@@ -6,7 +6,6 @@ import { type GrassLodHandle } from '../blockout/grassField';
 import { buildInhabitants } from '../blockout/inhabitants';
 import { spawnMeadowScatter, type MeadowScatterHandle } from '../blockout/meadowScatter';
 import { prefetchCampModels } from '../blockout/modelPrefetch';
-import { spawnCampProps } from '../blockout/propModels';
 import { spawnRainPuddles, type RainPuddleHandle } from '../blockout/rainPuddles';
 import { spawnRiverBankPlants } from '../blockout/riverBankPlants';
 import { spawnRiverEnds } from '../blockout/riverEnds';
@@ -19,7 +18,8 @@ import { spawnWeatherPrecip, type WeatherPrecipHandle } from '../blockout/weathe
 import { spawnSelectionOutlines, type SelectionOutlineHandle } from './selectionOutline';
 import { spawnResourceNodes, type ResourceNodeSceneHandle } from './resourceNodeScene';
 import { createDynamicStructures, type DynamicStructureHandle } from './dynamicStructures';
-import { spawnWildlife, type WildlifeHandle } from './wildlifeScene';
+import { spawnStockPiles, type StockPileHandle } from './stockPiles';
+import { animalRoots, spawnWildlife, type WildlifeHandle } from './wildlifeScene';
 import { bindValleyPlacementTerrain } from './valleyPlacement';
 import {
   createValleyNavRuntime,
@@ -37,8 +37,7 @@ export type ValleySceneHandles = {
   weatherPrecip: WeatherPrecipHandle;
   rainPuddles: RainPuddleHandle;
   riverLife: RiverLifeHandle;
-  woodHandle: { node: SceneNode; scale: number } | null;
-  foodHandle: { node: SceneNode; scale: number } | null;
+  stockPiles: StockPileHandle;
   campGhost: CampGhostHandle;
   draftHelper: DraftHelperHandle;
   selectionOutlines: SelectionOutlineHandle;
@@ -117,12 +116,11 @@ export async function buildValleyWorld(
     field
   );
   const rainPuddles = spawnRainPuddles(params.scene, params.world, params.resourceManager, field);
-  const props = await spawnCampProps(
+  const stockPiles = await spawnStockPiles(
     params.scene,
     params.world,
     params.resourceManager,
-    params.engine.webGPUContext.device,
-    field
+    params.engine.webGPUContext.device
   );
   const campGhost = await spawnCampGhosts(params.scene, params.world, params.resourceManager, field);
   const draftHelper = spawnDraftHelper(params.scene, params.world, params.resourceManager, field);
@@ -149,6 +147,7 @@ export async function buildValleyWorld(
     ghosts: campGhost,
     dynamicStructures,
     inhabitants: inhabitantEntities,
+    animals: animalRoots(wildlife),
     resourceNodes,
   });
   return {
@@ -166,8 +165,7 @@ export async function buildValleyWorld(
         riverEnds.setSeason(bloom, frozen);
       },
     },
-    woodHandle: props['r8-s2'] ?? null,
-    foodHandle: props['r8-s4'] ?? null,
+    stockPiles,
     campGhost,
     draftHelper,
     selectionOutlines,

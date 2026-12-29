@@ -11,6 +11,13 @@ const AGE_LABELS = {
   child: 'enfant',
 } as const;
 
+const GAIT_LABELS = {
+  graze: 'Broute',
+  walk: 'Se déplace',
+  sleep: 'Dort',
+  down: 'Abattu',
+} as const;
+
 export function paintInspect(
   title: HTMLElement,
   body: HTMLElement,
@@ -26,6 +33,7 @@ export function paintInspect(
 
 export function inspectStructureKey(view: InspectView): string {
   if (view.kind === 'agent') return `agent:${view.id}:${view.openPost ?? ''}`;
+  if (view.kind === 'animal') return view.id;
   if (view.kind === 'hut') return `hut:${view.index}:${view.standing}:${view.canBuild}`;
   if (view.kind === 'building') return view.id;
   if (view.kind === 'site') return `site:${view.siteId}:${view.building}`;
@@ -35,6 +43,7 @@ export function inspectStructureKey(view: InspectView): string {
 
 export function inspectTitleText(view: InspectView): string {
   if (view.kind === 'agent') return view.name;
+  if (view.kind === 'animal') return view.label;
   if (view.kind === 'hut') return view.standing ? `Hutte ${view.index + 1}` : 'Emplacement de hutte';
   if (view.kind === 'building') return structureLabel(view.building).name;
   if (view.kind === 'site') return `Chantier · ${structureLabel(view.building).name}`;
@@ -51,6 +60,7 @@ export function inspectLines(view: InspectView): string[] {
       `Ressenti ${Math.round(view.feltTempC)} °C`,
     ];
   }
+  if (view.kind === 'animal') return animalLines(view);
   if (view.kind === 'hut') {
     if (!view.standing) return [`${view.woodCost} bois · ${view.points} pts`];
     return [
@@ -70,6 +80,14 @@ export function inspectLines(view: InspectView): string[] {
   }
   const state = view.locked ? 'fermé' : view.blocked ? 'bloqué' : 'ouvert';
   return [`${view.assigned} personnes · ${state}`, `Gain estimé ${formatQty(view.estimatedGain)}`];
+}
+
+function animalLines(view: Extract<InspectView, { kind: 'animal' }>): string[] {
+  const lines = [GAIT_LABELS[view.gait], `Donne ${view.meat} de viande`];
+  if (view.gait === 'down') return lines;
+  if (view.trackedShare !== null) lines.push(`Suivi par la chasse, approche ${Math.round(view.trackedShare * 100)} %`);
+  if (view.escapes > 0) lines.push(`A fui ${view.escapes} fois`);
+  return lines;
 }
 
 function buildingLines(view: Extract<InspectView, { kind: 'building' }>): string[] {

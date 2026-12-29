@@ -58,7 +58,8 @@ export function contributeBuildingModifiers(colony: Colony): PartialColonyModifi
 export function canStartConstruction(colony: Colony, kind: string): boolean {
   const def = structureDef(kind);
   if (!def || !isConstructibleArchetype(def) || colony.outcome !== 'playing') return false;
-  const { maxCount } = def.constructible;
+  const { maxCount, locked } = def.constructible;
+  if (locked) return false;
   if (maxCount !== null && colony.structures.filter((structure) => structure.kind === kind).length >= maxCount) {
     return false;
   }

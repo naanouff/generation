@@ -16,18 +16,17 @@ import {
   setValleyWalkSpeed,
   type ValleyNavRuntime,
 } from '../navRuntime';
-import type { SceneNode } from '@naanouff/w3dts-core';
 import { syncDynamicStructures, type DynamicStructureHandle } from './dynamicStructures';
 import { collectRainSurfaces, rainSurfaceSignature } from './rainSurfaces';
 import { syncResourceNodes, type ResourceNodeSceneHandle } from './resourceNodeScene';
+import { syncStockPiles, type StockPileHandle } from './stockPiles';
 import { syncWildlife, type WildlifeHandle } from './wildlifeScene';
 
 export type ColonySceneHandles = {
   world: World;
   field: ValleyHeightfield;
   inhabitantEntities: number[];
-  wood: { node: SceneNode; scale: number };
-  food: { node: SceneNode; scale: number };
+  stockPiles: StockPileHandle;
   ghost: CampGhostHandle;
   draftHelper: DraftHelperHandle;
   indoor: Map<string, boolean>;
@@ -69,8 +68,6 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
       world: handles.world,
       field: handles.field,
       inhabitantEntities: handles.inhabitantEntities,
-      wood: handles.wood,
-      food: handles.food,
       ghost: handles.ghost,
       indoor: handles.indoor,
       draft: handles.draft,
@@ -82,6 +79,7 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
     },
     view
   );
+  syncStockPiles(handles.stockPiles, handles.device, handles.field, colony.structures);
   syncWildlife(
     handles.wildlife,
     handles.world,
@@ -91,6 +89,7 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
     handles.resourceManager,
     performance.now()
   );
+  handles.navRuntime.wildlife = handles.wildlife.bodies;
   setValleyInhabitantDrives(handles.navRuntime, presented.drives);
   setValleyPaused(handles.navRuntime, colony.paused);
   setValleyPace(handles.navRuntime, colony.speed, colony.paused);

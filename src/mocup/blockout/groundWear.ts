@@ -11,11 +11,15 @@ export const GROUND_WEAR_GRASS_RETURN = 0.06;
 export const GROUND_WEAR_UPLOAD_INTERVAL = 0.25;
 export const GROUND_WEAR_CHUNKS_PER_FRAME = 2;
 
-const DEPOSIT_PER_METER = 0.11;
 /** Une trace légère s’efface en un à deux jours ; un chemin bien marqué tient environ trois semaines. */
 const DECAY_PER_SECOND = 1 / 600;
 const PACKED_EARTH_HOLD = 0.85;
 const STAMP_STEP = GROUND_WEAR_CELL * 0.5;
+
+/** Ce qu’un passage laisse au sol. `ceiling` borne l’usure que ces pas peuvent creuser. */
+export type GroundTrail = { radius: number; perMeter: number; ceiling: number };
+
+export const HUMAN_TRAIL: GroundTrail = { radius: GROUND_WEAR_RADIUS, perMeter: 0.11, ceiling: 1 };
 
 export type GroundWearClock = {
   deltaTime: number;
@@ -43,6 +47,18 @@ export function resetGroundWear(): void {
   uploadAge = GROUND_WEAR_UPLOAD_INTERVAL;
 }
 
+/** Efface tous les chemins d’un coup ; l’herbe des parcelles usées est replantée. */
+export function clearGroundWear(): void {
+  if (!active) return;
+  for (let index = 0; index < cells.length; index += 1) {
+    if (cells[index] === 0) continue;
+    cells[index] = 0;
+    markDirtyCell(index);
+  }
+  dirty = true;
+  active = false;
+}
+
 export function sampleGroundWear(x: number, z: number): number {
   if (!active) return 0;
   if (Math.hypot(x, z) > GROUND_WEAR_DISK) return 0;
@@ -66,16 +82,17 @@ export function stampGroundWearSegment(
   fromZ: number,
   toX: number,
   toZ: number,
-  clock: GroundWearClock
+  clock: GroundWearClock,
+  trail: GroundTrail = HUMAN_TRAIL
 ): void {
   if (clock.paused) return;
   const dist = Math.hypot(toX - fromX, toZ - fromZ);
   if (dist < 1e-5) return;
   const steps = Math.max(1, Math.ceil(dist / STAMP_STEP));
-  const amount = (DEPOSIT_PER_METER * dist) / steps;
+  const amount = (trail.perMeter * dist) / steps;
   for (let step = 0; step <= steps; step += 1) {
     const t = step / steps;
-    stampDisk(fromX + (toX - fromX) * t, fromZ + (toZ - fromZ) * t, amount);
+    stampDisk(fromX + (toX - fromX) * t, fromZ + (toZ - fromZ) * t, amount, trail);
   }
 }
 
@@ -123,7 +140,7 @@ export function consumeGroundWearUpload(deltaTime: number): boolean {
   return true;
 }
 
-/** Ronds où rien ne pousse, comme l’intérieur d’un puits. Seules les parcelles touchées sont replantées. */
+/** Ronds où rien ne pousse : le sol sous un ouvrage ou une réserve. Seules les parcelles touchées sont replantées. */
 export function setGrassFreeSpots(spots: readonly GrassFreeSpot[]): void {
   const same = (a: GrassFreeSpot, b: GrassFreeSpot): boolean => a.x === b.x && a.z === b.z && a.radius === b.radius;
   const changed = [
@@ -136,8 +153,12 @@ export function setGrassFreeSpots(spots: readonly GrassFreeSpot[]): void {
   if (changed.length > 0) grassFreeSpots = [...spots];
 }
 
+export function onGrassFreeSpot(x: number, z: number, margin = 0): boolean {
+  return grassFreeSpots.some((spot) => Math.hypot(x - spot.x, z - spot.z) < spot.radius + margin);
+}
+
 export function groundWearBlocksGrass(x: number, z: number): boolean {
-  if (grassFreeSpots.some((spot) => Math.hypot(x - spot.x, z - spot.z) < spot.radius)) return true;
+  if (onGrassFreeSpot(x, z)) return true;
   if (!active) return false;
   if (Math.hypot(x, z) > GROUND_WEAR_DISK) return false;
   const ix = Math.round((x - GROUND_WEAR_ORIGIN) / GROUND_WEAR_CELL);
@@ -159,8 +180,7 @@ export function takeDirtyGrassChunks(
   return chunks;
 }
 
-function stampDisk(x: number, z: number, amount: number): void {
-  const radius = GROUND_WEAR_RADIUS;
+function stampDisk(x: number, z: number, amount: number, { radius, ceiling }: GroundTrail): void {
   const minX = Math.max(0, Math.floor((x - radius - GROUND_WEAR_ORIGIN) / GROUND_WEAR_CELL));
   const maxX = Math.min(
     GROUND_WEAR_TEXTURE_SIZE - 1,
@@ -181,8 +201,9 @@ function stampDisk(x: number, z: number, amount: number): void {
       if (dist >= radius) continue;
       const falloff = 1 - dist / radius;
       const index = iz * GROUND_WEAR_TEXTURE_SIZE + ix;
-      const next = Math.min(1, (cells[index] ?? 0) + amount * falloff);
-      if (next === cells[index]) continue;
+      const worn = cells[index] ?? 0;
+      const next = Math.min(ceiling, worn + amount * falloff);
+      if (next <= worn) continue;
       cells[index] = next;
       dirty = true;
       active = true;

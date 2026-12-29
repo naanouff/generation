@@ -52,6 +52,8 @@ export type OutlineSpawn = {
   ghosts?: Pick<CampGhostHandle, 'siteGhosts'>;
   dynamicStructures?: DynamicStructureHandle;
   inhabitants: readonly number[];
+  /** Racine du squelette de chaque bête. */
+  animals?: ReadonlyMap<string, number>;
   resourceNodes?: ResourceNodeSceneHandle;
 };
 
@@ -329,10 +331,18 @@ function subjectKey(
     const index = inhabitantIds.indexOf(subject.id);
     return index >= 0 ? `agent-index:${index}` : null;
   }
+  if (subject.kind === 'animal') return animalProxyKey(handle, subject.id);
   if (subject.kind === 'hut' || subject.kind === 'ghost' || subject.kind === 'building') {
     return structureProxyKey(handle, structureNode(handle, colony, subject));
   }
   return subject.id;
+}
+
+function animalProxyKey(handle: SelectionOutlineHandle, id: string): string | null {
+  const root = handle.spawn?.animals?.get(id);
+  if (!handle.spawn || root === undefined) return null;
+  if (!handle.proxies.has(id)) attachSkinnedProxy(handle.spawn, handle.proxies, id, root);
+  return handle.proxies.has(id) ? id : null;
 }
 
 type StructureSubject = Extract<OutlineSubject, { kind: 'hut' | 'ghost' | 'building' }>;

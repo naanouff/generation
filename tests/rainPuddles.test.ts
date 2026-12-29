@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Mesh, ShaderGraph } from '@naanouff/w3dts-core';
 import valleyPuddleGraph from '../public/shader-graphs/ValleyPuddlePBR.json';
 import puddleShader from '../public/shaders/shared/valley_puddle_functions.wgsl?raw';
-import { CAMP, RIVER } from '../src/mocup/layout';
-import { resetGroundWear, stampGroundWearSegment } from '../src/mocup/blockout/groundWear';
+import { RIVER } from '../src/mocup/layout';
+import { resetGroundWear, setGrassFreeSpots, stampGroundWearSegment } from '../src/mocup/blockout/groundWear';
 import { grassReliefHeight } from '../src/mocup/blockout/grassRelief';
 import { createValleyPuddleMaterialOptions } from '../src/mocup/blockout/materials';
 import {
@@ -21,13 +21,25 @@ import { bakeValley, sampleValleyHeight } from '../src/mocup/blockout/valleyHeig
 import { weatherLook } from '../src/mocup/weather';
 
 const RUN = { deltaTime: 1 / 60, paused: false, pace: 1 };
+const FIRE = { x: 0, z: 0, radius: 0.75 };
+
+/** A camp walked for weeks: paths cross around the fire. */
+function livedInCamp(): void {
+  resetGroundWear();
+  setGrassFreeSpots([FIRE]);
+  for (let pass = 0; pass < 14; pass += 1) {
+    for (const [fromX, fromZ, toX, toZ] of [[-5, 0, 6, 1], [0, -6, 1, 6], [-4, 4, 5, -4], [-4, 2, 5, 3]] as const) {
+      stampGroundWearSegment(fromX, fromZ, toX, toZ, RUN);
+    }
+  }
+}
 
 describe('rain puddle sites', () => {
   beforeEach(() => {
-    resetGroundWear();
+    livedInCamp();
   });
 
-  it('places every puddle on bare earth, off grass, water, fire and huts', () => {
+  it('places every puddle on bare earth, off grass, water and buildings', () => {
     const sites = collectRainPuddleSites();
 
     expect(sites.length).toBe(RAIN_PUDDLE_COUNT);
@@ -38,10 +50,7 @@ describe('rain puddle sites', () => {
       expect(valleyGroundHoldsPuddle(site.x, site.z)).toBe(true);
       expect(grassReliefHeight(site.x, site.z)).toBe(0);
       expect(sampleRiverHit(site.x, site.z).dist).toBeGreaterThan(RIVER.waterHalfWidth + 0.3);
-      expect(Math.hypot(site.x - CAMP.fire.x, site.z - CAMP.fire.z)).toBeGreaterThan(1.4);
-      for (const shelter of CAMP.shelters) {
-        expect(Math.hypot(site.x - shelter.x, site.z - shelter.z)).toBeGreaterThan(1.6);
-      }
+      expect(Math.hypot(site.x - FIRE.x, site.z - FIRE.z)).toBeGreaterThan(FIRE.radius);
     }
   });
 
@@ -52,7 +61,7 @@ describe('rain puddle sites', () => {
     );
   });
 
-  it('covers village earth and a river bank without seeding frozen paths', () => {
+  it('covers the worn camp and a river bank', () => {
     const sites = collectRainPuddleSites();
     const village = sites.filter((site) => Math.hypot(site.x, site.z) < 6.5);
     const bank = sites.filter(
@@ -61,6 +70,13 @@ describe('rain puddle sites', () => {
 
     expect(village.length).toBeGreaterThan(0);
     expect(bank.length).toBeGreaterThan(0);
+  });
+
+  it('leaves only the river banks wet while nobody has walked the valley', () => {
+    resetGroundWear();
+    const sites = collectRainPuddleSites();
+    expect(sites.length).toBeGreaterThan(0);
+    for (const site of sites) expect(sampleRiverHit(site.x, site.z).dist).toBeLessThan(RIVER.bankHalfWidth);
   });
 
   it('lets a worn meadow passage hold a puddle on bare earth', () => {
@@ -130,7 +146,12 @@ describe('rain puddle sites', () => {
 
 describe('rain puddle sheet', () => {
   const field = bakeValley();
+  livedInCamp();
   const sheet = createPuddleSheet(field);
+
+  beforeEach(() => {
+    livedInCamp();
+  });
 
   it('lies on the ground everywhere, slopes included', () => {
     const count = sheet.vertices.length / 20;
@@ -162,7 +183,7 @@ describe('rain puddle sheet', () => {
       if (sheet.vertices[index + 16]! < puddleWaterline(1)) continue;
       const x = sheet.vertices[index]!;
       const z = sheet.vertices[index + 2]!;
-      expect(Math.hypot(x - CAMP.fire.x, z - CAMP.fire.z)).toBeGreaterThan(1.3);
+      expect(Math.hypot(x - FIRE.x, z - FIRE.z)).toBeGreaterThan(FIRE.radius - 0.3);
       const nearBareEarth = [0, 1, 2, 3, 4, 5, 6, 7].some((step) =>
         valleyGroundHoldsPuddle(x + Math.cos(step * 0.785) * 0.3, z + Math.sin(step * 0.785) * 0.3)
       );

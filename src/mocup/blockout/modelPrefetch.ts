@@ -3,10 +3,8 @@ const cache = new Map<string, Promise<ArrayBuffer>>();
 const CAMP_MODEL_URLS = [
   '/models/r8-h2-hutte-fond.glb',
   '/models/r8-f1-foyer.glb',
-  '/models/r8-s2-tas-buches.glb',
-  '/models/r8-s4-paniers.glb',
   '/models/r8-s5-sechoir.glb',
-  '/models/r8-s7-pierre-taille.glb',
+  '/models/r8-s10-reserves.glb',
   '/models/r8-s8-entrepot.glb',
   '/models/r8-s9-puits.glb',
   '/models/r8-v9-buisson-baies.glb',
@@ -50,8 +48,17 @@ export function resetModelCache(): void {
   cache.clear();
 }
 
-export async function prefetchCampModels(): Promise<void> {
-  await Promise.all(campModelUrls().map((url) => fetchModelBuffer(url)));
+/** `onProgress` reçoit la part des modèles déjà arrivés. */
+export async function prefetchCampModels(onProgress?: (share: number) => void): Promise<void> {
+  const urls = campModelUrls();
+  let arrived = 0;
+  await Promise.all(
+    urls.map(async (url) => {
+      await fetchModelBuffer(url);
+      arrived += 1;
+      onProgress?.(arrived / urls.length);
+    })
+  );
 }
 
 export function fetchModelBuffer(url: string): Promise<ArrayBuffer> {

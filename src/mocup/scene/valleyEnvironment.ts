@@ -26,6 +26,7 @@ import type { WeatherPrecipHandle } from '../blockout/weatherPrecip';
 import {
   applySkyClockMode,
   createSkyClock,
+  fireFlicker,
   lightingForHour,
   setSkyClockHour,
   setSkyClockPaused,
@@ -60,6 +61,8 @@ export type ValleyEnvironment = {
   fireLight: PointLightComponent | null;
   fireEntity: number | null;
   fireLit: boolean;
+  /** Âge du feu en secondes, pour son scintillement. */
+  fireSeconds: number;
   weatherPrecip: WeatherPrecipHandle | null;
   rainPuddles: RainPuddleHandle | null;
   settings: MockupSettings;
@@ -79,6 +82,7 @@ export function createValleyEnvironment(settings: MockupSettings): ValleyEnviron
     fireLight: null,
     fireEntity: null,
     fireLit: false,
+    fireSeconds: 0,
     weatherPrecip: null,
     rainPuddles: null,
     settings,
@@ -104,6 +108,8 @@ export function tickValleyEnvironment(env: ValleyEnvironment, deltaTime: number,
   turnWeather(env, deltaTime * pace);
   if (!env.gameOwnsClock) env.clock = tickSkyClock(env.clock, deltaTime);
   if (!paused) env.rainPuddles?.update(deltaTime * pace);
+  env.fireSeconds += deltaTime;
+  if (env.fireLight && env.fireLit) env.fireLight.intensity = fireIntensity(env);
 }
 
 /** Pose le temps des réglages d’un coup, sans transition : au chargement. */
@@ -127,9 +133,13 @@ export function applyValleyLighting(env: ValleyEnvironment): void {
     vec3.set(env.sunLight.color, lighting.sunColor[0], lighting.sunColor[1], lighting.sunColor[2]);
   }
   if (env.fireLight) {
-    env.fireLight.intensity = env.fireLit ? lighting.fireIntensity : 0;
+    env.fireLight.intensity = env.fireLit ? fireIntensity(env) : 0;
     vec3.set(env.fireLight.color, lighting.fireColor[0], lighting.fireColor[1], lighting.fireColor[2]);
   }
+}
+
+function fireIntensity(env: ValleyEnvironment): number {
+  return lightingForHour(env.clock.hour).fireIntensity * fireFlicker(env.fireSeconds);
 }
 
 export function followFireLight(

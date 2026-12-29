@@ -34,7 +34,7 @@ export const CAMP_POINTS = {
   woodStock: { x: -2.6, z: 2.2 },
   foodStock: { x: 2.8, z: 2.4 },
   stoneStock: { x: 0.2, z: 3.4 },
-  waterStock: { x: 3.9, z: 2.9 },
+  waterStock: { x: 4.9, z: 3.6 },
 } as const;
 
 const POST_KINDS: Record<Job, string> = {

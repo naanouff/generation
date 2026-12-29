@@ -5,9 +5,7 @@ struct ValleyGroundMasks {
     dark_tache: f32,
     light_tache: f32,
     bank: f32,
-    village: f32,
     path: f32,
-    earth_stain: f32,
 }
 
 fn valley_hash(p: vec2<f32>) -> f32 {
@@ -88,30 +86,10 @@ fn valley_wear_uv(world_pos: vec3<f32>) -> vec2<f32> {
     return clamp((cell + vec2<f32>(0.5, 0.5)) / 121.0, vec2<f32>(0.0, 0.0), vec2<f32>(1.0, 1.0));
 }
 
-fn valley_lobe(p: vec2<f32>, center: vec2<f32>, radius: f32, bite: f32) -> f32 {
-    let dist = length(p - center) + bite;
-    return 1.0 - valley_smoothstep(radius, radius + 0.70, dist);
-}
-
-fn valley_fire_wear(p: vec2<f32>) -> f32 {
-    return 1.0 - valley_smoothstep(0.7, 3.8, length(p));
-}
-
-fn valley_door_wear(p: vec2<f32>) -> f32 {
-    var nearest = length(p - vec2<f32>(-4.2, -2.4));
-    nearest = min(nearest, length(p - vec2<f32>(4.6, -1.8)));
-    nearest = min(nearest, length(p - vec2<f32>(1.4, 4.4)));
-    nearest = min(nearest, length(p - vec2<f32>(-2.6, 2.2)));
-    nearest = min(nearest, length(p - vec2<f32>(2.8, 2.4)));
-    nearest = min(nearest, length(p - vec2<f32>(-5.4, 0.1)));
-    return 1.0 - valley_smoothstep(0.35, 1.50, nearest);
-}
-
 fn valley_ground_masks(p: vec2<f32>, wear: f32) -> ValleyGroundMasks {
     let warp = valley_fbm(p * 0.11);
     let fine_n = valley_fbm(p * 0.27);
     let patch_n = valley_fbm(p * 0.82);
-    let patch_b = valley_fbm((p + vec2<f32>(6.0, -4.0)) * 0.82);
 
     var masks: ValleyGroundMasks;
     masks.dark_tache = valley_tache(patch_n, -0.04, 0.07);
@@ -123,22 +101,7 @@ fn valley_ground_masks(p: vec2<f32>, wear: f32) -> ValleyGroundMasks {
     let grass_bite = select(0.0, valley_smoothstep(0.18, 0.46, fine_n) * 0.55, river_dist > 2.35);
     masks.bank = bank * (1.0 - grass_bite);
 
-    let bite = warp * 0.62 + fine_n * 0.42;
-    var worn = valley_lobe(p, vec2<f32>(0.0, 0.0), 3.35, bite);
-    worn = max(worn, valley_lobe(p, vec2<f32>(-4.2, -2.4), 2.25, bite));
-    worn = max(worn, valley_lobe(p, vec2<f32>(4.6, -1.8), 2.25, bite));
-    worn = max(worn, valley_lobe(p, vec2<f32>(1.4, 4.4), 2.25, bite));
-    worn = max(worn, valley_lobe(p, vec2<f32>(-2.6, 2.2), 1.65, bite));
-    worn = max(worn, valley_lobe(p, vec2<f32>(2.8, 2.4), 1.65, bite));
-    worn = max(worn, valley_lobe(p, vec2<f32>(-5.4, 0.1), 1.85, bite));
-    let away_from_bank = valley_smoothstep(3.45, 4.15, river_dist);
-    let grass_in_clearing = valley_tache(patch_b, -0.16, 0.11);
-    let fire_core = 1.0 - valley_smoothstep(1.15, 1.70, length(p));
-    masks.village = worn * away_from_bank * (1.0 - grass_in_clearing * (1.0 - fire_core) * 0.94);
-    masks.earth_stain = valley_tache(valley_fbm((p + vec2<f32>(-1.0, 2.0)) * 0.82), 0.06, 0.12);
-
-    let boosted = min(1.0, wear * (1.0 + 0.90 * valley_fire_wear(p) + 0.20 * valley_door_wear(p)));
-    let ribbon = valley_smoothstep(0.16, 0.28, boosted);
+    let ribbon = valley_smoothstep(0.16, 0.28, wear);
     let path_stain = 0.78 + 0.22 * valley_tache(valley_fbm(p * 0.53), -0.08, 0.15);
     masks.path = ribbon * path_stain;
     return masks;
@@ -150,8 +113,6 @@ fn valley_ground_height(p: vec2<f32>, wear: f32) -> f32 {
     height = height + masks.dark_tache * 0.024;
     height = height + masks.light_tache * (1.0 - masks.dark_tache) * 0.036;
     height = height - masks.bank * 0.018;
-    height = height - masks.village * 0.078;
-    height = height - masks.earth_stain * masks.village * 0.028;
     height = height - masks.path * 0.062;
     return height;
 }
@@ -184,12 +145,6 @@ fn valley_ground_look(world_pos: vec3<f32>, weather_wet: f32, season: vec4<f32>,
     bank_color = mix(bank_color, earth, 0.35 * bank_stain);
     color = mix(color, bank_color, masks.bank);
 
-    let earth_fine = valley_fbm((p + vec2<f32>(-3.0, 4.0)) * 0.27);
-    var earth_color = mix(earth, dirt, 0.10 + 0.16 * earth_fine);
-    earth_color = mix(earth_color, sand, 0.08 * max(earth_fine, 0.0));
-    earth_color = mix(earth_color, dirt, 0.28 * masks.earth_stain);
-    color = mix(color, earth_color, masks.village);
-
     let path_color = mix(earth, dirt, 0.56 + 0.18 * valley_tache(valley_fbm((p + vec2<f32>(1.4, -0.6)) * 0.82), -0.04, 0.14) + 0.08 * valley_fbm((p + vec2<f32>(2.0, -1.0)) * 0.27));
     color = mix(color, path_color, masks.path);
 
@@ -197,7 +152,7 @@ fn valley_ground_look(world_pos: vec3<f32>, weather_wet: f32, season: vec4<f32>,
     color = mix(color, color * vec3<f32>(0.62, 0.68, 0.74), wet);
     // Snow settles and melts in patches, never as one even veil.
     let drift = 0.7 * clamp(0.5 + 0.35 * valley_fbm(p * 0.45) + 0.25 * valley_fbm(p * 1.7), 0.0, 1.0);
-    let snow = 0.78 * valley_smoothstep(drift, drift + 0.30, season.y) * (0.55 + 0.45 * (1.0 - masks.village));
+    let snow = 0.78 * valley_smoothstep(drift, drift + 0.30, season.y);
     color = mix(color, vec3<f32>(0.86, 0.89, 0.92), snow);
 
     let river_water = valley_river_water_height(p);

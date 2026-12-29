@@ -82,4 +82,10 @@ describe('valley selection outline subjects', () => {
       hover: { kind: 'building', id: 'campfire:0' },
     });
   });
+
+  it('maps an animal onto its silhouette', () => {
+    const colony = createSettledColony(1);
+    const { id } = colony.animals[0]!;
+    expect(outlineSubject(colony, { kind: 'animal', id })).toEqual({ kind: 'animal', id });
+  });
 });

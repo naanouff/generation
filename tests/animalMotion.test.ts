@@ -4,6 +4,7 @@ import { archerFacing, hunterSpot } from '../src/gameView/hunterStance';
 import type { AnimalKind } from '../src/game/model/animals';
 import { ANIMAL_URLS } from '../src/mocup/blockout/animalModels';
 import {
+  animalBodyState,
   ANIMAL_BODIES,
   animalClipPose,
   bodyHeight,
@@ -116,5 +117,14 @@ describe('hunter stance', () => {
     // Facing −X puts the left arm (+X of the body) towards +Z.
     expect(facing.x).toBeCloseTo(-5, 5);
     expect(facing.z).toBeCloseTo(0, 5);
+  });
+
+  it('shows where a walking animal goes, and no path once it has arrived', () => {
+    const motion = startMotion({ x: 0, z: 0, yaw: 0, gait: 'graze' });
+    const ground = { y: 0, afloat: false };
+    expect(animalBodyState('a', 'deer', 1, motion, { x: 3, z: 1 }, ground).goal).toEqual({ x: 3, z: 1 });
+    expect(animalBodyState('a', 'deer', 1, motion, { x: 0.1, z: 0 }, ground).goal).toBeNull();
+    const boar = animalBodyState('a', 'boar', 1, motion, { x: 0, z: 0 }, ground);
+    expect(boar.radius).toBeGreaterThan(animalBodyState('a', 'rabbit', 1, motion, { x: 0, z: 0 }, ground).radius);
   });
 });

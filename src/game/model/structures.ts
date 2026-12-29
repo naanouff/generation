@@ -11,6 +11,8 @@ export interface ConstructibleContract {
   readonly buildPoints: number;
   readonly maxCount: number | null;
   readonly footprintRadius: number;
+  /** Pas encore proposé au joueur : une partie commence avec l’essentiel. */
+  readonly locked?: boolean;
 }
 
 export interface HousingContract {
@@ -136,6 +138,7 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
       buildPoints: BALANCE.warehousePoints,
       maxCount: null,
       footprintRadius: 2.6,
+      locked: true,
     },
     storage: {
       acceptedResources: ['wood', 'stone', ...FOOD_IDS],

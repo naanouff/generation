@@ -90,6 +90,7 @@ export function mountGameHud(
   const lastStocks = new Map<string, string>();
   let lastPantry = '';
   let lastSpeed = '';
+  const pausedHint = required<HTMLButtonElement>('#hud-paused');
   let lastDraftActions = '';
 
   inspectClose.addEventListener('click', () => {
@@ -100,6 +101,11 @@ export function mountGameHud(
     button.addEventListener('click', () => {
       onCommand({ type: 'speed', speed: Number(button.dataset.speed) as 0 | 1 | 2 | 4 });
     });
+  });
+
+  pausedHint.addEventListener('click', () => {
+    onCommand({ type: 'togglePause' });
+    pausedHint.blur();
   });
 
   window.addEventListener('keydown', (event) => {
@@ -152,6 +158,7 @@ export function mountGameHud(
         `Garde-manger ${pantryLabel}, soit ${formatQty(view.pantry.rations)} rations : une par adulte et par jour`
       );
 
+      pausedHint.hidden = !view.paused || Boolean(view.activeDilemma || view.report);
       const speedKey = `${view.paused}:${view.speed}`;
       if (speedKey !== lastSpeed) {
         lastSpeed = speedKey;

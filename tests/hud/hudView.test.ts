@@ -27,8 +27,7 @@ describe('hud view projection', () => {
     expect(view.people[0]?.health).toBe(100);
     expect(view.buildings.find((building) => building.kind === 'hut')?.woodCost).toBe(15);
     expect(view.buildings.find((building) => building.kind === 'dryer')?.canBuild).toBe(true);
-    expect(view.buildings.find((building) => building.kind === 'warehouse')?.woodCost).toBe(18);
-    expect(view.buildings.find((building) => building.kind === 'warehouse')?.stoneCost).toBe(8);
+    expect(view.buildings.map((building) => building.kind).sort()).toEqual(['campfire', 'dryer', 'hut', 'well']);
     expect(view.activeDilemma).toBeNull();
     expect(view.report).toBeNull();
   });

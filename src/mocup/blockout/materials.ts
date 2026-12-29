@@ -8,6 +8,7 @@ import {
 import { vec3 } from 'gl-matrix';
 import { draftGhostColor } from '../../gameView/buildPlacement';
 import type { Rgb } from '../palette';
+import { emptyGrassTramplers, type GrassTrampler } from './grassTrample';
 import { createSnowGraph, followSeason, resetSeasonMaterials } from './seasonMaterials';
 
 type MaterialStore = {
@@ -319,12 +320,7 @@ export function createMatteMaterialOptions(
       ...(name === 'ValleyGrass'
         ? {
             windStrength: 0.22,
-            trampler0: [0, 0, 0, 0],
-            trampler1: [0, 0, 0, 0],
-            trampler2: [0, 0, 0, 0],
-            trampler3: [0, 0, 0, 0],
-            trampler4: [0, 0, 0, 0],
-            trampler5: [0, 0, 0, 0],
+            ...Object.fromEntries(emptyGrassTramplers().map((none, index) => [`trampler${index}`, [...none]])),
           }
         : {}),
       ...(name === 'ValleyGround' || name === 'ValleyGrass'
@@ -526,14 +522,11 @@ export function setValleyWaterIce(resourceManager: ResourceManager, share: numbe
 
 export function setValleyGrassTramplers(
   resourceManager: ResourceManager,
-  tramplers: ReadonlyArray<readonly [number, number, number, number]>
+  tramplers: readonly GrassTrampler[]
 ): void {
   const material = cache.get('ValleyGrass');
   if (!material) return;
-  for (let index = 0; index < 6; index += 1) {
-    const trampler = tramplers[index] ?? [0, 0, 0, 0];
-    material.properties.set(`trampler${index}`, [trampler[0], trampler[1], trampler[2], trampler[3]]);
-  }
+  tramplers.forEach((trampler, index) => material.properties.set(`trampler${index}`, [...trampler]));
   resourceManager.updateMaterialUniforms(material);
 }
 

@@ -1,11 +1,13 @@
 import {
   Mesh,
+  RenderableComponent,
   type ResourceManager,
   type Scene,
   type World,
 } from '@naanouff/w3dts-core';
 import { RIVER, RIVER_SPLINE } from '../layout';
 import type { WeatherPrecip } from '../weather';
+import { sampleGroundWear } from './groundWear';
 import { applyMeshVisibility } from './meshVisibility';
 import { setValleyPuddleWaterline, valleyPuddleMaterial } from './materials';
 import { spawnMesh } from './spawn';
@@ -14,10 +16,13 @@ import { valleyGroundHoldsPuddle } from './valleyGroundLook';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 export const RAIN_PUDDLE_COUNT = 14;
+const BANK_PUDDLES = 4;
 export const RAIN_PUDDLE_LIFT = 0.028;
 
 const MIN_GAP = 0.25;
 const BIG_PUDDLE_REACH = 6.5;
+/** Autour du camp, là où les allées et venues mettent la terre à nu. */
+const PATH_REACH = 20;
 /** Un jour de pluie dure une minute à vitesse normale : les flaques se rejoignent vers la fin. */
 const FILL_SECONDS = 50;
 const DRY_SECONDS = 60;
@@ -28,6 +33,8 @@ const FULL_WATERLINE = 0.27;
 /** En dessous, ni eau ni boue, même au plus haut. */
 const DRIEST_HOLD = 0.08;
 const STEEPEST_SITE = 0.3;
+/** Un point et ceux qui l’entourent, à deux mailles de flaque. */
+const SURROUNDINGS = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, 1], [1, -1], [-1, -1]] as const;
 
 export type RainPuddleSite = {
   x: number;
@@ -39,6 +46,8 @@ export type RainPuddleSite = {
 export type RainPuddleHandle = {
   setWeather: (precip: WeatherPrecip) => void;
   update: (seconds: number) => void;
+  /** Assèche tout d’un coup, pour une nouvelle partie. */
+  dry: () => void;
 };
 
 export function rainPuddlesVisible(precip: WeatherPrecip): boolean {
@@ -46,22 +55,32 @@ export function rainPuddlesVisible(precip: WeatherPrecip): boolean {
 }
 
 export function collectRainPuddleSites(): RainPuddleSite[] {
-  const ranked = puddleCandidates()
+  const banks = ranked(bankCandidates());
+  const paths = ranked(pathCandidates());
+  const picked: RainPuddleSite[] = [];
+  pickSites(picked, banks, BANK_PUDDLES);
+  pickSites(picked, paths, RAIN_PUDDLE_COUNT);
+  pickSites(picked, banks, RAIN_PUDDLE_COUNT);
+  return picked;
+}
+
+function ranked(sites: RainPuddleSite[]): RainPuddleSite[] {
+  return sites
     .filter((site) => valleyGroundHoldsPuddle(site.x, site.z) && unevenness(site) < STEEPEST_SITE)
     .sort((a, b) => hash(a.x, a.z) - hash(b.x, b.z));
+}
 
-  const picked: RainPuddleSite[] = [];
+function pickSites(picked: RainPuddleSite[], sites: readonly RainPuddleSite[], limit: number): void {
   const free = (site: RainPuddleSite): boolean =>
     picked.every((other) => Math.hypot(site.x - other.x, site.z - other.z) >= (site.radius + other.radius) * 0.8 + MIN_GAP);
-  for (const site of ranked) {
-    if (picked.length >= RAIN_PUDDLE_COUNT) break;
+  for (const site of sites) {
+    if (picked.length >= limit) break;
     if (!free(site)) continue;
     picked.push(site);
     // Les flaques naissent par paires : une longue pluie réunit les deux.
-    const twin = nearest(site, ranked.filter(free));
-    if (twin && picked.length < RAIN_PUDDLE_COUNT) picked.push(twin);
+    const twin = nearest(site, sites.filter(free));
+    if (twin && picked.length < limit) picked.push(twin);
   }
-  return picked;
 }
 
 export function spawnRainPuddles(
@@ -81,18 +100,35 @@ export function spawnRainPuddles(
   );
   applyMeshVisibility(world, node, false);
 
+  /** Les flaques suivent les chemins du moment : la nappe est refaite quand la pluie commence. */
+  const layPuddles = (): void => {
+    const renderable = world.getComponent(node.entityId, RenderableComponent);
+    if (!renderable) return;
+    const dried = renderable.mesh;
+    const sheet = createPuddleSheet(field);
+    resourceManager.uploadMesh(sheet);
+    renderable.mesh = sheet;
+    resourceManager.releaseMeshGpuBuffers(dried);
+  };
+
   let precip: WeatherPrecip = 'none';
   let level = 0;
+  const fillTo = (next: number): void => {
+    if (next === level) return;
+    if (level === 0) layPuddles();
+    if (level === 0 || next === 0) applyMeshVisibility(world, node, next > 0, false);
+    level = next;
+    setValleyPuddleWaterline(resourceManager, puddleWaterline(level));
+  };
   return {
     setWeather(next: WeatherPrecip) {
       precip = next;
     },
     update(seconds: number) {
-      const next = puddleLevel(level, precip, seconds);
-      if (next === level) return;
-      if (level === 0 || next === 0) applyMeshVisibility(world, node, next > 0, false);
-      level = next;
-      setValleyPuddleWaterline(resourceManager, puddleWaterline(level));
+      fillTo(puddleLevel(level, precip, seconds));
+    },
+    dry() {
+      fillTo(0);
     },
   };
 }
@@ -110,15 +146,29 @@ export function createPuddleSheet(field: ValleyHeightfield): Mesh {
   const holds = new Map<string, number>();
   const known = new Map<string, number>();
 
+  const bare = new Map<string, boolean>();
+  const isBare = (col: number, row: number): boolean => {
+    const key = `${col},${row}`;
+    let known = bare.get(key);
+    if (known === undefined) {
+      known = valleyGroundHoldsPuddle(field.originX + col * step, field.originZ + row * step);
+      bare.set(key, known);
+    }
+    return known;
+  };
   const holdAt = (col: number, row: number): number => {
     const key = `${col},${row}`;
     let hold = holds.get(key);
     if (hold === undefined) {
       hold = puddleHold(field, sites, field.originX + col * step, field.originZ + row * step);
+      if (hold > 0) hold *= bareShare(col, row);
       holds.set(key, hold);
     }
     return hold;
   };
+  /** Part de terre nue autour du point : l’eau s’arrête en douceur au bord de l’herbe et des ouvrages. */
+  const bareShare = (col: number, row: number): number =>
+    SURROUNDINGS.filter(([right, down]) => isBare(col + right, row + down)).length / SURROUNDINGS.length;
   const vertexAt = (col: number, row: number): number => {
     const key = `${col},${row}`;
     const existing = known.get(key);
@@ -161,17 +211,7 @@ function puddleHold(field: ValleyHeightfield, sites: readonly RainPuddleSite[], 
     const climb = Math.abs(sampleValleyHeight(field, x, z) - sampleValleyHeight(field, site.x, site.z));
     dry *= 1 - Math.exp(-1.2 * (along * along + across * across) - climb * 5);
   }
-  return dry === 1 ? 0 : (1 - dry) * bareShare(x, z);
-}
-
-/** Part de terre nue autour du point : l’eau s’arrête en douceur au bord de l’herbe, du feu et des huttes. */
-function bareShare(x: number, z: number): number {
-  let bare = valleyGroundHoldsPuddle(x, z) ? 1 : 0;
-  for (let index = 0; index < 8; index += 1) {
-    const angle = (index / 8) * Math.PI * 2;
-    if (valleyGroundHoldsPuddle(x + Math.cos(angle) * 0.3, z + Math.sin(angle) * 0.3)) bare += 1;
-  }
-  return bare / 9;
+  return 1 - dry < DRIEST_HOLD ? 0 : 1 - dry;
 }
 
 /** Hauteur du triangle affiché, là où l’interpolation du terrain s’en écarte au milieu des mailles. */
@@ -206,14 +246,19 @@ function cellsAround(sites: readonly RainPuddleSite[], field: ValleyHeightfield,
   return [...cells.values()];
 }
 
-function puddleCandidates(): RainPuddleSite[] {
+function pathCandidates(): RainPuddleSite[] {
   const sites: RainPuddleSite[] = [];
 
-  for (let z = -7.2; z <= 7.2; z += 0.48) {
-    for (let x = -7.2; x <= 7.2; x += 0.48) {
-      sites.push(makeSite(x, z));
+  for (let z = -PATH_REACH; z <= PATH_REACH; z += 0.48) {
+    for (let x = -PATH_REACH; x <= PATH_REACH; x += 0.48) {
+      if (sampleGroundWear(x, z) > 0) sites.push(makeSite(x, z));
     }
   }
+  return sites;
+}
+
+function bankCandidates(): RainPuddleSite[] {
+  const sites: RainPuddleSite[] = [];
 
   for (let i = 0; i < RIVER_SPLINE.length - 1; i += 1) {
     const a = RIVER_SPLINE[i];

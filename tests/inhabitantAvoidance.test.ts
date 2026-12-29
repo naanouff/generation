@@ -74,10 +74,10 @@ describe('inhabitant avoidance', () => {
     const mesh = campMesh();
     const walkable: InhabitantWalkable = (x, z) => mesh.findTriangleContainingXZ(x, z) >= 0;
     const starts: Array<{ x: number; z: number; dest: [number, number, number] }> = [
-      { x: 2.64, z: 1.25, dest: [-0.17, 0, 10.58] },
+      { x: 2.45, z: 1.0, dest: [-0.17, 0, 10.58] },
       { x: 1.58, z: 1.5, dest: [8.5, 0, -3.1] },
       { x: 3.55, z: 1, dest: [5.83, 0, -7.17] },
-      { x: 2.5, z: 0.4, dest: [4.83, 0, 4.58] },
+      { x: 2.5, z: 0.4, dest: [4.83, 0, 5.4] },
       { x: 1.7, z: 0.52, dest: [-0.67, 0, 10.83] },
     ];
     const walkers: Walker[] = starts.map((start) => {

@@ -2328,3 +2328,17 @@ Décisions :
 - `pnpm check` vérifie que les shaders correspondent au moteur installé.
 
 Détail : [mocup/moteur.md](mocup/moteur.md).
+
+## 2026-12-29 — Finition de l’étape 2
+
+Remarques de l’auteur : animaux sans sélection, ni repères, ni effet sur l’herbe et le sol ; écran de chargement et départ en pause ; réserves à mieux représenter ; vallée sans décor au départ ; quatre ouvrages à construire ; feu qui scintille.
+
+Décisions :
+
+- Les animaux passent par les mêmes outils que les habitants, avec une trace plafonnée bien plus bas.
+- Une réserve montre ses pièces, au lieu d’un modèle qui grossit.
+- « Sans décor » retire la terre nue de l’ancien camp et garde la nature.
+- L’entrepôt est verrouillé, pas supprimé.
+- Rejouer repart d’un sol vierge.
+
+Détail : [gameplay/finition-etape-2.md](gameplay/finition-etape-2.md).

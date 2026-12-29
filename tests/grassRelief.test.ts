@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { resetGroundWear, stampGroundWearSegment } from '../src/mocup/blockout/groundWear';
+import { resetGroundWear, setGrassFreeSpots, stampGroundWearSegment } from '../src/mocup/blockout/groundWear';
 import { grassReliefHeight } from '../src/mocup/blockout/grassRelief';
 import { sampleValleyGroundLook } from '../src/mocup/blockout/valleyGroundLook';
 
@@ -32,8 +32,7 @@ describe('valley grass relief', () => {
     expect(darkest.height).toBeGreaterThan(lightest.height);
   });
 
-  it('keeps grass off the village earth, the river and a worn passage', () => {
-    expect(grassReliefHeight(0, 0)).toBe(0);
+  it('keeps grass off the river and a worn passage', () => {
     expect(grassReliefHeight(-9, 0)).toBe(0);
     expect(grassReliefHeight(12, 8)).toBeGreaterThan(0);
 
@@ -48,13 +47,14 @@ describe('valley grass relief', () => {
     expect(grassReliefHeight(-9 - 2.7, 0)).toBe(0);
   });
 
-  it('keeps grass out of the village clearing, including grass taches in the earth', () => {
-    expect(grassReliefHeight(0, -6)).toBe(0);
-    expect(grassReliefHeight(-4.2, -2.4)).toBe(0);
-    expect(grassReliefHeight(1.4, 4.4)).toBe(0);
+  it('clears the grass under a building, and only there', () => {
+    expect(grassReliefHeight(0, 0)).toBeGreaterThan(0);
+    setGrassFreeSpots([{ x: 0, z: 0, radius: 0.75 }]);
+    expect(grassReliefHeight(0, 0)).toBe(0);
+    expect(grassReliefHeight(1.4, 4.4)).toBeGreaterThan(0);
   });
 
-  it('keeps grass off dirt even when the village floor is mottled', () => {
+  it('keeps grass off dirt wherever the ground shows it', () => {
     for (const [x, z] of [
       [-1.6, -1.4],
       [1.8, -1.2],

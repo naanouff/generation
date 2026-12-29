@@ -121,6 +121,66 @@
       ],
       "name": "Trampler 5"
     },
+    "trampler6": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 6"
+    },
+    "trampler7": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 7"
+    },
+    "trampler8": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 8"
+    },
+    "trampler9": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 9"
+    },
+    "trampler10": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 10"
+    },
+    "trampler11": {
+      "type": "vec4f",
+      "defaultValue": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "Trampler 11"
+    },
     "season": {
       "type": "vec4f",
       "defaultValue": [
@@ -1074,6 +1134,102 @@
       ]
     },
     {
+      "id": "trampler6",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler6"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler7",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler7"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler8",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler8"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler9",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler9"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler10",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler10"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
+      "id": "trampler11",
+      "type": "Property",
+      "stage": "common",
+      "data": {
+        "propertyName": "trampler11"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "vec4f"
+        }
+      ]
+    },
+    {
       "id": "trample_fn",
       "type": "CustomFunction",
       "stage": "vertex",
@@ -1119,6 +1275,36 @@
         {
           "id": "t5",
           "name": "T5",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t6",
+          "name": "T6",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t7",
+          "name": "T7",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t8",
+          "name": "T8",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t9",
+          "name": "T9",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t10",
+          "name": "T10",
+          "dataType": "vec4f"
+        },
+        {
+          "id": "t11",
+          "name": "T11",
           "dataType": "vec4f"
         }
       ],
@@ -2338,6 +2524,42 @@
       "fromSocketId": "out",
       "toNodeId": "trample_fn",
       "toSocketId": "t5"
+    },
+    {
+      "fromNodeId": "trampler6",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t6"
+    },
+    {
+      "fromNodeId": "trampler7",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t7"
+    },
+    {
+      "fromNodeId": "trampler8",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t8"
+    },
+    {
+      "fromNodeId": "trampler9",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t9"
+    },
+    {
+      "fromNodeId": "trampler10",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t10"
+    },
+    {
+      "fromNodeId": "trampler11",
+      "fromSocketId": "out",
+      "toNodeId": "trample_fn",
+      "toSocketId": "t11"
     },
     {
       "fromNodeId": "trample_fn",

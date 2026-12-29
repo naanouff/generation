@@ -4,7 +4,6 @@ import {
   fireOf,
   standingCount,
   standingHousing,
-  stocksOf,
   type Colony,
   type Job,
   type Person,
@@ -12,7 +11,6 @@ import {
 import { hutIndexOf, hutSlotOf, jobPlace, rallyPoint } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
 import { ANIMAL_DEFS, type AnimalKind } from '../game/model/animals';
-import { rationsIn } from '../game/model/resources';
 import { structureDef } from '../game/model/structures';
 import { selectHarvestTarget } from '../game/systems/harvesting';
 import { selectPrey } from '../game/systems/hunting';
@@ -48,14 +46,13 @@ export type PersonView = {
   health: number;
 };
 
-export type AnimalView = AnimalPose & { id: string; kind: AnimalKind };
+/** `goal` est la halte où la bête se rend, ou celle où elle broute déjà. */
+export type AnimalView = AnimalPose & { id: string; kind: AnimalKind; goal: { x: number; z: number } };
 
 export type ColonyView = {
   animals: AnimalView[];
   hour: number;
   weather: WeatherView;
-  woodScale: number;
-  foodScale: number;
   hutCount: number;
   fire: { x: number; z: number } | null;
   rally: { x: number; z: number };
@@ -67,7 +64,6 @@ export type ColonyView = {
 
 export function colonyView(colony: Colony): ColonyView {
   const work = isWorkHour(colony.hour) && colony.outcome === 'playing';
-  const stocks = stocksOf(colony);
   const sites = colony.structures
     .filter((structure) => structure.state === 'site')
     .map((structure) => {
@@ -84,12 +80,10 @@ export function colonyView(colony: Colony): ColonyView {
   return {
     animals: colony.animals.flatMap((animal) => {
       const pose = animalPose(colony, animal);
-      return pose ? [{ id: animal.id, kind: animal.kind, ...pose }] : [];
+      return pose ? [{ id: animal.id, kind: animal.kind, ...pose, goal: animalStop(colony, animal) }] : [];
     }),
     hour: colony.hour,
     weather: weatherFor(colony),
-    woodScale: stockScale(stocks.wood, 25),
-    foodScale: stockScale(rationsIn(stocks), 20),
     hutCount: standingCount(colony, 'hut'),
     fire: fireLitOf(colony) ? fireOf(colony)!.position : null,
     rally: rallyPoint(colony),
@@ -183,8 +177,4 @@ function weatherFor(colony: Colony): WeatherView {
   if (season === 'winter') return lastDay || brightSpell ? 'clear' : 'snow';
   if (season === 'autumn') return lastDay ? 'fog' : brightSpell ? 'clear' : 'rain';
   return lastDay ? 'fog' : 'clear';
-}
-
-function stockScale(amount: number, start: number): number {
-  return 0.35 + 0.65 * Math.min(1.6, amount / start);
 }

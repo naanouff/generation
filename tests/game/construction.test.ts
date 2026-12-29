@@ -109,17 +109,17 @@ describe('camp construction', () => {
     expect(cancelled.structures.filter((structure) => structure.id === 'hut:0' || structure.id === 'hut:1')).toHaveLength(2);
   });
 
-  it('cancels a warehouse site and refunds both wood and stone', () => {
+  it('cancels a well site and refunds both wood and stone', () => {
     setPlacementTerrain(flatBank);
-    let colony = withStocks(createSettledColony(1), { wood: 25, stone: 8, vegetable: 20, dried: 0 });
-    colony = startConstruction(colony, 'warehouse', { x: -6.5, z: -9, yaw: 0 });
-    expect(stocksOf(colony).wood).toBe(7);
+    let colony = withStocks(createSettledColony(1), { wood: 25, stone: 12, vegetable: 20, dried: 0 });
+    colony = startConstruction(colony, 'well', { x: -6.5, z: -9, yaw: 0 });
+    expect(stocksOf(colony).wood).toBeLessThan(25);
     expect(stocksOf(colony).stone).toBe(0);
 
     colony = cancelConstruction(colony);
-    expect(colony.structures.some((structure) => structure.kind === 'warehouse')).toBe(false);
+    expect(colony.structures.some((structure) => structure.kind === 'well')).toBe(false);
     expect(stocksOf(colony).wood).toBe(25);
-    expect(stocksOf(colony).stone).toBe(8);
+    expect(stocksOf(colony).stone).toBe(12);
   });
 
   it('assigns a collision-free hut id after a later site is cancelled and another hut is started', () => {

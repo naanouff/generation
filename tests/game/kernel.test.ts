@@ -4,7 +4,7 @@ import { assignJob, stocksOf, withStocks } from '../../src/game/colony';
 import { dispatchCommand, stepGame } from '../../src/game/kernel/runner';
 import { startConstruction } from '../../src/game/construction';
 import { setPlacementTerrain } from '../../src/game/systems/placement';
-import { tickGame } from '../../src/game/step';
+import { applyCommand, openColony, tickGame } from '../../src/game/step';
 import { createSettledColony, createSettledGame } from '../support/settledCamp';
 
 describe('simulation kernel', () => {
@@ -58,6 +58,14 @@ describe('simulation kernel', () => {
 
     expect(restarted.seed).not.toBe(colony.seed);
     expect(restarted.day).toBe(colony.day);
+  });
+
+  it('opens a game in pause, and a restart too, until the player starts the time', () => {
+    const opened = openColony(7);
+    expect(opened.paused).toBe(true);
+    expect(tickGame(opened, 5).hour).toBe(opened.hour);
+    expect(tickGame(applyCommand(opened, { type: 'togglePause' }), 5).hour).toBeGreaterThan(opened.hour);
+    expect(dispatchCommand(opened, { type: 'restart' }).colony.paused).toBe(true);
   });
 
   it('replays the same seed when restart is given that seed', () => {

@@ -1,5 +1,4 @@
 import { TransformComponent, type World } from '@naanouff/w3dts-core';
-import type { SceneNode } from '@naanouff/w3dts-core';
 import type { ColonyView } from './colonyView';
 import type { GroundPoint } from './jobPosts';
 import { hutDoorFromHome, hutDoorPoint, nightStay, sleepSpot } from './hutStay';
@@ -17,8 +16,6 @@ export type ValleyPresentationHandles = {
   world: World;
   field: ValleyHeightfield;
   inhabitantEntities: readonly number[];
-  wood: { node: SceneNode; scale: number };
-  food: { node: SceneNode; scale: number };
   ghost: {
     setSites: (sites: ColonyView['sites']) => void;
     setDraft: (
@@ -36,8 +33,6 @@ export function applyValleyPresentation(
   handles: ValleyPresentationHandles,
   view: ColonyView
 ): { drives: Map<number, InhabitantDrive>; visible: boolean[] } {
-  scaleProp(handles.world, handles.wood, view.woodScale);
-  scaleProp(handles.world, handles.food, view.foodScale);
   handles.ghost.setSites(view.sites);
   handles.ghost.setDraft(handles.draft ?? null, handles.field);
 
@@ -206,20 +201,6 @@ function nextSpot(
   const slot = taken.get(key) ?? 0;
   taken.set(key, slot + 1);
   return spotAt(place.x, place.z, slot);
-}
-
-function scaleProp(
-  world: World,
-  prop: { node: SceneNode; scale: number },
-  factor: number
-): void {
-  const transform = world.getComponent(prop.node.entityId, TransformComponent);
-  if (!transform) return;
-  const scale = prop.scale * factor;
-  transform.scale[0] = scale;
-  transform.scale[1] = scale;
-  transform.scale[2] = scale;
-  transform.updateLocalTransform();
 }
 
 function setEntityVisible(world: World, entity: number, visible: boolean, scale: number): void {

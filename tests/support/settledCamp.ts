@@ -41,7 +41,7 @@ function settled(colony: Colony): Colony {
 export const SETTLED_SPOTS = [
   { x: 1.1, z: 1.0 },
   { x: -1.7, z: 0.95 },
-  { x: 2.15, z: 1.45 },
+  { x: 2.05, z: 1.15 },
   { x: -2.7, z: 0.45 },
   { x: 1.6, z: -1.1 },
   { x: 1.75, z: -1.55 },

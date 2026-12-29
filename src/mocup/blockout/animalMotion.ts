@@ -22,13 +22,41 @@ type AnimalBody = {
   waterline?: number;
   /** Rayon du corps à la surface de l’eau. */
   floatRadius?: number;
+  /** Ce que la bête voit : portée en mètres et demi-angle en degrés. */
+  sight: { range: number; halfFovDeg: number };
+  tread: AnimalTread;
+};
+
+/** L’empreinte d’une bête dans l’herbe et sur le sol, toujours plus légère que celle d’un humain. */
+export type AnimalTread = {
+  /** Rayon où l’herbe s’écarte, et sa force de 0 à 1. */
+  grassRadius: number;
+  grassPress: number;
+  /** Largeur de la trace, usure par mètre et usure que la bête ne dépasse jamais. */
+  trail: { radius: number; perMeter: number; ceiling: number };
 };
 
 export const ANIMAL_BODIES: Record<AnimalKind, AnimalBody> = {
-  rabbit: { scale: 0.3, foot: 0.952, halfWidth: 0.25, halfLength: 0.5, walkStride: 0.5, runStride: 0.74, walkTop: 0.24, topSpeed: 1.8, mealSeconds: 3.2 },
-  duck: { scale: 0.27, foot: 0.951, halfWidth: 0.38, halfLength: 0.4, walkStride: 0.54, runStride: 0.95, walkTop: 0.4, topSpeed: 1.1, mealSeconds: 3.5, waterline: 0.4, floatRadius: 0.62 },
-  deer: { scale: 0.66, foot: 0.951, halfWidth: 0.26, halfLength: 0.6, walkStride: 0.47, runStride: 1.16, walkTop: 0.65, topSpeed: 2.6, mealSeconds: 4 },
-  boar: { scale: 0.7, foot: 0.657, halfWidth: 0.4, halfLength: 0.7, walkStride: 0.35, runStride: 0.9, walkTop: 0.5, topSpeed: 2.2, mealSeconds: 3.65 },
+  rabbit: {
+    scale: 0.3, foot: 0.952, halfWidth: 0.25, halfLength: 0.5, walkStride: 0.5, runStride: 0.74, walkTop: 0.24, topSpeed: 1.8, mealSeconds: 3.2,
+    sight: { range: 5, halfFovDeg: 85 },
+    tread: { grassRadius: 0.55, grassPress: 0.6, trail: { radius: 0.4, perMeter: 0.24, ceiling: 0.14 } },
+  },
+  duck: {
+    scale: 0.27, foot: 0.951, halfWidth: 0.38, halfLength: 0.4, walkStride: 0.54, runStride: 0.95, walkTop: 0.4, topSpeed: 1.1, mealSeconds: 3.5, waterline: 0.4, floatRadius: 0.62,
+    sight: { range: 5, halfFovDeg: 80 },
+    tread: { grassRadius: 0.5, grassPress: 0.6, trail: { radius: 0.4, perMeter: 0.24, ceiling: 0.14 } },
+  },
+  deer: {
+    scale: 0.66, foot: 0.951, halfWidth: 0.26, halfLength: 0.6, walkStride: 0.47, runStride: 1.16, walkTop: 0.65, topSpeed: 2.6, mealSeconds: 4,
+    sight: { range: 9, halfFovDeg: 80 },
+    tread: { grassRadius: 0.95, grassPress: 0.8, trail: { radius: 0.5, perMeter: 0.32, ceiling: 0.2 } },
+  },
+  boar: {
+    scale: 0.7, foot: 0.657, halfWidth: 0.4, halfLength: 0.7, walkStride: 0.35, runStride: 0.9, walkTop: 0.5, topSpeed: 2.2, mealSeconds: 3.65,
+    sight: { range: 6, halfFovDeg: 65 },
+    tread: { grassRadius: 1.05, grassPress: 0.9, trail: { radius: 0.55, perMeter: 0.38, ceiling: 0.25 } },
+  },
 };
 
 const TELEPORT_METERS = 14;
@@ -177,6 +205,46 @@ export function bodyHeight(
   if (waterline === undefined || waterY === null) return { y: standing, afloat: false };
   const floating = waterY + Math.cos(motion.roll) * waterline * scale * size;
   return floating > standing ? { y: floating, afloat: true } : { y: standing, afloat: false };
+}
+
+/** Une bête telle que la voient la sélection, l’herbe, le sol et les repères de mise au point. */
+export type AnimalBodyState = {
+  id: string;
+  kind: AnimalKind;
+  x: number;
+  /** Sous les pattes, ou à la surface de l’eau. */
+  y: number;
+  z: number;
+  yaw: number;
+  radius: number;
+  height: number;
+  afloat: boolean;
+  /** Où elle se rend, ou null une fois arrivée. */
+  goal: { x: number; z: number } | null;
+};
+
+export function animalBodyState(
+  id: string,
+  kind: AnimalKind,
+  size: number,
+  motion: AnimalMotion,
+  goal: { x: number; z: number },
+  { y, afloat }: { y: number; afloat: boolean }
+): AnimalBodyState {
+  const { scale, foot, halfLength } = ANIMAL_BODIES[kind];
+  const walking = motion.act !== 'down' && Math.hypot(goal.x - motion.x, goal.z - motion.z) > LEAVING_METERS;
+  return {
+    id,
+    kind,
+    x: motion.x,
+    y,
+    z: motion.z,
+    yaw: motion.yaw,
+    radius: halfLength * scale * size,
+    height: 2 * foot * scale * size,
+    afloat,
+    goal: walking ? { x: goal.x, z: goal.z } : null,
+  };
 }
 
 /** Les rides d’un nageur : autour de lui au repos, derrière lui quand il avance. */

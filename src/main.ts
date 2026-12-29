@@ -4,7 +4,7 @@ import { createParticleSystem } from '@naanouff/w3dts-particles';
 import { installInhabitantLook } from './mocup/blockout/inhabitantLook';
 import { ValleyProject } from './mocup/ValleyProject';
 import { mountAtelierPanel } from './mocup/atelierPanel';
-import { createGame, dispatchCommand, stepGame, type GameCommand } from './game/step';
+import { createGame, dispatchCommand, openColony, stepGame, type GameCommand } from './game/step';
 import { createJournal } from './gameView/journal';
 import { colonyView } from './gameView/colonyView';
 import { selectAgentMarks } from './gameView/agentMarks';
@@ -15,8 +15,11 @@ import { paintAgentMarks } from './hud/agentMarksHud';
 import { bindGameHudEvents, mountGameHud } from './hud/gameHud';
 import { mountStatsPanel } from './hud/statsPanel';
 import { mountJournalPanel } from './hud/journalPanel';
+import { mountLoadingScreen } from './hud/loadingScreen';
 import { mountTooltip } from './hud/tooltip';
 import { paintIcons } from './hud/icons';
+import { prefetchCampModels } from './mocup/blockout/modelPrefetch';
+import { createWarmup, type Warmup } from './mocup/warmup';
 import {
   loadMockupSettings,
   saveMockupSettings,
@@ -31,6 +34,10 @@ const emptyLoader: IModelLoaderService = {
   },
 };
 
+/** Les modèles font l’essentiel de l’attente ; le reste est la mise en place de la vallée. */
+const MODELS_SHARE = 0.7;
+const SCENE_SHARE = 0.9;
+
 async function boot(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>('#viewport');
   const status = document.querySelector<HTMLElement>('#status');
@@ -38,12 +45,18 @@ async function boot(): Promise<void> {
   if (!canvas || !status || !debug) return;
 
   if (!isWebGpuAvailable()) {
+    document.querySelector<HTMLElement>('#loading')?.setAttribute('hidden', '');
     status.hidden = false;
     status.textContent = WEBGPU_MISSING_MESSAGE;
     canvas.hidden = true;
     debug.hidden = true;
     return;
   }
+
+  const loading = mountLoadingScreen();
+  const modelsReady = prefetchCampModels((share) => loading.progress(share * MODELS_SHARE));
+  // Une panne de réseau se signale plus bas, à l’attente des modèles.
+  modelsReady.catch(() => undefined);
 
   const logger = new Logger();
   await GPUManager.initialize(logger);
@@ -54,6 +67,7 @@ async function boot(): Promise<void> {
     .build();
   const project = new ValleyProject();
   engine.director.register(project);
+  await modelsReady;
   await engine.start('ValleyProject');
   engine.scheduler.prependSystems(project.createNavSystems(engine));
   installInhabitantLook(
@@ -123,13 +137,21 @@ async function boot(): Promise<void> {
 
   panel.sync(settings, project);
 
-  let colony = createGame(Date.now() >>> 0);
+  loading.progress(SCENE_SHARE);
+
+  let colony = openColony(Date.now() >>> 0);
+  let warmup: Warmup | null = createWarmup();
   let journal = createJournal(colony);
   const dispatch = (command: GameCommand): void => {
+    if (warmup) return;
     const before = colony;
     colony = dispatchCommand(before, command).colony;
-    if (command.type === 'restart') journal = createJournal(colony);
-    else journal.recordCommand(command, before, colony);
+    if (command.type === 'restart') {
+      journal = createJournal(colony);
+      project.freshenGround();
+      warmup = createWarmup();
+      loading.show();
+    } else journal.recordCommand(command, before, colony);
   };
   let selected: SelectionTarget | null = null;
   let hovered: SelectionTarget | null = null;
@@ -183,6 +205,18 @@ async function boot(): Promise<void> {
   let lastTick = performance.now();
   const follow = (): void => {
     const now = performance.now();
+    if (warmup) {
+      const seconds = (now - lastTick) / 1000;
+      lastTick = now;
+      // Derrière le rideau la scène tourne sans que la partie avance : chacun y prend sa pose avant la pause.
+      project.followColony({ ...colony, paused: false });
+      if (warmup.tick(project.isSceneSettled(), seconds)) {
+        warmup = null;
+        loading.hide();
+      }
+      requestAnimationFrame(follow);
+      return;
+    }
     const step = stepGame(colony, Math.min(0.1, (now - lastTick) / 1000));
     journal.recordStep(colony, step.colony, step.events);
     colony = step.colony;
@@ -409,6 +443,7 @@ function bindValleySelection(
 void boot().catch((error: unknown) => {
   const status = document.querySelector<HTMLElement>('#status');
   if (!status) return;
+  document.querySelector<HTMLElement>('#loading')?.setAttribute('hidden', '');
   status.hidden = false;
   status.textContent = error instanceof Error ? error.message : 'La maquette n’a pas pu démarrer.';
 });

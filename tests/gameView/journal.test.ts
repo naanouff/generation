@@ -17,11 +17,11 @@ describe('game journal', () => {
     const run = start(1);
     order(run, { type: 'assign', job: 'wood', delta: 1 });
     order(run, { type: 'build', kind: 'campfire', x: 5, z: 8, yaw: 0 });
-    order(run, { type: 'build', kind: 'warehouse', x: -5, z: 8, yaw: 0 });
+    order(run, { type: 'build', kind: 'well', x: -5, z: 8, yaw: 0 });
     const texts = run.journal.entries.map((entry) => entry.text);
     expect(texts).toContain('Bois : 0 → 1 (Awa)');
     expect(texts.some((text) => text.startsWith('Chantier ouvert : Feu de camp'))).toBe(true);
-    expect(texts.some((text) => text.startsWith('Refusé : Entrepôt') && text.includes('pierre'))).toBe(true);
+    expect(texts.some((text) => text.startsWith('Refusé : Puits') && text.includes('pierre'))).toBe(true);
   });
 
   it('settles each day with what every source gave and every need took', () => {

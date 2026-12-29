@@ -8,6 +8,21 @@
   </head>
   <body class="bg-sky text-ink">
     <canvas id="viewport"></canvas>
+    <div id="loading" class="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-6 bg-parchment p-6 text-ink">
+      <img src="/brand/tison-mark.svg" alt="" width="112" class="w-28" />
+      <p class="m-0 text-3xl font-bold">Tison</p>
+      <div
+        class="h-1.5 w-[min(17.5rem,70vw)] overflow-hidden rounded-full bg-ink/15"
+        role="progressbar"
+        aria-label="Chargement"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <div id="loading-bar" class="h-full rounded-full bg-use transition-[width] duration-300" style="width: 0%"></div>
+      </div>
+      <p class="m-0 text-sm">La vallée se prépare…</p>
+    </div>
     <div id="game-hud" hidden class="pointer-events-none fixed inset-0 z-10 flex flex-col gap-3 p-4">
       <header
         id="hud-top"
@@ -224,7 +239,7 @@
               <input id="debug-navmesh" type="checkbox" class="hud-check" />
             </label>
             <label class="flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1.5"><i data-lucide="eye" class="size-4 shrink-0" aria-hidden="true"></i>Vision des habitants</span>
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="eye" class="size-4 shrink-0" aria-hidden="true"></i>Champ de vision</span>
               <input id="debug-vision" type="checkbox" class="hud-check" />
             </label>
             <label class="flex items-center justify-between gap-2">
@@ -279,6 +294,15 @@
           <div id="hud-build" class="flex flex-wrap gap-1.5"></div>
         </section>
       </footer>
+      <button
+        id="hud-paused"
+        type="button"
+        hidden
+        class="hud-btn pointer-events-auto fixed top-20 left-1/2 z-20 -translate-x-1/2 gap-2 px-4 text-sm shadow-lg"
+      >
+        <i data-lucide="play" class="size-4" aria-hidden="true"></i>
+        En pause · Espace pour lancer le temps
+      </button>
       <div
         id="hud-event"
         hidden

@@ -33,6 +33,7 @@ export const CAMP = {
   woodStock: { x: -2.6, z: 2.2 },
   foodStock: { x: 2.8, z: 2.4 },
   stoneStock: { x: 0.2, z: 3.4 },
+  waterStock: { x: 4.9, z: 3.6 },
   inhabitants: [
     { role: 'firekeeper', body: 'corps-f-adulte', x: 1.1, z: 1.0, yaw: 3.4, cloth: [0.72, 0.38, 0.22] },
     { role: 'hunter', body: 'corps-h-adulte', x: -2.9, z: -0.05, yaw: 1.2, cloth: [0.42, 0.5, 0.28] },

@@ -1,10 +1,11 @@
-import { CAMP, RIVER } from '../layout';
+import { RIVER } from '../layout';
 import { PALETTE, type Rgb } from '../palette';
-import { groundWearBlocksGrass, sampleGroundWear } from './groundWear';
+import { groundWearBlocksGrass, onGrassFreeSpot, sampleGroundWear } from './groundWear';
 import { sampleRiverHit, sampleRiverWaterHeight } from './valleyElevation';
 
+/** Usure en dessous de laquelle l’herbe cache encore la terre. */
+const FAINTEST_PATH = 0.16;
 const LIGHT_GRASS: Rgb = [0.40, 0.50, 0.16];
-const RIVER_LANDING = { x: -5.4, z: 0.1 };
 
 export function sampleValleyGroundLook(x: number, z: number): Rgb {
   const masks = valleyGroundMasks(x, z);
@@ -22,12 +23,6 @@ export function sampleValleyGroundLook(x: number, z: number): Rgb {
   );
   bankColor = mix(bankColor, PALETTE.earth, 0.35 * bankStain);
   color = mix(color, bankColor, masks.bank);
-
-  const earthFine = valleyFbm((x - 3) * 0.27, (z + 4) * 0.27);
-  let earthColor = mix(PALETTE.earth, PALETTE.dirt, 0.10 + 0.16 * earthFine);
-  earthColor = mix(earthColor, PALETTE.sand, 0.08 * Math.max(earthFine, 0));
-  earthColor = mix(earthColor, PALETTE.dirt, 0.28 * masks.earthStain);
-  color = mix(color, earthColor, masks.village);
 
   const pathColor = mix(
     PALETTE.earth,
@@ -60,52 +55,35 @@ function valleyWetEarth(x: number, y: number, z: number): number {
 export function valleyGroundBlocksGrass(x: number, z: number): boolean {
   const masks = valleyGroundMasks(x, z);
   return (
-    masks.clearing > 0.02 ||
     masks.path > 0.12 ||
     masks.bank > 0.22 ||
-    inCampPad(x, z) ||
     groundWearBlocksGrass(x, z)
   );
 }
 
 export function valleyGroundHoldsPuddle(x: number, z: number): boolean {
-  if (sampleRiverHit(x, z).dist < RIVER.waterHalfWidth + 0.35) return false;
-  if (Math.hypot(x - CAMP.fire.x, z - CAMP.fire.z) < 1.45) return false;
-  for (const shelter of CAMP.shelters) {
-    if (Math.hypot(x - shelter.x, z - shelter.z) < 1.7) return false;
-  }
+  const riverDist = sampleRiverHit(x, z).dist;
+  if (riverDist < RIVER.waterHalfWidth + 0.35) return false;
+  if (riverDist > RIVER.bankHalfWidth && sampleGroundWear(x, z) < FAINTEST_PATH) return false;
+  if (onGrassFreeSpot(x, z)) return false;
   const masks = valleyGroundMasks(x, z);
-  const bareEarth = masks.village > 0.42 || masks.path > 0.5 || masks.bank > 0.5;
+  const bareEarth = masks.path > 0.5 || masks.bank > 0.5;
   if (!bareEarth) return false;
   const color = sampleValleyGroundLook(x, z);
   return color[0] >= color[1];
-}
-
-function inCampPad(x: number, z: number): boolean {
-  if (lobe(x, z, CAMP.fire.x, CAMP.fire.z, 6.15, 0) > 0.04) return true;
-  for (const shelter of CAMP.shelters) {
-    if (lobe(x, z, shelter.x, shelter.z, 3.25, 0) > 0.04) return true;
-  }
-  if (lobe(x, z, CAMP.woodStock.x, CAMP.woodStock.z, 2.45, 0) > 0.04) return true;
-  if (lobe(x, z, CAMP.foodStock.x, CAMP.foodStock.z, 2.45, 0) > 0.04) return true;
-  return lobe(x, z, RIVER_LANDING.x, RIVER_LANDING.z, 2.7, 0) > 0.04;
 }
 
 type ValleyGroundMasks = {
   darkTache: number;
   lightTache: number;
   bank: number;
-  village: number;
   path: number;
-  earthStain: number;
-  clearing: number;
 };
 
 function valleyGroundMasks(x: number, z: number): ValleyGroundMasks {
   const warp = valleyFbm(x * 0.11, z * 0.11);
   const fine = valleyFbm(x * 0.27, z * 0.27);
   const patch = valleyFbm(x * 0.82, z * 0.82);
-  const patchB = valleyFbm((x + 6) * 0.82, (z - 4) * 0.82);
   const riverDist = sampleRiverHit(x, z).dist;
 
   const bankEdge = 2.92 + warp * 0.62 + fine * 0.34;
@@ -113,35 +91,14 @@ function valleyGroundMasks(x: number, z: number): ValleyGroundMasks {
   const grassBite = riverDist > 2.35 ? smoothstepRange(0.18, 0.46, fine) * 0.55 : 0;
   bank *= 1 - grassBite;
 
-  const bite = warp * 0.62 + fine * 0.42;
-  let worn = lobe(x, z, CAMP.fire.x, CAMP.fire.z, 3.35, bite);
-  for (const shelter of CAMP.shelters) {
-    worn = Math.max(worn, lobe(x, z, shelter.x, shelter.z, 2.25, bite));
-  }
-  worn = Math.max(worn, lobe(x, z, CAMP.woodStock.x, CAMP.woodStock.z, 1.65, bite));
-  worn = Math.max(worn, lobe(x, z, CAMP.foodStock.x, CAMP.foodStock.z, 1.65, bite));
-  worn = Math.max(worn, lobe(x, z, RIVER_LANDING.x, RIVER_LANDING.z, 1.85, bite));
-  const awayFromBank = smoothstepRange(3.45, 4.15, riverDist);
-  const grassInClearing = tache(patchB, -0.16, 0.11);
-  const fireCore = 1 - smoothstepRange(1.15, 1.70, Math.hypot(x, z));
-  const clearing = worn * awayFromBank;
-  const village = clearing * (1 - grassInClearing * (1 - fireCore) * 0.94);
-
-  const wear = Math.min(
-    1,
-    sampleGroundWear(x, z) * (1 + 0.90 * fireWear(x, z) + 0.20 * doorWear(x, z))
-  );
-  const ribbon = smoothstepRange(0.16, 0.28, wear);
+  const ribbon = smoothstepRange(FAINTEST_PATH, 0.28, sampleGroundWear(x, z));
   const pathStain = 0.78 + 0.22 * tache(valleyFbm(x * 0.53, z * 0.53), -0.08, 0.15);
 
   return {
     darkTache: tache(patch, -0.04, 0.07),
     lightTache: tache(valleyFbm((x + 4) * 0.27, (z - 2) * 0.27), 0.08, 0.07),
     bank,
-    village,
     path: ribbon * pathStain,
-    earthStain: tache(valleyFbm((x - 1) * 0.82, (z + 2) * 0.82), 0.06, 0.12),
-    clearing,
   };
 }
 
@@ -176,26 +133,6 @@ function valleyNoise(x: number, z: number): number {
 function valleyHash(x: number, z: number): number {
   const value = Math.sin(x * 127.1 + z * 311.7) * 43758.5453123;
   return value - Math.floor(value);
-}
-
-function lobe(x: number, z: number, cx: number, cz: number, radius: number, bite: number): number {
-  const dist = Math.hypot(x - cx, z - cz) + bite;
-  return 1 - smoothstepRange(radius, radius + 0.70, dist);
-}
-
-function fireWear(x: number, z: number): number {
-  return 1 - smoothstepRange(0.7, 3.8, Math.hypot(x, z));
-}
-
-function doorWear(x: number, z: number): number {
-  let nearest = Math.hypot(x - CAMP.shelters[0]!.x, z - CAMP.shelters[0]!.z);
-  for (const shelter of CAMP.shelters) {
-    nearest = Math.min(nearest, Math.hypot(x - shelter.x, z - shelter.z));
-  }
-  nearest = Math.min(nearest, Math.hypot(x - CAMP.woodStock.x, z - CAMP.woodStock.z));
-  nearest = Math.min(nearest, Math.hypot(x - CAMP.foodStock.x, z - CAMP.foodStock.z));
-  nearest = Math.min(nearest, Math.hypot(x - RIVER_LANDING.x, z - RIVER_LANDING.z));
-  return 1 - smoothstepRange(0.35, 1.50, nearest);
 }
 
 function tache(value: number, threshold: number, softness: number): number {

@@ -23,11 +23,12 @@ describe('valley ground live look', () => {
     expect(g).toBeGreaterThan(b);
   });
 
-  it('paints the camp center as earth', () => {
-    const camp = sampleValleyGroundLook(0, 0);
-
-    expect(camp[0]).toBeGreaterThan(camp[1]);
-    expect(distance(camp, PALETTE.earth)).toBeLessThan(distance(camp, PALETTE.grass));
+  it('starts with grass everywhere: no trace of a camp before anyone lived there', () => {
+    for (const [x, z] of [[0, 0], [-4.2, -2.4], [4.6, -1.8], [1.4, 4.4], [2.8, 2.4]] as const) {
+      const ground = sampleValleyGroundLook(x, z);
+      expect(distance(ground, PALETTE.grass)).toBeLessThan(distance(ground, PALETTE.earth));
+      expect(valleyGroundBlocksGrass(x, z)).toBe(false);
+    }
   });
 
   it('varies meadow grass in readable dark and light patches', () => {
@@ -62,16 +63,15 @@ describe('valley ground live look', () => {
     expect(meadow).toEqual(sampleValleyGroundLook(18, 18));
   });
 
-  it('paints a worn passage darker than the camp floor and blocks grass there', () => {
+  it('paints a worn passage as dark earth and blocks grass there', () => {
     for (let pass = 0; pass < 14; pass += 1) {
       stampGroundWearSegment(10, 8, 14, 8, RUN);
     }
     const path = sampleValleyGroundLook(12, 8);
-    const camp = sampleValleyGroundLook(0, 0);
     const meadow = sampleValleyGroundLook(12, 10.6);
 
     expect(path[0]).toBeGreaterThan(path[1]);
-    expect(path[0]).toBeLessThan(camp[0]);
+    expect(path[0]).toBeLessThan(PALETTE.earth[0]);
     expect(meadow[1]).toBeGreaterThan(meadow[0]);
     expect(valleyGroundBlocksGrass(12, 8)).toBe(true);
     expect(valleyGroundHoldsPuddle(12, 8)).toBe(true);

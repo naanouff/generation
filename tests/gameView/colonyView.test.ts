@@ -57,13 +57,8 @@ describe('colony view mapping', () => {
     expect(dead.people[0]?.activity).toBe('hidden');
   });
 
-  it('scales wood and food piles with the stock, shows a rising site, and hides a dead inhabitant', () => {
+  it('shows a rising site, and hides a dead inhabitant', () => {
     const colony = createSettledColony(1);
-    const empty = colonyView(withStocks(colony, { vegetable: 0, dried: 0, wood: 0 }));
-    const full = colonyView(withStocks(colony, { vegetable: 40, dried: 10, wood: 50 }));
-    expect(full.woodScale).toBeGreaterThan(empty.woodScale);
-    expect(full.foodScale).toBeGreaterThan(empty.foodScale);
-
     const building = colonyView(withConstructionSite(colony, 'hut', 2));
     expect(building.site?.progress).toBe(0.5);
     expect(building.hutCount).toBe(2);

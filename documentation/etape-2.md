@@ -14,6 +14,7 @@
 **Banque d’animation :** [gameplay/banque-animation.md](gameplay/banque-animation.md), sprint [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md)  
 **Camp organique :** [gameplay/camp-organique.md](gameplay/camp-organique.md)  
 **Variété d’abris :** [gameplay/variete-abris.md](gameplay/variete-abris.md), sprint [gameplay/sprint-variete-abris.md](gameplay/sprint-variete-abris.md)  
+**Finition :** [gameplay/finition-etape-2.md](gameplay/finition-etape-2.md)  
 **Dossier :** [gameplay/](gameplay/README.md)
 
 La maquette DA de l’étape 1 est validée. Cette spécification dit quelles règles de jeu la maquette gameplay doit faire sentir. Les chiffres retenus vivent dans `src/game/balance.ts`. La faim redescend de 40 par jour quand la ration est couverte. Le froid redescend de 30. La chasse d’hiver tire entre 0 et 4.
@@ -44,6 +45,7 @@ La simulation est en TypeScript, déterministe, testée. Aucun fichier de `src/g
 - Calendrier : 5 jours de fin d’été, 10 jours d’automne, 10 jours d’hiver. La partie se gagne au jour 26, le premier jour du printemps.
 - Le travail se fait de 7 h à 19 h. La nuit, un habitant logé rentre dans sa hutte ; s’il n’a pas de place, il revient au feu.
 - L’horloge du ciel suit l’horloge de jeu. La météo suit la saison : neige en hiver, pluie en automne, avec des éclaircies. Une saison glisse vers la suivante ([gameplay/saisons-vegetation.md](gameplay/saisons-vegetation.md)).
+- Une partie s’ouvre en pause, une fois la vallée chargée.
 - Le jeu se met en pause tout seul à l’annonce d’un événement et à un décès.
 - La pause fige l’horloge, les habitants et la pluie ou la neige.
 
@@ -94,13 +96,13 @@ Postes, en unités par travailleur et par jour de rendement 1 :
 
 ## Construction
 
-Le joueur pose feu, hutte, séchoir, entrepôt et puits au sol, avec rotation. Pas d’emplacement pré-posé. Plusieurs chantiers peuvent être ouverts.
+Le joueur pose feu, hutte, puits et séchoir au sol, avec rotation. L’entrepôt existe mais reste verrouillé. Pas d’emplacement pré-posé. Plusieurs chantiers peuvent être ouverts.
 
 - **Feu de camp :** coûte 6 bois, 4 pierre et 1 point. Un seul. En toute logique, le premier chantier.
 - **Hutte :** 3 places. Coûte 15 bois et 4 points de chantier.
 - **Puits :** coûte 8 bois, 12 pierre et 4 points. Ajoute 30 de réserve d’eau.
 - **Séchoir :** coûte 10 bois et 3 points. Il débloque le poste de séchage. C’est la tension d’automne.
-- **Entrepôt :** coûte 18 bois, 8 pierre et 5 points. Capacité 120, perte du frais ralentie.
+- **Entrepôt (verrouillé) :** coûte 18 bois, 8 pierre et 5 points. Capacité 120, perte du frais ralentie.
 
 Un chantier réserve son coût au lancement, puis avance avec les points des bâtisseurs pendant les heures de travail. Le détail est dans [gameplay/placement-gisements.md](gameplay/placement-gisements.md).
 
@@ -126,23 +128,23 @@ Le HUD est en DOM, habillé avec Tailwind, icônes Lucide. Les icônes portent l
 - Barre du haut : saison, jour, heure, température extérieure, vitesse, le garde-manger, chaque aliment, puis eau, bois et pierre en `actuel / capacité`.
 - Barre du bas : les postes, avec des boutons plus et moins, le nombre de personnes affectées, et le gain du jour estimé.
 - Panneau des habitants : nom, faim, soif, froid, santé, température ressentie, poste actuel. L’âge reste dans l’infobulle.
-- Menu de construction, dans la barre du bas : feu, hutte, séchoir, entrepôt et puits, avec le coût et les points. Un clic ouvre le fantôme ; `R` tourne de 45°.
+- Menu de construction, dans la barre du bas : feu, hutte, séchoir et puits, avec le coût et les points. Un clic ouvre le fantôme ; `R` tourne de 45°.
 - Fenêtre d’événement. Écran de bilan : survivants, stocks, naissance, cause des morts. Boutons Rejouer et Voir le journal.
 - Statistiques, journal et réglages s’ouvrent à droite depuis la barre du haut, un seul à la fois. Détail : [gameplay/journal-partie.md](gameplay/journal-partie.md) et [gameplay/chasse-aliments-statistiques.md](gameplay/chasse-aliments-statistiques.md).
 
 Le HUD lit l’état et envoie des commandes : affecter, construire, choisir, régler la vitesse. Il ne calcule aucune règle.
 
-Un clic dans la vallée sélectionne un habitant, un bâtiment, un poste ou un gisement. La cible porte un contour d’un pixel d’écran, le survol la met en avant, et la fiche montre l’état avec les actions déjà là : affecter au poste, cibler un gisement en priorité. L’affectation reste par nombre. Le détail est dans [gameplay/selection.md](gameplay/selection.md).
+Un clic dans la vallée sélectionne un habitant, un animal, un bâtiment, un poste ou un gisement. La cible porte un contour d’un pixel d’écran, le survol la met en avant, et la fiche montre l’état avec les actions déjà là : affecter au poste, cibler un gisement en priorité. L’affectation reste par nombre. Le détail est dans [gameplay/selection.md](gameplay/selection.md).
 
 ## Ce que la vallée montre
 
 - Le jour, un habitant affecté marche vers son gisement, son chantier, son poste ou la bête qu’il chasse. L’icône Lucide du poste, teintée, dit le poste : cueillette, chasse, bois, pierre, séchoir, construction. Le survol ou la sélection ouvre une mini-fiche : nom et action en cours.
 - La nuit, un habitant logé marche vers la porte de sa hutte, disparaît en arrivant, et ressort de cette porte le matin. Sans place, il dort à même le sol, près du feu.
-- Les tas de bois, de nourriture et de pierre changent d’échelle avec le stock.
+- Les réserves se lisent pièce par pièce : bûches, blocs, jarres et paniers ([gameplay/finition-etape-2.md](gameplay/finition-etape-2.md)).
 - Un chantier montre le fantôme du bâtiment, à taille réelle. Un masque monte du bas vers le haut avec l’avancement, puis le GLB `r8` reste une fois le bâtiment fini.
 - La marche, les virages, les déblocages et l’animation des habitants suivent la vitesse de l’horloge, pour que la nuit reste assez longue à x4 pour rentrer dans les huttes.
 - Un habitant mort disparaît de la scène.
-- Un clic sélectionne un habitant visible, un bâtiment, un poste ou un gisement. La nuit, un habitant caché dans sa hutte se sélectionne par la hutte. Un poste se sélectionne depuis la fiche d’un habitant.
+- Un clic sélectionne un habitant visible, un animal, un bâtiment, un poste ou un gisement. La nuit, un habitant caché dans sa hutte se sélectionne par la hutte. Un poste se sélectionne depuis la fiche d’un habitant.
 - Les gisements se vident, disparaissent ou restent nus selon leur contrat. Les arbres poussent, meurent et tombent. Les feuillus perdent leurs feuilles en automne et passent à `r8-v12-arbre-hiver.glb`, puis se couvrent de neige.
 
 ## Critères de validation

@@ -9,13 +9,15 @@
 **Placement et gisements :** [placement-gisements.md](placement-gisements.md)  
 **Dossier :** [README.md](README.md)
 
+> **Depuis le 29 déc. 2026** : plus de clairière au départ, les animaux laissent une trace légère, et les flaques sont refaites sur les chemins au début de chaque pluie. `groundColor.ts` est supprimé. Détail : [finition-etape-2.md](finition-etape-2.md).
+
 Les habitants marchent dans la vallée, vers les postes, les chantiers et les gisements. La terre se dépose sous leurs pas. Plus de rubans pré-tracés : l’usure s’accumule au passage, et l’herbe revient quand plus personne ne passe.
 
 ## État livré
 
 1. **Plus de polylignes peintes.** `PATHS` a disparu de [`layout.ts`](../../src/mocup/layout.ts). Au chargement, le camp garde sa clairière ; aucun chemin n’est dessiné d’avance.
 2. **Une carte d’usure.** [`groundWear.ts`](../../src/mocup/blockout/groundWear.ts) tient une grille `0,5 m` sur `[-30, 30]`. Un pas visible tamponne un disque de `0,70 m`, saturé à `1`. L’échantillon est bilinéaire.
-3. **Look partagé.** [`valley_ground_functions.wgsl`](../../public/shaders/shared/valley_ground_functions.wgsl), [`valleyGroundLook.ts`](../../src/mocup/blockout/valleyGroundLook.ts) et [`groundColor.ts`](../../src/mocup/blockout/groundColor.ts) lisent la même usure. Les graphes [`ValleyGroundPBR`](../../public/shader-graphs/ValleyGroundPBR.json) et [`ValleyGrassPBR`](../../public/shader-graphs/ValleyGrassPBR.json) échantillonnent `pathMaskTexture`.
+3. **Look partagé.** [`valley_ground_functions.wgsl`](../../public/shaders/shared/valley_ground_functions.wgsl), [`valleyGroundLook.ts`](../../src/mocup/blockout/valleyGroundLook.ts) lisent la même usure. Les graphes [`ValleyGroundPBR`](../../public/shader-graphs/ValleyGroundPBR.json) et [`ValleyGrassPBR`](../../public/shader-graphs/ValleyGrassPBR.json) échantillonnent `pathMaskTexture`.
 4. **Sync.** [`groundWearSystem.ts`](../../src/mocup/groundWearSystem.ts) tamponne les agents visibles, recule hors pause, uploade la texture au plus toutes les `0,25 s`, et filtre les matrices d’herbe déjà posées. Au plus deux carrés d’herbe sont réécrits par image. Le semis filtre le cache de pose, sans rescanner la vallée. L’herbe disparaît au-delà de `0,12` et ne revient qu’en dessous de `0,06`. Les habitants cachés n’écrivent pas.
 5. **Herbe, semis, flaques.** Un passage usé chasse brins et semis. Les flaques restent semées au spawn sur la terre nue du village et des berges.
 

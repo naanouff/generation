@@ -20,13 +20,10 @@ describe('work spots', () => {
       world.addComponent(entity, new TransformComponent());
       return entity;
     });
-    const prop = { node: { entityId: world.createEntity() }, scale: 1 } as never;
     const handles: ValleyPresentationHandles = {
       world,
       field: bakeValley(),
       inhabitantEntities: entities,
-      wood: prop,
-      food: prop,
       ghost: { setSites: () => undefined, setDraft: () => undefined },
       indoor: new Map(),
       nodePoint: (id) => colony.resourceNodes.find((node) => node.id === id)?.position ?? null,

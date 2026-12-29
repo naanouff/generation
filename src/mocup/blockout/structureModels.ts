@@ -8,16 +8,16 @@ export type StructureModel = PropModelRef & {
   height: number;
   sink: number;
   surface?: PropSurface;
-  /** Rayon sans herbe, pour un ouvrage dont on voit le fond. */
-  grassFreeRadius?: number;
+  /** Rayon sans herbe : rien ne pousse à travers un ouvrage. */
+  grassFreeRadius: number;
 };
 
 const STRUCTURE_MODELS: Record<string, StructureModel> = {
-  hut: { ...hutModelForShelter(2), height: HUT_WORLD_HEIGHT, sink: HUT_GROUND_SINK },
-  campfire: { id: 'r8-f1', url: '/models/r8-f1-foyer.glb', height: 0.48, sink: PROP_GROUND_SINK, surface: 'sheltered' },
+  hut: { ...hutModelForShelter(2), height: HUT_WORLD_HEIGHT, sink: HUT_GROUND_SINK, grassFreeRadius: 1.5 },
+  campfire: { id: 'r8-f1', url: '/models/r8-f1-foyer.glb', height: 0.48, sink: PROP_GROUND_SINK, surface: 'sheltered', grassFreeRadius: 0.75 },
   well: { id: 'r8-s9', url: '/models/r8-s9-puits.glb', height: 2.2, sink: PROP_GROUND_SINK, grassFreeRadius: 0.62 },
-  dryer: { id: 'r8-s5', url: '/models/r8-s5-sechoir.glb', height: 1.6, sink: PROP_GROUND_SINK },
-  warehouse: { id: 'r8-s8', url: '/models/r8-s8-entrepot.glb', height: 2.8, sink: PROP_GROUND_SINK },
+  dryer: { id: 'r8-s5', url: '/models/r8-s5-sechoir.glb', height: 1.6, sink: PROP_GROUND_SINK, grassFreeRadius: 0.6 },
+  warehouse: { id: 'r8-s8', url: '/models/r8-s8-entrepot.glb', height: 2.8, sink: PROP_GROUND_SINK, grassFreeRadius: 2.1 },
 };
 
 export function structureModel(kind: string): StructureModel | undefined {

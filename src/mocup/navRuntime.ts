@@ -17,6 +17,7 @@ import {
   createCampNavPlanner,
   type CampNavPlanner,
 } from './campNavPlannerClient';
+import type { AnimalBodyState } from './blockout/animalMotion';
 import type { FacingYield } from './blockout/inhabitantFacing';
 import type { StallWatchState } from './blockout/inhabitantStall';
 import {
@@ -98,6 +99,10 @@ export type ValleyNavRuntime = {
   paused: boolean;
   pace: number;
   riverFrozen: boolean;
+  /** Les bêtes de la vallée : elles vont sans navmesh, mais foulent le même sol. */
+  wildlife: readonly AnimalBodyState[];
+  /** Où se tient la caméra, vue de haut. */
+  cameraPlace: { x: number; z: number };
 };
 
 export function createValleyNavRuntime(field: ValleyHeightfield): ValleyNavRuntime {
@@ -128,6 +133,8 @@ export function createValleyNavRuntime(field: ValleyHeightfield): ValleyNavRunti
     paused: false,
     pace: 1,
     riverFrozen: false,
+    wildlife: [],
+    cameraPlace: { x: 0, z: 0 },
   };
 }
 
@@ -256,7 +263,7 @@ export function createValleyNavSystems(
       wear?.grassLod ?? null,
       wear?.meadowScatter ?? null
     ),
-    createNavDebugDrawSystem(() => runtime.debug, () => runtime.mesh),
+    createNavDebugDrawSystem(runtime),
   ];
 }
 

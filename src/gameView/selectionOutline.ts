@@ -3,6 +3,7 @@ import { isTargetSelectable, targetId, type SelectionTarget } from './selection'
 
 export type OutlineSubject =
   | { kind: 'agent'; id: string }
+  | { kind: 'animal'; id: string }
   | { kind: 'hut'; index: number }
   | { kind: 'building'; id: string }
   | { kind: 'ghost'; building: string; id: string }
@@ -11,6 +12,7 @@ export type OutlineSubject =
 export function outlineSubject(colony: Colony, target: SelectionTarget): OutlineSubject | null {
   if (!isTargetSelectable(colony, target)) return null;
   if (target.kind === 'agent') return { kind: 'agent', id: target.id };
+  if (target.kind === 'animal') return { kind: 'animal', id: target.id };
   if (target.kind === 'hut') return { kind: 'hut', index: target.index };
   if (target.kind === 'building') return { kind: 'building', id: target.id };
   if (target.kind === 'site') {
