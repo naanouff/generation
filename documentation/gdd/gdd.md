@@ -806,15 +806,15 @@ La rivière vivante récompense une année exemplaire à l’âge industriel. El
 
 **Chat, calé.** Il arrive à la cité antique, devient courant au Moyen Âge. Il chasse souris et rats près des greniers et des maisons. Moins de rongeurs : moins de grain mangé ou souillé. La peste ne se réduit pas au rat : puces et poux humains comptent aussi. Un chat baisse le risque. Il ne l’annule pas. Pas de chat au néolithique.
 
-Autres liens, vérifiés pour entrer :
+Autres liens. Sources et réserves en [section 16](#16-sources) :
 
 | Lien | Effet de jeu | Crédibilité |
 | ---- | ------------ | ----------- |
-| Chien et troupeau | Moins de bêtes perdues | Garde attestée dès que le troupeau existe |
+| Chien et troupeau | Moins de bêtes perdues | Plausible dès le premier troupeau, mieux visible à l’âge du bronze |
 | Drainage et eau amenée | Moins de fièvre | Eau stagnante et maladie, à tenir sans jargon |
-| Cimetière et santé | Mieux que des morts près des huttes | Lieu des morts à l’écart |
+| Cimetière et santé | Mieux que des morts près des huttes | Lieu des morts à l’écart. Effet de jeu, preuve faible |
 | Laine et froid | Hiver moins dur dès l’âge des métaux | Laine après les premiers moutons à viande |
-| Jachère et rendement | Champ moins vite épuisé | Assolement, ère agricole |
+| Jachère et rendement | Champ moins vite épuisé | Fumure attestée chez les premiers fermiers, jachère au Moyen Âge |
 | Commerce et maladies | Le contact peut apporter un mal | Échanges et épidémies, cité et après |
 | Chat et grain | Moins de perte au grenier | Voir ci-dessus |
 | Moulin arrêté | Farine en baisse, bourg tendu | Dépendance nouvelle au Moyen Âge |
@@ -973,7 +973,7 @@ flowchart TD
 
 La sécheresse et les fumées du four n’y figurent pas : leurs traces pèsent sur l’arbre et sur les [quatre voies](#quatre-voies-vers-la-lune), pas sur une autre crise.
 
-**À surveiller.** L’option qui protège la nature ne doit jamais être la meilleure sur tous les plans. Les effets sur la santé des fumées du métal et le lien entre berge nue et crue attendent une source.
+**À surveiller.** L’option qui protège la nature ne doit jamais être la meilleure sur tous les plans. Les fumées du métal et la berge nue sont sourcées en [section 16](#16-sources), avec leurs réserves.
 
 ### Autres crises
 
@@ -1057,7 +1057,7 @@ Vue de gestion 3/4. 3D colorée, simplifiée, Nintendo comme langage visuel seul
 Notes courtes. Une affirmation sans source attend.
 
 - Néolithique européen : hache polie, poterie à la main, arc, chasse et cueillette en appoint, céréales et troupeau avec l’agriculture. [Neolithic Europe](https://en.wikipedia.org/wiki/Neolithic_Europe), [Ashmolean, Neolithic](https://britisharchaeology.ashmus.ox.ac.uk/collections/neolithic.html), [arcs de La Draga](https://digital.csic.es/handle/10261/122306).
-- Chien : domestiqué bien avant le néolithique ; présent avec les premiers fermiers européens. La voie loup du jeu est un chemin local optionnel.
+- Chien : déjà en Europe avant l’agriculture, dont un chien d’environ 14 200 ans en Suisse. [Genomic history of early dogs in Europe](https://www.crick.ac.uk/research/publications/genomic-history-of-early-dogs-in-europe), [Botigué et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5520058). La voie loup du jeu est un chemin local optionnel.
 - Bétail : mouton et chèvre n’ont pas d’ancêtre sauvage en Europe ; ils arrivent avec les fermiers venus du Proche-Orient. Le porc se croise ensuite avec le sanglier local. [Dispersion du bétail](https://www.cambridge.org/core/books/human-dispersal-and-species-movement/out-of-the-fertile-crescent-the-dispersal-of-domestic-livestock-through-europe-and-africa/519E8E5F0EA170D42EFA8D335B44D002), [porc et Néolithique](https://pmc.ncbi.nlm.nih.gov/articles/PMC1976408).
 - Céréales : venues du Proche-Orient avec les premiers fermiers. [Spread of farming into central Europe](https://www.cambridge.org/core/product/E4B612DF1E8CAE29218473816BEBD3F3/core-reader).
 - Cuivre : Chalcolithique, avant le bronze répandu. [Balkan metallurgy](https://link.springer.com/article/10.1007/s10963-021-09155-7).
@@ -1066,14 +1066,21 @@ Notes courtes. Une affirmation sans source attend.
 - Poule : pas en Europe avant le Ier millénaire av. J.-C., âge du fer, souvent par contact méditerranéen. [Peterson et al., Antiquity](https://www.cambridge.org/core/journals/antiquity/article/redefining-the-timing-and-circumstances-of-the-chickens-introduction-to-europe-and-northwest-africa/0797DAA570D51D988B0514C37C2EC534).
 - Chat domestique : Europe surtout à l’époque romaine, lié aux stocks de grain. [Antiquity, cat in Central Europe](https://www.cambridge.org/core/journals/antiquity/article/history-of-the-domestic-cat-in-central-europe/310159D75603E48DE19A357A65894AA0).
 - Rat noir : vagues romaine puis médiévale, liées au commerce et aux stocks. [University of York](https://www.york.ac.uk/news-and-events/news/2022/research/black-rat-europe/).
-- Peste : le rat et la puce comptent, sans tout expliquer. Le GDD refuse l’immunité par le chat.
-- Écriture en Europe tempérée : contact méditerranéen, puis latin. Pas une invention locale du village.
-- Moulin à eau : connu du monde romain, y compris en Gaule. [Barbegal](https://pmc.ncbi.nlm.nih.gov/articles/PMC7578838/), [Oxford Roman Economy Project](https://oxrep.classics.ox.ac.uk/oxrep/index.php?pg=23&t=10). Le moulin d’ouverture du Moyen Âge est le premier de cette vallée.
-- Imprimerie : milieu du XVe siècle, ouverture de l’époque moderne du jeu.
+- Peste : puces et poux humains expliquent mieux que le rat sept épidémies sur neuf dans un modèle ; ce résultat est discuté. [Dean et al., PNAS 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC5819418), [critique](https://pmc.ncbi.nlm.nih.gov/articles/PMC6112721/). Le GDD refuse l’immunité par le chat.
+- Commerce et maladies : les grandes routes marchandes portent la peste dans l’Europe préindustrielle. [Yue et al., Scientific Reports 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5636801). Le marchand malade de la cité antique étend ce lien à une époque plus ancienne : effet de jeu.
+- Écriture en Europe tempérée : le gaulois s’écrit d’abord en lettres grecques, par contact avec Marseille, puis en lettres latines. Pas une invention locale du village. [Gaulish](https://en.wikipedia.org/wiki/Gaulish), [synthèse OpenEdition](https://books.openedition.org/pcjb/5365). Les premières inscriptions précèdent la conquête romaine ; le jeu les place à la cité antique.
+- Moulin à eau : connu du monde romain, y compris en Gaule. [Barbegal](https://pmc.ncbi.nlm.nih.gov/articles/PMC7578838/), [Oxford Roman Economy Project](https://oxrep.classics.ox.ac.uk/databases/). Le moulin d’ouverture du Moyen Âge est le premier de cette vallée.
+- Imprimerie : bible de Gutenberg, Mayence, vers 1455. [Library of Congress](https://blogs.loc.gov/international-collections/2023/10/man-behind-the-bible-johannes-gutenbergs-life-of-adventure-and-art-loclr-blogint/). Ouverture de l’époque moderne du jeu.
 - Cloche : souvent coulée sur place au Moyen Âge, dans une fosse, par un fondeur itinérant. [Fosse de Chalbury](https://heritage.dorsetcouncil.gov.uk/Monument/MDO5426), [Bellfounding](https://en.wikipedia.org/wiki/Bellfounding).
 - Registre du ciel : Louis Morin relève le temps chaque jour à Paris, de 1665 à 1713. [Pliemon et al., Climate of the Past 2022](https://cp.copernicus.org/articles/18/1685/2022/). La prévision tirée du registre est un effet de jeu.
-- Eau filtrée : filtre à sable à Londres en 1829. [Institution of Civil Engineers](https://www.ice.org.uk/what-is-civil-engineering/infrastructure-projects/london-s-water-supply-and-the-introduction-of-sand-filtration). Le retour des poissons est un effet de jeu, encore sans source.
-- Église : christianisation médiévale de l’Europe tempérée, pas un temple de la cité antique.
+- Eau filtrée : filtre à sable à Londres en 1829. [Institution of Civil Engineers](https://www.ice.org.uk/what-is-civil-engineering/infrastructure-projects/london-s-water-supply-and-the-introduction-of-sand-filtration). Le retour des poissons est attesté dans la Tamise, déclarée morte en 1957, mais au XXe siècle. [Retour de la Tamise](https://www.downtoearth.org.in/water/from-biologically-dead-to-chart-toppingly-clean-how-the-thames-made-an-extraordinary-recovery-over-60-years-82503). Le jeu l’avance à l’âge industriel.
+- Église : dans les campagnes de Gaule, les tombes se regroupent lentement autour des églises au haut Moyen Âge. [Étude, École française de Rome](https://books.openedition.org/efr/55550), [Schneider, églises rurales de Gaule](https://halshs.archives-ouvertes.fr/halshs-01097746v1/file/Schneider2014EgliseRurGaule.pdf). Les premières églises rurales datent du Ve au VIIIe siècle ; le jeu les place au Moyen Âge.
+- Fumées du métal : à Faynan, en Jordanie, des os surtout d’époque romaine portent autant de cuivre et de plomb que ceux d’ouvriers exposés aujourd’hui. [Grattan et al.](https://cambridge.org/core/journals/mineralogical-magazine/article/abs/analyses-of-patterns-of-copper-and-lead-mineralization-in-human-skeletons-excavated-from-an-ancient-mining-and-smelting-centre-in-the-jordanian-desert-a-reconnaissance-study/3187CBAAECF7A09F4271C4FF5484410B). Pour l’âge du bronze, l’effet est plausible, pas démontré.
+- Berge nue et crue : sans arbres, la berge perd ses racines, l’eau court plus vite et creuse. [National Academies](https://www.nationalacademies.org/read/10327/chapter/5), [Micheli et al. 2004](https://humanecology.ucdavis.edu/sites/g/files/dgvnsk161/files/inline-files/03%20Micheli%20et%20al%20final%202004.pdf). L’érosion est bien établie ; l’effet sur la hauteur de crue varie selon les lieux.
+- Chien et troupeau : les chiens grandissent avec les déplacements de troupeaux, aux âges du bronze et du fer. Indice indirect. [UC Santa Barbara](https://news.ucsb.edu/2022/020626/bigger-good-boy).
+- Drainage et fièvre : en Grande-Bretagne, au moins 20 % du recul du paludisme au XIXe siècle vient des marais asséchés et du bétail plus nombreux. [Étude](https://pmc.ncbi.nlm.nih.gov/articles/PMC188345).
+- Sol et rendement : les premiers fermiers d’Europe fument déjà leurs champs. [Bogaard et al. 2013](https://nora.nerc.ac.uk/id/eprint/506010/). Au Moyen Âge, l’assolement en trois champs laisse reposer un champ sur trois. [Three-field system](https://en.wikipedia.org/wiki/Three-field_system). Au village, la jachère est une avance du jeu.
+- Cimetière et santé : les cimetières quittent les villes au XIXe siècle pour raison de santé, mais peu de pollutions sont prouvées. [Note OMS](https://www.naccho.org/uploads/blog/nacchoessentials/WHO-Cemetery-Study.pdf). Effet de jeu, à garder léger.
 
 ---
 

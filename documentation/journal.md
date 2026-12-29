@@ -2531,6 +2531,12 @@ Décision : l’auteur retient ce principe. Figé dans [gdd/gdd.md](gdd/gdd.md),
 
 L’auteur demande des schémas mermaid pour les arbres et les évolutions possibles. Ajoutés dans [gdd/gdd.md](gdd/gdd.md) : l’arbre de chaque ère, la suite des neuf ères, les quatre voies vers la Lune, les crises qui se répondent. En cas d’écart, les tableaux font foi.
 
+## 2026-12-29 — Sources du GDD
+
+L’auteur demande de chercher les sources manquantes. Ajoutées dans [gdd/gdd.md](gdd/gdd.md), section 16 : chien, peste, commerce et maladies, écriture, imprimerie, église, fumées du métal, berge nue, troupeau, drainage, cimetière, retour des poissons.
+
+Les sources viennent de résumés de recherche, pas d’une lecture complète. Deux liens morts sont remplacés. Deux liens de jeu sont affaiblis dans le texte : garde du troupeau dès le début, cimetière et santé.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. Premier jet du GDD à relire. La vallée s’ouvre avec `pnpm dev`.
