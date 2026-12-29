@@ -191,7 +191,7 @@ Allonger le froid sans le durcir ne change presque rien.
 - Si le navigateur refuse d’écrire, une alerte le dit dans le journal.
 - À la reprise, chacun repart du camp et rejoint sa place quand le temps reprend. La place exacte n’est pas enregistrée.
 
-Code : `src/gameView/savedGame.ts`, `src/hud/resumeChoice.ts`. `SAVE_FORMAT` vaut 5 depuis les [savoirs](sprint-arbre-passage.md). Les formats 1 à 4 sont convertis. Un palier qui ajoute un champ à l’état l’augmente, et décide de convertir ou de refuser.
+Code : `src/gameView/savedGame.ts`, `src/hud/resumeChoice.ts`. `SAVE_FORMAT` vaut 6 depuis la [cause des morts](sprint-arbre-passage.md#cause-des-morts--corrigé). Les formats 1 à 5 sont convertis. Un palier qui ajoute un champ à l’état l’augmente, et décide de convertir ou de refuser.
 
 ## TDD
 

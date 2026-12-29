@@ -54,7 +54,7 @@ Contrôlé dans le jeu avec une sauvegarde préparée : deux savoirs ouverts, ja
 - **Règle** : 4 habitants, enfants compris, pendant 24 jours de suite. Sous 4, le compte repart de zéro. Une fois tenu, il reste acquis. **Proposition** pour ce dernier point.
 - Le panneau, renommé **Objectif**, montre les habitants, les jours tenus, et ce qu’il faut pour une naissance.
 - Une carte et une ligne au journal disent quand le compte commence, retombe et est tenu.
-- Le compte se lit dans les naissances et les morts ([`milestone.ts`](../../src/game/systems/milestone.ts)). Rien ne s’ajoute à la sauvegarde, et une partie en cours garde ses jours déjà tenus. L’accueil du lot 3 devra noter le jour d’arrivée.
+- Le compte se lit dans les naissances et les morts ([`milestone.ts`](../../src/game/systems/milestone.ts)). Rien ne s’ajoute à la sauvegarde pour lui, et une partie en cours garde ses jours déjà tenus. L’accueil du lot 3 devra noter le jour d’arrivée.
 - L’ouvrage d’ouverture et le passage au village ne sont pas là. Le panneau le dit.
 
 **Simulation, 16 graines, un joueur ordinaire** : dans 14 parties, le compte commence entre l’an 5 et l’an 7 et il est tenu un an plus tard. Les deux autres se perdent avant une naissance.
@@ -63,6 +63,8 @@ Contrôlé dans le jeu avec une sauvegarde préparée : deux savoirs ouverts, ja
 
 Demandée par l’auteur. Sous la saison et l’année, une barre se remplit d’un printemps au suivant, avec un trait à chaque saison. La première année est plus courte et n’a pas de printemps ; la barre s’y adapte.
 
-## À corriger
+## Cause des morts : corrigé
 
-La cause d’une mort est celle qui a pris le plus de santé **depuis le début**. La faim ordinaire de chaque jour finit par l’emporter : après plusieurs années, le jeu annonce « faim » pour une mort de soif. Vu en simulation. Le journal et la fin racontée sont touchés.
+Le jeu annonçait la cause qui avait pris le plus de santé depuis le début. La petite faim de chaque jour finissait par l’emporter : une mort de soif devenait une mort de faim. Il retient maintenant ce qui explique la santé qui **manque encore** ; guérir l’efface. Le journal, les alertes de santé et la fin racontée s’en servent.
+
+`SAVE_FORMAT` passe à 6. Dans une ancienne partie, la santé qui manque est partagée selon les pertes passées ; les morts d’avant gardent leur cause annoncée.

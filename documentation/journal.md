@@ -2710,7 +2710,7 @@ Détail : [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.m
 
 L’auteur demande une barre qui montre où l’on en est de l’année : elle est sous la saison, avec un trait à chaque saison.
 
-Constat de simulation : une mort de soif peut être annoncée comme une mort de faim. À corriger.
+Constat de simulation : une mort de soif pouvait être annoncée comme une mort de faim. Corrigé : la cause est ce qui explique la santé qui manque au moment de la mort.
 
 ## État après ces échanges
 
