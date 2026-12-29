@@ -14,6 +14,7 @@ import {
 import { resolveModifiers } from '../kernel/modifiers';
 import { RESOURCE_DEFS, type ResourceAmounts, type ResourceId } from '../model/resources';
 import { isStorageArchetype, structureDef, type WorkshopRecipe } from '../model/structures';
+import { toolYield } from './knowledge';
 import { eatRations, workYield } from './needs';
 import { gatheringYield, stepHarvesting } from './harvesting';
 import { expectedMeatPerDay } from './hunting';
@@ -46,13 +47,19 @@ export function estimateJobDailyGain(colony: Colony, job: Job): number {
   if (job === 'hunting') return expectedMeatPerDay(colony) * yieldSum;
   if (job === 'wood') {
     const snow = season === 'winter' || modifiers.weatherOverride === 'snow';
-    return woodYield(snow) * yieldSum;
+    return woodYield(snow) * toolYield(colony) * yieldSum;
   }
   if (job === 'stone') {
     const snow = season === 'winter' || modifiers.weatherOverride === 'snow';
-    return (snow ? BALANCE.stoneYieldSnow : BALANCE.stoneYield) * yieldSum;
+    return (snow ? BALANCE.stoneYieldSnow : BALANCE.stoneYield) * toolYield(colony) * yieldSum;
   }
-  if (job === 'drying') return (workshopRecipe(colony, job)?.preserve?.rations ?? 0) * yieldSum;
+  if (job === 'drying') {
+    const preserve = workshopRecipe(colony, job)?.preserve;
+    if (!preserve) return 0;
+    const stocks = stocksOf(colony);
+    const ready = preserve.from.reduce((sum, id) => sum + stocks[id] * RESOURCE_DEFS[id].rationValue, 0);
+    return Math.min(preserve.rations * yieldSum, ready);
+  }
   if (job === 'water') {
     return (workshopRecipe(colony, job)?.outputs?.water ?? BALANCE.riverWater) * yieldSum;
   }

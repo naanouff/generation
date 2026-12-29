@@ -70,7 +70,11 @@ describe('years that go on', () => {
     const first = snaps(4);
     expect(first).toEqual(snaps(4));
     expect(first.every((day) => seasonForDay(day) === 'winter')).toBe(true);
-    expect([1, 2, 3, 4].map((year) => first.filter((day) => yearOf(day) === year).length)).toEqual([3, 2, 2, 2]);
+    expect([1, 2, 3, 4].map((year) => first.filter((day) => yearOf(day) === year).length)).toEqual([3, 3, 3, 3]);
+
+    const during = (day: number): Colony => ({ ...createGame(4), day, coldSnap: { startDay: day, announced: true, choice: 'hold' } });
+    expect(resolveModifiers(during(20)).outdoorTempOffsetC).toBe(-BALANCE.coldSnapDropC);
+    expect(resolveModifiers(during(seasonStart(3, 'winter')!)).outdoorTempOffsetC).toBe(-BALANCE.laterColdSnapDropC);
 
     const offsets = new Set<number>();
     for (const seed of [1, 2, 3, 4, 5, 6]) {

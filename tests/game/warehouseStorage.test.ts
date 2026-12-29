@@ -12,7 +12,7 @@ const flatBank = {
 };
 
 describe('warehouse storage', () => {
-  it('stays locked for now: the player cannot open its site', () => {
+  it('can be built for 18 wood and 8 stone', () => {
     expect(STRUCTURE_DEFS.warehouse?.constructible?.cost).toEqual({ wood: 18, stone: 8 });
     expect(STRUCTURE_DEFS.warehouse?.storage?.capacity).toBe(120);
     expect(STRUCTURE_DEFS.warehouse?.storage?.spoilFactor).toBe(0.35);
@@ -23,8 +23,8 @@ describe('warehouse storage', () => {
     setPlacementTerrain(flatBank);
     let colony = withStocks(createColony(1), { wood: 25, stone: 8, vegetable: 20, dried: 0 });
     colony = startConstruction(colony, 'warehouse', { x: -6.5, z: -9, yaw: 0 });
-    expect(colony.structures.some((structure) => structure.kind === 'warehouse')).toBe(false);
-    expect(stocksOf(colony).wood).toBe(25);
+    expect(colony.structures.some((structure) => structure.kind === 'warehouse')).toBe(true);
+    expect(stocksOf(colony)).toMatchObject({ wood: 7, stone: 0 });
   });
 
   it('stores fresh food in the warehouse first and spoils it more slowly', () => {

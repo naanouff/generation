@@ -1,0 +1,62 @@
+import type { HudKnowledgeView } from './hudView';
+import { iconMarkup, paintIcons } from './icons';
+
+export type KnowledgePanel = { sync: (knowledge: readonly HudKnowledgeView[]) => void };
+
+/** Le panneau des savoirs : ce que le travail a ouvert, et ce qu’il manque pour le suivant. */
+export function mountKnowledgePanel(): KnowledgePanel {
+  const panel = required<HTMLElement>('#hud-knowledge-panel');
+  const toggle = required<HTMLButtonElement>('#hud-knowledge-toggle');
+  const list = required<HTMLElement>('#hud-knowledge');
+  const more = required<HTMLElement>('#hud-knowledge-more');
+  let paintedKey = '';
+
+  const setOpen = (open: boolean): void => {
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-pressed', String(open));
+  };
+
+  setOpen(true);
+  toggle.addEventListener('click', () => setOpen(panel.hidden));
+  required<HTMLButtonElement>('#hud-knowledge-close').addEventListener('click', () => setOpen(false));
+  window.addEventListener('keydown', (event) => {
+    if (event.target instanceof HTMLInputElement || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'k' || event.key === 'K') setOpen(panel.hidden);
+  });
+
+  return {
+    sync(knowledge) {
+      const key = JSON.stringify(knowledge);
+      if (key === paintedKey) return;
+      paintedKey = key;
+      list.replaceChildren(...knowledge.map(knowledgeRow));
+      more.hidden = knowledge.some(({ opened }) => !opened);
+      paintIcons(list);
+    },
+  };
+}
+
+function knowledgeRow({ name, icon, gain, opened, steps }: HudKnowledgeView): HTMLElement {
+  const row = document.createElement('li');
+  row.className = 'rounded-xl bg-ink/5 px-2 py-1.5';
+  const progress = steps
+    .map(
+      ({ label, done, needed }) => `
+        <div class="mt-1 flex justify-between gap-2 text-ink/75"><span>${label}</span><span class="tabular-nums">${done} / ${needed}</span></div>
+        <progress class="hud-progress" max="${needed}" value="${done}" aria-label="${name}, ${label}"></progress>`
+    )
+    .join('');
+  row.innerHTML = `
+    <div class="flex items-center gap-1.5 font-medium">${iconMarkup(icon)}<span class="flex-1">${name}</span>${opened ? iconMarkup('check') : ''}</div>
+    <p class="m-0 mt-0.5 text-ink/75">${gain}</p>
+    ${opened ? '' : progress}
+  `;
+  return row;
+}
+
+function required<T extends HTMLElement>(selector: string): T {
+  const node = document.querySelector<T>(selector);
+  if (!node) throw new Error(`HUD incomplet : ${selector}`);
+  return node;
+}

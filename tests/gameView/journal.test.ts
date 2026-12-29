@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Colony } from '../../src/game/colony';
-import { withStocks } from '../../src/game/colony';
+import { withDryerBuilt, withStocks } from '../../src/game/colony';
 import { createPlayedColony, dispatchCommand, stepGame, type GameCommand } from '../../src/game/kernel/runner';
 import { createJournal, journalText, type Journal } from '../../src/gameView/journal';
 
@@ -48,6 +48,18 @@ describe('game journal', () => {
     expect(run.journal.entries.at(-1)!.details.join(' ')).toMatch(/Mort(e|s|es)? de soif : .*\((fin d’été|automne), an 1\)/);
     expect(run.journal.entries.at(-1)!.details[0]).toMatch(/^Le camp d’Awa et de Tor a duré \d+ jours/);
     expect(journalText(run.journal, run.colony)).toContain('partie perdue');
+  });
+
+  it('says when a day at the dryer had nothing to dry', () => {
+    const run = start(1);
+    run.colony = withDryerBuilt(withStocks(run.colony, { vegetable: 0, egg: 10, water: 12, wood: 25, stone: 4 }));
+    order(run, { type: 'assign', job: 'drying', delta: 1 });
+    playUntil(run, (colony) => colony.day === 2);
+    const idle = 'séchoir : rien à sécher, les œufs ne se sèchent pas';
+    expect(run.journal.entries.find((entry) => entry.kind === 'day')!.details).toContain(idle);
+    run.colony = withStocks(run.colony, { vegetable: 10, egg: 10, water: 12, wood: 25, stone: 4 });
+    playUntil(run, (colony) => colony.day === 3);
+    expect(run.journal.entries.filter((entry) => entry.kind === 'day')[1]!.details).not.toContain(idle);
   });
 
   it('warns once when a need crosses its threshold', () => {

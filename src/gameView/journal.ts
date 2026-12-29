@@ -1,5 +1,5 @@
 import { seasonForDay, isWorkHour, yearOf } from '../game/clock';
-import { JOBS, stocksOf, storageCapacityOf, fireOf, type AgeClass, type Colony, type HealthCause, type Job, type Person } from '../game/colony';
+import { JOBS, stocksOf, storageCapacityOf, fireOf, type Colony, type HealthCause, type Job, type Person } from '../game/colony';
 import type { DomainEvent, StockReason, VegetationChange } from '../game/kernel/events';
 import type { GameCommand } from '../game/kernel/system';
 import { ANIMAL_DEFS } from '../game/model/animals';
@@ -14,7 +14,8 @@ import { feltTempC } from '../game/systems/thermal';
 import { valleyYear } from '../game/systems/valleyTally';
 import { JOB_LABELS } from './jobLabels';
 import { ending } from './ending';
-import { CAUSE_LABELS, parentsLabel } from './peopleLabels';
+import { KNOWLEDGE_LABELS } from './knowledgeLabels';
+import { birthLine, birthMissedLine, CAUSE_LABELS, growthLine } from './peopleLabels';
 import { RESOURCE_LABELS } from './resourceLabels';
 import { REASON_LABELS } from './stats';
 import { seasonAndYear } from './seasonLabels';
@@ -63,13 +64,6 @@ type DayTally = {
   felt: Record<string, Range>;
   outdoor: Range;
   sampledHour: number;
-};
-
-const GROWTH_LABELS: Record<AgeClass, string> = {
-  child: 'grandit',
-  adolescent: 'grandit et peut prendre un poste',
-  adult: 'atteint l’âge adulte',
-  elder: 'vieillit et travaille moins',
 };
 
 const VEGETATION_LABELS: Record<VegetationChange, string> = {
@@ -155,10 +149,12 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
           const { label } = resourceNodeDef(event.kind);
           add(after, 'info', `Végétation : ${label}, ${VEGETATION_LABELS[event.change]} (${event.count})`);
         }
-        if (event.type === 'personBorn') add(after, 'info', birthLine(after, event.personId));
-        if (event.type === 'personGrew') {
-          const person = after.people.find((entry) => entry.id === event.personId);
-          if (person) add(after, 'info', `${person.name} ${GROWTH_LABELS[event.age]}`);
+        if (event.type === 'personBorn') add(after, 'info', birthLine(after.people, event.personId));
+        if (event.type === 'birthMissed') add(after, 'info', birthMissedLine(after.people, event));
+        if (event.type === 'personGrew') add(after, 'info', growthLine(after.people, event.personId, event.age));
+        if (event.type === 'knowledgeOpened') {
+          const { name, gain } = KNOWLEDGE_LABELS[event.id];
+          add(after, 'info', `Savoir ouvert : ${name}`, [gain]);
         }
         if (event.type === 'personDied') {
           const person = after.people.find((entry) => entry.id === event.personId);
@@ -395,7 +391,13 @@ function dayDetails(tally: DayTally, after: Colony): string[] {
   const people = after.people
     .filter((person) => tally.opening.some((before) => before.id === person.id && before.alive))
     .map((person) => personDay(person, tally));
-  return [...stocks, `garde-manger : ${pantryText(after)}`, ...people];
+  return [...stocks, `garde-manger : ${pantryText(after)}`, ...idleDryer(tally), ...people];
+}
+
+/** Une journée au séchoir sans rien à sécher ne se voit pas ailleurs. */
+function idleDryer(tally: DayTally): string[] {
+  const worked = Object.values(tally.jobHours).some((hours) => (hours.drying ?? 0) >= 0.5);
+  return worked && !tally.flows[flowKey('dried', 'workshop')] ? ['séchoir : rien à sécher, les œufs ne se sèchent pas'] : [];
 }
 
 function pantryText(colony: Colony): string {
@@ -440,11 +442,6 @@ function valleyLine(colony: Colony, year: number): string {
 
 function counted(count: number, one: string, many: string): string {
   return `${count} ${count > 1 ? many : one}`;
-}
-
-function birthLine(colony: Colony, id: string): string {
-  const child = colony.people.find((person) => person.id === id)!;
-  return `Naissance : ${child.name}, ${parentsLabel(colony.people, child)}`;
 }
 
 function deathLine(person: Person): string {

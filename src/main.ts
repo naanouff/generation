@@ -10,6 +10,7 @@ import type { Colony } from './game/colony';
 import { createGame, dispatchCommand, openColony, stepGame, type GameCommand } from './game/step';
 import { createJournal } from './gameView/journal';
 import { eraseGame, hasBegun, readGame, resumeColony, writeGame } from './gameView/savedGame';
+import { newsOf } from './gameView/news';
 import { colonyView } from './gameView/colonyView';
 import { selectAgentMarks } from './gameView/agentMarks';
 import { isTargetSelectable, type SelectionTarget } from './gameView/selection';
@@ -17,6 +18,7 @@ import { createDraftController, type BuildCommand } from './gameView/draftContro
 import { placementTerrain, validateStructurePlacement } from './game/systems/placement';
 import { paintAgentMarks } from './hud/agentMarksHud';
 import { bindGameHudEvents, mountGameHud } from './hud/gameHud';
+import { mountNewsCard } from './hud/newsCard';
 import { mountStatsPanel } from './hud/statsPanel';
 import { mountJournalPanel } from './hud/journalPanel';
 import { mountLoadingScreen } from './hud/loadingScreen';
@@ -165,11 +167,13 @@ async function boot(): Promise<void> {
 
   loading.progress(SCENE_SHARE);
 
+  const news = mountNewsCard();
   let warmup: Warmup | null = createWarmup();
   const startOver = (fresh: Colony): void => {
     colony = fresh;
     journal = createJournal(colony);
     project.freshenGround();
+    news.clear();
     warmup = createWarmup();
     loading.show();
   };
@@ -268,6 +272,8 @@ async function boot(): Promise<void> {
     const step = stepGame(colony, Math.min(0.1, (now - lastTick) / 1000));
     journal.recordStep(colony, step.colony, step.events);
     colony = step.colony;
+    if (colony.outcome === 'playing') news.tell(newsOf(colony, step.events, journal.days));
+    else news.clear();
     if (step.events.some((event) => event.type === 'daySettled')) keepGame();
     lastTick = now;
     selectionInput.resolveHover();

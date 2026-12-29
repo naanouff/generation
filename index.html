@@ -117,6 +117,9 @@
             <i data-lucide="pickaxe" class="size-4" aria-hidden="true"></i>
             <span id="hud-jobs-badge" hidden class="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-use text-[0.625rem] font-bold text-white"></span>
           </button>
+          <button id="hud-knowledge-toggle" type="button" class="hud-btn" data-tip="Savoirs (K)" aria-label="Savoirs" aria-expanded="true" aria-controls="hud-knowledge-panel">
+            <i data-lucide="flame-kindling" class="size-4" aria-hidden="true"></i>
+          </button>
           <button id="hud-stats-toggle" type="button" class="hud-btn" data-tip="Statistiques (T)" aria-label="Statistiques" aria-expanded="false" aria-controls="hud-stats">
             <i data-lucide="chart-column" class="size-4" aria-hidden="true"></i>
           </button>
@@ -146,6 +149,16 @@
           </aside>
         </div>
         <div class="flex max-h-full w-80 flex-col gap-3">
+          <aside id="hud-knowledge-panel" class="pointer-events-auto w-60 shrink-0 self-end rounded-2xl bg-parchment/95 shadow-lg p-3">
+            <header class="mb-1 flex items-center justify-between gap-2">
+              <h2 class="hud-title mb-0"><i data-lucide="flame-kindling" class="size-4 shrink-0" aria-hidden="true"></i>Savoirs</h2>
+              <button id="hud-knowledge-close" type="button" class="hud-btn" data-tip="Fermer" aria-label="Fermer les savoirs">
+                <i data-lucide="x" class="size-4" aria-hidden="true"></i>
+              </button>
+            </header>
+            <ul id="hud-knowledge" class="m-0 list-none space-y-1.5 p-0 text-xs"></ul>
+            <p id="hud-knowledge-more" hidden class="m-0 mt-2 text-xs text-ink/75">Les savoirs suivants ne sont pas encore dans cette version.</p>
+          </aside>
           <aside id="hud-inspect" hidden class="pointer-events-auto shrink-0 rounded-2xl bg-parchment/95 shadow-lg p-3">
             <div class="mb-2 flex items-center justify-between gap-2">
               <h2 id="hud-inspect-title" class="m-0 flex items-center gap-1.5 text-sm font-medium"></h2>
@@ -325,6 +338,17 @@
         <i data-lucide="play" class="size-4" aria-hidden="true"></i>
         En pause · Espace pour lancer le temps
       </button>
+      <div
+        id="hud-news"
+        hidden
+        role="status"
+        aria-labelledby="hud-news-title"
+        class="pointer-events-auto fixed top-32 left-1/2 z-20 flex w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 flex-col gap-2 rounded-2xl bg-parchment/95 p-4 shadow-lg"
+      >
+        <h2 id="hud-news-title" class="m-0 flex items-center gap-2 text-base font-medium"></h2>
+        <div id="hud-news-text" class="text-sm"></div>
+        <button id="hud-news-close" type="button" class="hud-btn self-start px-3 text-sm">Continuer</button>
+      </div>
       <div
         id="hud-event"
         hidden

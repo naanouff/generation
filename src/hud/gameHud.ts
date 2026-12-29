@@ -7,6 +7,7 @@ import { foodTip } from '../gameView/resourceLabels';
 import { selectInspectView, type SelectionTarget } from '../gameView/selection';
 import { iconMarkup, paintIcons } from './icons';
 import { mountJobsPanel } from './jobsPanel';
+import { mountKnowledgePanel } from './knowledgePanel';
 import { paintBuildBar } from './buildBar';
 import { selectHudView, type HudView } from './hudView';
 import { buildDraftHud, draftActionsPosition, draftActionsVisible } from './draftHud';
@@ -56,6 +57,7 @@ export function mountGameHud(
   const pantry = required<HTMLElement>('#hud-pantry');
   for (const id of FOOD_IDS) stocks.get(id)!.parentElement!.setAttribute('data-tip', foodTip(id));
   const jobs = mountJobsPanel(onCommand);
+  const knowledge = mountKnowledgePanel();
   const people = required<HTMLElement>('#hud-people');
   const build = required<HTMLElement>('#hud-build');
   const eventBox = required<HTMLElement>('#hud-event');
@@ -165,6 +167,7 @@ export function mountGameHud(
       }
 
       jobs.sync(view.jobs, view.freeWorkers);
+      knowledge.sync(view.knowledge);
 
       const peopleKey = view.people
         .map((person) =>

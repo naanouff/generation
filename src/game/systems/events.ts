@@ -41,7 +41,7 @@ export const coldSnapEvent: EventDef = {
       return rationContribution(colony);
     }
     return {
-      outdoorTempOffsetC: -BALANCE.coldSnapDropC,
+      outdoorTempOffsetC: -(isFirstWinter(colony) ? BALANCE.coldSnapDropC : BALANCE.laterColdSnapDropC),
       weatherOverride: 'snow',
       fireWoodFactor: BALANCE.coldSnapFireFactor,
       blockedJobs: new Set(['hunting']),
@@ -177,7 +177,11 @@ export function openYear(colony: Colony): Colony {
 
 /** Le premier jour sans coup de froid. */
 function coldSnapEnd({ coldSnap }: Colony): number {
-  return coldSnap.startDay + (yearOf(coldSnap.startDay) === 1 ? BALANCE.coldSnapDays : BALANCE.laterColdSnapDays);
+  return coldSnap.startDay + BALANCE.coldSnapDays;
+}
+
+function isFirstWinter({ coldSnap }: Colony): boolean {
+  return yearOf(coldSnap.startDay) === 1;
 }
 
 function rationContribution(colony: Colony): PartialColonyModifiers {

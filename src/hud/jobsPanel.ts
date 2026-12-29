@@ -59,6 +59,10 @@ function jobRow(staffing: JobStaffing, onCommand: (command: GameCommand) => void
   const gain = document.createElement('span');
   gain.className = 'text-ink/75 tabular-nums';
   if (staffing.blocked) gain.textContent = 'bloqué';
+  else if (job === 'drying' && assigned > 0 && staffing.estimatedGain === 0) {
+    gain.textContent = 'rien à sécher';
+    gain.dataset.tip = 'Viande, fruits et légumes se sèchent. Pas les œufs.';
+  }
   else if (assigned > 0) {
     gain.textContent = `+${formatGain(staffing.estimatedGain)}`;
     gain.dataset.tip = 'Gain estimé par jour';

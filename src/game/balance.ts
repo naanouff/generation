@@ -124,8 +124,8 @@ export const BALANCE = {
   coldSnapLastDay: 23,
   coldSnapDays: 3,
   laterColdSnapFirstOffset: 1,
-  laterColdSnapLastOffset: 4,
-  laterColdSnapDays: 2,
+  laterColdSnapLastOffset: 3,
+  laterColdSnapDropC: 12,
   coldSnapFireFactor: 2,
   rationedIntake: 0.6,
   rationHungerRise: 10,
@@ -137,6 +137,11 @@ export const BALANCE = {
   elderYield: 0.75,
   elderYearsMin: 2,
   elderYearsMax: 4,
+  polishedStoneWood: 120,
+  polishedStoneStone: 20,
+  polishedStoneYield: 1.25,
+  hidesKept: 12,
+  hideWarmthC: 5,
 } as const;
 
 export const STARTING_PEOPLE = [

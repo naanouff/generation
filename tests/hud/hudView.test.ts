@@ -38,12 +38,24 @@ describe('hud view projection', () => {
     expect(view.ending).toBeNull();
   });
 
+  it('shows what each knowledge still asks for', () => {
+    const colony = createSettledColony(5);
+    const worked = { ...colony, knowledge: { work: { wood: 30.7, stone: 99, hides: 0 }, opened: { hides: 3 } } };
+    const [stone, hides] = selectHudView(worked).knowledge;
+    expect(stone).toMatchObject({ name: 'Pierre polie', opened: false });
+    expect(stone!.steps).toEqual([
+      { label: 'Bois coupé', done: 30, needed: 120 },
+      { label: 'Pierre taillée', done: 20, needed: 20 },
+    ]);
+    expect(hides).toMatchObject({ name: 'Peaux', opened: true });
+  });
+
   it('tells why a building cannot be placed', () => {
     const colony = createSettledColony(5);
     const obstacles = Object.fromEntries(
       selectHudView(colony).buildings.map((building) => [building.kind, building.obstacle])
     );
-    expect(obstacles).toMatchObject({ warehouse: 'locked', campfire: 'built', well: 'cost', hut: null });
+    expect(obstacles).toMatchObject({ warehouse: 'cost', campfire: 'built', well: 'cost', hut: null });
     const well = selectHudView(colony).buildings.find((building) => building.kind === 'well')!;
     expect([well.lacksWood, well.lacksStone]).toEqual([false, true]);
     expect(buildTip(well)).toContain('réserves insuffisantes');

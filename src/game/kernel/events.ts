@@ -1,5 +1,6 @@
 import type { AnimalKind } from '../model/animals';
 import type { AgeClass } from '../model/inhabitants';
+import type { KnowledgeId } from '../model/knowledge';
 import type { ResourceNodeKind } from '../model/resourceNodes';
 import type { ResourceId } from '../model/resources';
 
@@ -8,10 +9,15 @@ export type StockReason = 'harvest' | 'hunt' | 'workshop' | 'fire' | 'meal' | 'd
 
 export type VegetationChange = 'sprouted' | 'died' | 'fell' | 'froze';
 
+/** Ce qui a manqué à un couple pour avoir un enfant, ou l’absence de couple. */
+export type BirthLack = 'couple' | 'place' | 'food';
+
 export type DomainEvent =
   | { type: 'stockMoved'; resource: ResourceId; amount: number; reason: StockReason; day: number }
   | { type: 'huntEnded'; animal: AnimalKind; hit: boolean; meat: number; day: number; hour: number }
   | { type: 'personBorn'; personId: string; day: number }
+  | { type: 'birthMissed'; parents: readonly string[]; lack: BirthLack; rations: number; day: number }
+  | { type: 'knowledgeOpened'; id: KnowledgeId; day: number }
   | { type: 'personGrew'; personId: string; age: AgeClass; day: number }
   | { type: 'personDied'; personId: string; day: number; hour: number }
   | { type: 'dilemmaAnnounced'; eventId: string; day: number }

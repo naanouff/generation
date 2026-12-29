@@ -21,6 +21,7 @@ import { refreshSeasonalNodes, regrowNodes, stepHarvesting } from '../systems/ha
 import { returnAnimals, stepHunting } from '../systems/hunting';
 import { announceDueEvents, applyEventChoice, openYear, pendingDilemma } from '../systems/events';
 import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../systems/needs';
+import { openKnowledge } from '../systems/knowledge';
 import { growVegetation } from '../systems/vegetation';
 import { turnOfYear } from '../systems/lineage';
 import { tickOutcome } from '../systems/outcome';
@@ -136,6 +137,7 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     'hunt',
     queue.emit
   );
+  next = openKnowledge(next, queue.emit);
   emitDeaths(colony, next, queue.emit);
   for (const site of colony.structures.filter((structure) => structure.state === 'site')) {
     const after = next.structures.find((structure) => structure.id === site.id);

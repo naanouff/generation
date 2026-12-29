@@ -10,6 +10,7 @@ import {
 import { createValleyResourceNodes } from '../model/valleyNodesPreset';
 import { isTree, plantLife } from '../model/plants';
 import { resolveModifiers } from '../kernel/modifiers';
+import { countCraft, toolYield } from './knowledge';
 import { workYield } from './needs';
 import { countInValley } from './valleyTally';
 
@@ -42,7 +43,8 @@ export function harvestNode(colony: Colony, nodeId: string, amount: number): Col
   // A float residue would keep an emptied bush harvestable, and hold every gatherer on it.
   const left = node.remaining - taken;
   const remaining = left <= 1e-9 ? 0 : left;
-  const stocked = addStock(colony, def.resource, taken);
+  const gained = addStock(colony, def.resource, taken);
+  const stocked = def.resource === 'wood' || def.resource === 'stone' ? countCraft(gained, def.resource, taken) : gained;
   if (remaining === 0 && (def.regrowth === 'none' || def.regrowth.hideWhenEmpty)) {
     return {
       ...(isTree(node.kind) && node.diedOn === null ? countInValley(stocked, 'treesFelled') : stocked),
@@ -64,9 +66,10 @@ export function stepHarvesting(colony: Colony, workDayFraction: number): Colony 
   const modifiers = resolveModifiers(colony);
   let next = colony;
   const snow = season === 'winter' || modifiers.weatherOverride === 'snow';
-  next = harvestJob(next, 'wood', (snow ? BALANCE.woodYieldSnow : BALANCE.woodYield) * jobYield(next, 'wood') * workDayFraction, season);
+  const tool = toolYield(next);
+  next = harvestJob(next, 'wood', tool * (snow ? BALANCE.woodYieldSnow : BALANCE.woodYield) * jobYield(next, 'wood') * workDayFraction, season);
   next = harvestJob(next, 'gathering', gatheringYield(season) * jobYield(next, 'gathering') * workDayFraction, season);
-  next = harvestJob(next, 'stone', (snow ? BALANCE.stoneYieldSnow : BALANCE.stoneYield) * jobYield(next, 'stone') * workDayFraction, season);
+  next = harvestJob(next, 'stone', tool * (snow ? BALANCE.stoneYieldSnow : BALANCE.stoneYield) * jobYield(next, 'stone') * workDayFraction, season);
   return next;
 }
 

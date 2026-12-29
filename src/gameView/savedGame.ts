@@ -1,13 +1,14 @@
 import { BALANCE } from '../game/balance';
 import { createColony, type Colony } from '../game/colony';
 import { ANIMAL_DEFS } from '../game/model/animals';
+import { startingKnowledge } from '../game/model/knowledge';
 import { RESOURCE_NODE_DEFS } from '../game/model/resourceNodes';
 import { structureDef } from '../game/model/structures';
 import { EMPTY_VALLEY_YEAR } from '../game/systems/valleyTally';
 import type { Journal, JournalState } from './journal';
 
 /** À augmenter dès qu’une partie d’hier ne se lirait plus telle quelle. */
-export const SAVE_FORMAT = 4;
+export const SAVE_FORMAT = 5;
 export const SAVE_KEY = 'tison.save';
 
 type SaveStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -66,7 +67,18 @@ export function hasBegun(colony: Colony, journal: Journal): boolean {
 }
 
 function upgraded(saved: unknown): unknown {
-  return withDeathDays(withValley(withFamilies(saved)));
+  return withKnowledge(withDeathDays(withValley(withFamilies(saved))));
+}
+
+/** Format 4 : aucun savoir. Le journal et la vallée disent le travail déjà fait ; il compte. */
+function withKnowledge(saved: unknown): unknown {
+  if (!isRecord(saved) || saved.format !== 4 || !isRecord(saved.colony) || !isRecord(saved.journal)) return saved;
+  const days = Array.isArray(saved.journal.days) ? (saved.journal.days as JournalState['days']) : [];
+  const harvested = (id: 'wood' | 'stone'): number => days.reduce((sum, { flows }) => sum + (flows[`${id}:harvest`] ?? 0), 0);
+  const years = Object.values((saved.colony.valley ?? {}) as Colony['valley']);
+  const hides = years.reduce((sum, { gameKilled }) => sum + gameKilled, 0);
+  const knowledge = { ...startingKnowledge(), work: { wood: harvested('wood'), stone: harvested('stone'), hides } };
+  return { ...saved, format: 5, colony: { ...saved.colony, knowledge } };
 }
 
 /** Format 3 : le jour des morts n’était pas noté. */

@@ -5,6 +5,7 @@ import type { DomainEvent } from '../kernel/events';
 import { resolveModifiers } from '../kernel/modifiers';
 import { ANIMAL_DEFS, type AnimalDef, type AnimalInstance } from '../model/animals';
 import { nextRng } from '../rng';
+import { countCraft } from './knowledge';
 import { workYield } from './needs';
 import { countInValley } from './valleyTally';
 import { animalStop } from './wildlife';
@@ -82,7 +83,8 @@ function shoot(colony: Colony, prey: AnimalInstance, emit: (event: DomainEvent) 
   });
   emit({ type: 'huntEnded', animal: prey.kind, hit, meat: hit ? def.meat : 0, day, hour });
   const next = { ...colony, rng: rolled.rng, hunt: null, animals };
-  return hit ? countInValley(addStock(next, 'meat', def.meat), 'gameKilled') : next;
+  if (!hit) return next;
+  return countCraft(countInValley(addStock(next, 'meat', def.meat), 'gameKilled'), 'hides', def.hides);
 }
 
 function trackDaysOf(def: AnimalDef, day: number): number {

@@ -1,9 +1,18 @@
+import { BALANCE } from '../game/balance';
 import type { AgeClass, HealthCause, Person, Sex } from '../game/colony';
+import type { DomainEvent } from '../game/kernel/events';
 import { childrenOf, foundersBehind } from '../game/systems/lineage';
 
 const AGE_LABELS: Record<Sex, Record<AgeClass, string>> = {
   woman: { child: 'enfant', adolescent: 'adolescente', adult: 'adulte', elder: 'ancienne' },
   man: { child: 'enfant', adolescent: 'adolescent', adult: 'adulte', elder: 'ancien' },
+};
+
+const GROWTH_LABELS: Record<AgeClass, string> = {
+  child: 'grandit',
+  adolescent: 'grandit et peut prendre un poste',
+  adult: 'atteint l’âge adulte',
+  elder: 'vieillit et travaille moins',
 };
 
 export const CAUSE_LABELS: Record<HealthCause | 'age', string> = {
@@ -23,6 +32,29 @@ export function parentsLabel(people: readonly Person[], person: Person): string 
   const parents = parentsOf(people, person);
   if (parents.length === 0) return null;
   return `${person.sex === 'woman' ? 'fille' : 'fils'} ${ofPeople(parents)}`;
+}
+
+/** « Naissance : Runa, fille d’Awa et de Tor ». */
+export function birthLine(people: readonly Person[], id: string): string {
+  const child = people.find((person) => person.id === id)!;
+  return `Naissance : ${child.name}, ${parentsLabel(people, child)}`;
+}
+
+export function birthMissedLine(
+  people: readonly Person[],
+  { parents, lack, rations }: Extract<DomainEvent, { type: 'birthMissed' }>
+): string {
+  if (lack === 'couple') return 'Pas de naissance : il faut un couple d’adultes sans parenté proche.';
+  const names = parents.map((id) => people.find((person) => person.id === id)!.name).join(' et ');
+  const reason =
+    lack === 'place'
+      ? 'il faut une place libre dans une hutte'
+      : `il faut ${BALANCE.birthRations} rations en réserve, il y en avait ${Math.floor(rations)}`;
+  return `Pas d’enfant pour ${names} : ${reason}.`;
+}
+
+export function growthLine(people: readonly Person[], id: string, age: AgeClass): string {
+  return `${people.find((person) => person.id === id)!.name} ${GROWTH_LABELS[age]}`;
 }
 
 /** Les lignes de famille d’une fiche : parents, premiers ancêtres, enfants. */

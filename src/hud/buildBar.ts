@@ -6,7 +6,6 @@ import { actionButton } from './inspectHud';
 import { setTip } from './tooltip';
 
 const OBSTACLE_LABELS: Record<NonNullable<HudBuildingView['obstacle']>, string> = {
-  locked: 'pas encore disponible',
   built: 'déjà en place',
   cost: 'réserves insuffisantes',
 };
@@ -67,10 +66,8 @@ function buildButton(
   // Pas `disabled` : l’infobulle doit pouvoir dire ce qui manque.
   button.setAttribute('aria-disabled', String(!usable));
   const cost =
-    building.obstacle === 'locked'
-      ? iconMarkup('lock', 'size-3.5')
-      : costMarkup('tree-pine', building.woodCost, building.lacksWood) +
-        costMarkup('mountain', building.stoneCost, building.lacksStone);
+    costMarkup('tree-pine', building.woodCost, building.lacksWood) +
+    costMarkup('mountain', building.stoneCost, building.lacksStone);
   button.innerHTML = `${iconMarkup(structureLabel(building.kind).icon, 'size-6')}<span class="flex items-center gap-1.5 text-xs">${cost}</span>`;
   button.addEventListener('click', () => {
     if (usable) onBuildDraft(building.kind);

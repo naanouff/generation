@@ -1,7 +1,7 @@
 import { BALANCE, CAMP_NAMES, STARTING_PEOPLE } from '../balance';
 import { yearOf } from '../clock';
 import { createPerson, livingPeople, syncJobs, type Colony, type Person, type Sex } from '../colony';
-import type { EventSink } from '../kernel/events';
+import type { BirthLack, EventSink } from '../kernel/events';
 import { resolveModifiers } from '../kernel/modifiers';
 import { AGE_CLASS_DEFS, ageAfter, ELDER_FROM_YEARS } from '../model/inhabitants';
 import { rollFor } from '../rng';
@@ -56,9 +56,16 @@ export function foundersBehind(people: readonly Person[], person: Person): Perso
 
 function welcomeChildren(colony: Colony, emit: EventSink['emit']): Colony {
   let next = colony;
-  for (const [mother, father] of couplesOf(colony)) {
+  const couples = couplesOf(colony);
+  const missed = (parents: readonly string[], lack: BirthLack): void =>
+    emit({ type: 'birthMissed', parents, lack, rations: totalRations(next), day: next.day });
+  if (couples.length === 0) missed([], 'couple');
+  for (const [mother, father] of couples) {
     const roomLeft = resolveModifiers(next).housingPlaces > livingPeople(next).length;
-    if (!roomLeft || totalRations(next) < BALANCE.birthRations) break;
+    if (!roomLeft || totalRations(next) < BALANCE.birthRations) {
+      missed([mother.id, father.id], roomLeft ? 'food' : 'place');
+      continue;
+    }
     const id = `born:${next.people.length}`;
     const sex: Sex = rollFor(next.seed, `${id}:sex`) < 0.5 ? 'woman' : 'man';
     const child = createPerson({

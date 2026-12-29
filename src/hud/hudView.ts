@@ -9,13 +9,16 @@ import {
 import { outdoorTempC } from '../game/climate';
 import { feltTempC } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
+import { KNOWLEDGE_DEFS, type Craft, type KnowledgeId } from '../game/model/knowledge';
 import { FOOD_IDS, rationsIn, RESOURCE_IDS, type Stocks } from '../game/model/resources';
 import { isConstructibleArchetype, STRUCTURE_DEFS, type ConstructibleArchetype } from '../game/model/structures';
 import { canStartConstruction } from '../game/systems/buildings';
 import { pendingDilemma } from '../game/systems/events';
+import { knows } from '../game/systems/knowledge';
 import { buildCategoryOf, type BuildCategory } from '../gameView/buildCategories';
 import { ending, type Ending } from '../gameView/ending';
 import { freeWorkerCount, jobStaffing, type JobStaffing } from '../gameView/jobStaffing';
+import { CRAFT_LABELS, KNOWLEDGE_LABELS } from '../gameView/knowledgeLabels';
 import { seasonAndYear } from '../gameView/seasonLabels';
 
 export type HudPersonView = {
@@ -41,7 +44,16 @@ export type HudBuildingView = {
   lacksWood: boolean;
   lacksStone: boolean;
   /** Ce qui empêche de poser l’ouvrage maintenant. */
-  obstacle: 'locked' | 'built' | 'cost' | null;
+  obstacle: 'built' | 'cost' | null;
+};
+
+export type HudKnowledgeView = {
+  id: KnowledgeId;
+  name: string;
+  icon: string;
+  gain: string;
+  opened: boolean;
+  steps: Array<{ label: string; done: number; needed: number }>;
 };
 
 export type HudDilemmaView = {
@@ -66,6 +78,7 @@ export type HudView = {
   people: HudPersonView[];
   buildings: HudBuildingView[];
   activeDilemma: HudDilemmaView | null;
+  knowledge: HudKnowledgeView[];
   ending: Ending | null;
 };
 
@@ -117,19 +130,28 @@ export function selectHudView(colony: Colony): HudView {
           choices: dilemma.choices.map((choice) => ({ choiceId: choice.id, label: choice.label })),
         }
       : null,
+    knowledge: Object.values(KNOWLEDGE_DEFS).map(({ id, needs }) => ({
+      id,
+      ...KNOWLEDGE_LABELS[id],
+      opened: knows(colony, id),
+      steps: (Object.entries(needs) as Array<[Craft, number]>).map(([craft, needed]) => ({
+        label: CRAFT_LABELS[craft],
+        done: Math.min(needed, Math.floor(colony.knowledge.work[craft])),
+        needed,
+      })),
+    })),
     ending: ending(colony),
   };
 }
 
 function buildingView(colony: Colony, def: ConstructibleArchetype, stocks: Stocks): HudBuildingView {
-  const { cost, buildPoints, locked } = def.constructible;
+  const { cost, buildPoints } = def.constructible;
   const woodCost = cost.wood ?? 0;
   const stoneCost = cost.stone ?? 0;
   const lacksWood = stocks.wood < woodCost;
   const lacksStone = stocks.stone < stoneCost;
   let obstacle: HudBuildingView['obstacle'] = null;
-  if (locked) obstacle = 'locked';
-  else if (!canStartConstruction(colony, def.kind)) obstacle = lacksWood || lacksStone ? 'cost' : 'built';
+  if (!canStartConstruction(colony, def.kind)) obstacle = lacksWood || lacksStone ? 'cost' : 'built';
   return {
     kind: def.kind,
     category: buildCategoryOf(def),

@@ -2,6 +2,7 @@ import { BALANCE, STARTING_PEOPLE } from './balance';
 import { createClock, type GameSpeed, type Season } from './clock';
 import { createInitialStructures } from './colonyState';
 import { AGE_CLASS_DEFS, JOBS, type AgeClass, type Job, type Sex } from './model/inhabitants';
+import { startingKnowledge, type KnowledgeState } from './model/knowledge';
 import type { Stocks } from './model/resources';
 import type { StructureInstance } from './model/campPreset';
 import type { ValleyYear } from './systems/valleyTally';
@@ -78,6 +79,8 @@ export type Colony = {
   hunt: Hunt | null;
   /** Le compte de la vallée, par année, depuis le premier jour. */
   valley: Record<number, ValleyYear>;
+  /** Le travail compté, et les savoirs qu’il a ouverts. */
+  knowledge: KnowledgeState;
   assignments: Assignments;
   coldSnap: ColdSnapState;
   events: Record<string, EventRuntime>;
@@ -108,6 +111,7 @@ export function createColony(seed: number): Colony {
     animals: createValleyAnimals(),
     hunt: null,
     valley: {},
+    knowledge: startingKnowledge(),
     assignments: emptyAssignments(),
     coldSnap: {
       startDay: 0,

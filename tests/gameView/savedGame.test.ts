@@ -62,7 +62,7 @@ describe('saved game', () => {
     storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 1, colony: { ...colony, people } }));
     const read = readGame(storage);
     if (read.status !== 'ready') throw new Error(read.status);
-    expect(read.colony).toEqual({ ...saved.colony, valley: {} });
+    expect(read.colony).toEqual({ ...saved.colony, valley: {}, knowledge: read.colony.knowledge });
   });
 
   it('goes on with a game saved before the valley was counted', () => {
@@ -71,7 +71,7 @@ describe('saved game', () => {
     storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 2, colony }));
     const read = readGame(storage);
     if (read.status !== 'ready') throw new Error(read.status);
-    expect(read.colony).toEqual({ ...colony, valley: {} });
+    expect(read.colony).toEqual({ ...colony, valley: {}, knowledge: read.colony.knowledge });
   });
 
   it('goes on with a game saved before days of death were noted', () => {
@@ -80,7 +80,21 @@ describe('saved game', () => {
     storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 3, colony: { ...saved.colony, people } }));
     const read = readGame(storage);
     if (read.status !== 'ready') throw new Error(read.status);
-    expect(read.colony).toEqual(saved.colony);
+    expect(read.colony).toEqual({ ...saved.colony, knowledge: read.colony.knowledge });
+  });
+
+  it('credits the work done before knowledge was counted', () => {
+    const { storage, saved } = savedRun();
+    const { knowledge: _knowledge, ...colony } = saved.colony;
+    const valley = { 1: { treesFelled: 2, treesSprouted: 1, treesDied: 0, gameKilled: 9, gameReturned: 1 } };
+    const days = [
+      { day: 1, flows: { 'wood:harvest': 5, 'wood:fire': -1 } },
+      { day: 2, flows: { 'wood:harvest': 4, 'stone:harvest': 3 } },
+    ];
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 4, colony: { ...colony, valley }, journal: { ...saved.journal, days } }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.knowledge).toEqual({ work: { wood: 9, stone: 3, hides: 9 }, opened: {} });
   });
 
   it('keeps the valley tally in the save', () => {
