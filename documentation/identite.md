@@ -36,4 +36,4 @@ Explorations : [identite/explorations-logo.jpg](identite/explorations-logo.jpg).
 
 ## Hors identité visible
 
-L’id interne `generation_valley` reste inchangé. Le lore du nom attend l’étape 3.
+L’id interne `generation_valley` reste inchangé. Le lore du nom est dans le [GDD](gdd/gdd.md) : le tison passe d’un foyer à l’autre, puis d’une ère à l’autre.

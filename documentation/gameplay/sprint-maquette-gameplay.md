@@ -1,6 +1,6 @@
 # Sprint — Maquette gameplay (`MGP`)
 
-**Statut :** `MGP-1` à `MGP-5` posés, `MGP-6` relecture partielle : saison ok, rejouabilité encore faible. Fantôme masqué, pause des habitants et de la météo, nuit à x4  
+**Statut :** `MGP-1` à `MGP-6` posés. Saison jouable. Envie de relancer. Rapport : [rapport-saison-3194493506.md](rapport-saison-3194493506.md)  
 **Date :** 2026-12-26  
 **Branche :** `feature/etape-2-gameplay`  
 **Étape :** 2
@@ -160,7 +160,13 @@ Relecture du 2026-12-27 :
 - la rejouabilité ne donne pas encore envie de relancer ;
 - le gameplay reste trop contemplatif.
 
-L’étape 2 reste ouverte. Le critère de passage demande encore l’envie d’une autre partie.
+Relecture du 2026-12-28, départ à deux, graine 3194493506 :
+
+- le jeu fonctionne ;
+- printemps atteint, Awa et Tor à 99 de santé ;
+- l’auteur a envie de relancer une autre partie.
+
+Le critère de passage tient. Rapport : [rapport-saison-3194493506.md](rapport-saison-3194493506.md).
 
 ## Hors sprint
 
@@ -177,6 +183,4 @@ L’étape 2 reste ouverte. Le critère de passage demande encore l’envie d’
 2. MGP-1, chiffres figés. Fait.
 3. MGP-2, puis MGP-3, les contrats et les règles. Fait.
 4. MGP-4 et MGP-5, le HUD et la vallée. Fait.
-5. MGP-6, partie jouée. Saison ok. Rejouabilité encore ouverte.
-
-On s’arrête à MGP-6. Pas de lore, pas d’étape 3, dans ce sprint.
+5. MGP-6, partie jouée. Saison ok. Envie de relancer. Fait.

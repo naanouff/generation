@@ -51,6 +51,30 @@ Dossier des maquettes : [../README.md](../README.md).
 
 [09-brouillard.jpg](09-brouillard.jpg) — Brouillard.
 
+## Partie jouée, étape 3
+
+Vues 16:9 d’une partie à deux, version 0.2.0, interface masquée. Elles illustrent le [GDD](../../gdd/gdd.md).
+
+![Départ](11-depart.jpg)
+
+[11-depart.jpg](11-depart.jpg) — premier matin, Awa et Tor, stocks de départ, ni hutte ni feu.
+
+![Chantier](12-chantier.jpg)
+
+[12-chantier.jpg](12-chantier.jpg) — feu allumé, hutte en construction.
+
+![Automne](13-automne.jpg)
+
+[13-automne.jpg](13-automne.jpg) — automne, ciel clair.
+
+![Nuit d’automne](14-nuit-automne.jpg)
+
+[14-nuit-automne.jpg](14-nuit-automne.jpg) — nuit, les habitants dorment dans la hutte.
+
+![Hiver](15-hiver.jpg)
+
+[15-hiver.jpg](15-hiver.jpg) — neige, rivière gelée.
+
 ## Atelier
 
 ![Atelier et navmesh](10-atelier-navmesh.jpg)

@@ -1,0 +1,32 @@
+# GDD — Tison
+
+**Statut :** GDD validé le 29 déc. 2026, étape 3 close  
+**Étape :** 3 — game design document  
+**Spécification :** [../etape-3.md](../etape-3.md)  
+**Cadrage :** [../cadrage.md](../cadrage.md)  
+**Document :** [gdd.md](gdd.md)
+
+Le GDD dit le jeu entier : du couple néolithique jusqu’à la colonie lunaire. Le lore en fait partie. Il sert les parties. Il ne précède pas la boucle, déjà jouable.
+
+## Comment lire
+
+- **Figé** : règle déjà jouée, ou décision d’auteur consignée.
+- **Proposition** : à trancher en jouant. N’entre pas dans le code tant que l’auteur ne l’accepte pas.
+- Les chiffres de la maquette restent dans [`src/game/balance.ts`](../../src/game/balance.ts) et [etape-2.md](../etape-2.md). Le GDD ne les recopie pas.
+- Une anachronie est un défaut du document, sauf l’uchronie des quatre voies vers la Lune, dès l’âge industriel. Cadre : Europe tempérée.
+
+## Contenu
+
+- [gdd.md](gdd.md) — vision, départ, lore, ères, objectifs, arbre, événements, sources, mode à deux nommé sans détail.
+
+- [annexe-assets-systemes.md](annexe-assets-systemes.md) — assets et systèmes nécessaires, avec ce qui existe dans la maquette.
+- [assets-par-ere.md](assets-par-ere.md) — liste de production : quoi fabriquer pour chaque ère, avec priorité et référence.
+- [systemes-par-ere.md](systemes-par-ere.md) — liste de développement : quels systèmes coder pour chaque ère, dépendances et premiers lots.
+- [prompts-references-assets.md](prompts-references-assets.md) — prompts des références 2D manquantes, première étape vers les références 3D.
+- [prompts-illustrations.md](prompts-illustrations.md) — prompts des images du GDD, images reçues, retouches et montages.
+- [references-assets/](references-assets/README.md) — vingt et une références 2D : animaux, plantes, puits.
+- [illustrations/](illustrations/) — vallée de référence et 30 illustrations : lignée, ères, quatre voies, crises, bonus, fin.
+
+## Hors GDD
+
+Blocking, assets finaux, équilibrage fin, règles du mode à deux.

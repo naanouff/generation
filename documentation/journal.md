@@ -2406,3 +2406,245 @@ Décisions :
 - La mise en ligne part de la machine de l’auteur. Un push ne déploie rien.
 
 Détail : [diffusion.md](diffusion.md).
+
+## 2026-12-29 — Rapport de saison, puis ouverture de l’étape 3
+
+L’auteur a joué la graine `3194493506`, départ à deux, et atteint le printemps au jour 26. Awa et Tor finissent à 99 de santé. Stocks : nourriture 3,8 / 35, eau 0 / 12, bois 6,7 / 45, pierre 11,2 / 25. Pas de naissance.
+
+Décisions de la relecture :
+
+- le jeu fonctionne ;
+- l’auteur a envie de relancer une autre partie ;
+- le critère de passage de l’étape 2 tient : une saison se joue, et la boucle donne envie d’en lancer une autre.
+
+Le 29 déc. 2026, l’auteur ouvre l’étape 3 et demande de préparer la branche, puis de consigner ce rapport.
+
+Décisions :
+
+- l’étape 2 est validée ;
+- l’étape 3 commence : lore du lieu, de la première lignée, des ères et des événements ;
+- le lore reste au service des parties, sans précéder la boucle ;
+- branche `feature/etape-3-lore`, depuis `develop`.
+
+Observations de la partie, sans ticket : eau à 0 dès le J5 ; feu éteint le J25 alors que 6,7 bois sont ensuite au stock ; « Tenir » au coup de froid.
+
+Consigné : [gameplay/rapport-saison-3194493506.md](gameplay/rapport-saison-3194493506.md). Ouverture : [etape-3.md](etape-3.md).
+
+## 2026-12-29 — Étape 3 recadrée : GDD
+
+L’auteur demande que l’étape 3 rédige le game design document du jeu entier, lore compris.
+
+Décisions consignées dans le GDD :
+
+- un seul arbre des technologies, ouvert par le travail ;
+- pas d’anachronie ; cadre Europe tempérée ;
+- neuf ères ; carte qui grandit ; palier de population tenu, plus stocks pour l’ouvrage d’ouverture ;
+- une dizaine d’heures ; années compressées après le premier printemps ;
+- le premier printemps continue la partie ;
+- population : naissances au printemps, et accueil de gens de passage ;
+- commerce et écriture par contact méditerranéen, à la cité antique ;
+- domestication longue et optionnelle ; achat dès le commerce ;
+- cimetière au village, temple à la cité, église au Moyen Âge ;
+- bien-être au Moyen Âge ;
+- menaces : nature, pénurie, accidents, maladies ;
+- institutions par lieux et événements, sans arbre de culture ;
+- subtilités de chaîne, dont le chat qui protège le grain et baisse le risque de peste sans l’annuler ;
+- fin solo : première colonie lunaire ;
+- mode à deux nommé, sans règles : même carte, commerce, migrations.
+
+Le lore proposé (la Combe, origine d’Awa et Tor) reste à relire.
+
+## 2026-12-29 — GDD consigné
+
+L’auteur demande de consigner le GDD dans la documentation.
+
+Livrables : [gdd/README.md](gdd/README.md), [gdd/gdd.md](gdd/gdd.md). Spécification recadrée : [etape-3.md](etape-3.md).
+
+## 2026-12-29 — Première relecture du GDD, saut de générations
+
+L’auteur demande une première relecture du GDD. Constat : les durées de tenue totalisent 24 années jouées, alors que le jeu promet des millénaires et une lignée.
+
+Décision : chaque passage d’ère saute plusieurs générations. Le joueur retrouve le lieu, les ruines et les descendants de la lignée. Les modalités restent des propositions, dans [gdd/gdd.md](gdd/gdd.md), section 10.
+
+Points de la relecture encore ouverts :
+
+- peu de choix exclusifs par ère ; crises sans arbitrage écrit ;
+- époque moderne maigre, jeu à 600 habitants, sources manquantes.
+
+## 2026-12-29 — Arbre des technologies réécrit
+
+L’auteur demande de réécrire les tableaux de l’arbre, qui se bloquait aux passages d’ère. Les tableaux restent des propositions, à relire : [gdd/gdd.md](gdd/gdd.md), section 7.
+
+- Colonnes : demande, s’ouvre quand, débloque.
+- L’ouvrage d’ouverture est le dernier nœud de l’ère qui finit.
+- Les gestes de la maquette sont connus au départ.
+- Charbon passe à l’époque moderne. Le pas de tir vient après la centrale, dans l’âge spatial, et avant le satellite.
+- L’ouvrage civique est une salle ou une place ; le mur reste à l’enceinte.
+- Contact : un marchand passe. Commerce : un marchand s’installe.
+- Imprimerie ou manufacture, vapeur ou rails : le joueur choisit l’ordre.
+
+## 2026-12-29 — Incohérences du GDD, domestication en bonus d’ère
+
+L’auteur demande de corriger les incohérences. Il garde la domestication comme achèvement bonus d’une ère, complexe à débloquer, pour ajouter du challenge.
+
+- Domestication : bonus d’ère, jamais exigé par un passage. Tous les animaux restent accessibles à un bon joueur.
+- Bêtes de la vallée à capturer ; bêtes sans ancêtre local apportées par des gens de passage ou un marchand. Étapes, effets et tableau : propositions.
+- Poterie à la main connue au départ, comme les jarres de la maquette. La grande poterie s’ouvre au village.
+- Accueil de gens de passage : figé, selon la décision déjà consignée.
+- Cadrage aligné : une dizaine d’heures, plus de factions ni de schisme, un descendant du camp voit la fusée.
+
+## 2026-12-29 — Bonus des quatre dernières ères
+
+L’auteur demande un bonus d’ère, hors domestication, du Moyen Âge à l’âge spatial. Propositions : la cloche, le registre du ciel, la rivière vivante, le tison.
+
+Décision : l’auteur retient les quatre. Ils sont figés dans [gdd/gdd.md](gdd/gdd.md), section 8. Reste ouvert : la tolérance du registre du ciel aux jours manqués.
+
+## 2026-12-29 — Quatre voies vers la Lune
+
+Idée de l’auteur : différencier l’évolution par la civilisation qui atteint la Lune. Steampunk, pétrole (carbonpunk), plasma (électric punk), atome (atompunk).
+
+Décision : l’auteur retient les quatre voies, figées dans [gdd/gdd.md](gdd/gdd.md), section 8. Le choix est exclusif, à l’âge industriel. La règle « pas d’anachronie » reste stricte jusqu’à l’époque moderne comprise ; ensuite, une technique déjà connue peut aller plus loin que dans l’histoire réelle.
+
+## 2026-12-29 — Protecteur de la nature
+
+Idée de l’auteur : un achievement pour le joueur qui maîtrise la pollution, voire n’en génère pas. Décision : l’auteur retient l’achievement et ses deux rangs, vallée soignée et vallée intacte. Figé dans [gdd/gdd.md](gdd/gdd.md), section 10. L’équilibre entre les quatre voies se règle à l’étape 6.
+
+## 2026-12-29 — Progression des crises
+
+Décision de l’auteur : les crises touchent d’abord les conditions de survie, ensuite la santé et la prospérité, pour finir l’environnement. Figé dans [gdd/gdd.md](gdd/gdd.md), section 12. La répartition des neuf ères est une proposition. L’arbitrage de chaque crise reste à écrire.
+
+## 2026-12-29 — Crises majeures écrites
+
+L’auteur demande d’écrire les crises. Neuf crises, une par ère, chacune avec deux options, leur coût, leur trace et leurs suites.
+
+Décision : l’auteur retient les neuf crises. Elles sont figées, avec leur répartition par ère, dans [gdd/gdd.md](gdd/gdd.md), section 12. Les chiffres viennent aux étapes 4 et 6. Deux liens attendent une source : fumées du métal et santé, berge nue et crue.
+
+Le coup de froid joué dans la maquette ne change pas. « Le feu qui baisse » pourrait le remplacer un jour, car « Tenir » ne coûte rien aujourd’hui.
+
+## 2026-12-29 — De deux à six cents habitants
+
+L’auteur demande d’écrire comment on joue quand la population grandit. On affecte des personnes, puis des familles, puis des quartiers. La lignée d’Awa et Tor reste suivie par son nom.
+
+Décision : l’auteur retient ce principe. Figé dans [gdd/gdd.md](gdd/gdd.md), section 13. Le nombre de silhouettes à l’écran se mesure à l’étape 4. Le passage de la personne à la famille est le premier point à essayer en blocking.
+
+## 2026-12-29 — Schémas du GDD
+
+L’auteur demande des schémas mermaid pour les arbres et les évolutions possibles. Ajoutés dans [gdd/gdd.md](gdd/gdd.md) : l’arbre de chaque ère, la suite des neuf ères, les quatre voies vers la Lune, les crises qui se répondent. En cas d’écart, les tableaux font foi.
+
+## 2026-12-29 — Sources du GDD
+
+L’auteur demande de chercher les sources manquantes. Ajoutées dans [gdd/gdd.md](gdd/gdd.md), section 16 : chien, peste, commerce et maladies, écriture, imprimerie, église, fumées du métal, berge nue, troupeau, drainage, cimetière, retour des poissons.
+
+Les sources viennent de résumés de recherche, pas d’une lecture complète. Deux liens morts sont remplacés. Deux liens de jeu sont affaiblis dans le texte : garde du troupeau dès le début, cimetière et santé.
+
+## 2026-12-29 — GDD validé, annexe des assets et systèmes
+
+L’auteur valide le GDD. Arbre, saut de générations, domestication, lore et points légers sont figés. Restent à trancher en jouant : les chiffres, la tolérance du registre du ciel, l’équilibre des quatre voies.
+
+L’auteur demande une annexe de tous les assets et systèmes nécessaires, avec ce qui existe dans la maquette. Livrable : [gdd/annexe-assets-systemes.md](gdd/annexe-assets-systemes.md), écrite depuis le code et `public/`.
+
+## 2026-12-29 — Une vallée tirée d’une graine
+
+L’auteur demande si la vallée peut naître d’une graine et servir à toutes les ères. Oui : la graine décrit toute la région au départ, et chaque ère en révèle une partie.
+
+Décision : l’auteur retient ce principe et ses quatre règles. Toujours jouable, aucune voie d’énergie fermée, des indices tôt, la vallée actuelle gardée comme première partie. Figé dans [gdd/gdd.md](gdd/gdd.md), section 4.
+
+La maquette ne change pas. À l’étape 4, le terrain passe par une seule description ; le générateur vient ensuite. L’écart permis entre deux vallées se tranche en jouant.
+
+## 2026-12-29 — Illustrer le GDD
+
+Avant de clore l’étape 3, l’auteur propose d’illustrer le GDD, avec des prompts, et d’exploiter la maquette.
+
+Cinq captures d’une partie jouée illustrent le néolithique. Trente prompts couvrent le reste : lignée, ères, voies, crises, bonus, fin. Une vue de la maquette sans habitants sert de référence commune, pour garder la même vallée. Livrable : [gdd/prompts-illustrations.md](gdd/prompts-illustrations.md), à relire.
+
+## 2026-12-29 — Références 2D des assets manquants
+
+L’auteur fournit vingt et une références 2D : quatorze animaux, six plantes et un puits. Rangées dans [gdd/references-assets/](gdd/references-assets/README.md) et reliées à l’annexe. Lièvre, biche, sanglier, canard et puits ont déjà un modèle dans la maquette ; les autres restent à faire.
+
+## 2026-12-29 — Potager et cultures par ère
+
+Tomate et chou n’étaient pas dans le GDD. L’auteur accepte un potager, dès le village agricole, sans nœud de plus dans l’arbre. Figé dans [gdd/gdd.md](gdd/gdd.md), section 8.
+
+Écart avec la proposition acceptée : les sources ne montrent pas de chou au village. Pois et lentilles ouvrent le potager ; le chou à feuilles passe à la cité antique. Chou pommé au Moyen Âge, tomate à l’époque moderne. Le maïs, fourni ensuite par l’auteur, va au champ à l’époque moderne.
+
+## 2026-12-29 — Illustrations du GDD, lots 1 à 3
+
+L’auteur fournit les quatorze images des lots 1 à 3 : lignée, sept ères, quatre voies. Toutes sont placées dans [gdd/gdd.md](gdd/gdd.md). La vallée se reconnaît d’une ère à l’autre.
+
+Six images gardent un défaut d’époque ou de logique : `02`, `10`, `11`, `21`, `22`, `23`. Les retouches sont écrites dans [gdd/prompts-illustrations.md](gdd/prompts-illustrations.md). Une seconde version du village est écartée : chapeaux, roues, hache de métal et poules n’y ont pas leur place.
+
+## 2026-12-29 — Illustrations du GDD, crises
+
+L’auteur fournit six des neuf crises : sécheresse, crue, marchand, peste, incendie, dernier tir. Placées dans [gdd/gdd.md](gdd/gdd.md), section 12. À gauche la première option, à droite la seconde.
+
+Retouches attendues : `31`, `35`, `36`. Pour l’incendie, deux versions reçues ; celle qui garde le cadre de la vallée est retenue. Restent à générer : `30`, `32`, `37`.
+
+## 2026-12-29 — Illustrations du GDD, bonus et fin
+
+L’auteur fournit les lots 5 et 6 : cinq images de bonus, la colonie lunaire, le dernier regard. Placées dans [gdd/gdd.md](gdd/gdd.md), sections 8, 9.9 et 10.
+
+Retouches attendues : `42`, `50`, `51`. Au total, 27 images sur 30 sont reçues. Restent trois crises : `30`, `32`, `37`.
+
+## 2026-12-29 — Illustrations du GDD, crises 30 et 37
+
+L’auteur fournit « Le feu qui baisse » et « La vallée répond ». Placées dans [gdd/gdd.md](gdd/gdd.md), section 12. La capture d’hiver de la maquette reste à côté de la première.
+
+Retouche attendue : `30`. Au total, 29 images sur 30 sont reçues. Reste la crise `32`, après la retouche de `11`.
+
+## 2026-12-29 — Illustrations du GDD, premières retouches
+
+Six images corrigées remplacent les anciennes : `02`, `10`, `21`, `22`, `23`, `30`. La retouche de `11` est écartée : elle montrait l’âge du fer. Son texte est réécrit, sans l’image `12` en exemple.
+
+Restent sept retouches : `11`, `31`, `35`, `36`, `42`, `50`, `51`. Reste la crise `32`, après `11`.
+
+## 2026-12-29 — Illustrations du GDD, montages
+
+L’auteur n’a plus de crédits de génération. Les sept retouches restantes sont faites par montage, à partir des images déjà reçues : `11`, `31`, `35`, `36`, `42`, `50`, `51`. La crise `32` est montée de la même façon.
+
+Les 30 illustrations sont en place. Défauts connus : la Terre de `50` montre l’Amérique, l’imprimerie de `42` reste en plein air. Détail : [gdd/prompts-illustrations.md](gdd/prompts-illustrations.md).
+
+## 2026-12-29 — Liste de production des assets par ère
+
+L’auteur demande la liste des assets à produire pour chaque ère. L’annexe les range par famille ; un document à part les range par ère : [gdd/assets-par-ere.md](gdd/assets-par-ere.md). Une ligne par asset : usage, type, nombre de pièces, mouvement, référence 2D, priorité, état.
+
+Les 59 nœuds de l’arbre y sont, ainsi que les quatre voies, les traces de crise et les ruines. Nombres et priorités sont des propositions, à relire par l’auteur.
+
+## 2026-12-29 — Prompts des références 2D manquantes
+
+Décision de l’auteur : les assets manquants passeront par des références 3D, tirées de références 2D. Prompts écrits dans [gdd/prompts-references-assets.md](gdd/prompts-references-assets.md), un sujet par image, rangés par ère et par priorité : 350 images.
+
+Proposition : essayer d’abord la suite 2D puis 3D sur trois sujets, puis la priorité 1 du néolithique et du village. La référence 3D guide le modèle du jeu, elle ne le remplace pas.
+
+## 2026-12-29 — Quatre nouveaux animaux
+
+L’auteur livre mouton, loup, poisson et poule, chacun avec un squelette et quatre clips. Ils sont préparés comme le gibier, par `scripts/prepare-author-models.py`. Le script lisse maintenant leurs facettes et tourne la poule et le poisson vers l’avant.
+
+Les modèles sont prêts, mais hors scène : le jeu n’a encore ni pêche, ni élevage, ni menace. À reprendre : couleurs du poisson, clip d’attaque du loup, coq et poussin. Le mouton à toison attend l’âge des métaux ; le village garde besoin d’un mouton à poil court.
+
+## 2026-12-29 — Aurochs et vache
+
+L’auteur livre l’aurochs (reçu sous le nom `Taureau`) et la vache, avec le même squelette et quatre clips chacun. Préparés par `scripts/prepare-author-models.py`, prêts mais hors scène.
+
+À reprendre dans Blender : quand les pattes arrière se plient, une pointe sort du jarret, nette sur la vache ; son pis s’étire dans la course. Restent à faire : le clip de charge de l’aurochs, le bœuf de trait et le veau.
+
+## 2026-12-29 — Liste de développement des systèmes par ère
+
+L’auteur demande pour les systèmes le même travail que pour les assets : [gdd/systemes-par-ere.md](gdd/systemes-par-ere.md). Une ligne par système : règle, usage, type (moteur, extension, contenu), dépendances, taille, priorité, état. Les 59 nœuds de l’arbre et tous les systèmes de l’annexe y sont.
+
+Proposition : cinq lots pour l’étape 4, de la sauvegarde au premier saut de générations. Tailles et priorités à relire par l’auteur. Les corrections Blender de l’aurochs et de la vache attendent.
+
+## 2026-12-29 — Arrière-train de la vache et de l’aurochs corrigé
+
+Les deux défauts relevés à la réception sont corrigés dans `scripts/prepare-author-models.py`, sans retoucher les fichiers de l’auteur. Le pis de la vache suivait les pattes : il suit le bassin. Une part des pattes de l’aurochs suivait le bassin ou la queue : chaque patte suit ses os. Plus de pointe au jarret ni de pis étiré, dans les quatre clips.
+
+Si l’auteur renvoie des modèles modifiés, relire les mesures de `HINDQUARTERS` avant de relancer le script.
+
+## 2026-12-29 — Étape 3 close
+
+L’auteur termine l’étape 3. Livrés : GDD illustré, annexe, listes des assets et des systèmes par ère, prompts des références manquantes. Six animaux sont prêts, hors scène.
+
+Restent des propositions : tailles, priorités et nombres de pièces des deux listes, et les cinq premiers lots de l’étape 4. La branche `feature/etape-3-lore` part en pull request vers `develop`.
+
+## État après ces échanges
+
+Étapes 1, 2 et 3 validées. L’étape 4 n’est pas ouverte. La vallée s’ouvre avec `pnpm dev`.
