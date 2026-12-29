@@ -953,6 +953,8 @@ Dans les images en deux panneaux, la première option est à gauche, la seconde 
 
 ![Maquette : neige et rivière gelée](../mocup/ingame/15-hiver.jpg)
 
+![Illustration : abattre les arbres de la berge, ou se serrer dans une hutte](illustrations/30-crise-feu.jpg)
+
 En plein coup de froid, le bois manque. Le feu ne passera pas la nuit.
 
 | Option | Tout de suite | Trace | Plus tard |
@@ -1025,6 +1027,8 @@ Le premier atelier brûle, et le feu gagne la rue.
 | Rebâtir en bois, tout de suite | La production repart. La forêt paie, le risque de feu reste | Une colline déboisée | Le bois manque plus tôt : le charbon s’ouvre plus vite, l’air et l’eau de l’industrie sont plus fragiles |
 
 #### Âge industriel — La vallée répond
+
+![Illustration : ralentir et réparer, ou repousser le mal au bout de la vallée](illustrations/37-crise-vallee.jpg)
 
 Le mal dépend de la voie choisie : fumée et forêt morte pour la vapeur, nappe souillée pour le pétrole, rivière barrée et sans poisson pour le plasma, fuite pour l’atome.
 

@@ -2585,6 +2585,12 @@ L’auteur fournit les lots 5 et 6 : cinq images de bonus, la colonie lunaire, l
 
 Retouches attendues : `42`, `50`, `51`. Au total, 27 images sur 30 sont reçues. Restent trois crises : `30`, `32`, `37`.
 
+## 2026-12-29 — Illustrations du GDD, crises 30 et 37
+
+L’auteur fournit « Le feu qui baisse » et « La vallée répond ». Placées dans [gdd/gdd.md](gdd/gdd.md), section 12. La capture d’hiver de la maquette reste à côté de la première.
+
+Retouche attendue : `30`. Au total, 29 images sur 30 sont reçues. Reste la crise `32`, après la retouche de `11`.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.

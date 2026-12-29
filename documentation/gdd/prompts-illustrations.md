@@ -1,6 +1,6 @@
 # Prompts — illustrations du GDD
 
-**Statut :** 27 images sur 30 reçues et placées, douze retouches attendues ; restent les crises `30`, `32` et `37`  
+**Statut :** 29 images sur 30 reçues et placées, treize retouches attendues ; reste la crise `32`  
 **Date :** 29 déc. 2026  
 **GDD :** [gdd.md](gdd.md)
 
@@ -63,7 +63,7 @@ Seuls changent les bâtiments, les champs, les gens et la saison. Le premier foy
 
 ## Images reçues
 
-Vingt-sept images de l’auteur, le 29 déc. 2026. Le style tient, et la vallée se reconnaît du village à la fusée. Toutes sont placées dans le GDD.
+Vingt-neuf images de l’auteur, le 29 déc. 2026. Le style tient, et la vallée se reconnaît du village à la fusée. Toutes sont placées dans le GDD.
 
 | Image | État | Remarque |
 | ----- | ---- | -------- |
@@ -81,11 +81,13 @@ Vingt-sept images de l’auteur, le 29 déc. 2026. Le style tient, et la vallée
 | `21-voie-petrole` | À retoucher | Un camion roule sur la voie ferrée et tire des wagons |
 | `22-voie-plasma` | À retoucher | Réservoirs et camion-citerne de la voie du pétrole |
 | `23-voie-atome` | À retoucher | Réservoirs et camion-citerne de la voie du pétrole |
+| `30-crise-feu` | À retoucher | À droite, la berge du camp est nue : on ne voit pas les arbres épargnés. Bras et jambes nus dans le grand froid |
 | `31-crise-secheresse` | À retoucher | Houes, faucille et marmite en métal, venues de l’image `10` |
 | `33-crise-crue` | Retenue | — |
 | `34-crise-marchand` | Retenue | — |
 | `35-crise-peste` | À retoucher | À gauche, rien ne montre le bourg fermé : pas de porte, la roue tourne, la forge travaille |
 | `36-crise-incendie` | À retoucher | À gauche, la carrière a pris la place de la cascade |
+| `37-crise-vallee` | Retenue | Le train des familles n’a pas de locomotive : petit détail, gardé |
 | `38-crise-dernier-tir` | Retenue | Pont, église et cadrage différents des autres. À refaire seulement si la gêne se voit |
 | `40-domestication` | Retenue | — |
 | `41-cloche` | Retenue | — |
@@ -138,6 +140,14 @@ En bas à gauche, enlève le camion bleu posé sur la voie ferrée. Mets à sa p
 Garde l’image identique, sauf à droite.
 Enlève les quatre grands réservoirs ronds colorés et le camion-citerne près de l’église. Mets de l’herbe, quelques arbres et le muret à leur place.
 Enlève aussi le tas de charbon en bas à gauche.
+```
+
+`30-crise-feu`
+
+```text
+Garde l’image identique, sauf deux détails.
+Dans le panneau droit, cinq arbres enneigés se dressent sur la berge du camp, exactement là où le panneau gauche montre des souches.
+Dans le panneau gauche, les deux adultes portent des capes, des jambières et des bottes de peaux. Leur hache a une lame de pierre polie.
 ```
 
 `31-crise-secheresse`
@@ -195,7 +205,7 @@ Aucun moulin à vent.
 
 ## Suite
 
-Restent trois crises : `30`, `32` et `37`. Pour `32`, attendre la retouche de `11` : elle en part.
+Reste une crise : `32`. Attendre la retouche de `11` : elle en part.
 
 ## Liste
 
