@@ -4,7 +4,8 @@
 **Date :** 29 déc. 2026  
 **Étape :** 3, pour servir aux étapes 4 et 5  
 **GDD :** [gdd.md](gdd.md)  
-**Inventaire :** [annexe-assets-systemes.md](annexe-assets-systemes.md)
+**Inventaire :** [annexe-assets-systemes.md](annexe-assets-systemes.md)  
+**Systèmes :** [systemes-par-ere.md](systemes-par-ere.md)
 
 L’annexe dit ce que le jeu demande, par famille. Cette liste dit quoi fabriquer, ère par ère. Chaque asset est rangé dans l’ère où il apparaît. Les ères suivantes le reprennent, sans ligne nouvelle.
 

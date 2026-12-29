@@ -2627,6 +2627,12 @@ L’auteur livre l’aurochs (reçu sous le nom `Taureau`) et la vache, avec le 
 
 À reprendre dans Blender : quand les pattes arrière se plient, une pointe sort du jarret, nette sur la vache ; son pis s’étire dans la course. Restent à faire : le clip de charge de l’aurochs, le bœuf de trait et le veau.
 
+## 2026-12-29 — Liste de développement des systèmes par ère
+
+L’auteur demande pour les systèmes le même travail que pour les assets : [gdd/systemes-par-ere.md](gdd/systemes-par-ere.md). Une ligne par système : règle, usage, type (moteur, extension, contenu), dépendances, taille, priorité, état. Les 59 nœuds de l’arbre et tous les systèmes de l’annexe y sont.
+
+Proposition : cinq lots pour l’étape 4, de la sauvegarde au premier saut de générations. Tailles et priorités à relire par l’auteur. Les corrections Blender de l’aurochs et de la vache attendent.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.
