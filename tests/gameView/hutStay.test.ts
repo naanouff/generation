@@ -17,8 +17,8 @@ describe('hut stay', () => {
     }
   });
 
-  it('hides a housed inhabitant once they reach their hut door at night', () => {
-    const door = hutDoorPoint(0);
+  it('takes a housed inhabitant through the door, and hides them only once inside', () => {
+    const door = hutDoorPoint(0, 1);
     const walking = nightStay({
       hour: 21,
       hutIndex: 0,
@@ -37,8 +37,14 @@ describe('hut stay', () => {
       z: door.z,
       indoor: false,
     });
-    expect(arrived.visible).toBe(false);
-    expect(arrived.indoor).toBe(true);
+    const hut = CAMP.shelters[0]!;
+    expect(arrived.visible).toBe(true);
+    expect(arrived.crossing).toBe(true);
+    expect(arrived.destination).toEqual({ x: hut.x, z: hut.z });
+
+    const inside = nightStay({ hour: 21, hutIndex: 0, x: hut.x + 1, z: hut.z, indoor: false });
+    expect(inside.visible).toBe(false);
+    expect(inside.indoor).toBe(true);
 
     const beside = nightStay({
       hour: 21,
@@ -47,8 +53,8 @@ describe('hut stay', () => {
       z: door.z,
       indoor: false,
     });
-    expect(beside.visible).toBe(false);
-    expect(beside.indoor).toBe(true);
+    expect(beside.visible).toBe(true);
+    expect(beside.crossing).toBe(false);
   });
 
   it('puts a housed inhabitant back at the hut door when morning work starts', () => {

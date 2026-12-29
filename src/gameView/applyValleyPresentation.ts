@@ -1,7 +1,7 @@
 import { TransformComponent, type World } from '@naanouff/w3dts-core';
 import type { ColonyView } from './colonyView';
 import type { GroundPoint } from './jobPosts';
-import { hutDoorFromHome, hutDoorPoint, nightStay, sleepSpot } from './hutStay';
+import { nightStay, sleepSpot } from './hutStay';
 import { campWorkSpot } from '../mocup/blockout/valleyNavMesh';
 import type { InhabitantDrive } from '../mocup/navRuntime';
 import { CAMP } from '../mocup/layout';
@@ -65,8 +65,7 @@ export function applyValleyPresentation(
       x: transform?.position[0] ?? 0,
       z: transform?.position[2] ?? 0,
       indoor: handles.indoor.get(person.id) ?? false,
-      door: home ? hutDoorFromHome(home, person.hutSlot, homeIndex ?? 0) : undefined,
-      gate: home ? hutDoorFromHome(home, 0, homeIndex ?? 0) : undefined,
+      home,
     });
     if (person.intent.kind !== 'hut' && person.intent.kind !== 'fire') {
       handles.indoor.set(person.id, false);
@@ -99,12 +98,8 @@ export function applyValleyPresentation(
       showDriveTool(handles.world, entity, drive);
       return;
     }
-    const place = person.intent.kind === 'hut' ? null : workPlace(handles, view, person.intent);
-    const point = place
-      ? nextSpot(takenSpots, place, spotRuleFor(person))
-      : home
-        ? hutDoorFromHome(home, person.hutSlot, homeIndex ?? 0)
-        : hutDoorPoint(homeIndex ?? 0, person.hutSlot);
+    const place = stay.destination ? null : workPlace(handles, view, person.intent);
+    const point = stay.destination ?? nextSpot(takenSpots, place!, spotRuleFor(person));
     const drive = liveDrive(
       handles,
       person,
@@ -112,6 +107,7 @@ export function applyValleyPresentation(
       [point.x, sampleValleyHeight(handles.field, point.x, point.z), point.z],
       false
     );
+    drive.crossing = stay.crossing;
     if (place) drive.lookAt = drive.workClip === AIM_CLIP ? archerFacing(point, place) : place;
     drives.set(entity, drive);
     showDriveTool(handles.world, entity, drive);

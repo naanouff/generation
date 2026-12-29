@@ -67,6 +67,8 @@ export type InhabitantDrive = {
   visible: boolean;
   destination: [number, number, number] | null;
   wander: boolean;
+  /** Entre dans sa hutte, hors du sol praticable : on y va tout droit. */
+  crossing?: boolean;
   lookAt?: { x: number; z: number };
   workClip?: string | null;
   health?: number;
@@ -162,9 +164,14 @@ export function setValleyWalkSpeed(
       agent.speed = speed;
       continue;
     }
-    const health = runtime.drives.get(entity)?.health ?? 100;
+    const drive = runtime.drives.get(entity);
     agent.speed =
-      speed * navGaitFactor({ commuting: isDrivenWalk(runtime, entity), injured: health < INJURED_HEALTH });
+      speed *
+      navGaitFactor({
+        commuting: isDrivenWalk(runtime, entity),
+        homeward: drive?.activity === 'sleep',
+        injured: (drive?.health ?? 100) < INJURED_HEALTH,
+      });
   }
 }
 
@@ -344,6 +351,16 @@ function createWanderSystem(runtime: ValleyNavRuntime): System {
       if (drive && !drive.visible) {
         agent.destination = null;
         agent.path.length = 0;
+        agent.pathIndex = 0;
+        continue;
+      }
+
+      if (drive?.crossing && drive.destination) {
+        const inside = vec3.fromValues(...drive.destination);
+        runtime.pendingPlans.delete(entity);
+        runtime.pendingSince.delete(entity);
+        agent.destination = inside;
+        agent.path = [inside];
         agent.pathIndex = 0;
         continue;
       }

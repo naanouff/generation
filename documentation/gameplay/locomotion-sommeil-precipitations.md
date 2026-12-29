@@ -47,7 +47,8 @@ stateDiagram-v2
 | Situation | Vitesse | Clips |
 | --- | --- | --- |
 | Flâner au camp | 1,04 m/s | `Casual_Walk`, `Walking`, `Walking_Woman`, `Skip_Forward` pour les enfants |
-| Aller à un poste ou rentrer | 2,4 m/s | `Running`, `Run_02`, `Run_03` |
+| Aller à un poste | 2,4 m/s | `Running`, `Run_02`, `Run_03` |
+| Rentrer le soir | 3,9 m/s | les mêmes |
 | Santé sous 50 | 65 % de l’allure | `Walking` et `Injured_Walk` mélangés |
 
 Chacun garde sa démarche toute la partie. En vitesse x4, les jambes plafonnent à 2,6 foulées par seconde : les pieds glissent un peu.
@@ -55,6 +56,8 @@ Chacun garde sa démarche toute la partie. En vitesse x4, les jambes plafonnent 
 `Proud_Strut`, `Confident_Strut` et `run_fast_5_inplace` sortent de la banque.
 
 ## Sommeil
+
+Un habitant logé va jusqu’à la porte de sa hutte, la passe, et ne disparaît qu’à l’intérieur. Depuis un gisement à 30 m, il est rentré vers 22 h.
 
 `Sleep_Normally`, du personnage `caveman_adult_male.glb`, remplace la pose fabriquée sur le côté : sur le dos, mains sur le ventre, pieds vers le feu. La hauteur est calée pour chaque corps. On se met à genoux, on s’assoit, puis on s’allonge. Les yeux restent ouverts : les modèles n’ont pas de paupières animées.
 

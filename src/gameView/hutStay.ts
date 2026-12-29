@@ -3,7 +3,12 @@ import { CAMP } from '../mocup/layout';
 import { nearestCampNavPoint } from '../mocup/blockout/valleyNavMesh';
 import type { GroundPoint } from './jobPosts';
 
-export const HUT_ARRIVAL = 1.5;
+/** Écart toléré au couloir qui mène de la porte au cœur de la hutte. */
+const DOORWAY_HALF_WIDTH = 0.4;
+/** Les parois cachent le corps à partir d’ici : on peut le faire disparaître. */
+const INSIDE_RADIUS = 1.5;
+/** Les places se rangent de part et d’autre de la porte ; celle-ci est dans l’axe. */
+const DOOR_SLOT = 1;
 
 const SLEEP_RING = 2.4;
 const SLEEPERS_PER_RING = 6;
@@ -20,6 +25,8 @@ export type NightStay = {
   visible: boolean;
   indoor: boolean;
   destination: GroundPoint | null;
+  /** Passe la porte : on quitte le sol praticable pour entrer dans la hutte. */
+  crossing: boolean;
   emerge: GroundPoint | null;
 };
 
@@ -56,27 +63,28 @@ export function nightStay(input: {
   x: number;
   z: number;
   indoor: boolean;
-  door?: GroundPoint;
-  gate?: GroundPoint;
+  home?: { x: number; z: number; yaw: number };
 }): NightStay {
-  const slot = input.hutSlot ?? 0;
-  const doorOf = (at = slot) => input.door && at === slot ? input.door : hutDoorPoint(input.hutIndex ?? 0, at);
+  const outside = { visible: true, indoor: false, destination: null, crossing: false, emerge: null };
+  if (input.hutIndex === null) return outside;
+  const home = input.home ?? CAMP.shelters[input.hutIndex] ?? CAMP.shelters[0]!;
   if (isWorkHour(input.hour)) {
-    const emerge = input.indoor && input.hutIndex !== null ? doorOf() : null;
-    return { visible: true, indoor: false, destination: null, emerge };
+    return input.indoor ? { ...outside, emerge: hutDoorFromHome(home, input.hutSlot, input.hutIndex) } : outside;
   }
-  if (input.hutIndex === null) {
-    return { visible: true, indoor: false, destination: null, emerge: null };
+  if (input.indoor || Math.hypot(input.x - home.x, input.z - home.z) <= INSIDE_RADIUS) {
+    return { ...outside, visible: false, indoor: true };
   }
-  const door = doorOf();
-  const gate = input.gate ?? hutDoorPoint(input.hutIndex);
-  if (
-    input.indoor ||
-    Math.hypot(input.x - door.x, input.z - door.z) <= HUT_ARRIVAL ||
-    Math.hypot(input.x - gate.x, input.z - gate.z) <= HUT_ARRIVAL
-  ) {
-    return { visible: false, indoor: true, destination: null, emerge: null };
+  const door = hutDoorFromHome(home, DOOR_SLOT, input.hutIndex);
+  if (distanceToSegment(input, door, home) <= DOORWAY_HALF_WIDTH) {
+    return { ...outside, destination: { x: home.x, z: home.z }, crossing: true };
   }
-  return { visible: true, indoor: false, destination: door, emerge: null };
+  return { ...outside, destination: door };
 }
 
+function distanceToSegment(point: GroundPoint, from: GroundPoint, to: GroundPoint): number {
+  const dx = to.x - from.x;
+  const dz = to.z - from.z;
+  const along = ((point.x - from.x) * dx + (point.z - from.z) * dz) / (dx * dx + dz * dz || 1);
+  const t = Math.min(1, Math.max(0, along));
+  return Math.hypot(point.x - from.x - dx * t, point.z - from.z - dz * t);
+}

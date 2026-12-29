@@ -2342,3 +2342,16 @@ Décisions :
 - Rejouer repart d’un sol vierge.
 
 Détail : [gameplay/finition-etape-2.md](gameplay/finition-etape-2.md).
+
+## 2026-12-29 — Rentrer dans la hutte
+
+Remarque de l’auteur : la nuit, les habitants ne rentrent pas dans la hutte.
+
+Constat : ils y allaient, mais trop lentement (vers 23 h depuis un arbre à 22 m), et s’effaçaient à plus d’un mètre de la porte.
+
+Décisions :
+
+- Le retour du soir se fait à 3,9 m/s au lieu de 2,4. L’aller au travail ne change pas.
+- On passe la porte avant de disparaître.
+
+Détail : [gameplay/locomotion-sommeil-precipitations.md](gameplay/locomotion-sommeil-precipitations.md).

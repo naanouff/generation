@@ -47,6 +47,7 @@ export function createCampFollowSystem(runtime: ValleyNavRuntime): System {
     const isWalkable = mesh
       ? (x: number, z: number) => findMeshTriangleAtXZ(mesh, x, z) >= 0
       : undefined;
+    const walkableFor = (entity: number) => (runtime.drives.get(entity)?.crossing ? undefined : isWalkable);
 
     const movers: Array<{
       entity: number;
@@ -149,7 +150,7 @@ export function createCampFollowSystem(runtime: ValleyNavRuntime): System {
         mover.intended,
         others,
         AGENT_SEPARATION,
-        isWalkable
+        walkableFor(mover.entity)
       );
       mover.transform.position[0] = avoided.x;
       mover.transform.position[1] = mover.y;
@@ -172,7 +173,7 @@ export function createCampFollowSystem(runtime: ValleyNavRuntime): System {
           const from = { x: transform.position[0], z: transform.position[2] };
           const target = crowd && mover ? mover.intended : from;
           const others = bodiesToAvoid(entity);
-          const avoided = avoidInhabitantStep(from, target, others, AGENT_SEPARATION, isWalkable);
+          const avoided = avoidInhabitantStep(from, target, others, AGENT_SEPARATION, walkableFor(entity));
           transform.position[0] = avoided.x;
           transform.position[2] = avoided.z;
           const body = bodies.find((entry) => entry.entity === entity);
@@ -256,7 +257,7 @@ export function createInhabitantPlacementGuardSystem(runtime: ValleyNavRuntime):
     ]);
     const entries: Array<{ transform: TransformComponent; x: number; z: number }> = [];
     for (const [entity, [transform]] of agents.iter()) {
-      if (isHiddenDrive(runtime, entity)) continue;
+      if (isHiddenDrive(runtime, entity) || runtime.drives.get(entity)?.crossing) continue;
       entries.push({
         transform,
         x: transform.position[0],
