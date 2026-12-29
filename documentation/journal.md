@@ -2513,6 +2513,14 @@ Idée de l’auteur : un achievement pour le joueur qui maîtrise la pollution, 
 
 Décision de l’auteur : les crises touchent d’abord les conditions de survie, ensuite la santé et la prospérité, pour finir l’environnement. Figé dans [gdd/gdd.md](gdd/gdd.md), section 12. La répartition des neuf ères est une proposition. L’arbitrage de chaque crise reste à écrire.
 
+## 2026-12-29 — Crises majeures écrites
+
+L’auteur demande d’écrire les crises. Neuf crises, une par ère, chacune avec deux options, leur coût, leur trace et leurs suites.
+
+Décision : l’auteur retient les neuf crises. Elles sont figées, avec leur répartition par ère, dans [gdd/gdd.md](gdd/gdd.md), section 12. Les chiffres viennent aux étapes 4 et 6. Deux liens attendent une source : fumées du métal et santé, berge nue et crue.
+
+Le coup de froid joué dans la maquette ne change pas. « Le feu qui baisse » pourrait le remplacer un jour, car « Tenir » ne coûte rien aujourd’hui.
+
 ## État après ces échanges
 
 Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. Premier jet du GDD à relire. La vallée s’ouvre avec `pnpm dev`.

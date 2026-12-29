@@ -533,7 +533,7 @@ Un lien sans source attend.
 
 **Figé.** Les crises changent de cible au fil de la partie : d’abord les conditions de survie, ensuite la santé et la prospérité, pour finir l’environnement.
 
-**Proposition.** Répartition des neuf ères :
+**Figé.** Répartition des neuf ères :
 
 | Temps | Ères | Ce que la crise menace |
 | ----- | ---- | ---------------------- |
@@ -543,19 +543,114 @@ Un lien sans source attend.
 
 - Un temps s’ajoute au précédent sans l’effacer : une disette reste possible à l’âge industriel.
 - La cause change aussi. Au début, la nature frappe le camp. À la fin, la colonie abîme la vallée, et la vallée répond.
+- Le deuxième temps glisse de la santé vers la prospérité : le four et la fièvre d’abord, l’atelier et ses stocks à la fin.
 - Les choix anciens comptent : une forêt rasée tôt aggrave les crises de la fin. Lien : [protecteur de la nature](#protecteur-de-la-nature).
 
-**Proposition.** Liste courte, une crise typique par ère, plus le coup de froid déjà joué.
+### Une crise majeure par ère
 
-- Néolithique : coup de froid ; gibier parti ; feu menacé.
-- Village : sécheresse de printemps ; bête malade ; grenier humide.
-- Métaux : four fendu ; mine noyée.
-- Fer : crue contre l’enceinte ; outil qui casse en série.
-- Cité : marchand malade ; compte faux ; aqueduc fissuré.
-- Moyen Âge : peste ; moulin arrêté ; hiver de disette.
-- Moderne : incendie d’atelier ; texte interdit ou perdu — **proposition** légère, sans anachronie de censure d’imprimerie avant l’imprimerie.
-- Industriel : accident d’usine ; rivière souillée.
-- Spatial : retombées d’un tir sur la vallée ; ressource épuisée ; panne de réseau.
+**Figé.** Neuf crises, leurs deux options et leurs traces. Règles communes :
+- Les deux options coûtent. Aucune ne consiste à attendre sans rien perdre.
+- Le coût immédiat est annoncé avant le choix. La trace est montrée, ses suites se découvrent.
+- Chaque choix laisse une trace visible, qui traverse le saut de générations et pèse sur une crise ou une voie future.
+- Dans chaque crise, une option au moins garde ouvert le rang « Vallée intacte ».
+- Les chiffres viennent aux étapes 4 et 6.
+
+#### Néolithique — Le feu qui baisse
+
+En plein coup de froid, le bois manque. Le feu ne passera pas la nuit.
+
+| Option | Tout de suite | Trace | Plus tard |
+| ------ | ------------- | ----- | --------- |
+| Abattre les arbres de la berge | Le feu tient, le travail continue. Des heures dehors, dans le grand froid | Une berge nue | La crue de l’âge du fer frappe plus fort |
+| Se serrer dans une seule hutte | Le bois dure. Plus personne ne travaille, les vivres fondent | Une grande hutte commune, une berge boisée | Le lieu commun devient une habitude : l’ouvrage civique coûte moins |
+
+#### Village agricole — La sécheresse de printemps
+
+La pluie ne vient pas. Le premier champ jaunit.
+
+| Option | Tout de suite | Trace | Plus tard |
+| ------ | ------------- | ----- | --------- |
+| Creuser une rigole depuis la rivière | La récolte est sauvée. Beaucoup de bras, une rivière plus basse, moins de poisson | Un canal | Aide l’eau amenée, puis la voie du plasma |
+| Laisser le champ, vivre de la forêt | La récolte est perdue, sauf la semence. Chasse et cueillette puisent dans la vallée | Un champ au repos, des sentiers en forêt | La jachère est comprise plus tôt : les champs s’épuisent moins |
+
+#### Âge des métaux — Les fumées du four
+
+Ceux qui fondent le métal toussent et faiblissent.
+
+| Option | Tout de suite | Trace | Plus tard |
+| ------ | ------------- | ----- | --------- |
+| Déplacer le four à l’écart | L’atelier s’arrête, il faut rebâtir, les trajets s’allongent. Les malades guérissent | Un quartier du métal hors du village | Moins d’accidents à l’usine. Aide la voie de la vapeur |
+| Garder le four, relayer les artisans | Le métal continue. La maladie se partage, le rendement baisse partout | Une terre noire au milieu des maisons | Plus de mains savent le métal : la forge s’ouvre plus vite, la santé du lieu reste plus basse |
+
+#### Âge du fer — La crue
+
+La rivière monte vers les maisons basses. Une berge nue aggrave la crue.
+
+| Option | Tout de suite | Trace | Plus tard |
+| ------ | ------------- | ----- | --------- |
+| Renforcer l’enceinte en digue | Les maisons tiennent. Pierre et bois y passent, les champs de l’autre rive sont noyés | Une digue, une rivière resserrée | Le moulin coûte moins, mais la rivière souillée se répare moins bien |
+| Rendre les terres basses à la rivière | Des maisons et des réserves sont perdues, le village recule | Une prairie humide, riche en limon | De meilleures récoltes et du gibier, moins de place pour bâtir |
+
+#### Cité antique — Le marchand malade
+
+Un convoi attendu arrive. Son marchand a la fièvre.
+
+| Option | Tout de suite | Trace | Plus tard |
+| ------ | ------------- | ----- | --------- |
+| Fermer la voie | Aucune contagion. Les biens attendus sont perdus, les marchands évitent la vallée | Une borne et une porte sur la voie | Le bourg sait se fermer : la peste entre plus tard |
+| Ouvrir une maison et le soigner | L’échange a lieu. Des habitants tombent malades, certains peuvent mourir | Une maison de soins | La peste tue moins. Les marchands reviennent : aide la voie du pétrole, qui vit de transport |
+
+#### Moyen Âge — La peste
+
+Des malades au bourg. Des chats et des greniers propres baissent le risque, sans l’annuler.
+
+| Option | Tout de suite | Trace | Plus tard |
+| ------ | ------------- | ----- | --------- |
+| Fermer le bourg | Le mal reste contenu. Les ateliers et le moulin s’arrêtent, la disette menace | Un cimetière clos près de l’église, un bourg dense | Le bourg soudé manque de place : le feu de l’époque moderne s’y propage mieux |
+| Disperser les familles | Les champs restent tenus. Le mal suit quelques familles, le bourg perd son bien-être | Des hameaux, des clairières neuves en forêt | Le feu détruit moins, mais la forêt a reculé |
+
+#### Époque moderne — L’incendie de l’atelier
+
+Le premier atelier brûle, et le feu gagne la rue.
+
+| Option | Tout de suite | Trace | Plus tard |
+| ------ | ------------- | ----- | --------- |
+| Rebâtir en pierre | Une reconstruction lente, des familles sans toit, des départs | Un quartier de pierre, une carrière profonde | Peu d’incendies. La carrière aide la voie de l’atome |
+| Rebâtir en bois, tout de suite | La production repart. La forêt paie, le risque de feu reste | Une colline déboisée | Le bois manque plus tôt : le charbon s’ouvre plus vite, l’air et l’eau de l’industrie sont plus fragiles |
+
+#### Âge industriel — La vallée répond
+
+Le mal dépend de la voie choisie : fumée et forêt morte pour la vapeur, nappe souillée pour le pétrole, rivière barrée et sans poisson pour le plasma, fuite pour l’atome.
+
+| Option | Tout de suite | Trace | Plus tard |
+| ------ | ------------- | ----- | --------- |
+| Ralentir et réparer | La production chute, des ateliers ferment, des gens partent : le palier peut retomber | Des ouvrages de filtre, une friche qui reverdit | Aide la rivière vivante. L’âge spatial commence avec moins de stocks |
+| Repousser le mal au bout de la vallée | La production tient, la colonie grandit. Une zone devient interdite | Une terre morte, visible de partout | Ferme « Vallée intacte ». La réparer reste possible, plus cher à l’âge spatial |
+
+#### Âge spatial — Le dernier tir
+
+Tout est prêt. Le vent porte vers les maisons, et le tir salira la vallée.
+
+| Option | Tout de suite | Trace | Plus tard |
+| ------ | ------------- | ----- | --------- |
+| Tirer maintenant | La Lune est à portée. Des retombées sur les champs, des malades | Une clairière brûlée autour du pas de tir | Ferme « Vallée intacte ». Depuis la Lune, la cicatrice se voit |
+| Attendre et protéger la vallée | Des années de plus, des stocks qui s’usent, un doute qui fait partir des gens | Un pas de tir déplacé, une vallée préservée | La population peut retomber avant le départ. La vallée reste verte au dernier regard |
+
+**À surveiller.** L’option qui protège la nature ne doit jamais être la meilleure sur tous les plans. Les effets sur la santé des fumées du métal et le lien entre berge nue et crue attendent une source.
+
+### Autres crises
+
+**Proposition.** Crises plus courtes, sans arbitrage écrit.
+
+- Néolithique : gibier parti.
+- Village : bête malade ; grenier humide.
+- Métaux : four fendu ; mine noyée ; pénurie d’étain.
+- Fer : outil qui casse en série.
+- Cité : compte faux ; aqueduc fissuré.
+- Moyen Âge : moulin arrêté ; hiver de disette.
+- Moderne : texte perdu.
+- Industriel : accident d’usine.
+- Spatial : ressource épuisée ; panne de réseau.
 
 Le joueur arbitre. L’histoire de la partie est celle de ces arbitrages.
 
@@ -617,9 +712,9 @@ Notes courtes. Une affirmation sans source attend.
 
 ## 17. Figé et propositions
 
-**Figé.** Crises de survie, puis de santé et de prospérité, puis d’environnement, couple de départ, maquette néolithique, neuf ères, paliers de départ, arbre par le travail, anachronies interdites jusqu’à l’époque moderne comprise, uchronie possible dès l’âge industriel, quatre voies vers la Lune (vapeur, pétrole, plasma, atome), achievement protecteur de la nature à deux rangs, Europe tempérée, dizaine d’heures, années compressées, saut de plusieurs générations à chaque passage d’ère, premier printemps qui continue, naissances et accueil, commerce et écriture par contact à la cité, domestication optionnelle en bonus d’ère, bonus des quatre dernières ères (cloche, registre du ciel, rivière vivante, tison), spirituel progressif, bien-être au Moyen Âge, menaces hors guerre, institutions par lieux et événements, chat sans immunité, colonie lunaire, mode à deux nommé sans détail.
+**Figé.** Crises de survie, puis de santé et de prospérité, puis d’environnement, une crise majeure par ère avec ses deux options, couple de départ, maquette néolithique, neuf ères, paliers de départ, arbre par le travail, anachronies interdites jusqu’à l’époque moderne comprise, uchronie possible dès l’âge industriel, quatre voies vers la Lune (vapeur, pétrole, plasma, atome), achievement protecteur de la nature à deux rangs, Europe tempérée, dizaine d’heures, années compressées, saut de plusieurs générations à chaque passage d’ère, premier printemps qui continue, naissances et accueil, commerce et écriture par contact à la cité, domestication optionnelle en bonus d’ère, bonus des quatre dernières ères (cloche, registre du ciel, rivière vivante, tison), spirituel progressif, bien-être au Moyen Âge, menaces hors guerre, institutions par lieux et événements, chat sans immunité, colonie lunaire, mode à deux nommé sans détail.
 
-**Proposition.** Modalités du saut de générations, nom la Combe, origine d’Awa et Tor, nœuds non encore joués, jours par saison après le premier printemps, troc puis monnaie, santé et maladies chiffrées, répartition des crises par ère, liste d’événements, étapes et effets du bonus de domestication, tolérance du registre du ciel, voie loup comme chemin local.
+**Proposition.** Modalités du saut de générations, nom la Combe, origine d’Awa et Tor, nœuds non encore joués, jours par saison après le premier printemps, troc puis monnaie, santé et maladies chiffrées, autres crises, plus courtes, étapes et effets du bonus de domestication, tolérance du registre du ciel, voie loup comme chemin local.
 
 ---
 
