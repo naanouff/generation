@@ -1,13 +1,15 @@
 # Game design document — Tison
 
-**Statut :** premier jet, à relire  
+**Statut :** relu et validé par l’auteur le 29 déc. 2026  
 **Date :** 29 déc. 2026  
 **Étape :** 3  
 **Index :** [README.md](README.md)  
 **Cadrage :** [../cadrage.md](../cadrage.md)  
 **Maquette jouable :** [../etape-2.md](../etape-2.md)
 
-Légende : **Figé** = déjà joué ou décidé. **Proposition** = à relire.
+Légende : **Figé** = déjà joué ou décidé. **Proposition** = à trancher en jouant.
+
+Annexe : [assets et systèmes nécessaires](annexe-assets-systemes.md), avec ce qui existe dans la maquette.
 
 Le lore n’est pas un roman. Chaque élément sert une décision, un lieu visible, ou une crise.
 
@@ -60,7 +62,7 @@ flowchart LR
 
 **Figé.** Fin solo : la première colonie lunaire. L’intergalactique complet reste hors des premières étapes.
 
-**Proposition.** La partie complète est sauvegardable. La maquette ne l’est pas encore.
+**Figé.** La partie complète est sauvegardable. La maquette ne l’est pas encore.
 
 ---
 
@@ -80,7 +82,7 @@ Ce que la première saison fait sentir : le feu tient la nuit, l’eau manque vi
 
 **Figé, solo.** Le territoire s’organise. Il ne se conquiert pas.
 
-**Proposition.** Nom de travail de la vallée : **la Combe**. Les gens du camp disent « la Combe », puis « notre rive ». Le nom écrit n’arrive qu’avec le contact et les signes.
+**Figé.** Nom de travail de la vallée : **la Combe**. Les gens du camp disent « la Combe », puis « notre rive ». Le nom écrit n’arrive qu’avec le contact et les signes.
 
 ---
 
@@ -88,7 +90,7 @@ Ce que la première saison fait sentir : le feu tient la nuit, l’eau manque vi
 
 **Figé.** Awa et Tor sont la première lignée jouable.
 
-**Proposition.** Ils ont quitté un groupe plus large après un hiver dur. Ils portent un tison du foyer d’avant. Le titre dit ce geste : garder le feu d’un camp à l’autre, puis d’une ère à l’autre. Un descendant de cette lignée voit, des générations plus tard, la première fusée.
+**Figé.** Ils ont quitté un groupe plus large après un hiver dur. Ils portent un tison du foyer d’avant. Le titre dit ce geste : garder le feu d’un camp à l’autre, puis d’une ère à l’autre. Un descendant de cette lignée voit, des générations plus tard, la première fusée.
 
 Awa et Tor ne portent pas un destin écrit. Leurs noms restent ceux de la maquette. Leur métier de départ est le travail du camp, pas un titre.
 
@@ -106,7 +108,7 @@ Awa et Tor ne portent pas un destin écrit. Leurs noms restent ceux de la maquet
 
 L’accueil existe avant le commerce. Ce n’est pas encore un marché. Les gens de passage peuvent laisser des graines ou des bêtes.
 
-**Proposition.** Santé complète, hors maquette : travail excessif, aliment avarié, diversité, environnement, maladies. Les maladies restent nommées ici, sans chiffres. L’étape 4 les jouera.
+**Figé.** Santé complète, hors maquette : travail excessif, aliment avarié, diversité, environnement, maladies. Les maladies restent nommées ici, sans chiffres. L’étape 4 les jouera.
 
 ---
 
@@ -118,7 +120,7 @@ L’accueil existe avant le commerce. Ce n’est pas encore un marché. Les gens
 
 **Figé.** Chaque nœud respecte l’époque. Prérequis déjà ouverts, ère en cours ou déjà passée.
 
-**Proposition.** Lecture des tableaux :
+**Figé.** Lecture des tableaux :
 - **Demande** : les nœuds déjà ouverts.
 - **S’ouvre quand** : le travail qui ouvre le nœud. Il se fait avec ce que le camp sait déjà faire, jamais avec ce que le nœud débloque.
 - **Débloque** : ce qui devient possible.
@@ -128,7 +130,7 @@ L’accueil existe avant le commerce. Ce n’est pas encore un marché. Les gens
 
 Chaque schéma reprend le tableau de son ère. Une flèche va du nœud demandé au nœud qu’il aide à ouvrir. Orange : ouvrage d’ouverture. Vert en pointillé : bonus d’ère ou optionnel. Gris : nœud d’une ère passée.
 
-Les nœuds connus au départ sont déjà joués dans la maquette. La cloche, le registre du ciel, la rivière vivante, le tison et la voie d’énergie sont **figés**. Tous les autres sont des **propositions**.
+Les nœuds connus au départ sont déjà joués dans la maquette. Tous les nœuds sont **figés**. Leurs chiffres viennent aux étapes 4 et 6.
 
 ### Néolithique
 
@@ -521,14 +523,14 @@ Deux départs possibles, selon l’animal :
 - **Bête de la vallée** : loup, aurochs, sanglier, cheval sauvage. Il faut l’approcher et la capturer jeune.
 - **Bête venue d’ailleurs** : mouton, chèvre, poule, chat. Son ancêtre sauvage ne vit pas ici. Des gens de passage, puis des marchands, en laissent quelques-unes. Le défi est d’en faire une lignée.
 
-**Proposition.** Trois étapes, chacune peut échouer :
+**Figé.** Trois étapes, chacune peut échouer :
 1. **Obtenir** : approcher et capturer, ou accueillir ceux qui amènent la bête.
 2. **Garder** : la nourrir et la surveiller tout un hiver, sur les vivres du camp. Elle peut fuir, tomber malade, mourir ou blesser.
 3. **Faire naître** : une portée ou une couvée née au camp, élevée jusqu’à l’âge adulte. Le bonus est acquis.
 
 Un échec coûte des vivres et du temps, jamais la partie. On peut recommencer tant que l’ère dure.
 
-**Proposition.** Ce que donne le bonus :
+**Figé.** Ce que donne le bonus :
 - l’effet de l’animal, une ère ou plus avant de pouvoir l’acheter, sauf pour le chat ;
 - une lignée animale propre à la vallée, qui traverse le saut de générations et se lit dans le récit ;
 - une bête achetée rend le même service, sans le bonus. Un animal manqué reste domesticable plus tard, sans le bonus.
@@ -546,7 +548,7 @@ Le vrai arbitrage : rester dans l’ère pour réussir le bonus, ou construire l
 
 Au village, une seule espèce suffit pour le bonus. Du Moyen Âge à l’âge spatial, le bonus change de nature : [bonus des ères suivantes](#bonus-des-ères-suivantes).
 
-**Note de crédibilité.** En Europe, chien, bœuf et porc domestiques arrivent avec les premiers fermiers, ou avant. Partir du loup, de l’aurochs ou du sanglier est le chemin long du joueur dans cette vallée, pas une date de première domestication. **Proposition.**
+**Note de crédibilité.** En Europe, chien, bœuf et porc domestiques arrivent avec les premiers fermiers, ou avant. Partir du loup, de l’aurochs ou du sanglier est le chemin long du joueur dans cette vallée, pas une date de première domestication. **Figé.**
 
 ### Bonus des ères suivantes
 
@@ -616,7 +618,7 @@ La vapeur et le plasma sont de l’uchronie assumée. Pétrole et atome restent 
 
 **Figé.** Pas de marchand au camp de départ. Premier marchand à la cité antique, par contact méditerranéen, quand la voie tient. Avant cela, rien ne s’achète : graines et bêtes viennent de la vallée, ou de gens de passage.
 
-**Proposition.** D’abord le troc. La monnaie peut suivre le contact, sans être requise pour le premier échange.
+**Figé.** D’abord le troc. La monnaie peut suivre le contact, sans être requise pour le premier échange.
 
 On n’achète pas une poule au néolithique. On n’achète pas un chat avant la cité.
 
@@ -771,7 +773,7 @@ flowchart TD
 
 **Figé.** Quand l’ouvrage d’ouverture est achevé, plusieurs générations passent. Les durées du tableau comptent les années jouées dans l’ère, pas les siècles sautés. Le lieu, les ruines et la lignée continuent. La carte ne se reset pas.
 
-**Proposition.** Modalités, à relire :
+**Figé.** Modalités :
 - Le saut dure plus ou moins longtemps selon l’ère, dans l’ordre historique de la section 9.
 - Les habitants du nouveau chapitre sont nouveaux. Certains descendent d’Awa et Tor, et leur fiche le dit.
 - La population repart au moins au palier tenu, et sous le palier suivant. Le saut porte une part de la croissance ; naissances et accueil portent le reste.
@@ -977,7 +979,7 @@ La sécheresse et les fumées du four n’y figurent pas : leurs traces pèsent 
 
 ### Autres crises
 
-**Proposition.** Crises plus courtes, sans arbitrage écrit.
+**Figé.** Crises plus courtes, sans arbitrage écrit.
 
 - Néolithique : gibier parti.
 - Village : bête malade ; grenier humide.
@@ -1086,12 +1088,18 @@ Notes courtes. Une affirmation sans source attend.
 
 ## 17. Figé et propositions
 
-**Figé.** Crises de survie, puis de santé et de prospérité, puis d’environnement, une crise majeure par ère avec ses deux options, affectation par personne puis famille puis quartier, lignée suivie par son nom, couple de départ, maquette néolithique, neuf ères, paliers de départ, arbre par le travail, anachronies interdites jusqu’à l’époque moderne comprise, uchronie possible dès l’âge industriel, quatre voies vers la Lune (vapeur, pétrole, plasma, atome), achievement protecteur de la nature à deux rangs, Europe tempérée, dizaine d’heures, années compressées, saut de plusieurs générations à chaque passage d’ère, premier printemps qui continue, naissances et accueil, commerce et écriture par contact à la cité, domestication optionnelle en bonus d’ère, bonus des quatre dernières ères (cloche, registre du ciel, rivière vivante, tison), spirituel progressif, bien-être au Moyen Âge, menaces hors guerre, institutions par lieux et événements, chat sans immunité, colonie lunaire, mode à deux nommé sans détail.
+**Figé.** Crises de survie, puis de santé et de prospérité, puis d’environnement, une crise majeure par ère avec ses deux options, affectation par personne puis famille puis quartier, lignée suivie par son nom, couple de départ, maquette néolithique, neuf ères, paliers de départ, arbre par le travail, anachronies interdites jusqu’à l’époque moderne comprise, uchronie possible dès l’âge industriel, quatre voies vers la Lune (vapeur, pétrole, plasma, atome), achievement protecteur de la nature à deux rangs, Europe tempérée, dizaine d’heures, années compressées, saut de plusieurs générations à chaque passage d’ère, premier printemps qui continue, naissances et accueil, commerce et écriture par contact à la cité, domestication optionnelle en bonus d’ère, bonus des quatre dernières ères (cloche, registre du ciel, rivière vivante, tison), spirituel progressif, bien-être au Moyen Âge, menaces hors guerre, institutions par lieux et événements, chat sans immunité, colonie lunaire, mode à deux nommé sans détail, nœuds de l’arbre, modalités du saut de générations, étapes et effets du bonus de domestication, voie loup, la Combe et l’origine d’Awa et Tor, troc puis monnaie, santé complète, crises plus courtes.
 
-**Proposition.** Modalités du saut de générations, nom la Combe, origine d’Awa et Tor, nœuds non encore joués, jours par saison après le premier printemps, troc puis monnaie, santé et maladies chiffrées, autres crises, plus courtes, étapes et effets du bonus de domestication, tolérance du registre du ciel, voie loup comme chemin local.
+**À trancher en jouant.** Jours par saison après le premier printemps, chiffres de la santé et des maladies, tolérance du registre du ciel, paliers et durées, équilibre des quatre voies.
 
 ---
 
-## 18. Hors GDD
+## 18. Annexe
+
+[Assets et systèmes nécessaires](annexe-assets-systemes.md) : tout ce que le jeu demande, ère par ère, et ce que la maquette contient déjà.
+
+---
+
+## 19. Hors GDD
 
 Blocking, assets finaux, équilibrage fin, code, règles du mode à deux.

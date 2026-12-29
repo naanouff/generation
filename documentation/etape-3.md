@@ -1,6 +1,6 @@
 # Étape 3 — Spécification
 
-**Statut :** ouverte, GDD premier jet à relire  
+**Statut :** ouverte, GDD validé, annexe à relire  
 **Cadrage :** [cadrage.md](cadrage.md)  
 **Roadmap :** [roadmap.md](roadmap.md)  
 **Dossier :** [gdd/](gdd/README.md)
@@ -16,6 +16,7 @@ Le GDD rend les sessions plus désirables. Il ne précède pas la boucle, déjà
 ## Livrables
 
 - GDD : [gdd/gdd.md](gdd/gdd.md).
+- Annexe, assets et systèmes : [gdd/annexe-assets-systemes.md](gdd/annexe-assets-systemes.md).
 - Index du GDD : [gdd/README.md](gdd/README.md).
 
 ## Déjà figé

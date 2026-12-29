@@ -192,4 +192,4 @@ Pourquoi cette voie : elle colle au goût de l’auteur, reste lisible en vue de
 
 - Ton des crises : jusqu’où la partie peut être dure tout en restant désirable.
 - Équilibre précis entre survie Banished et évolution longue Civilization, une fois la boucle jouable.
-- Relecture du premier jet du [GDD](gdd/gdd.md) : propositions de lore, nœuds, événements.
+- Chiffres laissés aux étapes 4 et 6 par le [GDD](gdd/gdd.md), section 17.

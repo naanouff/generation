@@ -88,13 +88,14 @@ Plan : [mocup/optimisation.md](mocup/optimisation.md). Sprint : [mocup/sprint-op
 **Livrables :**
 
 - GDD : [gdd/gdd.md](gdd/gdd.md).
+- Annexe, assets et systèmes : [gdd/annexe-assets-systemes.md](gdd/annexe-assets-systemes.md).
 - Index : [gdd/README.md](gdd/README.md).
 
 Spécification : [etape-3.md](etape-3.md).
 
 **Critère de passage :** le GDD rend les sessions plus désirables, sans précéder la boucle.
 
-**État :** ouverte. Premier jet à relire. Branche `feature/etape-3-lore`.
+**État :** ouverte. GDD validé, annexe des assets et systèmes à relire. Branche `feature/etape-3-lore`.
 
 ## Étape 4 — Développement en blocking
 

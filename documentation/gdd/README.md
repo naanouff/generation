@@ -1,6 +1,6 @@
 # GDD — Tison
 
-**Statut :** premier jet, à relire  
+**Statut :** GDD validé le 29 déc. 2026, annexe à relire  
 **Étape :** 3 — game design document  
 **Spécification :** [../etape-3.md](../etape-3.md)  
 **Cadrage :** [../cadrage.md](../cadrage.md)  
@@ -11,13 +11,15 @@ Le GDD dit le jeu entier : du couple néolithique jusqu’à la colonie lunaire.
 ## Comment lire
 
 - **Figé** : règle déjà jouée, ou décision d’auteur consignée.
-- **Proposition** : écrit pour être relu. N’entre pas dans le code tant que l’auteur ne l’accepte pas.
+- **Proposition** : à trancher en jouant. N’entre pas dans le code tant que l’auteur ne l’accepte pas.
 - Les chiffres de la maquette restent dans [`src/game/balance.ts`](../../src/game/balance.ts) et [etape-2.md](../etape-2.md). Le GDD ne les recopie pas.
 - Une anachronie est un défaut du document, sauf l’uchronie des quatre voies vers la Lune, dès l’âge industriel. Cadre : Europe tempérée.
 
 ## Contenu
 
 - [gdd.md](gdd.md) — vision, départ, lore, ères, objectifs, arbre, événements, sources, mode à deux nommé sans détail.
+
+- [annexe-assets-systemes.md](annexe-assets-systemes.md) — assets et systèmes nécessaires, avec ce qui existe dans la maquette.
 
 ## Hors GDD
 

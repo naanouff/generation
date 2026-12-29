@@ -2537,6 +2537,12 @@ L’auteur demande de chercher les sources manquantes. Ajoutées dans [gdd/gdd.m
 
 Les sources viennent de résumés de recherche, pas d’une lecture complète. Deux liens morts sont remplacés. Deux liens de jeu sont affaiblis dans le texte : garde du troupeau dès le début, cimetière et santé.
 
+## 2026-12-29 — GDD validé, annexe des assets et systèmes
+
+L’auteur valide le GDD. Arbre, saut de générations, domestication, lore et points légers sont figés. Restent à trancher en jouant : les chiffres, la tolérance du registre du ciel, l’équilibre des quatre voies.
+
+L’auteur demande une annexe de tous les assets et systèmes nécessaires, avec ce qui existe dans la maquette. Livrable : [gdd/annexe-assets-systemes.md](gdd/annexe-assets-systemes.md), écrite depuis le code et `public/`.
+
 ## État après ces échanges
 
-Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. Premier jet du GDD à relire. La vallée s’ouvre avec `pnpm dev`.
+Étape 2 validée. Étape 3 ouverte. Branche `feature/etape-3-lore`. GDD validé, annexe à relire. La vallée s’ouvre avec `pnpm dev`.
