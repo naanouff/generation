@@ -62,6 +62,16 @@ describe('game journal', () => {
     expect(run.journal.entries.filter((entry) => entry.kind === 'day')[1]!.details).not.toContain(idle);
   });
 
+  it('warns before the thirst, on the day the water will not last', () => {
+    const run = start(1);
+    run.colony = withStocks(run.colony, { vegetable: 30, water: 3, wood: 25, stone: 4 });
+    playUntil(run, (colony) => colony.day === 4);
+    const texts = run.journal.entries.filter((entry) => entry.kind === 'warning').map((entry) => entry.text);
+    const dry = texts.findIndex((text) => text.startsWith('L’eau va manquer ce soir : il en reste 1'));
+    expect(dry).toBeGreaterThanOrEqual(0);
+    expect(dry).toBeLessThan(texts.findIndex((text) => text.includes('soif')));
+  });
+
   it('warns once when a need crosses its threshold', () => {
     const run = start(1);
     run.colony = withStocks(run.colony, { vegetable: 30, water: 0, wood: 25, stone: 4 });

@@ -2,17 +2,19 @@ import type { ResourceManager, Scene, SceneNode, World } from '@naanouff/w3dts-c
 import type { InhabitantBody, InhabitantLayout } from '../layout';
 import { SLEEP_CLIP } from '../../gameView/inhabitantClip';
 import { isStrideClip } from './locomotionPlayback';
+import { fishClip } from './fishClip';
 import { groundSleepClip, kneelClip, sitClip } from './sleepClip';
 import { retargetClip, retargetIdleClip } from './retargetIdleClip';
 import { parseAnimBanque, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
 import { InhabitantLookComponent } from './inhabitantLook';
 import { InhabitantIkComponent } from './inhabitantIk';
+import { InhabitantOutfitComponent, wearOutfit } from './inhabitantOutfit';
 import { spawnInhabitantTools } from './inhabitantTools';
 import { loadToolModels, type ToolModels } from './toolModels';
 import { closeLoop, loopWorkClip } from './workClips';
 import { applyPose } from './spawn';
 import { fetchModelBuffer } from './modelPrefetch';
-import { loadSkinnedModel, spawnSkinnedModel, type SkinnedModel } from './skinnedModel';
+import { loadSkinnedModel, spawnSkinnedModel, spawnWornModel, type SkinnedModel } from './skinnedModel';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 export const ADULT_GROUND_SINK = 0.02;
@@ -40,6 +42,12 @@ export function characterModelForPerson(person: InhabitantLayout): CharacterMode
 
 function modelRef(body: InhabitantBody): CharacterModelRef {
   return { id: body, url: `/models/${body}.glb` };
+}
+
+/** La tenue de peau reprend les os du corps qui la porte. */
+function outfitModel(body: InhabitantBody): { id: string; url: string } {
+  const id = body.replace('corps-', 'tenue-peau-');
+  return { id, url: `/models/${id}.glb` };
 }
 
 export function assembleCharacterClips(
@@ -99,7 +107,7 @@ export async function loadCharacterSpawner(
   const bank = parseAnimBanque(await fetchModelBuffer(ANIM_BANQUE_URL));
   const workBank = parseAnimBanque(await fetchModelBuffer(WORK_BANK_URL));
   const tools = await loadToolModels(resourceManager, device);
-  const models = new Map<InhabitantBody, { loaded: SkinnedModel; clips: SkinnedGlbClip[] }>();
+  const models = new Map<InhabitantBody, { loaded: SkinnedModel; outfit: SkinnedModel; clips: SkinnedGlbClip[] }>();
 
   for (const body of bodies) {
     const male = body === MALE_MODEL.id;
@@ -121,13 +129,15 @@ export async function loadCharacterSpawner(
       ...tradeClips,
       sitClip(clipNamed(tradeClips, SLEEP_CLIP), nodes),
       kneelClip(clipNamed(bankClips, 'Pull_Radish')),
+      fishClip(idleClip, nodes),
     ]);
-    models.set(body, { loaded, clips });
+    const outfit = await loadSkinnedModel(resourceManager, device, outfitModel(body));
+    models.set(body, { loaded, outfit, clips });
   }
 
   let serial = 0;
   return (body, place) => {
-    const { loaded, clips } = models.get(body)!;
+    const { loaded, outfit, clips } = models.get(body)!;
     const pose = characterPlacement({
       groundY: sampleValleyHeight(field, place.x, place.z),
       minY: loaded.parsed.min[1],
@@ -137,7 +147,7 @@ export async function loadCharacterSpawner(
     });
     const name = `Inhabitant${serial}`;
     serial += 1;
-    return spawnSkinnedAdult(scene, world, resourceManager, device, name, loaded, pose, clips, MALE_IDLE_CLIP, tools);
+    return spawnSkinnedAdult(scene, world, resourceManager, device, name, loaded, outfit, pose, clips, MALE_IDLE_CLIP, tools);
   };
 }
 
@@ -156,17 +166,18 @@ function spawnSkinnedAdult(
   device: GPUDevice,
   name: string,
   loaded: SkinnedModel,
+  outfit: SkinnedModel,
   pose: { x: number; y: number; z: number; yaw: number; scale: number },
   clips: SkinnedGlbClip[],
   idleClip: string,
   toolModels: ToolModels
 ): number {
-  const { root, nodes } = spawnSkinnedModel(
-    { scene, world, resourceManager, device },
-    name,
-    loaded,
-    clipsStartingWith(clips, idleClip)
-  );
+  const target = { scene, world, resourceManager, device };
+  const spawned = spawnSkinnedModel(target, name, loaded, clipsStartingWith(clips, idleClip));
+  const { root, nodes } = spawned;
+  const worn = spawnWornModel(target, `${name}-tenue`, outfit, spawned);
+  world.addComponent(root.entityId, new InhabitantOutfitComponent(worn.entityId));
+  wearOutfit(world, root.entityId, false);
   applyPose(world, root, {
     x: pose.x,
     y: pose.y,

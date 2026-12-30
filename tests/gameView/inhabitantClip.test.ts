@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SLEEP_CLIP, workClipFor } from '../../src/gameView/inhabitantClip';
+import { FISH_CLIP, SLEEP_CLIP, workClipFor } from '../../src/gameView/inhabitantClip';
 
 describe('inhabitant work clip mapping', () => {
   it('pulls carrots out, and bends to pick anything else', () => {
@@ -21,6 +21,10 @@ describe('inhabitant work clip mapping', () => {
   it('bends to draw water and to turn the drying food', () => {
     expect(workClipFor({ activity: 'water', nodeKind: null })).toBe('Collect_Object');
     expect(workClipFor({ activity: 'drying', nodeKind: null })).toBe('Collect_Object');
+  });
+
+  it('holds a rod over the water', () => {
+    expect(workClipFor({ activity: 'fishing', nodeKind: null })).toBe(FISH_CLIP);
   });
 
   it('lies down at night', () => {

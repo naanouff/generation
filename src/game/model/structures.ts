@@ -153,6 +153,25 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
       },
     },
   },
+  sewing_shelter: {
+    kind: 'sewing_shelter',
+    constructible: {
+      cost: { wood: BALANCE.sewingShelterWood },
+      buildPoints: BALANCE.sewingShelterPoints,
+      maxCount: 1,
+      footprintRadius: 1.4,
+      knowledge: 'hides',
+    },
+    workshop: {
+      job: 'sewing',
+      workerSlots: null,
+      requiresStanding: true,
+      recipe: {
+        inputs: { scrapedHide: BALANCE.hidesPerOutfit * BALANCE.outfitsSewnPerDay },
+        outputs: { outfit: BALANCE.outfitsSewnPerDay },
+      },
+    },
+  },
   warehouse: {
     kind: 'warehouse',
     constructible: {
@@ -195,19 +214,7 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
   water_post: workshopPost('water_post', 'water'),
   drying_post: workshopPost('drying_post', 'drying'),
   scraping_post: workshopPost('scraping_post', 'scraping'),
-  sewing_post: {
-    kind: 'sewing_post',
-    workshop: {
-      job: 'sewing',
-      workerSlots: null,
-      requiresStanding: false,
-      knowledge: 'hides',
-      recipe: {
-        inputs: { scrapedHide: BALANCE.hidesPerOutfit * BALANCE.outfitsSewnPerDay },
-        outputs: { outfit: BALANCE.outfitsSewnPerDay },
-      },
-    },
-  },
+  sewing_post: workshopPost('sewing_post', 'sewing'),
   building_post: workshopPost('building_post', 'building'),
   wood_pile: {
     kind: 'wood_pile',

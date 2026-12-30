@@ -27,6 +27,7 @@ function person(
       hutIndex: null,
       hutSlot: 0,
       health: 100,
+      clothed: false,
       ...view,
     },
   };

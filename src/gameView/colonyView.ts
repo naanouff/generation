@@ -12,6 +12,7 @@ import { hutIndexOf, hutSlotOf, jobPlace, rallyPoint } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
 import { ANIMAL_DEFS, type AnimalKind } from '../game/model/animals';
 import { structureDef } from '../game/model/structures';
+import { isClothed } from '../game/systems/clothing';
 import { selectHarvestTarget } from '../game/systems/harvesting';
 import { selectPrey } from '../game/systems/hunting';
 import type { InhabitantBody } from '../mocup/layout';
@@ -47,6 +48,8 @@ export type PersonView = {
   activity: PersonActivity;
   intent: PersonIntent;
   health: number;
+  /** Porte une tenue de peau. */
+  clothed: boolean;
 };
 
 /** `goal` est la halte où la bête se rend, ou celle où elle broute déjà. */
@@ -115,6 +118,7 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
       activity: 'hidden',
       intent: { kind: 'fire' },
       health: person.health,
+      clothed: isClothed(person),
     };
   }
   if (!work) {
@@ -128,6 +132,7 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
       activity: 'sleep',
       intent: hutIndex === null ? { kind: 'fire' } : { kind: 'hut', hutIndex },
       health: person.health,
+      clothed: isClothed(person),
     };
   }
   if (person.job) {
@@ -141,6 +146,7 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
       activity: person.job,
       intent: workIntent(colony, person.job),
       health: person.health,
+      clothed: isClothed(person),
     };
   }
   return {
@@ -153,6 +159,7 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
     activity: 'idle',
     intent: { kind: 'wander' },
     health: person.health,
+    clothed: isClothed(person),
   };
 }
 

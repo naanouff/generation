@@ -6,9 +6,11 @@ import { campWorkSpot } from '../mocup/blockout/valleyNavMesh';
 import type { InhabitantDrive } from '../mocup/navRuntime';
 import { characterScaleForModel } from '../mocup/blockout/inhabitantModels';
 import { sampleValleyHeight, type ValleyHeightfield } from '../mocup/blockout/valleyHeight';
+import { fisherSpot, waterFacing } from './fisherStance';
 import { archerFacing, hunterSpot } from './hunterStance';
-import { AIM_CLIP, workClipFor } from './inhabitantClip';
+import { AIM_CLIP, FISH_CLIP, workClipFor } from './inhabitantClip';
 import { InhabitantIkComponent } from '../mocup/blockout/inhabitantIk';
+import { wearOutfit } from '../mocup/blockout/inhabitantOutfit';
 import { showInhabitantTool, toolFor } from '../mocup/blockout/inhabitantTools';
 
 export type ValleyPresentationHandles = {
@@ -85,6 +87,7 @@ export function applyValleyPresentation(
         ? stay.visible
         : true;
     setEntityVisible(handles.world, entity, shown, scale);
+    wearOutfit(handles.world, entity, person.clothed);
     visible.push(shown);
     if (!shown) {
       const hidden = hiddenDrive(person);
@@ -107,7 +110,7 @@ export function applyValleyPresentation(
       false
     );
     drive.crossing = stay.crossing;
-    if (place) drive.lookAt = drive.workClip === AIM_CLIP ? archerFacing(point, place) : place;
+    if (place) drive.lookAt = facingFor(drive.workClip, point, place);
     drives.set(entity, drive);
     showDriveTool(handles.world, entity, drive);
   });
@@ -180,8 +183,14 @@ function workPlace(
   return view.rally;
 }
 
+function facingFor(workClip: string | null | undefined, spot: GroundPoint, place: GroundPoint): GroundPoint {
+  if (workClip === AIM_CLIP) return archerFacing(spot, place);
+  return workClip === FISH_CLIP ? waterFacing(spot) : place;
+}
+
 function spotRuleFor(person: ColonyView['people'][number]): typeof campWorkSpot {
   if (person.activity === 'sleep') return sleepSpot;
+  if (person.activity === 'fishing') return fisherSpot;
   return person.intent.kind === 'prey' ? hunterSpot : campWorkSpot;
 }
 

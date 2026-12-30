@@ -80,18 +80,25 @@ export function chopWood(colony: Colony, _snow: boolean): Colony {
   return colony;
 }
 
-export function runWorkshops(colony: Colony): Colony {
+/** L’eau de la rivière et les ateliers, pour une part de journée : qui change de poste ne rend que ses heures. */
+export function stepWorkshops(colony: Colony, workDayFraction: number): Colony {
+  if (workDayFraction <= 0) return colony;
+  return runWorkshops(carryRiverWater(colony, workDayFraction), workDayFraction);
+}
+
+export function runWorkshops(colony: Colony, days = 1): Colony {
   let next = colony;
   for (const job of JOBS) {
     const recipe = workshopRecipe(next, job);
-    if (recipe) next = runRecipe(next, recipe, assignedYield(next, job));
+    if (recipe) next = runRecipe(next, recipe, assignedYield(next, job) * days);
   }
   return next;
 }
 
-export function carryRiverWater(colony: Colony): Colony {
+export function carryRiverWater(colony: Colony, days = 1): Colony {
   if (workshopRecipe(colony, 'water')) return colony;
-  const carried = assignedYield(colony, 'water');
+  const carried = assignedYield(colony, 'water') * days;
+  if (carried <= 0) return colony;
   return countCraft(addStock(colony, 'water', BALANCE.riverWater * carried), 'bankDays', carried);
 }
 

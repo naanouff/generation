@@ -9,7 +9,7 @@ import { structureDef } from '../game/model/structures';
 import { outdoorTempC } from '../game/systems/climate';
 import { EVENT_DEFS } from '../game/systems/events';
 import { knows } from '../game/systems/knowledge';
-import { deathCause, mainHealthCause } from '../game/systems/needs';
+import { dailyWaterNeed, deathCause, lacksWater, mainHealthCause } from '../game/systems/needs';
 import { placementTerrain, validateStructurePlacement } from '../game/systems/placement';
 import { feltTempC } from '../game/systems/thermal';
 import { valleyYear } from '../game/systems/valleyTally';
@@ -286,6 +286,9 @@ function warningsBetween(before: Colony, after: Colony): string[] {
     warnings.push(`Le feu s’éteint, il reste ${qty(stocksOf(after).wood)} bois`);
   }
   if (fireBefore && !fireBefore.lit && fireAfter?.lit) warnings.push('Le feu reprend');
+  if (!lacksWater(before) && lacksWater(after)) {
+    warnings.push(`L’eau va manquer ce soir : il en reste ${qty(stocksOf(after).water)}, il en faut ${qty(dailyWaterNeed(after))}. Envoyez à l’Eau`);
+  }
   after.people.forEach((person, index) => {
     const previous = before.people[index];
     if (!previous || !person.alive || previous === person) return;

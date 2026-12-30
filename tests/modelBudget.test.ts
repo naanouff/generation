@@ -56,6 +56,13 @@ const TIER_512 = [
   'animal-vache.glb',
   'r8-o1-outils.glb',
   'r8-s11-cadre-peaux.glb',
+  'r8-s12-atelier-couture.glb',
+  'tenue-peau-h-adulte.glb',
+  'tenue-peau-f-adulte.glb',
+  'tenue-peau-h-adolescent.glb',
+  'tenue-peau-f-adolescente.glb',
+  'tenue-peau-h-enfant.glb',
+  'tenue-peau-f-enfant.glb',
 ] as const;
 
 const RUNTIME_MODELS = [...TIER_1024, ...TIER_512];

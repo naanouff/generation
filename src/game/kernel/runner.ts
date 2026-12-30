@@ -31,9 +31,8 @@ import { tickOutcome } from '../systems/outcome';
 import {
   burnFire,
   consumeFood,
-  carryRiverWater,
-  runWorkshops,
   spoilFood,
+  stepWorkshops,
 } from '../systems/production';
 import { assignedYield } from '../systems/production';
 import { RESOURCE_IDS } from '../model/resources';
@@ -140,6 +139,12 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     'hunt',
     queue.emit
   );
+  next = moveStocks(
+    next,
+    (current) => stepWorkshops(current, workHoursBetween(before, after) / workDayHours()),
+    'workshop',
+    queue.emit
+  );
   next = openKnowledge(next, queue.emit);
   emitDeaths(colony, next, queue.emit);
   for (const site of colony.structures.filter((structure) => structure.state === 'site')) {
@@ -181,7 +186,7 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
 }
 
 export function resolveDay(colony: Colony): Colony {
-  return finishDay(stepHunting(stepHarvesting(applyNeedsForHours(colony, 24), 1), 1));
+  return finishDay(stepWorkshops(stepHunting(stepHarvesting(applyNeedsForHours(colony, 24), 1), 1), 1));
 }
 
 export function createPlayedColony(seed: number): Colony {
@@ -210,7 +215,6 @@ function finishDay(colony: Colony, emit: Emit = () => undefined): Colony {
   if (colony.outcome !== 'playing') return colony;
   const modifiers = resolveModifiers(colony);
   let next = syncJobs(colony);
-  next = moveStocks(next, (current) => runWorkshops(carryRiverWater(current)), 'workshop', emit);
   next = moveStocks(next, (current) => wearOutfits(current, emit), 'wear', emit);
   let fireLit = false;
   next = moveStocks(

@@ -72,6 +72,17 @@ describe('colony needs', () => {
     expect(deathCause(dead!)).toBe('thirst');
   });
 
+  it('keeps the wound that hurt as the cause while small hungers come and go', () => {
+    const [person] = createSettledColony(1).people;
+    let colony: Colony = {
+      ...createSettledColony(1),
+      people: [{ ...person!, health: 65, wounds: { hunger: 0, thirst: 35, cold: 0, heat: 0 } }],
+    };
+    for (let day = 0; day < 5; day += 1) colony = resolveDay(withStocks(colony, { vegetable: 30, dried: 0, wood: 40, water: 12 }));
+    expect(colony.people[0]!.health).toBeLessThan(100);
+    expect(mainHealthCause(colony.people[0]!)).toBe('thirst');
+  });
+
   it('halves work yield when hunger is above 50, and drops health when hunger or cold stays high', () => {
     const colony = createSettledColony(1);
     const hungry = {

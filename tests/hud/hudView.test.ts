@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assignJob, withDryerBuilt } from '../../src/game/colony';
+import { assignJob, withDryerBuilt, withStocks } from '../../src/game/colony';
 import { buildTip } from '../../src/hud/buildBar';
 import { selectHudView } from '../../src/hud/hudView';
 import { createSettledColony, createSettledGame } from '../support/settledCamp';
@@ -31,11 +31,18 @@ describe('hud view projection', () => {
     const kindsIn = (category: string) =>
       view.buildings.filter((building) => building.category === category).map((building) => building.kind);
     expect(kindsIn('housing')).toEqual(['campfire', 'hut']);
-    expect(kindsIn('workshop')).toEqual(['dryer', 'hide_frame', 'well']);
+    expect(kindsIn('workshop')).toEqual(['dryer', 'hide_frame', 'sewing_shelter', 'well']);
     expect(kindsIn('storage')).toEqual(['warehouse']);
     expect(view.freeWorkers).toBe(colony.people.filter((person) => person.age !== 'child').length - 1);
     expect(view.activeDilemma).toBeNull();
     expect(view.ending).toBeNull();
+  });
+
+  it('turns the water red when it will not last the evening', () => {
+    const colony = createSettledColony(5);
+    const need = 4 + 2 * 0.6;
+    expect(selectHudView(withStocks(colony, { water: need })).waterShort).toBe(false);
+    expect(selectHudView(withStocks(colony, { water: need - 0.5 })).waterShort).toBe(true);
   });
 
   it('shows what each knowledge still asks for', () => {

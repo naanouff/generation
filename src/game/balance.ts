@@ -160,6 +160,8 @@ export const BALANCE = {
   hidePileCapacity: 30,
   hideFrameWood: 8,
   hideFramePoints: 2,
+  sewingShelterWood: 10,
+  sewingShelterPoints: 3,
   hidesScrapedPerDay: 3,
   hidesPerOutfit: 3,
   outfitsSewnPerDay: 0.5,

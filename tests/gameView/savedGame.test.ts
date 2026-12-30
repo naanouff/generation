@@ -154,8 +154,21 @@ describe('saved game', () => {
     expect(read.colony.assignments).toMatchObject({ scraping: 0, sewing: 0 });
     const moved = read.colony.structures.find(({ kind }) => kind === 'hide_pile')!.position;
     expect(Math.hypot(moved.x - pile.x, moved.z - pile.z)).toBeGreaterThan(3);
-    const sewn = runWorkshops(assignJob(assignJob(withStocks(read.colony, { scrapedHide: 3 }), 'hunting', 0), 'sewing', 1));
-    expect(stocksOf(sewn).outfit).toBeGreaterThan(0);
+  });
+
+  it('frees who sewed outside, in a game saved before the sewing shelter', () => {
+    const { storage, saved } = savedRun();
+    const [first, ...others] = saved.colony.people;
+    const colony = {
+      ...saved.colony,
+      people: [{ ...first!, job: 'sewing' as const }, ...others.map((person) => ({ ...person, job: null }))],
+      assignments: { ...Object.fromEntries(Object.keys(saved.colony.assignments).map((job) => [job, 0])), sewing: 1 },
+    };
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 8, colony }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.assignments.sewing).toBe(0);
+    expect(read.colony.people.map(({ job }) => job)).toEqual(read.colony.people.map(() => null));
   });
 
   it('opens fishing to a game saved before it, with the credit of the beasts already hunted', () => {

@@ -157,10 +157,17 @@ export const applyNeeds = {
   tickHealth,
 };
 
-/** Toutes les blessures guérissent ensemble, chacune pour sa part. */
+/** La plus légère guérit d’abord : la faim de chaque jour s’efface, et ce qui a vraiment blessé reste la cause. */
 function healed(person: Person): Person {
   const health = clampNeed(person.health + BALANCE.healthRecover);
-  return { ...person, health, wounds: woundsFor(health, person.wounds) };
+  const wounds = { ...person.wounds };
+  let healing = health - person.health;
+  for (const cause of (Object.keys(wounds) as HealthCause[]).sort((left, right) => wounds[left] - wounds[right])) {
+    const closed = Math.min(wounds[cause], healing);
+    wounds[cause] -= closed;
+    healing -= closed;
+  }
+  return { ...person, health, wounds: health >= 100 ? woundsFor(health, wounds) : wounds };
 }
 
 /** Répartit la santé qui manque entre les causes, dans les proportions données. */
@@ -186,6 +193,16 @@ function hurt(person: Person, losses: Partial<HealthToll>, day: number): Person 
 
 function clampNeed(value: number): number {
   return Math.max(0, Math.min(100, value));
+}
+
+/** Ce que le camp boira au prochain soir. */
+export function dailyWaterNeed(colony: Colony): number {
+  return livingPeople(colony).reduce((sum, person) => sum + AGE_CLASS_DEFS[person.age].dailyWater, 0);
+}
+
+/** Vrai quand la réserve ne donnera pas à boire à tous ce soir. */
+export function lacksWater(colony: Colony): boolean {
+  return stocksOf(colony).water < dailyWaterNeed(colony) - 1e-6;
 }
 
 export function totalRations(colony: Colony): number {

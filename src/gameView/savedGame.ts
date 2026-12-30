@@ -1,5 +1,5 @@
 import { BALANCE } from '../game/balance';
-import { addStock, createColony, type Colony, type Person } from '../game/colony';
+import { addStock, assignJob, createColony, type Colony, type Person } from '../game/colony';
 import { ANIMAL_DEFS } from '../game/model/animals';
 import { startingKnowledge } from '../game/model/knowledge';
 import { RESOURCE_NODE_DEFS } from '../game/model/resourceNodes';
@@ -10,7 +10,7 @@ import { EMPTY_VALLEY_YEAR } from '../game/systems/valleyTally';
 import type { Journal, JournalState } from './journal';
 
 /** À augmenter dès qu’une partie d’hier ne se lirait plus telle quelle. */
-export const SAVE_FORMAT = 8;
+export const SAVE_FORMAT = 9;
 export const SAVE_KEY = 'tison.save';
 
 const HIDE_PILE_RADIUS = 0.8;
@@ -72,7 +72,13 @@ export function hasBegun(colony: Colony, journal: Journal): boolean {
 }
 
 function upgraded(saved: unknown): unknown {
-  return withFishing(withHides(withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved)))))));
+  return withSewingShelter(withFishing(withHides(withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved))))))));
+}
+
+/** Format 8 : on cousait dehors, sans atelier. Qui cousait redevient libre, le temps de le bâtir. */
+function withSewingShelter(saved: unknown): unknown {
+  if (!isRecord(saved) || saved.format !== 8 || !isRecord(saved.colony)) return saved;
+  return { ...saved, format: 9, colony: assignJob(saved.colony as Colony, 'sewing', 0) };
 }
 
 /** Format 7 : ni pêche, ni os. Chaque bête à peau a laissé un os, chaque canard un guet sur la berge. */

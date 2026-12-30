@@ -16,6 +16,7 @@ import { canStartConstruction } from '../game/systems/buildings';
 import { isClothed } from '../game/systems/clothing';
 import { pendingDilemma } from '../game/systems/events';
 import { knows } from '../game/systems/knowledge';
+import { lacksWater } from '../game/systems/needs';
 import { milestoneOf } from '../game/systems/milestone';
 import { buildCategoryOf, type BuildCategory } from '../gameView/buildCategories';
 import { ending, type Ending } from '../gameView/ending';
@@ -85,6 +86,7 @@ export type HudView = {
   paused: boolean;
   speed: Colony['speed'];
   stocks: Stocks;
+  waterShort: boolean;
   capacities: Stocks;
   pantry: { units: number; capacity: number; rations: number };
   jobs: JobStaffing[];
@@ -113,6 +115,7 @@ export function selectHudView(colony: Colony): HudView {
     paused: colony.paused,
     speed: colony.speed,
     stocks,
+    waterShort: lacksWater(colony),
     capacities: Object.fromEntries(
       RESOURCE_IDS.map((id) => [id, storageCapacityOf(colony, id)])
     ) as Stocks,

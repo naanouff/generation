@@ -18,6 +18,8 @@ import { uploadGlbTexture } from './uploadGlbTexture';
 
 export type SkinnedModel = { parsed: SkinnedGlbMesh; mesh: Mesh; texture: GPUTexture };
 
+type SpawnTarget = { scene: Scene; world: World; resourceManager: ResourceManager; device: GPUDevice };
+
 /** Un corps animé dans la scène. `nodes` suit l’ordre des nœuds du GLB. */
 export type SkinnedBody = {
   root: SceneNode;
@@ -41,13 +43,12 @@ export async function loadSkinnedModel(
 
 /** Monte le squelette d’un modèle partagé : chaque corps a ses os, sa peau et son lecteur de clips. */
 export function spawnSkinnedModel(
-  target: { scene: Scene; world: World; resourceManager: ResourceManager; device: GPUDevice },
+  target: SpawnTarget,
   name: string,
   { parsed, mesh, texture }: SkinnedModel,
   clips: SkinnedGlbClip[]
 ): SkinnedBody {
-  const { scene, world, resourceManager, device } = target;
-  resourceManager.uploadMesh(mesh);
+  const { scene, world } = target;
   const root = new SceneNode(name, world);
   scene.add(root);
 
@@ -70,6 +71,37 @@ export function spawnSkinnedModel(
 
   const meshNode = nodes[parsed.meshNodeIndex];
   if (!meshNode) throw new Error(`Le squelette de ${name} n’a pas de mesh.`);
+  dressNode(target, name, meshNode, { parsed, mesh, texture }, nodes);
+
+  const player = new GltfAnimationPlayerComponent(clips);
+  for (const [gltfIndex, node] of nodes.entries()) {
+    player.nodeEntityByGltfIndex.set(gltfIndex, node.entityId);
+  }
+  world.addComponent(root.entityId, player);
+  return { root, meshNode, nodes, player };
+}
+
+/** Une seconde peau sur un corps déjà posé. Son modèle a les mêmes nœuds, dans le même ordre. */
+export function spawnWornModel(
+  target: SpawnTarget,
+  name: string,
+  model: SkinnedModel,
+  body: SkinnedBody
+): SceneNode {
+  const node = new SceneNode(name, target.world);
+  body.meshNode.add(node);
+  dressNode(target, name, node, model, body.nodes);
+  return node;
+}
+
+function dressNode(
+  { world, resourceManager, device }: SpawnTarget,
+  name: string,
+  meshNode: SceneNode,
+  { parsed, mesh, texture }: SkinnedModel,
+  nodes: readonly SceneNode[]
+): void {
+  resourceManager.uploadMesh(mesh);
   const skin = new SkinnedMeshComponent(parsed.jointIndices.length, device);
   skin.jointCount = parsed.jointIndices.length;
   skin.inverseBindMatrices = new Float32Array(parsed.inverseBindMatrices);
@@ -89,13 +121,6 @@ export function spawnSkinnedModel(
   );
   world.addComponent(meshNode.entityId, new RenderableComponent(mesh, material));
   world.addComponent(meshNode.entityId, skin);
-
-  const player = new GltfAnimationPlayerComponent(clips);
-  for (const [gltfIndex, node] of nodes.entries()) {
-    player.nodeEntityByGltfIndex.set(gltfIndex, node.entityId);
-  }
-  world.addComponent(root.entityId, player);
-  return { root, meshNode, nodes, player };
 }
 
 function applyNodeBindPose(world: World, node: SceneNode, bind: SkinnedGlbMesh['nodes'][number]): void {

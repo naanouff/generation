@@ -5,7 +5,7 @@ import { propMaterial } from './materials';
 import { fetchModelBuffer } from './modelPrefetch';
 import { uploadGlbTexture } from './uploadGlbTexture';
 
-export const TOOL_NAMES = ['axe', 'pick', 'mallet', 'basket', 'jar', 'bow'] as const;
+export const TOOL_NAMES = ['axe', 'pick', 'mallet', 'basket', 'jar', 'bow', 'rod'] as const;
 
 export type ToolName = (typeof TOOL_NAMES)[number];
 
@@ -45,6 +45,7 @@ export const TOOL_GRIPS: Record<ToolName, ToolGrip> = {
   mallet: { hand: 'right', position: FIST, rotation: HANDLED, secondHand: alongHandle(-0.22) },
   basket: { hand: 'right', position: FIST, rotation: HUNG },
   jar: { hand: 'right', position: FIST, rotation: HUNG },
+  rod: { hand: 'right', position: FIST, rotation: HANDLED },
   bow: { hand: 'left', position: [0, 0.07, 0], rotation: AIMED },
 };
 

@@ -62,6 +62,7 @@ export function mountGameHud(
   const hour = required<HTMLElement>('#hud-hour-label');
   const temp = required<HTMLElement>('#hud-temp-label');
   const stocks = new Map(RESOURCE_IDS.map((id) => [id, required<HTMLElement>(`#hud-${id}`)]));
+  const waterChip = stocks.get('water')!.parentElement!;
   const foods = required<HTMLElement>('#hud-foods');
   const hides = required<HTMLElement>('#hud-hides');
   const pantry = required<HTMLElement>('#hud-pantry');
@@ -166,6 +167,11 @@ export function mountGameHud(
         setText(node, label, lastStocks.get(id) ?? '', (value) => {
           lastStocks.set(id, value);
         });
+      }
+
+      if (waterChip.classList.contains('hud-alert') !== view.waterShort) {
+        waterChip.classList.toggle('hud-alert', view.waterShort);
+        waterChip.setAttribute('data-tip', view.waterShort ? 'Eau : la réserve ne suffira pas ce soir' : 'Eau');
       }
 
       for (const [group, ids] of [[foods, FOOD_IDS], [hides, HIDE_IDS]] as const) {
