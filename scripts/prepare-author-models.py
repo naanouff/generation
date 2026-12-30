@@ -11,8 +11,8 @@ Certaines bêtes arrivent en facettes, chaque triangle avec ses propres sommets 
 lissées et leurs sommets ressoudés. Le jeu veut une bête tournée vers +Z : celles qui regardent vers -X
 reçoivent un quart de tour sur leur racine.
 
-L’arrière-train de la vache et de l’aurochs arrive mal lié au squelette : le pis suit les pattes, une part
-des pattes suit le bassin ou la queue. `rebind_hindquarters` rend chaque zone à ses os.
+L’arrière-train de certaines bêtes arrive mal lié au squelette : le pis suit les pattes, une part des pattes
+suit le bassin ou la queue, une pointe sort du jarret plié. `rebind_hindquarters` rend chaque zone à ses os.
 """
 
 import io
@@ -38,18 +38,24 @@ RECEIVED = {
     'Poule-anime.glb': ('animal-poule.glb', 512),
     'Taureau-anime.glb': ('animal-aurochs.glb', 512),
     'Vache-anime.glb': ('animal-vache.glb', 512),
+    'Chien-anime.glb': ('animal-chien.glb', 512),
+    'Chat-anime.glb': ('animal-chat.glb', 512),
+    'Cheval-anime.glb': ('animal-cheval.glb', 512),
+    'Chevre-anime.glb': ('animal-chevre.glb', 512),
     'Puits-rustique-v3.glb': ('r8-s9-puits.glb', 1024),
 }
 FACETED = {'Mouton-anime.glb', 'Loup-anime.glb', 'Poisson-anime.glb', 'Poule-anime.glb', 'Taureau-anime.glb',
-           'Vache-anime.glb'}
+           'Vache-anime.glb', 'Chien-anime.glb', 'Chat-anime.glb', 'Cheval-anime.glb', 'Chevre-anime.glb'}
 FACING_SIDE = {'Poisson-anime.glb', 'Poule-anime.glb'}
 # Mesures prises sur le modèle : milieu du corps en x, demi-écart entre les pattes, zone arrière en z et en y,
 # puis hauteurs entre lesquelles la patte se détache du bassin.
 HINDQUARTERS = {
     'Vache-anime.glb': {'middle': -0.022, 'gap': 0.065, 'z': (-0.345, -0.16), 'top': -0.03, 'free': (-0.13, -0.05)},
     'Taureau-anime.glb': {'middle': -0.003, 'gap': 0.04, 'z': (-0.345, -0.18), 'top': -0.03, 'free': (-0.14, -0.05)},
+    'Chevre-anime.glb': {'middle': 0.01, 'gap': 0.045, 'z': (-0.43, -0.17), 'top': -0.04, 'free': (-0.17, -0.07)},
+    'Cheval-anime.glb': {'middle': 0, 'gap': 0.045, 'z': (-0.3, -0.12), 'top': 0, 'free': (-0.1, 0)},
+    'Chat-anime.glb': {'middle': -0.035, 'gap': 0.05, 'z': (-0.335, -0.12), 'top': -0.1, 'free': (-0.24, -0.13)},
 }
-HIND_BONES = ('Cuisse', 'Jambe', 'Canon', 'Sabot')
 QUARTER_TURN = [0, 0.5 ** 0.5, 0, 0.5 ** 0.5]
 WIDTHS = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 TYPES = {5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}
@@ -128,15 +134,16 @@ def rebind_hindquarters(attributes, indices, bones, heights, zone):
     y = points[:, 1]
     rear = (points[:, 2] > zone['z'][0]) & (points[:, 2] < zone['z'][1]) & (y < zone['top'])
     pelvis = bones.index('Bassin')
-    trunk = [pelvis, bones.index('Tronc')]
+    trunk = [i for i, name in enumerate(bones) if name in ('Bassin', 'Tronc')]
     tail = [i for i, name in enumerate(bones) if name.startswith('Queue')]
 
     weights[rear, pelvis] += weights[np.ix_(rear, tail)].sum(axis=1)
     weights[np.ix_(rear, tail)] = 0
     between = rear & (abs(side) <= zone['gap'])
-    for suffix, sign in (('D', -1), ('G', 1)):
-        chain = [bones.index(f'Arriere.{part}.{suffix}') for part in HIND_BONES]
-        other = [bones.index(f'Arriere.{part}.{"G" if suffix == "D" else "D"}') for part in HIND_BONES]
+    # Chaque patte va de la cuisse au pied. Côté -X : D, ou R sur la chèvre. Côté +X : G, ou L.
+    right, left = ([i for i, name in enumerate(bones) if name.startswith('Arriere.') and name[-1] in suffixes]
+                   for suffixes in ('DR', 'GL'))
+    for chain, other, sign in ((right, left, -1), (left, right, 1)):
         weights[between, pelvis] += weights[np.ix_(between, chain)].sum(axis=1)
         weights[np.ix_(between, chain)] = 0
         leg = rear & (side * sign > zone['gap'])

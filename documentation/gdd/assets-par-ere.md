@@ -26,12 +26,12 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 
 | Ère | Lignes | Existe | Partiel | À faire | Pièces à faire ou à finir | Sans référence 2D |
 | --- | ------ | ------ | ------- | ------- | -------------------------- | ----------------- |
-| Néolithique | 35 | 8 | 12 | 15 | 79 | 17 |
-| Village agricole | 37 | 0 | 2 | 35 | 93 | 29 |
+| Néolithique | 35 | 8 | 13 | 14 | 79 | 17 |
+| Village agricole | 37 | 0 | 3 | 34 | 93 | 29 |
 | Âge des métaux | 21 | 0 | 1 | 20 | 48 | 18 |
 | Âge du fer | 17 | 0 | 1 | 16 | 43 | 13 |
-| Cité antique | 22 | 0 | 0 | 22 | 49 | 19 |
-| Moyen Âge | 20 | 0 | 0 | 20 | 53 | 17 |
+| Cité antique | 22 | 0 | 1 | 21 | 49 | 19 |
+| Moyen Âge | 20 | 0 | 1 | 19 | 53 | 17 |
 | Époque moderne | 18 | 0 | 0 | 18 | 47 | 14 |
 | Âge industriel | 17 | 0 | 0 | 17 | 48 | 14 |
 | Âge spatial | 18 | 0 | 0 | 18 | 44 | 16 |
@@ -40,7 +40,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 | Voie : plasma | 7 | 0 | 0 | 7 | 13 | 6 |
 | Voie : atome | 7 | 0 | 0 | 7 | 13 | 6 |
 | Ruines | 7 | 0 | 0 | 7 | 16 | 0 |
-| **Total** | **240** | **8** | **16** | **216** | **572** | **181** |
+| **Total** | **240** | **8** | **20** | **212** | **572** | **181** |
 
 Les nombres de pièces sont des estimations. Une partie ne montre qu’une voie sur quatre.
 
@@ -87,7 +87,7 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-21` | Hameçon, ligne et nasse | Pêche | Objet | 3 | En main | Manque | 1 | **Partiel** |
 | `N-22` | Poisson, vivant et pêché | Pêche | Animal | 2 | Nage | [`ref-poisson`](references-assets/ref-poisson.jpg) à adapter | 1 | **Partiel** |
 | `N-23` | Loup | Chien, menace | Animal | 2 | Marche, course, attaque | [`ref-loup`](references-assets/ref-loup.jpg) | 2 | **Partiel** |
-| `N-24` | Chien et chiots | Chien | Animal | 2 | Marche, course, garde | [`ref-chien`](references-assets/ref-chien.jpg) | 2 | **À faire** |
+| `N-24` | Chien et chiots | Chien | Animal | 2 | Marche, course, garde | [`ref-chien`](references-assets/ref-chien.jpg) | 2 | **Partiel** |
 | `N-25` | Couche du chien | Chien | Objet | 1 | — | Manque | 3 | **À faire** |
 | `N-26` | Terre défrichée et champ labouré à la houe | Champ et grenier | Terrain | 2 | — | Manque | 1 | **À faire** |
 | `N-27` | Grenier sur poteaux | Champ et grenier | Bâtiment | 1 | — | Manque | 1 | **À faire** |
@@ -128,7 +128,7 @@ Vue d’ensemble : [10-village.jpg](illustrations/10-village.jpg). Première èr
 | `V-20` | Clôture de branches tressées, portillon | Champs, Élevage | Bâtiment | 3 | Portillon | Manque | 1 | **À faire** |
 | `V-21` | Enclos couvert, abreuvoir, foin | Élevage | Bâtiment | 3 | — | Manque | 2 | **À faire** |
 | `V-22` | Mouton à poil court et agneau | Élevage | Animal | 2 | Marche, broute | Manque | 2 | **À faire** |
-| `V-23` | Chèvre et chevreau | Élevage | Animal | 2 | Marche, broute | [`ref-chevre`](references-assets/ref-chevre.jpg) | 2 | **À faire** |
+| `V-23` | Chèvre et chevreau | Élevage | Animal | 2 | Marche, broute | [`ref-chevre`](references-assets/ref-chevre.jpg) | 2 | **Partiel** |
 | `V-24` | Aurochs | Élevage, gibier | Animal | 1 | Marche, charge | [`ref-aurochs`](references-assets/ref-aurochs.jpg) | 2 | **Partiel** |
 | `V-25` | Vache, bœuf et veau | Élevage | Animal | 3 | Marche, broute | [`ref-vache`](references-assets/ref-vache.jpg) à adapter | 2 | **Partiel** |
 | `V-26` | Porc et porcelet | Élevage | Animal | 2 | Marche, fouille | Manque | 2 | **À faire** |
@@ -214,7 +214,7 @@ Vue d’ensemble : [13-cite.jpg](illustrations/13-cite.jpg). La pierre taillée,
 | `C-10` | Pièces de monnaie | Commerce | Objet | 1 | — | Manque | 3 | **À faire** |
 | `C-11` | Canal maçonné et aqueduc simple | Eau amenée | Bâtiment | 3 | Eau | Manque | 1 | **À faire** |
 | `C-12` | Puits collectif et fontaine | Eau amenée | Bâtiment | 2 | Eau | [`ref-puits`](references-assets/ref-puits.jpg) | 1 | **À faire** |
-| `C-13` | Chat et chatons | Chat | Animal | 2 | Marche, chasse, sommeil | [`ref-chat`](references-assets/ref-chat.jpg) à adapter | 2 | **À faire** |
+| `C-13` | Chat et chatons | Chat | Animal | 2 | Marche, chasse, sommeil | [`ref-chat`](references-assets/ref-chat.jpg) à adapter | 2 | **Partiel** |
 | `C-14` | Rat | Pertes au grenier, peste | Animal | 1 | Course | Manque | 3 | **À faire** |
 | `C-15` | Moulin à eau, bief et vanne | Moulin | Bâtiment | 2 | Roue | Manque | 1 | **À faire** |
 | `C-16` | Maison de pierre et de tuile | Logement | Bâtiment | 3 | — | Manque | 1 | **À faire** |
@@ -237,7 +237,7 @@ Vue d’ensemble : [14-moyen-age.jpg](illustrations/14-moyen-age.jpg). Le bourg 
 | `B-04` | Ateliers du charron, du charpentier et du tisserand | Outillage de fer courant | Bâtiment | 3 | — | Manque | 1 | **À faire** |
 | `B-05` | Outils courants et brouette | Outillage de fer courant | Objet | 5 | En main | Manque | 1 | **À faire** |
 | `B-06` | Planches, cuir et scierie à bras | Outillage de fer courant | Objet | 3 | — | Manque | 2 | **À faire** |
-| `B-07` | Cheval de trait, collier et charrue | Champs, transport | Animal | 3 | Marche, attelé | [`ref-cheval`](references-assets/ref-cheval.jpg) | 2 | **À faire** |
+| `B-07` | Cheval de trait, collier et charrue | Champs, transport | Animal | 3 | Marche, attelé | [`ref-cheval`](references-assets/ref-cheval.jpg) | 2 | **Partiel** |
 | `B-08` | Église | Église | Bâtiment | 1 | — | Manque | 1 | **À faire** |
 | `B-09` | Cimetière clos | Église, trace de la crise : peste | Terrain | 2 | — | Manque | 1 | **À faire** |
 | `B-10` | Fosse de coulée et moule | Cloche | Bâtiment | 1 | Métal liquide | Manque | 2 | **À faire** |

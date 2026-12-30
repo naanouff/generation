@@ -2788,6 +2788,14 @@ L’auteur régénère huit images. Elles remplacent tous les montages : `11`, `
 
 Petits défauts connus, gardés : cheminée de pierre dans `11`, femme au livre absente de `42`. Détail : [gdd/prompts-illustrations.md](gdd/prompts-illustrations.md).
 
+## 2026-12-30 — Chien, chat, cheval et chèvre
+
+L’auteur livre quatre bêtes, chacune avec un squelette et quatre clips. Préparées par `scripts/prepare-author-models.py`, prêtes mais hors scène : le jeu n’a pas encore de domestication.
+
+Les pattes arrière de la chèvre, du cheval et du chat se pliaient mal : une pointe au jarret, nette dans la course ou le sommeil. La correction de la vache et de l’aurochs s’étend à elles. Le chien n’en a pas besoin.
+
+Restent à faire : chiots, chevreau, chatons, le petit cheval trapu de l’âge des métaux et le cheval attelé. Le chat est roux ; le tigré brun reste plus juste pour la cité.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche est livrée, les tenues se voient, les graines et la terre défrichée suivent. La vallée s’ouvre avec `pnpm dev`.

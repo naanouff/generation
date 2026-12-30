@@ -24,13 +24,13 @@ Ce que le jeu entier demande, du camp à la Lune, et ce que la maquette contient
 | Partie | Existe | Partiel | À faire |
 | ------ | ------ | ------- | ------- |
 | Systèmes | 25 | 11 | 32 |
-| Assets communs | 14 | 7 | 24 |
+| Assets communs | 16 | 9 | 20 |
 | Bâtiments et ouvrages | 6 | 4 | 50 |
 | Quatre voies | 0 | 0 | 4 |
 | Ressources | 1 | 1 | 8 |
 | Interface | 8 | 1 | 12 |
 | Son | 0 | 0 | 8 |
-| **Total** | **54** | **24** | **138** |
+| **Total** | **56** | **26** | **134** |
 
 Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. Ce tableau dit la couverture, pas la charge de travail.
 
@@ -168,14 +168,14 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | ----- | ------ | ---- | ---------------- |
 | Lièvre, canard, biche, sanglier | Gibier | **Existe** | Quatre GLB animés `animal-*.glb` |
 | Loup, aurochs, cheval sauvage | Domestication, menace | **Partiel** | `animal-loup.glb` et `animal-aurochs.glb` prêts, hors scène |
-| Chien | Bonus du néolithique | **À faire** | — |
-| Mouton, chèvre, bœuf, porc | Bonus du village | **Partiel** | `animal-vache.glb` prêt, hors scène. `animal-mouton.glb` aussi, mais à toison : il vaut pour l’âge des métaux |
-| Cheval attelé et de bât | Bonus des métaux | **À faire** | — |
+| Chien | Bonus du néolithique | **Partiel** | `animal-chien.glb` prêt, hors scène |
+| Mouton, chèvre, bœuf, porc | Bonus du village | **Partiel** | `animal-vache.glb` et `animal-chevre.glb` prêts, hors scène. `animal-mouton.glb` aussi, mais à toison : il vaut pour l’âge des métaux |
+| Cheval attelé et de bât | Bonus des métaux | **Partiel** | `animal-cheval.glb` prêt, hors scène. Cheval de trait : il vaut pour le Moyen Âge |
 | Poule, poussins | Bonus du fer | **Partiel** | `animal-poule.glb` prêt, hors scène |
-| Chat, rat, souris | Bonus de la cité, greniers | **À faire** | — |
+| Chat, rat, souris | Bonus de la cité, greniers | **Partiel** | `animal-chat.glb` prêt, hors scène |
 | Poissons | Pêche, rivière vivante | **Existe** | `animal-poisson.glb`, huit dans la rivière, cachés sous la glace |
 
-Références 2D reçues : loup, aurochs, chien, mouton, chèvre, vache, cheval de trait, poule, chat, poisson. Loup, aurochs, vache, mouton, poule et poisson ont leur modèle, les autres restent à modéliser. S’y ajoutent lièvre, canard, biche et sanglier, dont les modèles existent. Voir [references-assets/](references-assets/README.md).
+Références 2D reçues : loup, aurochs, chien, mouton, chèvre, vache, cheval de trait, poule, chat, poisson. Toutes ont leur modèle. S’y ajoutent lièvre, canard, biche et sanglier, dont les modèles existent. Voir [references-assets/](references-assets/README.md).
 
 ### 2.4 Nature et lieu
 
