@@ -49,9 +49,9 @@ Des puits à cuvelage de chêne existent chez les premiers fermiers d’Europe c
 
 ## Néolithique
 
-Cinquante-six images reçues le 30 déc. 2026. Les numéros sont ceux de la [liste de production](../assets-par-ere.md#1-néolithique).
+Cinquante-huit images reçues le 30 déc. 2026. Les numéros sont ceux de la [liste de production](../assets-par-ere.md#1-néolithique).
 
-Les habitants notés « pose à refaire » servent déjà pour les vêtements et les couleurs. Pour un modèle 3D, il leur faut la pose de `ref-tenue-peau-hiver-femme` : de face, bras écartés. Prompts : [prompts-neolithique.md](../prompts-neolithique.md#personnages).
+Les personnages sont de face, bras écartés, prêts pour un modèle 3D. Il ne manque plus aucune image à cette ère.
 
 | N° | Référence | Sujet | À reprendre |
 | -- | --------- | ----- | ----------- |
@@ -68,8 +68,8 @@ Les habitants notés « pose à refaire » servent déjà pour les vêtements et
 | `N-09` | [`ref-buche`](ref-buche.jpg) | Bûche | Nœuds saillants : à raccourcir en 3D pour empiler |
 | `N-09` | [`ref-pierre-taillee`](ref-pierre-taillee.jpg) | Pierre taillée | Beige, alors que les rochers du jeu sont gris : teinte à accorder |
 | `N-11` | [`ref-biche-adulte`](ref-biche-adulte.jpg) | Biche adulte | — |
-| `N-13` | [`ref-ancien`](ref-ancien.jpg) | Ancien | Pose à refaire : de trois quarts, bras près du corps |
-| `N-13` | [`ref-ancienne`](ref-ancienne.jpg) | Ancienne | Pose à refaire : de trois quarts, bras près du corps |
+| `N-13` | [`ref-ancien`](ref-ancien.jpg) | Ancien | Cape de fourrure : elle doit laisser les bras se lever |
+| `N-13` | [`ref-ancienne`](ref-ancienne.jpg) | Ancienne | Tunique longue : à vérifier en marche |
 | `N-14` | [`ref-tetes-adultes`](ref-tetes-adultes.jpg) | Quatre têtes d’adultes | La jeune femme en haut à gauche revient presque à l’identique sur la planche des enfants |
 | `N-14` | [`ref-tetes-enfants`](ref-tetes-enfants.jpg) | Quatre têtes d’enfants et d’adolescents | — |
 | `N-15` | [`ref-hache-polie`](ref-hache-polie.jpg) | Hache polie | Manche court et lame large : allonger le manche en 3D |
@@ -84,11 +84,11 @@ Les habitants notés « pose à refaire » servent déjà pour les vêtements et
 | `N-17` | [`ref-tenue-pliee`](ref-tenue-pliee.jpg) | Tenue pliée | Un peu haute : à aplatir en 3D |
 | `N-18` | [`ref-aiguille-os`](ref-aiguille-os.jpg) | Aiguille d’os et bobine | — |
 | `N-18` | [`ref-grattoir`](ref-grattoir.jpg) | Grattoir de silex | — |
-| `N-19` | [`ref-tenue-peau-ete-femme`](ref-tenue-peau-ete-femme.jpg) | Tenue d’été, femme | Pose à refaire : de trois quarts, bras près du corps |
-| `N-19` | [`ref-tenue-peau-ete-homme`](ref-tenue-peau-ete-homme.jpg) | Tenue d’été, homme | Pose à refaire : de trois quarts, bras près du corps |
+| `N-19` | [`ref-tenue-peau-ete-femme`](ref-tenue-peau-ete-femme.jpg) | Tenue d’été, femme | — |
+| `N-19` | [`ref-tenue-peau-ete-homme`](ref-tenue-peau-ete-homme.jpg) | Tenue d’été, homme | — |
 | `N-19` | [`ref-tenue-peau-hiver-femme`](ref-tenue-peau-hiver-femme.jpg) | Tenue d’hiver, femme | Bonne pose : modèle pour les autres habitants |
-| `N-19` | [`ref-tenue-peau-hiver-homme`](ref-tenue-peau-hiver-homme.jpg) | Tenue d’hiver, homme | Pose à refaire : de trois quarts, bras près du corps |
-| `N-19` | [`ref-tenue-peau-enfant`](ref-tenue-peau-enfant.jpg) | Tenue d’enfant | Pose à refaire : de trois quarts, bras près du corps |
+| `N-19` | [`ref-tenue-peau-hiver-homme`](ref-tenue-peau-hiver-homme.jpg) | Tenue d’hiver, homme | Bonnet à modéliser détaché : il se pose sur les cheveux du corps du jeu |
+| `N-19` | [`ref-tenue-peau-enfant`](ref-tenue-peau-enfant.jpg) | Tenue d’enfant | Environ cinq têtes de haut au lieu de quatre : la tenue se resserre sur le corps d’enfant du jeu |
 | `N-20` | [`ref-poste-peche`](ref-poste-peche.jpg) | Poste de pêche | Retouché : hameçons d’os, sans moulinet. Lignes fines : à épaissir ou à retirer en 3D |
 | `N-21` | [`ref-hamecon-ligne`](ref-hamecon-ligne.jpg) | Hameçon et ligne | — |
 | `N-21` | [`ref-canne-peche`](ref-canne-peche.jpg) | Canne à pêche | — |
@@ -99,8 +99,10 @@ Les habitants notés « pose à refaire » servent déjà pour les vêtements et
 | `N-27` | [`ref-grenier-poteaux`](ref-grenier-poteaux.jpg) | Grenier sur poteaux | Retouché : porte tenue par des liens, sans métal. Les disques de pierre qui arrêtent les rongeurs sont un ajout, à garder ou non |
 | `N-28` | [`ref-sac-graines`](ref-sac-graines.jpg) | Sac de graines | — |
 | `N-28` | [`ref-jarre-graines`](ref-jarre-graines.jpg) | Jarre de graines | — |
-| `N-29` | [`ref-passant-homme`](ref-passant-homme.jpg) | Voyageur | Pose à refaire : de trois quarts, bras près du corps, bâton en main |
-| `N-29` | [`ref-passante-femme`](ref-passante-femme.jpg) | Voyageuse | Pose à refaire : de trois quarts, bras près du corps, une main sur la sangle |
+| `N-29` | [`ref-passant-homme`](ref-passant-homme.jpg) | Voyageur, chargé | Montre la hotte et le bâton, à modéliser à part |
+| `N-29` | [`ref-passante-femme`](ref-passante-femme.jpg) | Voyageuse, chargée | Montre le sac, à modéliser à part |
+| `N-29` | [`ref-passant-homme-face`](ref-passant-homme-face.jpg) | Voyageur | Cape de fourrure, comme l’ancien |
+| `N-29` | [`ref-passante-femme-face`](ref-passante-femme-face.jpg) | Voyageuse | — |
 | `N-30` | [`ref-tombe-isolee`](ref-tombe-isolee.jpg) | Tombe isolée | — |
 | `N-31` | [`ref-souche`](ref-souche.jpg) | Souche | — |
 | `N-31` | [`ref-jeune-arbre`](ref-jeune-arbre.jpg) | Jeune arbre | — |
@@ -134,7 +136,7 @@ Le socle de terre des plantes sert à la fiche. Il ne se modélise pas : le sol 
 
 Tous les prompts sont dans [prompts-references-assets.md](../prompts-references-assets.md).
 
-- Néolithique : huit personnages à refaire avec la bonne pose.
+- Néolithique : plus rien.
 - Animaux de l’annexe : cheval sauvage, porc, poussins, rat, souris.
 - Petits des bêtes : chaque bonus d’élevage finit par une naissance.
 - Plantes : lin, pois, lentille, chou à feuilles, et les stades avant la maturité des céréales.
@@ -281,9 +283,13 @@ Tous les prompts sont dans [prompts-references-assets.md](../prompts-references-
 
 ![Jarre de graines](ref-jarre-graines.jpg)
 
-![Voyageur](ref-passant-homme.jpg)
+![Voyageur, chargé](ref-passant-homme.jpg)
 
-![Voyageuse](ref-passante-femme.jpg)
+![Voyageuse, chargée](ref-passante-femme.jpg)
+
+![Voyageur](ref-passant-homme-face.jpg)
+
+![Voyageuse](ref-passante-femme-face.jpg)
 
 ![Tombe isolée](ref-tombe-isolee.jpg)
 

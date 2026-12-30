@@ -1,11 +1,11 @@
 # Passage en 3D — néolithique
 
-**Statut :** tous les modèles dont l’image est prête sont reçus, il reste cinq tenues  
+**Statut :** objets et animaux reçus, huit personnages à passer dans Meshy  
 **Date :** 30 déc. 2026  
 **Images de départ :** [references-assets/](references-assets/README.md#néolithique)  
 **Liste de production :** [assets-par-ere.md](assets-par-ere.md#1-néolithique)
 
-Décision de l’auteur : la génération 2D s’arrête faute de crédits. On passe en 3D ce qui manque au jeu et dont l’image est validée. Les huit personnages attendent : leurs [prompts](prompts-neolithique.md) sont prêts.
+Décision de l’auteur : la génération 2D s’arrête faute de crédits. On passe en 3D ce qui manque au jeu et dont l’image est validée. Les personnages, repris ensuite, ont tous leur image.
 
 ## À passer dans Meshy
 
@@ -110,15 +110,26 @@ Dans cet ordre. On peut s’arrêter après chaque lot. Les triangles sont des c
 
 ## Formes provisoires à remplacer
 
-Il reste les tenues, ci-dessous. L’œuf, dans le nid et les paniers, reste fait par script : une forme lisse d’une seule couleur suffit. L’essai de tenue est réussi : les cinq autres corps peuvent suivre, livrés comme celui de la femme, vêtements détachés et liés au squelette.
+Il reste les personnages, ci-dessous. L’œuf, dans le nid et les paniers, reste fait par script : une forme lisse d’une seule couleur suffit. L’essai de tenue est réussi : les cinq autres corps peuvent suivre, livrés comme celui de la femme, vêtements détachés et liés au squelette.
 
-### En attente d’une image
+### Personnages, à passer dans Meshy
 
-| N° | Forme provisoire | Fichier en jeu | Prompt |
-| -- | ---------------- | -------------- | ------------- |
-| `N-19` | Tenues de peau des cinq autres corps | `tenue-peau-*.glb` | Images à refaire avec la bonne pose : [prompts](prompts-neolithique.md) prêts |
+Les images sont prêtes. Dans cet ordre, le plus utile d’abord.
 
-Ces images attendent les crédits 2D.
+| Lot | N° | Image | Fichier à rendre | Triangles | À livrer |
+| --- | -- | ----- | ---------------- | --------- | -------- |
+| 13. Hiver | `N-19` | [`ref-tenue-peau-hiver-homme`](references-assets/ref-tenue-peau-hiver-homme.jpg) | `Tenue-hiver-homme.glb` | 5 000 | Tenue détachée, comme celle de la femme. Bonnet en pièce à part |
+| 13. Hiver | `N-19` | [`ref-tenue-peau-enfant`](references-assets/ref-tenue-peau-enfant.jpg) | `Tenue-enfant.glb` | 5 000 | Tenue détachée. Elle doit habiller la fille et le garçon |
+| 14. Anciens | `N-13` | [`ref-ancien`](references-assets/ref-ancien.jpg) | `Ancien.glb` | 8 000 | Personnage entier, avec sa tête |
+| 14. Anciens | `N-13` | [`ref-ancienne`](references-assets/ref-ancienne.jpg) | `Ancienne.glb` | 8 000 | Personnage entier, avec sa tête |
+| 15. Voyageurs | `N-29` | [`ref-passant-homme-face`](references-assets/ref-passant-homme-face.jpg) | `Voyageur.glb` | 8 000 | Personnage entier. Hotte et bâton viendront à part |
+| 15. Voyageurs | `N-29` | [`ref-passante-femme-face`](references-assets/ref-passante-femme-face.jpg) | `Voyageuse.glb` | 8 000 | Personnage entier. Le sac viendra à part |
+| 16. Été | `N-19` | [`ref-tenue-peau-ete-femme`](references-assets/ref-tenue-peau-ete-femme.jpg) | `Tenue-ete-femme.glb` | 5 000 | Tenue détachée. Le jeu ne change pas encore de tenue selon la saison |
+| 16. Été | `N-19` | [`ref-tenue-peau-ete-homme`](references-assets/ref-tenue-peau-ete-homme.jpg) | `Tenue-ete-homme.glb` | 5 000 | Comme la femme |
+
+- **Livraison :** un GLB avec squelette, comme la tenue d’hiver de la femme. Mêmes noms d’os, un clip de marche pour vérifier. Vêtements détachés pour les tenues.
+- **Bonnet :** la tête du jeu garde ses cheveux. S’ils traversent, le bonnet sera élargi ou laissé de côté.
+- **Adolescents :** pas d’image à eux. Essayer d’abord d’ajuster sur leurs corps les tenues d’adultes, sans crédit.
 
 ## Réglages
 
@@ -129,7 +140,7 @@ Le nom des options peut changer d’une version à l’autre.
 - Texture : couleur seule. Le jeu ne lit ni le relief ni la rugosité.
 - Lumière retirée de la texture, si l’option existe.
 - Maillage en triangles, au nombre du tableau. Si l’outil dépasse, garder le bon modèle : il se réduit dans Blender.
-- Export : GLB, texture 2048. Ni squelette ni animation, sauf pour les animaux et les tenues.
+- Export : GLB, texture 2048. Ni squelette ni animation, sauf pour les animaux et les personnages.
 
 **Avant de payer la texture**, regarder la forme seule, de dos et de dessous. Refaire si un poteau manque, si un creux est bouché ou si deux pièces ont fondu ensemble.
 

@@ -89,11 +89,11 @@ Garde le style, l’échelle et les couleurs de l’image précédente. Change s
 
 ### Néolithique — ordre
 
-34 images sur 39 reçues le 30 déc. 2026, rangées dans [references-assets/](references-assets/README.md#néolithique). Les blocs ci-dessous restent pour refaire une image.
+Toutes les images du néolithique sont reçues le 30 déc. 2026, rangées dans [references-assets/](references-assets/README.md#néolithique). Les blocs ci-dessous restent pour refaire une image.
 
 ### Néolithique — retouches
 
-Restent cinq images à créer et huit personnages à redessiner de face. Leurs prompts complets sont dans [prompts-neolithique.md](prompts-neolithique.md) ; ils ne figurent plus dans les blocs ci-dessous.
+Toutes les images sont reçues. Les images reprises depuis ont remplacé celles des blocs ci-dessous.
 
 ### Néolithique — priorité 1
 

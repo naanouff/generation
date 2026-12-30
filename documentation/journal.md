@@ -2905,6 +2905,10 @@ L’essai a montré un défaut plus ancien : à la reprise d’une partie, aucun
 
 Quatre bêtes animées de l’auteur. La biche adulte prend la place du faon qui servait de biche ; le faon est gardé, hors scène. Une cane nage parmi les canards. La truite remplace le poisson aux couleurs tropicales, dans la rivière et dans le panier de pêche. Le chiot attend le système du chien. Tous les modèles dont l’image est prête sont reçus : restent les tenues de cinq corps, dont l’image est à refaire. Détail : [passage en 3D](gdd/modeles-3d-neolithique.md).
 
+## 2026-12-30 — Huit personnages de face
+
+Huit images de l’auteur, toutes retenues : femme et homme en été, homme en hiver, enfant, ancien, ancienne, voyageur et voyageuse. Bras écartés, mains vides, fond blanc. Les anciennes images des voyageurs restent, pour la hotte, le bâton et le sac. L’enfant a des proportions d’adulte : sa tenue sera resserrée sur le corps du jeu. Plus aucune image ne manque au néolithique. Les lots 13 à 16 sont prêts : [passage en 3D](gdd/modeles-3d-neolithique.md).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines et la terre défrichée sont livrées, les tenues se voient, le champ et le grenier suivent. La vallée s’ouvre avec `pnpm dev`.
