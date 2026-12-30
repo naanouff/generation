@@ -20,7 +20,8 @@ Piste retenue : **04. Symbole dynamique**. Version officielle : SVG fourni par l
 
 Fichiers :
 
-- [`public/brand/tison-mark.svg`](../public/brand/tison-mark.svg) — emblème seul
+- [`public/brand/tison-mark.svg`](../public/brand/tison-mark.svg) — emblème seul, sur fond crème
+- [`public/brand/tison-mark-transparent.svg`](../public/brand/tison-mark-transparent.svg) — emblème sans fond, pour l’écran de chargement
 - [`public/brand/tison-logo.svg`](../public/brand/tison-logo.svg) — emblème + mot **Tison**
 - [`public/brand/favicon.svg`](../public/brand/favicon.svg) — emblème cadré pour l’onglet
 
