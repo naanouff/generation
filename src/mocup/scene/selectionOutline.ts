@@ -14,6 +14,7 @@ import { standingHousing } from '../../game/colony';
 import { landRadius } from '../../gameView/landRing';
 import { outlinePasses, type OutlineSubject } from '../../gameView/selectionOutline';
 import type { SelectionTarget } from '../../gameView/selection';
+import { outfitSilhouette } from '../blockout/inhabitantOutfit';
 import { foliageMaskMaterial, maskMaterial } from '../blockout/materials';
 import { groundDiscMesh } from '../blockout/groundDisc';
 import { applyPose } from '../blockout/spawn';
@@ -326,7 +327,10 @@ function subjectKey(
 ): string | null {
   if (subject.kind === 'agent') {
     const entity = bodies.get(subject.id)?.entity;
-    return entity === undefined ? null : skinnedProxyKey(handle, `agent-entity:${entity}`, entity);
+    if (entity === undefined || !handle.spawn) return null;
+    const key = skinnedProxyKey(handle, `agent-entity:${entity}`, entity);
+    if (key) showMesh(handle.spawn.world, handle.proxies.get(key), outfitSilhouette(handle.spawn.world, entity));
+    return key;
   }
   if (subject.kind === 'animal') return skinnedProxyKey(handle, subject.id, handle.spawn?.animals?.get(subject.id));
   if (subject.kind === 'hut' || subject.kind === 'ghost' || subject.kind === 'building') {
@@ -392,7 +396,10 @@ function structureProxyKey(handle: SelectionOutlineHandle, node: SceneNode | und
 
 /** Un cadre à peaux change de modèle quand il se vide : son contour suit. */
 function followMesh(world: World, proxy: OutlineProxy | undefined, node: SceneNode): void {
-  const mesh = world.getComponent(node.entityId, RenderableComponent)?.mesh;
+  showMesh(world, proxy, world.getComponent(node.entityId, RenderableComponent)?.mesh);
+}
+
+function showMesh(world: World, proxy: OutlineProxy | undefined, mesh: Mesh | null | undefined): void {
   if (!proxy || !mesh) return;
   for (const outline of [proxy.hover, proxy.selection]) {
     const renderable = world.getComponent(outline.entityId, RenderableComponent);

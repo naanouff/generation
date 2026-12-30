@@ -1,4 +1,4 @@
-"""Build the hide outfit of each body: a belted tunic with short sleeves and legs, trimmed with fur.
+"""Build the placeholder hide outfit of the bodies that have none from the author: a belted tunic with short sleeves and legs, trimmed with fur.
 
 The outfit is cut out of the body itself: its skin from the neck to mid thigh,
 pushed outwards. It keeps the bones and the weights of the body, so it follows
@@ -14,7 +14,7 @@ import numpy as np
 
 from modelkit import SIZE, STRIP, SWATCHES, TARGETS, paint_atlas
 
-BODIES = ["h-adulte", "f-adulte", "h-adolescent", "f-adolescente", "h-enfant", "f-enfant"]
+BODIES = ["h-adulte", "h-adolescent", "f-adolescente", "h-enfant", "f-enfant"]
 FUR, CORD = range(2)
 COLORS = [(0.88, 0.80, 0.66), (0.42, 0.28, 0.16)]
 SLEEVE, LEGGING = 0.62, 0.62  # share of the upper arm and of the thigh
@@ -168,7 +168,7 @@ def build(body, atlas):
     write(body, doc, inverse, atlas, p, shade[source], uv, strongest, held, index)
 
 
-def write(body, source, inverse, atlas, points, normals, uvs, joints, weights, index):
+def write(body, source, inverse, atlas, points, normals, uvs, joints, weights, index, folders=TARGETS):
     picture = io.BytesIO()
     atlas.save(picture, "WEBP", quality=90)
     views, accessors, blob = [], [], b""
@@ -195,7 +195,7 @@ def write(body, source, inverse, atlas, points, normals, uvs, joints, weights, i
     shape = {"attributes": attributes, "indices": attribute(index, "<u2", 5123), "material": 0}
     skin = {**source["skins"][0], "inverseBindMatrices": attribute(inverse, "<f4", 5126)}
     doc = {
-        "asset": {"version": "2.0", "generator": "scripts/build-hide-outfits.py"},
+        "asset": {"version": "2.0", "generator": "Tison"},
         "extensionsUsed": ["EXT_texture_webp"],
         "extensionsRequired": ["EXT_texture_webp"],
         "scene": source.get("scene", 0),
@@ -214,7 +214,7 @@ def write(body, source, inverse, atlas, points, normals, uvs, joints, weights, i
     text += b" " * (-len(text) % 4)
     glb = struct.pack("<III", 0x46546C67, 2, 28 + len(text) + len(blob)) + struct.pack("<II", len(text), 0x4E4F534A) + text
     glb += struct.pack("<II", len(blob), 0x004E4942) + blob
-    for folder in TARGETS:
+    for folder in folders:
         (folder / f"tenue-peau-{body}.glb").write_bytes(glb)
     print(f"tenue-peau-{body}.glb", len(index) // 3, "triangles", len(glb), "bytes")
 

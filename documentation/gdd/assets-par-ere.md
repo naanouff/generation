@@ -69,12 +69,12 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-03` | Arc et flèches | Chasse à l’arc | Objet | 1 | En main | [`ref-arc`](references-assets/ref-arc.jpg) | 1 | **Existe** |
 | `N-04` | Panier et réserve de nourriture | Cueillette | Objet | 4 | En main | [`ref-panier`](references-assets/ref-panier.jpg), [`ref-baies`](references-assets/ref-baies.jpg), [`ref-viande`](references-assets/ref-viande.jpg), [`ref-nourriture-sechee`](references-assets/ref-nourriture-sechee.jpg) | 1 | **Partiel** |
 | `N-05` | Jarres d’eau | Eau portée, Poterie à la main | Objet | 1 | En main | [`ref-jarre-eau`](references-assets/ref-jarre-eau.jpg) | 1 | **Existe** |
-| `N-06` | Puits du camp | Eau portée | Bâtiment | 1 | — | [`ref-puits`](references-assets/ref-puits.jpg) à adapter | 1 | **Existe** |
+| `N-06` | Puits du camp | Eau portée | Bâtiment | 1 | — | [`ref-puits-camp`](references-assets/ref-puits-camp.jpg) | 1 | **Existe** |
 | `N-07` | Hutte familiale | Hutte | Bâtiment | 3 | — | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Partiel** |
 | `N-08` | Séchoir | Séchage | Bâtiment | 1 | — | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
 | `N-09` | Tas de bois et de pierre | Hache de pierre | Objet | 2 | Pièce par pièce | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
 | `N-10` | Entrepôt primitif | Stockage | Bâtiment | 1 | — | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 2 | **Partiel** |
-| `N-11` | Lièvre, canard mâle, biche, sanglier | Chasse à l’arc | Animal | 4 | Marche, fuite, mort | [`ref-lievre`](references-assets/ref-lievre.jpg), [`ref-canard`](references-assets/ref-canard.jpg), [`ref-biche`](references-assets/ref-biche.jpg), [`ref-sanglier`](references-assets/ref-sanglier.jpg) | 1 | **Existe** |
+| `N-11` | Lièvre, canard mâle, biche, sanglier | Chasse à l’arc | Animal | 4 | Marche, fuite, mort | [`ref-lievre`](references-assets/ref-lievre.jpg), [`ref-canard`](references-assets/ref-canard.jpg), [`ref-biche-adulte`](references-assets/ref-biche-adulte.jpg), [`ref-sanglier`](references-assets/ref-sanglier.jpg) | 1 | **Existe** |
 | `N-12` | Corps d’adultes, d’adolescents et d’enfants | Tous les métiers, naissances | Habitant | 6 | Banque commune | [Corps types](../mocup/illustrations/corps-types/README.md) | 1 | **Partiel** |
 | `N-13` | Anciens, homme et femme | Vieillesse, mémoire | Habitant | 2 | Marche lente | [`ref-ancien`](references-assets/ref-ancien.jpg), [`ref-ancienne`](references-assets/ref-ancienne.jpg) à adapter | 1 | **À faire** |
 | `N-14` | Visages et coiffures | Reconnaître la lignée | Habitant | 8 | — | [`ref-tetes-adultes`](references-assets/ref-tetes-adultes.jpg), [`ref-tetes-enfants`](references-assets/ref-tetes-enfants.jpg) | 2 | **À faire** |
@@ -85,9 +85,9 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-19` | Tenues de peau, été et hiver | Peaux | Habitant | 12 | Suit le corps | [`ref-tenue-peau-ete-femme`](references-assets/ref-tenue-peau-ete-femme.jpg), [`ref-tenue-peau-ete-homme`](references-assets/ref-tenue-peau-ete-homme.jpg), [`ref-tenue-peau-hiver-femme`](references-assets/ref-tenue-peau-hiver-femme.jpg), [`ref-tenue-peau-hiver-homme`](references-assets/ref-tenue-peau-hiver-homme.jpg), [`ref-tenue-peau-enfant`](references-assets/ref-tenue-peau-enfant.jpg) à adapter | 1 | **Partiel** |
 | `N-20` | Poste de pêche sur la berge | Pêche | Bâtiment | 1 | — | [`ref-poste-peche`](references-assets/ref-poste-peche.jpg) | 1 | **Existe** |
 | `N-21` | Hameçon, ligne et nasse | Pêche | Objet | 3 | En main | [`ref-hamecon-ligne`](references-assets/ref-hamecon-ligne.jpg), [`ref-canne-peche`](references-assets/ref-canne-peche.jpg), [`ref-nasse`](references-assets/ref-nasse.jpg) | 1 | **Partiel** |
-| `N-22` | Poisson, vivant et pêché | Pêche | Animal | 2 | Nage | [`ref-poisson`](references-assets/ref-poisson.jpg) à adapter | 1 | **Partiel** |
+| `N-22` | Poisson, vivant et pêché | Pêche | Animal | 2 | Nage | [`ref-truite`](references-assets/ref-truite.jpg) | 1 | **Partiel** |
 | `N-23` | Loup | Chien, menace | Animal | 2 | Marche, course, attaque | [`ref-loup`](references-assets/ref-loup.jpg) | 2 | **Partiel** |
-| `N-24` | Chien et chiots | Chien | Animal | 2 | Marche, course, garde | [`ref-chien`](references-assets/ref-chien.jpg) | 2 | **Partiel** |
+| `N-24` | Chien et chiots | Chien | Animal | 2 | Marche, course, garde | [`ref-chien`](references-assets/ref-chien.jpg), [`ref-chiot`](references-assets/ref-chiot.jpg) | 2 | **Partiel** |
 | `N-25` | Couche du chien | Chien | Objet | 1 | — | [`ref-couche-chien`](references-assets/ref-couche-chien.jpg) | 3 | **Partiel** |
 | `N-26` | Terre défrichée et champ labouré à la houe | Champ et grenier | Terrain | 2 | — | [`ref-sol-laboure`](references-assets/ref-sol-laboure.jpg) | 1 | **Partiel** |
 | `N-27` | Grenier sur poteaux | Champ et grenier | Bâtiment | 1 | — | [`ref-grenier-poteaux`](references-assets/ref-grenier-poteaux.jpg) | 1 | **Partiel** |
@@ -98,7 +98,7 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-32` | Grande hutte commune | Trace de la crise | Bâtiment | 1 | — | [`ref-grande-hutte`](references-assets/ref-grande-hutte.jpg) | 2 | **Partiel** |
 | `N-33` | Pêcher, gratter une peau, coudre | Peaux, Pêche | Geste | 3 | — | — | 1 | **Partiel** |
 | `N-34` | Approcher, nourrir et dresser une bête | Chien | Geste | 3 | — | — | 2 | **À faire** |
-| `N-35` | Canard femelle et faon | Vie de la vallée | Animal | 2 | Marche, fuite | [`ref-biche`](references-assets/ref-biche.jpg) à adapter | 3 | **À faire** |
+| `N-35` | Canard femelle et faon | Vie de la vallée | Animal | 2 | Marche, fuite | [`ref-canard-femelle`](references-assets/ref-canard-femelle.jpg), [`ref-biche`](references-assets/ref-biche.jpg) pour le faon | 3 | **À faire** |
 
 ## 2. Village agricole
 

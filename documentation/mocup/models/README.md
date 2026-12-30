@@ -39,8 +39,9 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-v11-carotte-sauvage.glb](r8-v11-carotte-sauvage.glb) — touffe de carottes sauvages ;
 - [r8-v12-arbre-hiver.glb](r8-v12-arbre-hiver.glb) — feuillu d’hiver ;
 - [r8-v13-nid.glb](r8-v13-nid.glb) et [r8-v14-nid-vide.glb](r8-v14-nid-vide.glb) — nid, plein et vide, assemblages provisoires de `scripts/build-nest-models.py` ;
-- [r8-o1-outils.glb](r8-o1-outils.glb) — hache, pic, maillet, panier, jarre et arc, produits par `scripts/build-tool-models.py` ;
-- `tenue-peau-*.glb` — tenue de peau de chacun des six corps, forme provisoire taillée dans le corps par `scripts/build-hide-outfits.py`. Elle reprend ses os et ses poids ;
+- [r8-o5-hache-pierre.glb](r8-o5-hache-pierre.glb), [r8-o6-pic.glb](r8-o6-pic.glb), [r8-o7-maillet.glb](r8-o7-maillet.glb), [r8-o8-arc.glb](r8-o8-arc.glb), [r8-o9-panier.glb](r8-o9-panier.glb), [r8-o10-jarre-eau.glb](r8-o10-jarre-eau.glb) — hache, pic, maillet, arc, panier et jarre d’eau de l’auteur, tenus en main ;
+- [tenue-peau-f-adulte.glb](tenue-peau-f-adulte.glb) — tenue d’hiver de la femme adulte, de l’auteur, recalée sur les os du corps par `scripts/fit-author-outfit.py` ;
+- les cinq autres `tenue-peau-*.glb` — formes provisoires taillées dans le corps par `scripts/build-hide-outfits.py`. Elles reprennent ses os et ses poids ;
 - [animal-lievre.glb](animal-lievre.glb), [animal-canard.glb](animal-canard.glb), [animal-biche.glb](animal-biche.glb), [animal-sanglier.glb](animal-sanglier.glb) — bêtes animées de l’auteur, préparées par `scripts/prepare-author-models.py` ;
 - [animal-mouton.glb](animal-mouton.glb), [animal-loup.glb](animal-loup.glb), [animal-poisson.glb](animal-poisson.glb), [animal-poule.glb](animal-poule.glb), [animal-aurochs.glb](animal-aurochs.glb), [animal-vache.glb](animal-vache.glb), [animal-chien.glb](animal-chien.glb), [animal-chat.glb](animal-chat.glb), [animal-cheval.glb](animal-cheval.glb), [animal-chevre.glb](animal-chevre.glb) — bêtes animées de l’auteur, prêtes mais **hors scène**. Clips `Marche`, `Mange`, `Court`, `Dort` ; `Nage`, `Mange`, `Nage vite`, `Dort` pour le poisson.
 

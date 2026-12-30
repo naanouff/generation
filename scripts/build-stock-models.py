@@ -190,7 +190,7 @@ def main():
     paniers, basket_skin = read_model("r8-s4-paniers.glb")
     block, stone_skin = read_model("r8-s7-pierre-taille.glb")
     bunch, carrot_skin = read_model("r8-v11-carotte-sauvage.glb")
-    pot, jar_skin = read_model("r8-o1-outils.glb", "jar")
+    carried, jar_skin = read_model("r8-o10-jarre-eau.glb")
     for image, (left, top, size) in ((log_skin, LOG), (basket_skin, BASKET), (stone_skin, STONE), (carrot_skin, CARROT), (jar_skin, JAR)):
         atlas.paste(image.resize((size, size), Image.Resampling.LANCZOS), (left, top))
     left, top, size = PAINT
@@ -198,6 +198,8 @@ def main():
         swatch = tuple(int(c * 255) for c in color)
         atlas.paste(swatch, (left, top + round(index * size / 2 / len(COLORS)), left + size, top + round((index + 1) * size / 2 / len(COLORS))))
 
+    # The pot and the rope of its neck: the carrying cord stays in the hand.
+    pot = join(pieces(carried)[:2])
     logs = [p for p in pieces(pile) if len(p[3]) >= 30]
     log = min(logs, key=lambda p: abs(extent(p)[0] - 0.19) + abs(extent(p)[1] - 0.19) + 0.01 / len(p[3]))
     basket = max(pieces(paniers), key=lambda p: extent(p)[0])
@@ -213,7 +215,7 @@ def main():
             Piece("log", log, 0.7 / extent(log)[2], LOG),
             Piece("stone", stone, 0.34 / extent(stone)[2], STONE),
             Piece("basket", basket, 0.56 / extent(basket)[0], BASKET),
-            Piece("jar", pot, 0.58 / extent(pot)[1], JAR),
+            Piece("jar", pot, 0.48 / extent(pot)[1], JAR),
             Piece("vegetable", join([carrot, *leaves]), 0.45, CARROT),
             Piece("fruit", berries(), 1, None),
             Piece("egg", egg(), 1, None),

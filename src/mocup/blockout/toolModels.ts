@@ -1,6 +1,6 @@
 import { Mesh, type ResourceManager } from '@naanouff/w3dts-core';
 import { quat } from 'gl-matrix';
-import { parsePartsGlb, parsePropGlb } from './hutGlb';
+import { parsePropGlb } from './hutGlb';
 import { propMaterial } from './materials';
 import { fetchModelBuffer } from './modelPrefetch';
 import { uploadGlbTexture } from './uploadGlbTexture';
@@ -24,9 +24,14 @@ export type ToolGrip = {
   secondHand?: Vec3;
 };
 
-const TOOLS_URL = '/models/r8-o1-outils.glb';
 /** Les outils modelés par l’auteur, chacun avec sa texture. */
-const AUTHOR_TOOL_URLS: Partial<Record<ToolName, string>> = {
+const TOOL_URLS: Record<ToolName, string> = {
+  axe: '/models/r8-o5-hache-pierre.glb',
+  pick: '/models/r8-o6-pic.glb',
+  mallet: '/models/r8-o7-maillet.glb',
+  bow: '/models/r8-o8-arc.glb',
+  basket: '/models/r8-o9-panier.glb',
+  jar: '/models/r8-o10-jarre-eau.glb',
   polishedAxe: '/models/r8-o2-hache-polie.glb',
   scraper: '/models/r8-o3-grattoir.glb',
   rod: '/models/r8-o4-canne-peche.glb',
@@ -58,18 +63,13 @@ export const TOOL_GRIPS: Record<ToolName, ToolGrip> = {
 };
 
 export async function loadToolModels(resourceManager: ResourceManager, device: GPUDevice): Promise<ToolModels> {
-  const parts = parsePartsGlb(await fetchModelBuffer(TOOLS_URL));
-  const materialOf = async (name: string, image: (typeof parts)[number]['mesh']['textureImage']) =>
-    propMaterial(resourceManager, name, await uploadGlbTexture(device, image), false);
-  const shared = await materialOf('inhabitant-tools', parts[0]!.mesh.textureImage);
   const tools = await Promise.all(
     TOOL_NAMES.map(async (tool) => {
-      const url = AUTHOR_TOOL_URLS[tool];
-      const shape = url ? parsePropGlb(await fetchModelBuffer(url)) : parts.find(({ name }) => name === tool)?.mesh;
-      if (!shape) throw new Error(`L’outil ${tool} manque dans ${TOOLS_URL}.`);
+      const shape = parsePropGlb(await fetchModelBuffer(TOOL_URLS[tool]));
       const mesh = new Mesh(shape.vertices, shape.indices, `tool-${tool}`);
       resourceManager.uploadMesh(mesh);
-      return { tool, mesh, material: url ? await materialOf(`tool-${tool}`, shape.textureImage) : shared };
+      const texture = await uploadGlbTexture(device, shape.textureImage);
+      return { tool, mesh, material: propMaterial(resourceManager, `tool-${tool}`, texture, false) };
     })
   );
   return {

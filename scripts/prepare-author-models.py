@@ -17,10 +17,13 @@ Un ouvrage en facettes garde ses arêtes : seules les faces qui se plient de moi
 L’arrière-train de certaines bêtes arrive mal lié au squelette : le pis suit les pattes, une part des pattes
 suit le bassin ou la queue, une pointe sort du jarret plié. `rebind_hindquarters` rend chaque zone à ses os.
 
-Six modèles reçoivent une retouche : le dessus troué du polissoir est refermé, des
+Chaque outil est tourné et mis à l’échelle de la main : poing à l’origine, manche selon +Y, tranchant vers +Z.
+
+Sept modèles reçoivent une retouche : le dessus troué du polissoir est refermé, des
 facettes brunes du jeune arbre reprennent la couleur des feuilles, la hache est redressée et son manche allongé,
 le grattoir est redressé et mis à sa taille,
-la canne est affinée et sa ligne descend jusqu’à la rivière, des cordes parasites quittent le cadre vide.
+la canne est affinée et sa ligne descend jusqu’à la rivière, des cordes parasites quittent le cadre vide,
+la jarre d’eau reçoit une corde pour la porter.
 """
 
 import io
@@ -67,6 +70,12 @@ RECEIVED = {
     'Couche-pour-chien.glb': ('r8-s21-couche-chien.glb', 512),
     'Grattoir-en-pierre.glb': ('r8-o3-grattoir.glb', 512),
     'Canne-a-peche.glb': ('r8-o4-canne-peche.glb', 512),
+    'Hache-en-pierre-taillee.glb': ('r8-o5-hache-pierre.glb', 512),
+    'Pic.glb': ('r8-o6-pic.glb', 512),
+    'Maillet-en-bois.glb': ('r8-o7-maillet.glb', 512),
+    'Arc-en-bois.glb': ('r8-o8-arc.glb', 512),
+    'Panier-en-osier.glb': ('r8-o9-panier.glb', 512),
+    'Jarre-a-eau.glb': ('r8-o10-jarre-eau.glb', 512),
     'Cadre-de-sechage-des-peaux.glb': ('r8-s11-cadre-peaux.glb', 1024),
     'Cadre-de-sechage-vide.glb': ('r8-s22-cadre-peaux-vide.glb', 1024),
 }
@@ -77,6 +86,8 @@ CREASED = {'Grenier-sur-poteaux.glb': 50, 'Sac-de-graines.glb': 75, 'Jarre-de-gr
            'Tas-d-os-v2.glb': 60, 'Souche-v2.glb': 45, 'Grande-hutte.glb': 50, 'Jeune-arbre.glb': 60,
            'Polissoir.glb': 45, 'Hache-en-pierre-polie.glb': 40,
            'Tombe-isolee.glb': 50, 'Couche-pour-chien.glb': 60, 'Grattoir-en-pierre.glb': 40,
+           'Hache-en-pierre-taillee.glb': 35, 'Pic.glb': 50, 'Maillet-en-bois.glb': 45, 'Arc-en-bois.glb': 60,
+           'Panier-en-osier.glb': 60, 'Jarre-a-eau.glb': 45,
            'Canne-a-peche.glb': 60, 'Cadre-de-sechage-des-peaux.glb': 50, 'Cadre-de-sechage-vide.glb': 50}
 FACING_SIDE = {'Poisson-anime.glb', 'Poule-anime.glb'}
 # Mesures prises sur le modèle : milieu du corps en x, demi-écart entre les pattes, zone arrière en z et en y,
@@ -87,6 +98,15 @@ HINDQUARTERS = {
     'Chevre-anime.glb': {'middle': 0.01, 'gap': 0.045, 'z': (-0.43, -0.17), 'top': -0.04, 'free': (-0.17, -0.07)},
     'Cheval-anime.glb': {'middle': 0, 'gap': 0.045, 'z': (-0.3, -0.12), 'top': 0, 'free': (-0.1, 0)},
     'Chat-anime.glb': {'middle': -0.035, 'gap': 0.05, 'z': (-0.335, -0.12), 'top': -0.1, 'free': (-0.24, -0.13)},
+}
+# Outil : hauteurs du bas et du haut depuis la main, en mètres. `side` : le tranchant ou l’anse passe de l’axe X à l’axe Z.
+HELD = {
+    'Hache-en-pierre-taillee.glb': {'y': (-0.40, 0.36), 'side': True},
+    'Pic.glb': {'y': (-0.60, 0.35), 'side': True},
+    'Maillet-en-bois.glb': {'y': (-0.36, 0.35), 'side': False},
+    'Arc-en-bois.glb': {'y': (-0.60, 0.60), 'side': False},
+    'Panier-en-osier.glb': {'y': (-0.38, 0.012), 'side': True},
+    'Jarre-a-eau.glb': {'y': (-0.43, -0.09), 'side': True},
 }
 # Angle de la canne au repos, en radians : la ligne tombe droit. Le même que `ROD_LIFT_DEGREES` de `fishClip.ts`.
 ROD_LIFT = np.radians(32)
@@ -283,7 +303,7 @@ def green_crown(attributes, indices, color):
 
 
 def straighten_axe(attributes, indices):
-    """Manche selon +Y, tranchant vers +Z, poing à l’origine, comme les outils de `build-tool-models.py`."""
+    """Manche selon +Y, tranchant vers +Z, poing à l’origine, comme tous les outils tenus."""
     handle = np.array([-0.6146, 0.7889, 0.0])
     edge = np.array([-0.7889, -0.6146, 0.0])
     turn = np.stack([[0.0, 0.0, 1.0], handle, edge])
@@ -308,6 +328,20 @@ def straighten_scraper(attributes, indices):
     turn = np.stack([[0.0, 0.0, -1.0], handle, side])
     size, grip = 0.27, -0.3
     points = (attributes['POSITION'].astype('f8') @ turn.T - [0, grip, 0]) * size
+    return {**attributes, 'POSITION': points.astype('<f4'),
+            'NORMAL': (attributes['NORMAL'] @ turn.T).astype('<f4')}, indices
+
+
+def hold(attributes, indices, y, side):
+    """Un outil debout, posé dans la main : mis à sa hauteur, son manche ou son anse centré sur le poing."""
+    turn = np.array([[0.0, 0.0, 1.0], [0.0, 1.0, 0.0], [-1.0, 0.0, 0.0]]) if side else np.eye(3)
+    points = attributes['POSITION'].astype('f8') @ turn.T
+    low, high = points[:, 1].min(), points[:, 1].max()
+    points = (points - [0, high, 0]) * (y[1] - y[0]) / (high - low) + [0, y[1], 0]
+    fist = points[np.unique(pieces(attributes, indices)[0])]
+    fist = fist[abs(fist[:, 1]) < 0.1]
+    if len(fist):
+        points[:, [0, 2]] -= (fist.min(axis=0) + fist.max(axis=0))[[0, 2]] / 2
     return {**attributes, 'POSITION': points.astype('<f4'),
             'NORMAL': (attributes['NORMAL'] @ turn.T).astype('<f4')}, indices
 
@@ -351,6 +385,33 @@ def tube(rings, axis, texture, sides=6):
             'TEXCOORD_0': texture[np.arange(len(points)) % 3]}, np.array(faces)
 
 
+def join(parts):
+    """Réunit des morceaux `(attributs, triangles)` en une seule pièce, sans leurs sommets inutiles."""
+    merged, order, count = {name: [] for name in ('POSITION', 'NORMAL', 'TEXCOORD_0')}, [], 0
+    for shape, faces in parts:
+        used, renamed = np.unique(faces, return_inverse=True)
+        for name in merged:
+            merged[name].append(shape[name][used])
+        order.append(renamed.reshape(-1) + count)
+        count += len(used)
+    return {name: np.vstack(data).astype('<f4') for name, data in merged.items()}, np.concatenate(order).reshape(-1, 1)
+
+
+def add_carrying_cord(attributes, indices, color):
+    """Une corde va de chaque anse à la main, peinte comme celle du col."""
+    neck_rope = pieces(attributes, indices)[1]
+    texture = attributes['TEXCOORD_0'][neck_rope]
+    spots = (texture.mean(axis=1) % 1 * (np.array(color.size) - 1)).astype(int)
+    light = np.asarray(color).astype(int)[spots[:, 1], spots[:, 0]].sum(axis=1)
+    texture = np.repeat(texture[light.argmax()].mean(axis=0)[None], 3, axis=0)
+    cords = []
+    for side in (-1, 1):
+        ear = np.array([0.0, -0.165, 0.094 * side])
+        axis = -ear / np.linalg.norm(ear)
+        cords.append(tube([(ear, 0.007), (axis * 0.012, 0.007)], axis, texture))
+    return join([(attributes, indices.reshape(-1, 3)), *cords])
+
+
 def lengthen_rod(attributes, indices):
     """La branche de l’auteur, affinée à 2,20 m ; sa ligne tombe jusqu’à l’eau, son hameçon dessous."""
     pole, hook, rope = pieces(attributes, indices)[:3]
@@ -389,14 +450,7 @@ def lengthen_rod(attributes, indices):
         ({'POSITION': hooked, 'NORMAL': normals @ hang.T, 'TEXCOORD_0': attributes['TEXCOORD_0']}, hook),
         line, bobber,
     ]
-    merged, order, count = {name: [] for name in attributes}, [], 0
-    for shape, faces in parts:
-        used, renamed = np.unique(faces, return_inverse=True)
-        for name in merged:
-            merged[name].append(shape[name][used])
-        order.append(renamed.reshape(-1) + count)
-        count += len(used)
-    return {name: np.vstack(data).astype('<f4') for name, data in merged.items()}, np.concatenate(order).reshape(-1, 1)
+    return join(parts)
 
 
 def lighten(path, size):
@@ -433,6 +487,10 @@ def lighten(path, size):
             received, faces = straighten_axe(received, faces)
         elif path.name == 'Grattoir-en-pierre.glb':
             received, faces = straighten_scraper(received, faces)
+        elif path.name in HELD:
+            received, faces = hold(received, faces, **HELD[path.name])
+            if path.name == 'Jarre-a-eau.glb':
+                received, faces = add_carrying_cord(received, faces, color_image(gltf, blob))
         elif path.name == 'Canne-a-peche.glb':
             received, faces = lengthen_rod(received, faces)
         elif path.name == 'Cadre-de-sechage-vide.glb':

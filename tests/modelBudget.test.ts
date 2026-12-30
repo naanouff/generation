@@ -34,6 +34,7 @@ const TIER_1024 = [
   'corps-f-adolescente.glb',
   'corps-h-enfant.glb',
   'corps-f-enfant.glb',
+  'tenue-peau-f-adulte.glb',
 ] as const;
 
 const TIER_512 = [
@@ -64,7 +65,6 @@ const TIER_512 = [
   'animal-chat.glb',
   'animal-cheval.glb',
   'animal-chevre.glb',
-  'r8-o1-outils.glb',
   'r8-s14-sac-graines.glb',
   'r8-s15-jarre-graines.glb',
   'r8-s17-tas-peaux.glb',
@@ -75,10 +75,15 @@ const TIER_512 = [
   'r8-o2-hache-polie.glb',
   'r8-o3-grattoir.glb',
   'r8-o4-canne-peche.glb',
+  'r8-o5-hache-pierre.glb',
+  'r8-o6-pic.glb',
+  'r8-o7-maillet.glb',
+  'r8-o8-arc.glb',
+  'r8-o9-panier.glb',
+  'r8-o10-jarre-eau.glb',
   'r8-s20-tombe.glb',
   'r8-s21-couche-chien.glb',
   'tenue-peau-h-adulte.glb',
-  'tenue-peau-f-adulte.glb',
   'tenue-peau-h-adolescent.glb',
   'tenue-peau-f-adolescente.glb',
   'tenue-peau-h-enfant.glb',

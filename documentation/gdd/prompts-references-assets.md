@@ -670,11 +670,11 @@ Aux premières références reçues, il manque des petits, des stades de culture
 
 | Ligne | Joindre | Nom | Texte à coller |
 | ----- | ------- | --- | -------------- |
-| `N-06` | [`ref-puits`](references-assets/ref-puits.jpg) | `ref-puits-camp` | Voir [prompts-neolithique.md](prompts-neolithique.md#images-manquantes) |
-| `N-11` | [`ref-biche`](references-assets/ref-biche.jpg) | `ref-biche-adulte` | Voir [prompts-neolithique.md](prompts-neolithique.md#images-manquantes) |
-| `N-35` | [`ref-canard`](references-assets/ref-canard.jpg) | `ref-canard-femelle` | Voir [prompts-neolithique.md](prompts-neolithique.md#images-manquantes) |
-| `N-22` | [`ref-poisson`](references-assets/ref-poisson.jpg) | `ref-truite` | Voir [prompts-neolithique.md](prompts-neolithique.md#images-manquantes) |
-| `N-24` | [`ref-chien`](references-assets/ref-chien.jpg) | `ref-chiot` | Voir [prompts-neolithique.md](prompts-neolithique.md#images-manquantes) |
+| `N-06` | [`ref-puits`](references-assets/ref-puits.jpg) | `ref-puits-camp` | Reçue : [`ref-puits-camp`](references-assets/ref-puits-camp.jpg) |
+| `N-11` | [`ref-biche`](references-assets/ref-biche.jpg) | `ref-biche-adulte` | Reçue : [`ref-biche-adulte`](references-assets/ref-biche-adulte.jpg) |
+| `N-35` | [`ref-canard`](references-assets/ref-canard.jpg) | `ref-canard-femelle` | Reçue : [`ref-canard-femelle`](references-assets/ref-canard-femelle.jpg) |
+| `N-22` | [`ref-poisson`](references-assets/ref-poisson.jpg) | `ref-truite` | Reçue : [`ref-truite`](references-assets/ref-truite.jpg) |
+| `N-24` | [`ref-chien`](references-assets/ref-chien.jpg) | `ref-chiot` | Reçue : [`ref-chiot`](references-assets/ref-chiot.jpg) |
 | `V-01` | [`ref-ble`](references-assets/ref-ble.jpg) | `ref-ble-pousse` | Le même blé, jeune : touffe d’herbe verte courte, sans épis. |
 | `V-01` | [`ref-ble`](references-assets/ref-ble.jpg) | `ref-ble-vert` | Le même blé à mi-saison : tiges hautes et vertes, épis verts. |
 | `V-01` | [`ref-orge`](references-assets/ref-orge.jpg) | `ref-orge-pousse` | La même orge, jeune : touffe d’herbe verte courte, sans épis. |

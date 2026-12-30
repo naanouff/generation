@@ -1,122 +1,14 @@
 # Prompts du néolithique à coller
 
-**Statut :** proposition, treize images à générer  
+**Statut :** proposition, huit images à générer  
 **Date :** 30 déc. 2026  
 **Prompts des autres ères :** [prompts-references-assets.md](prompts-references-assets.md)
 
 Chaque prompt est complet : pas de socle ni de complément à ajouter. Une conversation neuve par image, une seule image jointe.
 
-**Ordre conseillé :** personnages, puis images manquantes. Les treize images des formes provisoires sont [reçues](references-assets/README.md#néolithique).
+Il ne reste que les personnages. Les images manquantes et celles des formes provisoires sont [reçues](references-assets/README.md#néolithique).
 
 Vérifier à la réception : sujet entier, fond blanc, aucun métal. Pour un personnage, bras écartés et visage de face.
-
-## Images manquantes
-
-### Truite
-
-`N-22` · à enregistrer sous `ref-truite` · joindre [`ref-poisson`](references-assets/ref-poisson.jpg)
-
-```text
-Dessine un seul animal, qui servira à créer un modèle 3D. L’image jointe donne seulement le style et le niveau de détail : change l’espèce, la forme et les couleurs.
-
-Sujet : une truite de rivière d’Europe, adulte.
-Corps long et fuselé, environ quatre fois plus long que haut. Tête en pointe douce, bouche fine, œil rond de taille modérée.
-Dos brun olive, flancs dorés, ventre crème. Points sombres espacés sur le dos, quelques points rouges sur les flancs.
-Nageoires courtes et un peu épaisses, brun clair : une sur le dos, une très petite près de la queue, les autres dessous. Queue presque droite.
-Vue de profil, tête à gauche, corps droit, nageoires ouvertes.
-
-À éviter : corps rond, grosses lèvres, couleurs tropicales, écailles dessinées une par une, eau, bulles.
-
-Rendu : illustration peinte pour jeu vidéo, formes rondes et simples, volumes pleins, peinture lisse, couleurs chaudes et naturelles. Pas de rendu photographique, pas de trait de contour noir.
-Lumière douce et égale, sans reflet fort ni zone noire.
-Fond blanc uni. Aucun décor, aucun sol, aucune herbe, aucune ombre portée. Aucun texte.
-Une seule image, format 4:3, sujet entier et centré, avec une marge autour.
-```
-
-### Puits du camp
-
-`N-06` · à enregistrer sous `ref-puits-camp` · joindre [`ref-puits`](references-assets/ref-puits.jpg)
-
-```text
-Dessine un seul objet, qui servira à créer un modèle 3D. L’image jointe donne seulement le style, le bois et le chaume : change la construction.
-
-Sujet : un puits du néolithique, fait par les premiers paysans d’Europe, sans aucun outil de métal.
-Margelle carrée, à hauteur de genou : grosses planches de chêne fendues, empilées et croisées aux quatre angles. Au centre, un trou sombre.
-Deux poteaux de bois brut, un de chaque côté. Ils portent un petit toit de chaume à deux pentes.
-Une branche horizontale relie les deux poteaux. Une corde épaisse y passe simplement et tient un seau d’écorce cousue, posé sur la margelle.
-Assemblages : encoches et cordes seulement.
-Vue de trois quarts, légèrement de dessus.
-
-À éviter : pierres, manivelle, treuil, poulie, clous, cercles de métal, seau à douelles, socle de terre.
-
-Rendu : illustration peinte pour jeu vidéo, formes rondes et simples, volumes pleins, peinture lisse, couleurs chaudes et naturelles. Pas de rendu photographique, pas de trait de contour noir.
-Lumière douce et égale, sans reflet fort ni zone noire.
-Fond blanc uni. Aucun décor, aucun sol, aucune herbe, aucune ombre portée. Aucun texte.
-Une seule image, format 4:3, sujet entier et centré, avec une marge autour.
-```
-
-### Biche adulte
-
-`N-11` · à enregistrer sous `ref-biche-adulte` · joindre [`ref-biche`](references-assets/ref-biche.jpg)
-
-```text
-Dessine un seul animal, qui servira à créer un modèle 3D. L’image jointe montre un jeune de la même espèce : garde le style et la famille de couleurs, change l’âge.
-
-Sujet : une biche adulte, femelle du cerf élaphe d’Europe.
-Corps plein et solide, poitrail profond, dos presque droit, cou long et fort, tête allongée. Pattes fines mais robustes, sabots sombres.
-La tête est petite par rapport au corps, l’œil de taille modérée, les oreilles longues.
-Pelage brun roux uni, un peu plus sombre sur le dos. Ventre et intérieur des pattes crème. Croupe claire, queue courte.
-Debout, immobile, les quatre pattes au sol et bien séparées, tête haute, regard devant. Vue de trois quarts.
-
-À éviter : taches blanches, bois sur la tête, proportions de faon, grands yeux, cils.
-
-Rendu : illustration peinte pour jeu vidéo, formes rondes et simples, volumes pleins, peinture lisse, couleurs chaudes et naturelles. Pas de rendu photographique, pas de trait de contour noir.
-Lumière douce et égale, sans reflet fort ni zone noire.
-Fond blanc uni. Aucun décor, aucun sol, aucune herbe, aucune ombre portée. Aucun texte.
-Une seule image, format 4:3, sujet entier et centré, avec une marge autour.
-```
-
-### Canard femelle
-
-`N-35` · à enregistrer sous `ref-canard-femelle` · joindre [`ref-canard`](references-assets/ref-canard.jpg)
-
-```text
-Dessine un seul animal, qui servira à créer un modèle 3D. L’image jointe montre le mâle : garde la taille, la forme, la pose et le style, change le plumage et le bec.
-
-Sujet : une cane colvert, la femelle.
-Plumage brun clair, moucheté de brun foncé par larges touches. Tête beige brun, dessus de la tête plus sombre, un trait sombre qui traverse l’œil. Gorge claire.
-Petite tache bleue bordée de blanc sur l’aile, comme le mâle.
-Bec orange terne, brun au milieu. Pattes orange.
-Debout, ailes repliées, les deux pattes au sol et séparées. Vue de trois quarts.
-
-À éviter : tête verte, collier blanc, poitrail roux, bec jaune vif, plumes dessinées une par une.
-
-Rendu : illustration peinte pour jeu vidéo, formes rondes et simples, volumes pleins, peinture lisse, couleurs chaudes et naturelles. Pas de rendu photographique, pas de trait de contour noir.
-Lumière douce et égale, sans reflet fort ni zone noire.
-Fond blanc uni. Aucun décor, aucun sol, aucune herbe, aucune ombre portée. Aucun texte.
-Une seule image, format 4:3, sujet entier et centré, avec une marge autour.
-```
-
-### Chiot
-
-`N-24` · à enregistrer sous `ref-chiot` · joindre [`ref-chien`](references-assets/ref-chien.jpg)
-
-```text
-Dessine un seul animal, qui servira à créer un modèle 3D. L’image jointe montre l’adulte : garde les couleurs, les marques du visage et le style, change l’âge.
-
-Sujet : le chiot de ce chien, âgé d’environ deux mois.
-Tête ronde, grande par rapport au corps, museau court, petites oreilles à demi tombantes.
-Corps court et dodu, ventre rond, pattes courtes et épaisses, grosses pattes au sol. Queue courte et fine, relevée, pas encore enroulée.
-Pelage duveteux, gris brun dessus, crème sur le ventre, les joues et les pattes.
-Debout, immobile, les quatre pattes au sol et bien séparées, bouche fermée. Vue de trois quarts.
-
-À éviter : position assise, langue sortie, collier, touffes de poils trop fines.
-
-Rendu : illustration peinte pour jeu vidéo, formes rondes et simples, volumes pleins, peinture lisse, couleurs chaudes et naturelles. Pas de rendu photographique, pas de trait de contour noir.
-Lumière douce et égale, sans reflet fort ni zone noire.
-Fond blanc uni. Aucun décor, aucun sol, aucune herbe, aucune ombre portée. Aucun texte.
-Une seule image, format 4:3, sujet entier et centré, avec une marge autour.
-```
 
 ## Personnages
 

@@ -3,7 +3,7 @@
 **Statut :** reçues de l’auteur les 29 et 30 déc. 2026, remarques à relire  
 **Annexe :** [../annexe-assets-systemes.md](../annexe-assets-systemes.md)
 
-Soixante-douze images de l’auteur : soixante-sept sujets sur fond blanc et cinq sols. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
+Soixante-dix-sept images de l’auteur : soixante-douze sujets sur fond blanc et cinq sols. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
 
 Les ères des animaux suivent le [GDD](../gdd.md), sauf le cheval, placé d’après sa silhouette. Celles des plantes suivent sa section [Potager et cultures](../gdd.md#potager-et-cultures). Les remarques et les noms « blé » et « orge » sont des **propositions**.
 
@@ -13,7 +13,7 @@ Les ères des animaux suivent le [GDD](../gdd.md), sauf le cheval, placé d’ap
 | --------- | ----- | --- | ------ | ----------- |
 | [`ref-loup`](ref-loup.jpg) | Loup | Néolithique | Bête de la vallée, ancêtre du chien | Style proche de `r8`. Air très doux : prévoir une version plus farouche si le loup menace le camp |
 | [`ref-chien`](ref-chien.jpg) | Chien | Néolithique | Bonus « Chien » | Proche du loup, comme attendu. Queue enroulée et teintes fauves le distinguent |
-| [`ref-poisson`](ref-poisson.jpg) | Poisson | Néolithique | Pêche, rivière vivante | Style proche de `r8`. Couleurs de poisson tropical : à ramener vers une truite ou une carpe |
+| [`ref-poisson`](ref-poisson.jpg) | Poisson | Néolithique | Pêche, rivière vivante | Style proche de `r8`. Couleurs de poisson tropical : [`ref-truite`](ref-truite.jpg) le remplace |
 | [`ref-aurochs`](ref-aurochs.jpg) | Aurochs | Néolithique, village agricole | Bête de la vallée, ancêtre du bœuf | — |
 | [`ref-vache`](ref-vache.jpg) | Vache | Village agricole | Bonus « Élevage » | Le bœuf de trait reste à dessiner |
 | [`ref-chevre`](ref-chevre.jpg) | Chèvre | Village agricole | Bonus « Élevage » | — |
@@ -29,10 +29,10 @@ La maquette a déjà un modèle pour ces cinq sujets. Les références servent �
 | Référence | Sujet | Modèle actuel | À reprendre |
 | --------- | ----- | ------------- | ----------- |
 | [`ref-lievre`](ref-lievre.jpg) | Lièvre | `animal-lievre.glb` | — |
-| [`ref-biche`](ref-biche.jpg) | Biche | `animal-biche.glb` | Taches de faon ou de daim : une biche adulte a le dos uni. Peut servir de faon |
+| [`ref-biche`](ref-biche.jpg) | Biche | `animal-biche.glb` | Taches de faon ou de daim : [`ref-biche-adulte`](ref-biche-adulte.jpg) la remplace. Celle-ci peut servir de faon |
 | [`ref-sanglier`](ref-sanglier.jpg) | Sanglier | `animal-sanglier.glb` | — |
-| [`ref-canard`](ref-canard.jpg) | Canard colvert, mâle | `animal-canard.glb` | La femelle, brune, reste à dessiner |
-| [`ref-puits`](ref-puits.jpg) | Puits couvert | `r8-s9-puits.glb` | Manivelle et cercles de métal : trop tardifs pour le camp. Convient au puits collectif de la cité et après. Au néolithique, un cuvelage de bois, une corde et un récipient sans métal |
+| [`ref-canard`](ref-canard.jpg) | Canard colvert, mâle | `animal-canard.glb` | Femelle : [`ref-canard-femelle`](ref-canard-femelle.jpg) |
+| [`ref-puits`](ref-puits.jpg) | Puits couvert | `r8-s9-puits.glb` | Manivelle et cercles de métal : trop tardifs pour le camp. Convient au puits collectif de la cité et après. Au camp : [`ref-puits-camp`](ref-puits-camp.jpg) |
 
 Des puits à cuvelage de chêne existent chez les premiers fermiers d’Europe centrale, faits sans outil de métal. [Tegel et al. 2012](https://doaj.org/article/cc2cc3060cc44cb3ad37c6ed7c5760e3).
 
@@ -49,7 +49,7 @@ Des puits à cuvelage de chêne existent chez les premiers fermiers d’Europe c
 
 ## Néolithique
 
-Quarante-six images reçues le 30 déc. 2026. Les numéros sont ceux de la [liste de production](../assets-par-ere.md#1-néolithique).
+Cinquante et une images reçues le 30 déc. 2026. Les numéros sont ceux de la [liste de production](../assets-par-ere.md#1-néolithique).
 
 Les habitants notés « pose à refaire » servent déjà pour les vêtements et les couleurs. Pour un modèle 3D, il leur faut la pose de `ref-tenue-peau-hiver-femme` : de face, bras écartés. Prompts : [prompts-neolithique.md](../prompts-neolithique.md#personnages).
 
@@ -64,6 +64,8 @@ Les habitants notés « pose à refaire » servent déjà pour les vêtements et
 | `N-04` | [`ref-viande`](ref-viande.jpg) | Cuissot de gibier | — |
 | `N-04` | [`ref-nourriture-sechee`](ref-nourriture-sechee.jpg) | Botte de viande séchée | Sept lanières au lieu de cinq : sans gêne |
 | `N-05` | [`ref-jarre-eau`](ref-jarre-eau.jpg) | Jarre d’eau | — |
+| `N-06` | [`ref-puits-camp`](ref-puits-camp.jpg) | Puits du camp | Seau posé sur le bord. Corde fine : elle peut se perdre en 3D |
+| `N-11` | [`ref-biche-adulte`](ref-biche-adulte.jpg) | Biche adulte | — |
 | `N-13` | [`ref-ancien`](ref-ancien.jpg) | Ancien | Pose à refaire : de trois quarts, bras près du corps |
 | `N-13` | [`ref-ancienne`](ref-ancienne.jpg) | Ancienne | Pose à refaire : de trois quarts, bras près du corps |
 | `N-14` | [`ref-tetes-adultes`](ref-tetes-adultes.jpg) | Quatre têtes d’adultes | La jeune femme en haut à gauche revient presque à l’identique sur la planche des enfants |
@@ -89,6 +91,8 @@ Les habitants notés « pose à refaire » servent déjà pour les vêtements et
 | `N-21` | [`ref-hamecon-ligne`](ref-hamecon-ligne.jpg) | Hameçon et ligne | — |
 | `N-21` | [`ref-canne-peche`](ref-canne-peche.jpg) | Canne à pêche | — |
 | `N-21` | [`ref-nasse`](ref-nasse.jpg) | Nasse | Tressage : à peindre dans la texture, pas à modéliser |
+| `N-22` | [`ref-truite`](ref-truite.jpg) | Truite | — |
+| `N-24` | [`ref-chiot`](ref-chiot.jpg) | Chiot | Un trait fin fait le tour du museau : à effacer de la texture |
 | `N-25` | [`ref-couche-chien`](ref-couche-chien.jpg) | Couche du chien | — |
 | `N-27` | [`ref-grenier-poteaux`](ref-grenier-poteaux.jpg) | Grenier sur poteaux | Retouché : porte tenue par des liens, sans métal. Les disques de pierre qui arrêtent les rongeurs sont un ajout, à garder ou non |
 | `N-28` | [`ref-sac-graines`](ref-sac-graines.jpg) | Sac de graines | — |
@@ -100,6 +104,7 @@ Les habitants notés « pose à refaire » servent déjà pour les vêtements et
 | `N-31` | [`ref-jeune-arbre`](ref-jeune-arbre.jpg) | Jeune arbre | — |
 | `N-31` | [`ref-pousse`](ref-pousse.jpg) | Pousse d’arbre | Racines à enterrer |
 | `N-32` | [`ref-grande-hutte`](ref-grande-hutte.jpg) | Grande hutte | Sol peint dans les entrées : à ne pas modéliser |
+| `N-35` | [`ref-canard-femelle`](ref-canard-femelle.jpg) | Canard femelle | — |
 | — | [`ref-nid`](ref-nid.jpg) | Nid vide | Brindilles et plumes fines : à peindre dans la texture |
 
 ## Sols
@@ -124,7 +129,7 @@ Le socle de terre des plantes sert à la fiche. Il ne se modélise pas : le sol 
 
 Tous les prompts sont dans [prompts-references-assets.md](../prompts-references-assets.md).
 
-- Néolithique : truite, puits du camp, biche adulte, canard femelle, chiot.
+- Néolithique : huit personnages à refaire avec la bonne pose.
 - Animaux de l’annexe : cheval sauvage, porc, poussins, rat, souris.
 - Petits des bêtes : chaque bonus d’élevage finit par une naissance.
 - Plantes : lin, pois, lentille, chou à feuilles, et les stades avant la maturité des céréales.
@@ -198,6 +203,16 @@ Tous les prompts sont dans [prompts-references-assets.md](../prompts-references-
 ![Tenue pliée](ref-tenue-pliee.jpg)
 
 ![Nid vide](ref-nid.jpg)
+
+![Truite](ref-truite.jpg)
+
+![Puits du camp](ref-puits-camp.jpg)
+
+![Biche adulte](ref-biche-adulte.jpg)
+
+![Canard femelle](ref-canard-femelle.jpg)
+
+![Chiot](ref-chiot.jpg)
 
 ![Ancien](ref-ancien.jpg)
 

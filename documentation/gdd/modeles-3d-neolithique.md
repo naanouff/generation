@@ -5,7 +5,7 @@
 **Images de départ :** [references-assets/](references-assets/README.md#néolithique)  
 **Liste de production :** [assets-par-ere.md](assets-par-ere.md#1-néolithique)
 
-Décision de l’auteur : la génération 2D s’arrête faute de crédits. On passe en 3D ce qui manque au jeu et dont l’image est validée. Les huit personnages et les cinq images absentes attendent : leurs [prompts](prompts-neolithique.md) sont prêts.
+Décision de l’auteur : la génération 2D s’arrête faute de crédits. On passe en 3D ce qui manque au jeu et dont l’image est validée. Les huit personnages attendent : leurs [prompts](prompts-neolithique.md) sont prêts.
 
 ## À passer dans Meshy
 
@@ -61,6 +61,19 @@ Dans cet ordre. On peut s’arrêter après chaque lot. Les triangles sont des c
 | Cadre à peaux, vide | 3 295 | 497 Ko | **En jeu**, quand il n’y a plus de peau brute. Trois rubans parasites le traversaient : retirés |
 | Canne à pêche | 914 | 90 Ko | **En jeu**, en main des pêcheurs. Branche affinée à 2,20 m. La ligne est refaite par script jusqu’à l’eau, avec un flotteur et l’hameçon de l’auteur |
 
+**Lot 7, reçu le 30 déc. 2026 :** six outils, fidèles, corde et anses entières. Plus aucun outil n’est fabriqué par script.
+
+| Modèle | Triangles | Poids en jeu | État |
+| --- | --- | --- | --- |
+| Hache de pierre | 1 332 | 121 Ko | **En jeu**, en main des bûcherons avant Pierre polie |
+| Pic | 1 132 | 96 Ko | **En jeu**, en main des tailleurs de pierre |
+| Maillet | 926 | 87 Ko | **En jeu**, en main des bâtisseurs |
+| Arc | 830 | 55 Ko | **En jeu**, en main des chasseurs |
+| Panier | 2 578 | 205 Ko | **En jeu**, en main des cueilleurs. Les paniers des réserves restent plus simples |
+| Jarre d’eau | 2 132 | 106 Ko | **En jeu**, en main et dans les réserves. Une corde ajoutée aux anses permet de la porter |
+
+**Lot 6, reçu le 30 déc. 2026 :** la tenue d’hiver de la femme adulte, 4 534 triangles et 450 Ko. **En jeu.** L’auteur l’a livrée déjà détachée et liée à un squelette : essai réussi, rien ne traverse en marche. Elle est recalée de quelques centimètres sur les os du jeu. La tête livrée avec elle, à queue de cheval, est laissée de côté : l’habitante garde son visage en s’habillant. Sous la tenue, le jeu ne dessine que la tête et les mains.
+
 ## Formes provisoires à remplacer
 
 Ces modèles sont en jeu, mais fabriqués par script. Du plus utile au moins visible.
@@ -69,13 +82,6 @@ Ces modèles sont en jeu, mais fabriqués par script. Du plus utile au moins vis
 
 | Lot | N° | Image | Fichier à rendre | Triangles | À surveiller |
 | --- | -- | ----- | ---------------- | --------- | ------------ |
-| 6. Essai de tenue | `N-19` | [`ref-tenue-peau-hiver-femme`](references-assets/ref-tenue-peau-hiver-femme.jpg) | `Tenue-hiver-femme.glb` | 6 000 | Bras écartés du corps. La tenue est ensuite détachée et liée aux os du corps dans Blender |
-| 7. Outils | `N-02` | [`ref-hache-pierre`](references-assets/ref-hache-pierre.jpg) | `Hache-pierre.glb` | 1 700 | Manche droit et d’épaisseur constante |
-| 7. Outils | `N-02` | [`ref-pic`](references-assets/ref-pic.jpg) | `Pic.glb` | 1 500 | Une seule pointe |
-| 7. Outils | `N-02` | [`ref-maillet`](references-assets/ref-maillet.jpg) | `Maillet.glb` | 1 200 | — |
-| 7. Outils | `N-03` | [`ref-arc`](references-assets/ref-arc.jpg) | `Arc.glb` | 1 200 | Du vide entre la corde et le bois. La corde peut se perdre : elle se refait par script |
-| 7. Outils | `N-04` | [`ref-panier`](references-assets/ref-panier.jpg) | `Panier.glb` | 3 000 | Panier creux, anse entière, osier dans la texture et non en relief |
-| 7. Outils | `N-05` | [`ref-jarre-eau`](references-assets/ref-jarre-eau.jpg) | `Jarre-eau.glb` | 2 500 | Les deux anses ajourées. Sert en main et au camp |
 | 8. Réserves | `N-04` | [`ref-baies`](references-assets/ref-baies.jpg) | `Baies.glb` | 800 | Baies collées entre elles |
 | 8. Réserves | `N-04` | [`ref-viande`](references-assets/ref-viande.jpg) | `Viande.glb` | 800 | — |
 | 8. Réserves | `N-04` | [`ref-nourriture-sechee`](references-assets/ref-nourriture-sechee.jpg) | `Nourriture-sechee.glb` | 1 000 | Lanières collées entre elles |
@@ -83,17 +89,21 @@ Ces modèles sont en jeu, mais fabriqués par script. Du plus utile au moins vis
 | 8. Réserves | `N-17` | [`ref-peau-grattee`](references-assets/ref-peau-grattee.jpg) | `Peau-grattee.glb` | 500 | Aplatie ensuite par script |
 | 8. Réserves | `N-17` | [`ref-tenue-pliee`](references-assets/ref-tenue-pliee.jpg) | `Tenue-pliee.glb` | 1 000 | Aplatie ensuite par script |
 | 9. Nid | — | [`ref-nid`](references-assets/ref-nid.jpg) | `Nid.glb` | 3 000 | Creux ouvert. Brindilles soudées au nid : aucune ne flotte. Les œufs s’ajoutent par script |
+| 10. Puits et truite | `N-06` | [`ref-puits-camp`](references-assets/ref-puits-camp.jpg) | `Puits-camp.glb` | 6 000 | Margelle creuse, poteaux séparés. Remplace le puits à manivelle |
+| 10. Puits et truite | `N-22` | [`ref-truite`](references-assets/ref-truite.jpg) | `Truite.glb` | 800 | Nageoires un peu épaisses. Poisson pêché des réserves |
+| 11. Animaux | `N-11` | [`ref-biche-adulte`](references-assets/ref-biche-adulte.jpg) | `Biche-adulte.glb` | 4 000 | Animée comme la biche actuelle : `Marche`, `Mange`, `Court`, `Dort` |
+| 11. Animaux | `N-35` | [`ref-canard-femelle`](references-assets/ref-canard-femelle.jpg) | `Canard-femelle.glb` | 3 000 | Mêmes animations que le mâle |
+| 11. Animaux | `N-24` | [`ref-chiot`](references-assets/ref-chiot.jpg) | `Chiot.glb` | 3 000 | Mêmes animations que le chien. Sert avec le système du chien |
 
-Les pièces des réserves se répètent par dizaines : c’est là que les triangles comptent le plus. Une seule tenue d’abord. Si elle suit le corps sans le traverser, les autres suivent.
+Les pièces des réserves se répètent par dizaines : c’est là que les triangles comptent le plus. L’essai de tenue est réussi : les cinq autres corps peuvent suivre, livrés comme celui de la femme, vêtements détachés et liés au squelette.
 
 ### En attente d’une image
 
 | N° | Forme provisoire | Fichier en jeu | Prompt |
 | -- | ---------------- | -------------- | ------------- |
 | `N-19` | Tenues de peau des cinq autres corps | `tenue-peau-*.glb` | Images à refaire avec la bonne pose : [prompts](prompts-neolithique.md) prêts |
-| `N-22` | Poisson pêché | `r8-s10-reserves.glb` | Rien de plus que la [truite](prompts-neolithique.md#truite), déjà prévue |
 
-Tous les prompts sont prêts. Ces images attendent les crédits 2D.
+Ces images attendent les crédits 2D.
 
 ## Réglages
 
@@ -104,7 +114,7 @@ Le nom des options peut changer d’une version à l’autre.
 - Texture : couleur seule. Le jeu ne lit ni le relief ni la rugosité.
 - Lumière retirée de la texture, si l’option existe.
 - Maillage en triangles, au nombre du tableau. Si l’outil dépasse, garder le bon modèle : il se réduit dans Blender.
-- Export : GLB, texture 2048. Ni squelette ni animation.
+- Export : GLB, texture 2048. Ni squelette ni animation, sauf pour les animaux et les tenues.
 
 **Avant de payer la texture**, regarder la forme seule, de dos et de dessous. Refaire si un poteau manque, si un creux est bouché ou si deux pièces ont fondu ensemble.
 

@@ -34,11 +34,20 @@ export async function loadSkinnedModel(
   model: { id: string; url: string }
 ): Promise<SkinnedModel> {
   const parsed = parseSkinnedGlb(await fetchModelBuffer(model.url));
-  const mesh = new Mesh(parsed.vertices, parsed.indices, model.id);
-  mesh.skinVertexData = parsed.skinVertexData;
-  resourceManager.uploadMesh(mesh);
+  const mesh = skinnedMesh(resourceManager, model.id, parsed);
   const texture = await uploadGlbTexture(device, parsed.textureImage);
   return { parsed, mesh, texture };
+}
+
+export function skinnedMesh(
+  resourceManager: ResourceManager,
+  name: string,
+  shape: Pick<SkinnedGlbMesh, 'vertices' | 'indices' | 'skinVertexData'>
+): Mesh {
+  const mesh = new Mesh(shape.vertices, shape.indices, name);
+  mesh.skinVertexData = shape.skinVertexData;
+  resourceManager.uploadMesh(mesh);
+  return mesh;
 }
 
 /** Monte le squelette d’un modèle partagé : chaque corps a ses os, sa peau et son lecteur de clips. */

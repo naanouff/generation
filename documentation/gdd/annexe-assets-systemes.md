@@ -143,7 +143,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Adolescents, enfants | Famille, naissances | **Existe** | Quatre corps. Chacun change avec l’âge. Pas de corps d’ancien |
 | Anciens | Vieillesse, mémoire | **À faire** | — |
 | Visages et coiffures variés | Reconnaître la lignée | **À faire** | — |
-| Vêtements d’ère | Neuf garde-robes, tenues de métier | **Partiel** | Une tenue de peau pour chacun des six corps, forme provisoire. Rien pour les autres ères |
+| Vêtements d’ère | Neuf garde-robes, tenues de métier | **Partiel** | Une tenue de peau pour chacun des six corps : celle de la femme adulte est de l’auteur, les cinq autres sont provisoires. Rien pour les autres ères |
 | Marche, course, virage, attente, sommeil | Vie du camp | **Existe** | `anim-banque.glb`, `anim-metiers.glb` |
 | Gestes des métiers actuels | Bois, pierre, cueillette, construction, tir | **Existe** | [Catalogue des animations](../gameplay/catalogue-animations.md) |
 | Gestes agricoles | Semer, moissonner, moudre, traire | **À faire** | — |
@@ -155,7 +155,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 
 | Asset | Sert à | État | Dans la maquette |
 | ----- | ------ | ---- | ---------------- |
-| Hache de pierre, pic, maillet, panier, jarre, arc, canne à pêche | Métiers du camp | **Existe** | `r8-o1-outils.glb`, canne de l’auteur `r8-o4-canne-peche.glb` |
+| Hache de pierre, pic, maillet, panier, jarre, arc, canne à pêche | Métiers du camp | **Existe** | De l’auteur : `r8-o5-hache-pierre.glb`, `r8-o6-pic.glb`, `r8-o7-maillet.glb`, `r8-o8-arc.glb`, `r8-o9-panier.glb`, `r8-o10-jarre-eau.glb`, `r8-o4-canne-peche.glb` |
 | Hache polie, grattoir, hameçon, nasse, aiguille d’os | Fin du néolithique | **Partiel** | `r8-o2-hache-polie.glb` et `r8-o3-grattoir.glb`, en main. Ni nasse, ni aiguille |
 | Faucille, houe, araire, meule à main | Village agricole | **À faire** | — |
 | Outils de cuivre, de bronze, de fer | Trois niveaux de métal | **À faire** | — |
@@ -221,12 +221,12 @@ La première colonne reprend les nœuds de l’[arbre](gdd.md#7-arbre-des-techno
 | Hutte | Trois modèles d’abri | **Partiel** | Seul `r8-h2-hutte-fond.glb` s’affiche. `r8-h1-hutte-gauche.glb` et `r8-h3-hutte-droite.glb` attendent `VAB` |
 | Séchage | Séchoir | **Existe** | `r8-s5-sechoir.glb` |
 | Eau portée | Réserve de jarres, puits | **Existe** | `r8-s10-reserves.glb`, `r8-s9-puits.glb` |
-| Hache de pierre | Outil, tas de bois et de pierre | **Existe** | `r8-o1-outils.glb`, `r8-s10-reserves.glb` |
-| Chasse à l’arc | Arc et geste de tir | **Existe** | `r8-o1-outils.glb` |
+| Hache de pierre | Outil, tas de bois et de pierre | **Existe** | `r8-o5-hache-pierre.glb`, `r8-s10-reserves.glb` |
+| Chasse à l’arc | Arc et geste de tir | **Existe** | `r8-o8-arc.glb` |
 | Cueillette | Panier, réserve de nourriture | **Partiel** | Fruits, œufs, viande et séché ont des formes provisoires |
 | Poterie à la main | Petites jarres | **Existe** | `r8-s10-reserves.glb` |
 | Pierre polie | Polissoir, hache polie | **Existe** | `r8-s19-polissoir.glb`, offert par le savoir. `r8-o2-hache-polie.glb`, en main des bûcherons |
-| Peaux | Cadre à peaux, atelier de couture, tenues de peau | **Partiel** | `r8-s12-atelier-couture.glb` et cadre plein ou vide, `r8-s11-cadre-peaux.glb` et `r8-s22-cadre-peaux-vide.glb`, de l’auteur, en jeu. Six `tenue-peau-*.glb` et tas de peaux en jeu, formes provisoires. `r8-s17-tas-peaux.glb` prêt, hors scène |
+| Peaux | Cadre à peaux, atelier de couture, tenues de peau | **Partiel** | `r8-s12-atelier-couture.glb` et cadre plein ou vide, `r8-s11-cadre-peaux.glb` et `r8-s22-cadre-peaux-vide.glb`, de l’auteur, en jeu. `tenue-peau-f-adulte.glb`, de l’auteur, en jeu. Cinq autres `tenue-peau-*.glb` et tas de peaux en jeu, formes provisoires. `r8-s17-tas-peaux.glb` prêt, hors scène |
 | Pêche | Poste de berge, canne, nasse, poisson | **Partiel** | Canne de l’auteur `r8-o4-canne-peche.glb`. Poisson pêché dans `r8-s10-reserves.glb`, forme provisoire. `r8-s16-poste-peche.glb` en jeu, offert par le savoir. `r8-s18-tas-os.glb` prêt, hors scène. Pas de nasse |
 | Chien | Loup, chien, niche | **À faire** | — |
 | Champ et grenier | Champ labouré, grenier sur poteaux | **Partiel** | `r8-s13-grenier.glb`, `r8-s14-sac-graines.glb` et `r8-s15-jarre-graines.glb` prêts, hors scène. Champ à faire |

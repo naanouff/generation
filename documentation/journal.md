@@ -2881,6 +2881,14 @@ Restent provisoires les tenues de peau et les petits objets listés dans [modele
 
 Treize images de l’auteur : hache de pierre, pic, maillet, arc, panier, jarre d’eau, baies, viande, nourriture séchée, peau brute, peau grattée, tenue pliée et nid. Toutes sont retenues. Elles forment les lots 7 à 9 du [passage en 3D](gdd/modeles-3d-neolithique.md#formes-provisoires-à-remplacer). Restent treize images à générer : huit personnages et cinq images manquantes.
 
+## 2026-12-30 — Outils et tenue d’hiver de l’auteur
+
+Le lot 7 remplace les six derniers outils faits par script : hache, pic, maillet, arc, panier et jarre. La jarre sert aussi dans les réserves. `r8-o1-outils.glb` et son script disparaissent.
+
+L’essai de tenue est réussi. La femme adulte porte en jeu la tenue d’hiver de l’auteur : manteau, pantalon et bottes suivent ses os sans se traverser. Elle garde son visage du jeu, et non la tête livrée avec la tenue. Les cinq autres corps gardent leur tenue provisoire.
+
+Cinq images reçues : truite, puits du camp, biche adulte, canard femelle et chiot. Elles forment les lots 10 et 11 du [passage en 3D](gdd/modeles-3d-neolithique.md#formes-provisoires-à-remplacer). Restent huit images à générer, toutes des personnages.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines et la terre défrichée sont livrées, les tenues se voient, le champ et le grenier suivent. La vallée s’ouvre avec `pnpm dev`.

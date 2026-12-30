@@ -8,13 +8,13 @@ import { retargetClip, retargetIdleClip } from './retargetIdleClip';
 import { parseAnimBanque, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
 import { InhabitantLookComponent } from './inhabitantLook';
 import { InhabitantIkComponent } from './inhabitantIk';
-import { InhabitantOutfitComponent, wearOutfit } from './inhabitantOutfit';
+import { bareIndices, InhabitantOutfitComponent, joinSkinned, wearOutfit, type CoveredBody } from './inhabitantOutfit';
 import { spawnInhabitantTools } from './inhabitantTools';
 import { loadToolModels, type ToolModels } from './toolModels';
 import { closeLoop, loopWorkClip } from './workClips';
 import { applyPose } from './spawn';
 import { fetchModelBuffer } from './modelPrefetch';
-import { loadSkinnedModel, spawnSkinnedModel, spawnWornModel, type SkinnedModel } from './skinnedModel';
+import { loadSkinnedModel, skinnedMesh, spawnSkinnedModel, spawnWornModel, type SkinnedModel } from './skinnedModel';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 export const ADULT_GROUND_SINK = 0.02;
@@ -43,6 +43,12 @@ export function characterModelForPerson(person: InhabitantLayout): CharacterMode
 function modelRef(body: InhabitantBody): CharacterModelRef {
   return { id: body, url: `/models/${body}.glb` };
 }
+
+/** Les corps dont la tenue, modelée par l’auteur, couvre tout sauf la tête et les mains. */
+const COVERED_BODIES: ReadonlySet<InhabitantBody> = new Set<InhabitantBody>(['corps-f-adulte']);
+
+type CoveredMeshes = Omit<CoveredBody, 'entity'>;
+type CharacterModel = { loaded: SkinnedModel; outfit: SkinnedModel; covered: CoveredMeshes | null; clips: SkinnedGlbClip[] };
 
 /** La tenue de peau reprend les os du corps qui la porte. */
 function outfitModel(body: InhabitantBody): { id: string; url: string } {
@@ -107,7 +113,7 @@ export async function loadCharacterSpawner(
   const bank = parseAnimBanque(await fetchModelBuffer(ANIM_BANQUE_URL));
   const workBank = parseAnimBanque(await fetchModelBuffer(WORK_BANK_URL));
   const tools = await loadToolModels(resourceManager, device);
-  const models = new Map<InhabitantBody, { loaded: SkinnedModel; outfit: SkinnedModel; clips: SkinnedGlbClip[] }>();
+  const models = new Map<InhabitantBody, CharacterModel>();
 
   for (const body of bodies) {
     const male = body === MALE_MODEL.id;
@@ -132,12 +138,14 @@ export async function loadCharacterSpawner(
       fishClip(idleClip, nodes),
     ]);
     const outfit = await loadSkinnedModel(resourceManager, device, outfitModel(body));
-    models.set(body, { loaded, outfit, clips });
+    const covered = COVERED_BODIES.has(body) ? coveredMeshes(resourceManager, body, loaded, outfit) : null;
+    models.set(body, { loaded, outfit, covered, clips });
   }
 
   let serial = 0;
   return (body, place) => {
-    const { loaded, outfit, clips } = models.get(body)!;
+    const model = models.get(body)!;
+    const { loaded } = model;
     const pose = characterPlacement({
       groundY: sampleValleyHeight(field, place.x, place.z),
       minY: loaded.parsed.min[1],
@@ -147,7 +155,21 @@ export async function loadCharacterSpawner(
     });
     const name = `Inhabitant${serial}`;
     serial += 1;
-    return spawnSkinnedAdult(scene, world, resourceManager, device, name, loaded, outfit, pose, clips, MALE_IDLE_CLIP, tools);
+    return spawnSkinnedAdult(scene, world, resourceManager, device, name, model, pose, MALE_IDLE_CLIP, tools);
+  };
+}
+
+function coveredMeshes(
+  resourceManager: ResourceManager,
+  body: InhabitantBody,
+  loaded: SkinnedModel,
+  outfit: SkinnedModel
+): CoveredMeshes {
+  const bare = { ...loaded.parsed, indices: bareIndices(loaded.parsed) };
+  return {
+    whole: loaded.mesh,
+    bare: skinnedMesh(resourceManager, `${body}-tete-mains`, bare),
+    silhouette: skinnedMesh(resourceManager, `${body}-habille`, joinSkinned(bare, outfit.parsed)),
   };
 }
 
@@ -165,10 +187,8 @@ function spawnSkinnedAdult(
   resourceManager: ResourceManager,
   device: GPUDevice,
   name: string,
-  loaded: SkinnedModel,
-  outfit: SkinnedModel,
+  { loaded, outfit, covered, clips }: CharacterModel,
   pose: { x: number; y: number; z: number; yaw: number; scale: number },
-  clips: SkinnedGlbClip[],
   idleClip: string,
   toolModels: ToolModels
 ): number {
@@ -176,7 +196,7 @@ function spawnSkinnedAdult(
   const spawned = spawnSkinnedModel(target, name, loaded, clipsStartingWith(clips, idleClip));
   const { root, nodes } = spawned;
   const worn = spawnWornModel(target, `${name}-tenue`, outfit, spawned);
-  world.addComponent(root.entityId, new InhabitantOutfitComponent(worn.entityId));
+  world.addComponent(root.entityId, new InhabitantOutfitComponent(worn.entityId, covered && { ...covered, entity: spawned.meshNode.entityId }));
   wearOutfit(world, root.entityId, false);
   applyPose(world, root, {
     x: pose.x,
