@@ -1,4 +1,5 @@
 import { BALANCE } from '../game/balance';
+import { yearOf } from '../game/clock';
 import type { AgeClass, HealthCause, Person, Sex } from '../game/colony';
 import type { DomainEvent } from '../game/kernel/events';
 import { childrenOf, foundersBehind } from '../game/systems/lineage';
@@ -40,6 +41,12 @@ export function birthLine(people: readonly Person[], id: string): string {
   return `Naissance : ${child.name}, ${parentsLabel(people, child)}`;
 }
 
+/** « Arrivée : Bran, adulte, vient vivre au camp ». */
+export function arrivalLine(people: readonly Person[], id: string): string {
+  const person = people.find((entry) => entry.id === id)!;
+  return `Arrivée : ${person.name}, ${ageLabel(person)}, vient vivre au camp`;
+}
+
 export function birthMissedLine(
   people: readonly Person[],
   { parents, lack, rations }: Extract<DomainEvent, { type: 'birthMissed' }>
@@ -62,6 +69,7 @@ export function familyLines(people: readonly Person[], person: Person): string[]
   const lines: string[] = [];
   const parents = parentsLabel(people, person);
   if (parents) lines.push(parents[0]!.toUpperCase() + parents.slice(1));
+  if (person.arrivedOn !== undefined) lines.push(`${person.sex === 'woman' ? 'Arrivée' : 'Arrivé'} d’ailleurs en l’an ${yearOf(person.arrivedOn)}`);
   const founders = foundersBehind(people, person);
   // Un enfant d’Awa et de Tor le dit déjà par ses parents.
   if (founders.some((founder) => !parentsOf(people, person).includes(founder))) {

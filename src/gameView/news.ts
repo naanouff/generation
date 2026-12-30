@@ -5,7 +5,7 @@ import { FOOD_IDS, RESOURCE_DEFS } from '../game/model/resources';
 import type { DayFlows } from './journal';
 import { KNOWLEDGE_LABELS } from './knowledgeLabels';
 import { milestoneNews } from './milestoneLabels';
-import { birthLine, birthMissedLine, growthLine } from './peopleLabels';
+import { arrivalLine, birthLine, birthMissedLine, growthLine } from './peopleLabels';
 
 /** Ce que le camp a gagné, dit au joueur au moment où cela arrive. */
 export type News = { icon: string; title: string; lines: string[] };
@@ -13,15 +13,20 @@ export type News = { icon: string; title: string; lines: string[] };
 /** Les nouvelles d’un pas de jeu. `days` vient du journal, déjà à jour de ce pas. */
 export function newsOf(colony: Colony, events: readonly DomainEvent[], days: readonly DayFlows[]): News[] {
   const news: News[] = [];
+  const arrivals: string[] = [];
   for (const event of events) {
     if (event.type === 'knowledgeOpened') {
-      const { name, icon, gain } = KNOWLEDGE_LABELS[event.id];
-      news.push({ icon, title: `Savoir ouvert : ${name}`, lines: [`${gain}.`] });
+      const { name, icon, gain, earned } = KNOWLEDGE_LABELS[event.id];
+      news.push({ icon, title: `Savoir ouvert : ${name}`, lines: [`${earned}.`, `${gain}.`] });
     }
+    if (event.type === 'personArrived') arrivals.push(`${arrivalLine(colony.people, event.personId)}.`);
     if (event.type === 'milestoneMoved') news.push(milestoneNews(colony, event.change));
     if (event.type === 'daySettled' && yearOf(event.day + 1) !== yearOf(event.day)) {
       news.push(yearNews(colony, yearOf(event.day), events, days));
     }
+  }
+  if (arrivals.length > 0) {
+    news.unshift({ icon: 'users', title: 'Le camp s’agrandit', lines: [...arrivals, 'Donnez un métier à chacun.'] });
   }
   return news;
 }

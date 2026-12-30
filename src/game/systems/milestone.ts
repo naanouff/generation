@@ -53,7 +53,7 @@ export function announceMilestone(before: Colony, after: Colony, emit: EventSink
 }
 
 function arrivalDay(person: Person): number {
-  return firstDayOfYear(person.bornYear);
+  return person.arrivedOn ?? firstDayOfYear(person.bornYear);
 }
 
 /** Un mort sans date ne compte pas : une ancienne partie ne l’a pas notée. */

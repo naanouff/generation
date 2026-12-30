@@ -3,6 +3,7 @@ import { seasonStart, yearOf } from '../clock';
 import type { Colony } from '../colony';
 import type { PartialColonyModifiers } from '../kernel/modifiers';
 import { rngInt, rollFor } from '../rng';
+import { freePlaces, roomForVisitors, visitDay, visitorsOf } from './visitors';
 
 export type EventChoiceDef = {
   id: string;
@@ -23,6 +24,8 @@ export type EventDef = {
   isActive: (colony: Colony) => boolean;
   contributeModifiers: (colony: Colony) => PartialColonyModifiers;
   dilemmaText: (colony: Colony) => string;
+  /** Les choix que le camp ne peut pas faire maintenant. La question dit pourquoi. */
+  blockedChoices?: (colony: Colony) => readonly string[];
 };
 
 export const coldSnapEvent: EventDef = {
@@ -54,7 +57,29 @@ export const coldSnapEvent: EventDef = {
       : 'Un coup de froid arrive demain. Rationner, ou tenir ?',
 };
 
-const BASE_EVENT_DEFS: EventDef[] = [coldSnapEvent];
+/** Chaque été, des gens passent. Leur venue est certaine, les accueillir reste un choix. */
+export const visitorsEvent: EventDef = {
+  id: 'visitors',
+  choices: [
+    { id: 'welcome', label: 'Accueillir' },
+    { id: 'leave', label: 'Laisser partir' },
+  ],
+  startDay: visitDay,
+  announceDay: visitDay,
+  isActive: () => false,
+  contributeModifiers: () => ({}),
+  blockedChoices: (colony) => (roomForVisitors(colony) < 1 ? ['welcome'] : []),
+  dilemmaText: (colony) => {
+    const names = visitorsOf(colony).map(({ name }) => name);
+    const asks = names.length > 1 ? `${names.join(' et ')} passent dans la vallée et demandent` : `${names[0]} passe dans la vallée et demande`;
+    const plea = `${asks} à rester.`;
+    if (freePlaces(colony) < 1) return `${plea} Vos huttes sont pleines : il faut une place libre.`;
+    if (roomForVisitors(colony) < 1) return `${plea} Il faut ${BALANCE.visitorRations} rations en réserve pour nourrir quelqu’un de plus.`;
+    return `${plea} Places libres : ${freePlaces(colony)}.`;
+  },
+};
+
+const BASE_EVENT_DEFS: EventDef[] = [coldSnapEvent, visitorsEvent];
 
 export let EVENT_DEFS: EventDef[] = [...BASE_EVENT_DEFS];
 
@@ -135,6 +160,7 @@ export function applyEventChoice(colony: Colony, eventId: string, choiceId: stri
   const runtime = eventRuntime(colony, eventId);
   if (!runtime.announced) return colony;
   if (!def.choices.some((choice) => choice.id === choiceId)) return colony;
+  if (def.blockedChoices?.(colony).includes(choiceId)) return colony;
   return {
     ...withEventRuntime(colony, eventId, { ...runtime, choice: choiceId }),
     paused: false,
@@ -167,12 +193,13 @@ export function startColdSnapDay(colony: Colony): number {
   return rngInt(colony.rng, BALANCE.coldSnapFirstDay, BALANCE.coldSnapLastDay).value;
 }
 
-/** Au premier jour d’une année, le coup de froid de l’hiver à venir est tiré et la question se repose. */
+/** Au premier jour d’une année, le coup de froid de l’hiver à venir est tiré et les questions se reposent. */
 export function openYear(colony: Colony): Colony {
   const winter = seasonStart(yearOf(colony.day), 'winter')!;
   const { laterColdSnapFirstOffset: first, laterColdSnapLastOffset: last } = BALANCE;
   const offset = first + Math.floor(rollFor(colony.seed, `coldSnap:${yearOf(colony.day)}`) * (last - first + 1));
-  return withEventRuntime(colony, 'coldSnap', { startDay: winter + offset, announced: false, choice: null });
+  const next = withEventRuntime(colony, 'coldSnap', { startDay: winter + offset, announced: false, choice: null });
+  return withEventRuntime(next, 'visitors', { startDay: visitDay(next), announced: false, choice: null });
 }
 
 /** Le premier jour sans coup de froid. */

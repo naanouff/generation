@@ -18,12 +18,13 @@ export type SaveRead =
   | { status: 'none' }
   /** Abîmée, ou d’un autre format : elle n’est ni jouée, ni effacée sans l’accord du joueur. */
   | { status: 'unreadable' }
-  | { status: 'ready'; colony: Colony; journal: JournalState };
+  /** `trails` : les chemins du sol, ou null si la partie a été rangée sans eux. */
+  | { status: 'ready'; colony: Colony; journal: JournalState; trails: string | null };
 
 /** Faux quand le navigateur refuse d’écrire : le joueur doit le savoir. */
-export function writeGame(storage: SaveStorage, colony: Colony, journal: Journal): boolean {
+export function writeGame(storage: SaveStorage, colony: Colony, journal: Journal, trails: string): boolean {
   try {
-    storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, colony, journal: journal.state() }));
+    storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, colony, journal: journal.state(), trails }));
     return true;
   } catch {
     return false;
@@ -41,9 +42,9 @@ export function readGame(storage: SaveStorage): SaveRead {
   try {
     const saved = upgraded(JSON.parse(text));
     if (!isRecord(saved) || saved.format !== SAVE_FORMAT) return { status: 'unreadable' };
-    const { colony, journal } = saved;
+    const { colony, journal, trails } = saved;
     if (!isColony(colony) || !isJournalState(journal)) return { status: 'unreadable' };
-    return { status: 'ready', colony, journal };
+    return { status: 'ready', colony, journal, trails: typeof trails === 'string' ? trails : null };
   } catch {
     return { status: 'unreadable' };
   }

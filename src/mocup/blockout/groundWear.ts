@@ -59,6 +59,28 @@ export function clearGroundWear(): void {
   active = false;
 }
 
+/** L’usure de tout le sol en texte court, un octet par case, pour la sauvegarde. */
+export function groundWearText(): string {
+  return btoa(Array.from(cells, (wear) => String.fromCharCode(Math.round(wear * 255))).join(''));
+}
+
+/** Remet les chemins d’une partie enregistrée. Un texte illisible laisse le sol neuf. */
+export function restoreGroundWear(text: string): void {
+  let bytes: string;
+  try {
+    bytes = atob(text);
+  } catch {
+    return;
+  }
+  if (bytes.length !== cells.length) return;
+  for (let index = 0; index < cells.length; index += 1) {
+    cells[index] = bytes.charCodeAt(index) / 255;
+    if (cells[index]! > 0) active = true;
+    markDirtyCell(index);
+  }
+  dirty = true;
+}
+
 export function sampleGroundWear(x: number, z: number): number {
   if (!active) return 0;
   if (Math.hypot(x, z) > GROUND_WEAR_DISK) return 0;

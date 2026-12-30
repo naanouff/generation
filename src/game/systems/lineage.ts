@@ -83,7 +83,7 @@ function welcomeChildren(colony: Colony, emit: EventSink['emit']): Colony {
 }
 
 /** Quand tous les prénoms ont servi, un enfant porte celui d’un mort. */
-function freeName(colony: Colony, id: string, sex: Sex): string {
+export function freeName(colony: Colony, id: string, sex: Sex): string {
   const names: readonly string[] = CAMP_NAMES[sex];
   const without = (people: readonly Person[]): string[] =>
     names.filter((name) => !people.some((person) => person.name === name));

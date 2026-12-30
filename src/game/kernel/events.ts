@@ -19,6 +19,7 @@ export type DomainEvent =
   | { type: 'stockMoved'; resource: ResourceId; amount: number; reason: StockReason; day: number }
   | { type: 'huntEnded'; animal: AnimalKind; hit: boolean; meat: number; day: number; hour: number }
   | { type: 'personBorn'; personId: string; day: number }
+  | { type: 'personArrived'; personId: string; day: number }
   | { type: 'birthMissed'; parents: readonly string[]; lack: BirthLack; rations: number; day: number }
   | { type: 'knowledgeOpened'; id: KnowledgeId; day: number }
   | { type: 'milestoneMoved'; change: MilestoneChange; day: number }

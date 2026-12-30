@@ -37,6 +37,9 @@ const SEASON_ICONS = {
   spring: 'flower-2',
 } as const;
 
+const CHOICE_ICONS: Record<string, string> = { ration: 'wheat', hold: 'flame', welcome: 'users', leave: 'footprints' };
+const DILEMMA_ICONS: Record<string, string> = { coldSnap: 'snowflake', visitors: 'users' };
+
 /** Past the middle of a gauge, a need starts to cost work or health. */
 const ALERT_LEVEL = 50;
 
@@ -216,9 +219,11 @@ export function mountGameHud(
       if (view.activeDilemma && dilemmaKey !== lastDilemma) {
         lastDilemma = dilemmaKey;
         eventText.textContent = view.activeDilemma.text;
+        eventText.parentElement!.querySelector('svg, i')?.replaceWith(iconNode(DILEMMA_ICONS[view.activeDilemma.eventId] ?? 'flame'));
+        paintIcons(eventText.parentElement!);
         eventChoices.replaceChildren(
           ...view.activeDilemma.choices.map((choice) =>
-            dilemmaButton(view.activeDilemma!.eventId, choice.choiceId, choice.label, onCommand)
+            dilemmaButton(view.activeDilemma!.eventId, choice, onCommand)
           )
         );
         paintIcons(eventChoices);
@@ -318,14 +323,14 @@ function paintDraftActions(
 
 function dilemmaButton(
   eventId: string,
-  choiceId: string,
-  label: string,
+  { choiceId, label, blocked }: NonNullable<HudView['activeDilemma']>['choices'][number],
   onCommand: (command: GameCommand) => void
 ): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'hud-btn gap-1.5 px-3';
-  button.innerHTML = `${iconMarkup(choiceId === 'ration' ? 'wheat' : 'flame')}<span>${label}</span>`;
+  button.disabled = blocked;
+  button.innerHTML = `${iconMarkup(CHOICE_ICONS[choiceId] ?? 'flame')}<span>${label}</span>`;
   button.addEventListener('click', () => onCommand({ type: 'eventChoice', eventId, choiceId }));
   return button;
 }

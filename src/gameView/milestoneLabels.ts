@@ -1,6 +1,8 @@
 import { BALANCE } from '../game/balance';
 import type { Colony } from '../game/colony';
 import type { MilestoneChange } from '../game/kernel/events';
+import { couplesOf } from '../game/systems/lineage';
+import { freePlaces } from '../game/systems/visitors';
 import { milestoneOf } from '../game/systems/milestone';
 import type { News } from './news';
 
@@ -14,7 +16,10 @@ export function milestoneHint(colony: Colony): string {
   const { people, reachedOn } = milestoneOf(colony);
   if (reachedOn !== null) return 'Tenu. La suite, vers le village, n’est pas encore dans cette version.';
   if (people >= milestonePeople) return `Si vous passez sous ${milestonePeople}, le compte repart de zéro.`;
-  return `Au printemps, un enfant naît s’il y a un couple, ${BALANCE.birthRations} rations et une place en hutte.`;
+  if (freePlaces(colony) < 1) return 'Bâtissez une hutte : il n’y a de place ni pour un enfant, ni pour un nouveau venu.';
+  const visit = `Chaque été, des gens passent et demandent à rester. Gardez une place et ${BALANCE.visitorRations} rations par personne.`;
+  if (couplesOf(colony).length === 0) return visit;
+  return `Au printemps, un enfant naît si vous avez ${BALANCE.birthRations} rations et une place. ${visit}`;
 }
 
 export function milestoneNews(colony: Colony, change: MilestoneChange): News {

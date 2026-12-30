@@ -53,7 +53,7 @@ function birthsLine(colony: Colony): string {
   return `${COUNTS[born.length] ?? born.length} enfants y sont nés : ${names}.`;
 }
 
-/** Sans gens de passage, les enfants du premier couple n’ont personne à épouser : le joueur doit le comprendre. */
+/** Sans nouveau venu, les enfants du premier couple n’ont personne à épouser : le joueur doit le comprendre. */
 function siblingsLine(colony: Colony): string[] {
   const born = bornInCamp(colony);
   const [mother, father] = STARTING_PEOPLE;

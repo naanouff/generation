@@ -32,7 +32,7 @@ export function mountKnowledgePanel(): KnowledgePanel {
       if (key === paintedKey) return;
       paintedKey = key;
       list.replaceChildren(...knowledge.map(knowledgeRow));
-      more.hidden = knowledge.some(({ opened }) => !opened);
+      more.hidden = knowledge.some(({ openedOn }) => openedOn === null);
       goal.innerHTML = milestoneMarkup(milestone);
       paintIcons(goal);
       paintIcons(list);
@@ -58,14 +58,15 @@ function stepsMarkup(name: string, steps: readonly HudStepView[]): string {
     .join('');
 }
 
-function knowledgeRow({ name, icon, gain, opened, steps }: HudKnowledgeView): HTMLElement {
+function knowledgeRow({ name, icon, gain, how, earned, openedOn, steps }: HudKnowledgeView): HTMLElement {
   const row = document.createElement('li');
   row.className = 'rounded-xl bg-ink/5 px-2 py-1.5';
   const progress = stepsMarkup(name, steps);
   row.innerHTML = `
-    <div class="flex items-center gap-1.5 font-medium">${iconMarkup(icon)}<span class="flex-1">${name}</span>${opened ? iconMarkup('check') : ''}</div>
-    <p class="m-0 mt-0.5 text-ink/75">${gain}</p>
-    ${opened ? '' : progress}
+    <div class="flex items-center gap-1.5 font-medium">${iconMarkup(icon)}<span class="flex-1">${name}</span>${openedOn === null ? '' : iconMarkup('check')}</div>
+    <p class="m-0 mt-0.5 text-ink/75">${openedOn === null ? how : `${earned}. Acquis au jour ${openedOn}.`}</p>
+    ${openedOn === null ? progress : ''}
+    <p class="m-0 mt-1">${gain}</p>
   `;
   return row;
 }

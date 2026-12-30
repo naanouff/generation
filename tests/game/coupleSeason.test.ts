@@ -4,6 +4,7 @@ import { standingCount, stocksOf, type Colony, type Job } from '../../src/game/c
 import { applyCommand, createGame, tickGame } from '../../src/game/step';
 import { canStartConstruction } from '../../src/game/systems/buildings';
 import { placementTerrain, setPlacementTerrain } from '../../src/game/systems/placement';
+import { answerDilemma } from '../support/answerDilemma';
 
 const PLAN: Array<{ kind: string; x: number; z: number }> = [
   { kind: 'campfire', x: 0, z: 0 },
@@ -59,7 +60,7 @@ function play(start: Colony, decide: (game: Colony) => Colony, until = FIRST_SPR
   let lastQuarter = -1;
   while (game.outcome === 'playing' && game.day < until) {
     if (game.paused) {
-      game = applyCommand(game, { type: 'coldSnap', choice: 'hold' });
+      game = answerDilemma(game);
       game = applyCommand(game, { type: 'speed', speed: 1 });
     }
     const quarter = Math.floor(game.day * 4 + game.hour / 6);

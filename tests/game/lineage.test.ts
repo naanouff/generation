@@ -8,6 +8,7 @@ import { ageAfter } from '../../src/game/model/inhabitants';
 import { couplesOf, turnOfYear } from '../../src/game/systems/lineage';
 import { deathCause } from '../../src/game/systems/needs';
 import { createSettledColony } from '../support/settledCamp';
+import { answerDilemma } from '../support/answerDilemma';
 
 const FED = { vegetable: 20, water: 12, wood: 40 };
 
@@ -130,7 +131,7 @@ describe('a colony that lasts', () => {
     let colony = withStandingHuts(createGame(4), 2);
     while (yearOf(colony.day) < 5) {
       if (colony.paused) {
-        colony = applyCommand(colony, { type: 'coldSnap', choice: 'hold' });
+        colony = answerDilemma(colony);
         colony = applyCommand(colony, { type: 'speed', speed: 1 });
       }
       colony = withStocks(colony, FED);

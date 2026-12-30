@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { firstDayOfYear, yearProgress } from '../../src/game/clock';
-import { createColony, createPerson, type Colony, type Person } from '../../src/game/colony';
+import { createColony, createPerson, withStandingHuts, type Colony, type Person } from '../../src/game/colony';
 import type { DomainEvent } from '../../src/game/kernel/events';
 import { announceMilestone, milestoneOf } from '../../src/game/systems/milestone';
 import { newsOf } from '../../src/gameView/news';
@@ -71,7 +71,11 @@ describe('milestone of the era', () => {
 
   it('shows the player what to do next', () => {
     const view = (colony: Colony) => selectHudView(colony).milestone;
-    expect(view(camp(3)).hint).toContain('15 rations');
+    expect(view(camp(3)).hint).toContain('Bâtissez une hutte');
+    const housed = withStandingHuts(camp(3), 1);
+    expect(view(housed).hint).toContain('15 rations');
+    const aged = { ...housed, people: housed.people.map((person) => ({ ...person, age: 'elder' as const })) };
+    expect(view(aged).hint).toMatch(/^Chaque été, des gens passent/);
     expect(view(camp(fourSince + 5, child(2), child(3)))).toMatchObject({
       reached: false,
       steps: [

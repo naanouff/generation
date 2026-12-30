@@ -42,12 +42,12 @@ describe('hud view projection', () => {
     const colony = createSettledColony(5);
     const worked = { ...colony, knowledge: { work: { wood: 30.7, stone: 99, hides: 0 }, opened: { hides: 3 } } };
     const [stone, hides] = selectHudView(worked).knowledge;
-    expect(stone).toMatchObject({ name: 'Pierre polie', opened: false });
+    expect(stone).toMatchObject({ name: 'Pierre polie', openedOn: null });
     expect(stone!.steps).toEqual([
       { label: 'Bois coupé', done: 30, needed: 120 },
       { label: 'Pierre taillée', done: 20, needed: 20 },
     ]);
-    expect(hides).toMatchObject({ name: 'Peaux', opened: true });
+    expect(hides).toMatchObject({ name: 'Peaux', openedOn: 3 });
   });
 
   it('tells why a building cannot be placed', () => {

@@ -16,7 +16,7 @@ import { JOB_LABELS } from './jobLabels';
 import { ending } from './ending';
 import { KNOWLEDGE_LABELS } from './knowledgeLabels';
 import { milestoneNews } from './milestoneLabels';
-import { birthLine, birthMissedLine, CAUSE_LABELS, growthLine } from './peopleLabels';
+import { arrivalLine, birthLine, birthMissedLine, CAUSE_LABELS, growthLine } from './peopleLabels';
 import { RESOURCE_LABELS } from './resourceLabels';
 import { REASON_LABELS } from './stats';
 import { seasonAndYear } from './seasonLabels';
@@ -151,11 +151,12 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
           add(after, 'info', `Végétation : ${label}, ${VEGETATION_LABELS[event.change]} (${event.count})`);
         }
         if (event.type === 'personBorn') add(after, 'info', birthLine(after.people, event.personId));
+        if (event.type === 'personArrived') add(after, 'info', arrivalLine(after.people, event.personId));
         if (event.type === 'birthMissed') add(after, 'info', birthMissedLine(after.people, event));
         if (event.type === 'personGrew') add(after, 'info', growthLine(after.people, event.personId, event.age));
         if (event.type === 'knowledgeOpened') {
-          const { name, gain } = KNOWLEDGE_LABELS[event.id];
-          add(after, 'info', `Savoir ouvert : ${name}`, [gain]);
+          const { name, gain, earned } = KNOWLEDGE_LABELS[event.id];
+          add(after, 'info', `Savoir ouvert : ${name}`, [earned, gain]);
         }
         if (event.type === 'milestoneMoved') {
           const { title, lines } = milestoneNews(after, event.change);

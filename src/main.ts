@@ -177,13 +177,16 @@ async function boot(): Promise<void> {
     warmup = createWarmup();
     loading.show();
   };
-  if (saved.status === 'ready') journalPanel.resume(journal);
+  if (saved.status === 'ready') {
+    journalPanel.resume(journal);
+    if (saved.trails) project.restoreGroundTrails(saved.trails);
+  }
   let warnedUnsaved = false;
   const keepGame = (): void => {
     // Tant que le joueur n’a pas choisi, la partie enregistrée reste la sienne.
     if (choosing || abandoned) return;
     if (colony.outcome !== 'playing') return eraseGame(localStorage);
-    if (!hasBegun(colony, journal) || writeGame(localStorage, colony, journal) || warnedUnsaved) return;
+    if (!hasBegun(colony, journal) || writeGame(localStorage, colony, journal, project.groundTrails()) || warnedUnsaved) return;
     warnedUnsaved = true;
     journal.warn(colony, 'Ce navigateur refuse d’enregistrer la partie : elle sera perdue à la fermeture');
   };

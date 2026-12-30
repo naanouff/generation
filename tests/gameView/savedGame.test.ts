@@ -19,7 +19,7 @@ describe('saved game', () => {
   it('steps to the same state as a run that was never closed', () => {
     const run = played(11);
     const storage = memoryStorage();
-    expect(writeGame(storage, run.colony, run.journal)).toBe(true);
+    expect(writeGame(storage, run.colony, run.journal, '')).toBe(true);
     const read = readGame(storage);
     if (read.status !== 'ready') throw new Error(read.status);
     const restored = { colony: resumeColony(read.colony), journal: createJournal(read.colony, read.journal) };
@@ -41,7 +41,7 @@ describe('saved game', () => {
       return colony.pauseReason === 'event';
     });
     const storage = memoryStorage();
-    writeGame(storage, run.colony, run.journal);
+    writeGame(storage, run.colony, run.journal, '');
     const read = readGame(storage);
     if (read.status !== 'ready') throw new Error(read.status);
     const resumed = resumeColony(read.colony);
@@ -49,11 +49,21 @@ describe('saved game', () => {
     expect(dispatchCommand(resumed, { type: 'speed', speed: 1 }).colony.paused).toBe(true);
   });
 
+  it('keeps the paths, and still reads a game stored before they were kept', () => {
+    const run = played(3);
+    const storage = memoryStorage();
+    writeGame(storage, run.colony, run.journal, 'AAA=');
+    expect(readGame(storage)).toMatchObject({ status: 'ready', trails: 'AAA=' });
+    const { trails: _trails, ...older } = JSON.parse(storage.getItem(SAVE_KEY)!);
+    storage.setItem(SAVE_KEY, JSON.stringify(older));
+    expect(readGame(storage)).toMatchObject({ status: 'ready', trails: null });
+  });
+
   it('finds nothing in a new browser, and nothing once erased', () => {
     const storage = memoryStorage();
     expect(readGame(storage)).toEqual({ status: 'none' });
     const run = played(3);
-    writeGame(storage, run.colony, run.journal);
+    writeGame(storage, run.colony, run.journal, '');
     eraseGame(storage);
     expect(readGame(storage)).toEqual({ status: 'none' });
   });
@@ -162,7 +172,7 @@ describe('saved game', () => {
         throw new Error('full');
       },
     };
-    expect(writeGame(full, run.colony, run.journal)).toBe(false);
+    expect(writeGame(full, run.colony, run.journal, '')).toBe(false);
   });
 
   it('has nothing to keep before the first order or the first minute', () => {
@@ -200,7 +210,7 @@ function played(seed: number): Run {
 function savedRun(): { storage: ReturnType<typeof memoryStorage>; saved: Saved } {
   const run = played(3);
   const storage = memoryStorage();
-  writeGame(storage, run.colony, run.journal);
+  writeGame(storage, run.colony, run.journal, '');
   return { storage, saved: JSON.parse(storage.getItem(SAVE_KEY)!) as Saved };
 }
 

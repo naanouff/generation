@@ -34,6 +34,8 @@ export type Person = {
   age: AgeClass;
   /** L’année de sa naissance. Awa et Tor sont nés avant la partie. */
   bornYear: number;
+  /** Le jour où il a rejoint le camp, s’il vient d’ailleurs. */
+  arrivedOn?: number;
   /** Les identifiants de ses parents, ou null s’il vient d’ailleurs. */
   parents: { mother: string; father: string } | null;
   health: number;

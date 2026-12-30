@@ -24,6 +24,7 @@ import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../system
 import { openKnowledge } from '../systems/knowledge';
 import { announceMilestone } from '../systems/milestone';
 import { growVegetation } from '../systems/vegetation';
+import { settleVisitors } from '../systems/visitors';
 import { turnOfYear } from '../systems/lineage';
 import { tickOutcome } from '../systems/outcome';
 import {
@@ -120,7 +121,7 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
   const before = clockOf(colony);
   const after = tickClock(before, deltaSeconds);
   const hours = (after.day - before.day) * 24 + (after.hour - before.hour);
-  let next = applyNeedsForHours(colony, hours);
+  let next = applyNeedsForHours(settleVisitors(colony, queue.emit), hours);
   next = advanceConstruction(
     next,
     workHoursBetween(before, after) / workDayHours(),

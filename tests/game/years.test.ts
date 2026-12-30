@@ -8,6 +8,7 @@ import { applyCommand, createGame, tickGame, tickOutcome } from '../../src/game/
 import { refreshSeasonalNodes } from '../../src/game/systems/harvesting';
 import { gatheringYield } from '../../src/game/systems/production';
 import { deathDay } from '../../src/game/systems/vegetation';
+import { answerDilemma } from '../support/answerDilemma';
 
 const YEAR = 4 * BALANCE.seasonDays;
 
@@ -107,7 +108,7 @@ function keepAlive(start: Colony, until: number): Map<number, Colony> {
   let game = start;
   while (game.day < until) {
     if (game.paused) {
-      game = applyCommand(game, { type: 'coldSnap', choice: 'hold' });
+      game = answerDilemma(game);
       game = applyCommand(game, { type: 'speed', speed: 1 });
     }
     if (stocksOf(game).water < 6) game = withStocks(game, { vegetable: 30, water: 12, wood: 40 });

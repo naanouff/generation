@@ -15,7 +15,6 @@ import { isConstructibleArchetype, STRUCTURE_DEFS, type ConstructibleArchetype }
 import { canStartConstruction } from '../game/systems/buildings';
 import { pendingDilemma } from '../game/systems/events';
 import { milestoneOf } from '../game/systems/milestone';
-import { knows } from '../game/systems/knowledge';
 import { buildCategoryOf, type BuildCategory } from '../gameView/buildCategories';
 import { ending, type Ending } from '../gameView/ending';
 import { freeWorkerCount, jobStaffing, type JobStaffing } from '../gameView/jobStaffing';
@@ -54,7 +53,10 @@ export type HudKnowledgeView = {
   name: string;
   icon: string;
   gain: string;
-  opened: boolean;
+  how: string;
+  earned: string;
+  /** Le jour où il s’est ouvert, ou null. */
+  openedOn: number | null;
   steps: HudStepView[];
 };
 
@@ -65,7 +67,7 @@ export type HudMilestoneView = { title: string; hint: string; reached: boolean; 
 export type HudDilemmaView = {
   eventId: string;
   text: string;
-  choices: Array<{ choiceId: string; label: string }>;
+  choices: Array<{ choiceId: string; label: string; blocked: boolean }>;
 };
 
 export type HudView = {
@@ -136,14 +138,18 @@ export function selectHudView(colony: Colony): HudView {
       ? {
           eventId: dilemma.id,
           text: dilemma.dilemmaText(colony),
-          choices: dilemma.choices.map((choice) => ({ choiceId: choice.id, label: choice.label })),
+          choices: dilemma.choices.map((choice) => ({
+            choiceId: choice.id,
+            label: choice.label,
+            blocked: dilemma.blockedChoices?.(colony).includes(choice.id) ?? false,
+          })),
         }
       : null,
     milestone: milestoneView(colony),
     knowledge: Object.values(KNOWLEDGE_DEFS).map(({ id, needs }) => ({
       id,
       ...KNOWLEDGE_LABELS[id],
-      opened: knows(colony, id),
+      openedOn: colony.knowledge.opened[id] ?? null,
       steps: (Object.entries(needs) as Array<[Craft, number]>).map(([craft, needed]) => ({
         label: CRAFT_LABELS[craft],
         done: Math.min(needed, Math.floor(colony.knowledge.work[craft])),

@@ -8,7 +8,7 @@ import {
   type System,
 } from '@naanouff/w3dts-core';
 import { initializeParticleEmitters } from '@naanouff/w3dts-particles';
-import { clearGroundWear, resetGroundWear } from './blockout/groundWear';
+import { clearGroundWear, groundWearText, resetGroundWear, restoreGroundWear } from './blockout/groundWear';
 import { resetValleyPathMask } from './blockout/groundWearGpu';
 import { resetMaterialCache } from './blockout/materials';
 import { resetUploadedPropCache } from './blockout/propModels';
@@ -218,6 +218,15 @@ export class ValleyProject extends LitAbstractProject {
     if (!this.scene) return false;
     const { resourceNodes, dynamicStructures } = this.scene;
     return resourceNodes.appliedSignature !== '' && resourceNodes.pendingSyncs === 0 && dynamicStructures.inFlight.size === 0;
+  }
+
+  /** Les chemins tracés par les pas, à ranger avec la partie. */
+  public groundTrails(): string {
+    return groundWearText();
+  }
+
+  public restoreGroundTrails(trails: string): void {
+    restoreGroundWear(trails);
   }
 
   /** Une nouvelle partie commence dans l’herbe : les chemins et les flaques de la précédente s’effacent. */

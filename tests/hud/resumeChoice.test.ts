@@ -6,7 +6,7 @@ import { resumeText } from '../../src/hud/resumeChoice';
 describe('resume choice', () => {
   it('says where the saved run stands', () => {
     const colony = { ...openColony(1), day: 12, hour: 15.5 };
-    const read = { status: 'ready' as const, colony, journal: createJournal(colony).state() };
+    const read = { status: 'ready' as const, colony, journal: createJournal(colony).state(), trails: null };
     expect(resumeText(read)).toBe('Partie en cours : automne, an 1, jour 12, 15:30. 2 habitants.');
   });
 
