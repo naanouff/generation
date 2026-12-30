@@ -4,6 +4,7 @@ import { blocksTheWay } from '../../game/model/plants';
 import { RESOURCE_NODE_DEFS } from '../../game/model/resourceNodes';
 import { createValleyResourceNodes } from '../../game/model/valleyNodesPreset';
 import { structureDef } from '../../game/model/structures';
+import { VALLEY } from '../../game/model/valley';
 import { CAMP, RIVER, RIVER_FORD } from '../layout';
 import { isRiverFrozen } from './riverIce';
 import {
@@ -16,7 +17,7 @@ import { sampleRiverHit } from './valleyElevation';
 import { bakeValley, sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 export const CAMP_NAV_MESH_KEY = 'valley-camp';
-export const CAMP_NAV_RADIUS = 30;
+export const CAMP_NAV_RADIUS = VALLEY.walkRadius;
 export const CAMP_NAV_STEP = 0.25;
 export const CAMP_AGENT_RADIUS = 0.49;
 

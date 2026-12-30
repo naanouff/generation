@@ -31,6 +31,54 @@ export const RIVER_COURSE_METERS: readonly number[] = RIVER_COURSE.reduce<number
   return meters;
 }, []);
 
+export type RiverBend = {
+  /** Le coude, puis le bloc posé à l’extérieur, là où l’eau écume. */
+  bend: { x: number; z: number };
+  x: number;
+  z: number;
+  height: number;
+  /** Sens du courant dans le coude. */
+  flow: { x: number; z: number };
+};
+
+const SHARP_BEND_RAD = (15 * Math.PI) / 180;
+const BEND_OUTSIDE_OFFSET = 2.35;
+
+/** Les coudes francs du tracé, de l’amont vers l’aval. */
+export function riverBends(points: readonly { x: number; z: number }[]): RiverBend[] {
+  const bends: RiverBend[] = [];
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const [prev, bend, next] = [points[i - 1]!, points[i]!, points[i + 1]!];
+    const into = direction(prev, bend);
+    const out = direction(bend, next);
+    const angle = Math.acos(Math.max(-1, Math.min(1, into.x * out.x + into.z * out.z)));
+    if (angle < SHARP_BEND_RAD) continue;
+
+    const side = into.x * out.z - into.z * out.x < 0 ? -1 : 1;
+    const along = direction({ x: 0, z: 0 }, { x: into.x + out.x, z: into.z + out.z });
+    bends.push({
+      bend,
+      x: bend.x + side * along.z * BEND_OUTSIDE_OFFSET,
+      z: bend.z - side * along.x * BEND_OUTSIDE_OFFSET,
+      height: 0.56 + hash(bend.x + 1.7, bend.z - 0.8) * 0.4,
+      flow: direction(prev, next),
+    });
+  }
+  return bends;
+}
+
+/** Un hasard qui ne dépend que du lieu. */
+export function hash(x: number, z: number): number {
+  const value = Math.sin(x * 127.1 + z * 311.7) * 43758.5453123;
+  return value - Math.floor(value);
+}
+
+function direction(from: { x: number; z: number }, to: { x: number; z: number }): { x: number; z: number } {
+  const [x, z] = [to.x - from.x, to.z - from.z];
+  const length = Math.hypot(x, z) || 1;
+  return { x: x / length, z: z / length };
+}
+
 function catmullRom(
   p0: { x: number; z: number },
   p1: { x: number; z: number },

@@ -1,5 +1,7 @@
 // Valley river look: bank foam, depth color, clear-weather caustics.
 
+#include "./valley_river.wgsl"
+
 fn valley_water_hash(p: vec2<f32>) -> f32 {
     return fract(sin(dot(p, vec2<f32>(127.1, 311.7))) * 43758.5453123);
 }
@@ -18,39 +20,6 @@ fn valley_water_noise(p: vec2<f32>) -> f32 {
 fn valley_water_smoothstep(edge0: f32, edge1: f32, x: f32) -> f32 {
     let t = clamp((x - edge0) / max(edge1 - edge0, 1e-5), 0.0, 1.0);
     return t * t * (3.0 - 2.0 * t);
-}
-
-// The river bed as a smooth curve: x of its centre at a given z, and its slope there.
-// Same curve as RIVER_COURSE in riverCourse.ts.
-fn valley_water_river_center(z: f32) -> vec2<f32> {
-    var za = array<f32, 7>(-36.0, -22.0, -10.0, 0.0, 12.0, 24.0, 36.0);
-    var xa = array<f32, 7>(-10.0, -13.0, -11.0, -9.0, -11.0, -7.0, -3.0);
-    var sa = array<f32, 7>(-0.214286, -0.038462, 0.181818, 0.0, 0.083333, 0.333333, 0.333333);
-    var i = 0;
-    for (var k = 1; k < 6; k = k + 1) {
-        if (z >= za[k]) { i = k; }
-    }
-    let h = za[i + 1] - za[i];
-    let t = clamp((z - za[i]) / h, 0.0, 1.0);
-    let t2 = t * t;
-    let t3 = t2 * t;
-    let x = (2.0 * t3 - 3.0 * t2 + 1.0) * xa[i] + (t3 - 2.0 * t2 + t) * h * sa[i]
-        + (3.0 * t2 - 2.0 * t3) * xa[i + 1] + (t3 - t2) * h * sa[i + 1];
-    let slope = (6.0 * t2 - 6.0 * t) / h * (xa[i] - xa[i + 1])
-        + (3.0 * t2 - 4.0 * t + 1.0) * sa[i] + (3.0 * t2 - 2.0 * t) * sa[i + 1];
-    return vec2<f32>(x, slope);
-}
-
-fn valley_water_river_dist(p: vec2<f32>) -> f32 {
-    let z = clamp(p.y, -36.0, 36.0);
-    let center = valley_water_river_center(z);
-    let across = (p.x - center.x) / sqrt(1.0 + center.y * center.y);
-    return length(vec2<f32>(across, p.y - z));
-}
-
-// Where the current goes, in world x and z.
-fn valley_water_flow(world: vec2<f32>) -> vec2<f32> {
-    return normalize(vec2<f32>(valley_water_river_center(world.y).y, 1.0));
 }
 
 // Fast in the middle, slow along the banks, in metres per second.
@@ -98,7 +67,7 @@ fn valley_water_wave_field(uv: vec2<f32>, time: f32, detail: vec2<f32>) -> f32 {
 
 // Shallow stones across the ford break the current.
 fn valley_water_ford(world: vec2<f32>) -> f32 {
-    let d = (world - vec2<f32>(-9.8, -3.6)) / vec2<f32>(3.2, 1.7);
+    let d = (world - VALLEY_FORD - vec2<f32>(0.0, 0.4)) / vec2<f32>(3.2, 1.7);
     return 1.0 - valley_water_smoothstep(0.35, 1.0, length(d));
 }
 
@@ -121,25 +90,6 @@ fn valley_water_wake(world: vec2<f32>, stone: vec3<f32>, flow: vec2<f32>, time: 
     return line * fade * valley_water_smoothstep(0.3, 0.65, n) * 0.8;
 }
 
-fn valley_water_bend_stone(prev: vec2<f32>, bend: vec2<f32>, next: vec2<f32>) -> vec3<f32> {
-    let inn = bend - prev;
-    let outv = next - bend;
-    let il = max(length(inn), 1e-5);
-    let ol = max(length(outv), 1e-5);
-    let ix = inn.x / il;
-    let iz = inn.y / il;
-    let ox = outv.x / ol;
-    let oz = outv.y / ol;
-    let cross = ix * oz - iz * ox;
-    let tx = ix + ox;
-    let tz = iz + oz;
-    let tangent = max(length(vec2<f32>(tx, tz)), 1e-5);
-    let outside = select(vec2<f32>(tz, -tx), vec2<f32>(-tz, tx), cross < 0.0) / tangent;
-    let p = bend + outside * 2.35;
-    let height = 0.56 + valley_water_hash(bend + vec2<f32>(1.7, -0.8)) * 0.4;
-    return vec3<f32>(p.x, p.y, height);
-}
-
 fn valley_water_stone_ring(world: vec2<f32>, stone: vec3<f32>, time: f32) -> f32 {
     let dist = length(world - stone.xy);
     let radius = 0.38 + stone.z * 1.05;
@@ -160,15 +110,12 @@ fn valley_water_foam(uv: vec2<f32>, time: f32, world_pos: vec3<f32>) -> f32 {
     let bank = clamp(contact * (0.5 + 0.5 * broken), 0.0, 1.0);
     let world = world_pos.xz;
     var stone = 0.0;
-    let stone0 = valley_water_bend_stone(vec2<f32>(-10.0, -36.0), vec2<f32>(-13.0, -22.0), vec2<f32>(-11.0, -10.0));
-    stone = max(stone, valley_water_stone_ring(world, stone0, time));
-    stone = max(stone, valley_water_wake(world, stone0, vec2<f32>(-11.0, -10.0) - vec2<f32>(-10.0, -36.0), time));
-    let stone1 = valley_water_bend_stone(vec2<f32>(-11.0, -10.0), vec2<f32>(-9.0, 0.0), vec2<f32>(-11.0, 12.0));
-    stone = max(stone, valley_water_stone_ring(world, stone1, time));
-    stone = max(stone, valley_water_wake(world, stone1, vec2<f32>(-11.0, 12.0) - vec2<f32>(-11.0, -10.0), time));
-    let stone2 = valley_water_bend_stone(vec2<f32>(-9.0, 0.0), vec2<f32>(-11.0, 12.0), vec2<f32>(-7.0, 24.0));
-    stone = max(stone, valley_water_stone_ring(world, stone2, time));
-    stone = max(stone, valley_water_wake(world, stone2, vec2<f32>(-7.0, 24.0) - vec2<f32>(-9.0, 0.0), time));
+    var bends = VALLEY_BEND_STONES;
+    var flows = VALLEY_BEND_FLOWS;
+    for (var i = 0; i < VALLEY_BENDS; i = i + 1) {
+        stone = max(stone, valley_water_stone_ring(world, bends[i], time));
+        stone = max(stone, valley_water_wake(world, bends[i], flows[i], time));
+    }
     stone = max(stone, valley_water_riffle(uv, time, world));
     let face = cross(dpdx(world_pos), dpdy(world_pos));
     let face_len = length(face);
@@ -250,7 +197,7 @@ fn valley_water_floater(world: vec2<f32>, float: vec4<f32>, time: f32) -> vec3<f
 
     // Two arms open behind: downstream of a lily, in the track of a duck.
     if (float.w >= 0.0) {
-        let back = select(valley_water_flow(float.xy), -vec2<f32>(sin(float.w - 10.0), cos(float.w - 10.0)), swims);
+        let back = select(valley_river_flow(float.xy), -vec2<f32>(sin(float.w - 10.0), cos(float.w - 10.0)), swims);
         let along = dot(d, back);
         let across = abs(dot(d, vec2<f32>(-back.y, back.x)));
         let arm = across - float.z * 0.8 - max(along, 0.0) * 0.32;
@@ -282,7 +229,7 @@ fn valley_water_fall_foam(uv: vec2<f32>, time: f32, steepness: f32) -> f32 {
 fn valley_water_deep(uv: vec2<f32>, world_pos: vec3<f32>) -> f32 {
     let across = min(uv.x, 1.0 - uv.x);
     let from_uv = valley_water_smoothstep(0.16, 0.46, across);
-    let dist = valley_water_river_dist(world_pos.xz);
+    let dist = valley_river_dist(world_pos.xz);
     let from_dist = 1.0 - valley_water_smoothstep(0.35, 2.25, dist);
     let near_river = 1.0 - valley_water_smoothstep(2.6, 3.4, dist);
     return clamp(from_uv * 0.45 + from_dist * 0.55 * near_river, 0.0, 1.0);
@@ -362,7 +309,7 @@ fn valley_water_normal(uv: vec2<f32>, time: f32, world_pos: vec3<f32>, rain: f32
     let along = (valley_water_wave_field(uv + vec2<f32>(0.0, e), time, detail) - h) / e;
     let rough = 0.1 + 0.05 * valley_water_speed(uv) + 0.16 * valley_water_ford(world);
     // Downstream, and its right-hand side: the ripples turn with the bends.
-    let flow = valley_water_flow(world);
+    let flow = valley_river_flow(world);
     var tilt = -(flow * along + vec2<f32>(flow.y, -flow.x) * across) * rough - life.yz;
     let drops = valley_water_drops(world, time, 0.36) + valley_water_drops(world + vec2<f32>(0.17, 0.23), time * 1.3, 0.5);
     tilt = (tilt - drops * 0.45 * rain) * (1.0 - ice);

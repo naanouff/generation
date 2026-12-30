@@ -1,10 +1,9 @@
 import FastNoiseLite from 'fastnoise-lite';
+import { VALLEY } from '../../game/model/valley';
 import { RIVER, RIVER_FORD } from '../layout';
 import { RIVER_COURSE, RIVER_COURSE_METERS } from './riverCourse';
 
-const PLATEAU_HEIGHT = 3.02;
-const MAX_HEIGHT = 6;
-const BANK_RISE = 0.38;
+const { seeds, maxHeight, bankRise, plateau, rims } = VALLEY.relief;
 const noise = createNoise();
 const warpNoise = createWarpNoise();
 
@@ -74,7 +73,7 @@ export function sampleValleyElevation(x: number, z: number): number {
   const bankBed = terrainWater - RIVER.depth;
   const warp = warpNoise.GetNoise(x, z);
   const n = noise.GetNoise(x + warp * 3.2, z - warp * 2.8);
-  const bankTop = terrainWater + BANK_RISE + warp * 0.05;
+  const bankTop = terrainWater + bankRise + warp * 0.05;
   const slopeEnd = 5.15 + warp * 0.35;
   const land = meadowLand(x, z, hit, terrainWater, n, warp);
   const bankFoot = RIVER.waterHalfWidth + 0.65;
@@ -97,10 +96,10 @@ export function sampleValleyElevation(x: number, z: number): number {
 
   const pad = villagePad(x, z, hit, warp);
   if (pad > 0) {
-    height = height * (1 - pad) + (PLATEAU_HEIGHT + n * 0.008) * pad;
+    height = height * (1 - pad) + (plateau.height + n * 0.008) * pad;
   }
 
-  return Math.min(MAX_HEIGHT, Math.max(0.18, height));
+  return Math.min(maxHeight, Math.max(0.18, height));
 }
 
 function meadowLand(
@@ -112,24 +111,25 @@ function meadowLand(
   warp: number
 ): number {
   const inland = smoothstep((hit.dist - 7.2) / 9);
-  const rim =
-    0.22 * smoothstep((-x - 27) / 9) +
-    0.22 * smoothstep((x - 25) / 9) +
-    0.12 * smoothstep((Math.abs(z) - 29) / 8);
-  return water + BANK_RISE + warp * 0.04 + inland * (0.1 + n * 0.16 + rim);
+  const rim = rimRise(rims.west, -x) + rimRise(rims.east, x) + rimRise(rims.ends, Math.abs(z));
+  return water + bankRise + warp * 0.04 + inland * (0.1 + n * 0.16 + rim);
+}
+
+function rimRise(rim: typeof rims.west, distance: number): number {
+  return rim.rise * smoothstep((distance - rim.from) / rim.span);
 }
 
 function villagePad(x: number, z: number, hit: RiverHit, warp: number): number {
   if (hit.dist <= 4.85) return 0;
 
   const radius = Math.hypot(x, z);
-  const pad = 1 - smoothstep((radius - 12.4 + warp * 0.4) / 3.4);
+  const pad = 1 - smoothstep((radius - plateau.radius + warp * 0.4) / plateau.fade);
   const riverEdge = smoothstep((hit.dist - 4.85) / 0.55);
   return pad * riverEdge;
 }
 
 function createNoise(): FastNoiseLite {
-  const instance = new FastNoiseLite(11);
+  const instance = new FastNoiseLite(seeds.roll);
   instance.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
   instance.SetFractalType(FastNoiseLite.FractalType.FBm);
   instance.SetFrequency(0.036);
@@ -139,7 +139,7 @@ function createNoise(): FastNoiseLite {
 }
 
 function createWarpNoise(): FastNoiseLite {
-  const instance = new FastNoiseLite(19);
+  const instance = new FastNoiseLite(seeds.warp);
   instance.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
   instance.SetFractalType(FastNoiseLite.FractalType.FBm);
   instance.SetFrequency(0.048);

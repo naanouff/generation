@@ -1,4 +1,5 @@
 import type { Engine } from '@naanouff/w3dts-core';
+import { loadValleyShader } from './valleyShader';
 
 /** Fonctions WGSL de la vallée, à la disposition des nœuds `CustomFunction` des graphes. */
 export const VALLEY_SHADER_FUNCTIONS: Readonly<Record<string, readonly string[]>> = {
@@ -26,12 +27,13 @@ export const VALLEY_SHADER_FUNCTIONS: Readonly<Record<string, readonly string[]>
   season_functions: ['season_foliage_look', 'season_snow_look'],
 };
 
+/** Ceux qui lisent la rivière ou l’étendue de la vallée. Un matériau n’en prend qu’un : ils partagent leurs noms. */
+export const VALLEY_SITE_MODULES = ['valley_ground_functions', 'valley_water_functions'];
+
 export async function registerValleyShaderFunctions(engine: Engine): Promise<void> {
   for (const [name, functions] of Object.entries(VALLEY_SHADER_FUNCTIONS)) {
-    await engine.pipelineManager.registerShaderFunctions({
-      name,
-      url: `/shaders/shared/${name}.wgsl`,
-      functions: [...functions],
-    });
+    const url = `/shaders/shared/${name}.wgsl`;
+    const source = VALLEY_SITE_MODULES.includes(name) ? { code: await loadValleyShader(url) } : { url };
+    await engine.pipelineManager.registerShaderFunctions({ name, ...source, functions: [...functions] });
   }
 }

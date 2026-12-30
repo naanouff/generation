@@ -2,6 +2,7 @@ import { BALANCE } from '../balance';
 import { JOBS, type Job } from './inhabitants';
 import type { ResourceAmounts } from './resources';
 import type { StructureState, WorldPoint } from './structures';
+import { VALLEY } from './valley';
 
 export type StructureInstance = {
   readonly id: string;
@@ -14,31 +15,7 @@ export type StructureInstance = {
   readonly stored?: Partial<ResourceAmounts>;
 };
 
-export const CAMP_POINTS = {
-  fire: { x: 0, z: 0 },
-  huts: [
-    { x: -4.2, z: -2.4 },
-    { x: 4.6, z: -1.8 },
-    { x: 1.4, z: 4.4 },
-  ],
-  dryer: { x: -2.2, z: 6.1 },
-  posts: {
-    gathering: { x: 11.5, z: 3.2 },
-    hunting: { x: 2.4, z: 12.4 },
-    wood: { x: -7.8, z: 1.8 },
-    stone: { x: 8.2, z: -4.6 },
-    water: { x: -5.8, z: 5.2 },
-    drying: { x: -3.8, z: 7.4 },
-    scraping: { x: -4.4, z: 7.9 },
-    sewing: { x: -0.6, z: -2.8 },
-    building: { x: 3.6, z: 6.8 },
-  } satisfies Record<Job, WorldPoint>,
-  woodStock: { x: -2.6, z: 2.2 },
-  foodStock: { x: 2.8, z: 2.4 },
-  stoneStock: { x: 0.2, z: 3.4 },
-  waterStock: { x: 4.9, z: 3.6 },
-  hideStock: { x: -1.6, z: -4.2 },
-} as const;
+export const CAMP_POINTS = VALLEY.camp;
 
 const POST_KINDS: Record<Job, string> = {
   gathering: 'gathering_post',

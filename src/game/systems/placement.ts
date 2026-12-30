@@ -1,6 +1,7 @@
 import type { Colony } from '../colony';
 import { RESOURCE_NODE_DEFS } from '../model/resourceNodes';
 import { isConstructibleArchetype, structureDef } from '../model/structures';
+import { VALLEY } from '../model/valley';
 
 export type PlacementPose = { x: number; z: number; yaw: number };
 
@@ -19,7 +20,7 @@ const AGENT_MARGIN = 0.45;
 const DEFAULT_TERRAIN: PlacementTerrain = {
   heightAt: () => 1,
   riverDistance: () => 20,
-  onCampBank: (x, z) => Math.hypot(x, z) <= 32,
+  onCampBank: (x, z) => Math.hypot(x, z) <= VALLEY.buildRadius,
 };
 
 let terrain: PlacementTerrain = DEFAULT_TERRAIN;

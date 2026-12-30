@@ -1,4 +1,5 @@
 import type { WorldPoint } from './structures';
+import { VALLEY } from './valley';
 
 export type AnimalKind = 'rabbit' | 'duck' | 'deer' | 'boar';
 
@@ -77,24 +78,8 @@ export type AnimalInstance = {
   readonly downed: { readonly x: number; readonly z: number; readonly day: number; readonly hour: number } | null;
 };
 
-const CAMP_BANK_GAME: ReadonlyArray<readonly [AnimalKind, number, number]> = [
-  ['rabbit', 3, 15.5],
-  ['rabbit', -1, -12.5],
-  ['rabbit', -5, -18],
-  ['rabbit', 6.5, -20.5],
-  ['deer', 3, 21.5],
-  ['deer', -2, -23.5],
-  ['deer', 9, 20.5],
-  ['boar', 12, -22],
-  ['boar', 14, 21.5],
-  // Au bord de l’eau : tantôt sur la berge, tantôt sur la rivière.
-  ['duck', -8.6, 8],
-  ['duck', -9.2, 11.5],
-  ['duck', -10.6, -13],
-];
-
 export function createValleyAnimals(): AnimalInstance[] {
-  return CAMP_BANK_GAME.map(([kind, x, z], index) => ({
+  return VALLEY.game.map(({ kind, x, z }, index) => ({
     id: `animal:${kind}:${index}`,
     kind,
     home: { x, z },

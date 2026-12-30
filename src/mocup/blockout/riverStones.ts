@@ -10,6 +10,7 @@ import { vec3 } from 'gl-matrix';
 import { RIVER, RIVER_FORD, RIVER_SPLINE } from '../layout';
 import { packMeadowScatterInstances } from './meadowScatter';
 import { loadUploadedProp, PROP_GROUND_SINK, type PropModelRef } from './propModels';
+import { hash, riverBends } from './riverCourse';
 import { collectRiverEnds, isNearRiverEnd } from './riverEnds';
 import { sampleRiverHit } from './valleyElevation';
 import { densifyRiverPath, sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
@@ -33,54 +34,19 @@ export type RiverBendStone = {
 const PEBBLE_MODEL: PropModelRef = { id: 'r8-r2', url: '/models/r8-r2-cailloux.glb' };
 const PEBBLE_HEIGHT = 0.14;
 
-const BEND_OUTSIDE_OFFSET = 2.35;
-const SHARP_BEND_RAD = (15 * Math.PI) / 180;
-
 export function riverStoneModel(): PropModelRef {
   return PEBBLE_MODEL;
 }
 
 /** Un gros bloc à l’extérieur de chaque coude : l’eau écume autour, et le camp peut l’exploiter. */
 export function collectRiverBendStones(field: ValleyHeightfield): RiverBendStone[] {
-  const stones: RiverBendStone[] = [];
-
-  for (let i = 1; i < RIVER_SPLINE.length - 1; i += 1) {
-    const prev = RIVER_SPLINE[i - 1];
-    const bend = RIVER_SPLINE[i];
-    const next = RIVER_SPLINE[i + 1];
-    if (!prev || !bend || !next) continue;
-
-    const inX = bend.x - prev.x;
-    const inZ = bend.z - prev.z;
-    const outX = next.x - bend.x;
-    const outZ = next.z - bend.z;
-    const inLen = Math.hypot(inX, inZ) || 1;
-    const outLen = Math.hypot(outX, outZ) || 1;
-    const ix = inX / inLen;
-    const iz = inZ / inLen;
-    const ox = outX / outLen;
-    const oz = outZ / outLen;
-    const cross = ix * oz - iz * ox;
-    const angle = Math.acos(Math.max(-1, Math.min(1, ix * ox + iz * oz)));
-    if (angle < SHARP_BEND_RAD) continue;
-
-    const tx = ix + ox;
-    const tz = iz + oz;
-    const tangent = Math.hypot(tx, tz) || 1;
-    const outsideX = cross < 0 ? -tz / tangent : tz / tangent;
-    const outsideZ = cross < 0 ? tx / tangent : -tx / tangent;
-    const x = bend.x + outsideX * BEND_OUTSIDE_OFFSET;
-    const z = bend.z + outsideZ * BEND_OUTSIDE_OFFSET;
-    stones.push({
-      x,
-      y: sampleValleyHeight(field, x, z),
-      z,
-      yaw: 0.4 + stones.length * 1.9 + hash(bend.x, bend.z) * 0.55,
-      height: 0.56 + hash(bend.x + 1.7, bend.z - 0.8) * 0.4,
-    });
-  }
-
-  return stones;
+  return riverBends(RIVER_SPLINE).map(({ bend, x, z, height }, index) => ({
+    x,
+    y: sampleValleyHeight(field, x, z),
+    z,
+    yaw: 0.4 + index * 1.9 + hash(bend.x, bend.z) * 0.55,
+    height,
+  }));
 }
 
 export function collectRiverStones(field: ValleyHeightfield): RiverStoneInstance[] {
@@ -205,9 +171,4 @@ function spawnStoneBatch(
   );
   instanced.castShadow = true;
   world.addComponent(node.entityId, instanced);
-}
-
-function hash(x: number, z: number): number {
-  const value = Math.sin(x * 127.1 + z * 311.7) * 43758.5453123;
-  return value - Math.floor(value);
 }

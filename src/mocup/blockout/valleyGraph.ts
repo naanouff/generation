@@ -1,6 +1,7 @@
 import type { TerrainPipelineGraph } from '@naanouff/w3dts-terrain';
+import { VALLEY } from '../../game/model/valley';
 
-export const VALLEY_WORLD_SIZE = 80;
+export const VALLEY_WORLD_SIZE = VALLEY.size;
 export const VALLEY_RESOLUTION = 257;
 export const VALLEY_ORIGIN = -VALLEY_WORLD_SIZE / 2;
 

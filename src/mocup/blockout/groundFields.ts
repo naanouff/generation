@@ -1,4 +1,5 @@
-import { ShaderLoader, type ResourceManager } from '@naanouff/w3dts-core';
+import type { ResourceManager } from '@naanouff/w3dts-core';
+import { loadValleyShader } from './valleyShader';
 
 export const GROUND_FIELDS_SHADER = '/shaders/compute/valley_ground_fields.compute.wgsl';
 /** 5 cm par texel : une dizaine de texels dans la plus petite tache du sol. */
@@ -10,7 +11,7 @@ const WORKGROUP = 8;
  * relisent : le recalculer à chaque pixel prenait près de la moitié de la passe opaque en 4K.
  */
 export async function bakeGroundFields(resourceManager: ResourceManager, device: GPUDevice): Promise<void> {
-  const code = await ShaderLoader.load(GROUND_FIELDS_SHADER);
+  const code = await loadValleyShader(GROUND_FIELDS_SHADER);
   const pipeline = await device.createComputePipelineAsync({
     label: 'ValleyGroundFields',
     layout: 'auto',
