@@ -27,6 +27,7 @@ export function workClipFor(input: {
     case 'building':
       return input.onSite ? 'Attack' : null;
     case 'water':
+    case 'fishing':
     case 'drying':
     case 'scraping':
     case 'sewing':

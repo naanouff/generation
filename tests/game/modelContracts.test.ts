@@ -78,6 +78,7 @@ describe('game data model contracts', () => {
     expect(ids).toEqual([
       'post:gathering',
       'post:hunting',
+      'post:fishing',
       'post:wood',
       'post:stone',
       'post:water',

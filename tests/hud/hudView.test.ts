@@ -40,8 +40,8 @@ describe('hud view projection', () => {
 
   it('shows what each knowledge still asks for', () => {
     const colony = createSettledColony(5);
-    const worked = { ...colony, knowledge: { work: { wood: 30.7, stone: 99, hides: 0 }, opened: { hides: 3 } } };
-    const [stone, hides] = selectHudView(worked).knowledge;
+    const worked = { ...colony, knowledge: { work: { wood: 30.7, stone: 99, hides: 0, bones: 0, bankDays: 0 }, opened: { hides: 3 } } };
+    const [stone, , hides] = selectHudView(worked).knowledge;
     expect(stone).toMatchObject({ name: 'Pierre polie', openedOn: null });
     expect(stone!.steps).toEqual([
       { label: 'Bois coupé', done: 30, needed: 120 },

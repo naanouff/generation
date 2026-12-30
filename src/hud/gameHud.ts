@@ -62,6 +62,7 @@ export function mountGameHud(
   const hour = required<HTMLElement>('#hud-hour-label');
   const temp = required<HTMLElement>('#hud-temp-label');
   const stocks = new Map(RESOURCE_IDS.map((id) => [id, required<HTMLElement>(`#hud-${id}`)]));
+  const foods = required<HTMLElement>('#hud-foods');
   const hides = required<HTMLElement>('#hud-hides');
   const pantry = required<HTMLElement>('#hud-pantry');
   for (const id of FOOD_IDS) stocks.get(id)!.parentElement!.setAttribute('data-tip', foodTip(id));
@@ -158,16 +159,19 @@ export function mountGameHud(
       });
       temp.parentElement?.setAttribute('data-tip', `Dehors ${Math.round(view.outdoorTempC)} °C`);
       for (const [id, node] of stocks) {
-        const label = SHARED_STORES.has(id)
-          ? formatQty(view.stocks[id])
-          : `${formatQty(view.stocks[id])} / ${formatQty(view.capacities[id])}`;
+        const shared = SHARED_STORES.has(id);
+        const amount = view.stocks[id];
+        const label = shared ? String(wholeUnits(amount)) : `${Math.floor(amount + 1e-6)} / ${Math.round(view.capacities[id])}`;
+        if (shared && node.parentElement!.hidden !== (label === '0')) node.parentElement!.hidden = label === '0';
         setText(node, label, lastStocks.get(id) ?? '', (value) => {
           lastStocks.set(id, value);
         });
       }
 
-      const hidesTold = HIDE_IDS.some((id) => view.stocks[id] > 0);
-      if (hides.hidden === hidesTold) hides.hidden = !hidesTold;
+      for (const [group, ids] of [[foods, FOOD_IDS], [hides, HIDE_IDS]] as const) {
+        const empty = ids.every((id) => wholeUnits(view.stocks[id]) === 0);
+        if (group.hidden !== empty) group.hidden = empty;
+      }
 
       const pantryLabel = `${formatQty(view.pantry.units)} / ${formatQty(view.pantry.capacity)}`;
       setText(pantry, pantryLabel, lastPantry, (value) => {
@@ -356,6 +360,11 @@ function iconNode(name: string): HTMLElement {
   node.className = 'size-4 shrink-0';
   node.setAttribute('aria-hidden', 'true');
   return node;
+}
+
+/** Ce qui est entamé compte encore, comme dans les paniers du camp. */
+function wholeUnits(amount: number): number {
+  return Math.max(0, Math.ceil(amount - 0.05));
 }
 
 function formatQty(value: number): string {

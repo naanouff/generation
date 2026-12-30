@@ -16,6 +16,7 @@ const TOOL_BY_JOB: Record<string, ToolName> = {
   stone: 'pick',
   building: 'mallet',
   gathering: 'basket',
+  fishing: 'basket',
   water: 'jar',
   hunting: 'bow',
 };

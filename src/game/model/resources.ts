@@ -13,40 +13,47 @@ export type ResourceDef = {
 };
 
 const DEFS = {
+  fish: {
+    id: 'fish',
+    category: 'food',
+    rationValue: BALANCE.fishRation,
+    spoilRatePerDay: BALANCE.fishSpoilRate,
+    mealPriority: 1,
+  },
   meat: {
     id: 'meat',
     category: 'food',
     rationValue: BALANCE.meatRation,
     spoilRatePerDay: BALANCE.meatSpoilRate,
-    mealPriority: 1,
+    mealPriority: 2,
   },
   fruit: {
     id: 'fruit',
     category: 'food',
     rationValue: BALANCE.fruitRation,
     spoilRatePerDay: BALANCE.fruitSpoilRate,
-    mealPriority: 2,
+    mealPriority: 3,
   },
   vegetable: {
     id: 'vegetable',
     category: 'food',
     rationValue: BALANCE.vegetableRation,
     spoilRatePerDay: BALANCE.vegetableSpoilRate,
-    mealPriority: 3,
+    mealPriority: 4,
   },
   egg: {
     id: 'egg',
     category: 'food',
     rationValue: BALANCE.eggRation,
     spoilRatePerDay: BALANCE.eggSpoilRate,
-    mealPriority: 4,
+    mealPriority: 5,
   },
   dried: {
     id: 'dried',
     category: 'food',
     rationValue: BALANCE.driedRation,
     spoilRatePerDay: 0,
-    mealPriority: 5,
+    mealPriority: 6,
   },
   wood: {
     id: 'wood',

@@ -10,7 +10,7 @@ import { EMPTY_VALLEY_YEAR } from '../game/systems/valleyTally';
 import type { Journal, JournalState } from './journal';
 
 /** À augmenter dès qu’une partie d’hier ne se lirait plus telle quelle. */
-export const SAVE_FORMAT = 7;
+export const SAVE_FORMAT = 8;
 export const SAVE_KEY = 'tison.save';
 
 const HIDE_PILE_RADIUS = 0.8;
@@ -72,7 +72,28 @@ export function hasBegun(colony: Colony, journal: Journal): boolean {
 }
 
 function upgraded(saved: unknown): unknown {
-  return withHides(withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved))))));
+  return withFishing(withHides(withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved)))))));
+}
+
+/** Format 7 : ni pêche, ni os. Chaque bête à peau a laissé un os, chaque canard un guet sur la berge. */
+function withFishing(saved: unknown): unknown {
+  if (!isRecord(saved) || saved.format !== 7 || !isRecord(saved.colony)) return saved;
+  const colony = saved.colony as Colony;
+  const model = createColony(colony.seed);
+  const { work } = colony.knowledge;
+  const killed = Object.values(colony.valley).reduce((sum, { gameKilled }) => sum + gameKilled, 0);
+  const bankDays = Math.max(0, killed - work.hides) * ANIMAL_DEFS.duck.trackDays;
+  const missing = model.structures.filter(({ id }) => !colony.structures.some((structure) => structure.id === id));
+  return {
+    ...saved,
+    format: 8,
+    colony: {
+      ...colony,
+      knowledge: { ...colony.knowledge, work: { ...work, bones: work.hides, bankDays } },
+      structures: [...colony.structures, ...missing],
+      assignments: { ...model.assignments, ...colony.assignments },
+    },
+  };
 }
 
 /**

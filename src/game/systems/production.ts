@@ -14,9 +14,9 @@ import {
 import { resolveModifiers } from '../kernel/modifiers';
 import { RESOURCE_DEFS, type ResourceAmounts, type ResourceId } from '../model/resources';
 import { isStorageArchetype, structureDef, type WorkshopRecipe } from '../model/structures';
-import { toolYield } from './knowledge';
+import { countCraft, toolYield } from './knowledge';
 import { eatRations, workYield } from './needs';
-import { gatheringYield, stepHarvesting } from './harvesting';
+import { fishYield, gatheringYield, stepHarvesting } from './harvesting';
 import { expectedMeatPerDay } from './hunting';
 
 export { gatheringYield };
@@ -44,6 +44,7 @@ export function estimateJobDailyGain(colony: Colony, job: Job): number {
   const yieldSum = assignedYield(colony, job);
   const season = seasonForDay(colony.day);
   if (job === 'gathering') return gatheringYield(season) * yieldSum;
+  if (job === 'fishing') return fishYield(season) * yieldSum;
   if (job === 'hunting') return expectedMeatPerDay(colony) * yieldSum;
   if (job === 'wood') {
     const snow = season === 'winter' || modifiers.weatherOverride === 'snow';
@@ -90,7 +91,8 @@ export function runWorkshops(colony: Colony): Colony {
 
 export function carryRiverWater(colony: Colony): Colony {
   if (workshopRecipe(colony, 'water')) return colony;
-  return addStock(colony, 'water', BALANCE.riverWater * assignedYield(colony, 'water'));
+  const carried = assignedYield(colony, 'water');
+  return countCraft(addStock(colony, 'water', BALANCE.riverWater * carried), 'bankDays', carried);
 }
 
 function runRecipe(colony: Colony, recipe: WorkshopRecipe, yieldSum: number): Colony {

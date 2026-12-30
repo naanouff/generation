@@ -16,15 +16,15 @@ const with_ = (colony: Colony, id: KnowledgeId): Colony => ({
 
 describe('knowledge opened by work', () => {
   it('starts with nothing worked and nothing opened', () => {
-    expect(createColony(1).knowledge).toEqual({ work: { wood: 0, stone: 0, hides: 0 }, opened: {} });
+    expect(createColony(1).knowledge).toEqual({ work: { wood: 0, stone: 0, hides: 0, bones: 0, bankDays: 0 }, opened: {} });
   });
 
   it('counts wood and stone as they are cut, and not carrots', () => {
     const colony = withStocks(createColony(1), { wood: 0, stone: 0, vegetable: 0 });
     const node = (kind: string) => colony.resourceNodes.find((entry) => entry.kind === kind)!.id;
     const tree = colony.resourceNodes.find((entry) => entry.kind.includes('tree') && entry.growth >= 1)!;
-    expect(harvestNode(colony, tree.id, 3).knowledge.work).toEqual({ wood: 3, stone: 0, hides: 0 });
-    expect(harvestNode(colony, node('stone_boulder'), 2).knowledge.work).toEqual({ wood: 0, stone: 2, hides: 0 });
+    expect(harvestNode(colony, tree.id, 3).knowledge.work).toMatchObject({ wood: 3, stone: 0 });
+    expect(harvestNode(colony, node('stone_boulder'), 2).knowledge.work).toMatchObject({ wood: 0, stone: 2 });
     expect(harvestNode(colony, node('wild_carrot'), 1).knowledge.work).toEqual(colony.knowledge.work);
   });
 

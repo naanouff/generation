@@ -10,6 +10,7 @@ export const STOCK_PIECES = [
   'fruit',
   'egg',
   'meat',
+  'fish',
   'dried',
   'hide',
   'scrapedHide',
@@ -45,7 +46,7 @@ const HIDE_RISE = 0.08;
 const HIDES_PER_STACK = 10;
 const HIDE_STACK_SPACING = 0.44;
 /** Hauteur où repose un aliment dans son panier : les petits s’entassent jusqu’au bord. */
-const REST_HEIGHT: Partial<Record<ResourceId, number>> = { vegetable: 0.09, fruit: 0.22, egg: 0.25, meat: 0.15, dried: 0.12 };
+const REST_HEIGHT: Partial<Record<ResourceId, number>> = { vegetable: 0.09, fruit: 0.22, egg: 0.25, meat: 0.15, fish: 0.2, dried: 0.12 };
 
 export function isStockPile(kind: string): kind is StockPileKind {
   return kind in STOCK_PILE_RADIUS;

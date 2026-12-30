@@ -1,8 +1,8 @@
 import { BALANCE } from '../balance';
 
 /** Un travail compté depuis le premier jour. */
-export type Craft = 'wood' | 'stone' | 'hides';
-export type KnowledgeId = 'polishedStone' | 'hides';
+export type Craft = 'wood' | 'stone' | 'hides' | 'bones' | 'bankDays';
+export type KnowledgeId = 'polishedStone' | 'fishing' | 'hides';
 
 export type KnowledgeDef = {
   readonly id: KnowledgeId;
@@ -21,9 +21,10 @@ export const KNOWLEDGE_DEFS: Record<KnowledgeId, KnowledgeDef> = {
     id: 'polishedStone',
     needs: { wood: BALANCE.polishedStoneWood, stone: BALANCE.polishedStoneStone },
   },
+  fishing: { id: 'fishing', needs: { bones: BALANCE.fishingBones, bankDays: BALANCE.fishingBankDays } },
   hides: { id: 'hides', needs: { hides: BALANCE.hidesKept } },
 };
 
 export function startingKnowledge(): KnowledgeState {
-  return { work: { wood: 0, stone: 0, hides: 0 }, opened: {} };
+  return { work: { wood: 0, stone: 0, hides: 0, bones: 0, bankDays: 0 }, opened: {} };
 }

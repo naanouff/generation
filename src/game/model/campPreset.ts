@@ -20,6 +20,7 @@ export const CAMP_POINTS = VALLEY.camp;
 const POST_KINDS: Record<Job, string> = {
   gathering: 'gathering_post',
   hunting: 'hunting_post',
+  fishing: 'fishing_post',
   wood: 'wood_post',
   stone: 'stone_post',
   water: 'water_post',

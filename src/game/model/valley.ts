@@ -217,6 +217,7 @@ export const VALLEY: ValleyDescription = {
     posts: {
       gathering: { x: 11.5, z: 3.2 },
       hunting: { x: 2.4, z: 12.4 },
+      fishing: { x: -7.7, z: 12 },
       wood: { x: -7.8, z: 1.8 },
       stone: { x: 8.2, z: -4.6 },
       water: { x: -5.8, z: 5.2 },

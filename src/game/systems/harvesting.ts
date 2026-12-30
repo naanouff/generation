@@ -69,6 +69,7 @@ export function stepHarvesting(colony: Colony, workDayFraction: number): Colony 
   const tool = toolYield(next);
   next = harvestJob(next, 'wood', tool * (snow ? BALANCE.woodYieldSnow : BALANCE.woodYield) * jobYield(next, 'wood') * workDayFraction, season);
   next = harvestJob(next, 'gathering', gatheringYield(season) * jobYield(next, 'gathering') * workDayFraction, season);
+  next = addStock(next, 'fish', fishYield(season) * jobYield(next, 'fishing') * workDayFraction);
   next = harvestJob(next, 'stone', tool * (snow ? BALANCE.stoneYieldSnow : BALANCE.stoneYield) * jobYield(next, 'stone') * workDayFraction, season);
   return next;
 }
@@ -142,6 +143,14 @@ export function gatheringYield(season: Season): number {
   if (season === 'lateSummer') return BALANCE.gatherSummer;
   if (season === 'autumn') return BALANCE.gatherAutumn;
   return BALANCE.gatherWinter;
+}
+
+/** La rivière ne s’épuise pas : seule la saison change la prise. L’hiver, on pêche sous la glace. */
+export function fishYield(season: Season): number {
+  if (season === 'spring') return BALANCE.fishSpring;
+  if (season === 'lateSummer') return BALANCE.fishSummer;
+  if (season === 'autumn') return BALANCE.fishAutumn;
+  return BALANCE.fishWinter;
 }
 
 function tripLength(node: ResourceNodeInstance): number {

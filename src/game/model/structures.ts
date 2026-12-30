@@ -130,7 +130,7 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
       workerSlots: null,
       requiresStanding: true,
       recipe: {
-        preserve: { from: ['meat', 'fruit', 'vegetable'], into: 'dried', rations: BALANCE.dryerBatch },
+        preserve: { from: ['fish', 'meat', 'fruit', 'vegetable'], into: 'dried', rations: BALANCE.dryerBatch },
       },
     },
   },
@@ -189,6 +189,7 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
   },
   gathering_post: workshopPost('gathering_post', 'gathering'),
   hunting_post: workshopPost('hunting_post', 'hunting'),
+  fishing_post: workshopPost('fishing_post', 'fishing', 'fishing'),
   wood_post: workshopPost('wood_post', 'wood'),
   stone_post: workshopPost('stone_post', 'stone'),
   water_post: workshopPost('water_post', 'water'),
@@ -284,13 +285,14 @@ export function isConstructibleArchetype(def: StructureArchetype): def is Constr
   return def.constructible !== undefined;
 }
 
-function workshopPost(kind: string, job: Job): StructureArchetype {
+function workshopPost(kind: string, job: Job, knowledge?: KnowledgeId): StructureArchetype {
   return {
     kind,
     workshop: {
       job,
       workerSlots: null,
       requiresStanding: false,
+      ...(knowledge && { knowledge }),
     },
   };
 }

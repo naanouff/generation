@@ -31,6 +31,7 @@ COLORS = {
     "fur": (0.42, 0.27, 0.16),
     "scraped": (0.80, 0.66, 0.48),
     "sewn": (0.62, 0.43, 0.26),
+    "fish": (0.44, 0.56, 0.62),
 }
 
 
@@ -163,6 +164,13 @@ def strips():
     return join([painted("dried", meat, 0.014), painted("straw", tie, 0.011)])
 
 
+def fish():
+    """A whole fish, tail up, leaning out of its basket."""
+    body = [capsule((0, 0.085, 0), (0, 0.2, 0), 0.062, 0.035, (0.55, 1, 1))]
+    tail = [capsule((0, 0.25, 0), (0, 0.3, side), 0.02, 0.016, (0.6, 1, 1)) for side in (-0.05, 0.05)]
+    return painted("fish", body + tail, 0.012, 0.02)
+
+
 def egg():
     return painted("egg", [capsule((0, 0.055, 0), (0, 0.078, 0), 0.052, 0.04)], 0.014)
 
@@ -210,6 +218,7 @@ def main():
             Piece("fruit", berries(), 1, None),
             Piece("egg", egg(), 1, None),
             Piece("meat", haunch(), 1, None),
+            Piece("fish", fish(), 1, None),
             Piece("dried", strips(), 1, None),
             Piece("hide", folded("fur"), 1, None),
             Piece("scrapedHide", folded("scraped"), 1, None),

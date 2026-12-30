@@ -22,6 +22,7 @@ describe('colony structures and stocks', () => {
     expect(colony.structures.map((structure) => structure.id)).toEqual([
       'post:gathering',
       'post:hunting',
+      'post:fishing',
       'post:wood',
       'post:stone',
       'post:water',
@@ -42,6 +43,7 @@ describe('colony structures and stocks', () => {
       outfit: 0,
       vegetable: BALANCE.startVegetables,
       dried: BALANCE.startDried,
+      fish: 0,
       meat: 0,
       fruit: 0,
       egg: 0,

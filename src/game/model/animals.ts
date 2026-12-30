@@ -10,6 +10,10 @@ export type AnimalDef = {
   readonly meat: number;
   /** Peaux gardées d’une prise. Un oiseau n’en donne pas. */
   readonly hides: number;
+  /** Les os assez gros pour en tailler un hameçon. */
+  readonly bones: number;
+  /** Une bête de la berge : la guetter fait connaître la rivière. */
+  readonly atBank?: boolean;
   /** Journées de chasse d’un adulte pour arriver à portée de tir. */
   readonly trackDays: number;
   /** Chances que le tir touche ; sinon la bête fuit. */
@@ -27,6 +31,7 @@ export const ANIMAL_DEFS: Record<AnimalKind, AnimalDef> = {
     label: 'Lièvre',
     meat: 1,
     hides: 1,
+    bones: 1,
     trackDays: 0.35,
     hitChance: 0.7,
     returnDays: 3,
@@ -38,6 +43,8 @@ export const ANIMAL_DEFS: Record<AnimalKind, AnimalDef> = {
     label: 'Canard',
     meat: 1,
     hides: 0,
+    bones: 0,
+    atBank: true,
     trackDays: 0.4,
     hitChance: 0.6,
     returnDays: 4,
@@ -49,6 +56,7 @@ export const ANIMAL_DEFS: Record<AnimalKind, AnimalDef> = {
     label: 'Biche',
     meat: 4,
     hides: 1,
+    bones: 1,
     trackDays: 1.2,
     hitChance: 0.75,
     returnDays: 8,
@@ -60,6 +68,7 @@ export const ANIMAL_DEFS: Record<AnimalKind, AnimalDef> = {
     label: 'Sanglier',
     meat: 6,
     hides: 1,
+    bones: 1,
     trackDays: 1.8,
     hitChance: 0.8,
     returnDays: 12,

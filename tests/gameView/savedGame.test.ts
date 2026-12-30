@@ -114,7 +114,7 @@ describe('saved game', () => {
     storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 4, colony: { ...colony, valley }, journal: { ...saved.journal, days } }));
     const read = readGame(storage);
     if (read.status !== 'ready') throw new Error(read.status);
-    expect(read.colony.knowledge).toEqual({ work: { wood: 9, stone: 3, hides: 9 }, opened: {} });
+    expect(read.colony.knowledge).toEqual({ work: { wood: 9, stone: 3, hides: 9, bones: 9, bankDays: 0 }, opened: {} });
   });
 
   it('shares the missing health between its causes in a game saved before wounds were kept', () => {
@@ -156,6 +156,24 @@ describe('saved game', () => {
     expect(Math.hypot(moved.x - pile.x, moved.z - pile.z)).toBeGreaterThan(3);
     const sewn = runWorkshops(assignJob(assignJob(withStocks(read.colony, { scrapedHide: 3 }), 'hunting', 0), 'sewing', 1));
     expect(stocksOf(sewn).outfit).toBeGreaterThan(0);
+  });
+
+  it('opens fishing to a game saved before it, with the credit of the beasts already hunted', () => {
+    const { storage, saved } = savedRun();
+    const { fishing: _fishing, ...assignments } = saved.colony.assignments;
+    const colony = {
+      ...saved.colony,
+      assignments,
+      knowledge: { work: { wood: 5, stone: 2, hides: 14 }, opened: { hides: 9 } },
+      valley: { 1: { treesFelled: 0, treesSprouted: 0, treesDied: 0, gameKilled: 24, gameReturned: 0 } },
+      structures: saved.colony.structures.filter(({ id }) => id !== 'post:fishing'),
+    };
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 7, colony }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.knowledge.work).toEqual({ wood: 5, stone: 2, hides: 14, bones: 14, bankDays: expect.closeTo(4) });
+    expect(read.colony.assignments.fishing).toBe(0);
+    expect(read.colony.structures.filter(({ id }) => id === 'post:fishing')).toHaveLength(1);
   });
 
   it('keeps the valley tally in the save', () => {

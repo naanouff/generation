@@ -44,6 +44,7 @@ export function stepHunting(
     const done = next.hunt?.animalId === prey.id ? next.hunt.progress : 0;
     const spent = Math.min(effort, (1 - done) * needed);
     effort -= spent;
+    if (def.atBank) next = countCraft(next, 'bankDays', spent);
     const progress = done + spent / needed;
     next = progress < 1 - 1e-9 ? { ...next, hunt: { animalId: prey.id, progress } } : shoot(next, prey, emit);
   }
@@ -85,7 +86,7 @@ function shoot(colony: Colony, prey: AnimalInstance, emit: (event: DomainEvent) 
   const next = { ...colony, rng: rolled.rng, hunt: null, animals };
   if (!hit) return next;
   const stocked = addStock(addStock(next, 'meat', def.meat), 'hide', def.hides);
-  return countCraft(countInValley(stocked, 'gameKilled'), 'hides', def.hides);
+  return countCraft(countCraft(countInValley(stocked, 'gameKilled'), 'hides', def.hides), 'bones', def.bones);
 }
 
 function trackDaysOf(def: AnimalDef, day: number): number {

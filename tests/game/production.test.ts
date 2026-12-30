@@ -12,7 +12,7 @@ describe('colony production', () => {
   it('loses 3 percent of vegetables a day, keeps dried food, and eats what spoils first', () => {
     const colony = {
       ...withStocks(createSettledColony(1), { vegetable: 10, dried: 10, wood: 25 }),
-      assignments: { gathering: 0, hunting: 0, wood: 0, stone: 0, water: 0, drying: 0, scraping: 0, sewing: 0, building: 0 },
+      assignments: { gathering: 0, hunting: 0, fishing: 0, wood: 0, stone: 0, water: 0, drying: 0, scraping: 0, sewing: 0, building: 0 },
     };
     const afterEat = applyProduction.consumeFood(colony);
     expect(stocksOf(afterEat).vegetable).toBeCloseTo(10 - (4 * 1 + 2 * 0.6), 5);

@@ -2,6 +2,7 @@ import { BALANCE } from '../game/balance';
 import { RESOURCE_DEFS, type ResourceId } from '../game/model/resources';
 
 export const RESOURCE_LABELS: Record<ResourceId, string> = {
+  fish: 'poisson',
   meat: 'viande',
   fruit: 'fruits',
   vegetable: 'légumes',

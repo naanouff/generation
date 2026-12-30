@@ -11,7 +11,7 @@ export type JobsPanel = {
 
 /** Ce qui manque à un atelier où l’on attend. */
 const IDLE_LABELS: Partial<Record<Job, { text: string; tip: string }>> = {
-  drying: { text: 'rien à sécher', tip: 'Viande, fruits et légumes se sèchent. Pas les œufs.' },
+  drying: { text: 'rien à sécher', tip: 'Poisson, viande, fruits et légumes se sèchent. Pas les œufs.' },
   scraping: { text: 'pas de peau brute', tip: 'La chasse en rapporte : lièvre, biche et sanglier.' },
   sewing: { text: 'pas de peau grattée', tip: 'Le grattage en donne, au cadre à peaux.' },
 };
