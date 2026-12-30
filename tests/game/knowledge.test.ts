@@ -8,7 +8,6 @@ import { harvestNode, stepHarvesting } from '../../src/game/systems/harvesting';
 import { stepHunting } from '../../src/game/systems/hunting';
 import { countCraft, knows, openKnowledge } from '../../src/game/systems/knowledge';
 import { estimateJobDailyGain } from '../../src/game/systems/production';
-import { feltTempC } from '../../src/game/systems/thermal';
 
 const with_ = (colony: Colony, id: KnowledgeId): Colony => ({
   ...colony,
@@ -67,14 +66,5 @@ describe('knowledge opened by work', () => {
       expect(stocksOf(stepHarvesting(better, 1))[job]).toBeCloseTo(plain * BALANCE.polishedStoneYield);
       expect(estimateJobDailyGain(better, job)).toBeCloseTo(plain * BALANCE.polishedStoneYield);
     }
-  });
-
-  it('lets hides warm people in the cold, and never overheats them', () => {
-    const colony = createColony(1);
-    const winter = { ...colony, day: 17, hour: 3 };
-    const felt = (at: Colony) => feltTempC(at, at.people[0]!);
-    expect(felt(with_(winter, 'hides'))).toBeCloseTo(felt(winter) + BALANCE.hideWarmthC);
-    const noon = { ...colony, day: 2, hour: 14 };
-    expect(felt(with_(noon, 'hides'))).toBe(felt(noon));
   });
 });

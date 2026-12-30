@@ -230,7 +230,11 @@ function obstaclesFromColony(colony: Colony): CampObstacle[] {
       z: structure.position.z,
       radius: structureDef(structure.kind)!.constructible!.footprintRadius + CAMP_AGENT_RADIUS,
     }));
-  return [...nodes, ...builds];
+  // La réserve de peaux n’a pas de place fixe : une ancienne partie la pose là où il y en a.
+  const hides = colony.structures
+    .filter(({ kind }) => kind === 'hide_pile')
+    .map(({ position }) => ({ ...position, radius: STOCK_PILE_RADIUS.hide_pile + CAMP_AGENT_RADIUS }));
+  return [...nodes, ...builds, ...hides];
 }
 
 function largestConnectedArea(indices: readonly number[], vertexCount: number): number[] {

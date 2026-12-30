@@ -4,10 +4,11 @@ import type { DomainEvent, StockReason, VegetationChange } from '../game/kernel/
 import type { GameCommand } from '../game/kernel/system';
 import { ANIMAL_DEFS } from '../game/model/animals';
 import { resourceNodeDef } from '../game/model/resourceNodes';
-import { FOOD_IDS, rationsIn, RESOURCE_IDS, type ResourceId, type Stocks } from '../game/model/resources';
+import { FOOD_IDS, HIDE_IDS, rationsIn, RESOURCE_IDS, type ResourceId, type Stocks } from '../game/model/resources';
 import { structureDef } from '../game/model/structures';
 import { outdoorTempC } from '../game/systems/climate';
 import { EVENT_DEFS } from '../game/systems/events';
+import { knows } from '../game/systems/knowledge';
 import { deathCause, mainHealthCause } from '../game/systems/needs';
 import { placementTerrain, validateStructurePlacement } from '../game/systems/placement';
 import { feltTempC } from '../game/systems/thermal';
@@ -16,7 +17,7 @@ import { JOB_LABELS } from './jobLabels';
 import { ending } from './ending';
 import { KNOWLEDGE_LABELS } from './knowledgeLabels';
 import { milestoneNews } from './milestoneLabels';
-import { arrivalLine, birthLine, birthMissedLine, CAUSE_LABELS, growthLine } from './peopleLabels';
+import { arrivalLine, birthLine, birthMissedLine, CAUSE_LABELS, clothedLine, growthLine } from './peopleLabels';
 import { RESOURCE_LABELS } from './resourceLabels';
 import { REASON_LABELS } from './stats';
 import { seasonAndYear } from './seasonLabels';
@@ -152,6 +153,7 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
         }
         if (event.type === 'personBorn') add(after, 'info', birthLine(after.people, event.personId));
         if (event.type === 'personArrived') add(after, 'info', arrivalLine(after.people, event.personId));
+        if (event.type === 'personClothed') add(after, 'info', clothedLine(after.people, event.personId));
         if (event.type === 'birthMissed') add(after, 'info', birthMissedLine(after.people, event));
         if (event.type === 'personGrew') add(after, 'info', growthLine(after.people, event.personId, event.age));
         if (event.type === 'knowledgeOpened') {
@@ -360,6 +362,9 @@ function eventLine(
 function buildRefusal(command: Extract<GameCommand, { type: 'build' }>, colony: Colony): string {
   const contract = structureDef(command.kind)?.constructible;
   if (!contract) return 'bâtiment inconnu';
+  if (contract.knowledge && !knows(colony, contract.knowledge)) {
+    return `il faut le savoir ${KNOWLEDGE_LABELS[contract.knowledge].name}`;
+  }
   const stocks = stocksOf(colony);
   const missing = RESOURCE_IDS.filter((id) => (contract.cost[id] ?? 0) > stocks[id] + 1e-9);
   if (missing.length > 0) {
@@ -397,13 +402,27 @@ function dayDetails(tally: DayTally, after: Colony): string[] {
   const people = after.people
     .filter((person) => tally.opening.some((before) => before.id === person.id && before.alive))
     .map((person) => personDay(person, tally));
-  return [...stocks, `garde-manger : ${pantryText(after)}`, ...idleDryer(tally), ...people];
+  return [...stocks, `garde-manger : ${pantryText(after)}`, ...hidesLine(after), ...idleWorkshops(tally), ...people];
 }
 
-/** Une journée au séchoir sans rien à sécher ne se voit pas ailleurs. */
-function idleDryer(tally: DayTally): string[] {
-  const worked = Object.values(tally.jobHours).some((hours) => (hours.drying ?? 0) >= 0.5);
-  return worked && !tally.flows[flowKey('dried', 'workshop')] ? ['séchoir : rien à sécher, les œufs ne se sèchent pas'] : [];
+const IDLE_WORKSHOPS: ReadonlyArray<{ job: Job; makes: ResourceId; text: string }> = [
+  { job: 'drying', makes: 'dried', text: 'séchoir : rien à sécher, les œufs ne se sèchent pas' },
+  { job: 'scraping', makes: 'scrapedHide', text: 'grattage : aucune peau brute, la chasse en rapporte' },
+  { job: 'sewing', makes: 'outfit', text: 'couture : aucune peau grattée, le cadre à peaux en donne' },
+];
+
+/** Une journée d’atelier sans rien à transformer ne se voit pas ailleurs. */
+function idleWorkshops(tally: DayTally): string[] {
+  return IDLE_WORKSHOPS.filter(({ job, makes }) => {
+    const worked = Object.values(tally.jobHours).some((hours) => (hours[job] ?? 0) >= 0.5);
+    return worked && !tally.flows[flowKey(makes, 'workshop')];
+  }).map(({ text }) => text);
+}
+
+function hidesLine(colony: Colony): string[] {
+  const stocks = stocksOf(colony);
+  const kept = HIDE_IDS.filter((id) => stocks[id] >= 0.05).map((id) => `${RESOURCE_LABELS[id]} ${qty(stocks[id])}`);
+  return kept.length > 0 ? [`peaux : ${kept.join(', ')}`] : [];
 }
 
 function pantryText(colony: Colony): string {

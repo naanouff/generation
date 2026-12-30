@@ -45,25 +45,32 @@ export function validateStructurePlacement(
   if (ground.riverDistance(pose.x, pose.z) < RIVER_CLEARANCE + radius) return { ok: false, reason: 'river' };
   if (slopeUnder(ground, pose.x, pose.z, radius) > MAX_SLOPE) return { ok: false, reason: 'slope' };
 
+  const taken = takenGround(colony, pose, radius);
+  if (taken) return { ok: false, reason: taken };
+
+  const door = entrancePoint(pose, radius);
+  if (!ground.onCampBank(door.x, door.z)) return { ok: false, reason: 'door' };
+  if (ground.riverDistance(door.x, door.z) < RIVER_CLEARANCE) return { ok: false, reason: 'door' };
+  return { ok: true };
+}
+
+/** Ce qui occupe déjà le sol à cet endroit, ou null s’il est libre. */
+export function takenGround(colony: Colony, pose: { x: number; z: number }, radius: number): 'overlap' | 'node' | null {
   for (const structure of colony.structures) {
     if (structure.state === 'plot') continue;
     const other = structureDef(structure.kind)?.constructible?.footprintRadius ?? footprintOf(structure.kind);
     if (Math.hypot(pose.x - structure.position.x, pose.z - structure.position.z) < radius + other + AGENT_MARGIN) {
-      return { ok: false, reason: 'overlap' };
+      return 'overlap';
     }
   }
   for (const node of colony.resourceNodes) {
     if (!node.active) continue;
     const other = RESOURCE_NODE_DEFS[node.kind].footprintRadius;
     if (Math.hypot(pose.x - node.position.x, pose.z - node.position.z) < radius + other + AGENT_MARGIN) {
-      return { ok: false, reason: 'node' };
+      return 'node';
     }
   }
-
-  const door = entrancePoint(pose, radius);
-  if (!ground.onCampBank(door.x, door.z)) return { ok: false, reason: 'door' };
-  if (ground.riverDistance(door.x, door.z) < RIVER_CLEARANCE) return { ok: false, reason: 'door' };
-  return { ok: true };
+  return null;
 }
 
 export function entrancePoint(pose: PlacementPose, radius: number): { x: number; z: number } {
@@ -85,7 +92,7 @@ function slopeUnder(ground: PlacementTerrain, x: number, z: number, radius: numb
 }
 
 function footprintOf(kind: string): number {
-  if (kind === 'wood_pile' || kind === 'food_cache' || kind === 'stone_pile' || kind === 'water_jar') return 0.8;
+  if (kind === 'wood_pile' || kind === 'food_cache' || kind === 'stone_pile' || kind === 'hide_pile' || kind === 'water_jar') return 0.8;
   if (kind.endsWith('_post')) return 0.4;
   return 1.2;
 }

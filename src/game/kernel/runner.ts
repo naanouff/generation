@@ -21,6 +21,7 @@ import { refreshSeasonalNodes, regrowNodes, stepHarvesting } from '../systems/ha
 import { returnAnimals, stepHunting } from '../systems/hunting';
 import { announceDueEvents, applyEventChoice, openYear, pendingDilemma } from '../systems/events';
 import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../systems/needs';
+import { wearOutfits } from '../systems/clothing';
 import { openKnowledge } from '../systems/knowledge';
 import { announceMilestone } from '../systems/milestone';
 import { growVegetation } from '../systems/vegetation';
@@ -210,6 +211,7 @@ function finishDay(colony: Colony, emit: Emit = () => undefined): Colony {
   const modifiers = resolveModifiers(colony);
   let next = syncJobs(colony);
   next = moveStocks(next, (current) => runWorkshops(carryRiverWater(current)), 'workshop', emit);
+  next = moveStocks(next, (current) => wearOutfits(current, emit), 'wear', emit);
   let fireLit = false;
   next = moveStocks(
     next,

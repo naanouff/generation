@@ -42,6 +42,7 @@ export type Person = {
   hunger: number;
   thirst: number;
   cold: number;
+  /** Ce que sa tenue ajoute quand il fait froid. Zéro : il n’en porte pas. */
   clothingWarmthC: number;
   alive: boolean;
   /** Le jour de sa mort, ou null s’il vit, ou si une ancienne partie ne l’a pas noté. */

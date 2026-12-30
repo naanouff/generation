@@ -56,6 +56,7 @@ export function inspectLines(view: InspectView): string[] {
       `${ageLabel(view)} · ${job}`,
       `Faim ${Math.round(view.hunger)} · Soif ${Math.round(view.thirst)} · Froid ${Math.round(view.cold)} · Santé ${Math.round(view.health)}`,
       `Ressenti ${Math.round(view.feltTempC)} °C`,
+      ...(view.outfitWarmthC > 0 ? [`Porte une tenue de peau : ${view.outfitWarmthC} °C de plus au froid`] : []),
       ...view.family,
     ];
   }
@@ -82,7 +83,7 @@ export function inspectLines(view: InspectView): string[] {
 }
 
 function animalLines(view: Extract<InspectView, { kind: 'animal' }>): string[] {
-  const lines = [GAIT_LABELS[view.gait], `Donne ${view.meat} de viande`];
+  const lines = [GAIT_LABELS[view.gait], `Donne ${view.meat} de viande${view.hides > 0 ? ' et une peau' : ''}`];
   if (view.gait === 'down') return lines;
   if (view.trackedShare !== null) lines.push(`Suivi par la chasse, approche ${Math.round(view.trackedShare * 100)} %`);
   if (view.escapes > 0) lines.push(`A fui ${view.escapes} fois`);

@@ -55,6 +55,7 @@ const TIER_512 = [
   'animal-aurochs.glb',
   'animal-vache.glb',
   'r8-o1-outils.glb',
+  'r8-s11-cadre-peaux.glb',
 ] as const;
 
 const RUNTIME_MODELS = [...TIER_1024, ...TIER_512];

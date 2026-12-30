@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { withStocks, type Colony } from '../../src/game/colony';
+import { BALANCE } from '../../src/game/balance';
+import { assignJob, stocksOf, withStocks, type Colony } from '../../src/game/colony';
 import { openColony, dispatchCommand, stepGame, type GameCommand } from '../../src/game/kernel/runner';
+import { CAMP_POINTS } from '../../src/game/model/campPreset';
+import { runWorkshops } from '../../src/game/systems/production';
 import { createJournal, journalText, type Journal } from '../../src/gameView/journal';
 import {
   eraseGame,
@@ -12,8 +15,12 @@ import {
   writeGame,
 } from '../../src/gameView/savedGame';
 
-/** Une ancienne partie ne connaît que le total perdu : ses blessures sont approchées. */
-const withoutWounds = (colony: Colony) => ({ ...colony, people: colony.people.map(({ wounds: _wounds, ...person }) => person) });
+/** Une ancienne partie ne connaît ni les blessures ni la réserve de peaux : elles sont approchées. */
+const withoutWounds = (colony: Colony) => ({
+  ...colony,
+  people: colony.people.map(({ wounds: _wounds, ...person }) => person),
+  structures: colony.structures.filter(({ kind }) => kind !== 'hide_pile'),
+});
 
 describe('saved game', () => {
   it('steps to the same state as a run that was never closed', () => {
@@ -121,6 +128,34 @@ describe('saved game', () => {
     const read = readGame(storage);
     if (read.status !== 'ready') throw new Error(read.status);
     expect(read.colony.people[0]!.wounds).toEqual({ hunger: 30, thirst: 10, cold: 0, heat: 0 });
+  });
+
+  it.each([
+    ['clothes everyone who was already warm, and keeps the hides left', { hides: 5 }, BALANCE.outfitWarmthC, 14 - 2 * BALANCE.hidesPerOutfit],
+    ['keeps the hides counted so far as real ones', {}, 0, 14],
+  ])('%s, in a game saved before outfits', (_name, opened, warmth, hides) => {
+    const { storage, saved } = savedRun();
+    const { scraping: _scraping, sewing: _sewing, ...assignments } = saved.colony.assignments;
+    const pile = CAMP_POINTS.hideStock;
+    const colony = {
+      ...saved.colony,
+      assignments,
+      knowledge: { work: { wood: 0, stone: 0, hides: 14 }, opened },
+      structures: [
+        ...saved.colony.structures.filter(({ id }) => !['storage:hides', 'post:scraping', 'post:sewing'].includes(id)),
+        { id: 'hut:0', kind: 'hut', position: pile, yaw: 0, state: 'standing' },
+      ],
+    };
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 6, colony }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.people.map(({ clothingWarmthC }) => clothingWarmthC)).toEqual([warmth, warmth]);
+    expect(stocksOf(read.colony).hide).toBe(hides);
+    expect(read.colony.assignments).toMatchObject({ scraping: 0, sewing: 0 });
+    const moved = read.colony.structures.find(({ kind }) => kind === 'hide_pile')!.position;
+    expect(Math.hypot(moved.x - pile.x, moved.z - pile.z)).toBeGreaterThan(3);
+    const sewn = runWorkshops(assignJob(assignJob(withStocks(read.colony, { scrapedHide: 3 }), 'hunting', 0), 'sewing', 1));
+    expect(stocksOf(sewn).outfit).toBeGreaterThan(0);
   });
 
   it('keeps the valley tally in the save', () => {

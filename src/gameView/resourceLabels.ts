@@ -10,6 +10,9 @@ export const RESOURCE_LABELS: Record<ResourceId, string> = {
   wood: 'bois',
   stone: 'pierre',
   water: 'eau',
+  hide: 'peaux brutes',
+  scrapedHide: 'peaux grattées',
+  outfit: 'tenues',
 };
 
 /** Ce qu’une unité mangée retire à la faim. */

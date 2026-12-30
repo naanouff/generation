@@ -82,14 +82,11 @@ describe('inhabitant stats after a day', () => {
   });
 
   it('drops health when felt temperature stays above 37', () => {
-    const mild = tickGame(createSettledGame(4), GAME_DAY_SECONDS / 2);
-    const hot = tickGame(
-      {
-        ...createSettledGame(4),
-        people: createSettledGame(4).people.map((person) => ({ ...person, clothingWarmthC: 20 })),
-      },
-      GAME_DAY_SECONDS / 2
-    );
+    const autumn = { ...createSettledGame(4), day: 7 };
+    const fire = autumn.structures.find(({ kind }) => kind === 'campfire')!;
+    const fires = [1, 2].map((serial) => ({ ...fire, id: `campfire:${serial}` }));
+    const mild = tickGame(autumn, GAME_DAY_SECONDS / 2);
+    const hot = tickGame({ ...autumn, structures: [...autumn.structures, ...fires] }, GAME_DAY_SECONDS / 2);
 
     expect(hot.people[0]!.health).toBeLessThan(mild.people[0]!.health);
   });

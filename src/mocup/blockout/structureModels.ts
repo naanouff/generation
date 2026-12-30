@@ -17,6 +17,7 @@ const STRUCTURE_MODELS: Record<string, StructureModel> = {
   campfire: { id: 'r8-f1', url: '/models/r8-f1-foyer.glb', height: 0.48, sink: PROP_GROUND_SINK, surface: 'sheltered', grassFreeRadius: 0.75 },
   well: { id: 'r8-s9', url: '/models/r8-s9-puits.glb', height: 2.2, sink: PROP_GROUND_SINK, grassFreeRadius: 0.62 },
   dryer: { id: 'r8-s5', url: '/models/r8-s5-sechoir.glb', height: 1.6, sink: PROP_GROUND_SINK, grassFreeRadius: 0.6 },
+  hide_frame: { id: 'r8-s11', url: '/models/r8-s11-cadre-peaux.glb', height: 1.7, sink: PROP_GROUND_SINK, grassFreeRadius: 0.8 },
   warehouse: { id: 'r8-s8', url: '/models/r8-s8-entrepot.glb', height: 2.8, sink: PROP_GROUND_SINK, grassFreeRadius: 2.1 },
 };
 

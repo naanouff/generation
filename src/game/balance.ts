@@ -149,7 +149,13 @@ export const BALANCE = {
   polishedStoneStone: 20,
   polishedStoneYield: 1.25,
   hidesKept: 12,
-  hideWarmthC: 5,
+  hidePileCapacity: 30,
+  hideFrameWood: 8,
+  hideFramePoints: 2,
+  hidesScrapedPerDay: 3,
+  hidesPerOutfit: 3,
+  outfitsSewnPerDay: 0.5,
+  outfitWarmthC: 8,
 } as const;
 
 export const STARTING_PEOPLE = [

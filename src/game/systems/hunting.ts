@@ -84,7 +84,8 @@ function shoot(colony: Colony, prey: AnimalInstance, emit: (event: DomainEvent) 
   emit({ type: 'huntEnded', animal: prey.kind, hit, meat: hit ? def.meat : 0, day, hour });
   const next = { ...colony, rng: rolled.rng, hunt: null, animals };
   if (!hit) return next;
-  return countCraft(countInValley(addStock(next, 'meat', def.meat), 'gameKilled'), 'hides', def.hides);
+  const stocked = addStock(addStock(next, 'meat', def.meat), 'hide', def.hides);
+  return countCraft(countInValley(stocked, 'gameKilled'), 'hides', def.hides);
 }
 
 function trackDaysOf(def: AnimalDef, day: number): number {

@@ -28,6 +28,8 @@ export function workClipFor(input: {
       return input.onSite ? 'Attack' : null;
     case 'water':
     case 'drying':
+    case 'scraping':
+    case 'sewing':
       return PICK_UP_CLIP;
     case 'gathering':
       if (!input.nodeKind) return null;

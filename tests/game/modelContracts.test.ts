@@ -82,11 +82,14 @@ describe('game data model contracts', () => {
       'post:stone',
       'post:water',
       'post:drying',
+      'post:scraping',
+      'post:sewing',
       'post:building',
       'storage:wood',
       'storage:food',
       'storage:stone',
       'storage:water',
+      'storage:hides',
     ]);
     expect(structures.find((structure) => structure.id === 'dryer')).toBeUndefined();
     expect(structures.find((structure) => structure.id === 'storage:wood')?.stored?.wood).toBe(

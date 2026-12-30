@@ -28,6 +28,9 @@ COLORS = {
     "bone": (0.93, 0.89, 0.78),
     "dried": (0.40, 0.17, 0.10),
     "straw": (0.78, 0.60, 0.33),
+    "fur": (0.42, 0.27, 0.16),
+    "scraped": (0.80, 0.66, 0.48),
+    "sewn": (0.62, 0.43, 0.26),
 }
 
 
@@ -164,6 +167,15 @@ def egg():
     return painted("egg", [capsule((0, 0.055, 0), (0, 0.078, 0), 0.052, 0.04)], 0.014)
 
 
+def folded(color, tie=None):
+    """A hide folded flat, eight centimetres thick."""
+    slab = [capsule((-0.13, 0.04, z), (0.13, 0.04, z), 0.125, 0.125, (1, 0.32, 1)) for z in (-0.09, 0.09)]
+    parts = [painted(color, slab, 0.045, 0.02)]
+    if tie:
+        parts.append(painted(tie, [capsule((0, 0.048, -0.2), (0, 0.048, 0.2), 0.036, 0.036, (1, 0.95, 1))], 0.022))
+    return join(parts)
+
+
 def main():
     atlas = Image.new("RGB", (ATLAS, ATLAS))
     pile, log_skin = read_model("r8-s2-tas-buches.glb")
@@ -199,6 +211,9 @@ def main():
             Piece("egg", egg(), 1, None),
             Piece("meat", haunch(), 1, None),
             Piece("dried", strips(), 1, None),
+            Piece("hide", folded("fur"), 1, None),
+            Piece("scrapedHide", folded("scraped"), 1, None),
+            Piece("outfit", folded("sewn", "straw"), 1, None),
         ],
         atlas,
         "scripts/build-stock-models.py",

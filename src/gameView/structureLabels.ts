@@ -5,6 +5,7 @@ const STRUCTURE_LABELS: Record<string, StructureLabel> = {
   campfire: { name: 'Feu de camp', icon: 'flame-kindling', height: 0.9 },
   well: { name: 'Puits', icon: 'droplets', height: 2.4 },
   dryer: { name: 'Séchoir', icon: 'wind', height: 2 },
+  hide_frame: { name: 'Cadre à peaux', icon: 'layers', height: 2 },
   warehouse: { name: 'Entrepôt', icon: 'warehouse', height: 3.1 },
 };
 

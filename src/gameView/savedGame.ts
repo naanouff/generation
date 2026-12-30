@@ -1,16 +1,19 @@
 import { BALANCE } from '../game/balance';
-import { createColony, type Colony, type Person } from '../game/colony';
+import { addStock, createColony, type Colony, type Person } from '../game/colony';
 import { ANIMAL_DEFS } from '../game/model/animals';
 import { startingKnowledge } from '../game/model/knowledge';
 import { RESOURCE_NODE_DEFS } from '../game/model/resourceNodes';
 import { structureDef } from '../game/model/structures';
 import { woundsFor } from '../game/systems/needs';
+import { takenGround } from '../game/systems/placement';
 import { EMPTY_VALLEY_YEAR } from '../game/systems/valleyTally';
 import type { Journal, JournalState } from './journal';
 
 /** À augmenter dès qu’une partie d’hier ne se lirait plus telle quelle. */
-export const SAVE_FORMAT = 6;
+export const SAVE_FORMAT = 7;
 export const SAVE_KEY = 'tison.save';
+
+const HIDE_PILE_RADIUS = 0.8;
 
 type SaveStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -69,7 +72,42 @@ export function hasBegun(colony: Colony, journal: Journal): boolean {
 }
 
 function upgraded(saved: unknown): unknown {
-  return withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved)))));
+  return withHides(withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved))))));
+}
+
+/**
+ * Format 6 : les peaux n’étaient qu’un compte, et le savoir Peaux couvrait tout le monde.
+ * Chacun garde sa chaleur en portant une tenue ; les peaux qui restent vont dans leur réserve.
+ */
+function withHides(saved: unknown): unknown {
+  if (!isRecord(saved) || saved.format !== 6 || !isRecord(saved.colony)) return saved;
+  const colony = saved.colony as Colony;
+  const model = createColony(colony.seed);
+  const clothed = colony.knowledge.opened.hides !== undefined;
+  const people = colony.people.map((person) => (clothed && person.alive ? { ...person, clothingWarmthC: BALANCE.outfitWarmthC } : person));
+  const worn = clothed ? people.filter(({ alive }) => alive).length * BALANCE.hidesPerOutfit : 0;
+  const missing = model.structures
+    .filter(({ id }) => !colony.structures.some((structure) => structure.id === id))
+    .map((structure) => (structure.kind === 'hide_pile' ? { ...structure, position: freeSpotNear(colony, structure.position) } : structure));
+  const upgradedColony: Colony = {
+    ...colony,
+    people,
+    structures: [...colony.structures, ...missing],
+    assignments: { ...model.assignments, ...colony.assignments },
+  };
+  return { ...saved, format: 7, colony: addStock(upgradedColony, 'hide', colony.knowledge.work.hides - worn) };
+}
+
+/** Le premier endroit libre en s’écartant du point voulu : le joueur a pu bâtir dessus. */
+function freeSpotNear(colony: Colony, wanted: { x: number; z: number }): { x: number; z: number } {
+  for (let radius = 0; radius <= 10; radius += 0.5) {
+    for (let step = 0; step < 16; step += 1) {
+      const angle = (step / 16) * Math.PI * 2;
+      const spot = { x: wanted.x + Math.cos(angle) * radius, z: wanted.z + Math.sin(angle) * radius };
+      if (!takenGround(colony, spot, HIDE_PILE_RADIUS)) return spot;
+    }
+  }
+  return wanted;
 }
 
 /** Format 5 : seul le total perdu depuis le début était gardé. Il répartit la santé qui manque. */

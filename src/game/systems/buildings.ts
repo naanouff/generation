@@ -21,6 +21,7 @@ import {
   structureDef,
   type StructureArchetype,
 } from '../model/structures';
+import { knows } from './knowledge';
 import { placementTerrain, validateStructurePlacement } from './placement';
 
 export type BuildingDef = {
@@ -58,7 +59,8 @@ export function contributeBuildingModifiers(colony: Colony): PartialColonyModifi
 export function canStartConstruction(colony: Colony, kind: string): boolean {
   const def = structureDef(kind);
   if (!def || !isConstructibleArchetype(def) || colony.outcome !== 'playing') return false;
-  const { maxCount } = def.constructible;
+  const { maxCount, knowledge } = def.constructible;
+  if (knowledge && !knows(colony, knowledge)) return false;
   if (maxCount !== null && colony.structures.filter((structure) => structure.kind === kind).length >= maxCount) {
     return false;
   }

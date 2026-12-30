@@ -14,6 +14,8 @@ const JOB_COLORS: Record<Job, readonly [number, number, number]> = {
   stone: [0.55, 0.52, 0.48],
   water: [0.24, 0.66, 0.86],
   drying: [0.92, 0.78, 0.22],
+  scraping: [0.72, 0.46, 0.26],
+  sewing: [0.82, 0.62, 0.7],
   building: [0.28, 0.55, 0.95],
 };
 

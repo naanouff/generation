@@ -31,9 +31,3 @@ export function openKnowledge(colony: Colony, emit: EventSink['emit'] = () => un
 export function toolYield(colony: Colony): number {
   return knows(colony, 'polishedStone') ? BALANCE.polishedStoneYield : 1;
 }
-
-/** Une peau se met quand il fait froid et se retire dès que l’on est bien. */
-export function withHideWarmth(colony: Colony, tempC: number): number {
-  if (!knows(colony, 'hides') || tempC >= BALANCE.comfortTempC) return tempC;
-  return Math.min(BALANCE.comfortTempC, tempC + BALANCE.hideWarmthC);
-}

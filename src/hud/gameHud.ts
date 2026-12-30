@@ -1,6 +1,6 @@
 import type { GameCommand } from '../game/step';
 import type { Colony } from '../game/colony';
-import { FOOD_IDS, RESOURCE_DEFS, RESOURCE_IDS } from '../game/model/resources';
+import { FOOD_IDS, HIDE_IDS, RESOURCE_IDS, type ResourceId } from '../game/model/resources';
 import { ageLabel } from '../gameView/peopleLabels';
 import { JOB_ICONS, JOB_LABELS } from '../gameView/jobLabels';
 import { foodTip } from '../gameView/resourceLabels';
@@ -40,6 +40,9 @@ const SEASON_ICONS = {
 const CHOICE_ICONS: Record<string, string> = { ration: 'wheat', hold: 'flame', welcome: 'users', leave: 'footprints' };
 const DILEMMA_ICONS: Record<string, string> = { coldSnap: 'snowflake', visitors: 'users' };
 
+/** Ces réserves partagent leur place : leur part ne se compare pas à une capacité. */
+const SHARED_STORES: ReadonlySet<ResourceId> = new Set([...FOOD_IDS, ...HIDE_IDS]);
+
 /** Past the middle of a gauge, a need starts to cost work or health. */
 const ALERT_LEVEL = 50;
 
@@ -59,6 +62,7 @@ export function mountGameHud(
   const hour = required<HTMLElement>('#hud-hour-label');
   const temp = required<HTMLElement>('#hud-temp-label');
   const stocks = new Map(RESOURCE_IDS.map((id) => [id, required<HTMLElement>(`#hud-${id}`)]));
+  const hides = required<HTMLElement>('#hud-hides');
   const pantry = required<HTMLElement>('#hud-pantry');
   for (const id of FOOD_IDS) stocks.get(id)!.parentElement!.setAttribute('data-tip', foodTip(id));
   const jobs = mountJobsPanel(onCommand);
@@ -154,14 +158,16 @@ export function mountGameHud(
       });
       temp.parentElement?.setAttribute('data-tip', `Dehors ${Math.round(view.outdoorTempC)} °C`);
       for (const [id, node] of stocks) {
-        const food = RESOURCE_DEFS[id].category === 'food';
-        const label = food
+        const label = SHARED_STORES.has(id)
           ? formatQty(view.stocks[id])
           : `${formatQty(view.stocks[id])} / ${formatQty(view.capacities[id])}`;
         setText(node, label, lastStocks.get(id) ?? '', (value) => {
           lastStocks.set(id, value);
         });
       }
+
+      const hidesTold = HIDE_IDS.some((id) => view.stocks[id] > 0);
+      if (hides.hidden === hidesTold) hides.hidden = !hidesTold;
 
       const pantryLabel = `${formatQty(view.pantry.units)} / ${formatQty(view.pantry.capacity)}`;
       setText(pantry, pantryLabel, lastPantry, (value) => {
@@ -189,7 +195,7 @@ export function mountGameHud(
       const peopleKey = view.people
         .map((person) =>
           person.alive
-            ? `${person.id}:${person.age}:${Math.round(person.hunger)}:${Math.round(person.thirst)}:${Math.round(person.cold)}:${Math.round(person.health)}:${Math.round(person.feltTempC)}:${person.job}`
+            ? `${person.id}:${person.age}:${Math.round(person.hunger)}:${Math.round(person.thirst)}:${Math.round(person.cold)}:${Math.round(person.health)}:${Math.round(person.feltTempC)}:${person.job}:${person.clothed}`
             : `${person.id}:dead`
         )
         .join('|');
@@ -276,7 +282,8 @@ function personRow(person: HudView['people'][number]): HTMLElement {
   row.dataset.tip = `${person.name} · ${ageLabel(person)} · ${job}`;
   row.innerHTML = `
     <div class="flex items-center justify-between gap-2">
-      <span class="font-medium">${person.name}</span>
+      <span class="flex-1 font-medium">${person.name}</span>
+      ${person.clothed ? `<span class="inline-flex" data-tip="Porte une tenue de peau"><span class="sr-only">Porte une tenue de peau</span>${iconMarkup('shirt', 'size-3.5')}</span>` : ''}
       <span class="inline-flex items-center gap-1" data-tip="${job}">
         ${iconMarkup(person.job ? JOB_ICONS[person.job] : 'house')}
       </span>

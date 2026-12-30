@@ -40,7 +40,7 @@ export function assignedYield(colony: Colony, job: Colony['people'][number]['job
 export function estimateJobDailyGain(colony: Colony, job: Job): number {
   const modifiers = resolveModifiers(colony);
   if (modifiers.blockedJobs.has(job)) return 0;
-  if (job === 'drying' && !modifiers.unlockedJobs.has('drying')) return 0;
+  if (!modifiers.unlockedJobs.has(job)) return 0;
   const yieldSum = assignedYield(colony, job);
   const season = seasonForDay(colony.day);
   if (job === 'gathering') return gatheringYield(season) * yieldSum;
@@ -62,6 +62,11 @@ export function estimateJobDailyGain(colony: Colony, job: Job): number {
   }
   if (job === 'water') {
     return (workshopRecipe(colony, job)?.outputs?.water ?? BALANCE.riverWater) * yieldSum;
+  }
+  const recipe = workshopRecipe(colony, job);
+  if (recipe) {
+    const runs = runsOf(colony, recipe, yieldSum);
+    return amountsOf(recipe.outputs).reduce((sum, [, amount]) => sum + amount * runs, 0);
   }
   return yieldSum;
 }
@@ -89,17 +94,21 @@ export function carryRiverWater(colony: Colony): Colony {
 }
 
 function runRecipe(colony: Colony, recipe: WorkshopRecipe, yieldSum: number): Colony {
-  const stocks = stocksOf(colony);
-  const inputs = amountsOf(recipe.inputs);
-  const runs = inputs.reduce(
-    (limit, [resource, amount]) => Math.min(limit, stocks[resource] / amount),
-    yieldSum
-  );
+  const runs = runsOf(colony, recipe, yieldSum);
   let next = colony;
-  for (const [resource, amount] of inputs) next = takeStock(next, resource, amount * runs);
+  for (const [resource, amount] of amountsOf(recipe.inputs)) next = takeStock(next, resource, amount * runs);
   for (const [resource, amount] of amountsOf(recipe.outputs)) next = addStock(next, resource, amount * runs);
   if (recipe.preserve) next = preserveFood(next, recipe.preserve, runs);
   return next;
+}
+
+/** Les journées de travail que les réserves permettent. */
+function runsOf(colony: Colony, recipe: WorkshopRecipe, yieldSum: number): number {
+  const stocks = stocksOf(colony);
+  return amountsOf(recipe.inputs).reduce(
+    (limit, [resource, amount]) => Math.min(limit, stocks[resource] / amount),
+    yieldSum
+  );
 }
 
 function preserveFood(

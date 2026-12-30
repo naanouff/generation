@@ -1,4 +1,4 @@
-import { FOOD_IDS, type ResourceAmounts, type ResourceId } from '../../game/model/resources';
+import { FOOD_IDS, HIDE_IDS, type ResourceAmounts, type ResourceId } from '../../game/model/resources';
 
 /** Les pièces du modèle des réserves. Chaque aliment porte le nom de sa ressource. */
 export const STOCK_PIECES = [
@@ -11,6 +11,9 @@ export const STOCK_PIECES = [
   'egg',
   'meat',
   'dried',
+  'hide',
+  'scrapedHide',
+  'outfit',
 ] as const;
 
 export type StockPiece = (typeof STOCK_PIECES)[number];
@@ -18,7 +21,7 @@ export type StockPiece = (typeof STOCK_PIECES)[number];
 /** Une pièce posée, en mètres autour du centre de la réserve. */
 export type StockPlace = { piece: StockPiece; x: number; y: number; z: number; yaw: number };
 
-export type StockPileKind = 'wood_pile' | 'stone_pile' | 'water_jar' | 'food_cache';
+export type StockPileKind = 'wood_pile' | 'stone_pile' | 'water_jar' | 'food_cache' | 'hide_pile';
 
 /** Rayon au sol d’une réserve pleine : on la contourne, et l’herbe n’y pousse pas. */
 export const STOCK_PILE_RADIUS: Record<StockPileKind, number> = {
@@ -26,6 +29,7 @@ export const STOCK_PILE_RADIUS: Record<StockPileKind, number> = {
   stone_pile: 0.75,
   water_jar: 0.6,
   food_cache: 0.75,
+  hide_pile: 0.75,
 };
 
 export const WATER_PER_JAR = 2;
@@ -36,6 +40,10 @@ const LOG_RISE = 0.172;
 const STONE_SPACING = { x: 0.28, z: 0.35, y: 0.195 };
 const JAR_SPACING = 0.4;
 const BASKET_SPACING = 0.6;
+const HIDE_SPACING = 0.54;
+const HIDE_RISE = 0.08;
+const HIDES_PER_STACK = 10;
+const HIDE_STACK_SPACING = 0.44;
 /** Hauteur où repose un aliment dans son panier : les petits s’entassent jusqu’au bord. */
 const REST_HEIGHT: Partial<Record<ResourceId, number>> = { vegetable: 0.09, fruit: 0.22, egg: 0.25, meat: 0.15, dried: 0.12 };
 
@@ -48,6 +56,7 @@ export function stockLayout(kind: StockPileKind, stored: Partial<ResourceAmounts
   if (kind === 'wood_pile') return logPile(whole(stored.wood));
   if (kind === 'stone_pile') return stonePile(whole(stored.stone));
   if (kind === 'water_jar') return jars(Math.ceil(whole(stored.water) / WATER_PER_JAR));
+  if (kind === 'hide_pile') return hidePiles(stored);
   return baskets(stored);
 }
 
@@ -106,6 +115,19 @@ function jars(count: number): StockPlace[] {
     z,
     yaw: varied(index, 3) * Math.PI * 2,
   }));
+}
+
+/** Une pile par étape, côte à côte : brutes, grattées, tenues. Une haute pile en ouvre une autre derrière. */
+function hidePiles(stored: Partial<ResourceAmounts>): StockPlace[] {
+  return HIDE_IDS.flatMap((piece, pile) =>
+    Array.from({ length: whole(stored[piece]) }, (_, level) => ({
+      piece,
+      x: (pile - 1) * HIDE_SPACING,
+      y: (level % HIDES_PER_STACK) * HIDE_RISE,
+      z: (Math.floor(level / HIDES_PER_STACK) - 1) * HIDE_STACK_SPACING + (varied(level, pile) - 0.5) * 0.06,
+      yaw: (varied(pile, level) - 0.5) * 0.5,
+    }))
+  );
 }
 
 /** Un aliment, un panier : chacun garde les siens, et un panier plein en ouvre un autre. */

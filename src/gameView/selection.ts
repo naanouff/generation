@@ -41,6 +41,8 @@ export type InspectView =
       cold: number;
       health: number;
       feltTempC: number;
+      /** Ce que sa tenue ajoute au froid, ou 0 s’il n’en porte pas. */
+      outfitWarmthC: number;
       job: Job | null;
       activity: string;
       openPost: Job | null;
@@ -52,6 +54,7 @@ export type InspectView =
       label: string;
       gait: AnimalPose['gait'];
       meat: number;
+      hides: number;
       escapes: number;
       /** Avancement de la piste, de 0 à 1, si les chasseurs suivent cette bête. */
       trackedShare: number | null;
@@ -185,6 +188,7 @@ function inspectAgent(colony: Colony, id: string): InspectView | null {
     cold: person.cold,
     health: person.health,
     feltTempC: feltTempC(colony, person),
+    outfitWarmthC: person.clothingWarmthC,
     job: person.job,
     activity: view?.activity ?? 'idle',
     openPost: person.job,
@@ -196,13 +200,14 @@ function inspectAnimal(colony: Colony, id: string): InspectView | null {
   const animal = colony.animals.find((entry) => entry.id === id);
   const pose = animal && animalPose(colony, animal);
   if (!animal || !pose) return null;
-  const { label, meat } = ANIMAL_DEFS[animal.kind];
+  const { label, meat, hides } = ANIMAL_DEFS[animal.kind];
   return {
     kind: 'animal',
     id,
     label,
     gait: pose.gait,
     meat,
+    hides,
     escapes: animal.escapes,
     trackedShare: colony.hunt?.animalId === id ? colony.hunt.progress : null,
   };

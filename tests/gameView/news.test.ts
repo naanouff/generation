@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { firstDayOfYear } from '../../src/game/clock';
+import { BALANCE } from '../../src/game/balance';
 import { createColony, withStandingHuts, withStocks, type Colony } from '../../src/game/colony';
 import type { DomainEvent } from '../../src/game/kernel/events';
 import { turnOfYear } from '../../src/game/systems/lineage';
@@ -30,7 +31,7 @@ describe('news of the camp', () => {
   it('tells what an opened knowledge brings', () => {
     const [news] = newsOf(createColony(1), [{ type: 'knowledgeOpened', id: 'hides', day: 4 }], []);
     expect(news!.title).toBe('Savoir ouvert : Peaux');
-    expect(news!.lines.join(' ')).toContain('5 °C');
+    expect(news!.lines.join(' ')).toContain(`${BALANCE.outfitWarmthC} °C`);
   });
 
   it('counts the years held, and names the child born', () => {

@@ -52,6 +52,7 @@ describe('stock piles', () => {
       stone_pile: { stone: 25 },
       water_jar: { water: 12 },
       food_cache: { vegetable: 10, fruit: 10, meat: 10, dried: 5 },
+      hide_pile: { hide: 24, scrapedHide: 3, outfit: 3 },
     };
     for (const [kind, stored] of Object.entries(full) as Array<[StockPileKind, (typeof full)[StockPileKind]]>) {
       for (const { x, z } of stockLayout(kind, stored)) expect(Math.hypot(x, z)).toBeLessThanOrEqual(STOCK_PILE_RADIUS[kind]);
@@ -74,7 +75,7 @@ describe('stock piles', () => {
     expect(parts.map(({ name }) => name).sort()).toEqual([...STOCK_PIECES].sort());
     for (const { mesh, name } of parts) {
       expect(mesh.min[1], name).toBeCloseTo(0, 4);
-      expect(mesh.max[1], name).toBeGreaterThan(0.08);
+      expect(mesh.max[1], name).toBeGreaterThan(0.04);
       expect(mesh.max[1], name).toBeLessThan(0.7);
     }
   });

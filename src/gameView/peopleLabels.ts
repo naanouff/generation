@@ -36,6 +36,11 @@ export function parentsLabel(people: readonly Person[], person: Person): string 
 }
 
 /** « Naissance : Runa, fille d’Awa et de Tor ». */
+export function clothedLine(people: readonly Person[], id: string): string {
+  const { name } = people.find((person) => person.id === id)!;
+  return `${name} porte une tenue de peau`;
+}
+
 export function birthLine(people: readonly Person[], id: string): string {
   const child = people.find((person) => person.id === id)!;
   return `Naissance : ${child.name}, ${parentsLabel(people, child)}`;

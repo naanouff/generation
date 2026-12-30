@@ -1,7 +1,8 @@
 import { BALANCE } from '../balance';
 import type { Season } from '../clock';
 import type { Job } from './inhabitants';
-import { FOOD_IDS, type ResourceAmounts, type ResourceId } from './resources';
+import type { KnowledgeId } from './knowledge';
+import { FOOD_IDS, HIDE_IDS, type ResourceAmounts, type ResourceId } from './resources';
 
 export type WorldPoint = { x: number; z: number };
 export type StructureState = 'plot' | 'site' | 'standing';
@@ -11,6 +12,8 @@ export interface ConstructibleContract {
   readonly buildPoints: number;
   readonly maxCount: number | null;
   readonly footprintRadius: number;
+  /** Le savoir sans lequel personne ne sait le bâtir. */
+  readonly knowledge?: KnowledgeId;
 }
 
 export interface HousingContract {
@@ -38,6 +41,8 @@ export interface WorkshopContract {
   readonly job: Job;
   readonly workerSlots: number | null;
   readonly requiresStanding: boolean;
+  /** Le savoir qui ouvre un poste sans ouvrage. */
+  readonly knowledge?: KnowledgeId;
   readonly recipe?: WorkshopRecipe;
 }
 
@@ -129,6 +134,25 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
       },
     },
   },
+  hide_frame: {
+    kind: 'hide_frame',
+    constructible: {
+      cost: { wood: BALANCE.hideFrameWood },
+      buildPoints: BALANCE.hideFramePoints,
+      maxCount: 1,
+      footprintRadius: 1.2,
+      knowledge: 'hides',
+    },
+    workshop: {
+      job: 'scraping',
+      workerSlots: null,
+      requiresStanding: true,
+      recipe: {
+        inputs: { hide: BALANCE.hidesScrapedPerDay },
+        outputs: { scrapedHide: BALANCE.hidesScrapedPerDay },
+      },
+    },
+  },
   warehouse: {
     kind: 'warehouse',
     constructible: {
@@ -169,6 +193,20 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
   stone_post: workshopPost('stone_post', 'stone'),
   water_post: workshopPost('water_post', 'water'),
   drying_post: workshopPost('drying_post', 'drying'),
+  scraping_post: workshopPost('scraping_post', 'scraping'),
+  sewing_post: {
+    kind: 'sewing_post',
+    workshop: {
+      job: 'sewing',
+      workerSlots: null,
+      requiresStanding: false,
+      knowledge: 'hides',
+      recipe: {
+        inputs: { scrapedHide: BALANCE.hidesPerOutfit * BALANCE.outfitsSewnPerDay },
+        outputs: { outfit: BALANCE.outfitsSewnPerDay },
+      },
+    },
+  },
   building_post: workshopPost('building_post', 'building'),
   wood_pile: {
     kind: 'wood_pile',
@@ -191,6 +229,14 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
     storage: {
       acceptedResources: ['water'],
       capacity: BALANCE.waterJarCapacity,
+      spoilFactor: 1,
+    },
+  },
+  hide_pile: {
+    kind: 'hide_pile',
+    storage: {
+      acceptedResources: HIDE_IDS,
+      capacity: BALANCE.hidePileCapacity,
       spoilFactor: 1,
     },
   },

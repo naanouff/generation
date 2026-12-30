@@ -13,7 +13,7 @@ import {
 import { CAMP_POINTS } from '../model/campPreset';
 import { structureDef } from '../model/structures';
 import { outdoorTempC } from './climate';
-import { withHideWarmth } from './knowledge';
+import { withOutfitWarmth } from './clothing';
 
 const FIRE_RALLY_OFFSET = { x: 1.35, z: 1.45 };
 const CAMP_IDLE = { x: 1.2, z: 1.1 };
@@ -35,7 +35,7 @@ export function feltTempC(colony: Colony, person: Person): number {
   const housing = home ? (structureDef(home.kind)?.housing?.heatBonusC ?? 0) : 0;
   const hut = indoors ? housing : 0;
   const fire = fireWarmthAt(colony, person, fireWarms(colony, indoors));
-  return withHideWarmth(colony, outdoorTempC(colony) + person.clothingWarmthC + hut + fire);
+  return withOutfitWarmth(outdoorTempC(colony) + hut + fire, person);
 }
 
 function fireWarms(colony: Colony, indoors: boolean): boolean {

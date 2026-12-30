@@ -17,6 +17,7 @@ export const REASON_LABELS: Record<StockReason, string> = {
   drink: 'bue',
   spoil: 'gâté',
   build: 'chantier',
+  wear: 'portée',
 };
 
 export type StatDay = {

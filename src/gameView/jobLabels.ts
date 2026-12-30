@@ -7,6 +7,8 @@ export const JOB_LABELS: Record<Job, string> = {
   stone: 'Pierre',
   water: 'Eau',
   drying: 'Séchoir',
+  scraping: 'Grattage',
+  sewing: 'Couture',
   building: 'Construction',
 };
 
@@ -17,5 +19,7 @@ export const JOB_ICONS: Record<Job, string> = {
   stone: 'mountain',
   water: 'droplet',
   drying: 'wind',
+  scraping: 'layers',
+  sewing: 'spool',
   building: 'hammer',
 };

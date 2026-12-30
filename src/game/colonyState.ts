@@ -269,7 +269,10 @@ export function unlockedWorkshopJobs(colony: Colony): string[] {
   const jobs: string[] = [];
   for (const structure of standingStructures(colony)) {
     const def = structureDef(structure.kind);
-    if (!def || !isWorkshopArchetype(def) || !def.workshop.requiresStanding) continue;
+    if (!def || !isWorkshopArchetype(def)) continue;
+    const { requiresStanding, knowledge } = def.workshop;
+    const open = requiresStanding || (knowledge !== undefined && colony.knowledge.opened[knowledge] !== undefined);
+    if (!open) continue;
     if (!jobs.includes(def.workshop.job)) jobs.push(def.workshop.job);
   }
   return jobs;

@@ -29,12 +29,15 @@ export const CAMP_POINTS = {
     stone: { x: 8.2, z: -4.6 },
     water: { x: -5.8, z: 5.2 },
     drying: { x: -3.8, z: 7.4 },
+    scraping: { x: -4.4, z: 7.9 },
+    sewing: { x: -0.6, z: -2.8 },
     building: { x: 3.6, z: 6.8 },
   } satisfies Record<Job, WorldPoint>,
   woodStock: { x: -2.6, z: 2.2 },
   foodStock: { x: 2.8, z: 2.4 },
   stoneStock: { x: 0.2, z: 3.4 },
   waterStock: { x: 4.9, z: 3.6 },
+  hideStock: { x: -1.6, z: -4.2 },
 } as const;
 
 const POST_KINDS: Record<Job, string> = {
@@ -44,6 +47,8 @@ const POST_KINDS: Record<Job, string> = {
   stone: 'stone_post',
   water: 'water_post',
   drying: 'drying_post',
+  scraping: 'scraping_post',
+  sewing: 'sewing_post',
   building: 'building_post',
 };
 
@@ -81,6 +86,14 @@ export function createCampStructures(): StructureInstance[] {
       yaw: 0,
       state: 'standing',
       stored: { water: BALANCE.startWater },
+    },
+    {
+      id: 'storage:hides',
+      kind: 'hide_pile',
+      position: CAMP_POINTS.hideStock,
+      yaw: 0,
+      state: 'standing',
+      stored: {},
     },
   ];
 }

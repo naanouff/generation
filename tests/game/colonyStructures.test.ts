@@ -26,14 +26,20 @@ describe('colony structures and stocks', () => {
       'post:stone',
       'post:water',
       'post:drying',
+      'post:scraping',
+      'post:sewing',
       'post:building',
       'storage:wood',
       'storage:food',
       'storage:stone',
       'storage:water',
+      'storage:hides',
     ]);
     expect(standingCount(colony, 'hut')).toBe(0);
     expect(stocksOf(colony)).toEqual({
+      hide: 0,
+      scrapedHide: 0,
+      outfit: 0,
       vegetable: BALANCE.startVegetables,
       dried: BALANCE.startDried,
       meat: 0,

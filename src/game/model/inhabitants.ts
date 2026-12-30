@@ -3,7 +3,7 @@ import { BALANCE } from '../balance';
 export type AgeClass = 'adult' | 'adolescent' | 'child' | 'elder';
 export type Sex = 'woman' | 'man';
 
-export const JOBS = ['gathering', 'hunting', 'wood', 'stone', 'water', 'drying', 'building'] as const;
+export const JOBS = ['gathering', 'hunting', 'wood', 'stone', 'water', 'drying', 'scraping', 'sewing', 'building'] as const;
 export type Job = (typeof JOBS)[number];
 
 export type AgeClassDef = {

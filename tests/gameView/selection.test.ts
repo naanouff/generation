@@ -264,7 +264,7 @@ describe('inspect view projection', () => {
       ),
     };
     const remains = selectInspectView(downed, target);
-    expect(remains && inspectLines(remains)).toEqual(['Abattu', 'Donne 4 de viande']);
+    expect(remains && inspectLines(remains)).toEqual(['Abattu', 'Donne 4 de viande et une peau']);
     expect(isTargetSelectable({ ...downed, hour: 18 }, target)).toBe(false);
   });
 });
