@@ -55,6 +55,7 @@ La simulation annonce ses mouvements de stock (`stockMoved`) et compte la santé
 - Barre du bas : postes et constructions, côte à côte.
 - Colonne de droite : la fiche de la sélection, puis les réglages ou le journal, jamais les deux.
 - Réglages, touche `H` : Caméra, Ambiance, Graphismes, Mise au point. Une section ouverte à la fois, chaque commande porte son nom. Fermés au premier lancement.
+- Caméra au clavier : `ZQSD` ou les flèches pour se déplacer, `A` et `E` pour tourner, `Début` pour revenir au camp. Les touches suivent leur place : `WASD`, `Q` et `E` sur un clavier anglais.
 - Une jauge au-delà de 50, ou une santé à 50 et moins, passe en rouge.
 - Infobulle maison, encre sur parchemin inversée, au survol et au focus clavier : `data-tip` sur l’élément, `src/hud/tooltip.ts`. Elle remplace le `title` du navigateur.
 - L’écran de fin dit de quoi chacun est mort et ouvre le journal.

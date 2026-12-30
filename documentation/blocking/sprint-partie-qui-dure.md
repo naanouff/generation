@@ -1,6 +1,6 @@
 # Sprint — La partie qui dure (`PQD`)
 
-**Statut :** `PQD-0` à `PQD-8` faits, reste l’essai de foule `PQD-F`  
+**Statut :** `PQD-0` à `PQD-8` faits, essai de foule `PQD-F` fait jusqu’à 100 habitants  
 **Date :** 2026-12-29  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 1
@@ -39,6 +39,8 @@ Dans cet ordre. Chaque palier laisse le jeu jouable.
 | `PQD-8` Partie de l’auteur, **jouée** | Trois années jouées, notes au journal | L’auteur a envie d’une quatrième |
 
 **À côté, `PQD-F` Essai de foule.** 40, puis 300 silhouettes qui marchent, dans une page de test. Relever images par seconde, mémoire et temps de calcul des trajets. Aucun code de jeu n’en dépend.
+
+**Où il en est.** Fait dans le jeu même, à 25, 50 et 100 habitants : [mesures](sprint-fin-neolithique.md#seconde-passe). À 100, environ 25 images par seconde en 4K. 300 n’est pas essayé : les corps actuels ne le permettront pas, il faudra des silhouettes allégées au loin.
 
 ## Chiffres de départ
 

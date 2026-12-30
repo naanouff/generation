@@ -95,7 +95,7 @@ Le village suit, avec l’agriculture d’abord.
 
 **Trois points à traiter tôt**, même si leur ère est loin :
 
-- **La foule** (`SC-03`) : essayer 40, puis 300 habitants à l’écran dès l’étape 4. Le résultat décide de la cité.
+- **La foule** (`SC-03`) : essayer 40, puis 300 habitants à l’écran dès l’étape 4. Le résultat décide de la cité. Essayé jusqu’à 100 : [mesures](../blocking/sprint-fin-neolithique.md#seconde-passe).
 - **Le compte de la vallée** (`SO-22`), dès le premier lot : « Vallée intacte » se juge depuis le premier feu. Ce qui n’est pas compté dès le début ne se rattrape pas.
 - **La sauvegarde** (`SO-10`) : la faire en premier. Chaque système ajouté ensuite s’y range au fur et à mesure.
 

@@ -2772,6 +2772,16 @@ Dans une partie en cours, il faut bâtir l’atelier pour coudre de nouveau.
 
 Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#corrections-après-la-partie-de-lauteur).
 
+## 2026-12-30 — Seconde passe sur la partie de l’auteur
+
+À sa demande : l’entrepôt montre son stock contre ses murs et le détaille dans sa fiche, des poissons nagent dans la rivière, la caméra ne passe plus sous le sol et se conduit au clavier. La pluie ne fait plus d’à-coups. Le trou au front de l’adolescente est refermé.
+
+Des habitants dormaient dehors, arrêtés contre leur hutte : ils entrent.
+
+Essai de foule fait jusqu’à 100 habitants, environ 25 images par seconde en 4K. Les ouvrages posés coûtent peu, les habitants coûtent cher.
+
+Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#seconde-passe).
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, reste l’essai de foule. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche est livrée, les tenues se voient, les graines et la terre défrichée suivent. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche est livrée, les tenues se voient, les graines et la terre défrichée suivent. La vallée s’ouvre avec `pnpm dev`.

@@ -87,7 +87,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Aliments distincts et avarie | Rations et pertes par aliment | **Existe** | [`resources.ts`](../../src/game/model/resources.ts) |
 | Séchage | Conserver avant le grain | **Existe** | [`production.ts`](../../src/game/systems/production.ts) |
 | Chaînes de production | Transformer en plusieurs étapes | **Existe** | Séchage en une étape, peaux en deux : grattage puis couture |
-| Stockage | Capacité par type de bâtiment | **Existe** | Réserves de départ, puits et entrepôt primitif |
+| Stockage | Capacité par type de bâtiment | **Existe** | Réserves de départ, puits et entrepôt primitif, dont le stock se voit |
 | Agriculture | Semis, moisson, jachère, rendement, potager | **À faire** | — |
 | Pêche | Poisson, nasse, filet | **Partiel** | Un métier sur la berge, une prise par saison. Ni nasse ni filet |
 | Élevage | Troupeau, enclos, fourrage | **À faire** | — |
@@ -120,10 +120,10 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 
 | Système | Rôle | État | Dans la maquette |
 | ------- | ---- | ---- | ---------------- |
-| Caméra de gestion | Vue 3/4, zoom, orbite limitée | **Existe** | [`camera.ts`](../../src/mocup/camera.ts) |
+| Caméra de gestion | Vue 3/4, zoom, orbite limitée, déplacement au clavier | **Existe** | [`camera.ts`](../../src/mocup/camera.ts) |
 | Sélection et contour | Habitant, bête, bâtiment, poste, gisement | **Existe** | [`selection.ts`](../../src/gameView/selection.ts) |
 | Déplacements | Chemins, évitement, gué, rivière gelée | **Existe** | [`navRuntime.ts`](../../src/mocup/navRuntime.ts), calcul hors du fil principal |
-| Foule nombreuse | Montrer un échantillon juste | **À faire** | Construite pour six habitants. Rien n’est mesuré au-delà |
+| Foule nombreuse | Montrer un échantillon juste | **À faire** | Mesurée jusqu’à 100 habitants, environ 25 images par seconde en 4K. Pas encore d’échantillon |
 | Locomotion et outils en main | Marche, course, gestes, prises | **Existe** | [`inhabitantLocomotion.ts`](../../src/mocup/blockout/inhabitantLocomotion.ts), [`inhabitantIk.ts`](../../src/mocup/blockout/inhabitantIk.ts) |
 | Météo | Clair, pluie, brouillard, neige | **Existe** | [`weather.ts`](../../src/mocup/weather.ts) |
 | Jour, nuit, saisons | Lumière, ciel, feuillage, neige au sol | **Existe** | [`lighting.ts`](../../src/mocup/lighting.ts), [`seasonScene.ts`](../../src/mocup/scene/seasonScene.ts) |
@@ -173,7 +173,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Cheval attelé et de bât | Bonus des métaux | **À faire** | — |
 | Poule, poussins | Bonus du fer | **Partiel** | `animal-poule.glb` prêt, hors scène |
 | Chat, rat, souris | Bonus de la cité, greniers | **À faire** | — |
-| Poissons | Pêche, rivière vivante | **Partiel** | `animal-poisson.glb` prêt, hors scène |
+| Poissons | Pêche, rivière vivante | **Existe** | `animal-poisson.glb`, huit dans la rivière, cachés sous la glace |
 
 Références 2D reçues : loup, aurochs, chien, mouton, chèvre, vache, cheval de trait, poule, chat, poisson. Loup, aurochs, vache, mouton, poule et poisson ont leur modèle, les autres restent à modéliser. S’y ajoutent lièvre, canard, biche et sanglier, dont les modèles existent. Voir [references-assets/](references-assets/README.md).
 

@@ -1,6 +1,6 @@
 # Sprint — La fin du néolithique (`NEO`)
 
-**Statut :** ouvert, `NEO-1` livré, partie de l’auteur corrigée  
+**Statut :** ouvert, `NEO-1` livré, partie de l’auteur corrigée en deux passes  
 **Date :** 2026-12-30  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 3
@@ -66,7 +66,7 @@ Une partie peut se jouer après `NEO-3`, avant que la santé ne durcisse la vie.
 - **Poisson** : compté en haut, posé dans son panier au camp, mangé et séché avant tout le reste, car il se gâte le plus vite.
 - **Barre du haut** : elle passait sur deux lignes à 1280 pixels. Elle ne montre plus que les aliments et les peaux présents, en nombres entiers. Les six aliments, les peaux et un entrepôt plein tiennent sur une ligne.
 - `SAVE_FORMAT` passe à 8. Une partie en cours garde le mérite de sa chasse : chaque peau vaut un os, chaque canard une part de journée à la berge. Un camp qui a déjà beaucoup chassé ouvre donc la Pêche presque tout de suite.
-- **Pas encore** : ni nasse, ni poisson vivant dans la rivière. Rien ne pend à la ligne quand on ferre.
+- **Pas encore** : pas de nasse. Rien ne pend à la ligne quand on ferre.
 - Règles : [`harvesting.ts`](../../src/game/systems/harvesting.ts) pour la prise, [`knowledge.ts`](../../src/game/model/knowledge.ts) pour les seuils.
 
 **Simulation, 24 graines, huit années, un joueur ordinaire :**
@@ -109,6 +109,31 @@ L’auteur a joué jusqu’au jour 155, en l’an 7, à 12 habitants. Son journa
 **Simulation, 24 graines, huit années, le même joueur ordinaire en pêchant :** l’équilibre ne bouge pas. Aucune partie perdue, objectif tenu en l’an 4, 19,8 rations au printemps, santé la plus basse de l’hiver à 72, 8,6 habitants à la fin. Ce joueur ne change de métier qu’au matin : la mesure ne dit rien de qui en change le soir.
 
 Contrôlé dans le jeu : pêcheurs, tenues, atelier, entrepôt, eau en rouge.
+
+### Seconde passe
+
+**Ses remarques.**
+
+- **Entrepôt** : le stock se voit contre ses murs. Bois à gauche, pierre à droite, un panier par aliment. Sa fiche en donne le détail. Les peaux et l’eau restent dans leurs réserves au camp.
+- **Poissons** : huit nagent dans la rivière, loin du gué. Ils sautent de temps en temps et disparaissent sous la glace. Ils sont là pour l’œil : la prise ne dépend pas d’eux.
+- **Caméra** : elle ne passe plus sous le sol, s’approche jusqu’à 5 m et ne quitte plus la vallée. On se déplace avec `ZQSD` ou les flèches, on tourne avec `A` et `E`, `Début` ramène au camp.
+- **Hutte la nuit** : qui s’arrêtait contre la hutte, à côté de la porte, passait pour déjà couché et restait dehors. Il entre maintenant. Une hutte garde 3 places : au-delà, on dort près du feu.
+- **Visages** : le trou au front de l’adolescente est refermé, un plus petit à la tempe de l’homme adulte aussi. Outil : [`repair-heads.py`](../../scripts/repair-heads.py).
+
+**Pluie.** Chaque feuille tombée faisait recalculer toute la vallée, et les flaques se découpaient en une seule image. Le sol ne se calcule plus qu’une fois, et les flaques se posent sur plusieurs images.
+
+**Foule.** Chaque porteur d’outil faisait recalculer toute la vallée deux fois par image. Il ne recalcule plus que son bras.
+
+**Mesures**, en 3840 × 2160, en millisecondes par image. Ancienne et nouvelle version mesurées l’une après l’autre, 12 secondes chacune.
+
+| Camp | Image médiane, avant → après | 95 % des images sous | Pire image |
+| ---- | ---------------------------- | -------------------- | ---------- |
+| 12 habitants, pluie d’automne | 13 → 12 | 17 → 15 | 40 → 21 |
+| 6 habitants, 100 foyers posés | 12 → 11 | 16 → 14 | 32 → 22 |
+| 50 habitants, 50 ouvrages, pluie | 41 → 25 | 114 → 37 | 169 → 172 |
+| 100 habitants | 50 → 39 | 187 → 50 | 226 → 206 |
+
+À 50 habitants et plus, une image isolée de 170 à 200 ms reste, sans cause unique trouvée. Les ouvrages posés coûtent peu, les habitants coûtent cher.
 
 ## `NEO-2` Graines et terre défrichée
 
