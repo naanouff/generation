@@ -2947,6 +2947,10 @@ L’auteur voit des trous dans le plancher du grenier : des planches manquaient 
 
 La simulation finit l’ère en l’an 4 dans 21 parties sur 24, plus tôt que le repère de l’an 5 à l’an 8. À juger en jouant : [détail](blocking/sprint-fin-neolithique.md#neo-3-champ-et-grenier).
 
+## 2026-12-30 — Boîte à idées
+
+L’auteur veut une boîte à idées pour ne rien perdre. Elle ouvre le [backlog](idees.md#boîte-à-idées), avec quatre premières idées : la déformation dans l’eau, un compositeur d’avatar, un studio de cut scenes sur le moteur du jeu, des langages inventés. Rien n’est encore trié.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient. L’ère a une fin. Suivent l’usure des tenues, la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`.
