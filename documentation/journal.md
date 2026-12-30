@@ -2875,11 +2875,11 @@ Un ouvrage qui demande un savoir n’est plus montré grisé : il reste caché j
 
 Le lot 5 remplace deux formes provisoires. Le cadre à peaux a maintenant deux aspects : plein tant qu’il reste une peau brute au camp, vide sinon. On voit d’un coup d’œil s’il y a de quoi gratter. La canne garde la branche et l’hameçon de l’auteur ; sa ligne est refaite pour atteindre la rivière.
 
-Restent provisoires les tenues de peau et les petits objets listés dans [modeles-3d-neolithique.md](gdd/modeles-3d-neolithique.md#formes-provisoires-à-remplacer).
+Restent provisoires les tenues de peau et les petits objets listés dans [modeles-3d-neolithique.md](gdd/modeles-3d-neolithique.md).
 
 ## 2026-12-30 — Images des formes provisoires
 
-Treize images de l’auteur : hache de pierre, pic, maillet, arc, panier, jarre d’eau, baies, viande, nourriture séchée, peau brute, peau grattée, tenue pliée et nid. Toutes sont retenues. Elles forment les lots 7 à 9 du [passage en 3D](gdd/modeles-3d-neolithique.md#formes-provisoires-à-remplacer). Restent treize images à générer : huit personnages et cinq images manquantes.
+Treize images de l’auteur : hache de pierre, pic, maillet, arc, panier, jarre d’eau, baies, viande, nourriture séchée, peau brute, peau grattée, tenue pliée et nid. Toutes sont retenues. Elles forment les lots 7 à 9 du [passage en 3D](gdd/modeles-3d-neolithique.md). Restent treize images à générer : huit personnages et cinq images manquantes.
 
 ## 2026-12-30 — Outils et tenue d’hiver de l’auteur
 
@@ -2887,11 +2887,11 @@ Le lot 7 remplace les six derniers outils faits par script : hache, pic, maillet
 
 L’essai de tenue est réussi. La femme adulte porte en jeu la tenue d’hiver de l’auteur : manteau, pantalon et bottes suivent ses os sans se traverser. Elle garde son visage du jeu, et non la tête livrée avec la tenue. Les cinq autres corps gardent leur tenue provisoire.
 
-Cinq images reçues : truite, puits du camp, biche adulte, canard femelle et chiot. Elles forment les lots 10 et 11 du [passage en 3D](gdd/modeles-3d-neolithique.md#formes-provisoires-à-remplacer). Restent huit images à générer, toutes des personnages.
+Cinq images reçues : truite, puits du camp, biche adulte, canard femelle et chiot. Elles forment les lots 10 et 11 du [passage en 3D](gdd/modeles-3d-neolithique.md). Restent huit images à générer, toutes des personnages.
 
 ## 2026-12-30 — Bûche, pierre et bois travaillé
 
-L’auteur juge faibles la bûche et la pierre des réserves. Deux images les remplacent et rejoignent le lot 8. Trois ajouts forment le lot 12 : bois de chauffage, poutre et planche grossières. L’auteur garde une seule ressource, le bois : ces pièces se voient près du feu et sur les chantiers, sans changer l’équilibrage. Détail : [passage en 3D](gdd/modeles-3d-neolithique.md#formes-provisoires-à-remplacer).
+L’auteur juge faibles la bûche et la pierre des réserves. Deux images les remplacent et rejoignent le lot 8. Trois ajouts forment le lot 12 : bois de chauffage, poutre et planche grossières. L’auteur garde une seule ressource, le bois : ces pièces se voient près du feu et sur les chantiers, sans changer l’équilibrage. Détail : [passage en 3D](gdd/modeles-3d-neolithique.md).
 
 Les cinq modèles arrivent, fidèles et légers. La bûche et la pierre remplacent les anciennes, la pierre passée au gris des rochers. Le bois fendu se pose derrière le feu et baisse avec la réserve. Les chantiers montrent poutres et planches, qui partent à mesure qu’ils avancent. L’herbe ne pousse pas au travers.
 
@@ -2899,7 +2899,7 @@ Les cinq modèles arrivent, fidèles et légers. La bûche et la pierre remplace
 
 Huit modèles de l’auteur remplacent des formes provisoires : baies, cuissot, viande séchée, peau brute, peau grattée, tenue pliée, nid et puits du camp. Le puits à manivelle quitte le jeu. Dans les réserves, l’œuf reste fabriqué par script.
 
-L’essai a montré un défaut plus ancien : à la reprise d’une partie, aucun ouvrage ne faisait obstacle avant le chantier suivant, et l’on puisait debout dans le puits. Corrigé : les ouvrages comptent dès la reprise. Détail : [passage en 3D](gdd/modeles-3d-neolithique.md#formes-provisoires-à-remplacer).
+L’essai a montré un défaut plus ancien : à la reprise d’une partie, aucun ouvrage ne faisait obstacle avant le chantier suivant, et l’on puisait debout dans le puits. Corrigé : les ouvrages comptent dès la reprise. Détail : [passage en 3D](gdd/modeles-3d-neolithique.md).
 
 ## 2026-12-30 — Biche adulte, cane, truite et chiot
 

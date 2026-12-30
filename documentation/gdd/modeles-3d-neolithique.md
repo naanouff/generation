@@ -9,27 +9,44 @@ Décision de l’auteur : la génération 2D s’arrête faute de crédits. On p
 
 ## À passer dans Meshy
 
-Dans cet ordre. On peut s’arrêter après chaque lot. Les triangles sont des cibles, réglées sur les modèles déjà dans le jeu : puits 3 558, arbre 4 006, atelier provisoire 8 100.
+Les images sont prêtes. Dans cet ordre, le plus utile d’abord.
 
-| Lot | N° | Image | Fichier à rendre | Triangles | À surveiller |
-| --- | -- | ----- | ---------------- | --------- | ------------ |
-| 1. Essai | `N-27` | [`ref-grenier-poteaux`](references-assets/ref-grenier-poteaux.jpg) | `Grenier.glb` | 8 000 | Quatre poteaux séparés, vide sous le plancher, échelle ajourée |
-| 1. Essai | `N-28` | [`ref-sac-graines`](references-assets/ref-sac-graines.jpg) | `Sac-graines.glb` | 2 000 | Graines en une seule masse |
-| 2. En jeu ou presque | `N-28` | [`ref-jarre-graines`](references-assets/ref-jarre-graines.jpg) | `Jarre-graines.glb` | 2 500 | Le couvercle peut rester posé contre la jarre |
-| 2. En jeu ou presque | `N-16` | [`ref-atelier-couture`](references-assets/ref-atelier-couture.jpg) | `Atelier-couture.glb` | 8 000 | Devant ouvert, tunique séparée des poteaux |
-| 2. En jeu ou presque | `N-20` | [`ref-poste-peche`](references-assets/ref-poste-peche.jpg) | `Poste-peche.glb` | 6 000 | Lignes de pêche sans doute abîmées : je les retire |
-| 2. En jeu ou presque | `N-17` | [`ref-tas-peaux`](references-assets/ref-tas-peaux.jpg) | `Tas-peaux.glb` | 2 000 | — |
-| 2. En jeu ou presque | `N-17` | [`ref-tas-os`](references-assets/ref-tas-os.jpg) | `Tas-os.glb` | 3 000 | Bois de cerf entiers |
-| 2. En jeu ou presque | `N-31` | [`ref-souche`](references-assets/ref-souche.jpg) | `Souche.glb` | 2 000 | — |
-| 3. Pierre polie | `N-15` | [`ref-hache-polie`](references-assets/ref-hache-polie.jpg) | `Hache-polie.glb` | 2 000 | Manche allongé ensuite dans Blender |
-| 3. Pierre polie | `N-15` | [`ref-polissoir`](references-assets/ref-polissoir.jpg) | `Polissoir.glb` | 2 000 | Trois rainures en creux |
-| 4. Ensuite | `N-31` | [`ref-jeune-arbre`](references-assets/ref-jeune-arbre.jpg) | `Jeune-arbre.glb` | 3 000 | Feuillage en volume plein |
-| 4. Ensuite | `N-32` | [`ref-grande-hutte`](references-assets/ref-grande-hutte.jpg) | `Grande-hutte.glb` | 8 000 | Deux entrées ouvertes |
-| 4. Ensuite | `N-30` | [`ref-tombe-isolee`](references-assets/ref-tombe-isolee.jpg) | `Tombe.glb` | 2 500 | Fleurs simples |
-| 4. Ensuite | `N-25` | [`ref-couche-chien`](references-assets/ref-couche-chien.jpg) | `Couche-chien.glb` | 2 500 | — |
-| 4. Ensuite | `N-18` | [`ref-grattoir`](references-assets/ref-grattoir.jpg) | `Grattoir.glb` | 1 000 | — |
+| Lot | N° | Image | Fichier à rendre | Triangles | À livrer |
+| --- | -- | ----- | ---------------- | --------- | -------- |
+| 13. Hiver | `N-19` | [`ref-tenue-peau-hiver-homme`](references-assets/ref-tenue-peau-hiver-homme.jpg) | `Tenue-hiver-homme.glb` | 5 000 | Tenue détachée, comme celle de la femme. Bonnet en pièce à part |
+| 13. Hiver | `N-19` | [`ref-tenue-peau-enfant`](references-assets/ref-tenue-peau-enfant.jpg) | `Tenue-enfant.glb` | 5 000 | Tenue détachée. Elle doit habiller la fille et le garçon |
+| 14. Anciens | `N-13` | [`ref-ancien`](references-assets/ref-ancien.jpg) | `Ancien.glb` | 8 000 | Personnage entier, avec sa tête |
+| 14. Anciens | `N-13` | [`ref-ancienne`](references-assets/ref-ancienne.jpg) | `Ancienne.glb` | 8 000 | Personnage entier, avec sa tête |
+| 15. Voyageurs | `N-29` | [`ref-passant-homme-face`](references-assets/ref-passant-homme-face.jpg) | `Voyageur.glb` | 8 000 | Personnage entier. Hotte et bâton viendront à part |
+| 15. Voyageurs | `N-29` | [`ref-passante-femme-face`](references-assets/ref-passante-femme-face.jpg) | `Voyageuse.glb` | 8 000 | Personnage entier. Le sac viendra à part |
+| 16. Été | `N-19` | [`ref-tenue-peau-ete-femme`](references-assets/ref-tenue-peau-ete-femme.jpg) | `Tenue-ete-femme.glb` | 5 000 | Tenue détachée. Le jeu ne change pas encore de tenue selon la saison |
+| 16. Été | `N-19` | [`ref-tenue-peau-ete-homme`](references-assets/ref-tenue-peau-ete-homme.jpg) | `Tenue-ete-homme.glb` | 5 000 | Comme la femme |
 
-**Reçus le 30 déc. 2026 :** le grenier (7 356 triangles) et le sac de graines (1 898). Fidèles à leur image. Ils arrivent en facettes : la préparation les lisse et garde les arêtes des planches. Une moitié de pignon du grenier est ouverte, gardée comme aération. 
+- **Livraison :** un GLB avec squelette, comme la tenue d’hiver de la femme. Mêmes noms d’os, un clip de marche pour vérifier. Vêtements détachés pour les tenues.
+- **Bonnet :** la tête du jeu garde ses cheveux. S’ils traversent, le bonnet sera élargi ou laissé de côté.
+- **Adolescents :** pas d’image à eux. Essayer d’abord d’ajuster sur leurs corps les tenues d’adultes, sans crédit.
+
+Cinq corps portent encore une tenue faite par script : l’homme, les deux adolescents et les deux enfants. Le lot 13 et l’ajustement aux adolescents doivent les remplacer. L’œuf, dans le nid et les paniers, reste fait par script : une forme lisse d’une seule couleur suffit.
+
+## Réglages
+
+Le nom des options peut changer d’une version à l’autre.
+
+- **Image vers 3D**, une seule image, celle du tableau.
+- Symétrie : désactivée, sauf pour la jarre si le couvercle est retiré.
+- Texture : couleur seule. Le jeu ne lit ni le relief ni la rugosité.
+- Lumière retirée de la texture, si l’option existe.
+- Maillage en triangles, au nombre du tableau. Si l’outil dépasse, garder le bon modèle : il se réduit dans Blender.
+- Export : GLB, texture 2048. Ni squelette ni animation, sauf pour les animaux et les personnages.
+
+**Avant de payer la texture**, regarder la forme seule, de dos et de dessous. Refaire si un poteau manque, si un creux est bouché ou si deux pièces ont fondu ensemble.
+
+## Déjà reçus
+
+Lots 1 à 12, au complet. « Prêt » : le modèle attend son système, il n’est pas encore dans la scène.
+
+**Lot 1, reçu le 30 déc. 2026 :** le grenier (7 356 triangles) et le sac de graines (1 898). Fidèles à leur image. Ils arrivent en facettes : la préparation les lisse et garde les arêtes des planches. Une moitié de pignon du grenier est ouverte, gardée comme aération. Prêts, ils attendent le système Champ et grenier.
+
 **Lot 2, reçu le 30 déc. 2026 :** six modèles, tous fidèles et sous leur cible de triangles.
 
 | Modèle | Triangles | Poids en jeu | État |
@@ -72,9 +89,9 @@ Dans cet ordre. On peut s’arrêter après chaque lot. Les triangles sont des c
 | Panier | 2 578 | 205 Ko | **En jeu**, en main des cueilleurs. Les paniers des réserves restent plus simples |
 | Jarre d’eau | 2 132 | 106 Ko | **En jeu**, en main et dans les réserves. Une corde ajoutée aux anses permet de la porter |
 
-**Lot 6, reçu le 30 déc. 2026 :** la tenue d’hiver de la femme adulte, 4 534 triangles et 450 Ko. **En jeu.** L’auteur l’a livrée déjà détachée et liée à un squelette : essai réussi, rien ne traverse en marche. Elle est recalée de quelques centimètres sur les os du jeu. La tête livrée avec elle, à queue de cheval, est laissée de côté : l’habitante garde son visage en s’habillant. Sous la tenue, le jeu ne dessine que la tête et les mains.
+**Lot 6, reçu le 30 déc. 2026 :** la tenue d’hiver de la femme adulte, 4 534 triangles et 439 Ko. **En jeu.** L’auteur l’a livrée déjà détachée et liée à un squelette : essai réussi, rien ne traverse en marche. Elle est recalée de quelques centimètres sur les os du jeu. La tête livrée avec elle, à queue de cheval, est laissée de côté : l’habitante garde son visage en s’habillant. Sous la tenue, le jeu ne dessine que la tête et les mains.
 
-**Bûche et pierre du lot 8, lot 12 entier, reçus le 30 déc. 2026 :** cinq modèles, fidèles, sous 300 triangles. Les cinq partagent un fichier avec les autres pièces des réserves, 642 Ko en tout.
+**Bûche et pierre du lot 8, lot 12 entier, reçus le 30 déc. 2026 :** cinq modèles, fidèles, sous 300 triangles. Les cinq partagent un fichier avec les autres pièces des réserves.
 
 | Modèle | Triangles | Taille en jeu | État |
 | --- | --- | --- | --- |
@@ -103,50 +120,14 @@ Dans cet ordre. On peut s’arrêter après chaque lot. Les triangles sont des c
 | Modèle | Triangles | Poids en jeu | État |
 | --- | --- | --- | --- |
 | Biche adulte | 3 396 | 425 Ko | **En jeu**, à la place du faon qui servait de biche. 1,55 m aux oreilles, foulées remesurées |
-| Faon | 4 106 | 645 Ko | Prêt, hors scène. C’est l’ancienne biche, `animal-faon.glb` |
+| Faon | 4 106 | 474 Ko | Prêt, hors scène. C’est l’ancienne biche, `animal-faon.glb` |
 | Cane | 2 453 | 288 Ko | **En jeu**, une pour deux mâles. Même corps et mêmes gestes que le canard |
 | Truite | 796 | 223 Ko | **En jeu**, huit dans la rivière, et dans le panier de poisson. Clips `Saut` et `Mort` pas encore employés |
 | Chiot | 2 504 | 398 Ko | Prêt. Attend le chien |
 
-## Formes provisoires à remplacer
-
-Il reste les personnages, ci-dessous. L’œuf, dans le nid et les paniers, reste fait par script : une forme lisse d’une seule couleur suffit. L’essai de tenue est réussi : les cinq autres corps peuvent suivre, livrés comme celui de la femme, vêtements détachés et liés au squelette.
-
-### Personnages, à passer dans Meshy
-
-Les images sont prêtes. Dans cet ordre, le plus utile d’abord.
-
-| Lot | N° | Image | Fichier à rendre | Triangles | À livrer |
-| --- | -- | ----- | ---------------- | --------- | -------- |
-| 13. Hiver | `N-19` | [`ref-tenue-peau-hiver-homme`](references-assets/ref-tenue-peau-hiver-homme.jpg) | `Tenue-hiver-homme.glb` | 5 000 | Tenue détachée, comme celle de la femme. Bonnet en pièce à part |
-| 13. Hiver | `N-19` | [`ref-tenue-peau-enfant`](references-assets/ref-tenue-peau-enfant.jpg) | `Tenue-enfant.glb` | 5 000 | Tenue détachée. Elle doit habiller la fille et le garçon |
-| 14. Anciens | `N-13` | [`ref-ancien`](references-assets/ref-ancien.jpg) | `Ancien.glb` | 8 000 | Personnage entier, avec sa tête |
-| 14. Anciens | `N-13` | [`ref-ancienne`](references-assets/ref-ancienne.jpg) | `Ancienne.glb` | 8 000 | Personnage entier, avec sa tête |
-| 15. Voyageurs | `N-29` | [`ref-passant-homme-face`](references-assets/ref-passant-homme-face.jpg) | `Voyageur.glb` | 8 000 | Personnage entier. Hotte et bâton viendront à part |
-| 15. Voyageurs | `N-29` | [`ref-passante-femme-face`](references-assets/ref-passante-femme-face.jpg) | `Voyageuse.glb` | 8 000 | Personnage entier. Le sac viendra à part |
-| 16. Été | `N-19` | [`ref-tenue-peau-ete-femme`](references-assets/ref-tenue-peau-ete-femme.jpg) | `Tenue-ete-femme.glb` | 5 000 | Tenue détachée. Le jeu ne change pas encore de tenue selon la saison |
-| 16. Été | `N-19` | [`ref-tenue-peau-ete-homme`](references-assets/ref-tenue-peau-ete-homme.jpg) | `Tenue-ete-homme.glb` | 5 000 | Comme la femme |
-
-- **Livraison :** un GLB avec squelette, comme la tenue d’hiver de la femme. Mêmes noms d’os, un clip de marche pour vérifier. Vêtements détachés pour les tenues.
-- **Bonnet :** la tête du jeu garde ses cheveux. S’ils traversent, le bonnet sera élargi ou laissé de côté.
-- **Adolescents :** pas d’image à eux. Essayer d’abord d’ajuster sur leurs corps les tenues d’adultes, sans crédit.
-
-## Réglages
-
-Le nom des options peut changer d’une version à l’autre.
-
-- **Image vers 3D**, une seule image, celle du tableau.
-- Symétrie : désactivée, sauf pour la jarre si le couvercle est retiré.
-- Texture : couleur seule. Le jeu ne lit ni le relief ni la rugosité.
-- Lumière retirée de la texture, si l’option existe.
-- Maillage en triangles, au nombre du tableau. Si l’outil dépasse, garder le bon modèle : il se réduit dans Blender.
-- Export : GLB, texture 2048. Ni squelette ni animation, sauf pour les animaux et les personnages.
-
-**Avant de payer la texture**, regarder la forme seule, de dos et de dessous. Refaire si un poteau manque, si un creux est bouché ou si deux pièces ont fondu ensemble.
-
 ## Fait ici, sans crédit
 
-Ces sujets sont trop fins pour Meshy, ou ne sont pas des objets. Ils se construisent dans Blender ou par script, d’après leur image.
+Quatre sujets restent à faire. Ils sont trop fins pour Meshy, ou ne sont pas des objets. Ils se construisent dans Blender ou par script, d’après leur image.
 
 | N° | Sujet | Pourquoi |
 | -- | ----- | -------- |

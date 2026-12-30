@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -16,6 +16,7 @@ const TIER_1024 = [
   'r8-f1-foyer.glb',
   'r8-v1-arbre.glb',
   'r8-v8-sapin.glb',
+  'r8-s5-sechoir.glb',
   'r8-s8-entrepot.glb',
   'r8-s34-puits-camp.glb',
   'r8-s10-reserves.glb',
@@ -108,6 +109,11 @@ function sizeOf({ min, max }: { min: Corner; max: Corner }): Corner {
 }
 
 describe('runtime model budget', () => {
+  it('watches every runtime model, so none slips in with a heavy texture', () => {
+    const shipped = readdirSync(RUNTIME_DIR).filter((name) => name.endsWith('.glb') && !name.startsWith('anim-'));
+    expect(shipped.sort()).toEqual([...RUNTIME_MODELS].sort());
+  });
+
   it('keeps each runtime texture within its tier, as WebP', () => {
     for (const name of TIER_1024) {
       const texture = readAlbedo(join(RUNTIME_DIR, name));
