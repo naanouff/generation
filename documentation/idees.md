@@ -18,8 +18,7 @@ Les idées neuves arrivent ici, dans les mots de l’auteur, sans priorité ni �
 | -------- | ---- | ---------- |
 | 2026-12-30 | Pas d’effet de déformation dans l’eau : elle devrait se voir, elle ne se voit pas | Défaut à corriger. Piste lue dans le code, pas encore essayée : `pbr_master_node.wgsl` mélange 75 % d’image non déformée (`nestedAlignAmt`), et le décalage restant est de quelques pixels |
 | 2026-12-30 | Générateur / compositeur d’avatar | |
-| 2026-12-30 | Studio pour construire les cut scenes, basé sur le moteur du jeu | |
-| 2026-12-30 | Inventer des langages (lore) | |
+| 2026-12-30 | Studio pour construire les cut scenes, basé sur le moteur du jeu | Premiers besoins : l’intro, puis de petites scènes de découverte des savoirs, [gdd/scenario.md](gdd/scenario.md#scènes-à-montrer) |
 
 ## Étape 1 — maquette DA validée
 
@@ -213,6 +212,9 @@ Les idées neuves arrivent ici, dans les mots de l’auteur, sans priorité ni �
 | P1 | Essayer « Le feu qui baisse » dans la maquette, à la place de « Rationner » ou « Tenir » | à décider, hors étape 3 |
 | P0 | Jouer de 2 à 600 habitants : personne, famille, quartier ; lignée suivie par son nom | figé dans le GDD |
 | P2 | Mode à deux : même carte, commerce, migrations, colonie lunaire | nommé dans le GDD, règles plus tard |
+| P1 | Écrire le lore, l’histoire et le scénario du jeu : un chapitre par ère, au service du jeu | plan consigné — [gdd/scenario.md](gdd/scenario.md) ; chapitre néolithique écrit, à relire ; d’abord le squelette des neuf chapitres et le néolithique en entier, les chapitres 2 à 9 ensuite |
+| P1 | Storyboard des séquences, plan par plan, croquis générés par l’auteur avec Gemini | intro écrite, 10 croquis sur 10 retenus — [gdd/storyboard.md](gdd/storyboard.md) ; les autres séquences après validation de l’intro |
+| P1 | Langue étrangère inventée, qui évolue d’ère en ère : entendue dans les cinématiques, lue en jeu avec sa traduction | figé — [gdd/scenario.md](gdd/scenario.md#la-langue) ; lexique, voix et affichage plus tard, rien à coder |
 
 ## Étape 4 — blocking
 

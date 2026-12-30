@@ -11,6 +11,8 @@ Légende : **Figé** = déjà joué ou décidé. **Proposition** = à trancher e
 
 Annexe : [assets et systèmes nécessaires](annexe-assets-systemes.md), avec ce qui existe dans la maquette.
 
+Scénario : [un chapitre par ère](scenario.md), plan consigné.
+
 Images : captures de la maquette pour le néolithique, illustrations générées pour le reste. Une illustration donne l’ambiance, pas la règle : en cas d’écart, le texte fait foi. Provenance et retouches : [images reçues](prompts-illustrations.md#images-reçues).
 
 Le lore n’est pas un roman. Chaque élément sert une décision, un lieu visible, ou une crise.
@@ -123,7 +125,7 @@ La graine change le lieu, pas l’histoire. Awa et Tor, l’arbre, les ères et 
 
 **Figé.** Awa et Tor sont la première lignée jouable.
 
-**Figé.** Ils ont quitté un groupe plus large après un hiver dur. Ils portent un tison du foyer d’avant. Le titre dit ce geste : garder le feu d’un camp à l’autre, puis d’une ère à l’autre. Un descendant de cette lignée voit, des générations plus tard, la première fusée.
+**Figé.** Ils sont les seuls survivants d’un groupe d’une vallée de montagne, après un hiver trop rude. Ils trouvent la Combe par hasard. Ils portent un tison du foyer d’avant. Détail : [scénario](scenario.md#situation). Le titre dit ce geste : garder le feu d’un camp à l’autre, puis d’une ère à l’autre. Un descendant de cette lignée voit, des générations plus tard, la première fusée.
 
 Awa et Tor ne portent pas un destin écrit. Leurs noms restent ceux de la maquette. Leur métier de départ est le travail du camp, pas un titre.
 

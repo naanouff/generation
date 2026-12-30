@@ -68,6 +68,8 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 
 - [Étape 3](etape-3.md) — spécification du GDD : jeu entier, lore compris.
 - [GDD](gdd/gdd.md) — vision, départ, ères, arbre, événements, sources.
+- [Scénario](gdd/scenario.md) — un chapitre par ère ; le néolithique est écrit.
+- [Storyboard](gdd/storyboard.md) — plans des séquences et prompts des croquis ; l’intro d’abord.
 
 ## Étape 4
 

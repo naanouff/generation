@@ -2957,6 +2957,49 @@ L’auteur veut une boîte à idées pour ne rien perdre. Elle ouvre le [backlog
 
 La simulation compte environ 5 journées de travail en plus par an, sans mort ni habitant en moins. Détail : [`NEO-4`](blocking/sprint-fin-neolithique.md#neo-4-tenues-qui-se-voient-et-susent).
 
+## 2026-12-30 — Scénario, un chapitre par ère
+
+L’auteur dépose une idée : écrire le lore, l’histoire et le scénario du jeu. Il la développe aussitôt, elle ne reste pas dans la boîte. Il y aura un chapitre de scénario par ère, au service du jeu : situation, personnages, fil, crise, fin, récit du saut, scènes à montrer. Le scénario complète le GDD validé, sans rouvrir l’étape 3 ni toucher au code de l’étape 4.
+
+Première passe retenue : le squelette des neuf chapitres, puis le néolithique en entier. Le plan est consigné dans [gdd/scenario.md](gdd/scenario.md).
+
+L’auteur demande ensuite d’expliquer la situation et les personnages de départ. Le chapitre néolithique les propose : le groupe d’avant qui se partage après l’hiver, le tison porté par Awa, la Combe aperçue par Tor en chassant, les gens de passage, les enfants. L’auteur tranche aussitôt les quatre points ouverts :
+
+- Awa et Tor sont les seuls survivants, jeunes adultes, d’un groupe d’une vallée de montagne, après un hiver trop rude. La section 5 du GDD est corrigée.
+- Ils arrivent en tuniques, comme sur l’illustration, mais si usées qu’au début de la partie elles ont disparu. Le slip du départ reste.
+- Tor ne connaissait pas la Combe : ils la trouvent par hasard.
+- Les gens de passage ne viennent jamais du groupe d’avant.
+
+L’auteur développe ensuite l’idée des langages inventés, qui quitte la boîte. Les personnages parlent une langue étrangère inventée pour le jeu. Elle évolue au fil des ères. On l’entend dans les cinématiques, on la lit en jeu avec sa traduction. Comme l’écriture n’arrive qu’à la cité antique, le texte d’avant est une transcription pour le joueur. Proposition : une langue mère, celle de la montagne, qui change à chaque saut, et quelques mots qui traversent toutes les ères. Chaque chapitre dira l’état de la langue. Détail : [gdd/scenario.md](gdd/scenario.md#la-langue).
+
+L’intro étant posée, l’auteur demande le déroulé de la partie néolithique. Le chapitre 1 est écrit, en proposition. Il suit trois envies : survivre, ne pas rester seuls, rester. Le déroulé a six temps : le premier feu, le premier hiver, les années à deux, les inconnus de l’été, le feu qui baisse, le champ et le grenier. Le chapitre contient aussi la fin, le récit du saut avec ses deux variantes, la langue et huit scènes à montrer. Il s’appuie sur les règles déjà jouées, `PQD`, `ARB` et `NEO`, et n’en change aucune.
+
+L’auteur demande de scénariser les savoirs et les objectifs. Proposition dans le chapitre 1 : les savoirs du départ sont la mémoire du groupe de la montagne. Les savoirs à ouvrir sont ce que la Combe enseigne, ou ce qu’il faut réapprendre : les Peaux étaient le savoir des anciens morts. Chaque carte de savoir et d’objectif reçoit une ligne de récit, dite dans la langue et traduite, avant son texte de règle. Rien n’est codé.
+
+L’auteur garde le fond, mais pas la forme des textes : trop de poésie. Nouvelle règle : qui fait quoi, pourquoi, ce que cela change, en phrases simples. Son exemple : « Après avoir cassé sa dernière hache, Tor décide de créer une nouvelle hache, plus robuste, plus légère et plus efficace. » Les lignes de récit des savoirs et des objectifs, la crise et le récit du saut sont réécrits dans ce style.
+
+L’auteur fixe le thème du chapitre néolithique : le passage du nomadisme à la sédentarité. Chaque chapitre aura désormais une rubrique Thème.
+
+L’auteur confirme que l’intro sera une cut scene faite avec le moteur du jeu. Il propose aussi de petites scènes pour certains savoirs ou achievements, qui montrent comment on les découvre : la pêche, la culture des graines, la domestication. Le chapitre 1 propose cinq scènes : Pierre polie, Peaux, Pêche, Champ et grenier, Chien. Le choix final reste à l’auteur. Le studio de cut scenes reste dans la boîte à idées, avec ces premiers besoins.
+
+L’auteur garde les scènes, mais trouve leurs descriptions convenues et niaises. Elles sont réécrites. Chaque découverte coûte quelque chose : la peau qui pourrit, les hameçons perdus, le loup qui vole le séchoir, les semis mal compris parce que l’inconnu ne parle pas la même langue. Chaque scène finit sur un résultat simple. La règle entre dans le style des textes.
+
+L’auteur précise : la fabrication compte peu, c’est le pourquoi qui intéresse. L’événement déclencheur reste, mais ces savoirs sont des étapes de l’histoire humaine. Chaque scène dit maintenant ce que le pas change. Polir une hache prend des jours : on ne le fait que si on reste. Le vêtement cousu permet de vivre dans le froid. Le poisson revient chaque année, quand le gibier s’épuise. Le champ ne se déplace pas. Le chien est la première alliance avec un animal. Ensemble, les cinq scènes racontent le passage du nomadisme à la sédentarité.
+
+## 2026-12-30 — Storyboard de l’intro
+
+L’auteur veut écrire et illustrer le storyboard de chaque plan des séquences. J’écris les prompts, il génère les images avec Gemini. Il choisit de commencer par l’intro, en croquis au crayon noir et blanc.
+
+Livré : [gdd/storyboard.md](gdd/storyboard.md). L’intro, « La descente », dure environ 70 secondes en dix plans : le camp de la montagne, le dernier foyer, partir, la descente, nourrir la braise, les tuniques usées, la Combe, « on s’arrête ici », l’arrivée, ce qu’il leur reste. Chaque plan dit ce qu’il raconte, et son prompt suit le socle croquis. La braise est la seule couleur. Le slip n’est pas montré : le dernier plan pose les tuniques déchirées au sol, sans les corps. Les autres séquences attendent que l’intro soit validée.
+
+L’auteur fixe deux formats. L’intro est en plein écran et doit impressionner. Toutes les autres scènes passent dans une petite fenêtre incrustée sur le jeu, pour ne pas casser le gameplay. Proposition pour elles : trois à cinq plans, quinze secondes au plus, des cadrages serrés lisibles en petit.
+
+L’auteur fait remarquer qu’un vrai storyboard demande les intentions de caméra, les déplacements et le jeu d’acteur. L’intro est reprise plan par plan, avec le cadrage, le mouvement de caméra, les déplacements, les didascalies, le son, la transition et l’intention. Le ton de jeu est retenu : personne ne pleure ni ne crie. Pendant toute la descente, ils vont de droite à gauche. Les croquis peuvent maintenant porter une ou deux flèches de mouvement. L’ordre de la fin change : les affaires posées au sol viennent en plan 9, et le plan 10 est une grue continue jusqu’à la vue de gestion, sans coupe.
+
+L’auteur envoie dix croquis Gemini. Neuf sont retenus et rangés dans [gdd/storyboard/](gdd/storyboard/). `intro-01` est à refaire : il montre Awa et Tor, alors que le camp doit être vu sans personne. Sur toutes les images, Awa paraît bien plus jeune que Tor ; la cinématique devra montrer deux adultes du même âge.
+
+`intro-01` refait sans personne, retenu. Les dix plans de l’intro ont leur croquis.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`.
