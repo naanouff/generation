@@ -1,6 +1,6 @@
 # Passage en 3D — néolithique
 
-**Statut :** tous les lots reçus  
+**Statut :** lots 1 à 17 reçus, lots 18 et 19 à venir  
 **Date :** 30 déc. 2026  
 **Images de départ :** [references-assets/](references-assets/README.md#néolithique)  
 **Liste de production :** [assets-par-ere.md](assets-par-ere.md#1-néolithique)
@@ -9,7 +9,12 @@ Décision de l’auteur : la génération 2D s’arrête faute de crédits. On p
 
 ## À passer dans Meshy
 
-Plus rien : tous les lots prévus sont reçus. Restent sans lot les charges des voyageurs (hotte, bâton et sac) et les têtes variées (`N-14`).
+Les images du lot 18 sont prêtes, celles du lot 19 restent à générer. Prompts, limites et gestes manquants : [prompts-neolithique.md](prompts-neolithique.md).
+
+| Lot | N° | Pièces | Triangles au plus | À livrer |
+| --- | -- | ------ | ----------------- | -------- |
+| 18. Charges | `N-29` | [Hotte](references-assets/ref-hotte.jpg), [bâton](references-assets/ref-baton-marche.jpg), [sac](references-assets/ref-sac-voyage.jpg) | 2 500, 500 et 1 000 | `Hotte.glb`, `Baton.glb`, `Sac-voyage.glb`. Objets seuls, sans bretelles |
+| 19. Têtes | `N-14` | Huit têtes, une par fichier | 2 500 chacune | Tête et cou, sans squelette. Une seule d’abord, pour essai |
 
 - **Livraison des personnages :** un GLB avec squelette, comme la tenue d’hiver de la femme. Mêmes noms d’os, un clip de marche pour vérifier. Vêtements détachés pour les tenues.
 

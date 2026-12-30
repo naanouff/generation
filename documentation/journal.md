@@ -2927,6 +2927,12 @@ Quatre modèles de l’auteur, tous en jeu. L’ancien et l’ancienne ont leur 
 
 Les deux dernières tenues de l’auteur sont en jeu. Qui a une tenue de peau porte la tunique et les sandales en fin d’été, puis le manteau dès l’automne. Les adolescents et les anciens en profitent aussi ; les enfants gardent leur tunique toute l’année. La chaleur gagnée ne change pas. Tous les lots du [passage en 3D](gdd/modeles-3d-neolithique.md) sont reçus.
 
+## 2026-12-30 — Prompts des dernières pièces
+
+Pour finir le néolithique, il manque les charges des voyageurs, huit têtes et sept gestes. Les images existantes ne suffisent pas pour la 3D : les charges sont portées, les têtes sont à quatre par planche. Onze prompts d’images, les limites de triangles et sept descriptions de gestes sont dans [prompts-neolithique.md](gdd/prompts-neolithique.md).
+
+Les images de la hotte, du bâton et du sac arrivent aussitôt, toutes retenues. Restent les huit têtes à générer.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines et la terre défrichée sont livrées, les tenues se voient, le champ et le grenier suivent. La vallée s’ouvre avec `pnpm dev`.

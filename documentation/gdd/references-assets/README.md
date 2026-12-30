@@ -3,7 +3,7 @@
 **Statut :** reçues de l’auteur les 29 et 30 déc. 2026, remarques à relire  
 **Annexe :** [../annexe-assets-systemes.md](../annexe-assets-systemes.md)
 
-Quatre-vingt-deux images de l’auteur : soixante-dix-sept sujets sur fond blanc et cinq sols. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
+Quatre-vingt-sept images de l’auteur : quatre-vingt-deux sujets sur fond blanc et cinq sols. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
 
 Les ères des animaux suivent le [GDD](../gdd.md), sauf le cheval, placé d’après sa silhouette. Celles des plantes suivent sa section [Potager et cultures](../gdd.md#potager-et-cultures). Les remarques et les noms « blé » et « orge » sont des **propositions**.
 
@@ -99,10 +99,13 @@ Les personnages sont de face, bras écartés, prêts pour un modèle 3D. Il ne m
 | `N-27` | [`ref-grenier-poteaux`](ref-grenier-poteaux.jpg) | Grenier sur poteaux | Retouché : porte tenue par des liens, sans métal. Les disques de pierre qui arrêtent les rongeurs sont un ajout, à garder ou non |
 | `N-28` | [`ref-sac-graines`](ref-sac-graines.jpg) | Sac de graines | — |
 | `N-28` | [`ref-jarre-graines`](ref-jarre-graines.jpg) | Jarre de graines | — |
-| `N-29` | [`ref-passant-homme`](ref-passant-homme.jpg) | Voyageur, chargé | Montre la hotte et le bâton, à modéliser à part |
-| `N-29` | [`ref-passante-femme`](ref-passante-femme.jpg) | Voyageuse, chargée | Montre le sac, à modéliser à part |
+| `N-29` | [`ref-passant-homme`](ref-passant-homme.jpg) | Voyageur, chargé | Montre la hotte et le bâton, chacun a maintenant son image |
+| `N-29` | [`ref-passante-femme`](ref-passante-femme.jpg) | Voyageuse, chargée | Montre le sac, qui a maintenant son image |
 | `N-29` | [`ref-passant-homme-face`](ref-passant-homme-face.jpg) | Voyageur | Cape de fourrure, comme l’ancien |
 | `N-29` | [`ref-passante-femme-face`](ref-passante-femme-face.jpg) | Voyageuse | — |
+| `N-29` | [`ref-hotte`](ref-hotte.jpg) | Hotte du voyageur | Ronde : le côté du dos sera aplati en 3D si elle entre dans la cape. Osier à peindre dans la texture |
+| `N-29` | [`ref-baton-marche`](ref-baton-marche.jpg) | Bâton de marche | — |
+| `N-29` | [`ref-sac-voyage`](ref-sac-voyage.jpg) | Sac de la voyageuse | Rabat arrière en arche : vérifier que le creux reste ouvert. Lacets à garder épais |
 | `N-30` | [`ref-tombe-isolee`](ref-tombe-isolee.jpg) | Tombe isolée | — |
 | `N-31` | [`ref-souche`](ref-souche.jpg) | Souche | — |
 | `N-31` | [`ref-jeune-arbre`](ref-jeune-arbre.jpg) | Jeune arbre | — |
@@ -290,6 +293,12 @@ Tous les prompts sont dans [prompts-references-assets.md](../prompts-references-
 ![Voyageur](ref-passant-homme-face.jpg)
 
 ![Voyageuse](ref-passante-femme-face.jpg)
+
+![Hotte du voyageur](ref-hotte.jpg)
+
+![Bâton de marche](ref-baton-marche.jpg)
+
+![Sac de la voyageuse](ref-sac-voyage.jpg)
 
 ![Tombe isolée](ref-tombe-isolee.jpg)
 
