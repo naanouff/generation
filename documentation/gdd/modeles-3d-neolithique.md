@@ -1,6 +1,6 @@
 # Passage en 3D — néolithique
 
-**Statut :** objets et animaux reçus, sept personnages à passer dans Meshy  
+**Statut :** objets et animaux reçus, six personnages à passer dans Meshy  
 **Date :** 30 déc. 2026  
 **Images de départ :** [references-assets/](references-assets/README.md#néolithique)  
 **Liste de production :** [assets-par-ere.md](assets-par-ere.md#1-néolithique)
@@ -13,7 +13,6 @@ Les images sont prêtes. Dans cet ordre, le plus utile d’abord.
 
 | Lot | N° | Image | Fichier à rendre | Triangles | À livrer |
 | --- | -- | ----- | ---------------- | --------- | -------- |
-| 13. Hiver | `N-19` | [`ref-tenue-peau-enfant`](references-assets/ref-tenue-peau-enfant.jpg) | `Tenue-enfant.glb` | 5 000 | Tenue détachée. Elle doit habiller la fille et le garçon |
 | 14. Anciens | `N-13` | [`ref-ancien`](references-assets/ref-ancien.jpg) | `Ancien.glb` | 8 000 | Personnage entier, avec sa tête |
 | 14. Anciens | `N-13` | [`ref-ancienne`](references-assets/ref-ancienne.jpg) | `Ancienne.glb` | 8 000 | Personnage entier, avec sa tête |
 | 15. Voyageurs | `N-29` | [`ref-passant-homme-face`](references-assets/ref-passant-homme-face.jpg) | `Voyageur.glb` | 8 000 | Personnage entier. Hotte et bâton viendront à part |
@@ -23,7 +22,7 @@ Les images sont prêtes. Dans cet ordre, le plus utile d’abord.
 
 - **Livraison des personnages :** un GLB avec squelette, comme la tenue d’hiver de la femme. Mêmes noms d’os, un clip de marche pour vérifier. Vêtements détachés pour les tenues.
 
-Deux corps portent encore une tenue faite par script : la fille et le garçon. La tenue d’enfant du lot 13 doit la remplacer. L’œuf, dans le nid et les paniers, reste fait par script : une forme lisse d’une seule couleur suffit.
+Plus aucune tenue n’est faite par script. L’œuf, dans le nid et les paniers, reste fait par script : une forme lisse d’une seule couleur suffit.
 
 ## Réglages
 
@@ -40,7 +39,7 @@ Le nom des options peut changer d’une version à l’autre.
 
 ## Déjà reçus
 
-Lots 1 à 12 et 17, au complet. Le lot 13 l’est pour l’homme. « Prêt » : le modèle attend son système, il n’est pas encore dans la scène.
+Lots 1 à 13 et 17, au complet. « Prêt » : le modèle attend son système, il n’est pas encore dans la scène.
 
 **Lot 1, reçu le 30 déc. 2026 :** le grenier (7 356 triangles) et le sac de graines (1 898). Fidèles à leur image. Ils arrivent en facettes : la préparation les lisse et garde les arêtes des planches. Une moitié de pignon du grenier est ouverte, gardée comme aération. Prêts, ils attendent le système Champ et grenier.
 
@@ -131,6 +130,8 @@ Lots 1 à 12 et 17, au complet. Le lot 13 l’est pour l’homme. « Prêt » : 
 | Bobine de fil | 526 | 79 Ko | **En jeu**, sur le rondin de l’atelier de couture |
 | Aiguille d’os | 266 | 27 Ko | **En jeu**, en main de ceux qui cousent. Longue de 16 cm : on la devine à peine à la distance de jeu |
 | Pousse | 429 | 45 Ko | **En jeu**, pour un feuillu qui sort de terre. À un quart de sa croissance, il devient le jeune arbre. Racines retirées |
+
+**Tenues d’enfant du lot 13, reçues le 30 déc. 2026 :** une pour le garçon, une pour la fille, 4 296 triangles et 465 Ko chacune. **En jeu.** Tunique à lacet, ceinture de corde, pantalon et bottes. Elles arrivent calées sur les os du jeu : rien ne traverse en marche, aucune retouche. Les six corps portent maintenant une tenue de l’auteur.
 
 ## Fait ici, sans crédit
 

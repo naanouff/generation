@@ -21,7 +21,7 @@ describe('hide outfit', () => {
       jointCount: 3,
     });
     world.addComponent(outfit, skin);
-    world.addComponent(body, new InhabitantOutfitComponent(outfit));
+    world.addComponent(body, new InhabitantOutfitComponent(outfit, { entity: body, whole: {} as Mesh, bare: {} as Mesh, silhouette: {} as Mesh }));
 
     wearOutfit(world, body, false);
     expect(skin.jointCount).toBe(0);
@@ -30,7 +30,7 @@ describe('hide outfit', () => {
   });
 });
 
-describe.each(['h-adulte', 'f-adulte', 'h-adolescent', 'f-adolescente'])('covering outfit of %s', (person) => {
+describe.each(['h-adulte', 'f-adulte', 'h-adolescent', 'f-adolescente', 'h-enfant', 'f-enfant'])('covering outfit of %s', (person) => {
   const load = (name: string) => {
     const bytes = readFileSync(fileURLToPath(new URL(`../public/models/${name}`, import.meta.url)));
     return parseSkinnedGlb(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
@@ -49,7 +49,7 @@ describe.each(['h-adulte', 'f-adulte', 'h-adolescent', 'f-adolescente'])('coveri
     expect(bare.length).toBeLessThan(body.indices.length);
     for (const vertex of bare) {
       const height = body.vertices[vertex * 20 + 1]!;
-      expect(height).toBeGreaterThan(1.2);
+      expect(height).toBeGreaterThan(person.endsWith('enfant') ? 1.04 : 1.2);
     }
   });
 

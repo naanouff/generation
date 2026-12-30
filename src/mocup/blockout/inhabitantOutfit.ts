@@ -19,7 +19,7 @@ export class InhabitantOutfitComponent {
 
   public constructor(
     public readonly outfit: number,
-    public readonly covered: CoveredBody | null = null
+    public readonly covered: CoveredBody
   ) {}
 }
 
@@ -31,7 +31,6 @@ export function wearOutfit(world: World, body: number, worn: boolean): void {
   const skin = world.getComponent(held.outfit, SkinnedMeshComponent);
   if (skin) skin.jointCount = worn ? skin.jointEntities.length : 0;
   applyMeshVisibility(world, new SceneNode(undefined, world, undefined, undefined, undefined, held.outfit), worn);
-  if (!held.covered) return;
   const renderable = world.getComponent(held.covered.entity, RenderableComponent);
   if (renderable) renderable.mesh = worn ? held.covered.bare : held.covered.whole;
 }
@@ -39,7 +38,8 @@ export function wearOutfit(world: World, body: number, worn: boolean): void {
 /** La forme à entourer quand la personne porte une tenue qui la couvre. */
 export function outfitSilhouette(world: World, body: number): Mesh | null {
   const held = world.getComponent(body, InhabitantOutfitComponent);
-  return held?.covered ? (held.worn ? held.covered.silhouette : held.covered.whole) : null;
+  if (!held) return null;
+  return held.worn ? held.covered.silhouette : held.covered.whole;
 }
 
 /** Sous l’encolure en V d’un manteau, la peau se voit : profondeur de la pointe sous l’os du cou, en mètres, et évasement. */

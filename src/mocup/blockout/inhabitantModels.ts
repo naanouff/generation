@@ -44,18 +44,10 @@ function modelRef(body: InhabitantBody): CharacterModelRef {
   return { id: body, url: `/models/${body}.glb` };
 }
 
-/** Les corps dont la tenue, modelée par l’auteur, couvre tout sauf la tête et les mains. */
-const COVERED_BODIES: ReadonlySet<InhabitantBody> = new Set<InhabitantBody>([
-  'corps-h-adulte',
-  'corps-f-adulte',
-  'corps-h-adolescent',
-  'corps-f-adolescente',
-]);
-
 type CoveredMeshes = Omit<CoveredBody, 'entity'>;
-type CharacterModel = { loaded: SkinnedModel; outfit: SkinnedModel; covered: CoveredMeshes | null; clips: SkinnedGlbClip[] };
+type CharacterModel = { loaded: SkinnedModel; outfit: SkinnedModel; covered: CoveredMeshes; clips: SkinnedGlbClip[] };
 
-/** La tenue de peau reprend les os du corps qui la porte. */
+/** La tenue de peau reprend les os du corps qui la porte, et le couvre sauf la tête et les mains. */
 function outfitModel(body: InhabitantBody): { id: string; url: string } {
   const id = body.replace('corps-', 'tenue-peau-');
   return { id, url: `/models/${id}.glb` };
@@ -143,7 +135,7 @@ export async function loadCharacterSpawner(
       fishClip(idleClip, nodes),
     ]);
     const outfit = await loadSkinnedModel(resourceManager, device, outfitModel(body));
-    const covered = COVERED_BODIES.has(body) ? coveredMeshes(resourceManager, body, loaded, outfit) : null;
+    const covered = coveredMeshes(resourceManager, body, loaded, outfit);
     models.set(body, { loaded, outfit, covered, clips });
   }
 
@@ -201,7 +193,7 @@ function spawnSkinnedAdult(
   const spawned = spawnSkinnedModel(target, name, loaded, clipsStartingWith(clips, idleClip));
   const { root, nodes } = spawned;
   const worn = spawnWornModel(target, `${name}-tenue`, outfit, spawned);
-  world.addComponent(root.entityId, new InhabitantOutfitComponent(worn.entityId, covered && { ...covered, entity: spawned.meshNode.entityId }));
+  world.addComponent(root.entityId, new InhabitantOutfitComponent(worn.entityId, { ...covered, entity: spawned.meshNode.entityId }));
   wearOutfit(world, root.entityId, false);
   applyPose(world, root, {
     x: pose.x,

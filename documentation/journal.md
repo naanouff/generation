@@ -2907,13 +2907,17 @@ Quatre bêtes animées de l’auteur. La biche adulte prend la place du faon qui
 
 ## 2026-12-30 — Huit personnages de face
 
-Huit images de l’auteur, toutes retenues : femme et homme en été, homme en hiver, enfant, ancien, ancienne, voyageur et voyageuse. Bras écartés, mains vides, fond blanc. Les anciennes images des voyageurs restent, pour la hotte, le bâton et le sac. L’enfant a des proportions d’adulte : sa tenue sera resserrée sur le corps du jeu. Plus aucune image ne manque au néolithique. Les lots 13 à 16 sont prêts : [passage en 3D](gdd/modeles-3d-neolithique.md).
+Huit images de l’auteur, toutes retenues : femme et homme en été, homme en hiver, enfant, ancien, ancienne, voyageur et voyageuse. Bras écartés, mains vides, fond blanc. Les anciennes images des voyageurs restent, pour la hotte, le bâton et le sac. Plus aucune image ne manque au néolithique. Les lots 13 à 16 sont prêts : [passage en 3D](gdd/modeles-3d-neolithique.md).
 
 ## 2026-12-30 — Tenue d’hiver de l’homme et petits objets
 
 Cinq modèles de l’auteur, tous en jeu. L’homme porte sa tenue d’hiver, avec son bonnet. Les adolescents reçoivent les tenues des adultes, resserrées sur leurs corps, sans crédit. Seuls les deux enfants gardent une tenue provisoire.
 
 L’aiguille passe en main à la couture, la bobine se pose à l’atelier, la nasse au poste de pêche. Un feuillu commence par une pousse avant de devenir un jeune arbre. Trois défauts des modèles sont corrigés : un trou dans la nasse, la cuisse qui perçait le manteau, les cheveux qui dépassaient du bonnet. Restent sept personnages à passer en 3D : [passage en 3D](gdd/modeles-3d-neolithique.md).
+
+## 2026-12-30 — Tenues d’hiver des enfants
+
+L’auteur livre deux tenues, une pour le garçon et une pour la fille, déjà calées sur les corps du jeu. Elles entrent en scène sans retouche. Les six corps portent une tenue de l’auteur : les formes provisoires et leur script disparaissent. Restent six personnages à passer en 3D : ancien, ancienne, voyageur, voyageuse et deux tenues d’été.
 
 ## État après ces échanges
 

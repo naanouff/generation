@@ -20,9 +20,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import outfitglb as outfits
 from modelkit import TARGETS
 
-outfits = importlib.import_module("build-hide-outfits")
 author = importlib.import_module("prepare-author-models")
 RUNTIME_SIZE = 1024
 CREASE = 60  # degrees: a sharper fold stays sharp
@@ -106,6 +106,7 @@ def main(path, body):
     picture, places_in = gather([image_of(doc, blob, material) for material in materials])
 
     legs = None
+    long_coat = any("Manteau" in name for name, _ in worn)
     for name, shape in worn:
         if "Pantalon" in name:
             legs = [outfits.accessor(doc, blob, shape["attributes"][key]) for key in ("POSITION", "JOINTS_0", "WEIGHTS_0")]
@@ -123,7 +124,7 @@ def main(path, body):
         low, share = places_in[materials.index(shape["material"])]
         cloth = {"POSITION": points, "NORMAL": read("NORMAL"), "TEXCOORD_0": read("TEXCOORD_0") * [1, share] + [0, low], "JOINTS_0": match[joints], "WEIGHTS_0": weights}
         cloth, index = author.smooth_creased(cloth, outfits.accessor(doc, blob, shape["indices"]), CREASE)
-        if "Pantalon" in name:
+        if "Pantalon" in name and long_coat:
             around, _ = author.smooth(cloth, index)
             _, where = np.unique(around["POSITION"].round(5), axis=0, return_index=True)
             spots = {tuple(p): n for p, n in zip(around["POSITION"][where].round(5), around["NORMAL"][where])}

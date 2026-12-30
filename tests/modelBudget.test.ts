@@ -39,6 +39,8 @@ const TIER_1024 = [
   'tenue-peau-h-adulte.glb',
   'tenue-peau-h-adolescent.glb',
   'tenue-peau-f-adolescente.glb',
+  'tenue-peau-h-enfant.glb',
+  'tenue-peau-f-enfant.glb',
 ] as const;
 
 const TIER_512 = [
@@ -95,8 +97,6 @@ const TIER_512 = [
   'r8-o10-jarre-eau.glb',
   'r8-s20-tombe.glb',
   'r8-s21-couche-chien.glb',
-  'tenue-peau-h-enfant.glb',
-  'tenue-peau-f-enfant.glb',
 ] as const;
 
 const RUNTIME_MODELS = [...TIER_1024, ...TIER_512];
