@@ -13,6 +13,7 @@ import { KNOWLEDGE_DEFS, type Craft, type KnowledgeId } from '../game/model/know
 import { FOOD_IDS, rationsIn, RESOURCE_IDS, type Stocks } from '../game/model/resources';
 import { isConstructibleArchetype, STRUCTURE_DEFS, type ConstructibleArchetype } from '../game/model/structures';
 import { constructionObstacle, type ConstructionObstacle } from '../game/systems/buildings';
+import { isWearingThin } from '../game/model/clothing';
 import { isClothed } from '../game/systems/clothing';
 import { offeredChoices, pendingDilemma } from '../game/systems/events';
 import { eraIsOver } from '../game/systems/era';
@@ -41,6 +42,8 @@ export type HudPersonView = {
   health: number;
   feltTempC: number;
   clothed: boolean;
+  /** Sa tenue cède dans quelques jours. */
+  outfitThin: boolean;
 };
 
 export type HudBuildingView = {
@@ -151,6 +154,7 @@ export function selectHudView(colony: Colony): HudView {
       health: person.health,
       feltTempC: feltTempC(colony, person),
       clothed: isClothed(person),
+      outfitThin: person.outfit !== null && isWearingThin(person.outfit),
     })),
     // Un ouvrage au savoir encore fermé n’est pas montré : le découvrir fait partie de la récompense.
     buildings: Object.values(STRUCTURE_DEFS)

@@ -3,6 +3,7 @@ import { BALANCE } from '../../src/game/balance';
 import { assignJob, createColony, stocksOf, withStocks, type Colony } from '../../src/game/colony';
 import type { DomainEvent } from '../../src/game/kernel/events';
 import { resolveModifiers } from '../../src/game/kernel/modifiers';
+import { newOutfit } from '../../src/game/model/clothing';
 import { createGame, stepGame } from '../../src/game/step';
 import { isClothed, wearOutfits } from '../../src/game/systems/clothing';
 import { stepHunting } from '../../src/game/systems/hunting';
@@ -111,7 +112,7 @@ describe('from the beast to the outfit', () => {
   it('warms who wears it in the cold, only them, and never overheats', () => {
     const colony = createColony(1);
     const [awa] = colony.people;
-    const worn = { ...awa!, clothingWarmthC: BALANCE.outfitWarmthC };
+    const worn = { ...awa!, outfit: newOutfit() };
     const winter = { ...colony, day: 17, hour: 3 };
     expect(feltTempC(winter, worn)).toBeCloseTo(feltTempC(winter, awa!) + BALANCE.outfitWarmthC);
     const noon = { ...colony, day: 2, hour: 14 };

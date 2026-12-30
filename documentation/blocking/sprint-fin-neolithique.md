@@ -1,6 +1,6 @@
 # Sprint — La fin du néolithique (`NEO`)
 
-**Statut :** ouvert, `NEO-1` à `NEO-3` livrés, partie de l’auteur corrigée en deux passes  
+**Statut :** ouvert, `NEO-1` à `NEO-4` livrés, partie de l’auteur corrigée en deux passes  
 **Date :** 2026-12-30  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 3
@@ -26,7 +26,7 @@ L’objectif de 4 habitants se tient, puis le jeu n’a plus rien à demander. C
 | `NEO-1` Pêche | Un savoir, un poste sur la berge, un poisson | `SN-18` | Moyen | **Livré** |
 | `NEO-2` Graines et terre défrichée | Les gens de passage laissent des graines. On ouvre une terre | `SN-13`, `SN-17` | Moyen | **Livré** |
 | `NEO-3` Champ et grenier | L’ouvrage qui ferme l’ère, sa carte et son récit | `SN-23` | Petit | **Livré** |
-| `NEO-4` Tenues qui se voient et s’usent | Le corps vêtu, l’usure, la chaleur par matière | `SN-16` | Petit | **En cours** : le corps vêtu est livré |
+| `NEO-4` Tenues qui se voient et s’usent | Le corps vêtu, l’usure, la chaleur par matière | `SN-16` | Petit | **Livré** |
 | `NEO-5` Santé complète | Fatigue, repas variés, trois maladies, soin | `SN-15` | Gros | À faire |
 | `NEO-6` Départs | On quitte une vie trop dure, après un avertissement | `SN-14` | Petit | À faire |
 
@@ -291,6 +291,33 @@ Les tenues existent depuis `ARB-3`. Elles se voient depuis la partie de l’aute
 - La tenue d’un mort revient au tas, avec son usure.
 - Le lin et la laine viendront aux ères suivantes sans toucher à la règle.
 
+### Ce qui est livré
+
+- **Usure** : une tenue se porte 72 jours, soit 3 années de 24 jours. Un jour compte même en été. Au tas, elle ne s’use pas.
+- **Fin** : la tenue usée est perdue. Il en faut une neuve, au même prix : 3 peaux. S’il en attend une au tas, elle est mise le soir même.
+- **Alerte** : 6 jours avant, soit une saison, la chemise passe au rouge dans la liste des habitants et le journal l’écrit.
+- **Fiche** : la chaleur de la tenue, et les jours qu’elle tient encore.
+- **Tenue d’un mort** : elle revient au tas le soir suivant, avec son usure. Elle sert avant une neuve. Si le tas est plein, elle prend la place d’une peau brute.
+- **Matière** : la chaleur et la durée se lisent dans [`clothing.ts`](../../src/game/model/clothing.ts), une ligne par matière. Règles : [`systems/clothing.ts`](../../src/game/systems/clothing.ts).
+- `SAVE_FORMAT` passe à 11. Chaque tenue portée par un vivant repart neuve.
+
+**Simulation, 24 graines, huit années, un joueur ordinaire qui pêche :**
+
+| | Sans tenue | Tenues sans usure | Tenues de 3 ans | Tenues de 2 ans |
+| --- | --- | --- | --- | --- |
+| Parties perdues | 0 | 0 | 0 | 0 |
+| Santé la plus basse de l’hiver, en moyenne | 72 | 84 | 84 | 84 |
+| Rations au premier jour du printemps | 19,7 | 18,0 | 17,9 | 18,2 |
+| Habitants à la fin | 8,7 | 8,7 | 8,7 | 8,7 |
+| Tenues usées, par partie | — | 0 | 11 | 20 |
+| Journées de grattage et de couture, par partie | 0 | 30 | 69 | 99 |
+
+L’usure coûte environ 5 journées de travail par an, et rien d’autre : ce joueur remplace à temps, tout le monde reste vêtu en hiver. Les peaux ne manquent pas, il en reste 27 à la fin. Mesuré avant la règle du tas plein.
+
+**À juger en jouant** : la durée de 3 ans, et si l’alerte vient assez tôt.
+
+Contrôlé dans le jeu : reprise d’une partie au format 10, alerte, fiche, tenue perdue.
+
 ## `NEO-5` Santé complète
 
 **Figé.** Travail excessif, aliment avarié, diversité, environnement, maladies. Les chiffres se tranchent en jouant.
@@ -358,7 +385,7 @@ Lu le 30 déc. 2026.
 | `NEO-1` | Le savoir Pêche et ses jauges, un métier, le poisson dans la réserve |
 | `NEO-2` | Une troisième réponse, le sac de graines, la terre à choisir |
 | `NEO-3` | Le champ, le grenier, la carte de fin d’ère, l’Objectif en deux conditions |
-| `NEO-4` | Le corps vêtu (livré), l’état de la tenue sur la fiche |
+| `NEO-4` | Le corps vêtu, l’état de la tenue sur la fiche et dans la liste |
 | `NEO-5` | Fatigue et maladie sur la fiche et dans la liste, le métier Soin |
 | `NEO-6` | Une carte d’avertissement, le départ au journal |
 

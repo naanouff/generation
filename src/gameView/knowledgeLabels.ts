@@ -31,7 +31,7 @@ export const KNOWLEDGE_LABELS: Record<KnowledgeId, KnowledgeLabel> = {
     icon: 'shirt',
     how: 'Envoyez à la Chasse : lièvre, biche et sanglier donnent une peau',
     earned: `Le camp a gardé ${BALANCE.hidesKept} peaux`,
-    gain: `Bâtissez un atelier de couture, puis envoyez au Grattage et à la Couture : ${BALANCE.hidesPerOutfit} peaux font une tenue, ${BALANCE.outfitWarmthC} °C de plus au froid pour qui la porte`,
+    gain: `Bâtissez un atelier de couture, puis envoyez au Grattage et à la Couture : ${BALANCE.hidesPerOutfit} peaux font une tenue, ${BALANCE.outfitWarmthC} °C de plus au froid pour qui la porte, pendant ${BALANCE.outfitYears} ans`,
   },
 };
 

@@ -18,6 +18,7 @@ export const REASON_LABELS: Record<StockReason, string> = {
   spoil: 'gâté',
   build: 'chantier',
   wear: 'portée',
+  return: 'rendue',
   share: 'partagé',
 };
 

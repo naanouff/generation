@@ -1,7 +1,7 @@
 import type { GameCommand } from '../game/step';
 import { JOB_LABELS } from '../gameView/jobLabels';
 import { freeWorkersLabel, type JobStaffing } from '../gameView/jobStaffing';
-import { ageLabel } from '../gameView/peopleLabels';
+import { ageLabel, outfitLines } from '../gameView/peopleLabels';
 import type { InspectView, SelectionTarget } from '../gameView/selection';
 import { resourceTitle } from '../gameView/resourceLabels';
 import { structureLabel } from '../gameView/structureLabels';
@@ -57,7 +57,7 @@ export function inspectLines(view: InspectView): string[] {
       `${ageLabel(view)} · ${job}`,
       `Faim ${Math.round(view.hunger)} · Soif ${Math.round(view.thirst)} · Froid ${Math.round(view.cold)} · Santé ${Math.round(view.health)}`,
       `Ressenti ${Math.round(view.feltTempC)} °C`,
-      ...(view.outfitWarmthC > 0 ? [`Porte une tenue de peau : ${view.outfitWarmthC} °C de plus au froid`] : []),
+      ...outfitLines(view.outfit),
       ...view.family,
     ];
   }

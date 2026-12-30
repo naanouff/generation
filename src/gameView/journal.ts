@@ -20,7 +20,7 @@ import { JOB_LABELS } from './jobLabels';
 import { ending } from './ending';
 import { KNOWLEDGE_LABELS } from './knowledgeLabels';
 import { milestoneNews } from './milestoneLabels';
-import { arrivalLine, birthLine, birthMissedLine, CAUSE_LABELS, clothedLine, growthLine } from './peopleLabels';
+import { arrivalLine, birthLine, birthMissedLine, CAUSE_LABELS, clothedLine, growthLine, outfitReturnedLine, outfitThinLine, outfitWornOutLine } from './peopleLabels';
 import { RESOURCE_LABELS } from './resourceLabels';
 import { REASON_LABELS } from './stats';
 import { SEEDS_NEWS } from './seedLabels';
@@ -150,6 +150,9 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
         if (event.type === 'personArrived') add(after, 'info', arrivalLine(after.people, event.personId));
         if (event.type === 'seedsReceived') add(after, 'info', `${SEEDS_NEWS.title} : ${SEEDS_NEWS.lines[0]}`);
         if (event.type === 'personClothed') add(after, 'info', clothedLine(after.people, event.personId));
+        if (event.type === 'outfitThin') add(after, 'warning', outfitThinLine(after.people, event.personId));
+        if (event.type === 'outfitWornOut') add(after, 'warning', outfitWornOutLine(after.people, event.personId));
+        if (event.type === 'outfitReturned') add(after, 'info', outfitReturnedLine(after.people, event.personId));
         if (event.type === 'birthMissed') add(after, 'info', birthMissedLine(after.people, event));
         if (event.type === 'personGrew') add(after, 'info', growthLine(after.people, event.personId, event.age));
         if (event.type === 'knowledgeOpened') {

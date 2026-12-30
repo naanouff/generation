@@ -2,6 +2,7 @@ import { BALANCE } from '../game/balance';
 import { yearOf } from '../game/clock';
 import type { AgeClass, HealthCause, Person, Sex } from '../game/colony';
 import type { DomainEvent } from '../game/kernel/events';
+import { isWearingThin, OUTFIT_MATERIALS, outfitDaysLeft, type Outfit } from '../game/model/clothing';
 import { childrenOf, foundersBehind } from '../game/systems/lineage';
 
 const AGE_LABELS: Record<Sex, Record<AgeClass, string>> = {
@@ -37,8 +38,33 @@ export function parentsLabel(people: readonly Person[], person: Person): string 
 
 /** « Naissance : Runa, fille d’Awa et de Tor ». */
 export function clothedLine(people: readonly Person[], id: string): string {
+  const { name, outfit } = people.find((person) => person.id === id)!;
+  return `${name} porte une tenue de peau${outfit && outfit.wornDays > 0 ? ' déjà portée' : ''}`;
+}
+
+export function outfitThinLine(people: readonly Person[], id: string): string {
   const { name } = people.find((person) => person.id === id)!;
-  return `${name} porte une tenue de peau`;
+  return `La tenue ${ofName(name)} est presque usée, elle tient encore ${dayCount(BALANCE.outfitThinDays)}. Il en faut une autre`;
+}
+
+export function outfitWornOutLine(people: readonly Person[], id: string): string {
+  return `La tenue ${ofName(people.find((person) => person.id === id)!.name)} est usée, elle ne se porte plus`;
+}
+
+export function outfitReturnedLine(people: readonly Person[], id: string): string {
+  return `La tenue ${ofName(people.find((person) => person.id === id)!.name)} revient au tas de peaux`;
+}
+
+/** Les lignes de la fiche : la chaleur, puis ce qu’il reste à porter. */
+export function outfitLines(outfit: Outfit | null): string[] {
+  if (!outfit) return [];
+  const left = outfitDaysLeft(outfit);
+  const time = isWearingThin(outfit) ? `Presque usée : encore ${dayCount(left)}` : `Tient encore ${dayCount(left)}`;
+  return [`Porte une tenue de peau : ${OUTFIT_MATERIALS[outfit.material].warmthC} °C de plus au froid`, time];
+}
+
+function dayCount(days: number): string {
+  return `${days} jour${days > 1 ? 's' : ''}`;
 }
 
 export function birthLine(people: readonly Person[], id: string): string {

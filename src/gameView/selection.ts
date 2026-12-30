@@ -44,8 +44,7 @@ export type InspectView =
       cold: number;
       health: number;
       feltTempC: number;
-      /** Ce que sa tenue ajoute au froid, ou 0 s’il n’en porte pas. */
-      outfitWarmthC: number;
+      outfit: Colony['people'][number]['outfit'];
       job: Job | null;
       activity: string;
       openPost: Job | null;
@@ -196,7 +195,7 @@ function inspectAgent(colony: Colony, id: string): InspectView | null {
     cold: person.cold,
     health: person.health,
     feltTempC: feltTempC(colony, person),
-    outfitWarmthC: person.clothingWarmthC,
+    outfit: person.outfit,
     job: person.job,
     activity: view?.activity ?? 'idle',
     openPost: person.job,

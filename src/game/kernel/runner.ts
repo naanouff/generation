@@ -21,7 +21,7 @@ import { refreshSeasonalNodes, regrowNodes, stepHarvesting } from '../systems/ha
 import { returnAnimals, stepHunting } from '../systems/hunting';
 import { announceDueEvents, applyEventChoice, openYear, pendingDilemma } from '../systems/events';
 import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../systems/needs';
-import { wearOutfits } from '../systems/clothing';
+import { returnOutfits, wearDownOutfits, wearOutfits } from '../systems/clothing';
 import { giveWorkshops } from '../systems/gifts';
 import { openKnowledge } from '../systems/knowledge';
 import { announceEraEnd } from '../systems/era';
@@ -221,6 +221,8 @@ function finishDay(colony: Colony, emit: Emit = () => undefined): Colony {
   if (colony.outcome !== 'playing') return colony;
   const modifiers = resolveModifiers(colony);
   let next = syncJobs(colony);
+  next = wearDownOutfits(next, emit);
+  next = moveStocks(next, (current) => returnOutfits(current, emit), 'return', emit);
   next = moveStocks(next, (current) => wearOutfits(current, emit), 'wear', emit);
   let fireLit = false;
   next = moveStocks(

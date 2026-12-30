@@ -93,7 +93,7 @@ Une matière passe par plusieurs mains avant de servir. Chiffres en **propositio
 - **Effet** : 8 °C de plus au froid, pour elle seule, sans jamais donner chaud. Le savoir Peaux ne réchauffe plus tout le camp à lui seul.
 - **À l’écran** : trois comptes en haut, un tas au camp, une chemise à côté du nom de qui est vêtu. Un poste sans matière le dit.
 - Règles : [`production.ts`](../../src/game/systems/production.ts) pour toutes les recettes, [`clothing.ts`](../../src/game/systems/clothing.ts) pour les tenues.
-- **Pas encore** : les tenues ne s’usent pas et ne se voient pas sur les corps. La chaleur ne dépend pas de la matière (`SN-16`). Le cadre et le tas sont des formes provisoires.
+- **Ajouté au lot 3** : les tenues se voient, s’usent, et leur chaleur suit la matière ([`NEO-4`](sprint-fin-neolithique.md#neo-4-tenues-qui-se-voient-et-susent)). Le cadre et le tas sont des formes provisoires.
 - `SAVE_FORMAT` passe à 7. Si Peaux était ouvert, chaque vivant porte déjà une tenue. Les peaux qui restent vont au tas.
 
 **Simulation, 8 graines, douze années.** Quatre parties se perdent avant que Peaux s’ouvre. Dans les quatre autres, le savoir s’ouvre en l’an 2 ou 3, la première tenue est portée en l’an 3, et tous sont vêtus à la fin. La santé perdue au froid y est quatre fois plus faible que sans aucune tenue. L’objectif est tenu en l’an 4 dans les deux cas.

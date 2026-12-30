@@ -1,6 +1,7 @@
 import { BALANCE } from '../game/balance';
 import { addStock, assignJob, createColony, type Colony, type Person } from '../game/colony';
 import { ANIMAL_DEFS } from '../game/model/animals';
+import { newOutfit } from '../game/model/clothing';
 import { startingKnowledge } from '../game/model/knowledge';
 import { RESOURCE_NODE_DEFS } from '../game/model/resourceNodes';
 import { structureDef } from '../game/model/structures';
@@ -10,10 +11,13 @@ import { EMPTY_VALLEY_YEAR } from '../game/systems/valleyTally';
 import type { Journal, JournalState } from './journal';
 
 /** À augmenter dès qu’une partie d’hier ne se lirait plus telle quelle. */
-export const SAVE_FORMAT = 10;
+export const SAVE_FORMAT = 11;
 export const SAVE_KEY = 'tison.save';
 
 const HIDE_PILE_RADIUS = 0.8;
+
+/** Jusqu’au format 10, la tenue se lisait à sa seule chaleur. */
+type OldPerson = Person & { clothingWarmthC?: number };
 
 type SaveStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -72,7 +76,17 @@ export function hasBegun(colony: Colony, journal: Journal): boolean {
 }
 
 function upgraded(saved: unknown): unknown {
-  return withSeeds(withSewingShelter(withFishing(withHides(withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved)))))))));
+  return withOutfits(withSeeds(withSewingShelter(withFishing(withHides(withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved))))))))));
+}
+
+/** Format 10 : une tenue n’était qu’une chaleur, sans usure. Celles des vivants repartent neuves. */
+function withOutfits(saved: unknown): unknown {
+  if (!isRecord(saved) || saved.format !== 10 || !isRecord(saved.colony) || !Array.isArray(saved.colony.people)) return saved;
+  const people = (saved.colony.people as OldPerson[]).map(({ clothingWarmthC = 0, ...person }) => ({
+    ...person,
+    outfit: person.alive && clothingWarmthC > 0 ? newOutfit() : null,
+  }));
+  return { ...saved, format: 11, colony: { ...saved.colony, people, usedOutfits: [] } };
 }
 
 /** Format 9 : pas de graines. La prochaine venue en apporte. */

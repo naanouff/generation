@@ -3,6 +3,7 @@ import { BALANCE } from '../../src/game/balance';
 import { assignJob, stocksOf, withStocks, type Colony } from '../../src/game/colony';
 import { openColony, dispatchCommand, stepGame, type GameCommand } from '../../src/game/kernel/runner';
 import { CAMP_POINTS } from '../../src/game/model/campPreset';
+import { newOutfit } from '../../src/game/model/clothing';
 import { runWorkshops } from '../../src/game/systems/production';
 import { createJournal, journalText, type Journal } from '../../src/gameView/journal';
 import {
@@ -131,9 +132,9 @@ describe('saved game', () => {
   });
 
   it.each([
-    ['clothes everyone who was already warm, and keeps the hides left', { hides: 5 }, BALANCE.outfitWarmthC, 14 - 2 * BALANCE.hidesPerOutfit],
-    ['keeps the hides counted so far as real ones', {}, 0, 14],
-  ])('%s, in a game saved before outfits', (_name, opened, warmth, hides) => {
+    ['clothes everyone who was already warm, and keeps the hides left', { hides: 5 }, newOutfit(), 14 - 2 * BALANCE.hidesPerOutfit],
+    ['keeps the hides counted so far as real ones', {}, null, 14],
+  ])('%s, in a game saved before outfits', (_name, opened, outfit, hides) => {
     const { storage, saved } = savedRun();
     const { scraping: _scraping, sewing: _sewing, ...assignments } = saved.colony.assignments;
     const pile = CAMP_POINTS.hideStock;
@@ -149,7 +150,7 @@ describe('saved game', () => {
     storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 6, colony }));
     const read = readGame(storage);
     if (read.status !== 'ready') throw new Error(read.status);
-    expect(read.colony.people.map(({ clothingWarmthC }) => clothingWarmthC)).toEqual([warmth, warmth]);
+    expect(read.colony.people.map((person) => person.outfit)).toEqual([outfit, outfit]);
     expect(stocksOf(read.colony).hide).toBe(hides);
     expect(read.colony.assignments).toMatchObject({ scraping: 0, sewing: 0 });
     const moved = read.colony.structures.find(({ kind }) => kind === 'hide_pile')!.position;
@@ -196,6 +197,29 @@ describe('saved game', () => {
     const read = readGame(storage);
     if (read.status !== 'ready') throw new Error(read.status);
     expect(read.colony.seedsOn).toBeNull();
+  });
+
+  it('gives the living a new outfit in a game saved before wear, and none to the dead', () => {
+    const { storage, saved } = savedRun();
+    const { usedOutfits: _used, ...older } = saved.colony as Colony & Saved['colony'];
+    const [awa, tor] = older.people;
+    const people = [{ ...awa!, clothingWarmthC: 8 }, { ...tor!, clothingWarmthC: 8, alive: false }].map(({ outfit: _outfit, ...person }) => person);
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 10, colony: { ...older, people } }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.people.map(({ outfit }) => outfit)).toEqual([newOutfit(), null]);
+    expect(read.colony.people[0]).not.toHaveProperty('clothingWarmthC');
+    expect(read.colony.usedOutfits).toEqual([]);
+  });
+
+  it('keeps how worn each outfit is, on people and in the pile', () => {
+    const run = played(3);
+    const outfit = { material: 'hide' as const, wornDays: 9 };
+    run.colony = { ...run.colony, usedOutfits: [outfit], people: run.colony.people.map((person) => ({ ...person, outfit })) };
+    const read = readGame(savedRun(run).storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.usedOutfits).toEqual([outfit]);
+    expect(read.colony.people[0]!.outfit).toEqual(outfit);
   });
 
   it('keeps the seeds and the land half cleared', () => {

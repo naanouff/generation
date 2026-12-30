@@ -2,6 +2,7 @@ import { BALANCE, STARTING_PEOPLE } from './balance';
 import { createClock, type GameSpeed, type Season } from './clock';
 import { createInitialStructures } from './colonyState';
 import { AGE_CLASS_DEFS, JOBS, type AgeClass, type Job, type Sex } from './model/inhabitants';
+import type { Outfit } from './model/clothing';
 import { startingKnowledge, type KnowledgeState } from './model/knowledge';
 import type { Stocks } from './model/resources';
 import type { StructureInstance } from './model/campPreset';
@@ -42,8 +43,8 @@ export type Person = {
   hunger: number;
   thirst: number;
   cold: number;
-  /** Ce que sa tenue ajoute quand il fait froid. Zéro : il n’en porte pas. */
-  clothingWarmthC: number;
+  /** La tenue qu’il porte, avec son usure, ou null s’il n’en a pas. */
+  outfit: Outfit | null;
   alive: boolean;
   /** Le jour de sa mort, ou null s’il vit, ou si une ancienne partie ne l’a pas noté. */
   diedOn: number | null;
@@ -89,6 +90,8 @@ export type Colony = {
   knowledge: KnowledgeState;
   /** Le jour où des gens de passage ont laissé leur sac de graines, ou null. */
   seedsOn: number | null;
+  /** Les tenues du tas qui ont déjà servi. Les autres sont neuves. */
+  usedOutfits: Outfit[];
   assignments: Assignments;
   coldSnap: ColdSnapState;
   events: Record<string, EventRuntime>;
@@ -121,6 +124,7 @@ export function createColony(seed: number): Colony {
     valley: {},
     knowledge: startingKnowledge(),
     seedsOn: null,
+    usedOutfits: [],
     assignments: emptyAssignments(),
     coldSnap: {
       startDay: 0,
@@ -147,7 +151,7 @@ export function createPerson(identity: Pick<Person, 'id' | 'name' | 'sex' | 'age
     hunger: 0,
     thirst: 0,
     cold: 0,
-    clothingWarmthC: BALANCE.underwearWarmthC,
+    outfit: null,
     alive: true,
     diedOn: null,
     job: null,

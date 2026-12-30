@@ -209,7 +209,7 @@ export function mountGameHud(
       const peopleKey = view.people
         .map((person) =>
           person.alive
-            ? `${person.id}:${person.age}:${Math.round(person.hunger)}:${Math.round(person.thirst)}:${Math.round(person.cold)}:${Math.round(person.health)}:${Math.round(person.feltTempC)}:${person.job}:${person.clothed}`
+            ? `${person.id}:${person.age}:${Math.round(person.hunger)}:${Math.round(person.thirst)}:${Math.round(person.cold)}:${Math.round(person.health)}:${Math.round(person.feltTempC)}:${person.job}:${person.clothed}:${person.outfitThin}`
             : `${person.id}:dead`
         )
         .join('|');
@@ -298,7 +298,7 @@ function personRow(person: HudView['people'][number]): HTMLElement {
   row.innerHTML = `
     <div class="flex items-center justify-between gap-2">
       <span class="flex-1 font-medium">${person.name}</span>
-      ${person.clothed ? `<span class="inline-flex" data-tip="Porte une tenue de peau"><span class="sr-only">Porte une tenue de peau</span>${iconMarkup('shirt', 'size-3.5')}</span>` : ''}
+      ${person.clothed ? outfitMark(person.outfitThin) : ''}
       <span class="inline-flex items-center gap-1" data-tip="${job}">
         ${iconMarkup(person.job ? JOB_ICONS[person.job] : 'house')}
       </span>
@@ -312,6 +312,11 @@ function personRow(person: HudView['people'][number]): HTMLElement {
     </div>
   `;
   return row;
+}
+
+function outfitMark(thin: boolean): string {
+  const label = thin ? 'Tenue de peau presque usée' : 'Porte une tenue de peau';
+  return `<span class="inline-flex${thin ? ' hud-alert' : ''}" data-tip="${label}"><span class="sr-only">${label}</span>${iconMarkup('shirt', 'size-3.5')}</span>`;
 }
 
 function needGauge(label: string, icon: string, value: number, alert: boolean): string {
