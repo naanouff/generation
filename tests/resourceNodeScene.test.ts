@@ -11,6 +11,7 @@ import {
 import { describe, expect, it, vi } from 'vitest';
 import { BALANCE } from '../src/game/balance';
 import { createColony } from '../src/game/colony';
+import { addStock } from '../src/game/colonyState';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
 import {
   createDynamicStructures,
@@ -382,6 +383,24 @@ describe('resource node scene sync', () => {
 
     expect(handle.nodes.size).toBe(1);
     expect(renderableCount(runtime.world)).toBe(1);
+  });
+
+  it('empties the hide frame once no raw hide is left, and fills it again', async () => {
+    const runtime = sceneRuntime();
+    const base = createColony(1);
+    const handle = createDynamicStructures();
+    const frame = { id: 'hide_frame:0', kind: 'hide_frame', position: { x: 6, z: 6 }, yaw: 0, state: 'standing' as const };
+    const bare = { ...base, structures: [...base.structures, frame] };
+    const shown = async (colony: typeof bare) => {
+      const { scene, world, resourceManager, device, field } = runtime;
+      await syncDynamicStructures(handle, scene, world, resourceManager, device, field, colony);
+      return handle.nodes.get(frame.id)?.url;
+    };
+
+    expect(await shown(bare)).toBe('/models/r8-s22-cadre-peaux-vide.glb');
+    expect(await shown(addStock(bare, 'hide', 2))).toBe('/models/r8-s11-cadre-peaux.glb');
+    expect(await shown(bare)).toBe('/models/r8-s22-cadre-peaux-vide.glb');
+    expect(handle.nodes.size).toBe(1);
   });
 
   it('moves a reused standing structure id to its new position', async () => {

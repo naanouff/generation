@@ -26,7 +26,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 
 | Ère | Lignes | Existe | Partiel | À faire | Pièces à faire ou à finir | Sans référence 2D |
 | --- | ------ | ------ | ------- | ------- | -------------------------- | ----------------- |
-| Néolithique | 35 | 10 | 20 | 5 | 76 | 0 |
+| Néolithique | 35 | 11 | 19 | 5 | 76 | 0 |
 | Village agricole | 37 | 0 | 3 | 34 | 93 | 29 |
 | Âge des métaux | 21 | 0 | 1 | 20 | 48 | 17 |
 | Âge du fer | 17 | 0 | 1 | 16 | 43 | 12 |
@@ -40,7 +40,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 | Voie : plasma | 7 | 0 | 0 | 7 | 13 | 6 |
 | Voie : atome | 7 | 0 | 0 | 7 | 13 | 6 |
 | Ruines | 7 | 0 | 0 | 7 | 16 | 0 |
-| **Total** | **240** | **10** | **27** | **203** | **569** | **160** |
+| **Total** | **240** | **11** | **26** | **203** | **569** | **160** |
 
 Les nombres de pièces sont des estimations. Une partie ne montre qu’une voie sur quatre.
 
@@ -50,7 +50,7 @@ L’interface, le son et la nature déjà en place restent dans l’[annexe](ann
 
 **Proposition.** Trois lots, dans cet ordre :
 
-1. **Finir le néolithique** : les 15 lignes de priorité 1 encore à faire ou à finir, soit 52 pièces.
+1. **Finir le néolithique** : les 14 lignes de priorité 1 encore à faire ou à finir, soit 49 pièces.
 2. **Ouvrir le village** : ses 20 lignes de priorité 1, soit 57 pièces. Les bêtes viennent après, avec le bonus.
 3. **Éprouver une ère lointaine** en volumes gris, avant tout modèle fini.
 
@@ -79,7 +79,7 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-13` | Anciens, homme et femme | Vieillesse, mémoire | Habitant | 2 | Marche lente | [`ref-ancien`](references-assets/ref-ancien.jpg), [`ref-ancienne`](references-assets/ref-ancienne.jpg) à adapter | 1 | **À faire** |
 | `N-14` | Visages et coiffures | Reconnaître la lignée | Habitant | 8 | — | [`ref-tetes-adultes`](references-assets/ref-tetes-adultes.jpg), [`ref-tetes-enfants`](references-assets/ref-tetes-enfants.jpg) | 2 | **À faire** |
 | `N-15` | Hache polie et polissoir | Pierre polie | Objet | 2 | En main | [`ref-hache-polie`](references-assets/ref-hache-polie.jpg), [`ref-polissoir`](references-assets/ref-polissoir.jpg) | 1 | **Existe** |
-| `N-16` | Cadre à peaux et atelier de couture | Peaux | Bâtiment | 3 | — | [`ref-cadre-peaux`](references-assets/ref-cadre-peaux.jpg), [`ref-cadre-peaux-vide`](references-assets/ref-cadre-peaux-vide.jpg), [`ref-atelier-couture`](references-assets/ref-atelier-couture.jpg) | 1 | **Partiel** |
+| `N-16` | Cadre à peaux et atelier de couture | Peaux | Bâtiment | 3 | — | [`ref-cadre-peaux`](references-assets/ref-cadre-peaux.jpg), [`ref-cadre-peaux-vide`](references-assets/ref-cadre-peaux-vide.jpg), [`ref-atelier-couture`](references-assets/ref-atelier-couture.jpg) | 1 | **Existe** |
 | `N-17` | Tas de peaux et d’os | Peaux, Pêche | Objet | 2 | Pièce par pièce | [`ref-tas-peaux`](references-assets/ref-tas-peaux.jpg), [`ref-tas-os`](references-assets/ref-tas-os.jpg) | 1 | **Partiel** |
 | `N-18` | Aiguille d’os et grattoir | Peaux | Objet | 2 | En main | [`ref-aiguille-os`](references-assets/ref-aiguille-os.jpg), [`ref-grattoir`](references-assets/ref-grattoir.jpg) | 2 | **Partiel** |
 | `N-19` | Tenues de peau, été et hiver | Peaux | Habitant | 12 | Suit le corps | [`ref-tenue-peau-ete-femme`](references-assets/ref-tenue-peau-ete-femme.jpg), [`ref-tenue-peau-ete-homme`](references-assets/ref-tenue-peau-ete-homme.jpg), [`ref-tenue-peau-hiver-femme`](references-assets/ref-tenue-peau-hiver-femme.jpg), [`ref-tenue-peau-hiver-homme`](references-assets/ref-tenue-peau-hiver-homme.jpg), [`ref-tenue-peau-enfant`](references-assets/ref-tenue-peau-enfant.jpg) à adapter | 1 | **Partiel** |

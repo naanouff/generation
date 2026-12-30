@@ -21,7 +21,7 @@ Six remarques de parties jouées : les bâtisseurs ne bougeaient pas, les outils
 | Séchage | `Collect_Object` | aucun |
 | Chasse | `Archery_Shot` au moment de tirer | arc |
 
-- Les outils sont dans `r8-o1-outils.glb`, écrit par `scripts/build-tool-models.py`. Origine à la prise, manche vers +Y, tranchant vers +Z. Les prises sont dans [`toolModels.ts`](../../src/mocup/blockout/toolModels.ts).
+- Les outils sont dans `r8-o1-outils.glb`, écrit par `scripts/build-tool-models.py`. La hache polie, le grattoir et la canne à pêche sont de l’auteur, chacun dans son fichier. Origine à la prise, manche vers +Y, tranchant vers +Z. Les prises sont dans [`toolModels.ts`](../../src/mocup/blockout/toolModels.ts).
 - Les deux gestes de frappe viennent du personnage `caveman_adult_male.glb`. `scripts/extract-anim-banque.mjs` les range dans `anim-metiers.glb`. Ils ne bouclaient pas : [`workClips.ts`](../../src/mocup/blockout/workClips.ts) ramène la dernière pose à la première et recentre le bassin.
 
 ## Plus de décor qui ressemble à une ressource

@@ -1,9 +1,8 @@
 """Model the hand tools of the camp, then write them as one GLB file.
 
-One part per tool: axe, pick, mallet, basket, jar, bow, rod. The hand closes on the
+One part per tool: axe, pick, mallet, basket, jar, bow. The hand closes on the
 origin. Handles run along +Y with the head up, and the working edge faces +Z.
-The basket and the jar hang below the hand, along -Y. The line of the rod falls
-straight down when the rod is held at ROD_LIFT above the horizon.
+The basket and the jar hang below the hand, along -Y.
 
 Usage: python scripts/build-tool-models.py
 """
@@ -13,7 +12,6 @@ from PIL import Image, ImageFilter
 from modelkit import SIZE, Part, blend, capsule, noise, write_glb
 
 TILE = SIZE // 4
-ROD_LIFT = np.radians(32)
 WOOD, STONE, CORD, ANTLER, CLAY, WICKER, DARK, STRING = range(8)
 
 
@@ -164,42 +162,6 @@ def bow():
     return part
 
 
-def tube(part, points, uv, sides=6):
-    """A thin round branch: rings of points `(x, y, z, radius)`, too long and fine for the capsules."""
-    centres, radii = np.array([p[:3] for p in points], float), np.array([p[3] for p in points])
-    axis = (centres[-1] - centres[0]) / np.linalg.norm(centres[-1] - centres[0])
-    across = np.cross(axis, (1.0, 0, 0))
-    across /= np.linalg.norm(across)
-    turns = np.arange(sides) / sides * 2 * np.pi
-    around = np.outer(np.cos(turns), across) + np.outer(np.sin(turns), np.cross(axis, across))
-    shell = (centres[:, None] + around[None] * radii[:, None, None]).reshape(-1, 3)
-    tris = []
-    for ring_start in range(0, (len(points) - 1) * sides, sides):
-        for i in range(sides):
-            a, b = ring_start + i, ring_start + (i + 1) % sides
-            tris += [[a, b, a + sides], [b, b + sides, a + sides]]
-    part.points.append(shell)
-    part.normals.append(np.tile(around, (len(points), 1)))
-    part.uvs.append(uv(shell))
-    part.tris.append(np.array(tris) + part.count)
-    part.count += len(shell)
-
-
-def rod():
-    """A straight hazel pole, a line of twisted fibre and a float of bark."""
-    part = Part("rod", (0, 0, 0))
-    tip = np.array((0, 2.0, 0.03))
-    tube(part, [(0, -0.2, 0, 0.017), (0, 0.4, 0.006, 0.015), (0, 1.2, 0.0, 0.011), (*tip, 0.006)], skin(WOOD), 8)
-    for y in (1.96, 1.98):
-        tube(part, [(0, y - 0.01, 0.03, 0.011), (0, y + 0.01, 0.03, 0.011)], skin(CORD))
-    down = np.array((0, -np.sin(ROD_LIFT), np.cos(ROD_LIFT)))
-    drop = 2.72  # to the river, from a bank 0.43 m above it
-    tube(part, [(*tip, 0.0045), (*(tip + down * drop), 0.0045)], skin(STRING), 4)
-    float_at = tip + down * (drop - 0.06)
-    part.add([capsule(float_at - down * 0.05, float_at + down * 0.04, 0.03, 0.018)], skin(DARK), 0.004, 0.014)
-    return part
-
-
 if __name__ == "__main__":
-    tools = [axe(), pick(), mallet(), basket(), jar(), bow(), rod()]
+    tools = [axe(), pick(), mallet(), basket(), jar(), bow()]
     write_glb("r8-o1-outils.glb", tools, atlas(), "scripts/build-tool-models.py")

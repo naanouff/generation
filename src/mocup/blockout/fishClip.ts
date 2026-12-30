@@ -4,7 +4,7 @@ import { reachHandTarget } from './inhabitantIk';
 import type { SkinnedGlbClip, SkinnedGlbNode } from './skinnedGlb';
 import { TOOL_GRIPS } from './toolModels';
 
-/** Inclinaison de la canne au repos. Le fil du modèle tombe droit à cet angle : `ROD_LIFT` de `scripts/build-tool-models.py`. */
+/** Inclinaison de la canne au repos. Le fil du modèle tombe droit à cet angle : `ROD_LIFT` de `scripts/prepare-author-models.py`. */
 export const ROD_LIFT_DEGREES = 32;
 const STRIKE_DEGREES = 20;
 const FRAME_SECONDS = 0.1;

@@ -386,7 +386,18 @@ function structureProxyKey(handle: SelectionOutlineHandle, node: SceneNode | und
   if (!handle.spawn || !node) return null;
   const key = `structure-entity:${node.entityId}`;
   if (!handle.proxies.has(key)) attachMeshProxy(handle.spawn, handle.proxies, key, node.entityId);
+  followMesh(handle.spawn.world, handle.proxies.get(key), node);
   return key;
+}
+
+/** Un cadre à peaux change de modèle quand il se vide : son contour suit. */
+function followMesh(world: World, proxy: OutlineProxy | undefined, node: SceneNode): void {
+  const mesh = world.getComponent(node.entityId, RenderableComponent)?.mesh;
+  if (!proxy || !mesh) return;
+  for (const outline of [proxy.hover, proxy.selection]) {
+    const renderable = world.getComponent(outline.entityId, RenderableComponent);
+    if (renderable) renderable.mesh = mesh;
+  }
 }
 
 function hideAll(world: World, proxies: Map<string, OutlineProxy>): void {

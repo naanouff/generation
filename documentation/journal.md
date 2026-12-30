@@ -2871,6 +2871,12 @@ La terre défrichée n’avait ni survol ni contour : elle n’a pas de modèle,
 
 Un ouvrage qui demande un savoir n’est plus montré grisé : il reste caché jusqu’à ce savoir, pour garder la surprise. La terre défrichée suit la même règle. Le panneau des savoirs dit comment ouvrir un savoir et où l’on en est, mais ne dit ce qu’il apporte qu’une fois ouvert.
 
+## 2026-12-30 — Cadre à peaux et canne de l’auteur
+
+Le lot 5 remplace deux formes provisoires. Le cadre à peaux a maintenant deux aspects : plein tant qu’il reste une peau brute au camp, vide sinon. On voit d’un coup d’œil s’il y a de quoi gratter. La canne garde la branche et l’hameçon de l’auteur ; sa ligne est refaite pour atteindre la rivière.
+
+Restent provisoires les tenues de peau et les petits objets listés dans [modeles-3d-neolithique.md](gdd/modeles-3d-neolithique.md#formes-provisoires-à-remplacer).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines et la terre défrichée sont livrées, les tenues se voient, le champ et le grenier suivent. La vallée s’ouvre avec `pnpm dev`.

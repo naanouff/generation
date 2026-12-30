@@ -1,11 +1,12 @@
 import {
+  RenderableComponent,
   TransformComponent,
   type ResourceManager,
   type Scene,
   type SceneNode,
   type World,
 } from '@naanouff/w3dts-core';
-import type { Colony } from '../../game/colony';
+import { stocksOf, type Colony } from '../../game/colony';
 import { bareSoilOf } from '../../gameView/landRing';
 import { setBareSoil, setGrassFreeSpots } from '../blockout/groundWear';
 import { applyMeshVisibility } from '../blockout/meshVisibility';
@@ -13,6 +14,7 @@ import { applyPose, spawnMesh } from '../blockout/spawn';
 import { isStockPile, STOCK_PILE_RADIUS } from '../blockout/stockLayout';
 import {
   loadStructureModel,
+  stockedModel,
   structureModel,
   structurePlacement,
   type StructureModel,
@@ -25,6 +27,8 @@ type StructureNode = {
   scale: number;
   minY: number;
   maxY: number;
+  /** Le modèle montré : un cadre à peaux se vide et se remplit. */
+  url: string;
 };
 
 export type DynamicStructureHandle = {
@@ -57,16 +61,19 @@ export async function syncDynamicStructures(
       return radius ? [{ x: position.x, z: position.z, radius }] : [];
     }),
   ]);
+  const stocks = stocksOf(colony);
   const keep = new Set<string>();
   for (const structure of colony.structures) {
     if (structure.state !== 'standing' && structure.state !== 'site') continue;
-    const model = structureModel(structure.kind);
-    if (!model) continue;
+    const known = structureModel(structure.kind);
+    if (!known) continue;
+    const model = stockedModel(known, stocks);
     keep.add(structure.id);
     let entry = handle.nodes.get(structure.id);
     if (!entry) {
       entry = await ensureStructure(handle, scene, world, resourceManager, device, field, structure, model);
     }
+    if (entry.url !== model.url) await showModel(world, resourceManager, device, entry, model);
     applyStructurePose(world, field, structure, model, entry);
     const standing = structure.state === 'standing';
     const share = standing ? handle.reveal.share(structure.id, structure.kind, performance.now()) : 0;
@@ -126,7 +133,23 @@ async function spawnStructure(
     scale: [0, 0, 0],
   });
   applyMeshVisibility(world, node, false, false);
-  return { node, scale: pose.scale, ...bounds };
+  return { node, scale: pose.scale, ...bounds, url: model.url };
+}
+
+async function showModel(
+  world: World,
+  resourceManager: ResourceManager,
+  device: GPUDevice,
+  entry: StructureNode,
+  model: StructureModel
+): Promise<void> {
+  const { mesh, material } = await loadStructureModel(resourceManager, device, model);
+  const renderable = world.getComponent(entry.node.entityId, RenderableComponent);
+  if (!renderable) return;
+  resourceManager.uploadMesh(mesh);
+  renderable.mesh = mesh;
+  renderable.material = material;
+  entry.url = model.url;
 }
 
 function placeStructure(

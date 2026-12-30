@@ -26,11 +26,11 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-s8-entrepot.glb](r8-s8-entrepot.glb) — entrepôt primitif, murs refermés par `scripts/repair-warehouse.py` ;
 - [r8-s9-puits.glb](r8-s9-puits.glb) — puits rustique ;
 - [r8-s10-reserves.glb](r8-s10-reserves.glb) — pièces des réserves, produites par `scripts/build-stock-models.py` ;
-- [r8-s11-cadre-peaux.glb](r8-s11-cadre-peaux.glb) — cadre à peaux, forme provisoire de `scripts/build-hide-frame.py` ;
+- [r8-s11-cadre-peaux.glb](r8-s11-cadre-peaux.glb) et [r8-s22-cadre-peaux-vide.glb](r8-s22-cadre-peaux-vide.glb) — cadre à peaux de l’auteur, plein ou vide selon les peaux brutes du camp ;
 - [r8-s12-atelier-couture.glb](r8-s12-atelier-couture.glb) — atelier de couture de l’auteur, préparé par `scripts/prepare-author-models.py`, 2,60 m de haut pour qu’on y tienne debout ;
 - [r8-s16-poste-peche.glb](r8-s16-poste-peche.glb) — poste de pêche de l’auteur, sur la berge, offert par le savoir Pêche ;
 - [r8-s19-polissoir.glb](r8-s19-polissoir.glb) — polissoir de l’auteur, offert par le savoir Pierre polie ;
-- [r8-o2-hache-polie.glb](r8-o2-hache-polie.glb) et [r8-o3-grattoir.glb](r8-o3-grattoir.glb) — outils de l’auteur, tenus en main ;
+- [r8-o2-hache-polie.glb](r8-o2-hache-polie.glb), [r8-o3-grattoir.glb](r8-o3-grattoir.glb) et [r8-o4-canne-peche.glb](r8-o4-canne-peche.glb) — outils de l’auteur, tenus en main ;
 - [r8-v16-jeune-arbre.glb](r8-v16-jeune-arbre.glb) — feuillu qui grandit ;
 - [r8-h4-grande-hutte.glb](r8-h4-grande-hutte.glb), [r8-s20-tombe.glb](r8-s20-tombe.glb) et [r8-s21-couche-chien.glb](r8-s21-couche-chien.glb) — grande hutte, tombe et couche du chien, pas encore dans la scène ;
 - [r8-s13-grenier.glb](r8-s13-grenier.glb), [r8-s14-sac-graines.glb](r8-s14-sac-graines.glb), [r8-s15-jarre-graines.glb](r8-s15-jarre-graines.glb), [r8-s17-tas-peaux.glb](r8-s17-tas-peaux.glb), [r8-s18-tas-os.glb](r8-s18-tas-os.glb) et [r8-v15-souche.glb](r8-v15-souche.glb) — grenier, sac et jarre de graines, tas de peaux, tas d’os et souche de l’auteur, préparés par `scripts/prepare-author-models.py`, pas encore dans la scène ;
@@ -39,7 +39,7 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-v11-carotte-sauvage.glb](r8-v11-carotte-sauvage.glb) — touffe de carottes sauvages ;
 - [r8-v12-arbre-hiver.glb](r8-v12-arbre-hiver.glb) — feuillu d’hiver ;
 - [r8-v13-nid.glb](r8-v13-nid.glb) et [r8-v14-nid-vide.glb](r8-v14-nid-vide.glb) — nid, plein et vide, assemblages provisoires de `scripts/build-nest-models.py` ;
-- [r8-o1-outils.glb](r8-o1-outils.glb) — hache, pic, maillet, panier, jarre, arc et canne à pêche, produits par `scripts/build-tool-models.py` ;
+- [r8-o1-outils.glb](r8-o1-outils.glb) — hache, pic, maillet, panier, jarre et arc, produits par `scripts/build-tool-models.py` ;
 - `tenue-peau-*.glb` — tenue de peau de chacun des six corps, forme provisoire taillée dans le corps par `scripts/build-hide-outfits.py`. Elle reprend ses os et ses poids ;
 - [animal-lievre.glb](animal-lievre.glb), [animal-canard.glb](animal-canard.glb), [animal-biche.glb](animal-biche.glb), [animal-sanglier.glb](animal-sanglier.glb) — bêtes animées de l’auteur, préparées par `scripts/prepare-author-models.py` ;
 - [animal-mouton.glb](animal-mouton.glb), [animal-loup.glb](animal-loup.glb), [animal-poisson.glb](animal-poisson.glb), [animal-poule.glb](animal-poule.glb), [animal-aurochs.glb](animal-aurochs.glb), [animal-vache.glb](animal-vache.glb), [animal-chien.glb](animal-chien.glb), [animal-chat.glb](animal-chat.glb), [animal-cheval.glb](animal-cheval.glb), [animal-chevre.glb](animal-chevre.glb) — bêtes animées de l’auteur, prêtes mais **hors scène**. Clips `Marche`, `Mange`, `Court`, `Dort` ; `Nage`, `Mange`, `Nage vite`, `Dort` pour le poisson.

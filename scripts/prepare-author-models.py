@@ -17,9 +17,10 @@ Un ouvrage en facettes garde ses arêtes : seules les faces qui se plient de moi
 L’arrière-train de certaines bêtes arrive mal lié au squelette : le pis suit les pattes, une part des pattes
 suit le bassin ou la queue, une pointe sort du jarret plié. `rebind_hindquarters` rend chaque zone à ses os.
 
-Quatre modèles reçoivent une retouche : le dessus troué du polissoir est refermé, des
+Six modèles reçoivent une retouche : le dessus troué du polissoir est refermé, des
 facettes brunes du jeune arbre reprennent la couleur des feuilles, la hache est redressée et son manche allongé,
-le grattoir est redressé et mis à sa taille.
+le grattoir est redressé et mis à sa taille,
+la canne est affinée et sa ligne descend jusqu’à la rivière, des cordes parasites quittent le cadre vide.
 """
 
 import io
@@ -65,6 +66,9 @@ RECEIVED = {
     'Tombe-isolee.glb': ('r8-s20-tombe.glb', 512),
     'Couche-pour-chien.glb': ('r8-s21-couche-chien.glb', 512),
     'Grattoir-en-pierre.glb': ('r8-o3-grattoir.glb', 512),
+    'Canne-a-peche.glb': ('r8-o4-canne-peche.glb', 512),
+    'Cadre-de-sechage-des-peaux.glb': ('r8-s11-cadre-peaux.glb', 1024),
+    'Cadre-de-sechage-vide.glb': ('r8-s22-cadre-peaux-vide.glb', 1024),
 }
 FACETED = {'Mouton-anime.glb', 'Loup-anime.glb', 'Poisson-anime.glb', 'Poule-anime.glb', 'Taureau-anime.glb',
            'Vache-anime.glb', 'Chien-anime.glb', 'Chat-anime.glb', 'Cheval-anime.glb', 'Chevre-anime.glb'}
@@ -72,7 +76,8 @@ CREASED = {'Grenier-sur-poteaux.glb': 50, 'Sac-de-graines.glb': 75, 'Jarre-de-gr
            'Atelier-de-couture-v2.glb': 50, 'Poste-de-peche-v2.glb': 50, 'Tas-de-peaux-v2.glb': 60,
            'Tas-d-os-v2.glb': 60, 'Souche-v2.glb': 45, 'Grande-hutte.glb': 50, 'Jeune-arbre.glb': 60,
            'Polissoir.glb': 45, 'Hache-en-pierre-polie.glb': 40,
-           'Tombe-isolee.glb': 50, 'Couche-pour-chien.glb': 60, 'Grattoir-en-pierre.glb': 40}
+           'Tombe-isolee.glb': 50, 'Couche-pour-chien.glb': 60, 'Grattoir-en-pierre.glb': 40,
+           'Canne-a-peche.glb': 60, 'Cadre-de-sechage-des-peaux.glb': 50, 'Cadre-de-sechage-vide.glb': 50}
 FACING_SIDE = {'Poisson-anime.glb', 'Poule-anime.glb'}
 # Mesures prises sur le modèle : milieu du corps en x, demi-écart entre les pattes, zone arrière en z et en y,
 # puis hauteurs entre lesquelles la patte se détache du bassin.
@@ -83,6 +88,8 @@ HINDQUARTERS = {
     'Cheval-anime.glb': {'middle': 0, 'gap': 0.045, 'z': (-0.3, -0.12), 'top': 0, 'free': (-0.1, 0)},
     'Chat-anime.glb': {'middle': -0.035, 'gap': 0.05, 'z': (-0.335, -0.12), 'top': -0.1, 'free': (-0.24, -0.13)},
 }
+# Angle de la canne au repos, en radians : la ligne tombe droit. Le même que `ROD_LIFT_DEGREES` de `fishClip.ts`.
+ROD_LIFT = np.radians(32)
 QUARTER_TURN = [0, 0.5 ** 0.5, 0, 0.5 ** 0.5]
 WIDTHS = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 TYPES = {5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}
@@ -305,6 +312,93 @@ def straighten_scraper(attributes, indices):
             'NORMAL': (attributes['NORMAL'] @ turn.T).astype('<f4')}, indices
 
 
+def drop_stray_ropes(attributes, indices):
+    """Trois rubans traversent le vide du cadre d’un poteau à l’autre : aucune corde n’y est tendue."""
+    triangles = indices.reshape(-1, 3)
+    corners = attributes['POSITION'][triangles]
+    longest = np.linalg.norm(corners - np.roll(corners, 1, axis=1), axis=2).max(axis=1)
+    stray = (longest > 0.55) & (abs(corners.mean(axis=1)[:, 1]) < 0.2)
+    return attributes, triangles[~stray].reshape(-1, 1)
+
+
+def pieces(attributes, indices):
+    """Les morceaux d’un seul tenant, du plus gros au plus petit : une liste de triangles pour chacun."""
+    _, places = np.unique(attributes['POSITION'].round(5), axis=0, return_inverse=True)
+    triangles = indices.reshape(-1, 3)
+    welded = places.reshape(-1)[triangles]
+    owner = np.arange(welded.max() + 1)
+    while True:
+        lowest = owner[welded].min(axis=1)
+        nexts = owner.copy()
+        np.minimum.at(nexts, welded.reshape(-1), np.repeat(lowest, 3))
+        if (nexts == owner).all():
+            break
+        owner = nexts
+    names, sizes = np.unique(owner[welded[:, 0]], return_counts=True)
+    return [triangles[owner[welded[:, 0]] == name] for name in names[np.argsort(-sizes)]]
+
+
+def tube(rings, axis, texture, sides=6):
+    """Une tige fine : des anneaux `(centre, rayon)` le long de `axis`, peints avec un seul triangle de la texture."""
+    across = np.array([1.0, 0.0, 0.0])
+    other = np.cross(axis, across)
+    turns = np.arange(sides) / sides * 2 * np.pi
+    around = np.outer(np.cos(turns), across) + np.outer(np.sin(turns), other)
+    points = np.concatenate([center + around * radius for center, radius in rings])
+    faces = [face for start in range(0, (len(rings) - 1) * sides, sides) for i in range(sides)
+             for a, b in [(start + i, start + (i + 1) % sides)] for face in ((a, b, a + sides), (b, b + sides, a + sides))]
+    return {'POSITION': points, 'NORMAL': np.tile(around, (len(rings), 1)),
+            'TEXCOORD_0': texture[np.arange(len(points)) % 3]}, np.array(faces)
+
+
+def lengthen_rod(attributes, indices):
+    """La branche de l’auteur, affinée à 2,20 m ; sa ligne tombe jusqu’à l’eau, son hameçon dessous."""
+    pole, hook, rope = pieces(attributes, indices)[:3]
+    along = np.array([0.76, 0.65, 0.0]) / np.hypot(0.76, 0.65)
+    side = np.array([along[1], -along[0], 0.0])
+    turn = np.stack([[0.0, 0.0, -1.0], along, side])
+    butt, tip, thinness = -0.2, 2.0, 0.36
+    points = attributes['POSITION'].astype('f8') @ turn.T
+    held = points[np.unique(pole)]
+    low, high = held[:, 1].min(), held[:, 1].max()
+    points[:, 1] = butt + (points[:, 1] - low) * (tip - butt) / (high - low)
+    points[:, [0, 2]] *= thinness
+    fist = points[np.unique(pole)]
+    fist = fist[abs(fist[:, 1]) < 0.15]
+    points[:, [0, 2]] -= (fist.min(axis=0) + fist.max(axis=0))[[0, 2]] / 2
+    ends = points[np.unique(pole)]
+    knot = ends[ends[:, 1] > tip - 0.12].mean(axis=0)
+
+    down = np.array([0.0, -np.sin(ROD_LIFT), np.cos(ROD_LIFT)])
+    drop = 2.72  # jusqu’à la rivière, depuis une berge 0,43 m plus haut
+    river = knot + down * drop
+    hook_size = 0.45
+    shape = attributes['POSITION'][np.unique(hook)].astype('f8')
+    eye = np.array([shape[shape[:, 1] > shape[:, 1].max() - 0.03][:, 0].mean(), shape[:, 1].max(), shape[:, 2].mean()])
+    hang = np.stack([np.cross(-down, [1.0, 0.0, 0.0]), -down, [1.0, 0.0, 0.0]], axis=1)
+    hooked = river + (attributes['POSITION'].astype('f8') - eye) * hook_size @ hang.T
+
+    painted = lambda faces: attributes['TEXCOORD_0'][faces[len(faces) // 2]]
+    line = tube([(knot, 0.0045), (river, 0.0045)], down, painted(rope), 4)
+    float_at = river - down * 0.06
+    bobber = tube([(float_at + down * step, radius) for step, radius in
+                   ((-0.08, 0.004), (-0.055, 0.015), (0.0, 0.02), (0.04, 0.014), (0.06, 0.004))], down, painted(pole))
+    normals = attributes['NORMAL'].astype('f8')
+    parts = [
+        ({'POSITION': points, 'NORMAL': normals @ turn.T, 'TEXCOORD_0': attributes['TEXCOORD_0']}, pole),
+        ({'POSITION': hooked, 'NORMAL': normals @ hang.T, 'TEXCOORD_0': attributes['TEXCOORD_0']}, hook),
+        line, bobber,
+    ]
+    merged, order, count = {name: [] for name in attributes}, [], 0
+    for shape, faces in parts:
+        used, renamed = np.unique(faces, return_inverse=True)
+        for name in merged:
+            merged[name].append(shape[name][used])
+        order.append(renamed.reshape(-1) + count)
+        count += len(used)
+    return {name: np.vstack(data).astype('<f4') for name, data in merged.items()}, np.concatenate(order).reshape(-1, 1)
+
+
 def lighten(path, size):
     gltf, blob = read_glb(path)
     pack = Packer()
@@ -339,6 +433,10 @@ def lighten(path, size):
             received, faces = straighten_axe(received, faces)
         elif path.name == 'Grattoir-en-pierre.glb':
             received, faces = straighten_scraper(received, faces)
+        elif path.name == 'Canne-a-peche.glb':
+            received, faces = lengthen_rod(received, faces)
+        elif path.name == 'Cadre-de-sechage-vide.glb':
+            received, faces = drop_stray_ropes(received, faces)
         smoothed, order = (smooth_creased(received, faces, CREASED[path.name]) if path.name in CREASED
                            else smooth(received, faces))
         attributes = {name: pack.accessor(smoothed[name], gltf['accessors'][index]['componentType'],

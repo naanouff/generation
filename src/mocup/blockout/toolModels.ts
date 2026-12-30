@@ -29,6 +29,7 @@ const TOOLS_URL = '/models/r8-o1-outils.glb';
 const AUTHOR_TOOL_URLS: Partial<Record<ToolName, string>> = {
   polishedAxe: '/models/r8-o2-hache-polie.glb',
   scraper: '/models/r8-o3-grattoir.glb',
+  rod: '/models/r8-o4-canne-peche.glb',
 };
 
 /** Creux du poing fermé, et axe d’un manche serré dedans, dans le repère de la main droite. */

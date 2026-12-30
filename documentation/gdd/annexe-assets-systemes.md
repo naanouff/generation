@@ -155,7 +155,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 
 | Asset | Sert à | État | Dans la maquette |
 | ----- | ------ | ---- | ---------------- |
-| Hache de pierre, pic, maillet, panier, jarre, arc, canne à pêche | Métiers du camp | **Existe** | `r8-o1-outils.glb` |
+| Hache de pierre, pic, maillet, panier, jarre, arc, canne à pêche | Métiers du camp | **Existe** | `r8-o1-outils.glb`, canne de l’auteur `r8-o4-canne-peche.glb` |
 | Hache polie, grattoir, hameçon, nasse, aiguille d’os | Fin du néolithique | **Partiel** | `r8-o2-hache-polie.glb` et `r8-o3-grattoir.glb`, en main. Ni nasse, ni aiguille |
 | Faucille, houe, araire, meule à main | Village agricole | **À faire** | — |
 | Outils de cuivre, de bronze, de fer | Trois niveaux de métal | **À faire** | — |
@@ -226,8 +226,8 @@ La première colonne reprend les nœuds de l’[arbre](gdd.md#7-arbre-des-techno
 | Cueillette | Panier, réserve de nourriture | **Partiel** | Fruits, œufs, viande et séché ont des formes provisoires |
 | Poterie à la main | Petites jarres | **Existe** | `r8-s10-reserves.glb` |
 | Pierre polie | Polissoir, hache polie | **Existe** | `r8-s19-polissoir.glb`, offert par le savoir. `r8-o2-hache-polie.glb`, en main des bûcherons |
-| Peaux | Cadre à peaux, atelier de couture, tenues de peau | **Partiel** | `r8-s12-atelier-couture.glb` de l’auteur, en jeu. Cadre `r8-s11-cadre-peaux.glb`, six `tenue-peau-*.glb` et tas de peaux en jeu, formes provisoires. `r8-s17-tas-peaux.glb` prêt, hors scène |
-| Pêche | Poste de berge, canne, nasse, poisson | **Partiel** | Canne dans `r8-o1-outils.glb`, poisson pêché dans `r8-s10-reserves.glb`, formes provisoires. `r8-s16-poste-peche.glb` en jeu, offert par le savoir. `r8-s18-tas-os.glb` prêt, hors scène. Pas de nasse |
+| Peaux | Cadre à peaux, atelier de couture, tenues de peau | **Partiel** | `r8-s12-atelier-couture.glb` et cadre plein ou vide, `r8-s11-cadre-peaux.glb` et `r8-s22-cadre-peaux-vide.glb`, de l’auteur, en jeu. Six `tenue-peau-*.glb` et tas de peaux en jeu, formes provisoires. `r8-s17-tas-peaux.glb` prêt, hors scène |
+| Pêche | Poste de berge, canne, nasse, poisson | **Partiel** | Canne de l’auteur `r8-o4-canne-peche.glb`. Poisson pêché dans `r8-s10-reserves.glb`, forme provisoire. `r8-s16-poste-peche.glb` en jeu, offert par le savoir. `r8-s18-tas-os.glb` prêt, hors scène. Pas de nasse |
 | Chien | Loup, chien, niche | **À faire** | — |
 | Champ et grenier | Champ labouré, grenier sur poteaux | **Partiel** | `r8-s13-grenier.glb`, `r8-s14-sac-graines.glb` et `r8-s15-jarre-graines.glb` prêts, hors scène. Champ à faire |
 

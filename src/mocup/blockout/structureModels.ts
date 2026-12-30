@@ -1,4 +1,5 @@
 import type { Mesh, ResourceManager } from '@naanouff/w3dts-core';
+import type { ResourceId } from '../../game/model/resources';
 import type { HutGlbMesh } from './hutGlb';
 import { hutModelForShelter, HUT_GROUND_SINK, HUT_WORLD_HEIGHT } from './hutModels';
 import { loadUploadedProp, PROP_GROUND_SINK, type PropModelRef, type PropSurface } from './propModels';
@@ -10,6 +11,8 @@ export type StructureModel = PropModelRef & {
   surface?: PropSurface;
   /** Rayon sans herbe : rien ne pousse à travers un ouvrage. */
   grassFreeRadius: number;
+  /** Son aspect quand la ressource qu’on y travaille manque. Même taille que le modèle plein. */
+  empty?: PropModelRef & { without: ResourceId };
 };
 
 const STRUCTURE_MODELS: Record<string, StructureModel> = {
@@ -17,7 +20,14 @@ const STRUCTURE_MODELS: Record<string, StructureModel> = {
   campfire: { id: 'r8-f1', url: '/models/r8-f1-foyer.glb', height: 0.48, sink: PROP_GROUND_SINK, surface: 'sheltered', grassFreeRadius: 0.75 },
   well: { id: 'r8-s9', url: '/models/r8-s9-puits.glb', height: 2.2, sink: PROP_GROUND_SINK, grassFreeRadius: 0.62 },
   dryer: { id: 'r8-s5', url: '/models/r8-s5-sechoir.glb', height: 1.6, sink: PROP_GROUND_SINK, grassFreeRadius: 0.6 },
-  hide_frame: { id: 'r8-s11', url: '/models/r8-s11-cadre-peaux.glb', height: 1.7, sink: PROP_GROUND_SINK, grassFreeRadius: 0.8 },
+  hide_frame: {
+    id: 'r8-s11',
+    url: '/models/r8-s11-cadre-peaux.glb',
+    height: 1.7,
+    sink: PROP_GROUND_SINK,
+    grassFreeRadius: 0.8,
+    empty: { id: 'r8-s22', url: '/models/r8-s22-cadre-peaux-vide.glb', without: 'hide' },
+  },
   sewing_shelter: { id: 'r8-s12', url: '/models/r8-s12-atelier-couture.glb', height: 2.6, sink: PROP_GROUND_SINK, grassFreeRadius: 1.4 },
   fishing_stand: { id: 'r8-s16', url: '/models/r8-s16-poste-peche.glb', height: 2, sink: PROP_GROUND_SINK, grassFreeRadius: 0.9 },
   polisher: { id: 'r8-s19', url: '/models/r8-s19-polissoir.glb', height: 0.5, sink: PROP_GROUND_SINK, grassFreeRadius: 0.75 },
@@ -26,6 +36,12 @@ const STRUCTURE_MODELS: Record<string, StructureModel> = {
 
 export function structureModel(kind: string): StructureModel | undefined {
   return STRUCTURE_MODELS[kind];
+}
+
+/** Le modèle à montrer selon les réserves du camp. */
+export function stockedModel(model: StructureModel, stocks: Record<ResourceId, number>): StructureModel {
+  const { empty } = model;
+  return empty && stocks[empty.without] <= 0 ? { ...model, id: empty.id, url: empty.url } : model;
 }
 
 export function modelledStructureKinds(): string[] {

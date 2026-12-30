@@ -53,6 +53,14 @@ Dans cet ordre. On peut s’arrêter après chaque lot. Les triangles sont des c
 | Tombe | 2 254 | 155 Ko | Prêt. Le jeu n’enterre pas encore ses morts |
 | Couche du chien | 1 894 | 180 Ko | Prêt. Attend le chien |
 
+**Lot 5, reçu le 30 déc. 2026 :** trois modèles, fidèles. Le cadre et la canne provisoires quittent le jeu.
+
+| Modèle | Triangles | Poids en jeu | État |
+| --- | --- | --- | --- |
+| Cadre à peaux, plein | 4 114 | 490 Ko | **En jeu**, tant qu’il reste une peau brute au camp |
+| Cadre à peaux, vide | 3 295 | 497 Ko | **En jeu**, quand il n’y a plus de peau brute. Trois rubans parasites le traversaient : retirés |
+| Canne à pêche | 914 | 90 Ko | **En jeu**, en main des pêcheurs. Branche affinée à 2,20 m. La ligne est refaite par script jusqu’à l’eau, avec un flotteur et l’hameçon de l’auteur |
+
 ## Formes provisoires à remplacer
 
 Ces modèles sont en jeu, mais fabriqués par script. Du plus utile au moins visible.
@@ -61,9 +69,6 @@ Ces modèles sont en jeu, mais fabriqués par script. Du plus utile au moins vis
 
 | Lot | N° | Image | Fichier à rendre | Triangles | À surveiller |
 | --- | -- | ----- | ---------------- | --------- | ------------ |
-| 5. Peaux et pêche | `N-16` | [`ref-cadre-peaux`](references-assets/ref-cadre-peaux.jpg) | `Cadre-peaux.glb` | 5 000 | Cordes fines entre la peau et le cadre. Celles du poste de pêche sont bien sorties |
-| 5. Peaux et pêche | `N-16` | [`ref-cadre-peaux-vide`](references-assets/ref-cadre-peaux-vide.jpg) | `Cadre-peaux-vide.glb` | 4 000 | Même taille et mêmes perches que le cadre plein |
-| 5. Peaux et pêche | `N-21` | [`ref-canne-peche`](references-assets/ref-canne-peche.jpg) | `Canne-peche.glb` | 1 500 | La ligne peut se perdre : elle se refait par script |
 | 6. Essai de tenue | `N-19` | [`ref-tenue-peau-hiver-femme`](references-assets/ref-tenue-peau-hiver-femme.jpg) | `Tenue-hiver-femme.glb` | 6 000 | Bras écartés du corps. La tenue est ensuite détachée et liée aux os du corps dans Blender |
 
 Une seule tenue d’abord. Si elle suit le corps sans le traverser, les autres suivent.
@@ -103,7 +108,6 @@ Ces sujets sont trop fins pour Meshy, ou ne sont pas des objets. Ils se construi
 
 | N° | Sujet | Pourquoi |
 | -- | ----- | -------- |
-| `N-21` | Hameçon et ligne | Ligne fine |
 | `N-21` | Nasse | Tressage à peindre sur un volume simple |
 | `N-18` | Aiguille d’os et bobine | Très petite |
 | `N-31` | Pousse d’arbre | Quelques feuilles plates |
