@@ -1,7 +1,7 @@
 # Prompts — références 2D manquantes
 
-**Statut :** prompts à utiliser, aucune image reçue  
-**Date :** 29 déc. 2026  
+**Statut :** néolithique reçu à 34 images sur 39, sols à 5 sur 6, le reste à générer  
+**Date :** 30 déc. 2026  
 **Liste de production :** [assets-par-ere.md](assets-par-ere.md)  
 **Références déjà reçues :** [references-assets/](references-assets/README.md)
 
@@ -36,10 +36,11 @@ Format 4:3.
 
 ## Compléments
 
-Habitant. Joindre seulement les [corps types](../mocup/illustrations/corps-types/README.md) d’**adultes** pour les proportions. Pour un enfant, joindre plutôt la tenue d’adulte déjà obtenue pour la même ère :
+Habitant. Joindre seulement [`ref-tenue-peau-hiver-femme`](references-assets/ref-tenue-peau-hiver-femme.jpg) pour la pose et les proportions, et préciser que sa tenue ne se reprend pas :
 
 ```text
-Personnage entier, debout, de face, pieds à plat. Bras écartés du corps à quarante-cinq degrés, mains ouvertes, jambes un peu écartées.
+Pour un personnage, oublie la vue de trois quarts demandée plus haut : vue strictement de face, visage tourné droit vers nous.
+Personnage entier, debout, pieds à plat, jambes un peu écartées. Les deux bras tendus et écartés du corps à quarante-cinq degrés, du blanc visible entre les bras et le corps. Mains ouvertes.
 Style et proportions des images jointes ; un enfant est plus petit, avec la tête plus grande. Visage neutre et doux.
 Tenue complète et simple, sans voile ni pan flottant.
 Les cheveux ne cachent pas les épaules. Rien dans les mains, même si la tenue suggère un outil.
@@ -61,7 +62,7 @@ Garde le style, l’échelle et les couleurs de l’image précédente. Change s
 
 | Ère | Priorité 1 | Priorité 2 | Priorité 3 | Images |
 | --- | ---------- | ---------- | ---------- | ------ |
-| Néolithique | 24 | 6 | 1 | 31 |
+| Néolithique | 26 | 6 | 1 | 33 |
 | Village agricole | 35 | 16 | 3 | 54 |
 | Âge des métaux | 20 | 14 | 0 | 34 |
 | Âge du fer | 14 | 5 | 2 | 21 |
@@ -76,9 +77,9 @@ Garde le style, l’échelle et les couleurs de l’image précédente. Change s
 | Voie de l’atome | 6 | 2 | 1 | 9 |
 | Sols | — | — | — | 6 |
 | Compléments aux références reçues | — | — | — | 24 |
-| **Total** | **208** | **99** | **13** | **350** |
+| **Total** | **210** | **99** | **13** | **352** |
 
-**Proposition.** Commencer par la priorité 1 du néolithique et du village. Tester la suite 2D puis 3D sur trois sujets simples avant de tout générer : `ref-hache-polie`, `ref-grenier-poteaux`, `ref-tenue-peau-hiver-femme`. Un objet, un bâtiment, un habitant : on saura vite ce que l’outil 3D supporte.
+**Proposition.** Tester la suite 2D puis 3D sur trois sujets simples avant de générer les ères suivantes : `ref-hache-polie`, `ref-grenier-poteaux`, `ref-tenue-peau-hiver-femme`. Un objet, un bâtiment, un habitant : on saura vite ce que l’outil 3D supporte.
 
 À prévoir en 3D : les plantes, filets, clôtures et treillis passent mal. Leur image sert de guide, le modèle se fait à la main ou par le code.
 
@@ -86,32 +87,34 @@ Garde le style, l’échelle et les couleurs de l’image précédente. Change s
 
 ## Néolithique
 
+### Néolithique — ordre
+
+34 images sur 39 reçues le 30 déc. 2026, rangées dans [references-assets/](references-assets/README.md#néolithique). Les blocs ci-dessous restent pour refaire une image.
+
+### Néolithique — retouches
+
+Restent cinq images à créer et huit personnages à redessiner de face. Leurs prompts complets sont dans [prompts-neolithique.md](prompts-neolithique.md) ; ils ne figurent plus dans les blocs ci-dessous.
+
 ### Néolithique — priorité 1
 
 ```text
 Époque : Europe tempérée, premiers paysans. Bois, os, pierre, peau, corde, terre cuite. Aucun métal, aucune roue, aucun tissu tissé, aucun clou.
 
-N-13 ref-ancien : Un homme âgé, cheveux et barbe blancs, dos un peu voûté, tunique et cape de peau, mains vides.
-N-13 ref-ancienne : Une femme âgée, longs cheveux gris tressés, tunique de peau longue, mains vides.
 N-15 ref-hache-polie : Une hache : lame de pierre verte polie et lisse, emmanchée dans un manche de bois courbe, liens de cuir.
 N-15 ref-polissoir : Un gros bloc de grès avec trois rainures creusées et lisses, une lame de pierre posée dessus.
 N-16 ref-cadre-peaux : Un cadre de quatre branches liées, une peau de biche tendue au milieu par des cordes.
 N-16 ref-cadre-peaux-vide : Le même cadre de quatre branches liées, sans peau, cordes pendantes.
+N-16 ref-atelier-couture : Un petit abri ouvert devant : quatre poteaux de bois brut, toit de peaux incliné vers l’arrière, un rondin pour s’asseoir, une tunique de peau pendue à une perche.
 N-17 ref-tas-peaux : Une pile de cinq peaux brunes et rousses, pliées.
 N-17 ref-tas-os : Un petit tas d’os et de bois de cerf, propres et clairs.
-N-19 ref-tenue-peau-ete-femme : Une femme adulte debout, tunique de peau courte à une épaule, ceinture de corde, sandales de cuir.
-N-19 ref-tenue-peau-ete-homme : Un homme adulte debout, tunique de peau sans manches, ceinture de corde, sandales de cuir.
 N-19 ref-tenue-peau-hiver-femme : Une femme adulte debout, manteau de fourrure fermé, jambières et bottes de peau, capuche baissée.
-N-19 ref-tenue-peau-hiver-homme : Un homme adulte debout, manteau de fourrure, jambières et bottes de peau, bonnet de fourrure.
-N-19 ref-tenue-peau-enfant : Un enfant debout, tunique de peau à manches longues, jambières et bottes de peau.
 N-20 ref-poste-peche : Une petite plateforme de rondins sur quatre pieux, avec un râtelier de branches pour les lignes et un panier.
 N-21 ref-hamecon-ligne : Un hameçon d’os attaché à une ligne de fibres enroulée sur un bâton.
+N-21 ref-canne-peche : Une canne à pêche : une longue branche souple un peu épaisse, une ligne de fibres nouée au bout, un hameçon d’os.
 N-21 ref-nasse : Une nasse d’osier en forme d’entonnoir allongé, tressage bien lisible.
 N-27 ref-grenier-poteaux : Un petit grenier de bois et de chaume sur quatre gros poteaux, plancher haut, échelle de rondins, porte fermée.
 N-28 ref-sac-graines : Un petit sac de peau ouvert, plein de graines dorées.
 N-28 ref-jarre-graines : Une jarre de terre cuite faite à la main, pleine de graines, un couvercle de bois à côté.
-N-29 ref-passant-homme : Un homme adulte debout, voyageur, grande cape de peau, hotte d’osier sur le dos, bâton de marche.
-N-29 ref-passante-femme : Une femme adulte debout, voyageuse, manteau de peau clair, sac de graines en bandoulière, tresses.
 N-31 ref-souche : Une souche d’arbre basse, coupe claire et irrégulière, racines visibles, un peu de mousse.
 N-31 ref-jeune-arbre : Un jeune arbre feuillu mince, tronc fin, petite couronne ronde.
 N-31 ref-pousse : Une pousse d’arbre de quelques feuilles, tige souple.
@@ -663,15 +666,15 @@ AT-06 ref-voiture-atome : Une petite voiture ronde vert pastel, bulle de verre, 
 
 ## Compléter les références reçues
 
-Vingt et une références existent déjà. Il leur manque des petits, des stades de culture et quelques corrections d’époque. Joindre l’image citée, garder le socle.
+Aux premières références reçues, il manque des petits, des stades de culture et quelques corrections d’époque. Joindre l’image citée, garder le socle.
 
 | Ligne | Joindre | Nom | Texte à coller |
 | ----- | ------- | --- | -------------- |
-| `N-06` | [`ref-puits`](references-assets/ref-puits.jpg) | `ref-puits-camp` | Le même puits, plus ancien : cuvelage carré de planches de chêne, petit toit de chaume, corde et seau d’écorce. Aucune manivelle, aucun métal. |
-| `N-11` | [`ref-biche`](references-assets/ref-biche.jpg) | `ref-biche-adulte` | La même biche, adulte : dos brun uni, sans taches, cou plus long. L’image jointe devient le faon. |
-| `N-35` | [`ref-canard`](references-assets/ref-canard.jpg) | `ref-canard-femelle` | La femelle du même canard : plumage brun moucheté, bec orange et brun. |
-| `N-22` | [`ref-poisson`](references-assets/ref-poisson.jpg) | `ref-truite` | Une truite de rivière dans le même style : dos brun olive, points sombres, ventre clair. |
-| `N-24` | [`ref-chien`](references-assets/ref-chien.jpg) | `ref-chiot` | Le chiot du même chien : tête ronde, pattes courtes, queue fine. |
+| `N-06` | [`ref-puits`](references-assets/ref-puits.jpg) | `ref-puits-camp` | Voir [prompts-neolithique.md](prompts-neolithique.md#images-manquantes) |
+| `N-11` | [`ref-biche`](references-assets/ref-biche.jpg) | `ref-biche-adulte` | Voir [prompts-neolithique.md](prompts-neolithique.md#images-manquantes) |
+| `N-35` | [`ref-canard`](references-assets/ref-canard.jpg) | `ref-canard-femelle` | Voir [prompts-neolithique.md](prompts-neolithique.md#images-manquantes) |
+| `N-22` | [`ref-poisson`](references-assets/ref-poisson.jpg) | `ref-truite` | Voir [prompts-neolithique.md](prompts-neolithique.md#images-manquantes) |
+| `N-24` | [`ref-chien`](references-assets/ref-chien.jpg) | `ref-chiot` | Voir [prompts-neolithique.md](prompts-neolithique.md#images-manquantes) |
 | `V-01` | [`ref-ble`](references-assets/ref-ble.jpg) | `ref-ble-pousse` | Le même blé, jeune : touffe d’herbe verte courte, sans épis. |
 | `V-01` | [`ref-ble`](references-assets/ref-ble.jpg) | `ref-ble-vert` | Le même blé à mi-saison : tiges hautes et vertes, épis verts. |
 | `V-01` | [`ref-orge`](references-assets/ref-orge.jpg) | `ref-orge-pousse` | La même orge, jeune : touffe d’herbe verte courte, sans épis. |
@@ -696,7 +699,7 @@ Le stade semé et le stade fauché se font sans image : terre nue, puis chaume c
 
 ## Sols
 
-Un sol n’est pas un objet : pas de modèle 3D, une texture. Ne pas coller le socle ci-dessus.
+Reçus, sauf `ref-sol-goudron`. Un sol n’est pas un objet : pas de modèle 3D, une texture. Ne pas coller le socle ci-dessus.
 
 ```text
 Fais une seule image à la fois, celle que je nomme.

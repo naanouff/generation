@@ -10,6 +10,7 @@ import { mountJobsPanel } from './jobsPanel';
 import { mountKnowledgePanel } from './knowledgePanel';
 import { paintBuildBar } from './buildBar';
 import { selectHudView, type HudView } from './hudView';
+import { draftNote } from '../gameView/draftNote';
 import { buildDraftHud, draftActionsPosition, draftActionsVisible } from './draftHud';
 import type { BuildDraft } from '../gameView/buildPlacement';
 import {
@@ -25,7 +26,7 @@ export type GameHud = {
   sync: (
     colony: Colony,
     selection?: SelectionTarget | null,
-    draft?: (BuildDraft & { valid: boolean }) | null,
+    draft?: (BuildDraft & { valid: boolean; refusal?: string }) | null,
     draftAnchor?: { x: number; y: number } | null
   ) => void;
 };
@@ -37,7 +38,7 @@ const SEASON_ICONS = {
   spring: 'flower-2',
 } as const;
 
-const CHOICE_ICONS: Record<string, string> = { ration: 'wheat', hold: 'flame', welcome: 'users', leave: 'footprints' };
+const CHOICE_ICONS: Record<string, string> = { ration: 'wheat', hold: 'flame', welcome: 'users', share: 'utensils', leave: 'footprints' };
 const DILEMMA_ICONS: Record<string, string> = { coldSnap: 'snowflake', visitors: 'users' };
 
 /** Ces réserves partagent leur place : leur part ne se compare pas à une capacité. */
@@ -62,6 +63,7 @@ export function mountGameHud(
   const hour = required<HTMLElement>('#hud-hour-label');
   const temp = required<HTMLElement>('#hud-temp-label');
   const stocks = new Map(RESOURCE_IDS.map((id) => [id, required<HTMLElement>(`#hud-${id}`)]));
+  const seeds = required<HTMLElement>('#hud-seeds');
   const waterChip = stocks.get('water')!.parentElement!;
   const foods = required<HTMLElement>('#hud-foods');
   const hides = required<HTMLElement>('#hud-hides');
@@ -169,6 +171,7 @@ export function mountGameHud(
         });
       }
 
+      if (seeds.hidden === view.seeds) seeds.hidden = !view.seeds;
       if (waterChip.classList.contains('hud-alert') !== view.waterShort) {
         waterChip.classList.toggle('hud-alert', view.waterShort);
         waterChip.setAttribute('data-tip', view.waterShort ? 'Eau : la réserve ne suffira pas ce soir' : 'Eau');
@@ -222,10 +225,11 @@ export function mountGameHud(
         paintBuildBar(build, view.buildings, draftHud.activeKind, onBuildDraft, onCancelDraft);
       }
 
-      const draftActionsKey = `${draftActionsVisible(draft)}:${draft?.valid ?? false}:${draftAnchor?.x ?? ''}:${draftAnchor?.y ?? ''}`;
+      const note = draftNote(colony, draft);
+      const draftActionsKey = `${note}:${draftActionsVisible(draft)}:${draft?.valid ?? false}:${draftAnchor?.x ?? ''}:${draftAnchor?.y ?? ''}`;
       if (draftActionsKey !== lastDraftActions) {
         lastDraftActions = draftActionsKey;
-        paintDraftActions(draftActions, draft, draftAnchor, onValidateDraft, onCancelDraft);
+        paintDraftActions(draftActions, draft, note, draftAnchor, onValidateDraft, onCancelDraft);
       }
 
       const dilemmaKey = view.activeDilemma
@@ -316,6 +320,7 @@ function needGauge(label: string, icon: string, value: number, alert: boolean): 
 function paintDraftActions(
   root: HTMLElement,
   draft: (BuildDraft & { valid: boolean }) | null,
+  note: string | null,
   anchor: { x: number; y: number } | null,
   onValidateDraft: () => void,
   onCancelDraft: () => void
@@ -334,7 +339,10 @@ function paintDraftActions(
   validate.addEventListener('click', () => onValidateDraft());
   const cancel = actionButton('Annuler', 'x');
   cancel.addEventListener('click', () => onCancelDraft());
-  root.replaceChildren(validate, cancel);
+  const told = document.createElement('p');
+  told.className = 'm-0 w-full px-1.5 text-center text-xs';
+  told.textContent = note ?? '';
+  root.replaceChildren(...(note ? [told] : []), validate, cancel);
   paintIcons(root);
 }
 

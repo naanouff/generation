@@ -189,6 +189,26 @@ describe('saved game', () => {
     expect(read.colony.structures.filter(({ id }) => id === 'post:fishing')).toHaveLength(1);
   });
 
+  it('goes on without seeds in a game saved before them, and brings them with the next visit', () => {
+    const { storage, saved } = savedRun();
+    const { seedsOn: _seedsOn, ...older } = saved.colony as Colony & Saved['colony'];
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 9, colony: older }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.seedsOn).toBeNull();
+  });
+
+  it('keeps the seeds and the land half cleared', () => {
+    const run = played(3);
+    const land = { id: 'cleared_land:0', kind: 'cleared_land', position: { x: 12, z: 12 }, state: 'site' as const, buildPoints: 2.5 };
+    run.colony = { ...run.colony, seedsOn: 40, structures: [...run.colony.structures, land] };
+    const { storage } = savedRun(run);
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.seedsOn).toBe(40);
+    expect(read.colony.structures.at(-1)).toEqual(land);
+  });
+
   it('keeps the valley tally in the save', () => {
     const { storage, saved } = savedRun();
     const valley = { 1: { treesFelled: 2, treesSprouted: 1, treesDied: 0, gameKilled: 3, gameReturned: 1 } };
@@ -273,8 +293,7 @@ function played(seed: number): Run {
   return run;
 }
 
-function savedRun(): { storage: ReturnType<typeof memoryStorage>; saved: Saved } {
-  const run = played(3);
+function savedRun(run: Run = played(3)): { storage: ReturnType<typeof memoryStorage>; saved: Saved } {
   const storage = memoryStorage();
   writeGame(storage, run.colony, run.journal, '');
   return { storage, saved: JSON.parse(storage.getItem(SAVE_KEY)!) as Saved };

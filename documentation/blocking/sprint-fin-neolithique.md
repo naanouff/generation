@@ -24,7 +24,7 @@ L’objectif de 4 habitants se tient, puis le jeu n’a plus rien à demander. C
 | Palier | Contenu | Systèmes | Taille | État |
 | ------ | ------- | -------- | ------ | ---- |
 | `NEO-1` Pêche | Un savoir, un poste sur la berge, un poisson | `SN-18` | Moyen | **Livré** |
-| `NEO-2` Graines et terre défrichée | Les gens de passage laissent des graines. On ouvre une terre | `SN-13`, `SN-17` | Moyen | À faire |
+| `NEO-2` Graines et terre défrichée | Les gens de passage laissent des graines. On ouvre une terre | `SN-13`, `SN-17` | Moyen | **Livré** |
 | `NEO-3` Champ et grenier | L’ouvrage qui ferme l’ère, sa carte et son récit | `SN-23` | Petit | À faire |
 | `NEO-4` Tenues qui se voient et s’usent | Le corps vêtu, l’usure, la chaleur par matière | `SN-16` | Petit | **En cours** : le corps vêtu est livré |
 | `NEO-5` Santé complète | Fatigue, repas variés, trois maladies, soin | `SN-15` | Gros | À faire |
@@ -159,7 +159,45 @@ Sans elle, un camp aux huttes pleines ne pourrait pas finir l’ère. L’auteur
 | Rochers | Interdits : le rond n’en couvre aucun |
 | Ensuite | Plus rien n’y repousse |
 
-Aujourd’hui, un arbre interdit de bâtir à sa place. La terre à défricher est le premier chantier qui fait l’inverse.
+Un arbre interdit toujours de bâtir à sa place. La terre à défricher est le premier chantier qui fait l’inverse.
+
+**Ajouté en codant (propositions).**
+
+- Une seule terre par camp, à 26 m du foyer au plus.
+- Une plante tombe à chaque demi-journée de travail, la plus proche du centre d’abord. Le reste tombe à la fin.
+- Le bois qui ne tient pas dans la réserve est perdu.
+- On marche sur la terre. Elle peut couvrir un lieu de travail du camp, mais aucune construction.
+
+### Ce qui est livré
+
+- **Question de l’été** : elle dit que le sac de graines est à prendre. « Partager un repas » est grisé sous 5 rations, et ne se propose plus une fois les graines reçues.
+- **Graines** : une carte, une ligne au journal, un signe en haut de l’écran. La barre du haut tient toujours sur une ligne à 1280 pixels.
+- **Terre** : une rubrique « Terres » dans la barre de construction. Des piquets bornent le rond, dorés si l’endroit convient, rouges sinon.
+- **Avant de valider**, le jeu dit ce qui disparaîtra : arbres, buissons à baies, carottes, champignons, nids.
+- **Pendant le travail**, la terre nue gagne du centre vers les piquets.
+- **Refus expliqué** : pour tous les ouvrages, le jeu dit maintenant pourquoi un endroit ne convient pas.
+- **Suite** : le panneau Objectif et la fiche de la terre disent ce qu’il manque au premier champ. Le champ lui-même vient avec `NEO-3`.
+- `SAVE_FORMAT` passe à 10. Une partie en cours reprend sans graines.
+- **Pas encore** : pas de sac posé au camp, pas de souches, et les gens de passage ne se voient pas arriver.
+- Règles : [`clearing.ts`](../../src/game/systems/clearing.ts) et [`visitors.ts`](../../src/game/systems/visitors.ts).
+
+**Simulation, 24 graines, huit années, le même joueur ordinaire en pêchant :**
+
+| | Sans défricher | Au plus près du foyer | Loin des plantes à manger |
+| --- | --- | --- | --- |
+| Parties perdues | 0 | 0 | 0 |
+| Terre ouverte | — | An 3 ou 4 | An 3 ou 4 |
+| Morts, sur les 24 parties | 20 | 55 | 18 |
+| Rations au premier jour du printemps | 19,8 | 16,1 | 18,9 |
+| Habitants à la fin | 8,6 | 7,7 | 8,7 |
+
+Mesuré juste avant que la terre puisse couvrir un lieu de travail du camp. Les graines arrivent en l’an 2 dans toutes les parties. Ce joueur garde toujours une place libre en été : il accueille, et n’a jamais eu à partager de repas.
+
+**L’endroit compte plus que le travail.** Les six journées ne coûtent presque rien. Un buisson, un nid et cinq carottes perdus coûtent cher. C’est pourquoi le jeu le dit avant de valider.
+
+**À juger en jouant.** Les rayons de 4 m et de 26 m, les 5 rations, et le prix d’un mauvais endroit.
+
+Contrôlé dans le jeu avec une sauvegarde au format 9 : question, repas partagé, choix de la terre, travail, fiche.
 
 ## `NEO-3` Champ et grenier
 
@@ -280,6 +318,7 @@ Chaque palier commence par un test qui échoue, en anglais.
 - no illness strikes in the first year ;
 - a carer shortens an illness, and an ill person does not work ;
 - a departure is announced first, is not a death, and never ends the game ;
+- a plot says beforehand which plants would be lost ;
 - a save from format 7 resumes, and each new state survives a save.
 
 Hors TDD : formes au camp et corps vêtus, contrôlés dans `pnpm dev`.

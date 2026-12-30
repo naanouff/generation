@@ -5,6 +5,7 @@ import { couplesOf } from '../game/systems/lineage';
 import { freePlaces } from '../game/systems/visitors';
 import { milestoneOf } from '../game/systems/milestone';
 import type { News } from './news';
+import { fieldHint } from './seedLabels';
 
 const { milestonePeople, milestoneYears } = BALANCE;
 const YEARS = milestoneYears === 1 ? 'une année' : `${milestoneYears} années`;
@@ -14,7 +15,7 @@ export const MILESTONE_TITLE = `${milestonePeople} habitants pendant ${YEARS}`;
 /** Ce que le joueur peut faire maintenant pour avancer. */
 export function milestoneHint(colony: Colony): string {
   const { people, reachedOn } = milestoneOf(colony);
-  if (reachedOn !== null) return 'Tenu. La suite, vers le village, n’est pas encore dans cette version.';
+  if (reachedOn !== null) return `Tenu. ${fieldHint(colony)}`;
   if (people >= milestonePeople) return `Si vous passez sous ${milestonePeople}, le compte repart de zéro.`;
   if (freePlaces(colony) < 1) return 'Bâtissez une hutte : il n’y a de place ni pour un enfant, ni pour un nouveau venu.';
   const visit = `Chaque été, des gens passent et demandent à rester. Gardez une place et ${BALANCE.visitorRations} rations par personne.`;

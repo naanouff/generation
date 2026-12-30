@@ -13,6 +13,7 @@ import { dailyWaterNeed, deathCause, lacksWater, mainHealthCause } from '../game
 import { placementTerrain, validateStructurePlacement } from '../game/systems/placement';
 import { feltTempC } from '../game/systems/thermal';
 import { valleyYear } from '../game/systems/valleyTally';
+import { PLACEMENT_LABELS } from './placementLabels';
 import { JOB_LABELS } from './jobLabels';
 import { ending } from './ending';
 import { KNOWLEDGE_LABELS } from './knowledgeLabels';
@@ -20,6 +21,7 @@ import { milestoneNews } from './milestoneLabels';
 import { arrivalLine, birthLine, birthMissedLine, CAUSE_LABELS, clothedLine, growthLine } from './peopleLabels';
 import { RESOURCE_LABELS } from './resourceLabels';
 import { REASON_LABELS } from './stats';
+import { SEEDS_NEWS } from './seedLabels';
 import { seasonAndYear } from './seasonLabels';
 import { structureLabel } from './structureLabels';
 
@@ -73,15 +75,6 @@ const VEGETATION_LABELS: Record<VegetationChange, string> = {
   died: 'mort de vieillesse',
   fell: 'tombé',
   froze: 'gelé',
-};
-
-const PLACEMENT_LABELS: Record<string, string> = {
-  bank: 'hors de la rive du camp',
-  river: 'trop près de la rivière',
-  slope: 'pente trop forte',
-  overlap: 'chevauche une construction',
-  node: 'chevauche un gisement',
-  door: 'entrée inaccessible',
 };
 
 const STOCK_LINES: ReadonlyArray<{ label: string; ids: readonly ResourceId[] }> = [
@@ -153,6 +146,7 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
         }
         if (event.type === 'personBorn') add(after, 'info', birthLine(after.people, event.personId));
         if (event.type === 'personArrived') add(after, 'info', arrivalLine(after.people, event.personId));
+        if (event.type === 'seedsReceived') add(after, 'info', `${SEEDS_NEWS.title} : ${SEEDS_NEWS.lines[0]}`);
         if (event.type === 'personClothed') add(after, 'info', clothedLine(after.people, event.personId));
         if (event.type === 'birthMissed') add(after, 'info', birthMissedLine(after.people, event));
         if (event.type === 'personGrew') add(after, 'info', growthLine(after.people, event.personId, event.age));
@@ -331,7 +325,7 @@ function commandLine(
       if (site) {
         return {
           kind: 'order',
-          text: `Chantier ouvert : ${label} en ${qty(site.position.x)}, ${qty(site.position.z)}, coût ${costText(command.kind)}`,
+          text: `Chantier ouvert : ${label} en ${qty(site.position.x)}, ${qty(site.position.z)}, ${costText(command.kind)}`,
         };
       }
       return { kind: 'refused', text: `Refusé : ${label}, ${buildRefusal(command, before)}` };
@@ -383,9 +377,8 @@ function buildRefusal(command: Extract<GameCommand, { type: 'build' }>, colony: 
 
 function costText(kind: string): string {
   const cost = structureDef(kind)?.constructible?.cost ?? {};
-  return RESOURCE_IDS.filter((id) => cost[id])
-    .map((id) => `${cost[id]} ${RESOURCE_LABELS[id]}`)
-    .join(', ');
+  const parts = RESOURCE_IDS.filter((id) => cost[id]).map((id) => `${cost[id]} ${RESOURCE_LABELS[id]}`);
+  return parts.length > 0 ? `coût ${parts.join(', ')}` : 'sans matière';
 }
 
 function dayTitle(day: number, tally: DayTally, after: Colony): string {

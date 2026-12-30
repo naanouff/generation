@@ -6,6 +6,7 @@ import { growthRate, isTree, plantLife } from '../model/plants';
 import { resourceNodeDef, type ResourceNodeInstance, type ResourceNodeKind } from '../model/resourceNodes';
 import { createValleyResourceNodes } from '../model/valleyNodesPreset';
 import { rollFor } from '../rng';
+import { onClearedGround } from './clearing';
 import { countInValley } from './valleyTally';
 
 /** Un jour de vie végétale : ce qui pousse, ce qui meurt, ce qui tombe, ce qui germe. */
@@ -60,7 +61,7 @@ function sproutsOf(colony: Colony): ResourceNodeInstance[] {
   return createValleyResourceNodes()
     .filter((node) => plantLife(node.kind)?.resprouts && !present.has(node.id))
     .filter((node) => rollFor(colony.seed, `${node.id}:${colony.day}`) < BALANCE.sproutChance)
-    .filter((node) => !builtOver(colony, node))
+    .filter((node) => !builtOver(colony, node) && !onClearedGround(colony, node))
     .map((node) => ({
       ...node,
       growth: BALANCE.sproutGrowth,

@@ -19,7 +19,9 @@ import { fireWoodCost } from '../game/production';
 import { animalPose, type AnimalPose } from '../game/systems/wildlife';
 import { colonyView } from './colonyView';
 import { jobStaffing, type JobStaffing } from './jobStaffing';
+import { landRadius } from './landRing';
 import { familyLines } from './peopleLabels';
+import { fieldHint } from './seedLabels';
 
 export type SelectionTarget =
   | { kind: 'agent'; id: string }
@@ -73,6 +75,8 @@ export type InspectView =
     }
   | {
       kind: 'building';
+      /** Sur une terre défrichée : ce qui manque au premier champ. */
+      land?: string;
       id: string;
       building: string;
       /** Ce que l’ouvrage garde, du plus au moins gros, et ce qu’il peut garder. */
@@ -247,6 +251,7 @@ function inspectBuilding(colony: Colony, id: string): InspectView | null {
     kind: 'building',
     id,
     building: structure.kind,
+    ...(landRadius(structure.kind) > 0 && { land: fieldHint(colony) }),
     storage: def.storage ? { capacity: def.storage.capacity, kept: keptIn(structure.stored) } : null,
     staffing: def.workshop ? jobStaffing(colony, def.workshop.job) : null,
     heat: heat

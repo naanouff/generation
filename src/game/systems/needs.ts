@@ -99,6 +99,17 @@ export function eatRations(colony: Colony, _days = 1): Colony {
   return FOOD_IDS.reduce((next, food) => takeStock(next, food, before[food] - left[food]), { ...colony, people });
 }
 
+/** Prend `rations` dans la réserve, l’aliment qui se gâte le plus vite d’abord. */
+export function takeRations(colony: Colony, rations: number): Colony {
+  let missing = rations;
+  return FOOD_IDS.reduce((next, food) => {
+    const { rationValue } = RESOURCE_DEFS[food];
+    const taken = Math.min(stocksOf(next)[food], missing / rationValue);
+    missing -= taken * rationValue;
+    return takeStock(next, food, taken);
+  }, colony);
+}
+
 export function drinkWater(colony: Colony): Colony {
   let water = stocksOf(colony).water;
   const before = water;

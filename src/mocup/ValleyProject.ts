@@ -54,6 +54,8 @@ import {
   raycastValleyTerrain,
   type ScreenPoint,
 } from './scene/valleyPick';
+import { landRingOf } from '../gameView/landRing';
+import { syncLandStakes } from './scene/landStakes';
 import { draftHelperGroundY } from './blockout/draftHelper';
 import { sampleValleyHeight } from './blockout/valleyHeight';
 import { loadValleyShaderGraphs } from './scene/shaderGraphs';
@@ -316,6 +318,13 @@ export class ValleyProject extends LitAbstractProject {
       );
       this.presentedVisible = followed.visible;
     }
+    syncLandStakes(
+      this.scene.landStakes,
+      this.scene.world,
+      this.env.resourceManager,
+      this.scene.field,
+      landRingOf(colony, this.draft, this.selected)
+    );
     syncHeatZoneOverlay(
       this.env.resourceManager,
       this.heatZone,

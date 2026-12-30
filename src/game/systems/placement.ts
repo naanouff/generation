@@ -1,3 +1,4 @@
+import { BALANCE } from '../balance';
 import type { Colony } from '../colony';
 import { RESOURCE_NODE_DEFS } from '../model/resourceNodes';
 import { isConstructibleArchetype, structureDef } from '../model/structures';
@@ -41,34 +42,44 @@ export function validateStructurePlacement(
 ): PlacementResult {
   const def = structureDef(kind);
   if (!def || !isConstructibleArchetype(def)) return { ok: false, reason: 'unknown' };
-  const radius = def.constructible.footprintRadius;
+  const { footprintRadius: radius, clearsGround = false } = def.constructible;
   if (!ground.onCampBank(pose.x, pose.z)) return { ok: false, reason: 'bank' };
+  if (clearsGround && Math.hypot(pose.x, pose.z) > BALANCE.clearedLandReach) return { ok: false, reason: 'far' };
   if (ground.riverDistance(pose.x, pose.z) < RIVER_CLEARANCE + radius) return { ok: false, reason: 'river' };
   if (slopeUnder(ground, pose.x, pose.z, radius) > MAX_SLOPE) return { ok: false, reason: 'slope' };
 
-  const taken = takenGround(colony, pose, radius);
+  const taken = takenGround(colony, pose, radius, clearsGround);
   if (taken) return { ok: false, reason: taken };
 
+  if (clearsGround) return { ok: true };
   const door = entrancePoint(pose, radius);
   if (!ground.onCampBank(door.x, door.z)) return { ok: false, reason: 'door' };
   if (ground.riverDistance(door.x, door.z) < RIVER_CLEARANCE) return { ok: false, reason: 'door' };
   return { ok: true };
 }
 
-/** Ce qui occupe déjà le sol à cet endroit, ou null s’il est libre. */
-export function takenGround(colony: Colony, pose: { x: number; z: number }, radius: number): 'overlap' | 'node' | null {
+/** Ce qui occupe déjà le sol à cet endroit, ou null s’il est libre. Un défrichage abat les plantes et laisse passer : un poste de travail ne le gêne pas, un rocher si. */
+export function takenGround(
+  colony: Colony,
+  pose: { x: number; z: number },
+  radius: number,
+  clearsGround = false
+): 'overlap' | 'post' | 'node' | 'rock' | null {
   for (const structure of colony.structures) {
-    if (structure.state === 'plot') continue;
-    const other = structureDef(structure.kind)?.constructible?.footprintRadius ?? footprintOf(structure.kind);
+    const def = structureDef(structure.kind);
+    const post = def?.workshop !== undefined && !def.constructible;
+    if (structure.state === 'plot' || (post && clearsGround)) continue;
+    const other = def?.constructible?.footprintRadius ?? footprintOf(structure.kind);
     if (Math.hypot(pose.x - structure.position.x, pose.z - structure.position.z) < radius + other + AGENT_MARGIN) {
-      return 'overlap';
+      return post ? 'post' : 'overlap';
     }
   }
   for (const node of colony.resourceNodes) {
-    if (!node.active) continue;
+    const rock = RESOURCE_NODE_DEFS[node.kind].resource === 'stone';
+    if (!node.active || (clearsGround && !rock)) continue;
     const other = RESOURCE_NODE_DEFS[node.kind].footprintRadius;
     if (Math.hypot(pose.x - node.position.x, pose.z - node.position.z) < radius + other + AGENT_MARGIN) {
-      return 'node';
+      return clearsGround ? 'rock' : 'node';
     }
   }
   return null;

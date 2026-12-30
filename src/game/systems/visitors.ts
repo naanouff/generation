@@ -5,7 +5,7 @@ import type { EventSink } from '../kernel/events';
 import { resolveModifiers } from '../kernel/modifiers';
 import { rollFor } from '../rng';
 import { freeName } from './lineage';
-import { totalRations } from './needs';
+import { takeRations, totalRations } from './needs';
 
 /** Le jour où des gens passent cette année, ou 0 la première année. */
 export function visitDay(colony: Colony): number {
@@ -48,13 +48,27 @@ export function visitorsOf(colony: Colony): Person[] {
   return visitors;
 }
 
-/** Ceux que le joueur vient d’accueillir entrent au camp, une seule fois. */
+/** Le camp a de quoi offrir un repas à ceux qui repartent. */
+export function canShareMeal(colony: Colony): boolean {
+  return totalRations(colony) >= BALANCE.sharedMealRations;
+}
+
+/** Ceux que le joueur vient d’accueillir entrent au camp, une seule fois. Ils laissent un sac de graines, comme ceux qui partagent un repas. */
 export function settleVisitors(colony: Colony, emit: EventSink['emit'] = () => undefined): Colony {
-  if (colony.events.visitors?.choice !== 'welcome') return colony;
+  const choice = colony.events.visitors?.choice;
+  if (choice === 'share' && colony.seedsOn === null) return withSeeds(takeRations(colony, BALANCE.sharedMealRations), emit);
+  if (choice !== 'welcome') return colony;
   if (colony.people.some(({ id }) => id === visitorId(yearOf(colony.day), 0))) return colony;
   const visitors = visitorsOf(colony);
   for (const { id } of visitors) emit({ type: 'personArrived', personId: id, day: colony.day });
-  return { ...colony, people: [...colony.people, ...visitors] };
+  return withSeeds({ ...colony, people: [...colony.people, ...visitors] }, emit);
+}
+
+/** Un seul sac suffit : le premier reste. */
+function withSeeds(colony: Colony, emit: EventSink['emit']): Colony {
+  if (colony.seedsOn !== null) return colony;
+  emit({ type: 'seedsReceived', day: colony.day });
+  return { ...colony, seedsOn: colony.day };
 }
 
 function visitorId(year: number, index: number): string {

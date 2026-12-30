@@ -14,6 +14,8 @@ export interface ConstructibleContract {
   readonly footprintRadius: number;
   /** Le savoir sans lequel personne ne sait le bâtir. */
   readonly knowledge?: KnowledgeId;
+  /** Une terre ouverte : le chantier abat les plantes dessous, et on y marche. */
+  readonly clearsGround?: true;
 }
 
 export interface HousingContract {
@@ -204,6 +206,17 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
       acceptedResources: ['water'],
       capacity: BALANCE.wellCapacity,
       spoilFactor: 1,
+    },
+  },
+  cleared_land: {
+    kind: 'cleared_land',
+    constructible: {
+      cost: {},
+      buildPoints: BALANCE.clearedLandPoints,
+      maxCount: 1,
+      footprintRadius: BALANCE.clearedLandRadius,
+      knowledge: 'polishedStone',
+      clearsGround: true,
     },
   },
   gathering_post: workshopPost('gathering_post', 'gathering'),

@@ -23,14 +23,14 @@ Ce que le jeu entier demande, du camp à la Lune, et ce que la maquette contient
 
 | Partie | Existe | Partiel | À faire |
 | ------ | ------ | ------- | ------- |
-| Systèmes | 25 | 11 | 32 |
+| Systèmes | 25 | 12 | 31 |
 | Assets communs | 16 | 9 | 20 |
 | Bâtiments et ouvrages | 6 | 4 | 50 |
 | Quatre voies | 0 | 0 | 4 |
 | Ressources | 1 | 1 | 8 |
 | Interface | 8 | 1 | 12 |
 | Son | 0 | 0 | 8 |
-| **Total** | **56** | **26** | **134** |
+| **Total** | **56** | **27** | **133** |
 
 Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. Ce tableau dit la couverture, pas la charge de travail.
 
@@ -63,7 +63,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Santé complète | Travail excessif, avarié, diversité, maladies, soin | **Partiel** | La santé suit faim, soif, froid et chaleur. Aucune maladie, aucun soin |
 | Naissances | Faire grandir la lignée | **Existe** | Au printemps, si un couple, 15 rations et une place libre |
 | Âges de la vie | Grandir, vieillir, mourir de vieillesse | **Existe** | Quatre âges. Mort de vieillesse après 2 à 4 ans d’ancien |
-| Accueil de gens de passage | Grandir autrement, recevoir graines et bêtes | **À faire** | — |
+| Accueil de gens de passage | Grandir autrement, recevoir graines et bêtes | **Partiel** | [`visitors.ts`](../../src/game/systems/visitors.ts). Une venue chaque été : accueillir, partager un repas ou laisser partir. Des graines, pas de bêtes |
 | Départs | Perdre des gens quand la vie est trop dure | **À faire** | — |
 | Lignée | Filiation, descendants mis en avant | **Partiel** | Parents, premiers ancêtres et enfants sur la fiche. Pas de descendants mis en avant |
 | Affectation par famille | Gérer de 40 à 300 habitants | **À faire** | — |

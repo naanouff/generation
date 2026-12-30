@@ -18,6 +18,7 @@ export const REASON_LABELS: Record<StockReason, string> = {
   spoil: 'gâté',
   build: 'chantier',
   wear: 'portée',
+  share: 'partagé',
 };
 
 export type StatDay = {
@@ -58,7 +59,7 @@ type TopicDef = Pick<StatTopic, 'id' | 'title' | 'unit'> & {
 
 const TOPICS: readonly TopicDef[] = [
   // Le séchoir change la forme des rations, pas leur nombre : il ne compte ni en gain ni en dépense.
-  { id: 'food', title: 'Nourriture', unit: 'rations', resources: FOOD_IDS, reasons: ['harvest', 'hunt', 'meal', 'spoil'] },
+  { id: 'food', title: 'Nourriture', unit: 'rations', resources: FOOD_IDS, reasons: ['harvest', 'hunt', 'meal', 'share', 'spoil'] },
   { id: 'wood', title: 'Bois', unit: 'bois', resources: ['wood'], reasons: ['harvest', 'fire', 'workshop', 'build'] },
   { id: 'water', title: 'Eau', unit: 'eau', resources: ['water'], reasons: ['harvest', 'drink', 'workshop', 'build'] },
   { id: 'stone', title: 'Pierre', unit: 'pierre', resources: ['stone'], reasons: ['harvest', 'workshop', 'build'] },

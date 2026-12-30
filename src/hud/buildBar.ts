@@ -47,8 +47,9 @@ export function paintBuildBar(
 }
 
 export function buildTip(building: HudBuildingView): string {
-  const cost = [`${building.woodCost} bois`];
+  const cost = building.woodCost > 0 ? [`${building.woodCost} bois`] : [];
   if (building.stoneCost > 0) cost.push(`${building.stoneCost} pierre`);
+  if (cost.length === 0) cost.push('sans matière');
   const tip = `${structureLabel(building.kind).name} · ${cost.join(' · ')} · ${building.points} points de travail`;
   if (building.obstacle === 'knowledge') return `${tip} · demande le savoir ${building.knowledge}`;
   return building.obstacle ? `${tip} · ${OBSTACLE_LABELS[building.obstacle]}` : tip;
@@ -69,7 +70,7 @@ function buildButton(
   button.setAttribute('aria-disabled', String(!usable));
   const cost =
     costMarkup('tree-pine', building.woodCost, building.lacksWood) +
-    costMarkup('mountain', building.stoneCost, building.lacksStone);
+    costMarkup('mountain', building.stoneCost, building.lacksStone) || costMarkup('hammer', building.points, false);
   button.innerHTML = `${iconMarkup(structureLabel(building.kind).icon, 'size-6')}<span class="flex items-center gap-1.5 text-xs">${cost}</span>`;
   button.addEventListener('click', () => {
     if (usable) onBuildDraft(building.kind);

@@ -121,11 +121,14 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
   const before = clockOf(colony);
   const after = tickClock(before, deltaSeconds);
   const hours = (after.day - before.day) * 24 + (after.hour - before.hour);
-  let next = applyNeedsForHours(settleVisitors(colony, queue.emit), hours);
-  next = advanceConstruction(
+  const settled = moveStocks(colony, (current) => settleVisitors(current, queue.emit), 'share', queue.emit);
+  let next = applyNeedsForHours(settled, hours);
+  next = moveStocks(
     next,
-    workHoursBetween(before, after) / workDayHours(),
-    assignedYield(next, 'building')
+    (current) =>
+      advanceConstruction(current, workHoursBetween(before, after) / workDayHours(), assignedYield(current, 'building')),
+    'harvest',
+    queue.emit
   );
   next = moveStocks(
     next,

@@ -1,9 +1,9 @@
 # Références 2D des assets
 
-**Statut :** reçues de l’auteur le 29 déc. 2026, remarques à relire  
+**Statut :** reçues de l’auteur les 29 et 30 déc. 2026, remarques à relire  
 **Annexe :** [../annexe-assets-systemes.md](../annexe-assets-systemes.md)
 
-Vingt et une images de l’auteur, fond blanc, un sujet à la fois. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
+Cinquante-neuf images de l’auteur : cinquante-quatre sujets sur fond blanc et cinq sols. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
 
 Les ères des animaux suivent le [GDD](../gdd.md), sauf le cheval, placé d’après sa silhouette. Celles des plantes suivent sa section [Potager et cultures](../gdd.md#potager-et-cultures). Les remarques et les noms « blé » et « orge » sont des **propositions**.
 
@@ -47,6 +47,60 @@ Des puits à cuvelage de chêne existent chez les premiers fermiers d’Europe c
 | [`ref-tomate`](ref-tomate.jpg) | Tomate | Époque moderne | Potager, puis serre lunaire | Aucune en Europe avant le XVIe siècle |
 | [`ref-mais`](ref-mais.jpg) | Maïs | Époque moderne | Champ | Vient aussi d’Amérique. Stade mûr seul |
 
+## Néolithique
+
+Trente-trois images reçues le 30 déc. 2026. Les numéros sont ceux de la [liste de production](../assets-par-ere.md#1-néolithique).
+
+Les habitants notés « pose à refaire » servent déjà pour les vêtements et les couleurs. Pour un modèle 3D, il leur faut la pose de `ref-tenue-peau-hiver-femme` : de face, bras écartés. Prompts : [prompts-neolithique.md](../prompts-neolithique.md#personnages).
+
+| N° | Référence | Sujet | À reprendre |
+| -- | --------- | ----- | ----------- |
+| `N-13` | [`ref-ancien`](ref-ancien.jpg) | Ancien | Pose à refaire : de trois quarts, bras près du corps |
+| `N-13` | [`ref-ancienne`](ref-ancienne.jpg) | Ancienne | Pose à refaire : de trois quarts, bras près du corps |
+| `N-14` | [`ref-tetes-adultes`](ref-tetes-adultes.jpg) | Quatre têtes d’adultes | La jeune femme en haut à gauche revient presque à l’identique sur la planche des enfants |
+| `N-14` | [`ref-tetes-enfants`](ref-tetes-enfants.jpg) | Quatre têtes d’enfants et d’adolescents | — |
+| `N-15` | [`ref-hache-polie`](ref-hache-polie.jpg) | Hache polie | Manche court et lame large : allonger le manche en 3D |
+| `N-15` | [`ref-polissoir`](ref-polissoir.jpg) | Polissoir et sa lame | — |
+| `N-16` | [`ref-cadre-peaux`](ref-cadre-peaux.jpg) | Cadre et peau tendue | Quelques taches claires sur la peau : à unir |
+| `N-16` | [`ref-cadre-peaux-vide`](ref-cadre-peaux-vide.jpg) | Cadre vide | Cordes fines : en garder peu en 3D |
+| `N-16` | [`ref-atelier-couture`](ref-atelier-couture.jpg) | Atelier de couture | — |
+| `N-17` | [`ref-tas-peaux`](ref-tas-peaux.jpg) | Pile de peaux | — |
+| `N-17` | [`ref-tas-os`](ref-tas-os.jpg) | Tas d’os et de bois de cerf | — |
+| `N-18` | [`ref-aiguille-os`](ref-aiguille-os.jpg) | Aiguille d’os et bobine | — |
+| `N-18` | [`ref-grattoir`](ref-grattoir.jpg) | Grattoir de silex | — |
+| `N-19` | [`ref-tenue-peau-ete-femme`](ref-tenue-peau-ete-femme.jpg) | Tenue d’été, femme | Pose à refaire : de trois quarts, bras près du corps |
+| `N-19` | [`ref-tenue-peau-ete-homme`](ref-tenue-peau-ete-homme.jpg) | Tenue d’été, homme | Pose à refaire : de trois quarts, bras près du corps |
+| `N-19` | [`ref-tenue-peau-hiver-femme`](ref-tenue-peau-hiver-femme.jpg) | Tenue d’hiver, femme | Bonne pose : modèle pour les autres habitants |
+| `N-19` | [`ref-tenue-peau-hiver-homme`](ref-tenue-peau-hiver-homme.jpg) | Tenue d’hiver, homme | Pose à refaire : de trois quarts, bras près du corps |
+| `N-19` | [`ref-tenue-peau-enfant`](ref-tenue-peau-enfant.jpg) | Tenue d’enfant | Pose à refaire : de trois quarts, bras près du corps |
+| `N-20` | [`ref-poste-peche`](ref-poste-peche.jpg) | Poste de pêche | Retouché : hameçons d’os, sans moulinet. Lignes fines : à épaissir ou à retirer en 3D |
+| `N-21` | [`ref-hamecon-ligne`](ref-hamecon-ligne.jpg) | Hameçon et ligne | — |
+| `N-21` | [`ref-canne-peche`](ref-canne-peche.jpg) | Canne à pêche | — |
+| `N-21` | [`ref-nasse`](ref-nasse.jpg) | Nasse | Tressage : à peindre dans la texture, pas à modéliser |
+| `N-25` | [`ref-couche-chien`](ref-couche-chien.jpg) | Couche du chien | — |
+| `N-27` | [`ref-grenier-poteaux`](ref-grenier-poteaux.jpg) | Grenier sur poteaux | Retouché : porte tenue par des liens, sans métal. Les disques de pierre qui arrêtent les rongeurs sont un ajout, à garder ou non |
+| `N-28` | [`ref-sac-graines`](ref-sac-graines.jpg) | Sac de graines | — |
+| `N-28` | [`ref-jarre-graines`](ref-jarre-graines.jpg) | Jarre de graines | — |
+| `N-29` | [`ref-passant-homme`](ref-passant-homme.jpg) | Voyageur | Pose à refaire : de trois quarts, bras près du corps, bâton en main |
+| `N-29` | [`ref-passante-femme`](ref-passante-femme.jpg) | Voyageuse | Pose à refaire : de trois quarts, bras près du corps, une main sur la sangle |
+| `N-30` | [`ref-tombe-isolee`](ref-tombe-isolee.jpg) | Tombe isolée | — |
+| `N-31` | [`ref-souche`](ref-souche.jpg) | Souche | — |
+| `N-31` | [`ref-jeune-arbre`](ref-jeune-arbre.jpg) | Jeune arbre | — |
+| `N-31` | [`ref-pousse`](ref-pousse.jpg) | Pousse d’arbre | Racines à enterrer |
+| `N-32` | [`ref-grande-hutte`](ref-grande-hutte.jpg) | Grande hutte | Sol peint dans les entrées : à ne pas modéliser |
+
+## Sols
+
+Cinq textures carrées reçues le 30 déc. 2026, vues de dessus. Mises côte à côte, elles ne montrent pas de couture visible. Reste le goudron (`PE-05`).
+
+| N° | Référence | Sujet | Ère | À reprendre |
+| -- | --------- | ----- | --- | ----------- |
+| `N-26` | [`ref-sol-laboure`](ref-sol-laboure.jpg) | Terre labourée | Néolithique | Le motif se répète deux fois dans chaque sens : un quart de l’image suffit. Ombres marquées sous les sillons |
+| `M-19` | [`ref-sol-noirci`](ref-sol-noirci.jpg) | Terre noircie | Âge des métaux | Très sombre et presque photographique : à éclaircir et à simplifier. Les taches grises se voient quand on répète |
+| `F-08` | [`ref-sol-prairie-humide`](ref-sol-prairie-humide.jpg) | Prairie humide | Âge du fer | Presque photographique, trop détaillée à côté des autres. Les flaques se voient quand on répète |
+| `C-01` | [`ref-sol-pave`](ref-sol-pave.jpg) | Pavage | Cité antique | Le motif se répète deux fois dans chaque sens, comme le labour |
+| `S-08` | [`ref-sol-lune`](ref-sol-lune.jpg) | Sol lunaire | Âge spatial | Montre le sol seul : cratères et rochers restent à modéliser |
+
 ## Style
 
 Le loup et le poisson n’ont pas de contour : ils suivent la même famille que les [fiches `r8`](../../mocup/illustrations/assets-r8/README.md). Lièvre, biche, sanglier et canard aussi. Les autres portent un trait brun, léger sur le puits. Pour la 3D, garder leurs formes et leurs couleurs, pas ce trait.
@@ -57,6 +111,7 @@ Le socle de terre des plantes sert à la fiche. Il ne se modélise pas : le sol 
 
 Tous les prompts sont dans [prompts-references-assets.md](../prompts-references-assets.md).
 
+- Néolithique : truite, puits du camp, biche adulte, canard femelle, chiot.
 - Animaux de l’annexe : cheval sauvage, porc, poussins, rat, souris.
 - Petits des bêtes : chaque bonus d’élevage finit par une naissance.
 - Plantes : lin, pois, lentille, chou à feuilles, et les stades avant la maturité des céréales.
@@ -104,3 +159,79 @@ Tous les prompts sont dans [prompts-references-assets.md](../prompts-references-
 ![Chou pommé](ref-chou.jpg)
 
 ![Tomate](ref-tomate.jpg)
+
+![Ancien](ref-ancien.jpg)
+
+![Ancienne](ref-ancienne.jpg)
+
+![Quatre têtes d’adultes](ref-tetes-adultes.jpg)
+
+![Quatre têtes d’enfants et d’adolescents](ref-tetes-enfants.jpg)
+
+![Hache polie](ref-hache-polie.jpg)
+
+![Polissoir et sa lame](ref-polissoir.jpg)
+
+![Cadre et peau tendue](ref-cadre-peaux.jpg)
+
+![Cadre vide](ref-cadre-peaux-vide.jpg)
+
+![Atelier de couture](ref-atelier-couture.jpg)
+
+![Pile de peaux](ref-tas-peaux.jpg)
+
+![Tas d’os et de bois de cerf](ref-tas-os.jpg)
+
+![Aiguille d’os et bobine](ref-aiguille-os.jpg)
+
+![Grattoir de silex](ref-grattoir.jpg)
+
+![Tenue d’été, femme](ref-tenue-peau-ete-femme.jpg)
+
+![Tenue d’été, homme](ref-tenue-peau-ete-homme.jpg)
+
+![Tenue d’hiver, femme](ref-tenue-peau-hiver-femme.jpg)
+
+![Tenue d’hiver, homme](ref-tenue-peau-hiver-homme.jpg)
+
+![Tenue d’enfant](ref-tenue-peau-enfant.jpg)
+
+![Poste de pêche](ref-poste-peche.jpg)
+
+![Hameçon et ligne](ref-hamecon-ligne.jpg)
+
+![Canne à pêche](ref-canne-peche.jpg)
+
+![Nasse](ref-nasse.jpg)
+
+![Couche du chien](ref-couche-chien.jpg)
+
+![Grenier sur poteaux](ref-grenier-poteaux.jpg)
+
+![Sac de graines](ref-sac-graines.jpg)
+
+![Jarre de graines](ref-jarre-graines.jpg)
+
+![Voyageur](ref-passant-homme.jpg)
+
+![Voyageuse](ref-passante-femme.jpg)
+
+![Tombe isolée](ref-tombe-isolee.jpg)
+
+![Souche](ref-souche.jpg)
+
+![Jeune arbre](ref-jeune-arbre.jpg)
+
+![Pousse d’arbre](ref-pousse.jpg)
+
+![Grande hutte](ref-grande-hutte.jpg)
+
+![Terre labourée](ref-sol-laboure.jpg)
+
+![Terre noircie](ref-sol-noirci.jpg)
+
+![Prairie humide](ref-sol-prairie-humide.jpg)
+
+![Pavage](ref-sol-pave.jpg)
+
+![Sol lunaire](ref-sol-lune.jpg)

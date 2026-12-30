@@ -2796,6 +2796,26 @@ Les pattes arrière de la chèvre, du cheval et du chat se pliaient mal : une po
 
 Restent à faire : chiots, chevreau, chatons, le petit cheval trapu de l’âge des métaux et le cheval attelé. Le chat est roux ; le tigré brun reste plus juste pour la cité.
 
+## 2026-12-30 — Des graines et une terre, deuxième palier du lot 3
+
+`NEO-2` : en été, un camp aux huttes pleines peut partager un repas de 5 rations contre un sac de graines. Ceux qu’on accueille en apportent aussi. Avec la Pierre polie, on ouvre une terre de 4 m de rayon en 6 journées. Les plantes dessous disparaissent pour de bon.
+
+La simulation montre que l’endroit compte plus que le travail : défricher sur les buissons et les carottes proches du foyer coûte des vies. Le jeu dit donc ce qui va disparaître avant de valider. Il explique aussi tout refus d’emplacement.
+
+**Propositions**, à juger en jouant : une seule terre par camp, à 26 m du foyer au plus.
+
+Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-2-graines-et-terre-défrichée).
+
+## 2026-12-30 — Références 2D du néolithique
+
+L’auteur génère 34 des 39 images de référence du néolithique, terre labourée comprise : outils, peaux, pêche, grenier, graines, tenues, gens de passage. Rangées dans [gdd/references-assets/](gdd/references-assets/README.md#néolithique).
+
+Le grenier et le poste de pêche montraient du métal : l’auteur les a corrigés. À reprendre avant la 3D : huit habitants n’ont pas les bras écartés. La consigne se contredisait : trois quarts dans le socle, de face dans le complément. Prompts réécrits en entier dans [gdd/prompts-neolithique.md](gdd/prompts-neolithique.md).
+
+Cinq sols reçus aussi : labour, terre noircie, prairie humide, pavage, Lune. Ils se répètent sans couture visible.
+
+Manquent : truite, puits du camp, biche adulte, canard femelle, chiot.
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche est livrée, les tenues se voient, les graines et la terre défrichée suivent. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines et la terre défrichée sont livrées, les tenues se voient, le champ et le grenier suivent. La vallée s’ouvre avec `pnpm dev`.

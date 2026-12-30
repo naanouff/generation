@@ -21,6 +21,7 @@ import {
   structureDef,
   type StructureArchetype,
 } from '../model/structures';
+import { clearPlants } from './clearing';
 import { knows } from './knowledge';
 import { placementTerrain, validateStructurePlacement } from './placement';
 
@@ -143,11 +144,13 @@ export function advanceConstruction(colony: Colony, dayFraction = 1, yieldSum = 
   if (!site || dayFraction <= 0) return colony;
   const def = structureDef(site.kind);
   const required = def?.constructible?.buildPoints ?? 0;
-  const points = (site.buildPoints ?? 0) + yieldSum * BALANCE.buildPointPerYield * dayFraction;
+  const before = site.buildPoints ?? 0;
+  const points = before + yieldSum * BALANCE.buildPointPerYield * dayFraction;
+  const ground = def?.constructible?.clearsGround ? clearPlants(colony, site, before, points, required) : colony;
   if (points + 1e-9 < required) {
-    return replaceStructure(colony, { ...site, buildPoints: points });
+    return replaceStructure(ground, { ...site, buildPoints: points });
   }
-  return replaceStructure(colony, {
+  return replaceStructure(ground, {
     ...site,
     state: 'standing',
     buildPoints: undefined,

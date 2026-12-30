@@ -114,6 +114,9 @@
             <span id="hud-outfit">0</span>
           </span>
           </span>
+          <span id="hud-seeds" hidden class="inline-flex items-center" data-tip="Un sac de graines : il attend une terre défrichée"><span class="sr-only">Un sac de graines</span>
+            <i data-lucide="sprout" class="size-4 shrink-0" aria-hidden="true"></i>
+          </span>
         </span>
         <div class="hud-speeds ml-auto flex items-center gap-1">
           <button
@@ -384,7 +387,7 @@
           <i data-lucide="snowflake" class="size-4 shrink-0" aria-hidden="true"></i>
           <span id="hud-event-text">Un coup de froid arrive.</span>
         </p>
-        <div id="hud-event-choices" class="flex gap-2"></div>
+        <div id="hud-event-choices" class="flex flex-wrap gap-2"></div>
       </div>
       <div
         id="hud-agent-marks"
@@ -393,7 +396,7 @@
       <div
         id="hud-draft-actions"
         hidden
-        class="pointer-events-auto fixed z-20 flex -translate-x-1/2 -translate-y-full gap-1.5 rounded-2xl bg-parchment/95 p-1.5 shadow-lg"
+        class="pointer-events-auto fixed z-20 flex max-w-64 -translate-x-1/2 -translate-y-full flex-wrap justify-center gap-1.5 rounded-2xl bg-parchment/95 p-1.5 shadow-lg"
       ></div>
       <div id="hud-report" hidden role="dialog" aria-labelledby="hud-report-title" class="pointer-events-auto fixed top-1/2 left-1/2 z-30 flex w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-2xl bg-parchment/95 shadow-lg p-4">
         <h2 id="hud-report-title" class="m-0 text-base font-medium"></h2>

@@ -3,7 +3,7 @@ import { seasonStart, yearOf } from '../clock';
 import type { Colony } from '../colony';
 import type { PartialColonyModifiers } from '../kernel/modifiers';
 import { rngInt, rollFor } from '../rng';
-import { freePlaces, roomForVisitors, visitDay, visitorsOf } from './visitors';
+import { canShareMeal, freePlaces, roomForVisitors, visitDay, visitorsOf } from './visitors';
 
 export type EventChoiceDef = {
   id: string;
@@ -26,6 +26,8 @@ export type EventDef = {
   dilemmaText: (colony: Colony) => string;
   /** Les choix que le camp ne peut pas faire maintenant. La question dit pourquoi. */
   blockedChoices?: (colony: Colony) => readonly string[];
+  /** Les choix qui n’apporteraient plus rien : ils ne se proposent pas. */
+  pointlessChoices?: (colony: Colony) => readonly string[];
 };
 
 export const coldSnapEvent: EventDef = {
@@ -62,20 +64,26 @@ export const visitorsEvent: EventDef = {
   id: 'visitors',
   choices: [
     { id: 'welcome', label: 'Accueillir' },
+    { id: 'share', label: 'Partager un repas' },
     { id: 'leave', label: 'Laisser partir' },
   ],
   startDay: visitDay,
   announceDay: visitDay,
   isActive: () => false,
   contributeModifiers: () => ({}),
-  blockedChoices: (colony) => (roomForVisitors(colony) < 1 ? ['welcome'] : []),
+  blockedChoices: (colony) => [
+    ...(roomForVisitors(colony) < 1 ? ['welcome'] : []),
+    ...(canShareMeal(colony) ? [] : ['share']),
+  ],
+  pointlessChoices: (colony) => (colony.seedsOn === null ? [] : ['share']),
   dilemmaText: (colony) => {
     const names = visitorsOf(colony).map(({ name }) => name);
     const asks = names.length > 1 ? `${names.join(' et ')} passent dans la vallée et demandent` : `${names[0]} passe dans la vallée et demande`;
     const plea = `${asks} à rester.`;
-    if (freePlaces(colony) < 1) return `${plea} Vos huttes sont pleines : il faut une place libre.`;
-    if (roomForVisitors(colony) < 1) return `${plea} Il faut ${BALANCE.visitorRations} rations en réserve pour nourrir quelqu’un de plus.`;
-    return `${plea} Places libres : ${freePlaces(colony)}.`;
+    const seeds = colony.seedsOn === null ? ` Un sac de graines est pour vous si vous accueillez, ou contre un repas de ${BALANCE.sharedMealRations} rations.` : '';
+    if (freePlaces(colony) < 1) return `${plea} Vos huttes sont pleines : il faut une place libre.${seeds}`;
+    if (roomForVisitors(colony) < 1) return `${plea} Il faut ${BALANCE.visitorRations} rations en réserve pour nourrir quelqu’un de plus.${seeds}`;
+    return `${plea} Places libres : ${freePlaces(colony)}.${seeds}`;
   },
 };
 
@@ -154,12 +162,18 @@ export function announceDueEvents(
   return next;
 }
 
+/** Les réponses que la question propose aujourd’hui. */
+export function offeredChoices(def: EventDef, colony: Colony): readonly EventChoiceDef[] {
+  const pointless = def.pointlessChoices?.(colony) ?? [];
+  return def.choices.filter(({ id }) => !pointless.includes(id));
+}
+
 export function applyEventChoice(colony: Colony, eventId: string, choiceId: string): Colony {
   const def = EVENT_DEFS.find((event) => event.id === eventId);
   if (!def) return colony;
   const runtime = eventRuntime(colony, eventId);
   if (!runtime.announced) return colony;
-  if (!def.choices.some((choice) => choice.id === choiceId)) return colony;
+  if (!offeredChoices(def, colony).some((choice) => choice.id === choiceId)) return colony;
   if (def.blockedChoices?.(colony).includes(choiceId)) return colony;
   return {
     ...withEventRuntime(colony, eventId, { ...runtime, choice: choiceId }),

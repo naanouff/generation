@@ -20,6 +20,7 @@ import { spawnSelectionOutlines, type SelectionOutlineHandle } from './selection
 import { spawnResourceNodes, type ResourceNodeSceneHandle } from './resourceNodeScene';
 import { createDynamicStructures, type DynamicStructureHandle } from './dynamicStructures';
 import { spawnStockPiles, type StockPileHandle } from './stockPiles';
+import { spawnLandStakes, type LandStakesHandle } from './landStakes';
 import { spawnRiverFish, type RiverFishHandle } from './riverFishScene';
 import { animalRoots, spawnWildlife, type WildlifeHandle } from './wildlifeScene';
 import { bindValleyPlacementTerrain } from './valleyPlacement';
@@ -49,6 +50,7 @@ export type ValleySceneHandles = {
   dynamicStructures: DynamicStructureHandle;
   wildlife: WildlifeHandle;
   riverFish: RiverFishHandle;
+  landStakes: LandStakesHandle;
 };
 
 export async function buildValleyWorld(
@@ -179,5 +181,6 @@ export async function buildValleyWorld(
     dynamicStructures,
     wildlife,
     riverFish,
+    landStakes: spawnLandStakes(params.scene, params.world, params.resourceManager),
   };
 }

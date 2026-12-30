@@ -66,7 +66,7 @@ describe('people passing by', () => {
     const question = (colony: Colony) => selectHudView(visited(colony)).activeDilemma!;
     const full = question(camp(2, 0));
     expect(full.text).toContain('huttes sont pleines');
-    expect(full.choices.map(({ blocked }) => blocked)).toEqual([true, false]);
+    expect(full.choices.map(({ blocked }) => blocked)).toEqual([true, false, false]);
     const hungry = question(camp(2, 2, BALANCE.visitorRations - 1));
     expect(hungry.text).toContain('5 rations');
     const refused = dispatchCommand(visited(camp(2, 0)), { type: 'eventChoice', eventId: 'visitors', choiceId: 'welcome' }).colony;

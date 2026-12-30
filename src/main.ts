@@ -14,6 +14,7 @@ import { newsOf } from './gameView/news';
 import { colonyView } from './gameView/colonyView';
 import { selectAgentMarks } from './gameView/agentMarks';
 import { isTargetSelectable, type SelectionTarget } from './gameView/selection';
+import { draftCheck } from './gameView/placementLabels';
 import { createDraftController, type BuildCommand } from './gameView/draftController';
 import { placementTerrain, validateStructurePlacement } from './game/systems/placement';
 import { paintAgentMarks } from './hud/agentMarksHud';
@@ -289,7 +290,7 @@ async function boot(): Promise<void> {
     const draftView = draft
       ? {
           ...draft,
-          valid: validateStructurePlacement(colony, placementTerrain(), draft.kind, draft).ok,
+          ...draftCheck(validateStructurePlacement(colony, placementTerrain(), draft.kind, draft)),
         }
       : null;
     project.setBuildDraft(draftView);

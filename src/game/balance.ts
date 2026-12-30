@@ -147,6 +147,7 @@ export const BALANCE = {
   visitFirstOffset: 2,
   visitLastOffset: 5,
   visitorRations: 5,
+  sharedMealRations: 5,
   visitorPairChance: 0.5,
   visitorAdultYearsMax: 3,
   milestonePeople: 4,
@@ -166,6 +167,10 @@ export const BALANCE = {
   hidesPerOutfit: 3,
   outfitsSewnPerDay: 0.5,
   outfitWarmthC: 8,
+  clearedLandRadius: 4,
+  clearedLandPoints: 6,
+  clearedLandReach: 26,
+  clearingFellEvery: 0.5,
 } as const;
 
 export const STARTING_PEOPLE = [

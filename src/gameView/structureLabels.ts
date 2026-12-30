@@ -7,6 +7,7 @@ const STRUCTURE_LABELS: Record<string, StructureLabel> = {
   dryer: { name: 'Séchoir', icon: 'wind', height: 2 },
   hide_frame: { name: 'Cadre à peaux', icon: 'layers', height: 2 },
   sewing_shelter: { name: 'Atelier de couture', icon: 'spool', height: 2.1 },
+  cleared_land: { name: 'Terre défrichée', icon: 'shovel', height: 0.6 },
   warehouse: { name: 'Entrepôt', icon: 'warehouse', height: 3.1 },
 };
 

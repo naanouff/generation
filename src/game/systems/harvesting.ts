@@ -10,6 +10,7 @@ import {
 import { createValleyResourceNodes } from '../model/valleyNodesPreset';
 import { isTree, plantLife } from '../model/plants';
 import { resolveModifiers } from '../kernel/modifiers';
+import { onClearedGround } from './clearing';
 import { countCraft, toolYield } from './knowledge';
 import { workYield } from './needs';
 import { countInValley } from './valleyTally';
@@ -96,7 +97,7 @@ export function refreshSeasonalNodes(colony: Colony, season: Season): Colony {
   const restored = createValleyResourceNodes()
     .filter((node) => {
       const def = resourceNodeDef(node.kind);
-      return def.regrowth !== 'none' && def.regrowth.refillOnSeason === season && !present.has(node.id);
+      return def.regrowth !== 'none' && def.regrowth.refillOnSeason === season && !present.has(node.id) && !onClearedGround(colony, node);
     })
     .map((node) => ({ ...node, remaining: resourceNodeDef(node.kind).maxAmount, active: true }));
 

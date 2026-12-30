@@ -6,6 +6,7 @@ import {
   type Colony,
 } from '../../game/colony';
 import { draftAnchorHeight, draftFootprintRadius } from '../../gameView/buildPlacement';
+import { landRadius } from '../../gameView/landRing';
 import { resourceNodeDef } from '../../game/model/resourceNodes';
 import { resourceNodeWorldPoint } from './resourceNodeScene';
 import {
@@ -214,7 +215,7 @@ function buildingPickVolume(
     return {
       x: building.position.x,
       z: building.position.z,
-      half: Math.min(HUT_PICK_HALF, draftFootprintRadius(building.kind)),
+      half: landRadius(building.kind) * 0.7 || Math.min(HUT_PICK_HALF, draftFootprintRadius(building.kind)),
       height: draftAnchorHeight(building.kind),
     };
   }

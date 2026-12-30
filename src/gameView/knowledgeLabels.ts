@@ -17,7 +17,7 @@ export const KNOWLEDGE_LABELS: Record<KnowledgeId, KnowledgeLabel> = {
     icon: 'axe',
     how: 'Envoyez au Bois et à la Pierre',
     earned: `Le camp a coupé ${BALANCE.polishedStoneWood} bois et taillé ${BALANCE.polishedStoneStone} pierres`,
-    gain: `Bois et pierre : ${Math.round((BALANCE.polishedStoneYield - 1) * 100)} % de plus par journée`,
+    gain: `Bois et pierre : ${Math.round((BALANCE.polishedStoneYield - 1) * 100)} % de plus par journée. On peut défricher une terre`,
   },
   fishing: {
     name: 'Pêche',

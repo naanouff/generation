@@ -5,7 +5,7 @@ import type { ResourceNodeKind } from '../model/resourceNodes';
 import type { ResourceId } from '../model/resources';
 
 /** Why a stock moved: what a day gave, and what it took. */
-export type StockReason = 'harvest' | 'hunt' | 'workshop' | 'fire' | 'meal' | 'drink' | 'spoil' | 'build' | 'wear';
+export type StockReason = 'harvest' | 'hunt' | 'workshop' | 'fire' | 'meal' | 'drink' | 'spoil' | 'build' | 'wear' | 'share';
 
 export type VegetationChange = 'sprouted' | 'died' | 'fell' | 'froze';
 
@@ -20,6 +20,7 @@ export type DomainEvent =
   | { type: 'huntEnded'; animal: AnimalKind; hit: boolean; meat: number; day: number; hour: number }
   | { type: 'personBorn'; personId: string; day: number }
   | { type: 'personArrived'; personId: string; day: number }
+  | { type: 'seedsReceived'; day: number }
   | { type: 'personClothed'; personId: string; day: number }
   | { type: 'birthMissed'; parents: readonly string[]; lack: BirthLack; rations: number; day: number }
   | { type: 'knowledgeOpened'; id: KnowledgeId; day: number }

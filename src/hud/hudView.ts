@@ -14,7 +14,7 @@ import { FOOD_IDS, rationsIn, RESOURCE_IDS, type Stocks } from '../game/model/re
 import { isConstructibleArchetype, STRUCTURE_DEFS, type ConstructibleArchetype } from '../game/model/structures';
 import { canStartConstruction } from '../game/systems/buildings';
 import { isClothed } from '../game/systems/clothing';
-import { pendingDilemma } from '../game/systems/events';
+import { offeredChoices, pendingDilemma } from '../game/systems/events';
 import { knows } from '../game/systems/knowledge';
 import { lacksWater } from '../game/systems/needs';
 import { milestoneOf } from '../game/systems/milestone';
@@ -87,6 +87,8 @@ export type HudView = {
   speed: Colony['speed'];
   stocks: Stocks;
   waterShort: boolean;
+  /** Un sac de graines attend sa terre. */
+  seeds: boolean;
   capacities: Stocks;
   pantry: { units: number; capacity: number; rations: number };
   jobs: JobStaffing[];
@@ -116,6 +118,7 @@ export function selectHudView(colony: Colony): HudView {
     speed: colony.speed,
     stocks,
     waterShort: lacksWater(colony),
+    seeds: colony.seedsOn !== null,
     capacities: Object.fromEntries(
       RESOURCE_IDS.map((id) => [id, storageCapacityOf(colony, id)])
     ) as Stocks,
@@ -147,7 +150,7 @@ export function selectHudView(colony: Colony): HudView {
       ? {
           eventId: dilemma.id,
           text: dilemma.dilemmaText(colony),
-          choices: dilemma.choices.map((choice) => ({
+          choices: offeredChoices(dilemma, colony).map((choice) => ({
             choiceId: choice.id,
             label: choice.label,
             blocked: dilemma.blockedChoices?.(colony).includes(choice.id) ?? false,

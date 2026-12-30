@@ -224,7 +224,8 @@ function obstaclesFromColony(colony: Colony): CampObstacle[] {
     .filter(
       (structure) =>
         (structure.state === 'standing' || structure.state === 'site') &&
-        structureDef(structure.kind)?.constructible
+        structureDef(structure.kind)?.constructible &&
+        !structureDef(structure.kind)!.constructible!.clearsGround
     )
     .map((structure) => ({
       x: structure.position.x,

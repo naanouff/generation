@@ -87,6 +87,8 @@ export type Colony = {
   valley: Record<number, ValleyYear>;
   /** Le travail compté, et les savoirs qu’il a ouverts. */
   knowledge: KnowledgeState;
+  /** Le jour où des gens de passage ont laissé leur sac de graines, ou null. */
+  seedsOn: number | null;
   assignments: Assignments;
   coldSnap: ColdSnapState;
   events: Record<string, EventRuntime>;
@@ -118,6 +120,7 @@ export function createColony(seed: number): Colony {
     hunt: null,
     valley: {},
     knowledge: startingKnowledge(),
+    seedsOn: null,
     assignments: emptyAssignments(),
     coldSnap: {
       startDay: 0,
