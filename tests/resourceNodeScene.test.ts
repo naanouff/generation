@@ -141,9 +141,12 @@ describe('resource node scene sync', () => {
     expect(mushrooms?.instanced.castShadow).toBe(false);
     expect(carrots?.instanced.instanceCount).toBe(6);
     expect(carrots?.instanced.castShadow).toBe(false);
-    const young = handle.batches.get('/models/r8-v16-jeune-arbre.glb')!.instanced.instanceCount;
-    expect(young).toBe(colony.resourceNodes.filter((node) => node.kind === 'broadleaf_tree' && node.growth < 1).length);
-    expect(young).toBeGreaterThan(0);
+    const shoots = handle.batches.get('/models/r8-v17-pousse.glb')!.instanced.instanceCount;
+    const grown = colony.resourceNodes.filter((node) => node.kind === 'broadleaf_tree' && node.growth >= 1).length;
+    const young = countOf('broadleaf_tree') - grown;
+    expect(shoots).toBeGreaterThan(0);
+    expect(handle.batches.get('/models/r8-v16-jeune-arbre.glb')!.instanced.instanceCount).toBe(young - shoots);
+    expect(young).toBeGreaterThan(shoots);
     expect(broadleaf?.instanced.instanceCount).toBe(countOf('broadleaf_tree') - young);
     expect(broadleaf?.instanced.castShadow).toBe(true);
   });

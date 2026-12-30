@@ -124,6 +124,17 @@ const YOUNG_TREE: VisualSpec = {
   foliage: 'tree',
 };
 
+/** À peine sorti de terre, il n’a qu’une tige et quelques feuilles. */
+const TREE_SHOOT: VisualSpec = {
+  url: '/models/r8-v17-pousse.glb',
+  id: 'r8-v17',
+  height: 1.7,
+  castShadow: true,
+  foliage: 'bush',
+};
+/** Croissance à partir de laquelle la pousse devient un jeune arbre. */
+const SHOOT_UNTIL = 0.25;
+
 const EMPTY_NEST: VisualSpec = {
   url: '/models/r8-v14-nid-vide.glb',
   id: 'r8-v14',
@@ -422,7 +433,7 @@ function visualsOf(node: NodeEntry, season: Season, look: SeasonLook): Array<{ s
     const leaves = dead ? 0 : stepped(ownShare(look.leaves, own));
     const bare = { spec: WINTER_TREE, color: [dead ? 0 : 1, 0, own] as const };
     if (leaves <= 0) return [bare];
-    const leafy = { spec: node.growth < 1 ? YOUNG_TREE : NODE_MODELS[kind], color: [1, leaves, own] as const };
+    const leafy = { spec: broadleafSpec(node.growth), color: [1, leaves, own] as const };
     return leaves >= 1 ? [leafy] : [leafy, bare];
   }
   if (kind === 'fir_tree') return [{ spec: NODE_MODELS[kind], color: dead ? DEAD_LIFE : HEALTHY }];
@@ -432,6 +443,11 @@ function visualsOf(node: NodeEntry, season: Season, look: SeasonLook): Array<{ s
   }
   if (kind === 'nest' && (remaining < 1 || season === 'winter')) return [{ spec: EMPTY_NEST, color: HEALTHY }];
   return [{ spec: NODE_MODELS[kind], color: dead ? WITHERED : HEALTHY }];
+}
+
+function broadleafSpec(growth: number): VisualSpec {
+  if (growth >= 1) return NODE_MODELS.broadleaf_tree;
+  return growth < SHOOT_UNTIL ? TREE_SHOOT : YOUNG_TREE;
 }
 
 function sizeOf(node: NodeEntry): number {

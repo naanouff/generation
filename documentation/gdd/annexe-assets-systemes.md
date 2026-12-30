@@ -89,7 +89,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Chaînes de production | Transformer en plusieurs étapes | **Existe** | Séchage en une étape, peaux en deux : grattage puis couture |
 | Stockage | Capacité par type de bâtiment | **Existe** | Réserves de départ, puits et entrepôt primitif, dont le stock se voit |
 | Agriculture | Semis, moisson, jachère, rendement, potager | **À faire** | — |
-| Pêche | Poisson, nasse, filet | **Partiel** | Un métier sur la berge, une prise par saison. Ni nasse ni filet |
+| Pêche | Poisson, nasse, filet | **Partiel** | Un métier sur la berge, une prise par saison. La nasse n’est qu’un décor. Pas de filet |
 | Élevage | Troupeau, enclos, fourrage | **À faire** | — |
 | Domestication | Obtenir, garder, faire naître | **À faire** | — |
 | Énergie | Eau, charbon, vapeur, réseau | **À faire** | — |
@@ -143,7 +143,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Adolescents, enfants | Famille, naissances | **Existe** | Quatre corps. Chacun change avec l’âge. Pas de corps d’ancien |
 | Anciens | Vieillesse, mémoire | **À faire** | — |
 | Visages et coiffures variés | Reconnaître la lignée | **À faire** | — |
-| Vêtements d’ère | Neuf garde-robes, tenues de métier | **Partiel** | Une tenue de peau pour chacun des six corps : celle de la femme adulte est de l’auteur, les cinq autres sont provisoires. Rien pour les autres ères |
+| Vêtements d’ère | Neuf garde-robes, tenues de métier | **Partiel** | Une tenue de peau pour chacun des six corps : celles des adultes et des adolescents sont de l’auteur, celles des deux enfants sont provisoires. Rien pour les autres ères |
 | Marche, course, virage, attente, sommeil | Vie du camp | **Existe** | `anim-banque.glb`, `anim-metiers.glb` |
 | Gestes des métiers actuels | Bois, pierre, cueillette, construction, tir | **Existe** | [Catalogue des animations](../gameplay/catalogue-animations.md) |
 | Gestes agricoles | Semer, moissonner, moudre, traire | **À faire** | — |
@@ -156,7 +156,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Asset | Sert à | État | Dans la maquette |
 | ----- | ------ | ---- | ---------------- |
 | Hache de pierre, pic, maillet, panier, jarre, arc, canne à pêche | Métiers du camp | **Existe** | De l’auteur : `r8-o5-hache-pierre.glb`, `r8-o6-pic.glb`, `r8-o7-maillet.glb`, `r8-o8-arc.glb`, `r8-o9-panier.glb`, `r8-o10-jarre-eau.glb`, `r8-o4-canne-peche.glb` |
-| Hache polie, grattoir, hameçon, nasse, aiguille d’os | Fin du néolithique | **Partiel** | `r8-o2-hache-polie.glb` et `r8-o3-grattoir.glb`, en main. Ni nasse, ni aiguille |
+| Hache polie, grattoir, hameçon, nasse, aiguille d’os | Fin du néolithique | **Partiel** | `r8-o2-hache-polie.glb`, `r8-o3-grattoir.glb` et `r8-o11-aiguille-os.glb`, en main. `r8-s35-nasse.glb` au poste de pêche |
 | Faucille, houe, araire, meule à main | Village agricole | **À faire** | — |
 | Outils de cuivre, de bronze, de fer | Trois niveaux de métal | **À faire** | — |
 | Outils d’atelier et de mesure | Du Moyen Âge à l’époque moderne | **À faire** | — |
@@ -226,8 +226,8 @@ La première colonne reprend les nœuds de l’[arbre](gdd.md#7-arbre-des-techno
 | Cueillette | Panier, réserve de nourriture | **Existe** | `r8-o9-panier.glb`, `r8-s10-reserves.glb` |
 | Poterie à la main | Petites jarres | **Existe** | `r8-s10-reserves.glb` |
 | Pierre polie | Polissoir, hache polie | **Existe** | `r8-s19-polissoir.glb`, offert par le savoir. `r8-o2-hache-polie.glb`, en main des bûcherons |
-| Peaux | Cadre à peaux, atelier de couture, tenues de peau | **Partiel** | `r8-s12-atelier-couture.glb` et cadre plein ou vide, `r8-s11-cadre-peaux.glb` et `r8-s22-cadre-peaux-vide.glb`, de l’auteur, en jeu. `tenue-peau-f-adulte.glb`, de l’auteur, en jeu. Tas de peaux de l’auteur, en jeu, dans `r8-s10-reserves.glb`. Cinq autres `tenue-peau-*.glb` en jeu, formes provisoires. `r8-s17-tas-peaux.glb` prêt, hors scène |
-| Pêche | Poste de berge, canne, nasse, poisson | **Partiel** | Canne de l’auteur `r8-o4-canne-peche.glb`. Truite pêchée dans `r8-s10-reserves.glb`. `r8-s16-poste-peche.glb` en jeu, offert par le savoir. `r8-s18-tas-os.glb` prêt, hors scène. Pas de nasse |
+| Peaux | Cadre à peaux, atelier de couture, tenues de peau | **Partiel** | `r8-s12-atelier-couture.glb` et cadre plein ou vide, `r8-s11-cadre-peaux.glb` et `r8-s22-cadre-peaux-vide.glb`, de l’auteur, en jeu. Bobine `r8-s36-bobine.glb` à l’atelier. Quatre `tenue-peau-*.glb` de l’auteur, en jeu, pour les adultes et les adolescents. Tas de peaux de l’auteur, en jeu, dans `r8-s10-reserves.glb`. Deux autres, pour les enfants, formes provisoires. `r8-s17-tas-peaux.glb` prêt, hors scène |
+| Pêche | Poste de berge, canne, nasse, poisson | **Partiel** | Canne de l’auteur `r8-o4-canne-peche.glb`. Truite pêchée dans `r8-s10-reserves.glb`. `r8-s16-poste-peche.glb` en jeu, offert par le savoir. Nasse `r8-s35-nasse.glb` posée dessus. `r8-s18-tas-os.glb` prêt, hors scène |
 | Chien | Loup, chien, niche | **À faire** | — |
 | Champ et grenier | Champ labouré, grenier sur poteaux | **Partiel** | `r8-s13-grenier.glb`, `r8-s14-sac-graines.glb` et `r8-s15-jarre-graines.glb` prêts, hors scène. Champ à faire |
 

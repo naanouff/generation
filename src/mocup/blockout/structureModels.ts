@@ -5,6 +5,9 @@ import { hutModelForShelter, HUT_GROUND_SINK, HUT_WORLD_HEIGHT } from './hutMode
 import { loadUploadedProp, PROP_GROUND_SINK, type PropModelRef, type PropSurface } from './propModels';
 import type { propMaterial } from './materials';
 
+/** Un objet laissé sur l’ouvrage : sa place en mètres, depuis le centre de l’ouvrage et le sol. */
+export type StructureProp = PropModelRef & { x: number; y: number; z: number; yaw: number };
+
 export type StructureModel = PropModelRef & {
   height: number;
   sink: number;
@@ -13,6 +16,7 @@ export type StructureModel = PropModelRef & {
   grassFreeRadius: number;
   /** Son aspect quand la ressource qu’on y travaille manque. Même taille que le modèle plein. */
   empty?: PropModelRef & { without: ResourceId };
+  props?: readonly StructureProp[];
 };
 
 const STRUCTURE_MODELS: Record<string, StructureModel> = {
@@ -28,8 +32,22 @@ const STRUCTURE_MODELS: Record<string, StructureModel> = {
     grassFreeRadius: 0.8,
     empty: { id: 'r8-s22', url: '/models/r8-s22-cadre-peaux-vide.glb', without: 'hide' },
   },
-  sewing_shelter: { id: 'r8-s12', url: '/models/r8-s12-atelier-couture.glb', height: 2.6, sink: PROP_GROUND_SINK, grassFreeRadius: 1.4 },
-  fishing_stand: { id: 'r8-s16', url: '/models/r8-s16-poste-peche.glb', height: 2, sink: PROP_GROUND_SINK, grassFreeRadius: 0.9 },
+  sewing_shelter: {
+    id: 'r8-s12',
+    url: '/models/r8-s12-atelier-couture.glb',
+    height: 2.6,
+    sink: PROP_GROUND_SINK,
+    grassFreeRadius: 1.4,
+    props: [{ id: 'r8-s36', url: '/models/r8-s36-bobine.glb', x: 0.2, y: 0.43, z: -0.43, yaw: 0 }],
+  },
+  fishing_stand: {
+    id: 'r8-s16',
+    url: '/models/r8-s16-poste-peche.glb',
+    height: 2,
+    sink: PROP_GROUND_SINK,
+    grassFreeRadius: 0.9,
+    props: [{ id: 'r8-s35', url: '/models/r8-s35-nasse.glb', x: 0.45, y: 0.89, z: 0.2, yaw: 0.15 }],
+  },
   polisher: { id: 'r8-s19', url: '/models/r8-s19-polissoir.glb', height: 0.5, sink: PROP_GROUND_SINK, grassFreeRadius: 0.75 },
   warehouse: { id: 'r8-s8', url: '/models/r8-s8-entrepot.glb', height: 2.8, sink: PROP_GROUND_SINK, grassFreeRadius: 2.5 },
 };
@@ -61,6 +79,16 @@ export function structurePlacement(
     yaw: ground.yaw,
     scale,
   };
+}
+
+/** La place d’un objet dans le repère de l’ouvrage, qui porte sa propre échelle. */
+export function structurePropPose(
+  prop: StructureProp,
+  scale: number,
+  minY: number
+): { x: number; y: number; z: number; yaw: number; scale: [number, number, number] } {
+  const size = 1 / scale;
+  return { x: prop.x * size, y: minY + prop.y * size, z: prop.z * size, yaw: prop.yaw, scale: [size, size, size] };
 }
 
 export function loadStructureModel(

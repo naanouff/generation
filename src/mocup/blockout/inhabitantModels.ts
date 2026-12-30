@@ -45,7 +45,12 @@ function modelRef(body: InhabitantBody): CharacterModelRef {
 }
 
 /** Les corps dont la tenue, modelée par l’auteur, couvre tout sauf la tête et les mains. */
-const COVERED_BODIES: ReadonlySet<InhabitantBody> = new Set<InhabitantBody>(['corps-f-adulte']);
+const COVERED_BODIES: ReadonlySet<InhabitantBody> = new Set<InhabitantBody>([
+  'corps-h-adulte',
+  'corps-f-adulte',
+  'corps-h-adolescent',
+  'corps-f-adolescente',
+]);
 
 type CoveredMeshes = Omit<CoveredBody, 'entity'>;
 type CharacterModel = { loaded: SkinnedModel; outfit: SkinnedModel; covered: CoveredMeshes | null; clips: SkinnedGlbClip[] };

@@ -30,13 +30,13 @@ describe('hide outfit', () => {
   });
 });
 
-describe('covering outfit', () => {
+describe.each(['h-adulte', 'f-adulte', 'h-adolescent', 'f-adolescente'])('covering outfit of %s', (person) => {
   const load = (name: string) => {
     const bytes = readFileSync(fileURLToPath(new URL(`../public/models/${name}`, import.meta.url)));
     return parseSkinnedGlb(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
   };
-  const body = load('corps-f-adulte.glb');
-  const outfit = load('tenue-peau-f-adulte.glb');
+  const body = load(`corps-${person}.glb`);
+  const outfit = load(`tenue-peau-${person}.glb`);
 
   it('shares the bones of the body, in the same order', () => {
     expect(outfit.jointIndices).toEqual(body.jointIndices);

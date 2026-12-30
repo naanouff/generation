@@ -11,12 +11,14 @@ import { bareSoilOf } from '../../gameView/landRing';
 import { setBareSoil, setGrassFreeSpots } from '../blockout/groundWear';
 import { applyMeshVisibility } from '../blockout/meshVisibility';
 import { applyPose, spawnMesh } from '../blockout/spawn';
+import { loadUploadedProp } from '../blockout/propModels';
 import { isStockPile, STOCK_PILE_RADIUS } from '../blockout/stockLayout';
 import {
   loadStructureModel,
   stockedModel,
   structureModel,
   structurePlacement,
+  structurePropPose,
   type StructureModel,
 } from '../blockout/structureModels';
 import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
@@ -25,6 +27,8 @@ import { woodAtWorkSpots } from './stockPiles';
 
 type StructureNode = {
   node: SceneNode;
+  /** Les objets posés dessus : ils bougent et grandissent avec lui. */
+  props: SceneNode[];
   scale: number;
   minY: number;
   maxY: number;
@@ -124,7 +128,10 @@ async function spawnStructure(
   structure: Colony['structures'][number],
   model: StructureModel
 ): Promise<StructureNode> {
-  const loaded = await loadStructureModel(resourceManager, device, model);
+  const [loaded, ...laid] = await Promise.all([
+    loadStructureModel(resourceManager, device, model),
+    ...(model.props ?? []).map((prop) => loadUploadedProp(resourceManager, device, prop)),
+  ]);
   const bounds = { minY: loaded.parsed.min[1], maxY: loaded.parsed.max[1] };
   const pose = placeStructure(field, structure, model, bounds);
   const node = spawnMesh(scene, world, resourceManager, structure.id, loaded.mesh, loaded.material, {
@@ -135,7 +142,15 @@ async function spawnStructure(
     scale: [0, 0, 0],
   });
   applyMeshVisibility(world, node, false, false);
-  return { node, scale: pose.scale, ...bounds, url: model.url };
+  const props = laid.map(({ mesh, material }, index) => {
+    const prop = model.props![index]!;
+    const at = structurePropPose(prop, pose.scale, bounds.minY);
+    const laidNode = spawnMesh(scene, world, resourceManager, `${structure.id}-${prop.id}`, mesh, material, at);
+    node.add(laidNode);
+    applyMeshVisibility(world, laidNode, false, false);
+    return laidNode;
+  });
+  return { node, props, scale: pose.scale, ...bounds, url: model.url };
 }
 
 async function showModel(
@@ -190,7 +205,7 @@ function applyStructureScale(
 ): void {
   if (handle.applied.get(id) === scale) return;
   setScale(world, entry.node, scale);
-  applyMeshVisibility(world, entry.node, visible, visible);
+  for (const node of [entry.node, ...entry.props]) applyMeshVisibility(world, node, visible, visible);
   handle.applied.set(id, scale);
 }
 

@@ -19,12 +19,13 @@ suit le bassin ou la queue, une pointe sort du jarret plié. `rebind_hindquarter
 
 Chaque outil est tourné et mis à l’échelle de la main : poing à l’origine, manche selon +Y, tranchant vers +Z.
 
-Dix modèles reçoivent une retouche : le dessus troué du polissoir est refermé, des
+Treize modèles reçoivent une retouche : le dessus troué du polissoir est refermé, des
 facettes brunes du jeune arbre reprennent la couleur des feuilles, la hache est redressée et son manche allongé,
 le grattoir est redressé et mis à sa taille,
 la canne est affinée et sa ligne descend jusqu’à la rivière, des cordes parasites quittent le cadre vide,
 la jarre d’eau reçoit une corde pour la porter, la grappe de baies perd un bout de feuille détaché,
-le nid ses éclats de brindilles, et le puits du camp, livré sans fond, montre de l’eau.
+le nid ses éclats de brindilles, le puits du camp, livré sans fond, montre de l’eau,
+l’aiguille est redressée, la nasse retrouve le pan de paroi qui lui manquait, et la pousse perd ses racines étalées.
 """
 
 import io
@@ -98,6 +99,10 @@ RECEIVED = {
     'Arc-en-bois.glb': ('r8-o8-arc.glb', 512),
     'Panier-en-osier.glb': ('r8-o9-panier.glb', 512),
     'Jarre-a-eau.glb': ('r8-o10-jarre-eau.glb', 512),
+    'Aiguille-en-os.glb': ('r8-o11-aiguille-os.glb', 512),
+    'Nasse-en-osier.glb': ('r8-s35-nasse.glb', 512),
+    'Bobine-de-fil.glb': ('r8-s36-bobine.glb', 512),
+    'Pousse.glb': ('r8-v17-pousse.glb', 512),
     'Cadre-de-sechage-des-peaux.glb': ('r8-s11-cadre-peaux.glb', 1024),
     'Cadre-de-sechage-vide.glb': ('r8-s22-cadre-peaux-vide.glb', 1024),
 }
@@ -114,7 +119,8 @@ CREASED = {'Grenier-sur-poteaux.glb': 50, 'Sac-de-graines.glb': 75, 'Jarre-de-gr
            'Peau-brute-v2.glb': 60, 'Peau-grattee.glb': 60, 'Tenue-pliee.glb': 60, 'Nid-vide.glb': 60,
            'Puits-de-camp.glb': 50, 'Buche.glb': 50, 'Pierre-taillee.glb': 35, 'Bois-de-chauffage-v2.glb': 50, 'Poutre-brute.glb': 40,
            'Planche-brute-v2.glb': 40, 'Panier-en-osier.glb': 60, 'Jarre-a-eau.glb': 45,
-           'Canne-a-peche.glb': 60, 'Cadre-de-sechage-des-peaux.glb': 50, 'Cadre-de-sechage-vide.glb': 50}
+           'Canne-a-peche.glb': 60, 'Cadre-de-sechage-des-peaux.glb': 50, 'Cadre-de-sechage-vide.glb': 50,
+           'Aiguille-en-os.glb': 50, 'Nasse-en-osier.glb': 60, 'Bobine-de-fil.glb': 60, 'Pousse.glb': 60}
 FACING_SIDE = {'Poisson-anime.glb', 'Poule-anime.glb', 'Biche-adulte-anime.glb', 'Truite-anime.glb'}
 # Mesures prises sur le modèle : milieu du corps en x, demi-écart entre les pattes, zone arrière en z et en y,
 # puis hauteurs entre lesquelles la patte se détache du bassin.
@@ -517,6 +523,57 @@ def drop_crumbs(received, faces, least=5):
     return triangles[np.bincount(owner)[owner] >= least].reshape(-1)
 
 
+def straighten_needle(attributes, indices):
+    """Seize centimètres, pointe vers +Y, tenue près du chas."""
+    points = attributes['POSITION'].astype('f8')
+    tip = points[points[:, 1].argmin()]
+    eye = points[points[:, 1] > 0.45].mean(axis=0)
+    along = (tip - eye) * [1, 1, 0] / np.linalg.norm((tip - eye)[:2])
+    side = np.array([along[1], -along[0], 0.0])
+    turn = np.stack([side, along, [0.0, 0.0, -1.0]])
+    points = points @ turn.T
+    low, high = points[:, 1].min(), points[:, 1].max()
+    size = 0.16 / (high - low)
+    middle = (points.min(axis=0) + points.max(axis=0)) / 2
+    points = (points - [middle[0], low, middle[2]]) * size - [0, 0.045, 0]
+    return {**attributes, 'POSITION': points.astype('<f4'),
+            'NORMAL': (attributes['NORMAL'] @ turn.T).astype('<f4')}, indices
+
+
+def close_trap(attributes, indices):
+    """La paroi arrive trouée sur un flanc : elle y reprend les pans de l’autre, en miroir."""
+    triangles = indices.reshape(-1, 3)
+    corners = attributes['POSITION'][triangles].astype('f8')
+    depth = corners[:, :, 2]
+    panels = (np.ptp(depth, axis=1) > 0.2) & (depth.min(axis=1) < -0.19) & (depth.max(axis=1) < 0.06)
+    # Deux pans déchirés s’arrêtent en chemin, au bord du trou.
+    torn = panels & ((depth > -0.15) & (depth < 0)).any(axis=1)
+    turn = np.degrees(np.arctan2(corners[:, :, 1] + 0.03, corners[:, :, 0]))
+    edge = (abs(turn - 55) < 3).sum(axis=1) == 2
+    whole = panels & ((abs(turn).max(axis=1) < 57) | (edge & (abs(turn.max(axis=1) - 72) < 3)))
+    assert (torn.sum(), whole.sum()) == (2, 17), f'{torn.sum()} pans déchirés, {whole.sum()} à copier'
+    mirror = np.array([-1, 1, 1])
+    twins = {**attributes, 'POSITION': attributes['POSITION'] * mirror, 'NORMAL': attributes['NORMAL'] * mirror}
+    return join([(attributes, triangles[~torn]), (twins, triangles[whole][:, ::-1])])
+
+
+def bury_roots(attributes, indices, soil=-0.44):
+    """Les racines, étalées sous la tige, resteraient posées sur l’herbe."""
+    triangles = indices.reshape(-1, 3)
+    return attributes, triangles[attributes['POSITION'][triangles][:, :, 1].max(axis=1) > soil].reshape(-1, 1)
+
+
+def stand(attributes, indices, length, upright):
+    """Un objet long selon Z, mis à sa taille et posé au sol, debout ou couché."""
+    turn = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]]) if upright else np.eye(3)
+    points = attributes['POSITION'].astype('f8')
+    points = points @ turn.T * length / np.ptp(points[:, 2])
+    middle = (points.min(axis=0) + points.max(axis=0)) / 2
+    points -= [middle[0], points[:, 1].min(), middle[2]]
+    return {**attributes, 'POSITION': points.astype('<f4'),
+            'NORMAL': (attributes['NORMAL'] @ turn.T).astype('<f4')}, indices
+
+
 def lighten(path, size):
     gltf, blob = read_glb(path)
     pack = Packer()
@@ -563,6 +620,14 @@ def lighten(path, size):
             received, faces = fill_well(received, faces)
         elif path.name == 'Nid-vide.glb':
             faces = drop_crumbs(received, faces)
+        elif path.name == 'Aiguille-en-os.glb':
+            received, faces = straighten_needle(received, faces)
+        elif path.name == 'Nasse-en-osier.glb':
+            received, faces = stand(*close_trap(received, faces), length=0.85, upright=False)
+        elif path.name == 'Bobine-de-fil.glb':
+            received, faces = stand(received, faces, length=0.2, upright=True)
+        elif path.name == 'Pousse.glb':
+            received, faces = bury_roots(received, faces)
         elif path.name == 'Cadre-de-sechage-vide.glb':
             received, faces = drop_stray_ropes(received, faces)
         smoothed, order = (smooth_creased(received, faces, CREASED[path.name]) if path.name in CREASED

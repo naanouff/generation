@@ -20,6 +20,7 @@ const TOOL_BY_JOB: Record<string, ToolName> = {
   water: 'jar',
   hunting: 'bow',
   scraping: 'scraper',
+  sewing: 'needle',
 };
 
 export function toolFor(input: {

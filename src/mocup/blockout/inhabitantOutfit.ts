@@ -42,8 +42,28 @@ export function outfitSilhouette(world: World, body: number): Mesh | null {
   return held?.covered ? (held.worn ? held.covered.silhouette : held.covered.whole) : null;
 }
 
-/** Les faces tenues par la tête, le cou ou les mains : le reste se cache sous la tenue. */
-export function bareIndices(body: Pick<SkinnedGlbMesh, 'indices' | 'skinVertexData' | 'jointIndices' | 'nodes'>): Uint32Array {
+/** Sous l’encolure en V d’un manteau, la peau se voit : profondeur de la pointe sous l’os du cou, en mètres, et évasement. */
+const NECKLINE_DROP = 0.117;
+const NECKLINE_SLOPE = 0.8;
+const VERTEX_FLOATS = 20;
+
+function inNeckline(vertices: Float32Array, face: readonly number[], tip: number): boolean {
+  const middle = (axis: number): number =>
+    face.reduce((sum, vertex) => sum + vertices[vertex * VERTEX_FLOATS + axis]!, 0) / face.length;
+  return middle(2) > 0 && middle(1) > tip + NECKLINE_SLOPE * Math.abs(middle(0));
+}
+
+/** Hauteur d’un os au repos : la translation de sa matrice de liaison, remise dans le repère du corps. */
+function boneHeight(body: Pick<SkinnedGlbMesh, 'inverseBindMatrices' | 'jointIndices' | 'nodes'>, name: string): number {
+  const joint = body.jointIndices.findIndex((node) => body.nodes[node]?.name === name);
+  if (joint < 0) throw new Error(`Le squelette du personnage n’a pas d’os ${name}.`);
+  const bind = body.inverseBindMatrices.subarray(joint * 16, joint * 16 + 16);
+  return -(bind[4]! * bind[12]! + bind[5]! * bind[13]! + bind[6]! * bind[14]!);
+}
+
+/** Les faces tenues par la tête, le cou ou les mains, et celles de l’encolure : le reste se cache sous la tenue. */
+export function bareIndices(body: Pick<SkinnedGlbMesh, 'vertices' | 'indices' | 'skinVertexData' | 'inverseBindMatrices' | 'jointIndices' | 'nodes'>): Uint32Array {
+  const tip = boneHeight(body, 'neck') - NECKLINE_DROP;
   const bare = body.jointIndices.map((node) => BARE_BONES.test(body.nodes[node]?.name ?? ''));
   const skin = new DataView(body.skinVertexData);
   const shows = (vertex: number): boolean => {
@@ -57,7 +77,7 @@ export function bareIndices(body: Pick<SkinnedGlbMesh, 'indices' | 'skinVertexDa
   const kept: number[] = [];
   for (let corner = 0; corner < body.indices.length; corner += 3) {
     const face = [...body.indices.subarray(corner, corner + 3)];
-    if (face.some(shows)) kept.push(...face);
+    if (face.some(shows) || inNeckline(body.vertices, face, tip)) kept.push(...face);
   }
   return Uint32Array.from(kept);
 }

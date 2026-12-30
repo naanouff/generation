@@ -14,7 +14,7 @@ import numpy as np
 
 from modelkit import SIZE, STRIP, SWATCHES, TARGETS, paint_atlas
 
-BODIES = ["h-adulte", "h-adolescent", "f-adolescente", "h-enfant", "f-enfant"]
+BODIES = ["h-enfant", "f-enfant"]
 FUR, CORD = range(2)
 COLORS = [(0.88, 0.80, 0.66), (0.42, 0.28, 0.16)]
 SLEEVE, LEGGING = 0.62, 0.62  # share of the upper arm and of the thigh

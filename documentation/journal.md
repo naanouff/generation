@@ -2909,6 +2909,12 @@ Quatre bêtes animées de l’auteur. La biche adulte prend la place du faon qui
 
 Huit images de l’auteur, toutes retenues : femme et homme en été, homme en hiver, enfant, ancien, ancienne, voyageur et voyageuse. Bras écartés, mains vides, fond blanc. Les anciennes images des voyageurs restent, pour la hotte, le bâton et le sac. L’enfant a des proportions d’adulte : sa tenue sera resserrée sur le corps du jeu. Plus aucune image ne manque au néolithique. Les lots 13 à 16 sont prêts : [passage en 3D](gdd/modeles-3d-neolithique.md).
 
+## 2026-12-30 — Tenue d’hiver de l’homme et petits objets
+
+Cinq modèles de l’auteur, tous en jeu. L’homme porte sa tenue d’hiver, avec son bonnet. Les adolescents reçoivent les tenues des adultes, resserrées sur leurs corps, sans crédit. Seuls les deux enfants gardent une tenue provisoire.
+
+L’aiguille passe en main à la couture, la bobine se pose à l’atelier, la nasse au poste de pêche. Un feuillu commence par une pousse avant de devenir un jeune arbre. Trois défauts des modèles sont corrigés : un trou dans la nasse, la cuisse qui perçait le manteau, les cheveux qui dépassaient du bonnet. Restent sept personnages à passer en 3D : [passage en 3D](gdd/modeles-3d-neolithique.md).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines et la terre défrichée sont livrées, les tenues se voient, le champ et le grenier suivent. La vallée s’ouvre avec `pnpm dev`.

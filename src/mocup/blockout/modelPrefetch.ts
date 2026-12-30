@@ -9,6 +9,8 @@ const CAMP_MODEL_URLS = [
   '/models/r8-s22-cadre-peaux-vide.glb',
   '/models/r8-s12-atelier-couture.glb',
   '/models/r8-s16-poste-peche.glb',
+  '/models/r8-s35-nasse.glb',
+  '/models/r8-s36-bobine.glb',
   '/models/r8-s19-polissoir.glb',
   '/models/r8-s8-entrepot.glb',
   '/models/r8-s34-puits-camp.glb',
@@ -26,6 +28,7 @@ const CAMP_MODEL_URLS = [
   '/models/animal-truite.glb',
   '/models/r8-v1-arbre.glb',
   '/models/r8-v16-jeune-arbre.glb',
+  '/models/r8-v17-pousse.glb',
   '/models/r8-v8-sapin.glb',
   '/models/r8-r1-gros-bloc.glb',
   '/models/r8-r2-cailloux.glb',
@@ -60,6 +63,7 @@ const CAMP_MODEL_URLS = [
   '/models/r8-o8-arc.glb',
   '/models/r8-o9-panier.glb',
   '/models/r8-o10-jarre-eau.glb',
+  '/models/r8-o11-aiguille-os.glb',
 ] as const;
 
 export function campModelUrls(): string[] {

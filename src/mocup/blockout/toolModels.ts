@@ -5,7 +5,7 @@ import { propMaterial } from './materials';
 import { fetchModelBuffer } from './modelPrefetch';
 import { uploadGlbTexture } from './uploadGlbTexture';
 
-export const TOOL_NAMES = ['axe', 'pick', 'mallet', 'basket', 'jar', 'bow', 'rod', 'polishedAxe', 'scraper'] as const;
+export const TOOL_NAMES = ['axe', 'pick', 'mallet', 'basket', 'jar', 'bow', 'rod', 'polishedAxe', 'scraper', 'needle'] as const;
 
 export type ToolName = (typeof TOOL_NAMES)[number];
 
@@ -35,6 +35,7 @@ const TOOL_URLS: Record<ToolName, string> = {
   polishedAxe: '/models/r8-o2-hache-polie.glb',
   scraper: '/models/r8-o3-grattoir.glb',
   rod: '/models/r8-o4-canne-peche.glb',
+  needle: '/models/r8-o11-aiguille-os.glb',
 };
 
 /** Creux du poing fermé, et axe d’un manche serré dedans, dans le repère de la main droite. */
@@ -59,6 +60,7 @@ export const TOOL_GRIPS: Record<ToolName, ToolGrip> = {
   jar: { hand: 'right', position: FIST, rotation: HUNG },
   rod: { hand: 'right', position: FIST, rotation: HANDLED },
   scraper: { hand: 'right', position: FIST, rotation: HANDLED },
+  needle: { hand: 'right', position: FIST, rotation: HANDLED },
   bow: { hand: 'left', position: [0, 0.07, 0], rotation: AIMED },
 };
 

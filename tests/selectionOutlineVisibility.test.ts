@@ -232,7 +232,7 @@ describe('selection outline proxy visibility', () => {
     const ghost = dummy('site-ghost');
     const finished = dummy('finished');
     const siteGhosts = new Map([[id as string, ghost]]);
-    const dynamicNodes = new Map([[id as string, { node: finished, scale: 1, minY: 0, maxY: 1, url: '' }]]);
+    const dynamicNodes = new Map([[id as string, { node: finished, props: [], scale: 1, minY: 0, maxY: 1, url: '' }]]);
     const handle = spawnSelectionOutlines({
       scene,
       world,

@@ -1,6 +1,6 @@
 # Passage en 3D — néolithique
 
-**Statut :** objets et animaux reçus, huit personnages à passer dans Meshy  
+**Statut :** objets et animaux reçus, sept personnages à passer dans Meshy  
 **Date :** 30 déc. 2026  
 **Images de départ :** [references-assets/](references-assets/README.md#néolithique)  
 **Liste de production :** [assets-par-ere.md](assets-par-ere.md#1-néolithique)
@@ -13,7 +13,6 @@ Les images sont prêtes. Dans cet ordre, le plus utile d’abord.
 
 | Lot | N° | Image | Fichier à rendre | Triangles | À livrer |
 | --- | -- | ----- | ---------------- | --------- | -------- |
-| 13. Hiver | `N-19` | [`ref-tenue-peau-hiver-homme`](references-assets/ref-tenue-peau-hiver-homme.jpg) | `Tenue-hiver-homme.glb` | 5 000 | Tenue détachée, comme celle de la femme. Bonnet en pièce à part |
 | 13. Hiver | `N-19` | [`ref-tenue-peau-enfant`](references-assets/ref-tenue-peau-enfant.jpg) | `Tenue-enfant.glb` | 5 000 | Tenue détachée. Elle doit habiller la fille et le garçon |
 | 14. Anciens | `N-13` | [`ref-ancien`](references-assets/ref-ancien.jpg) | `Ancien.glb` | 8 000 | Personnage entier, avec sa tête |
 | 14. Anciens | `N-13` | [`ref-ancienne`](references-assets/ref-ancienne.jpg) | `Ancienne.glb` | 8 000 | Personnage entier, avec sa tête |
@@ -22,11 +21,9 @@ Les images sont prêtes. Dans cet ordre, le plus utile d’abord.
 | 16. Été | `N-19` | [`ref-tenue-peau-ete-femme`](references-assets/ref-tenue-peau-ete-femme.jpg) | `Tenue-ete-femme.glb` | 5 000 | Tenue détachée. Le jeu ne change pas encore de tenue selon la saison |
 | 16. Été | `N-19` | [`ref-tenue-peau-ete-homme`](references-assets/ref-tenue-peau-ete-homme.jpg) | `Tenue-ete-homme.glb` | 5 000 | Comme la femme |
 
-- **Livraison :** un GLB avec squelette, comme la tenue d’hiver de la femme. Mêmes noms d’os, un clip de marche pour vérifier. Vêtements détachés pour les tenues.
-- **Bonnet :** la tête du jeu garde ses cheveux. S’ils traversent, le bonnet sera élargi ou laissé de côté.
-- **Adolescents :** pas d’image à eux. Essayer d’abord d’ajuster sur leurs corps les tenues d’adultes, sans crédit.
+- **Livraison des personnages :** un GLB avec squelette, comme la tenue d’hiver de la femme. Mêmes noms d’os, un clip de marche pour vérifier. Vêtements détachés pour les tenues.
 
-Cinq corps portent encore une tenue faite par script : l’homme, les deux adolescents et les deux enfants. Le lot 13 et l’ajustement aux adolescents doivent les remplacer. L’œuf, dans le nid et les paniers, reste fait par script : une forme lisse d’une seule couleur suffit.
+Deux corps portent encore une tenue faite par script : la fille et le garçon. La tenue d’enfant du lot 13 doit la remplacer. L’œuf, dans le nid et les paniers, reste fait par script : une forme lisse d’une seule couleur suffit.
 
 ## Réglages
 
@@ -43,7 +40,7 @@ Le nom des options peut changer d’une version à l’autre.
 
 ## Déjà reçus
 
-Lots 1 à 12, au complet. « Prêt » : le modèle attend son système, il n’est pas encore dans la scène.
+Lots 1 à 12 et 17, au complet. Le lot 13 l’est pour l’homme. « Prêt » : le modèle attend son système, il n’est pas encore dans la scène.
 
 **Lot 1, reçu le 30 déc. 2026 :** le grenier (7 356 triangles) et le sac de graines (1 898). Fidèles à leur image. Ils arrivent en facettes : la préparation les lisse et garde les arêtes des planches. Une moitié de pignon du grenier est ouverte, gardée comme aération. Prêts, ils attendent le système Champ et grenier.
 
@@ -125,16 +122,21 @@ Lots 1 à 12, au complet. « Prêt » : le modèle attend son système, il n’e
 | Truite | 796 | 223 Ko | **En jeu**, huit dans la rivière, et dans le panier de poisson. Clips `Saut` et `Mort` pas encore employés |
 | Chiot | 2 504 | 398 Ko | Prêt. Attend le chien |
 
+**Lot 17 et tenue d’homme du lot 13, reçus le 30 déc. 2026 :** cinq modèles, fidèles.
+
+| Modèle | Triangles | Poids en jeu | État |
+| --- | --- | --- | --- |
+| Tenue d’hiver de l’homme | 4 446 | 484 Ko | **En jeu**, bonnet compris. La cuisse perçait le manteau en marche et des cheveux dépassaient du bonnet : corrigé. La peau se voit dans le col ouvert |
+| Nasse | 1 819 | 201 Ko | **En jeu**, posée sur le poste de pêche. Un flanc arrivait troué : refermé avec le tressage de l’autre. Personne ne s’en sert encore |
+| Bobine de fil | 526 | 79 Ko | **En jeu**, sur le rondin de l’atelier de couture |
+| Aiguille d’os | 266 | 27 Ko | **En jeu**, en main de ceux qui cousent. Longue de 16 cm : on la devine à peine à la distance de jeu |
+| Pousse | 429 | 45 Ko | **En jeu**, pour un feuillu qui sort de terre. À un quart de sa croissance, il devient le jeune arbre. Racines retirées |
+
 ## Fait ici, sans crédit
 
-Quatre sujets restent à faire. Ils sont trop fins pour Meshy, ou ne sont pas des objets. Ils se construisent dans Blender ou par script, d’après leur image.
+Les deux adolescents portent les tenues d’hiver des adultes, resserrées sur leurs os : 436 Ko pour elle, 434 Ko pour lui. Il reste tête nue : ses mèches traverseraient le bonnet.
 
-| N° | Sujet | Pourquoi |
-| -- | ----- | -------- |
-| `N-21` | Nasse | Tressage à peindre sur un volume simple |
-| `N-18` | Aiguille d’os et bobine | Très petite |
-| `N-31` | Pousse d’arbre | Quelques feuilles plates |
-| `N-26` | Terre labourée | Texture de sol, image prête |
+La terre labourée (`N-26`) n’est pas un modèle, mais une texture de sol. Elle se prépare d’après [`ref-sol-laboure`](references-assets/ref-sol-laboure.jpg), avec le système Champ et grenier.
 
 ## Ensuite
 
