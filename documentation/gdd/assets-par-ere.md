@@ -65,10 +65,10 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | N° | Asset | Sert à | Type | Pièces | Mouvement | Référence 2D | Priorité | État |
 | -- | ----- | ------ | ---- | ------- | --------- | ------------ | -------- | ---- |
 | `N-01` | Foyer de pierres | Feu | Bâtiment | 1 | Flammes, fumée | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
-| `N-02` | Hache de pierre, pic, maillet | Hache de pierre | Objet | 3 | En main | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
-| `N-03` | Arc et flèches | Chasse à l’arc | Objet | 1 | En main | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
-| `N-04` | Panier et réserve de nourriture | Cueillette | Objet | 4 | En main | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Partiel** |
-| `N-05` | Jarres d’eau | Eau portée, Poterie à la main | Objet | 1 | En main | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
+| `N-02` | Hache de pierre, pic, maillet | Hache de pierre | Objet | 3 | En main | [`ref-hache-pierre`](references-assets/ref-hache-pierre.jpg), [`ref-pic`](references-assets/ref-pic.jpg), [`ref-maillet`](references-assets/ref-maillet.jpg) | 1 | **Existe** |
+| `N-03` | Arc et flèches | Chasse à l’arc | Objet | 1 | En main | [`ref-arc`](references-assets/ref-arc.jpg) | 1 | **Existe** |
+| `N-04` | Panier et réserve de nourriture | Cueillette | Objet | 4 | En main | [`ref-panier`](references-assets/ref-panier.jpg), [`ref-baies`](references-assets/ref-baies.jpg), [`ref-viande`](references-assets/ref-viande.jpg), [`ref-nourriture-sechee`](references-assets/ref-nourriture-sechee.jpg) | 1 | **Partiel** |
+| `N-05` | Jarres d’eau | Eau portée, Poterie à la main | Objet | 1 | En main | [`ref-jarre-eau`](references-assets/ref-jarre-eau.jpg) | 1 | **Existe** |
 | `N-06` | Puits du camp | Eau portée | Bâtiment | 1 | — | [`ref-puits`](references-assets/ref-puits.jpg) à adapter | 1 | **Existe** |
 | `N-07` | Hutte familiale | Hutte | Bâtiment | 3 | — | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Partiel** |
 | `N-08` | Séchoir | Séchage | Bâtiment | 1 | — | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
@@ -80,7 +80,7 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-14` | Visages et coiffures | Reconnaître la lignée | Habitant | 8 | — | [`ref-tetes-adultes`](references-assets/ref-tetes-adultes.jpg), [`ref-tetes-enfants`](references-assets/ref-tetes-enfants.jpg) | 2 | **À faire** |
 | `N-15` | Hache polie et polissoir | Pierre polie | Objet | 2 | En main | [`ref-hache-polie`](references-assets/ref-hache-polie.jpg), [`ref-polissoir`](references-assets/ref-polissoir.jpg) | 1 | **Existe** |
 | `N-16` | Cadre à peaux et atelier de couture | Peaux | Bâtiment | 3 | — | [`ref-cadre-peaux`](references-assets/ref-cadre-peaux.jpg), [`ref-cadre-peaux-vide`](references-assets/ref-cadre-peaux-vide.jpg), [`ref-atelier-couture`](references-assets/ref-atelier-couture.jpg) | 1 | **Existe** |
-| `N-17` | Tas de peaux et d’os | Peaux, Pêche | Objet | 2 | Pièce par pièce | [`ref-tas-peaux`](references-assets/ref-tas-peaux.jpg), [`ref-tas-os`](references-assets/ref-tas-os.jpg) | 1 | **Partiel** |
+| `N-17` | Tas de peaux et d’os | Peaux, Pêche | Objet | 2 | Pièce par pièce | [`ref-tas-peaux`](references-assets/ref-tas-peaux.jpg), [`ref-tas-os`](references-assets/ref-tas-os.jpg), [`ref-peau-brute`](references-assets/ref-peau-brute.jpg), [`ref-peau-grattee`](references-assets/ref-peau-grattee.jpg), [`ref-tenue-pliee`](references-assets/ref-tenue-pliee.jpg) | 1 | **Partiel** |
 | `N-18` | Aiguille d’os et grattoir | Peaux | Objet | 2 | En main | [`ref-aiguille-os`](references-assets/ref-aiguille-os.jpg), [`ref-grattoir`](references-assets/ref-grattoir.jpg) | 2 | **Partiel** |
 | `N-19` | Tenues de peau, été et hiver | Peaux | Habitant | 12 | Suit le corps | [`ref-tenue-peau-ete-femme`](references-assets/ref-tenue-peau-ete-femme.jpg), [`ref-tenue-peau-ete-homme`](references-assets/ref-tenue-peau-ete-homme.jpg), [`ref-tenue-peau-hiver-femme`](references-assets/ref-tenue-peau-hiver-femme.jpg), [`ref-tenue-peau-hiver-homme`](references-assets/ref-tenue-peau-hiver-homme.jpg), [`ref-tenue-peau-enfant`](references-assets/ref-tenue-peau-enfant.jpg) à adapter | 1 | **Partiel** |
 | `N-20` | Poste de pêche sur la berge | Pêche | Bâtiment | 1 | — | [`ref-poste-peche`](references-assets/ref-poste-peche.jpg) | 1 | **Existe** |

@@ -70,22 +70,28 @@ Ces modèles sont en jeu, mais fabriqués par script. Du plus utile au moins vis
 | Lot | N° | Image | Fichier à rendre | Triangles | À surveiller |
 | --- | -- | ----- | ---------------- | --------- | ------------ |
 | 6. Essai de tenue | `N-19` | [`ref-tenue-peau-hiver-femme`](references-assets/ref-tenue-peau-hiver-femme.jpg) | `Tenue-hiver-femme.glb` | 6 000 | Bras écartés du corps. La tenue est ensuite détachée et liée aux os du corps dans Blender |
+| 7. Outils | `N-02` | [`ref-hache-pierre`](references-assets/ref-hache-pierre.jpg) | `Hache-pierre.glb` | 1 700 | Manche droit et d’épaisseur constante |
+| 7. Outils | `N-02` | [`ref-pic`](references-assets/ref-pic.jpg) | `Pic.glb` | 1 500 | Une seule pointe |
+| 7. Outils | `N-02` | [`ref-maillet`](references-assets/ref-maillet.jpg) | `Maillet.glb` | 1 200 | — |
+| 7. Outils | `N-03` | [`ref-arc`](references-assets/ref-arc.jpg) | `Arc.glb` | 1 200 | Du vide entre la corde et le bois. La corde peut se perdre : elle se refait par script |
+| 7. Outils | `N-04` | [`ref-panier`](references-assets/ref-panier.jpg) | `Panier.glb` | 3 000 | Panier creux, anse entière, osier dans la texture et non en relief |
+| 7. Outils | `N-05` | [`ref-jarre-eau`](references-assets/ref-jarre-eau.jpg) | `Jarre-eau.glb` | 2 500 | Les deux anses ajourées. Sert en main et au camp |
+| 8. Réserves | `N-04` | [`ref-baies`](references-assets/ref-baies.jpg) | `Baies.glb` | 800 | Baies collées entre elles |
+| 8. Réserves | `N-04` | [`ref-viande`](references-assets/ref-viande.jpg) | `Viande.glb` | 800 | — |
+| 8. Réserves | `N-04` | [`ref-nourriture-sechee`](references-assets/ref-nourriture-sechee.jpg) | `Nourriture-sechee.glb` | 1 000 | Lanières collées entre elles |
+| 8. Réserves | `N-17` | [`ref-peau-brute`](references-assets/ref-peau-brute.jpg) | `Peau-brute.glb` | 500 | Poils dans la texture. Aplatie ensuite par script |
+| 8. Réserves | `N-17` | [`ref-peau-grattee`](references-assets/ref-peau-grattee.jpg) | `Peau-grattee.glb` | 500 | Aplatie ensuite par script |
+| 8. Réserves | `N-17` | [`ref-tenue-pliee`](references-assets/ref-tenue-pliee.jpg) | `Tenue-pliee.glb` | 1 000 | Aplatie ensuite par script |
+| 9. Nid | — | [`ref-nid`](references-assets/ref-nid.jpg) | `Nid.glb` | 3 000 | Creux ouvert. Brindilles soudées au nid : aucune ne flotte. Les œufs s’ajoutent par script |
 
-Une seule tenue d’abord. Si elle suit le corps sans le traverser, les autres suivent.
+Les pièces des réserves se répètent par dizaines : c’est là que les triangles comptent le plus. Une seule tenue d’abord. Si elle suit le corps sans le traverser, les autres suivent.
 
 ### En attente d’une image
 
 | N° | Forme provisoire | Fichier en jeu | Prompt |
 | -- | ---------------- | -------------- | ------------- |
 | `N-19` | Tenues de peau des cinq autres corps | `tenue-peau-*.glb` | Images à refaire avec la bonne pose : [prompts](prompts-neolithique.md) prêts |
-| `N-02` | Hache de pierre, pic, maillet | `r8-o1-outils.glb` | [Hache](prompts-neolithique.md#hache-de-pierre), [pic](prompts-neolithique.md#pic-en-bois-de-cerf), [maillet](prompts-neolithique.md#maillet) |
-| `N-03` | Arc | `r8-o1-outils.glb` | [Arc](prompts-neolithique.md#arc) |
-| `N-04` | Panier tenu en main | `r8-o1-outils.glb` | [Panier à anse](prompts-neolithique.md#panier-à-anse) |
-| `N-05` | Jarre d’eau, en main et au camp | `r8-o1-outils.glb`, `r8-s10-reserves.glb` | [Jarre d’eau](prompts-neolithique.md#jarre-deau) |
-| `N-04` | Fruits, œufs, viande, nourriture séchée | `r8-s10-reserves.glb` | [Baies](prompts-neolithique.md#baies), [viande](prompts-neolithique.md#viande), [nourriture séchée](prompts-neolithique.md#nourriture-séchée). L’œuf se fait par script |
 | `N-22` | Poisson pêché | `r8-s10-reserves.glb` | Rien de plus que la [truite](prompts-neolithique.md#truite), déjà prévue |
-| `N-17` | Peau brute, peau grattée, tenue pliée | `r8-s10-reserves.glb` | [Peau brute](prompts-neolithique.md#peau-brute), [peau grattée](prompts-neolithique.md#peau-grattée), [tenue pliée](prompts-neolithique.md#tenue-pliée) : le tas reçu est d’un bloc |
-| — | Nid plein, nid vide | `r8-v13-nid.glb`, `r8-v14-nid-vide.glb` | [Nid](prompts-neolithique.md#nid) vide. Les œufs s’ajoutent par script. Absent de la liste de production |
 
 Tous les prompts sont prêts. Ces images attendent les crédits 2D.
 

@@ -2877,6 +2877,10 @@ Le lot 5 remplace deux formes provisoires. Le cadre à peaux a maintenant deux a
 
 Restent provisoires les tenues de peau et les petits objets listés dans [modeles-3d-neolithique.md](gdd/modeles-3d-neolithique.md#formes-provisoires-à-remplacer).
 
+## 2026-12-30 — Images des formes provisoires
+
+Treize images de l’auteur : hache de pierre, pic, maillet, arc, panier, jarre d’eau, baies, viande, nourriture séchée, peau brute, peau grattée, tenue pliée et nid. Toutes sont retenues. Elles forment les lots 7 à 9 du [passage en 3D](gdd/modeles-3d-neolithique.md#formes-provisoires-à-remplacer). Restent treize images à générer : huit personnages et cinq images manquantes.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines et la terre défrichée sont livrées, les tenues se voient, le champ et le grenier suivent. La vallée s’ouvre avec `pnpm dev`.

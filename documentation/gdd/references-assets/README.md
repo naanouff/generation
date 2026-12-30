@@ -3,7 +3,7 @@
 **Statut :** reçues de l’auteur les 29 et 30 déc. 2026, remarques à relire  
 **Annexe :** [../annexe-assets-systemes.md](../annexe-assets-systemes.md)
 
-Cinquante-neuf images de l’auteur : cinquante-quatre sujets sur fond blanc et cinq sols. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
+Soixante-douze images de l’auteur : soixante-sept sujets sur fond blanc et cinq sols. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
 
 Les ères des animaux suivent le [GDD](../gdd.md), sauf le cheval, placé d’après sa silhouette. Celles des plantes suivent sa section [Potager et cultures](../gdd.md#potager-et-cultures). Les remarques et les noms « blé » et « orge » sont des **propositions**.
 
@@ -49,12 +49,21 @@ Des puits à cuvelage de chêne existent chez les premiers fermiers d’Europe c
 
 ## Néolithique
 
-Trente-trois images reçues le 30 déc. 2026. Les numéros sont ceux de la [liste de production](../assets-par-ere.md#1-néolithique).
+Quarante-six images reçues le 30 déc. 2026. Les numéros sont ceux de la [liste de production](../assets-par-ere.md#1-néolithique).
 
 Les habitants notés « pose à refaire » servent déjà pour les vêtements et les couleurs. Pour un modèle 3D, il leur faut la pose de `ref-tenue-peau-hiver-femme` : de face, bras écartés. Prompts : [prompts-neolithique.md](../prompts-neolithique.md#personnages).
 
 | N° | Référence | Sujet | À reprendre |
 | -- | --------- | ----- | ----------- |
+| `N-02` | [`ref-hache-pierre`](ref-hache-pierre.jpg) | Hache de pierre | — |
+| `N-02` | [`ref-pic`](ref-pic.jpg) | Pic en bois de cerf | — |
+| `N-02` | [`ref-maillet`](ref-maillet.jpg) | Maillet | — |
+| `N-03` | [`ref-arc`](ref-arc.jpg) | Arc | Corde fine : elle se refait par script si elle se perd |
+| `N-04` | [`ref-panier`](ref-panier.jpg) | Panier à anse | Quelques jours dans le tressage du fond : à fermer en 3D |
+| `N-04` | [`ref-baies`](ref-baies.jpg) | Grappe de baies | — |
+| `N-04` | [`ref-viande`](ref-viande.jpg) | Cuissot de gibier | — |
+| `N-04` | [`ref-nourriture-sechee`](ref-nourriture-sechee.jpg) | Botte de viande séchée | Sept lanières au lieu de cinq : sans gêne |
+| `N-05` | [`ref-jarre-eau`](ref-jarre-eau.jpg) | Jarre d’eau | — |
 | `N-13` | [`ref-ancien`](ref-ancien.jpg) | Ancien | Pose à refaire : de trois quarts, bras près du corps |
 | `N-13` | [`ref-ancienne`](ref-ancienne.jpg) | Ancienne | Pose à refaire : de trois quarts, bras près du corps |
 | `N-14` | [`ref-tetes-adultes`](ref-tetes-adultes.jpg) | Quatre têtes d’adultes | La jeune femme en haut à gauche revient presque à l’identique sur la planche des enfants |
@@ -66,6 +75,9 @@ Les habitants notés « pose à refaire » servent déjà pour les vêtements et
 | `N-16` | [`ref-atelier-couture`](ref-atelier-couture.jpg) | Atelier de couture | — |
 | `N-17` | [`ref-tas-peaux`](ref-tas-peaux.jpg) | Pile de peaux | — |
 | `N-17` | [`ref-tas-os`](ref-tas-os.jpg) | Tas d’os et de bois de cerf | — |
+| `N-17` | [`ref-peau-brute`](ref-peau-brute.jpg) | Peau brute pliée | Deux fois trop haute pour être empilée : à aplatir en 3D |
+| `N-17` | [`ref-peau-grattee`](ref-peau-grattee.jpg) | Peau grattée pliée | Même remarque |
+| `N-17` | [`ref-tenue-pliee`](ref-tenue-pliee.jpg) | Tenue pliée | Un peu haute : à aplatir en 3D |
 | `N-18` | [`ref-aiguille-os`](ref-aiguille-os.jpg) | Aiguille d’os et bobine | — |
 | `N-18` | [`ref-grattoir`](ref-grattoir.jpg) | Grattoir de silex | — |
 | `N-19` | [`ref-tenue-peau-ete-femme`](ref-tenue-peau-ete-femme.jpg) | Tenue d’été, femme | Pose à refaire : de trois quarts, bras près du corps |
@@ -88,6 +100,7 @@ Les habitants notés « pose à refaire » servent déjà pour les vêtements et
 | `N-31` | [`ref-jeune-arbre`](ref-jeune-arbre.jpg) | Jeune arbre | — |
 | `N-31` | [`ref-pousse`](ref-pousse.jpg) | Pousse d’arbre | Racines à enterrer |
 | `N-32` | [`ref-grande-hutte`](ref-grande-hutte.jpg) | Grande hutte | Sol peint dans les entrées : à ne pas modéliser |
+| — | [`ref-nid`](ref-nid.jpg) | Nid vide | Brindilles et plumes fines : à peindre dans la texture |
 
 ## Sols
 
@@ -159,6 +172,32 @@ Tous les prompts sont dans [prompts-references-assets.md](../prompts-references-
 ![Chou pommé](ref-chou.jpg)
 
 ![Tomate](ref-tomate.jpg)
+
+![Hache de pierre](ref-hache-pierre.jpg)
+
+![Pic en bois de cerf](ref-pic.jpg)
+
+![Maillet](ref-maillet.jpg)
+
+![Arc](ref-arc.jpg)
+
+![Panier à anse](ref-panier.jpg)
+
+![Grappe de baies](ref-baies.jpg)
+
+![Cuissot de gibier](ref-viande.jpg)
+
+![Botte de viande séchée](ref-nourriture-sechee.jpg)
+
+![Jarre d’eau](ref-jarre-eau.jpg)
+
+![Peau brute pliée](ref-peau-brute.jpg)
+
+![Peau grattée pliée](ref-peau-grattee.jpg)
+
+![Tenue pliée](ref-tenue-pliee.jpg)
+
+![Nid vide](ref-nid.jpg)
 
 ![Ancien](ref-ancien.jpg)
 
