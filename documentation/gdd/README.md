@@ -23,7 +23,7 @@ Le GDD dit le jeu entier : du couple néolithique jusqu’à la colonie lunaire.
 - [assets-par-ere.md](assets-par-ere.md) — liste de production : quoi fabriquer pour chaque ère, avec priorité et référence.
 - [systemes-par-ere.md](systemes-par-ere.md) — liste de développement : quels systèmes coder pour chaque ère, dépendances et premiers lots.
 - [modeles-3d-neolithique.md](modeles-3d-neolithique.md) — quinze modèles à passer dans Meshy, dans l’ordre, et ce qui se fait par script.
-- [prompts-neolithique.md](prompts-neolithique.md) — treize prompts complets : images manquantes et personnages du néolithique.
+- [prompts-neolithique.md](prompts-neolithique.md) — vingt-six prompts complets : images manquantes, formes provisoires et personnages du néolithique.
 - [prompts-references-assets.md](prompts-references-assets.md) — prompts des références 2D manquantes, première étape vers les références 3D.
 - [prompts-illustrations.md](prompts-illustrations.md) — prompts des images du GDD, images reçues et retouches.
 - [references-assets/](references-assets/README.md) — cinquante-neuf références 2D : animaux, plantes, puits, sols, et presque tout le néolithique.

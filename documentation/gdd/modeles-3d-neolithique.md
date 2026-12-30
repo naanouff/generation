@@ -1,6 +1,6 @@
 # Passage en 3D — néolithique
 
-**Statut :** les quinze modèles sont reçus  
+**Statut :** les quinze modèles manquants sont reçus, des formes provisoires restent à remplacer  
 **Date :** 30 déc. 2026  
 **Images de départ :** [references-assets/](references-assets/README.md#néolithique)  
 **Liste de production :** [assets-par-ere.md](assets-par-ere.md#1-néolithique)
@@ -53,6 +53,37 @@ Dans cet ordre. On peut s’arrêter après chaque lot. Les triangles sont des c
 | Tombe | 2 254 | 155 Ko | Prêt. Le jeu n’enterre pas encore ses morts |
 | Couche du chien | 1 894 | 180 Ko | Prêt. Attend le chien |
 
+## Formes provisoires à remplacer
+
+Ces modèles sont en jeu, mais fabriqués par script. Du plus utile au moins visible.
+
+### À passer dans Meshy, image prête
+
+| Lot | N° | Image | Fichier à rendre | Triangles | À surveiller |
+| --- | -- | ----- | ---------------- | --------- | ------------ |
+| 5. Peaux et pêche | `N-16` | [`ref-cadre-peaux`](references-assets/ref-cadre-peaux.jpg) | `Cadre-peaux.glb` | 5 000 | Cordes fines entre la peau et le cadre. Celles du poste de pêche sont bien sorties |
+| 5. Peaux et pêche | `N-16` | [`ref-cadre-peaux-vide`](references-assets/ref-cadre-peaux-vide.jpg) | `Cadre-peaux-vide.glb` | 4 000 | Même taille et mêmes perches que le cadre plein |
+| 5. Peaux et pêche | `N-21` | [`ref-canne-peche`](references-assets/ref-canne-peche.jpg) | `Canne-peche.glb` | 1 500 | La ligne peut se perdre : elle se refait par script |
+| 6. Essai de tenue | `N-19` | [`ref-tenue-peau-hiver-femme`](references-assets/ref-tenue-peau-hiver-femme.jpg) | `Tenue-hiver-femme.glb` | 6 000 | Bras écartés du corps. La tenue est ensuite détachée et liée aux os du corps dans Blender |
+
+Une seule tenue d’abord. Si elle suit le corps sans le traverser, les autres suivent.
+
+### En attente d’une image
+
+| N° | Forme provisoire | Fichier en jeu | Prompt |
+| -- | ---------------- | -------------- | ------------- |
+| `N-19` | Tenues de peau des cinq autres corps | `tenue-peau-*.glb` | Images à refaire avec la bonne pose : [prompts](prompts-neolithique.md) prêts |
+| `N-02` | Hache de pierre, pic, maillet | `r8-o1-outils.glb` | [Hache](prompts-neolithique.md#hache-de-pierre), [pic](prompts-neolithique.md#pic-en-bois-de-cerf), [maillet](prompts-neolithique.md#maillet) |
+| `N-03` | Arc | `r8-o1-outils.glb` | [Arc](prompts-neolithique.md#arc) |
+| `N-04` | Panier tenu en main | `r8-o1-outils.glb` | [Panier à anse](prompts-neolithique.md#panier-à-anse) |
+| `N-05` | Jarre d’eau, en main et au camp | `r8-o1-outils.glb`, `r8-s10-reserves.glb` | [Jarre d’eau](prompts-neolithique.md#jarre-deau) |
+| `N-04` | Fruits, œufs, viande, nourriture séchée | `r8-s10-reserves.glb` | [Baies](prompts-neolithique.md#baies), [viande](prompts-neolithique.md#viande), [nourriture séchée](prompts-neolithique.md#nourriture-séchée). L’œuf se fait par script |
+| `N-22` | Poisson pêché | `r8-s10-reserves.glb` | Rien de plus que la [truite](prompts-neolithique.md#truite), déjà prévue |
+| `N-17` | Peau brute, peau grattée, tenue pliée | `r8-s10-reserves.glb` | [Peau brute](prompts-neolithique.md#peau-brute), [peau grattée](prompts-neolithique.md#peau-grattée), [tenue pliée](prompts-neolithique.md#tenue-pliée) : le tas reçu est d’un bloc |
+| — | Nid plein, nid vide | `r8-v13-nid.glb`, `r8-v14-nid-vide.glb` | [Nid](prompts-neolithique.md#nid) vide. Les œufs s’ajoutent par script. Absent de la liste de production |
+
+Tous les prompts sont prêts. Ces images attendent les crédits 2D.
+
 ## Réglages
 
 Le nom des options peut changer d’une version à l’autre.
@@ -68,12 +99,11 @@ Le nom des options peut changer d’une version à l’autre.
 
 ## Fait ici, sans crédit
 
-Ces sujets sont trop fins pour Meshy, ou ne sont pas des objets. Ils se construisent dans Blender ou par script, d’après leur image, comme la canne à pêche et le cadre déjà en jeu.
+Ces sujets sont trop fins pour Meshy, ou ne sont pas des objets. Ils se construisent dans Blender ou par script, d’après leur image.
 
 | N° | Sujet | Pourquoi |
 | -- | ----- | -------- |
-| `N-16` | Cadre à peaux, plein et vide | Cordes fines. Une forme provisoire existe |
-| `N-21` | Canne, hameçon et ligne | Ligne fine. Une canne provisoire existe |
+| `N-21` | Hameçon et ligne | Ligne fine |
 | `N-21` | Nasse | Tressage à peindre sur un volume simple |
 | `N-18` | Aiguille d’os et bobine | Très petite |
 | `N-31` | Pousse d’arbre | Quelques feuilles plates |
