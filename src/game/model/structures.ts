@@ -16,8 +16,8 @@ export interface ConstructibleContract {
   readonly knowledge?: KnowledgeId;
   /** Le savoir qui l’offre : il se dresse seul près de ce point, et ne se bâtit pas. Sans `yaw`, il regarde le camp. */
   readonly gift?: { readonly from: KnowledgeId; readonly near: WorldPoint; readonly yaw?: number };
-  /** Distance au milieu de la rivière, pour un ouvrage de berge. */
-  readonly riverClearance?: number;
+  /** Un ouvrage aux pieds dans l’eau : à quelle distance du milieu de la rivière il se tient. */
+  readonly inWater?: { readonly from: number; readonly to: number };
   /** Une terre ouverte : le chantier abat les plantes dessous, et on y marche. */
   readonly clearsGround?: true;
 }
@@ -185,8 +185,8 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
       buildPoints: 0,
       maxCount: 1,
       footprintRadius: 1.1,
-      riverClearance: 3.8,
-      gift: { from: 'fishing', near: { x: -5.6, z: 12 }, yaw: 0 },
+      inWater: { from: 1.2, to: 1.8 },
+      gift: { from: 'fishing', near: { x: -9.3, z: 13.2 }, yaw: 0.18 },
     },
     // On pêche sur la rive, au poste ; l’ouvrage range les cannes et dit qui pêche.
     workshop: { job: 'fishing', workerSlots: null, requiresStanding: false, knowledge: 'fishing' },

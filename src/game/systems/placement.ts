@@ -1,7 +1,7 @@
 import { BALANCE } from '../balance';
 import type { Colony } from '../colony';
 import { RESOURCE_NODE_DEFS } from '../model/resourceNodes';
-import { isConstructibleArchetype, structureDef } from '../model/structures';
+import { isConstructibleArchetype, structureDef, type ConstructibleContract } from '../model/structures';
 import { VALLEY } from '../model/valley';
 
 export type PlacementPose = { x: number; z: number; yaw: number };
@@ -42,10 +42,15 @@ export function validateStructurePlacement(
 ): PlacementResult {
   const def = structureDef(kind);
   if (!def || !isConstructibleArchetype(def)) return { ok: false, reason: 'unknown' };
-  const { footprintRadius: radius, clearsGround = false, riverClearance = RIVER_CLEARANCE } = def.constructible;
+  const { footprintRadius: radius, clearsGround = false, inWater } = def.constructible;
   if (!ground.onCampBank(pose.x, pose.z)) return { ok: false, reason: 'bank' };
   if (clearsGround && Math.hypot(pose.x, pose.z) > BALANCE.clearedLandReach) return { ok: false, reason: 'far' };
-  if (ground.riverDistance(pose.x, pose.z) < riverClearance + radius) return { ok: false, reason: 'river' };
+  if (inWater) {
+    if (!standsInWater(ground, inWater, pose)) return { ok: false, reason: 'river' };
+    const taken = takenGround(colony, pose, radius);
+    return taken ? { ok: false, reason: taken } : { ok: true };
+  }
+  if (ground.riverDistance(pose.x, pose.z) < RIVER_CLEARANCE + radius) return { ok: false, reason: 'river' };
   if (slopeUnder(ground, pose.x, pose.z, radius) > MAX_SLOPE) return { ok: false, reason: 'slope' };
 
   const taken = takenGround(colony, pose, radius, clearsGround);
@@ -54,8 +59,17 @@ export function validateStructurePlacement(
   if (clearsGround) return { ok: true };
   const door = entrancePoint(pose, radius);
   if (!ground.onCampBank(door.x, door.z)) return { ok: false, reason: 'door' };
-  if (ground.riverDistance(door.x, door.z) < riverClearance) return { ok: false, reason: 'door' };
+  if (ground.riverDistance(door.x, door.z) < RIVER_CLEARANCE) return { ok: false, reason: 'door' };
   return { ok: true };
+}
+
+export function standsInWater(
+  ground: PlacementTerrain,
+  { from, to }: NonNullable<ConstructibleContract['inWater']>,
+  { x, z }: { x: number; z: number }
+): boolean {
+  const distance = ground.riverDistance(x, z);
+  return distance >= from && distance <= to;
 }
 
 /** Ce qui occupe déjà le sol à cet endroit, ou null s’il est libre. Un défrichage abat les plantes et laisse passer : un poste de travail ne le gêne pas, un rocher si. */

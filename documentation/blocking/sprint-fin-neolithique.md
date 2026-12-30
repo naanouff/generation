@@ -161,6 +161,12 @@ Le blocage vu par l’auteur, deux bûcherons immobiles près de leur arbre à 0
 
 **Partie neuve.** Commencée après une autre, elle pouvait garder à l’écran l’année de la précédente.
 
+**Portée du feu.** Un feu éteint ne montrait rien une fois choisi. Il montre maintenant où il chaufferait, en bleu gris. Allumé, il garde son dégradé. Un test suit toute la chaîne : le feu bâti, le clic, la couleur du sol et de l’herbe, chaque saison, la partie rouverte.
+
+**Poste de pêche.** Il se dresse les pieds dans l’eau, au bord de la rive du camp, en aval du gué. Les pêcheurs restent sur la berge, à côté. Dans une partie déjà commencée, le poste quitte l’herbe pour la rivière à la reprise.
+
+**Contour de la terre défrichée.** La terre se teinte au survol et prend un contour une fois choisie, chantier ou terre finie. Le contour est tendu à hauteur de piquet, au-dessus de l’herbe.
+
 ## `NEO-2` Graines et terre défrichée
 
 **Figé.** Les céréales n’ont pas d’ancêtre sauvage dans la vallée. Des gens de passage apportent les premières graines. Leur venue est certaine ; les accueillir reste un choix. Défricher demande la Pierre polie.

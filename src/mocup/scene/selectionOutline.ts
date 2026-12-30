@@ -11,9 +11,11 @@ import {
 } from '@naanouff/w3dts-core';
 import type { Colony } from '../../game/colony';
 import { standingHousing } from '../../game/colony';
+import { landRadius } from '../../gameView/landRing';
 import { outlinePasses, type OutlineSubject } from '../../gameView/selectionOutline';
 import type { SelectionTarget } from '../../gameView/selection';
 import { foliageMaskMaterial, maskMaterial } from '../blockout/materials';
+import { groundDiscMesh } from '../blockout/groundDisc';
 import { applyPose } from '../blockout/spawn';
 import type { ValleyHeightfield } from '../blockout/valleyHeight';
 import type { CampGhostHandle } from '../blockout/campGhost';
@@ -328,7 +330,7 @@ function subjectKey(
   }
   if (subject.kind === 'animal') return skinnedProxyKey(handle, subject.id, handle.spawn?.animals?.get(subject.id));
   if (subject.kind === 'hut' || subject.kind === 'ghost' || subject.kind === 'building') {
-    return structureProxyKey(handle, structureNode(handle, colony, subject));
+    return landProxyKey(handle, colony, subject) ?? structureProxyKey(handle, structureNode(handle, colony, subject));
   }
   return subject.id;
 }
@@ -349,8 +351,35 @@ function structureNode(
   subject: StructureSubject
 ): SceneNode | undefined {
   if (subject.kind === 'ghost') return handle.ghosts?.siteGhosts.get(subject.id);
-  const id = subject.kind === 'hut' ? standingHousing(colony)[subject.index]?.id : subject.id;
+  const id = structureIdOf(colony, subject);
   return id ? handle.dynamicStructures?.nodes.get(id)?.node : undefined;
+}
+
+function structureIdOf(colony: Colony, subject: StructureSubject): string | undefined {
+  return subject.kind === 'hut' ? standingHousing(colony)[subject.index]?.id : subject.id;
+}
+
+/** Une terre défrichée n’a pas de modèle : son contour est le rond de sol qu’elle occupe. */
+function landProxyKey(handle: SelectionOutlineHandle, colony: Colony, subject: StructureSubject): string | null {
+  const land = colony.structures.find(({ id }) => id === structureIdOf(colony, subject));
+  const radius = land ? landRadius(land.kind) : 0;
+  if (!land || !radius || !handle.spawn) return null;
+  const { x, z } = land.position;
+  const key = `land:${x},${z},${radius}`;
+  if (!handle.proxies.has(key)) {
+    const { scene, world, resourceManager, field } = handle.spawn;
+    const mesh = groundDiscMesh(field, { x, z, radius });
+    resourceManager.uploadMesh(mesh);
+    const proxy = (tag: 'hover' | 'selection'): SceneNode => {
+      const name = `${tag}-${key}`;
+      const node = new SceneNode(name, world, mesh, maskMaterial(resourceManager, name, tag));
+      scene.add(node);
+      hideNode(world, node);
+      return node;
+    };
+    handle.proxies.set(key, { hover: proxy('hover'), selection: proxy('selection') });
+  }
+  return key;
 }
 
 function structureProxyKey(handle: SelectionOutlineHandle, node: SceneNode | undefined): string | null {

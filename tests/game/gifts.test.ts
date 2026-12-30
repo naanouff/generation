@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createColony, stocksOf, type Colony } from '../../src/game/colony';
 import type { DomainEvent } from '../../src/game/kernel/events';
 import { KNOWLEDGE_DEFS, type KnowledgeId } from '../../src/game/model/knowledge';
@@ -14,6 +14,9 @@ const knowing = (colony: Colony, id: KnowledgeId): Colony => ({
   ...colony,
   knowledge: { ...colony.knowledge, opened: { ...colony.knowledge.opened, [id]: 1 } },
 });
+const flat = placementTerrain();
+beforeAll(() => setPlacementTerrain({ ...flat, riverDistance: (x) => Math.abs(x + 10.5) }));
+afterAll(() => setPlacementTerrain(flat));
 const kinds = (colony: Colony) => colony.structures.map(({ kind }) => kind);
 
 describe('workshops given by a knowledge', () => {

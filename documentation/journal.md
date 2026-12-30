@@ -2851,6 +2851,20 @@ La brume de nuit ne vire plus à l’orange. L’écran d’accueil a ses couleu
 
 Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#quatrième-passe).
 
+## 2026-12-30 — Portée du feu, même éteint
+
+L’auteur ne voit plus la zone du feu choisi. Seul un feu éteint reproduit le défaut : la règle du 28 décembre le voulait ainsi. Elle change : un feu éteint montre sa portée en bleu gris.
+
+À la demande de l’auteur, un test de non-régression suit toute la chaîne, du clic à la couleur du sol : [heatZoneSelection.test.ts](../tests/heatZoneSelection.test.ts).
+
+## 2026-12-30 — Poste de pêche dans la rivière
+
+Le poste de pêche se dressait dans l’herbe, à quelques mètres de l’eau. Il se tient maintenant dans la rivière, au bord de la rive du camp. L’eau y a 32 cm de fond : le plateau reste au-dessus, même gelée. Les anciennes parties le voient se déplacer à la reprise.
+
+## 2026-12-30 — Contour de la terre défrichée
+
+La terre défrichée n’avait ni survol ni contour : elle n’a pas de modèle, et le contour suivait un modèle. Il suit maintenant le rond de sol de la parcelle. Des tests couvrent le survol, le choix, le chantier et la terre finie.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines et la terre défrichée sont livrées, les tenues se voient, le champ et le grenier suivent. La vallée s’ouvre avec `pnpm dev`.

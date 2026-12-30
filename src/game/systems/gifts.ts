@@ -4,7 +4,7 @@ import { CAMP_POINTS } from '../model/campPreset';
 import { STRUCTURE_DEFS, type ConstructibleContract } from '../model/structures';
 import { issueStructureId } from './buildings';
 import { knows } from './knowledge';
-import { placementTerrain, validateStructurePlacement, type PlacementPose } from './placement';
+import { placementTerrain, standsInWater, validateStructurePlacement, type PlacementPose } from './placement';
 
 type Gift = NonNullable<ConstructibleContract['gift']>;
 
@@ -20,7 +20,10 @@ export function giveWorkshops(colony: Colony, emit: EventSink['emit'] = () => un
     const gift = constructible?.gift;
     if (!gift || !knows(next, gift.from)) continue;
     const present = next.structures.find((structure) => structure.kind === kind);
-    if (present?.state === 'standing') continue;
+    if (present?.state === 'standing') {
+      if (constructible.inWater) next = moveIntoWater(next, present, constructible.inWater, gift);
+      continue;
+    }
     if (present) {
       const { buildPoints: _, ...site } = present;
       next = { ...next, structures: next.structures.map((entry) => (entry === present ? { ...site, state: 'standing' } : entry)) };
@@ -39,6 +42,21 @@ export function giveWorkshops(colony: Colony, emit: EventSink['emit'] = () => un
     emit({ type: 'workshopGiven', structureId: issued.id, kind, from: gift.from, day: next.day });
   }
   return next;
+}
+
+/** Une partie plus ancienne avait le poste de pêche dans l’herbe : il rejoint la rivière. */
+function moveIntoWater(
+  colony: Colony,
+  stand: Colony['structures'][number],
+  inWater: NonNullable<ConstructibleContract['inWater']>,
+  gift: Gift
+): Colony {
+  if (standsInWater(placementTerrain(), inWater, stand.position)) return colony;
+  const others = colony.structures.filter((entry) => entry !== stand);
+  const pose = freePose({ ...colony, structures: others }, stand.kind, gift);
+  if (!pose) return colony;
+  const moved = { ...stand, position: { x: pose.x, z: pose.z }, yaw: pose.yaw };
+  return { ...colony, structures: colony.structures.map((entry) => (entry === stand ? moved : entry)) };
 }
 
 /** Le premier endroit libre en s’écartant du point voulu : le joueur a pu bâtir dessus. */
