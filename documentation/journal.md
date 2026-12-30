@@ -2895,6 +2895,16 @@ L’auteur juge faibles la bûche et la pierre des réserves. Deux images les re
 
 Les cinq modèles arrivent, fidèles et légers. La bûche et la pierre remplacent les anciennes, la pierre passée au gris des rochers. Le bois fendu se pose derrière le feu et baisse avec la réserve. Les chantiers montrent poutres et planches, qui partent à mesure qu’ils avancent. L’herbe ne pousse pas au travers.
 
+## 2026-12-30 — Vivres, peaux, nid et puits du camp
+
+Huit modèles de l’auteur remplacent des formes provisoires : baies, cuissot, viande séchée, peau brute, peau grattée, tenue pliée, nid et puits du camp. Le puits à manivelle quitte le jeu. Dans les réserves, l’œuf reste fabriqué par script.
+
+L’essai a montré un défaut plus ancien : à la reprise d’une partie, aucun ouvrage ne faisait obstacle avant le chantier suivant, et l’on puisait debout dans le puits. Corrigé : les ouvrages comptent dès la reprise. Détail : [passage en 3D](gdd/modeles-3d-neolithique.md#formes-provisoires-à-remplacer).
+
+## 2026-12-30 — Biche adulte, cane, truite et chiot
+
+Quatre bêtes animées de l’auteur. La biche adulte prend la place du faon qui servait de biche ; le faon est gardé, hors scène. Une cane nage parmi les canards. La truite remplace le poisson aux couleurs tropicales, dans la rivière et dans le panier de pêche. Le chiot attend le système du chien. Tous les modèles dont l’image est prête sont reçus : restent les tenues de cinq corps, dont l’image est à refaire. Détail : [passage en 3D](gdd/modeles-3d-neolithique.md).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines et la terre défrichée sont livrées, les tenues se voient, le champ et le grenier suivent. La vallée s’ouvre avec `pnpm dev`.

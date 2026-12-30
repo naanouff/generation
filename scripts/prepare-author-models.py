@@ -19,11 +19,12 @@ suit le bassin ou la queue, une pointe sort du jarret plié. `rebind_hindquarter
 
 Chaque outil est tourné et mis à l’échelle de la main : poing à l’origine, manche selon +Y, tranchant vers +Z.
 
-Sept modèles reçoivent une retouche : le dessus troué du polissoir est refermé, des
+Dix modèles reçoivent une retouche : le dessus troué du polissoir est refermé, des
 facettes brunes du jeune arbre reprennent la couleur des feuilles, la hache est redressée et son manche allongé,
 le grattoir est redressé et mis à sa taille,
 la canne est affinée et sa ligne descend jusqu’à la rivière, des cordes parasites quittent le cadre vide,
-la jarre d’eau reçoit une corde pour la porter.
+la jarre d’eau reçoit une corde pour la porter, la grappe de baies perd un bout de feuille détaché,
+le nid ses éclats de brindilles, et le puits du camp, livré sans fond, montre de l’eau.
 """
 
 import io
@@ -40,7 +41,12 @@ SOURCES = ROOT / 'documentation' / 'mocup' / 'models'
 RUNTIME = ROOT / 'public' / 'models'
 RECEIVED = {
     'Lievre-anime.glb': ('animal-lievre.glb', 512),
-    'Biche-anime.glb': ('animal-biche.glb', 512),
+    # Reçu comme biche : c’est un faon, à côté de l’adulte.
+    'Biche-anime.glb': ('animal-faon.glb', 512),
+    'Biche-adulte-anime.glb': ('animal-biche.glb', 512),
+    'Cane-anime.glb': ('animal-cane.glb', 512),
+    'Chiot-anime.glb': ('animal-chiot.glb', 512),
+    'Truite-anime.glb': ('animal-truite.glb', 512),
     'Sanglier-anime.glb': ('animal-sanglier.glb', 512),
     'Canard-anime-v2.glb': ('animal-canard.glb', 512),
     'Mouton-anime.glb': ('animal-mouton.glb', 512),
@@ -53,7 +59,11 @@ RECEIVED = {
     'Chat-anime.glb': ('animal-chat.glb', 512),
     'Cheval-anime.glb': ('animal-cheval.glb', 512),
     'Chevre-anime.glb': ('animal-chevre.glb', 512),
-    'Puits-rustique-v3.glb': ('r8-s9-puits.glb', 1024),
+    # Sans taille de jeu : gardé pour une ère plus tardive, à cause de sa manivelle.
+    'Puits-rustique-v3.glb': ('r8-s9-puits.glb', None),
+    'Puits-de-camp.glb': ('r8-s34-puits-camp.glb', 1024),
+    # Le nid plein s’en déduit : `build-nest-models.py` y pose les œufs.
+    'Nid-vide.glb': ('r8-v14-nid-vide.glb', 512),
     'Grenier-sur-poteaux.glb': ('r8-s13-grenier.glb', 1024),
     'Sac-de-graines.glb': ('r8-s14-sac-graines.glb', 512),
     'Jarre-de-graines.glb': ('r8-s15-jarre-graines.glb', 512),
@@ -76,6 +86,12 @@ RECEIVED = {
     'Bois-de-chauffage-v2.glb': ('r8-s25-bois-chauffage.glb', None),
     'Poutre-brute.glb': ('r8-s26-poutre.glb', None),
     'Planche-brute-v2.glb': ('r8-s27-planche.glb', None),
+    'Grappe-de-baies-v2.glb': ('r8-s28-baies.glb', None),
+    'Morceau-de-viande.glb': ('r8-s29-viande.glb', None),
+    'Viande-sechee-v2.glb': ('r8-s30-viande-sechee.glb', None),
+    'Peau-brute-v2.glb': ('r8-s31-peau-brute.glb', None),
+    'Peau-grattee.glb': ('r8-s32-peau-grattee.glb', None),
+    'Tenue-pliee.glb': ('r8-s33-tenue-pliee.glb', None),
     'Hache-en-pierre-taillee.glb': ('r8-o5-hache-pierre.glb', 512),
     'Pic.glb': ('r8-o6-pic.glb', 512),
     'Maillet-en-bois.glb': ('r8-o7-maillet.glb', 512),
@@ -86,17 +102,20 @@ RECEIVED = {
     'Cadre-de-sechage-vide.glb': ('r8-s22-cadre-peaux-vide.glb', 1024),
 }
 FACETED = {'Mouton-anime.glb', 'Loup-anime.glb', 'Poisson-anime.glb', 'Poule-anime.glb', 'Taureau-anime.glb',
-           'Vache-anime.glb', 'Chien-anime.glb', 'Chat-anime.glb', 'Cheval-anime.glb', 'Chevre-anime.glb'}
+           'Vache-anime.glb', 'Chien-anime.glb', 'Chat-anime.glb', 'Cheval-anime.glb', 'Chevre-anime.glb',
+           'Biche-adulte-anime.glb', 'Cane-anime.glb', 'Chiot-anime.glb'}
 CREASED = {'Grenier-sur-poteaux.glb': 50, 'Sac-de-graines.glb': 75, 'Jarre-de-graines.glb': 50,
            'Atelier-de-couture-v2.glb': 50, 'Poste-de-peche-v2.glb': 50, 'Tas-de-peaux-v2.glb': 60,
            'Tas-d-os-v2.glb': 60, 'Souche-v2.glb': 45, 'Grande-hutte.glb': 50, 'Jeune-arbre.glb': 60,
            'Polissoir.glb': 45, 'Hache-en-pierre-polie.glb': 40,
            'Tombe-isolee.glb': 50, 'Couche-pour-chien.glb': 60, 'Grattoir-en-pierre.glb': 40,
            'Hache-en-pierre-taillee.glb': 35, 'Pic.glb': 50, 'Maillet-en-bois.glb': 45, 'Arc-en-bois.glb': 60,
-           'Buche.glb': 50, 'Pierre-taillee.glb': 35, 'Bois-de-chauffage-v2.glb': 50, 'Poutre-brute.glb': 40,
+           'Grappe-de-baies-v2.glb': 60, 'Morceau-de-viande.glb': 60, 'Viande-sechee-v2.glb': 50,
+           'Peau-brute-v2.glb': 60, 'Peau-grattee.glb': 60, 'Tenue-pliee.glb': 60, 'Nid-vide.glb': 60,
+           'Puits-de-camp.glb': 50, 'Buche.glb': 50, 'Pierre-taillee.glb': 35, 'Bois-de-chauffage-v2.glb': 50, 'Poutre-brute.glb': 40,
            'Planche-brute-v2.glb': 40, 'Panier-en-osier.glb': 60, 'Jarre-a-eau.glb': 45,
            'Canne-a-peche.glb': 60, 'Cadre-de-sechage-des-peaux.glb': 50, 'Cadre-de-sechage-vide.glb': 50}
-FACING_SIDE = {'Poisson-anime.glb', 'Poule-anime.glb'}
+FACING_SIDE = {'Poisson-anime.glb', 'Poule-anime.glb', 'Biche-adulte-anime.glb', 'Truite-anime.glb'}
 # Mesures prises sur le modèle : milieu du corps en x, demi-écart entre les pattes, zone arrière en z et en y,
 # puis hauteurs entre lesquelles la patte se détache du bassin.
 HINDQUARTERS = {
@@ -117,6 +136,7 @@ HELD = {
 }
 # Angle de la canne au repos, en radians : la ligne tombe droit. Le même que `ROD_LIFT_DEGREES` de `fishClip.ts`.
 ROD_LIFT = np.radians(32)
+WELL_WATER = (44, 74, 88)
 QUARTER_TURN = [0, 0.5 ** 0.5, 0, 0.5 ** 0.5]
 WIDTHS = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 TYPES = {5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}
@@ -460,6 +480,43 @@ def lengthen_rod(attributes, indices):
     return join(parts)
 
 
+def fill_well(received, faces):
+    """Une nappe d’eau entre les rondins, peinte dans le coin de texture que rien n’emploie."""
+    corners = np.array([(-0.23, -0.33, -0.25), (-0.23, -0.33, 0.25), (0.23, -0.33, 0.25), (0.23, -0.33, -0.25)])
+    water = {'POSITION': corners, 'NORMAL': np.tile([0.0, 1.0, 0.0], (4, 1)), 'TEXCOORD_0': np.full((4, 2), 1 / 128)}
+    start = len(received['POSITION'])
+    merged = {name: np.vstack([data, water[name]]).astype('<f4') for name, data in received.items()}
+    sheet = start + np.array([0, 1, 2, 0, 2, 3])
+    return merged, np.concatenate([faces.reshape(-1), sheet]).reshape(-1, 1)
+
+
+def drop_torn_leaf(received, faces, image):
+    """La feuille de gauche arrive déchirée : sa pointe, sans rien qui la tienne, s’en va."""
+    triangles = faces.reshape(-1, 3)
+    middles = received['POSITION'][triangles].mean(axis=1)
+    places = received['TEXCOORD_0'][triangles].mean(axis=1) % 1 * (np.array(image.size) - 1)
+    colors = np.asarray(image).astype(int)[places[:, 1].astype(int), places[:, 0].astype(int)]
+    torn = (colors[:, 1] > colors[:, 0]) & (middles[:, 0] < -0.3)
+    assert 2 <= torn.sum() <= 6, f'{torn.sum()} faces de feuille à retirer'
+    return triangles[~torn].reshape(-1)
+
+
+def drop_crumbs(received, faces, least=5):
+    """Retire les éclats de moins de `least` triangles, détachés du nid."""
+    triangles = faces.reshape(-1, 3)
+    _, places = np.unique(received['POSITION'].round(4), axis=0, return_inverse=True)
+    corners = places.reshape(-1)[triangles]
+    group = np.arange(corners.max() + 1)
+    while True:
+        before, lowest = group.copy(), group[corners].min(axis=1)
+        for corner in range(3):
+            np.minimum.at(group, corners[:, corner], lowest)
+        if np.array_equal(before, group):
+            break
+    owner = group[corners[:, 0]]
+    return triangles[np.bincount(owner)[owner] >= least].reshape(-1)
+
+
 def lighten(path, size):
     gltf, blob = read_glb(path)
     pack = Packer()
@@ -500,6 +557,12 @@ def lighten(path, size):
                 received, faces = add_carrying_cord(received, faces, color_image(gltf, blob))
         elif path.name == 'Canne-a-peche.glb':
             received, faces = lengthen_rod(received, faces)
+        elif path.name == 'Grappe-de-baies-v2.glb':
+            faces = drop_torn_leaf(received, faces, color_image(gltf, blob))
+        elif path.name == 'Puits-de-camp.glb':
+            received, faces = fill_well(received, faces)
+        elif path.name == 'Nid-vide.glb':
+            faces = drop_crumbs(received, faces)
         elif path.name == 'Cadre-de-sechage-vide.glb':
             received, faces = drop_stray_ropes(received, faces)
         smoothed, order = (smooth_creased(received, faces, CREASED[path.name]) if path.name in CREASED
@@ -540,6 +603,8 @@ def lighten(path, size):
         animations.append({'name': clip['name'], 'samplers': samplers, 'channels': channels})
 
     image = color_image(gltf, blob)
+    if path.name == 'Puits-de-camp.glb':
+        image.paste(WELL_WATER, (0, 0, image.width // 64, image.height // 64))
     image.thumbnail((size, size), Image.LANCZOS)
     webp = io.BytesIO()
     image.save(webp, 'WEBP', quality=90, method=6)

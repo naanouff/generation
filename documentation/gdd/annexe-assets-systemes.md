@@ -166,14 +166,14 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 
 | Asset | Sert à | État | Dans la maquette |
 | ----- | ------ | ---- | ---------------- |
-| Lièvre, canard, biche, sanglier | Gibier | **Existe** | Quatre GLB animés `animal-*.glb` |
+| Lièvre, canard et cane, biche, sanglier | Gibier | **Existe** | Cinq GLB animés `animal-*.glb`. `animal-faon.glb` prêt, hors scène |
 | Loup, aurochs, cheval sauvage | Domestication, menace | **Partiel** | `animal-loup.glb` et `animal-aurochs.glb` prêts, hors scène |
 | Chien | Bonus du néolithique | **Partiel** | `animal-chien.glb` prêt, hors scène |
 | Mouton, chèvre, bœuf, porc | Bonus du village | **Partiel** | `animal-vache.glb` et `animal-chevre.glb` prêts, hors scène. `animal-mouton.glb` aussi, mais à toison : il vaut pour l’âge des métaux |
 | Cheval attelé et de bât | Bonus des métaux | **Partiel** | `animal-cheval.glb` prêt, hors scène. Cheval de trait : il vaut pour le Moyen Âge |
 | Poule, poussins | Bonus du fer | **Partiel** | `animal-poule.glb` prêt, hors scène |
 | Chat, rat, souris | Bonus de la cité, greniers | **Partiel** | `animal-chat.glb` prêt, hors scène |
-| Poissons | Pêche, rivière vivante | **Existe** | `animal-poisson.glb`, huit dans la rivière, cachés sous la glace |
+| Poissons | Pêche, rivière vivante | **Existe** | `animal-truite.glb`, huit dans la rivière, cachés sous la glace |
 
 Références 2D reçues : loup, aurochs, chien, mouton, chèvre, vache, cheval de trait, poule, chat, poisson. Toutes ont leur modèle. S’y ajoutent lièvre, canard, biche et sanglier, dont les modèles existent. Voir [references-assets/](references-assets/README.md).
 
@@ -185,7 +185,7 @@ Références 2D reçues : loup, aurochs, chien, mouton, chèvre, vache, cheval d
 | Source et grotte | Début et fin de la rivière | **Existe** | `r8-l4-source-jardin.glb`, `r8-l5-fin-grotte.glb` |
 | Feuillu, sapin, feuillu d’hiver | Forêt aux quatre saisons | **Existe** | `r8-v1-arbre.glb`, `r8-v8-sapin.glb`, `r8-v12-arbre-hiver.glb` |
 | Buissons à baies, champignons, carottes | Cueillette | **Existe** | `r8-v9-buisson-baies.glb`, `r8-v2-buisson.glb`, `r8-v10-champignons.glb`, `r8-v11-carotte-sauvage.glb` |
-| Nids | Œufs sauvages | **Partiel** | `r8-v13-nid.glb`, `r8-v14-nid-vide.glb`, assemblages provisoires |
+| Nids | Œufs sauvages | **Existe** | `r8-v13-nid.glb`, `r8-v14-nid-vide.glb`, de l’auteur |
 | Herbe, fleurs, iris, joncs, nénuphars | Vie de la prairie et des berges | **Existe** | Herbe calculée, `r8-v4-fleurs.glb`, `r8-v5-iris-berge.glb`, `r8-v7-jonc-berge.glb`, `r8-v6-nenuphar.glb` |
 | Blocs, rochers, cailloux | Pierre à extraire, décor | **Existe** | `r8-r1-gros-bloc.glb`, `r8-l3-rocher-rive.glb`, `r8-r2-cailloux.glb` |
 | Souches, jeunes arbres, forêt morte | Coupe, reboisement, pollution | **Partiel** | Un feuillu grandit sous la forme de `r8-v16-jeune-arbre.glb`. Un sapin grandit par l’échelle. `r8-v15-souche.glb` prêt, hors scène. Pas de forêt morte |
@@ -220,14 +220,14 @@ La première colonne reprend les nœuds de l’[arbre](gdd.md#7-arbre-des-techno
 | Feu | Foyer | **Existe** | `r8-f1-foyer.glb` |
 | Hutte | Trois modèles d’abri | **Partiel** | Seul `r8-h2-hutte-fond.glb` s’affiche. `r8-h1-hutte-gauche.glb` et `r8-h3-hutte-droite.glb` attendent `VAB` |
 | Séchage | Séchoir | **Existe** | `r8-s5-sechoir.glb` |
-| Eau portée | Réserve de jarres, puits | **Existe** | `r8-s10-reserves.glb`, `r8-s9-puits.glb` |
+| Eau portée | Réserve de jarres, puits | **Existe** | `r8-s10-reserves.glb`, `r8-s34-puits-camp.glb` |
 | Hache de pierre | Outil, tas de bois et de pierre | **Existe** | `r8-o5-hache-pierre.glb`, `r8-s10-reserves.glb` |
 | Chasse à l’arc | Arc et geste de tir | **Existe** | `r8-o8-arc.glb` |
-| Cueillette | Panier, réserve de nourriture | **Partiel** | Fruits, œufs, viande et séché ont des formes provisoires |
+| Cueillette | Panier, réserve de nourriture | **Existe** | `r8-o9-panier.glb`, `r8-s10-reserves.glb` |
 | Poterie à la main | Petites jarres | **Existe** | `r8-s10-reserves.glb` |
 | Pierre polie | Polissoir, hache polie | **Existe** | `r8-s19-polissoir.glb`, offert par le savoir. `r8-o2-hache-polie.glb`, en main des bûcherons |
-| Peaux | Cadre à peaux, atelier de couture, tenues de peau | **Partiel** | `r8-s12-atelier-couture.glb` et cadre plein ou vide, `r8-s11-cadre-peaux.glb` et `r8-s22-cadre-peaux-vide.glb`, de l’auteur, en jeu. `tenue-peau-f-adulte.glb`, de l’auteur, en jeu. Cinq autres `tenue-peau-*.glb` et tas de peaux en jeu, formes provisoires. `r8-s17-tas-peaux.glb` prêt, hors scène |
-| Pêche | Poste de berge, canne, nasse, poisson | **Partiel** | Canne de l’auteur `r8-o4-canne-peche.glb`. Poisson pêché dans `r8-s10-reserves.glb`, forme provisoire. `r8-s16-poste-peche.glb` en jeu, offert par le savoir. `r8-s18-tas-os.glb` prêt, hors scène. Pas de nasse |
+| Peaux | Cadre à peaux, atelier de couture, tenues de peau | **Partiel** | `r8-s12-atelier-couture.glb` et cadre plein ou vide, `r8-s11-cadre-peaux.glb` et `r8-s22-cadre-peaux-vide.glb`, de l’auteur, en jeu. `tenue-peau-f-adulte.glb`, de l’auteur, en jeu. Tas de peaux de l’auteur, en jeu, dans `r8-s10-reserves.glb`. Cinq autres `tenue-peau-*.glb` en jeu, formes provisoires. `r8-s17-tas-peaux.glb` prêt, hors scène |
+| Pêche | Poste de berge, canne, nasse, poisson | **Partiel** | Canne de l’auteur `r8-o4-canne-peche.glb`. Truite pêchée dans `r8-s10-reserves.glb`. `r8-s16-poste-peche.glb` en jeu, offert par le savoir. `r8-s18-tas-os.glb` prêt, hors scène. Pas de nasse |
 | Chien | Loup, chien, niche | **À faire** | — |
 | Champ et grenier | Champ labouré, grenier sur poteaux | **Partiel** | `r8-s13-grenier.glb`, `r8-s14-sac-graines.glb` et `r8-s15-jarre-graines.glb` prêts, hors scène. Champ à faire |
 

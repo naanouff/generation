@@ -9,10 +9,24 @@ export const ANIMAL_URLS: Record<AnimalKind, string> = {
   boar: '/models/animal-sanglier.glb',
 };
 
+/** La cane a le corps et les gestes du canard : seul son plumage change. */
+export const DUCK_HEN_URL = '/models/animal-cane.glb';
+
+/** Un modèle à charger : une espèce, ou la cane. */
+export type AnimalLook = AnimalKind | 'duckHen';
+
+/** `rank` : le rang de la bête parmi celles de son espèce. Le premier canard est un mâle, le suivant une cane. */
+export function animalLook(kind: AnimalKind, rank: number): AnimalLook {
+  return kind === 'duck' && rank % 3 === 1 ? 'duckHen' : kind;
+}
+
 export function loadAnimalModel(
   resourceManager: ResourceManager,
   device: GPUDevice,
-  kind: AnimalKind
+  look: AnimalLook
 ): Promise<SkinnedModel> {
-  return loadSkinnedModel(resourceManager, device, { id: `animal-${kind}`, url: ANIMAL_URLS[kind] });
+  return loadSkinnedModel(resourceManager, device, {
+    id: `animal-${look}`,
+    url: look === 'duckHen' ? DUCK_HEN_URL : ANIMAL_URLS[look],
+  });
 }

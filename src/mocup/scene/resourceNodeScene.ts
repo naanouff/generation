@@ -110,7 +110,7 @@ const NODE_MODELS: Record<ResourceNodeKind, VisualSpec> = {
   nest: {
     url: '/models/r8-v13-nid.glb',
     id: 'r8-v13',
-    height: 0.26,
+    height: 0.2,
     castShadow: false,
   },
 };

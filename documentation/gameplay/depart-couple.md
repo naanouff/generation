@@ -51,7 +51,7 @@ Limites : une seule recette active par métier ; cueillette, chasse, bois et pie
 
 ## Modèle du puits
 
-`r8-s9-puits.glb` est un modèle d’auteur, préparé par [`scripts/prepare-author-models.py`](../../scripts/prepare-author-models.py) : couleur 2048 en source, 1024 en jeu. Il mesure 2,2 m de haut.
+`r8-s34-puits-camp.glb` est un modèle d’auteur, préparé par [`scripts/prepare-author-models.py`](../../scripts/prepare-author-models.py) : couleur 2048 en source, 1024 en jeu. Il mesure 2,3 m de haut. Le modèle arrive sans fond : le script y pose une nappe d’eau.
 
 ## Conséquences à connaître
 

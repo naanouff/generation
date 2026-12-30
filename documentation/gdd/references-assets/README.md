@@ -29,10 +29,10 @@ La maquette a déjà un modèle pour ces cinq sujets. Les références servent �
 | Référence | Sujet | Modèle actuel | À reprendre |
 | --------- | ----- | ------------- | ----------- |
 | [`ref-lievre`](ref-lievre.jpg) | Lièvre | `animal-lievre.glb` | — |
-| [`ref-biche`](ref-biche.jpg) | Biche | `animal-biche.glb` | Taches de faon ou de daim : [`ref-biche-adulte`](ref-biche-adulte.jpg) la remplace. Celle-ci peut servir de faon |
+| [`ref-biche`](ref-biche.jpg) | Faon | `animal-faon.glb` | Reçue comme biche, ses taches sont d’un faon. La biche du jeu suit [`ref-biche-adulte`](ref-biche-adulte.jpg) |
 | [`ref-sanglier`](ref-sanglier.jpg) | Sanglier | `animal-sanglier.glb` | — |
 | [`ref-canard`](ref-canard.jpg) | Canard colvert, mâle | `animal-canard.glb` | Femelle : [`ref-canard-femelle`](ref-canard-femelle.jpg) |
-| [`ref-puits`](ref-puits.jpg) | Puits couvert | `r8-s9-puits.glb` | Manivelle et cercles de métal : trop tardifs pour le camp. Convient au puits collectif de la cité et après. Au camp : [`ref-puits-camp`](ref-puits-camp.jpg) |
+| [`ref-puits`](ref-puits.jpg) | Puits couvert | `r8-s9-puits.glb`, hors du jeu | Manivelle et cercles de métal : trop tardifs pour le camp. Convient au puits collectif de la cité et après. Au camp : [`ref-puits-camp`](ref-puits-camp.jpg) |
 
 Des puits à cuvelage de chêne existent chez les premiers fermiers d’Europe centrale, faits sans outil de métal. [Tegel et al. 2012](https://doaj.org/article/cc2cc3060cc44cb3ad37c6ed7c5760e3).
 

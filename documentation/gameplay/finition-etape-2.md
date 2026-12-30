@@ -36,7 +36,7 @@ Ce qu’on voit au sol est ce qu’il reste, pièce par pièce.
 
 Les quantités sont arrondies vers le haut. Le stock d’un entrepôt ou d’un puits ne s’ajoute pas à ces tas.
 
-Les pièces sont dans `r8-s10-reserves.glb`, produit par [`scripts/build-stock-models.py`](../../scripts/build-stock-models.py). Bûche, pierre, bois de chauffage, poutre et planche sont des modèles de l’auteur ; panier, jarre et carotte sont découpés dans les siens. Fruits, œuf, viande et viande séchée sont des formes provisoires.
+Les pièces sont dans `r8-s10-reserves.glb`, produit par [`scripts/build-stock-models.py`](../../scripts/build-stock-models.py). Bois, pierre, baies, viande, viande séchée, truite, peaux et tenue pliée sont des modèles de l’auteur ; panier, jarre et carotte sont découpés dans les siens. L’œuf est une forme faite par script.
 
 La réserve d’eau s’est écartée de la nourriture, pour qu’on passe entre les deux.
 

@@ -18,7 +18,7 @@ export type StructureModel = PropModelRef & {
 const STRUCTURE_MODELS: Record<string, StructureModel> = {
   hut: { ...hutModelForShelter(2), height: HUT_WORLD_HEIGHT, sink: HUT_GROUND_SINK, grassFreeRadius: 1.5 },
   campfire: { id: 'r8-f1', url: '/models/r8-f1-foyer.glb', height: 0.48, sink: PROP_GROUND_SINK, surface: 'sheltered', grassFreeRadius: 0.75 },
-  well: { id: 'r8-s9', url: '/models/r8-s9-puits.glb', height: 2.2, sink: PROP_GROUND_SINK, grassFreeRadius: 0.62 },
+  well: { id: 'r8-s34', url: '/models/r8-s34-puits-camp.glb', height: 2.3, sink: PROP_GROUND_SINK, grassFreeRadius: 0.85 },
   dryer: { id: 'r8-s5', url: '/models/r8-s5-sechoir.glb', height: 1.6, sink: PROP_GROUND_SINK, grassFreeRadius: 0.6 },
   hide_frame: {
     id: 'r8-s11',

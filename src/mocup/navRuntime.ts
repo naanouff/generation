@@ -215,10 +215,6 @@ export function rebakeValleyNav(
     }
     return;
   }
-  if (!runtime.obstacleKey && runtime.mesh) {
-    runtime.obstacleKey = key;
-    return;
-  }
   if (runtime.bakePending === key) return;
   runtime.bakePending = key;
   if (runtime.planner?.requestBake) {

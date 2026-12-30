@@ -6,7 +6,7 @@ import { FISH_DEPTH, FISH_LENGTH, fishSwim, RIVER_FISH_COUNT } from '../blockout
 import { loadSkinnedModel, spawnSkinnedModel, type SkinnedBody } from '../blockout/skinnedModel';
 import { sampleRiverWaterHeight } from '../blockout/valleyElevation';
 
-const FISH_URL = '/models/animal-poisson.glb';
+const FISH_URL = '/models/animal-truite.glb';
 const MAX_FRAME_SECONDS = 0.1;
 /** Mètres parcourus pendant un battement complet du clip `Nage`. */
 const STROKE_METERS = 0.55;

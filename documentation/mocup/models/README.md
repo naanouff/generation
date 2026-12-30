@@ -24,7 +24,9 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-l5-fin-grotte.glb](r8-l5-fin-grotte.glb) — grotte, disparition de l’eau en fin de rivière ;
 - [r8-s7-pierre-taille.glb](r8-s7-pierre-taille.glb) — première pierre de taille, hors scène ;
 - [r8-s8-entrepot.glb](r8-s8-entrepot.glb) — entrepôt primitif, murs refermés par `scripts/repair-warehouse.py` ;
-- [r8-s9-puits.glb](r8-s9-puits.glb) — puits rustique ;
+- [r8-s34-puits-camp.glb](r8-s34-puits-camp.glb) — puits du camp ;
+- [r8-s9-puits.glb](r8-s9-puits.glb) — puits à manivelle, hors du jeu, gardé pour une ère plus tardive ;
+- [r8-s28-baies.glb](r8-s28-baies.glb), [r8-s29-viande.glb](r8-s29-viande.glb), [r8-s30-viande-sechee.glb](r8-s30-viande-sechee.glb), [r8-s31-peau-brute.glb](r8-s31-peau-brute.glb), [r8-s32-peau-grattee.glb](r8-s32-peau-grattee.glb) et [r8-s33-tenue-pliee.glb](r8-s33-tenue-pliee.glb) — aliments et peaux de l’auteur, sources des pièces de `r8-s10-reserves.glb` ;
 - [r8-s10-reserves.glb](r8-s10-reserves.glb) — pièces des réserves, du feu et des chantiers, produites par `scripts/build-stock-models.py` ;
 - [r8-s23-buche.glb](r8-s23-buche.glb), [r8-s24-pierre-taillee.glb](r8-s24-pierre-taillee.glb), [r8-s25-bois-chauffage.glb](r8-s25-bois-chauffage.glb), [r8-s26-poutre.glb](r8-s26-poutre.glb) et [r8-s27-planche.glb](r8-s27-planche.glb) — bûche, pierre, bois de chauffage, poutre et planche de l’auteur, sources des pièces de `r8-s10-reserves.glb` ;
 - [r8-s11-cadre-peaux.glb](r8-s11-cadre-peaux.glb) et [r8-s22-cadre-peaux-vide.glb](r8-s22-cadre-peaux-vide.glb) — cadre à peaux de l’auteur, plein ou vide selon les peaux brutes du camp ;
@@ -39,12 +41,12 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-v10-champignons.glb](r8-v10-champignons.glb) — rond de champignons ;
 - [r8-v11-carotte-sauvage.glb](r8-v11-carotte-sauvage.glb) — touffe de carottes sauvages ;
 - [r8-v12-arbre-hiver.glb](r8-v12-arbre-hiver.glb) — feuillu d’hiver ;
-- [r8-v13-nid.glb](r8-v13-nid.glb) et [r8-v14-nid-vide.glb](r8-v14-nid-vide.glb) — nid, plein et vide, assemblages provisoires de `scripts/build-nest-models.py` ;
+- [r8-v13-nid.glb](r8-v13-nid.glb) et [r8-v14-nid-vide.glb](r8-v14-nid-vide.glb) — nid de l’auteur, plein et vide ; `scripts/build-nest-models.py` pose les œufs ;
 - [r8-o5-hache-pierre.glb](r8-o5-hache-pierre.glb), [r8-o6-pic.glb](r8-o6-pic.glb), [r8-o7-maillet.glb](r8-o7-maillet.glb), [r8-o8-arc.glb](r8-o8-arc.glb), [r8-o9-panier.glb](r8-o9-panier.glb), [r8-o10-jarre-eau.glb](r8-o10-jarre-eau.glb) — hache, pic, maillet, arc, panier et jarre d’eau de l’auteur, tenus en main ;
 - [tenue-peau-f-adulte.glb](tenue-peau-f-adulte.glb) — tenue d’hiver de la femme adulte, de l’auteur, recalée sur les os du corps par `scripts/fit-author-outfit.py` ;
 - les cinq autres `tenue-peau-*.glb` — formes provisoires taillées dans le corps par `scripts/build-hide-outfits.py`. Elles reprennent ses os et ses poids ;
-- [animal-lievre.glb](animal-lievre.glb), [animal-canard.glb](animal-canard.glb), [animal-biche.glb](animal-biche.glb), [animal-sanglier.glb](animal-sanglier.glb) — bêtes animées de l’auteur, préparées par `scripts/prepare-author-models.py` ;
-- [animal-mouton.glb](animal-mouton.glb), [animal-loup.glb](animal-loup.glb), [animal-poisson.glb](animal-poisson.glb), [animal-poule.glb](animal-poule.glb), [animal-aurochs.glb](animal-aurochs.glb), [animal-vache.glb](animal-vache.glb), [animal-chien.glb](animal-chien.glb), [animal-chat.glb](animal-chat.glb), [animal-cheval.glb](animal-cheval.glb), [animal-chevre.glb](animal-chevre.glb) — bêtes animées de l’auteur, prêtes mais **hors scène**. Clips `Marche`, `Mange`, `Court`, `Dort` ; `Nage`, `Mange`, `Nage vite`, `Dort` pour le poisson.
+- [animal-lievre.glb](animal-lievre.glb), [animal-canard.glb](animal-canard.glb), [animal-cane.glb](animal-cane.glb), [animal-biche.glb](animal-biche.glb), [animal-sanglier.glb](animal-sanglier.glb), [animal-truite.glb](animal-truite.glb) — bêtes animées de l’auteur, préparées par `scripts/prepare-author-models.py` ;
+- [animal-faon.glb](animal-faon.glb), [animal-chiot.glb](animal-chiot.glb), [animal-mouton.glb](animal-mouton.glb), [animal-loup.glb](animal-loup.glb), [animal-poisson.glb](animal-poisson.glb), [animal-poule.glb](animal-poule.glb), [animal-aurochs.glb](animal-aurochs.glb), [animal-vache.glb](animal-vache.glb), [animal-chien.glb](animal-chien.glb), [animal-chat.glb](animal-chat.glb), [animal-cheval.glb](animal-cheval.glb), [animal-chevre.glb](animal-chevre.glb) — bêtes animées de l’auteur, prêtes mais **hors scène**. Clips `Marche`, `Mange`, `Court`, `Dort` ; `Nage`, `Mange`, `Nage vite`, `Dort` pour le poisson.
 
 Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et garde la texture. Les huttes s’enfoncent de 8 cm. Les originaux 2048 restent ici. Copies runtime : `public/models/`, textures WebP en paliers 1024 / 512, [../optimisation.md](../optimisation.md). La flamme et la fumée du foyer brûlent en particules, hors mesh.
 

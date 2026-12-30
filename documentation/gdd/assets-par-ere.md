@@ -26,7 +26,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 
 | Ère | Lignes | Existe | Partiel | À faire | Pièces à faire ou à finir | Sans référence 2D |
 | --- | ------ | ------ | ------- | ------- | -------------------------- | ----------------- |
-| Néolithique | 36 | 12 | 19 | 5 | 76 | 0 |
+| Néolithique | 36 | 14 | 18 | 4 | 67 | 0 |
 | Village agricole | 37 | 0 | 3 | 34 | 93 | 29 |
 | Âge des métaux | 21 | 0 | 1 | 20 | 48 | 17 |
 | Âge du fer | 17 | 0 | 1 | 16 | 43 | 12 |
@@ -40,7 +40,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 | Voie : plasma | 7 | 0 | 0 | 7 | 13 | 6 |
 | Voie : atome | 7 | 0 | 0 | 7 | 13 | 6 |
 | Ruines | 7 | 0 | 0 | 7 | 16 | 0 |
-| **Total** | **241** | **12** | **26** | **203** | **569** | **160** |
+| **Total** | **241** | **14** | **25** | **202** | **560** | **160** |
 
 Les nombres de pièces sont des estimations. Une partie ne montre qu’une voie sur quatre.
 
@@ -67,7 +67,7 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-01` | Foyer de pierres | Feu | Bâtiment | 1 | Flammes, fumée | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
 | `N-02` | Hache de pierre, pic, maillet | Hache de pierre | Objet | 3 | En main | [`ref-hache-pierre`](references-assets/ref-hache-pierre.jpg), [`ref-pic`](references-assets/ref-pic.jpg), [`ref-maillet`](references-assets/ref-maillet.jpg) | 1 | **Existe** |
 | `N-03` | Arc et flèches | Chasse à l’arc | Objet | 1 | En main | [`ref-arc`](references-assets/ref-arc.jpg) | 1 | **Existe** |
-| `N-04` | Panier et réserve de nourriture | Cueillette | Objet | 4 | En main | [`ref-panier`](references-assets/ref-panier.jpg), [`ref-baies`](references-assets/ref-baies.jpg), [`ref-viande`](references-assets/ref-viande.jpg), [`ref-nourriture-sechee`](references-assets/ref-nourriture-sechee.jpg) | 1 | **Partiel** |
+| `N-04` | Panier et réserve de nourriture | Cueillette | Objet | 4 | En main | [`ref-panier`](references-assets/ref-panier.jpg), [`ref-baies`](references-assets/ref-baies.jpg), [`ref-viande`](references-assets/ref-viande.jpg), [`ref-nourriture-sechee`](references-assets/ref-nourriture-sechee.jpg) | 1 | **Existe** |
 | `N-05` | Jarres d’eau | Eau portée, Poterie à la main | Objet | 1 | En main | [`ref-jarre-eau`](references-assets/ref-jarre-eau.jpg) | 1 | **Existe** |
 | `N-06` | Puits du camp | Eau portée | Bâtiment | 1 | — | [`ref-puits-camp`](references-assets/ref-puits-camp.jpg) | 1 | **Existe** |
 | `N-07` | Hutte familiale | Hutte | Bâtiment | 3 | — | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Partiel** |
@@ -85,7 +85,7 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-19` | Tenues de peau, été et hiver | Peaux | Habitant | 12 | Suit le corps | [`ref-tenue-peau-ete-femme`](references-assets/ref-tenue-peau-ete-femme.jpg), [`ref-tenue-peau-ete-homme`](references-assets/ref-tenue-peau-ete-homme.jpg), [`ref-tenue-peau-hiver-femme`](references-assets/ref-tenue-peau-hiver-femme.jpg), [`ref-tenue-peau-hiver-homme`](references-assets/ref-tenue-peau-hiver-homme.jpg), [`ref-tenue-peau-enfant`](references-assets/ref-tenue-peau-enfant.jpg) à adapter | 1 | **Partiel** |
 | `N-20` | Poste de pêche sur la berge | Pêche | Bâtiment | 1 | — | [`ref-poste-peche`](references-assets/ref-poste-peche.jpg) | 1 | **Existe** |
 | `N-21` | Hameçon, ligne et nasse | Pêche | Objet | 3 | En main | [`ref-hamecon-ligne`](references-assets/ref-hamecon-ligne.jpg), [`ref-canne-peche`](references-assets/ref-canne-peche.jpg), [`ref-nasse`](references-assets/ref-nasse.jpg) | 1 | **Partiel** |
-| `N-22` | Poisson, vivant et pêché | Pêche | Animal | 2 | Nage | [`ref-truite`](references-assets/ref-truite.jpg) | 1 | **Partiel** |
+| `N-22` | Poisson, vivant et pêché | Pêche | Animal | 2 | Nage | [`ref-truite`](references-assets/ref-truite.jpg) | 1 | **Existe** |
 | `N-23` | Loup | Chien, menace | Animal | 2 | Marche, course, attaque | [`ref-loup`](references-assets/ref-loup.jpg) | 2 | **Partiel** |
 | `N-24` | Chien et chiots | Chien | Animal | 2 | Marche, course, garde | [`ref-chien`](references-assets/ref-chien.jpg), [`ref-chiot`](references-assets/ref-chiot.jpg) | 2 | **Partiel** |
 | `N-25` | Couche du chien | Chien | Objet | 1 | — | [`ref-couche-chien`](references-assets/ref-couche-chien.jpg) | 3 | **Partiel** |
@@ -98,7 +98,7 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-32` | Grande hutte commune | Trace de la crise | Bâtiment | 1 | — | [`ref-grande-hutte`](references-assets/ref-grande-hutte.jpg) | 2 | **Partiel** |
 | `N-33` | Pêcher, gratter une peau, coudre | Peaux, Pêche | Geste | 3 | — | — | 1 | **Partiel** |
 | `N-34` | Approcher, nourrir et dresser une bête | Chien | Geste | 3 | — | — | 2 | **À faire** |
-| `N-35` | Canard femelle et faon | Vie de la vallée | Animal | 2 | Marche, fuite | [`ref-canard-femelle`](references-assets/ref-canard-femelle.jpg), [`ref-biche`](references-assets/ref-biche.jpg) pour le faon | 3 | **À faire** |
+| `N-35` | Canard femelle et faon | Vie de la vallée | Animal | 2 | Marche, fuite | [`ref-canard-femelle`](references-assets/ref-canard-femelle.jpg), [`ref-biche`](references-assets/ref-biche.jpg) pour le faon | 3 | **Partiel** |
 | `N-36` | Bois de chauffage, poutre et planche grossières | Feu, chantiers | Objet | 3 | Pièce par pièce | [`ref-bois-chauffage`](references-assets/ref-bois-chauffage.jpg), [`ref-poutre`](references-assets/ref-poutre.jpg), [`ref-planche`](references-assets/ref-planche.jpg) | 2 | **Existe** |
 
 ## 2. Village agricole

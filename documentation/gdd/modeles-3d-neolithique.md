@@ -1,6 +1,6 @@
 # Passage en 3D — néolithique
 
-**Statut :** les quinze modèles manquants sont reçus, des formes provisoires restent à remplacer  
+**Statut :** tous les modèles dont l’image est prête sont reçus, il reste cinq tenues  
 **Date :** 30 déc. 2026  
 **Images de départ :** [references-assets/](references-assets/README.md#néolithique)  
 **Liste de production :** [assets-par-ere.md](assets-par-ere.md#1-néolithique)
@@ -86,28 +86,31 @@ Dans cet ordre. On peut s’arrêter après chaque lot. Les triangles sont des c
 
 **Une seule ressource, décision de l’auteur :** le bois reste le bois. Près du feu, un morceau fendu pour trois bois du camp, douze au plus ; plus rien quand le bois manque. Un chantier qui demande du bois commence avec trois poutres et trois planches, qui partent à mesure qu’il avance. Rien ne change dans l’équilibrage. Les planches ne deviennent une ressource qu’au Moyen Âge.
 
+**Fin du lot 8, nid et puits, reçus le 30 déc. 2026 :** huit modèles, fidèles. Les six pièces de réserve partagent le fichier des autres, 687 Ko en tout, truite comprise.
+
+| Modèle | Triangles | Taille en jeu | État |
+| --- | --- | --- | --- |
+| Grappe de baies | 788 | 0,18 m | **En jeu**. Une feuille arrivait déchirée : son bout flottant est retiré |
+| Cuissot | 718 | 0,34 m | **En jeu**, debout dans le panier, os en haut |
+| Viande séchée | 996 | 0,30 m | **En jeu**, botte debout dans le panier |
+| Peau brute, peau grattée | 496 et 480 | 0,45 m | **En jeu**, aplaties à 8 cm : la pile monte peau par peau |
+| Tenue pliée | 927 | 0,44 m | **En jeu**, aplatie de même, col de fourrure en relief |
+| Nid | 2 495 | 0,60 m | **En jeu**, vide ou plein. Les trois œufs sont ajoutés par script |
+| Puits du camp | 5 407 | 2,30 m | **En jeu**, 537 Ko. Livré sans fond : une nappe d’eau est ajoutée. Le puits à manivelle quitte le jeu, sa source reste pour une ère plus tardive |
+
+**Lots 10 et 11, reçus le 30 déc. 2026 :** quatre bêtes animées, fidèles, squelettes sains dans tous les clips.
+
+| Modèle | Triangles | Poids en jeu | État |
+| --- | --- | --- | --- |
+| Biche adulte | 3 396 | 425 Ko | **En jeu**, à la place du faon qui servait de biche. 1,55 m aux oreilles, foulées remesurées |
+| Faon | 4 106 | 645 Ko | Prêt, hors scène. C’est l’ancienne biche, `animal-faon.glb` |
+| Cane | 2 453 | 288 Ko | **En jeu**, une pour deux mâles. Même corps et mêmes gestes que le canard |
+| Truite | 796 | 223 Ko | **En jeu**, huit dans la rivière, et dans le panier de poisson. Clips `Saut` et `Mort` pas encore employés |
+| Chiot | 2 504 | 398 Ko | Prêt. Attend le chien |
+
 ## Formes provisoires à remplacer
 
-Ces modèles sont en jeu, mais fabriqués par script. Du plus utile au moins visible.
-
-### À passer dans Meshy, image prête
-
-| Lot | N° | Image | Fichier à rendre | Triangles | À surveiller |
-| --- | -- | ----- | ---------------- | --------- | ------------ |
-| 8. Réserves | `N-04` | [`ref-baies`](references-assets/ref-baies.jpg) | `Baies.glb` | 800 | Baies collées entre elles |
-| 8. Réserves | `N-04` | [`ref-viande`](references-assets/ref-viande.jpg) | `Viande.glb` | 800 | — |
-| 8. Réserves | `N-04` | [`ref-nourriture-sechee`](references-assets/ref-nourriture-sechee.jpg) | `Nourriture-sechee.glb` | 1 000 | Lanières collées entre elles |
-| 8. Réserves | `N-17` | [`ref-peau-brute`](references-assets/ref-peau-brute.jpg) | `Peau-brute.glb` | 500 | Poils dans la texture. Aplatie ensuite par script |
-| 8. Réserves | `N-17` | [`ref-peau-grattee`](references-assets/ref-peau-grattee.jpg) | `Peau-grattee.glb` | 500 | Aplatie ensuite par script |
-| 8. Réserves | `N-17` | [`ref-tenue-pliee`](references-assets/ref-tenue-pliee.jpg) | `Tenue-pliee.glb` | 1 000 | Aplatie ensuite par script |
-| 9. Nid | — | [`ref-nid`](references-assets/ref-nid.jpg) | `Nid.glb` | 3 000 | Creux ouvert. Brindilles soudées au nid : aucune ne flotte. Les œufs s’ajoutent par script |
-| 10. Puits et truite | `N-06` | [`ref-puits-camp`](references-assets/ref-puits-camp.jpg) | `Puits-camp.glb` | 6 000 | Margelle creuse, poteaux séparés. Remplace le puits à manivelle |
-| 10. Puits et truite | `N-22` | [`ref-truite`](references-assets/ref-truite.jpg) | `Truite.glb` | 800 | Nageoires un peu épaisses. Poisson pêché des réserves |
-| 11. Animaux | `N-11` | [`ref-biche-adulte`](references-assets/ref-biche-adulte.jpg) | `Biche-adulte.glb` | 4 000 | Animée comme la biche actuelle : `Marche`, `Mange`, `Court`, `Dort` |
-| 11. Animaux | `N-35` | [`ref-canard-femelle`](references-assets/ref-canard-femelle.jpg) | `Canard-femelle.glb` | 3 000 | Mêmes animations que le mâle |
-| 11. Animaux | `N-24` | [`ref-chiot`](references-assets/ref-chiot.jpg) | `Chiot.glb` | 3 000 | Mêmes animations que le chien. Sert avec le système du chien |
-
-Les pièces des réserves se répètent par dizaines : c’est là que les triangles comptent le plus. L’essai de tenue est réussi : les cinq autres corps peuvent suivre, livrés comme celui de la femme, vêtements détachés et liés au squelette.
+Il reste les tenues, ci-dessous. L’œuf, dans le nid et les paniers, reste fait par script : une forme lisse d’une seule couleur suffit. L’essai de tenue est réussi : les cinq autres corps peuvent suivre, livrés comme celui de la femme, vêtements détachés et liés au squelette.
 
 ### En attente d’une image
 
