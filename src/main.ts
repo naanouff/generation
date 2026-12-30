@@ -35,7 +35,6 @@ import {
 } from './mocup/mockupSettings';
 import { paintVersion } from './version';
 import { WEBGPU_MISSING_MESSAGE, isWebGpuAvailable } from './webgpu';
-import './style.css';
 
 const emptyLoader: IModelLoaderService = {
   async load() {

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import valleyIdleGraph from '../public/graphs/ValleyIdleGraph.json';
 import valleyLitGraph from '../public/graphs/ValleyLitGraph.json';
@@ -31,6 +32,13 @@ describe('valley lit graph', () => {
       const resource = valleyLitGraph.resources.find((item) => item.name === name);
       expect([resource?.width, resource?.height]).toEqual([0.5, 0.5]);
     }
+  });
+
+  it('fades the firelight with distance in the fog, instead of tinting the whole valley', () => {
+    const fog = readFileSync('public/shaders/post-processing/valley_fog_light.frag.wgsl', 'utf8');
+
+    expect(fog).toMatch(/if \(lightType == 1u\) \{\s*falloff = pointFalloff\(/);
+    expect(fog).toMatch(/lit \+= .*\* falloff \* shadow;/);
   });
 
   it('draws the ground after the grass that hides it', () => {

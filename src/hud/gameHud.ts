@@ -90,7 +90,7 @@ export function mountGameHud(
   paintIcons(root);
   let lastPeople = '';
   let lastBuild = '';
-  let lastSeason: HudView['season'] | null = null;
+  let lastSeason: string | null = null;
   let lastDilemma = '';
   let lastInspect = '';
   let lastInspectBody = '';
@@ -134,8 +134,9 @@ export function mountGameHud(
   return {
     sync(colony, selection = null, draft = null, draftAnchor = null) {
       const view = selectHudView(colony);
-      if (view.season !== lastSeason) {
-        lastSeason = view.season;
+      // Le libellé porte aussi l’année : la même saison peut revenir un an plus tôt, dans une partie neuve.
+      if (view.seasonLabel !== lastSeason) {
+        lastSeason = view.seasonLabel;
         seasonLabel.textContent = view.seasonLabel;
         season.querySelector('svg, i')?.replaceWith(iconNode(SEASON_ICONS[view.season]));
         paintIcons(season);

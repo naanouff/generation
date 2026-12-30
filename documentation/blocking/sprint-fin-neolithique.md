@@ -149,6 +149,18 @@ Contrôlé dans le jeu : pêcheurs, tenues, atelier, entrepôt, eau en rouge.
 
 **Propositions**, à juger en jouant : la force des deux flous et les distances 6 et 13 m.
 
+### Quatrième passe
+
+**Nuit dans la hutte.** À minuit, qui a une place dans une hutte y dort, où qu’il soit resté. Avant minuit, il rentre à pied comme avant. La règle du jeu le tenait déjà au chaud ; l’image la rejoint. Une partie rouverte après minuit suit la même règle : elle posait tout le monde dehors.
+
+Le blocage vu par l’auteur, deux bûcherons immobiles près de leur arbre à 01:10, n’a pas été reproduit en 41 soirées de jeu à la vitesse la plus rapide. Sa cause reste inconnue. S’il revient, il se verra entre 19 h et minuit.
+
+**Nuit de brume.** La lueur du feu ne faiblissait pas avec la distance : toute la vallée virait à l’orange. Elle s’arrête maintenant à 14 m du foyer.
+
+**Écran d’accueil.** Ses styles arrivaient avec le code du jeu. Ils se chargent maintenant avant tout affichage. Leur préparation lisait tout le dépôt, modèles 3D compris : environ 30 secondes au premier lancement de `pnpm dev`, 3 désormais.
+
+**Partie neuve.** Commencée après une autre, elle pouvait garder à l’écran l’année de la précédente.
+
 ## `NEO-2` Graines et terre défrichée
 
 **Figé.** Les céréales n’ont pas d’ancêtre sauvage dans la vallée. Des gens de passage apportent les premières graines. Leur venue est certaine ; les accueillir reste un choix. Défricher demande la Pierre polie.

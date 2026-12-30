@@ -1,5 +1,7 @@
-@import "tailwindcss";
+/* Sans cela, Tailwind lit tout le dépôt, modèles 3D compris : dix secondes et plus avant le premier style. */
+@import "tailwindcss" source(none);
 @source "../index.html";
+@source "./**/*.ts";
 
 @theme {
   --color-parchment: #f4e2b8;

@@ -2843,6 +2843,14 @@ Les pastilles des habitants passent sous tous les panneaux.
 
 Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#troisième-passe).
 
+## 2026-12-30 — Nuit dans la hutte, brume et écran d’accueil
+
+Remarques de l’auteur en jouant. À minuit, qui a une place dans une hutte y dort, même s’il s’est attardé au travail. Une partie rouverte en pleine nuit ne pose plus personne dehors. Le blocage d’origine n’a pas été reproduit : la règle le couvre, sa cause reste à trouver.
+
+La brume de nuit ne vire plus à l’orange. L’écran d’accueil a ses couleurs dès l’ouverture.
+
+Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#quatrième-passe).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines et la terre défrichée sont livrées, les tenues se voient, le champ et le grenier suivent. La vallée s’ouvre avec `pnpm dev`.
