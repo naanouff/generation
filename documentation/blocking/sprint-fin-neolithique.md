@@ -92,7 +92,7 @@ L’auteur a joué jusqu’au jour 155, en l’an 7, à 12 habitants. Son journa
 **Ses remarques.**
 
 - **Entrepôt** : trois panneaux flottaient et le mur du fond était ouvert. Le modèle est refermé.
-- **Atelier de couture** : la Couture a son ouvrage. D’abord bâti pour 10 bois et 3 journées, il est désormais offert par le savoir Peaux.
+- **Atelier de couture** : la Couture a son ouvrage. Il se bâtit pour 10 bois et 3 journées, une fois le savoir Peaux acquis. Ce savoir offre le cadre à peaux, pas l’atelier.
 - **Pêche** : une canne avec sa ligne et son bouchon, et un geste. On attend, on ferre, on repose. Les pêcheurs se rangent le long de la rive.
 - **Tenues** : qui a une tenue de peau la porte à l’écran, enfants compris.
 

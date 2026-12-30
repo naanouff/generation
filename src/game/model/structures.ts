@@ -162,11 +162,11 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
   sewing_shelter: {
     kind: 'sewing_shelter',
     constructible: {
-      cost: {},
-      buildPoints: 0,
+      cost: { wood: BALANCE.sewingShelterWood },
+      buildPoints: BALANCE.sewingShelterPoints,
       maxCount: 1,
       footprintRadius: 1.4,
-      gift: { from: 'hides', near: { x: 0, z: -7.5 } },
+      knowledge: 'hides',
     },
     workshop: {
       job: 'sewing',

@@ -49,16 +49,15 @@ export type HudBuildingView = {
   lacksWood: boolean;
   lacksStone: boolean;
   /** Ce qui empêche de poser l’ouvrage maintenant. */
-  obstacle: 'built' | 'cost' | 'knowledge' | null;
-  /** Le savoir qu’il demande, par son nom. */
-  knowledge: string | null;
+  obstacle: 'built' | 'cost' | null;
 };
 
 export type HudKnowledgeView = {
   id: KnowledgeId;
   name: string;
   icon: string;
-  gain: string;
+  /** Ce qu’il apporte, ou null tant qu’il est fermé : la surprise attend son ouverture. */
+  gain: string | null;
   how: string;
   earned: string;
   /** Le jour où il s’est ouvert, ou null. */
@@ -143,9 +142,10 @@ export function selectHudView(colony: Colony): HudView {
       feltTempC: feltTempC(colony, person),
       clothed: isClothed(person),
     })),
+    // Un ouvrage au savoir encore fermé n’est pas montré : le découvrir fait partie de la récompense.
     buildings: Object.values(STRUCTURE_DEFS)
       .filter(isConstructibleArchetype)
-      .filter(({ constructible }) => !constructible.gift)
+      .filter(({ constructible: { gift, knowledge } }) => !gift && (!knowledge || knows(colony, knowledge)))
       .map((def) => buildingView(colony, def, stocks)),
     activeDilemma: dilemma
       ? {
@@ -162,6 +162,7 @@ export function selectHudView(colony: Colony): HudView {
     knowledge: Object.values(KNOWLEDGE_DEFS).map(({ id, needs }) => ({
       id,
       ...KNOWLEDGE_LABELS[id],
+      gain: knows(colony, id) ? KNOWLEDGE_LABELS[id].gain : null,
       openedOn: colony.knowledge.opened[id] ?? null,
       steps: (Object.entries(needs) as Array<[Craft, number]>).map(([craft, needed]) => ({
         label: CRAFT_LABELS[craft],
@@ -187,14 +188,12 @@ function milestoneView(colony: Colony): HudMilestoneView {
 }
 
 function buildingView(colony: Colony, def: ConstructibleArchetype, stocks: Stocks): HudBuildingView {
-  const { cost, buildPoints, knowledge } = def.constructible;
+  const { cost, buildPoints } = def.constructible;
   const woodCost = cost.wood ?? 0;
   const stoneCost = cost.stone ?? 0;
   const lacksWood = stocks.wood < woodCost;
   const lacksStone = stocks.stone < stoneCost;
-  let obstacle: HudBuildingView['obstacle'] = null;
-  if (knowledge && !knows(colony, knowledge)) obstacle = 'knowledge';
-  else if (!canStartConstruction(colony, def.kind)) obstacle = lacksWood || lacksStone ? 'cost' : 'built';
+  const shortage = lacksWood || lacksStone ? 'cost' : 'built';
   return {
     kind: def.kind,
     category: buildCategoryOf(def),
@@ -203,8 +202,7 @@ function buildingView(colony: Colony, def: ConstructibleArchetype, stocks: Stock
     points: buildPoints,
     lacksWood,
     lacksStone,
-    obstacle,
-    knowledge: knowledge ? KNOWLEDGE_LABELS[knowledge].name : null,
+    obstacle: canStartConstruction(colony, def.kind) ? null : shortage,
   };
 }
 

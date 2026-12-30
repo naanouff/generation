@@ -66,9 +66,27 @@ describe('hud view projection', () => {
     const well = selectHudView(colony).buildings.find((building) => building.kind === 'well')!;
     expect([well.lacksWood, well.lacksStone]).toEqual([false, true]);
     expect(buildTip(well)).toContain('réserves insuffisantes');
-    const land = selectHudView(colony).buildings.find((building) => building.kind === 'cleared_land')!;
-    expect(land.obstacle).toBe('knowledge');
-    expect(buildTip(land)).toContain('demande le savoir Pierre polie');
+  });
+
+  it('tells what a knowledge brings only once it is open', () => {
+    const colony = createSettledColony(5);
+    const hidesOf = (known: typeof colony) => selectHudView(known).knowledge.find(({ id }) => id === 'hides')!;
+    expect(hidesOf(colony).gain).toBeNull();
+    expect(hidesOf(colony).how).toContain('Chasse');
+    expect(hidesOf(colony).steps.length).toBeGreaterThan(0);
+    const opened = { ...colony.knowledge.opened, hides: 1 };
+    expect(hidesOf({ ...colony, knowledge: { ...colony.knowledge, opened } }).gain).toContain('atelier de couture');
+  });
+
+  it.each([
+    ['sewing_shelter', 'hides'],
+    ['cleared_land', 'polishedStone'],
+  ] as const)('keeps %s a surprise until its knowledge opens', (kind, knowledge) => {
+    const colony = createSettledColony(5);
+    const offered = (known: typeof colony) => selectHudView(known).buildings.map((building) => building.kind);
+    expect(offered(colony)).not.toContain(kind);
+    const opened = { ...colony.knowledge.opened, [knowledge]: 1 };
+    expect(offered({ ...colony, knowledge: { ...colony.knowledge, opened } })).toContain(kind);
   });
 
   it('shows the dryer job after the dryer exists, and a generic dilemma with choices when an event is announced', () => {

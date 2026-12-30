@@ -8,7 +8,6 @@ import { setTip } from './tooltip';
 const OBSTACLE_LABELS: Record<NonNullable<HudBuildingView['obstacle']>, string> = {
   built: 'déjà en place',
   cost: 'réserves insuffisantes',
-  knowledge: 'demande un savoir',
 };
 
 /** La barre du bas : un groupe d’icônes par catégorie d’ouvrage. */
@@ -19,7 +18,7 @@ export function paintBuildBar(
   onBuildDraft: (kind: string) => void,
   onCancelDraft: () => void
 ): void {
-  const groups = BUILD_CATEGORIES.map(({ id, label }) => {
+  const groups = BUILD_CATEGORIES.filter(({ id }) => buildings.some(({ category }) => category === id)).map(({ id, label }) => {
     const group = document.createElement('section');
     group.className = 'hud-build-group';
     group.setAttribute('aria-label', label);
@@ -51,7 +50,6 @@ export function buildTip(building: HudBuildingView): string {
   if (building.stoneCost > 0) cost.push(`${building.stoneCost} pierre`);
   if (cost.length === 0) cost.push('sans matière');
   const tip = `${structureLabel(building.kind).name} · ${cost.join(' · ')} · ${building.points} points de travail`;
-  if (building.obstacle === 'knowledge') return `${tip} · demande le savoir ${building.knowledge}`;
   return building.obstacle ? `${tip} · ${OBSTACLE_LABELS[building.obstacle]}` : tip;
 }
 

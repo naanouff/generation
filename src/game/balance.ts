@@ -159,6 +159,8 @@ export const BALANCE = {
   fishingBones: 8,
   fishingBankDays: 6,
   hidePileCapacity: 30,
+  sewingShelterWood: 10,
+  sewingShelterPoints: 3,
   hidesScrapedPerDay: 3,
   hidesPerOutfit: 3,
   outfitsSewnPerDay: 0.5,

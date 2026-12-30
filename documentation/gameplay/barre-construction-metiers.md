@@ -7,11 +7,13 @@ La barre du bas range les ouvrages par catégorie, chacun avec son icône et son
 | Catégorie | Ouvrages |
 | --- | --- |
 | Logements | Feu de camp, hutte |
-| Ateliers | Séchoir, puits |
+| Ateliers | Séchoir, puits, atelier de couture avec le savoir Peaux |
 | Stockages | Entrepôt |
+| Terres | Terre défrichée avec le savoir Pierre polie |
 
 - La catégorie vient des contrats de l’ouvrage ([`buildCategories.ts`](../../src/gameView/buildCategories.ts)) : un nouvel ouvrage se range seul.
 - Le puits stocke aussi de l’eau, mais on y travaille : c’est un atelier.
+- Un ouvrage qui demande un savoir reste caché jusqu’à ce savoir, pour garder la surprise. Une catégorie vide ne s’affiche pas.
 - La ressource qui manque s’affiche en rouge. L’infobulle dit pourquoi un ouvrage est grisé.
 
 ## Métiers

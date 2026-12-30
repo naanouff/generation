@@ -66,7 +66,7 @@ function knowledgeRow({ name, icon, gain, how, earned, openedOn, steps }: HudKno
     <div class="flex items-center gap-1.5 font-medium">${iconMarkup(icon)}<span class="flex-1">${name}</span>${openedOn === null ? '' : iconMarkup('check')}</div>
     <p class="m-0 mt-0.5 text-ink/75">${openedOn === null ? how : `${earned}. Acquis au jour ${openedOn}.`}</p>
     ${openedOn === null ? progress : ''}
-    <p class="m-0 mt-1">${gain}</p>
+    ${gain === null ? '' : `<p class="m-0 mt-1">${gain}</p>`}
   `;
   return row;
 }

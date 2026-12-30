@@ -14,8 +14,8 @@ describe('rise of a given workshop', () => {
     expect(reveal.share('hide_frame:0', 'hide_frame', 100)).toBe(1);
     reveal.settle();
     expect(reveal.share('hide_frame:0', 'hide_frame', 200)).toBe(1);
-    expect(reveal.share('sewing_shelter:0', 'sewing_shelter', 200)).toBe(0);
-    expect(reveal.share('sewing_shelter:0', 'sewing_shelter', 2000)).toBe(1);
+    expect(reveal.share('polisher:0', 'polisher', 200)).toBe(0);
+    expect(reveal.share('polisher:0', 'polisher', 2000)).toBe(1);
   });
 
   it('leaves alone what the camp builds itself', () => {
