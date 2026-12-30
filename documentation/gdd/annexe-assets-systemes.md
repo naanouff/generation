@@ -23,14 +23,14 @@ Ce que le jeu entier demande, du camp à la Lune, et ce que la maquette contient
 
 | Partie | Existe | Partiel | À faire |
 | ------ | ------ | ------- | ------- |
-| Systèmes | 25 | 10 | 33 |
+| Systèmes | 25 | 11 | 32 |
 | Assets communs | 14 | 7 | 24 |
-| Bâtiments et ouvrages | 6 | 3 | 51 |
+| Bâtiments et ouvrages | 6 | 4 | 50 |
 | Quatre voies | 0 | 0 | 4 |
 | Ressources | 1 | 1 | 8 |
 | Interface | 8 | 1 | 12 |
 | Son | 0 | 0 | 8 |
-| **Total** | **54** | **22** | **140** |
+| **Total** | **54** | **24** | **138** |
 
 Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. Ce tableau dit la couverture, pas la charge de travail.
 
@@ -89,7 +89,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Chaînes de production | Transformer en plusieurs étapes | **Existe** | Séchage en une étape, peaux en deux : grattage puis couture |
 | Stockage | Capacité par type de bâtiment | **Existe** | Réserves de départ, puits et entrepôt primitif |
 | Agriculture | Semis, moisson, jachère, rendement, potager | **À faire** | — |
-| Pêche | Poisson, nasse, filet | **À faire** | — |
+| Pêche | Poisson, nasse, filet | **Partiel** | Un métier sur la berge, une prise par saison. Ni nasse ni filet |
 | Élevage | Troupeau, enclos, fourrage | **À faire** | — |
 | Domestication | Obtenir, garder, faire naître | **À faire** | — |
 | Énergie | Eau, charbon, vapeur, réseau | **À faire** | — |
@@ -227,7 +227,7 @@ La première colonne reprend les nœuds de l’[arbre](gdd.md#7-arbre-des-techno
 | Poterie à la main | Petites jarres | **Existe** | `r8-s10-reserves.glb` |
 | Pierre polie | Polissoir, hache polie | **À faire** | — |
 | Peaux | Cadre à peaux, tenues de peau | **Partiel** | `r8-s11-cadre-peaux.glb` et un tas de peaux, formes provisoires. Pas de tenue sur les corps |
-| Pêche | Poste de berge, nasse, poisson | **À faire** | — |
+| Pêche | Poste de berge, nasse, poisson | **Partiel** | Poisson pêché dans `r8-s10-reserves.glb`, forme provisoire |
 | Chien | Loup, chien, niche | **À faire** | — |
 | Champ et grenier | Champ labouré, grenier sur poteaux | **À faire** | Un entrepôt primitif existe, `r8-s8-entrepot.glb`, au menu |
 

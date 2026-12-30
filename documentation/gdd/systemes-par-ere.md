@@ -26,7 +26,7 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 | Ère | Lignes | Existe | Partiel | À faire | Moteurs restants | Extensions | Contenus | Gros |
 | --- | ------ | ------ | ------- | ------- | ---------------- | ---------- | -------- | ---- |
 | Socle commun | 24 | 12 | 5 | 7 | 10 | 2 | 0 | 3 |
-| Néolithique | 25 | 13 | 3 | 9 | 1 | 8 | 3 | 1 |
+| Néolithique | 25 | 14 | 3 | 8 | 1 | 7 | 3 | 1 |
 | Village agricole | 15 | 0 | 0 | 15 | 5 | 4 | 6 | 3 |
 | Âge des métaux | 13 | 0 | 0 | 13 | 2 | 5 | 6 | 1 |
 | Âge du fer | 10 | 0 | 0 | 10 | 2 | 2 | 6 | 1 |
@@ -39,7 +39,7 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 | Voie : pétrole | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : plasma | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : atome | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **157** | **25** | **9** | **123** | **34** | **40** | **58** | **18** |
+| **Total** | **157** | **26** | **9** | **122** | **34** | **39** | **58** | **18** |
 
 « Moteurs restants », « Extensions », « Contenus » et « Gros » ne comptent que ce qui n’existe pas encore.
 
@@ -155,7 +155,7 @@ La maquette joue déjà la survie. Restent la famille qui grandit, l’arbre, et
 | `SN-15` | Santé complète | Travail excessif, avarié, diversité, maladies nommées, soin | Toutes les crises de santé | Extension | `SN-02`, `SN-06` | Gros | 1 | **Partiel** |
 | `SN-16` | Vêtements | Une tenue par personne. La chaleur suit la matière | Peaux | Extension | `SN-05`, `SN-20` | Petit | 1 | **Partiel** |
 | `SN-17` | Défrichage | Couper et dessoucher pour ouvrir une terre | Pierre polie, Champ et grenier | Extension | `SN-04`, `SO-14` | Petit | 1 | **À faire** |
-| `SN-18` | Pêche | Un poste sur la berge, un poisson qui varie avec la saison et l’état de l’eau | Pêche | Extension | `SN-05`, `SO-14` | Moyen | 1 | **À faire** |
+| `SN-18` | Pêche | Un poste sur la berge, un poisson qui varie avec la saison et l’état de l’eau | Pêche | Extension | `SN-05`, `SO-14` | Moyen | 1 | **Existe** |
 | `SN-19` | Équilibre du gibier | Les bêtes naissent, partent ou disparaissent selon la chasse et la forêt | Vallée intacte, Élevage | Extension | `SN-05`, `SO-11` | Moyen | 2 | **À faire** |
 | `SN-20` | Recettes et chaînes | Une matière devient une autre, en plusieurs étapes et par plusieurs postes | Peaux, puis tous les ateliers | Extension | `SN-06`, `SN-09` | Moyen | 1 | **Existe** |
 | `SN-21` | Domestication | Obtenir, garder un hiver, faire naître. Chaque étape peut échouer | Chien | Extension | `SO-19`, `SN-05` | Moyen | 2 | **À faire** |

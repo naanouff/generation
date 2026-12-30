@@ -2742,6 +2742,24 @@ C’est ce qui permettra de tirer une vallée d’une graine (`SO-23`). Le lot 2
 
 Détail : [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md#description-de-la-vallée--ce-qui-est-livré).
 
+## 2026-12-30 — Le sprint du lot 3 est proposé
+
+« La fin du néolithique » (`NEO`), en six paliers : pêche, graines et terre défrichée, champ et grenier, tenues, santé, départs. Rien n’est codé.
+
+**Propositions**, à trancher par l’auteur : le grenier avant la santé, des graines contre un repas partagé, le plus fatigué qui se repose d’abord, des départs qui ne terminent jamais la partie.
+
+Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md).
+
+## 2026-12-30 — La pêche, premier palier du lot 3
+
+L’auteur retient les quatre choix du sprint : le grenier avant la santé, des graines contre un repas partagé, le plus fatigué qui se repose d’abord, des départs qui ne terminent jamais la partie.
+
+`NEO-1` : le savoir Pêche s’ouvre avec 8 os gardés et 6 journées à la berge. Il donne un métier et un sixième aliment, qui se gâte vite et se sèche. La barre du haut ne montre plus que les aliments et les peaux présents.
+
+**Propositions**, à juger en jouant : les seuils et la prise par saison.
+
+Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-1-pêche).
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, reste l’essai de foule. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, reste l’essai de foule. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche est livrée, les graines et la terre défrichée suivent. La vallée s’ouvre avec `pnpm dev`.
