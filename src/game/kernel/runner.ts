@@ -22,6 +22,7 @@ import { returnAnimals, stepHunting } from '../systems/hunting';
 import { announceDueEvents, applyEventChoice, openYear, pendingDilemma } from '../systems/events';
 import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../systems/needs';
 import { wearOutfits } from '../systems/clothing';
+import { giveWorkshops } from '../systems/gifts';
 import { openKnowledge } from '../systems/knowledge';
 import { announceMilestone } from '../systems/milestone';
 import { growVegetation } from '../systems/vegetation';
@@ -148,7 +149,7 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     'workshop',
     queue.emit
   );
-  next = openKnowledge(next, queue.emit);
+  next = giveWorkshops(openKnowledge(next, queue.emit), queue.emit);
   emitDeaths(colony, next, queue.emit);
   for (const site of colony.structures.filter((structure) => structure.state === 'site')) {
     const after = next.structures.find((structure) => structure.id === site.id);

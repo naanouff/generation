@@ -21,6 +21,8 @@ describe('atelier mockup settings', () => {
     expect(DEFAULT_MOCKUP_SETTINGS.grassWind).toBe(true);
     expect(DEFAULT_MOCKUP_SETTINGS.shadows).toBe(true);
     expect(DEFAULT_MOCKUP_SETTINGS.hbao).toBe(true);
+    expect(DEFAULT_MOCKUP_SETTINGS.depthOfField).toBe(true);
+    expect(DEFAULT_MOCKUP_SETTINGS.motionBlur).toBe(true);
     expect(DEFAULT_MOCKUP_SETTINGS.panelOpen).toBe(false);
     expect(DEFAULT_MOCKUP_SETTINGS.performanceVisible).toBe(true);
     expect(DEFAULT_MOCKUP_SETTINGS.navMeshVisible).toBe(false);

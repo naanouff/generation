@@ -19,6 +19,7 @@ const TOOL_BY_JOB: Record<string, ToolName> = {
   fishing: 'rod',
   water: 'jar',
   hunting: 'bow',
+  scraping: 'scraper',
 };
 
 export function toolFor(input: {
@@ -26,13 +27,16 @@ export function toolFor(input: {
   body: string;
   activity: string;
   visible: boolean;
+  /** Le camp sait polir la pierre : ses bûcherons ont la hache polie. */
+  polished?: boolean;
 }): InhabitantTool {
   if (!input.visible || !input.job) return null;
   if (input.body === 'corps-h-enfant' || input.body === 'corps-f-enfant') return null;
   if (input.activity === 'sleep' || input.activity === 'hidden' || input.activity === 'idle') {
     return null;
   }
-  return TOOL_BY_JOB[input.job] ?? null;
+  const tool = TOOL_BY_JOB[input.job] ?? null;
+  return tool === 'axe' && input.polished ? 'polishedAxe' : tool;
 }
 
 export function spawnInhabitantTools(
@@ -45,7 +49,7 @@ export function spawnInhabitantTools(
   const entities = {} as Record<ToolName, number>;
   for (const tool of TOOL_NAMES) {
     const grip = TOOL_GRIPS[tool];
-    const node = new SceneNode(`${name}-${tool}`, world, models.meshes[tool], models.material);
+    const node = new SceneNode(`${name}-${tool}`, world, models.meshes[tool], models.materials[tool]);
     scene.add(node);
     (grip.hand === 'left' ? hands.leftHand : hands.rightHand).add(node);
     const transform = world.getComponent(node.entityId, TransformComponent);

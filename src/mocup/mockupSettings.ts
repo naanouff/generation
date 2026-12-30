@@ -21,6 +21,8 @@ export type MockupSettings = {
   grassWind: boolean;
   shadows: boolean;
   hbao: boolean;
+  depthOfField: boolean;
+  motionBlur: boolean;
   panelOpen: boolean;
   performanceVisible: boolean;
   weather: WeatherMode;
@@ -42,6 +44,8 @@ export const DEFAULT_MOCKUP_SETTINGS: MockupSettings = {
   grassWind: true,
   shadows: true,
   hbao: true,
+  depthOfField: true,
+  motionBlur: true,
   panelOpen: false,
   performanceVisible: true,
   weather: 'clear',
@@ -75,6 +79,8 @@ export function clampMockupSettings(input: Partial<MockupSettings> | null | unde
     grassWind: asBoolean(source.grassWind, DEFAULT_MOCKUP_SETTINGS.grassWind),
     shadows: asBoolean(source.shadows, DEFAULT_MOCKUP_SETTINGS.shadows),
     hbao: asBoolean(source.hbao, DEFAULT_MOCKUP_SETTINGS.hbao),
+    depthOfField: asBoolean(source.depthOfField, DEFAULT_MOCKUP_SETTINGS.depthOfField),
+    motionBlur: asBoolean(source.motionBlur, DEFAULT_MOCKUP_SETTINGS.motionBlur),
     panelOpen: asBoolean(source.panelOpen, DEFAULT_MOCKUP_SETTINGS.panelOpen),
     performanceVisible: asBoolean(source.performanceVisible, DEFAULT_MOCKUP_SETTINGS.performanceVisible),
     weather: isWeatherMode(source.weather) ? source.weather : DEFAULT_MOCKUP_SETTINGS.weather,

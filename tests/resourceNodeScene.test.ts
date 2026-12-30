@@ -140,7 +140,10 @@ describe('resource node scene sync', () => {
     expect(mushrooms?.instanced.castShadow).toBe(false);
     expect(carrots?.instanced.instanceCount).toBe(6);
     expect(carrots?.instanced.castShadow).toBe(false);
-    expect(broadleaf?.instanced.instanceCount).toBe(countOf('broadleaf_tree'));
+    const young = handle.batches.get('/models/r8-v16-jeune-arbre.glb')!.instanced.instanceCount;
+    expect(young).toBe(colony.resourceNodes.filter((node) => node.kind === 'broadleaf_tree' && node.growth < 1).length);
+    expect(young).toBeGreaterThan(0);
+    expect(broadleaf?.instanced.instanceCount).toBe(countOf('broadleaf_tree') - young);
     expect(broadleaf?.instanced.castShadow).toBe(true);
   });
 
@@ -165,7 +168,8 @@ describe('resource node scene sync', () => {
     );
 
     runtime.writeBuffer.mockClear();
-    const tree = colony.resourceNodes.find((node) => node.kind === 'broadleaf_tree')!;
+    const adults = colony.resourceNodes.filter((node) => node.kind === 'broadleaf_tree' && node.growth >= 1);
+    const tree = adults[0]!;
     await syncResourceNodes(
       handle,
       runtime.scene,
@@ -195,7 +199,7 @@ describe('resource node scene sync', () => {
       }
     );
     expect(runtime.writeBuffer).toHaveBeenCalledTimes(1);
-    expect(handle.batches.get('/models/r8-v1-arbre.glb')?.instanced.instanceCount).toBe(countOf('broadleaf_tree') - 1);
+    expect(handle.batches.get('/models/r8-v1-arbre.glb')?.instanced.instanceCount).toBe(adults.length - 1);
 
     const bush = colony.resourceNodes.find((node) => node.kind === 'berry_bush')!;
     await syncResourceNodes(

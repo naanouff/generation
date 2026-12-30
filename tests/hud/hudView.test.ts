@@ -31,7 +31,7 @@ describe('hud view projection', () => {
     const kindsIn = (category: string) =>
       view.buildings.filter((building) => building.category === category).map((building) => building.kind);
     expect(kindsIn('housing')).toEqual(['campfire', 'hut']);
-    expect(kindsIn('workshop')).toEqual(['dryer', 'hide_frame', 'sewing_shelter', 'well']);
+    expect(kindsIn('workshop')).toEqual(['dryer', 'well']);
     expect(kindsIn('storage')).toEqual(['warehouse']);
     expect(view.freeWorkers).toBe(colony.people.filter((person) => person.age !== 'child').length - 1);
     expect(view.activeDilemma).toBeNull();
@@ -66,9 +66,9 @@ describe('hud view projection', () => {
     const well = selectHudView(colony).buildings.find((building) => building.kind === 'well')!;
     expect([well.lacksWood, well.lacksStone]).toEqual([false, true]);
     expect(buildTip(well)).toContain('réserves insuffisantes');
-    const frame = selectHudView(colony).buildings.find((building) => building.kind === 'hide_frame')!;
-    expect(frame.obstacle).toBe('knowledge');
-    expect(buildTip(frame)).toContain('demande le savoir Peaux');
+    const land = selectHudView(colony).buildings.find((building) => building.kind === 'cleared_land')!;
+    expect(land.obstacle).toBe('knowledge');
+    expect(buildTip(land)).toContain('demande le savoir Pierre polie');
   });
 
   it('shows the dryer job after the dryer exists, and a generic dilemma with choices when an event is announced', () => {

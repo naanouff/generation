@@ -82,6 +82,30 @@
       "usage": 22
     },
     {
+      "name": "softScene",
+      "format": "rgba16float",
+      "sizeType": "relative",
+      "width": 0.5,
+      "height": 0.5,
+      "usage": 22
+    },
+    {
+      "name": "lensColor",
+      "format": "rgba16float",
+      "sizeType": "relative",
+      "width": 1.0,
+      "height": 1.0,
+      "usage": 22
+    },
+    {
+      "name": "movedLdr",
+      "format": "rgba8unorm",
+      "sizeType": "relative",
+      "width": 1.0,
+      "height": 1.0,
+      "usage": 22
+    },
+    {
       "name": "hoverMask",
       "format": "rgba16float",
       "sizeType": "relative",
@@ -236,9 +260,33 @@
       "shaderPath": "/shaders/post-processing/valley_fog_apply.frag.wgsl"
     },
     {
+      "name": "04g_DepthBlur",
+      "type": "fullscreen",
+      "useFrameUniforms": true,
+      "inputs": ["sceneDepth", "sceneColor"],
+      "outputs": ["softScene"],
+      "outputFormat": "rgba16float",
+      "shaderPath": "/shaders/post-processing/valley_depth_blur.frag.wgsl",
+      "uniforms": {
+        "lens": { "type": "struct", "value": [5.0, 0.2, 0.0, 0.0] }
+      }
+    },
+    {
+      "name": "04h_DepthBlurApply",
+      "type": "fullscreen",
+      "useFrameUniforms": true,
+      "inputs": ["sceneColor", "sceneDepth", "softScene"],
+      "outputs": ["lensColor"],
+      "outputFormat": "rgba16float",
+      "shaderPath": "/shaders/post-processing/valley_depth_blur_apply.frag.wgsl",
+      "uniforms": {
+        "lens": { "type": "struct", "value": [5.0, 0.2, 0.0, 0.0] }
+      }
+    },
+    {
       "name": "05_ToneMapping",
       "type": "fullscreen",
-      "inputs": ["sceneColor"],
+      "inputs": ["lensColor"],
       "outputs": ["ldrBuffer"],
       "outputFormat": "rgba8unorm",
       "shaderPath": "/shaders/post-processing/tonemapping.frag.wgsl",
@@ -253,6 +301,22 @@
       "colorLoadOp": "load",
       "depthLoadOp": "load",
       "builtInPipeline": "debug"
+    },
+    {
+      "name": "05b_MotionBlur",
+      "type": "fullscreen",
+      "useFrameUniforms": true,
+      "inputs": ["ldrBuffer", "sceneDepth"],
+      "outputs": ["movedLdr"],
+      "outputFormat": "rgba8unorm",
+      "shaderPath": "/shaders/post-processing/valley_motion_blur.frag.wgsl",
+      "uniforms": {
+        "reprojection": {
+          "type": "struct",
+          "value": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+        },
+        "shutter": { "type": "struct", "value": [0.0, 0.0, 0.0, 0.0] }
+      }
     },
     {
       "name": "06_HoverMask",
@@ -281,7 +345,7 @@
     {
       "name": "06b_Outline",
       "type": "fullscreen",
-      "inputs": ["ldrBuffer", "hoverMask", "selectionMask"],
+      "inputs": ["movedLdr", "hoverMask", "selectionMask"],
       "outputs": ["outlinedLdr"],
       "outputFormat": "rgba8unorm",
       "shaderPath": "/shaders/post-processing/valley_outline.wgsl",

@@ -156,7 +156,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Asset | Sert à | État | Dans la maquette |
 | ----- | ------ | ---- | ---------------- |
 | Hache de pierre, pic, maillet, panier, jarre, arc, canne à pêche | Métiers du camp | **Existe** | `r8-o1-outils.glb` |
-| Hache polie, hameçon, nasse, aiguille d’os | Fin du néolithique | **À faire** | — |
+| Hache polie, grattoir, hameçon, nasse, aiguille d’os | Fin du néolithique | **Partiel** | `r8-o2-hache-polie.glb` et `r8-o3-grattoir.glb`, en main. Ni nasse, ni aiguille |
 | Faucille, houe, araire, meule à main | Village agricole | **À faire** | — |
 | Outils de cuivre, de bronze, de fer | Trois niveaux de métal | **À faire** | — |
 | Outils d’atelier et de mesure | Du Moyen Âge à l’époque moderne | **À faire** | — |
@@ -188,7 +188,7 @@ Références 2D reçues : loup, aurochs, chien, mouton, chèvre, vache, cheval d
 | Nids | Œufs sauvages | **Partiel** | `r8-v13-nid.glb`, `r8-v14-nid-vide.glb`, assemblages provisoires |
 | Herbe, fleurs, iris, joncs, nénuphars | Vie de la prairie et des berges | **Existe** | Herbe calculée, `r8-v4-fleurs.glb`, `r8-v5-iris-berge.glb`, `r8-v7-jonc-berge.glb`, `r8-v6-nenuphar.glb` |
 | Blocs, rochers, cailloux | Pierre à extraire, décor | **Existe** | `r8-r1-gros-bloc.glb`, `r8-l3-rocher-rive.glb`, `r8-r2-cailloux.glb` |
-| Souches, jeunes arbres, forêt morte | Coupe, reboisement, pollution | **Partiel** | Les arbres grandissent par l’échelle. Pas de souche ni de forêt morte |
+| Souches, jeunes arbres, forêt morte | Coupe, reboisement, pollution | **Partiel** | Un feuillu grandit sous la forme de `r8-v16-jeune-arbre.glb`. Un sapin grandit par l’échelle. `r8-v15-souche.glb` prêt, hors scène. Pas de forêt morte |
 | Potager et cultures : pois, lentille, choux, tomate, avoine, maïs | [Cultures par ère](gdd.md#potager-et-cultures) | **À faire** | — |
 | Argile, cuivre, étain, fer, charbon | Gisements des ères | **À faire** | — |
 | Pétrole, minerai de l’atome | Deux voies d’énergie | **À faire** | — |
@@ -225,11 +225,11 @@ La première colonne reprend les nœuds de l’[arbre](gdd.md#7-arbre-des-techno
 | Chasse à l’arc | Arc et geste de tir | **Existe** | `r8-o1-outils.glb` |
 | Cueillette | Panier, réserve de nourriture | **Partiel** | Fruits, œufs, viande et séché ont des formes provisoires |
 | Poterie à la main | Petites jarres | **Existe** | `r8-s10-reserves.glb` |
-| Pierre polie | Polissoir, hache polie | **À faire** | — |
-| Peaux | Cadre à peaux, atelier de couture, tenues de peau | **Partiel** | `r8-s11-cadre-peaux.glb`, `r8-s12-atelier-couture.glb`, six `tenue-peau-*.glb` et un tas de peaux, formes provisoires |
-| Pêche | Poste de berge, canne, nasse, poisson | **Partiel** | Canne dans `r8-o1-outils.glb`, poisson pêché dans `r8-s10-reserves.glb`, formes provisoires. Pas de nasse |
+| Pierre polie | Polissoir, hache polie | **Existe** | `r8-s19-polissoir.glb`, offert par le savoir. `r8-o2-hache-polie.glb`, en main des bûcherons |
+| Peaux | Cadre à peaux, atelier de couture, tenues de peau | **Partiel** | `r8-s12-atelier-couture.glb` de l’auteur, en jeu. Cadre `r8-s11-cadre-peaux.glb`, six `tenue-peau-*.glb` et tas de peaux en jeu, formes provisoires. `r8-s17-tas-peaux.glb` prêt, hors scène |
+| Pêche | Poste de berge, canne, nasse, poisson | **Partiel** | Canne dans `r8-o1-outils.glb`, poisson pêché dans `r8-s10-reserves.glb`, formes provisoires. `r8-s16-poste-peche.glb` en jeu, offert par le savoir. `r8-s18-tas-os.glb` prêt, hors scène. Pas de nasse |
 | Chien | Loup, chien, niche | **À faire** | — |
-| Champ et grenier | Champ labouré, grenier sur poteaux | **À faire** | Un entrepôt primitif existe, `r8-s8-entrepot.glb`, au menu |
+| Champ et grenier | Champ labouré, grenier sur poteaux | **Partiel** | `r8-s13-grenier.glb`, `r8-s14-sac-graines.glb` et `r8-s15-jarre-graines.glb` prêts, hors scène. Champ à faire |
 
 ### 3.2 Village agricole
 

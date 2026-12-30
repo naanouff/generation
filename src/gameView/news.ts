@@ -1,16 +1,24 @@
 import { yearOf } from '../game/clock';
 import type { Colony } from '../game/colony';
 import type { DomainEvent } from '../game/kernel/events';
+import type { KnowledgeId } from '../game/model/knowledge';
 import { FOOD_IDS, RESOURCE_DEFS } from '../game/model/resources';
 import type { DayFlows } from './journal';
 import { landRadius } from './landRing';
 import { KNOWLEDGE_LABELS } from './knowledgeLabels';
 import { milestoneNews } from './milestoneLabels';
 import { fieldHint, SEEDS_NEWS } from './seedLabels';
+import { structureLabel } from './structureLabels';
 import { arrivalLine, birthLine, birthMissedLine, growthLine } from './peopleLabels';
 
 /** Ce que le camp a gagné, dit au joueur au moment où cela arrive. */
-export type News = { icon: string; title: string; lines: string[] };
+export type News = {
+  icon: string;
+  title: string;
+  lines: string[];
+  /** Où aller le voir dans la vallée. */
+  place?: { x: number; z: number };
+};
 
 /** Les nouvelles d’un pas de jeu. `days` vient du journal, déjà à jour de ce pas. */
 export function newsOf(colony: Colony, events: readonly DomainEvent[], days: readonly DayFlows[]): News[] {
@@ -19,7 +27,8 @@ export function newsOf(colony: Colony, events: readonly DomainEvent[], days: rea
   for (const event of events) {
     if (event.type === 'knowledgeOpened') {
       const { name, icon, gain, earned } = KNOWLEDGE_LABELS[event.id];
-      news.push({ icon, title: `Savoir ouvert : ${name}`, lines: [`${earned}.`, `${gain}.`] });
+      const gift = giftOf(colony, events, event.id);
+      news.push({ icon, title: `Savoir ouvert : ${name}`, lines: [`${earned}.`, ...(gift ? [gift.line] : []), `${gain}.`], ...(gift && { place: gift.place }) });
     }
     if (event.type === 'seedsReceived') news.push(SEEDS_NEWS);
     if (event.type === 'buildingCompleted' && landRadius(event.kind)) news.push(landNews(colony));
@@ -29,10 +38,34 @@ export function newsOf(colony: Colony, events: readonly DomainEvent[], days: rea
       news.push(yearNews(colony, yearOf(event.day), events, days));
     }
   }
+  for (const id of unannouncedGifts(events)) {
+    const { name, icon } = KNOWLEDGE_LABELS[id];
+    const { line, place } = giftOf(colony, events, id)!;
+    news.push({ icon, title: `Le savoir ${name} fait son atelier`, lines: [line], place });
+  }
   if (arrivals.length > 0) {
     news.unshift({ icon: 'users', title: 'Le camp s’agrandit', lines: [...arrivals, 'Donnez un métier à chacun.'] });
   }
   return news;
+}
+
+/** Les ateliers qu’un savoir vient de dresser, et le point d’où on les voit tous. */
+function giftOf(colony: Colony, events: readonly DomainEvent[], from: KnowledgeId): { line: string; place: { x: number; z: number } } | null {
+  const ids = events.flatMap((event) => (event.type === 'workshopGiven' && event.from === from ? [event.structureId] : []));
+  const given = colony.structures.filter(({ id }) => ids.includes(id));
+  if (given.length === 0) return null;
+  const middle = (axis: 'x' | 'z'): number => given.reduce((sum, { position }) => sum + position[axis], 0) / given.length;
+  return {
+    line: `Cadeau du savoir : ${given.map(({ kind }) => structureLabel(kind).name).join(' et ')}.`,
+    place: { x: middle('x'), z: middle('z') },
+  };
+}
+
+/** Une partie d’avant la règle reçoit ses ateliers à la reprise, sans que le savoir s’ouvre de nouveau. */
+function unannouncedGifts(events: readonly DomainEvent[]): KnowledgeId[] {
+  const opened = new Set(events.flatMap((event) => (event.type === 'knowledgeOpened' ? [event.id] : [])));
+  const given = events.flatMap((event) => (event.type === 'workshopGiven' && !opened.has(event.from) ? [event.from] : []));
+  return [...new Set(given)];
 }
 
 function landNews(colony: Colony): News {

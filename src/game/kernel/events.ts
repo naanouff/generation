@@ -24,6 +24,7 @@ export type DomainEvent =
   | { type: 'personClothed'; personId: string; day: number }
   | { type: 'birthMissed'; parents: readonly string[]; lack: BirthLack; rations: number; day: number }
   | { type: 'knowledgeOpened'; id: KnowledgeId; day: number }
+  | { type: 'workshopGiven'; structureId: string; kind: string; from: KnowledgeId; day: number }
   | { type: 'milestoneMoved'; change: MilestoneChange; day: number }
   | { type: 'personGrew'; personId: string; age: AgeClass; day: number }
   | { type: 'personDied'; personId: string; day: number; hour: number }

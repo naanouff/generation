@@ -14,6 +14,10 @@ export interface ConstructibleContract {
   readonly footprintRadius: number;
   /** Le savoir sans lequel personne ne sait le bâtir. */
   readonly knowledge?: KnowledgeId;
+  /** Le savoir qui l’offre : il se dresse seul près de ce point, et ne se bâtit pas. Sans `yaw`, il regarde le camp. */
+  readonly gift?: { readonly from: KnowledgeId; readonly near: WorldPoint; readonly yaw?: number };
+  /** Distance au milieu de la rivière, pour un ouvrage de berge. */
+  readonly riverClearance?: number;
   /** Une terre ouverte : le chantier abat les plantes dessous, et on y marche. */
   readonly clearsGround?: true;
 }
@@ -139,11 +143,11 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
   hide_frame: {
     kind: 'hide_frame',
     constructible: {
-      cost: { wood: BALANCE.hideFrameWood },
-      buildPoints: BALANCE.hideFramePoints,
+      cost: {},
+      buildPoints: 0,
       maxCount: 1,
       footprintRadius: 1.2,
-      knowledge: 'hides',
+      gift: { from: 'hides', near: { x: -4, z: -6.5 } },
     },
     workshop: {
       job: 'scraping',
@@ -158,11 +162,11 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
   sewing_shelter: {
     kind: 'sewing_shelter',
     constructible: {
-      cost: { wood: BALANCE.sewingShelterWood },
-      buildPoints: BALANCE.sewingShelterPoints,
+      cost: {},
+      buildPoints: 0,
       maxCount: 1,
       footprintRadius: 1.4,
-      knowledge: 'hides',
+      gift: { from: 'hides', near: { x: 0, z: -7.5 } },
     },
     workshop: {
       job: 'sewing',
@@ -172,6 +176,30 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
         inputs: { scrapedHide: BALANCE.hidesPerOutfit * BALANCE.outfitsSewnPerDay },
         outputs: { outfit: BALANCE.outfitsSewnPerDay },
       },
+    },
+  },
+  fishing_stand: {
+    kind: 'fishing_stand',
+    constructible: {
+      cost: {},
+      buildPoints: 0,
+      maxCount: 1,
+      footprintRadius: 1.1,
+      riverClearance: 3.8,
+      gift: { from: 'fishing', near: { x: -5.6, z: 12 }, yaw: 0 },
+    },
+    // On pêche sur la rive, au poste ; l’ouvrage range les cannes et dit qui pêche.
+    workshop: { job: 'fishing', workerSlots: null, requiresStanding: false, knowledge: 'fishing' },
+  },
+  // On y polit les haches. Le gain passe par le savoir : personne n’y travaille.
+  polisher: {
+    kind: 'polisher',
+    constructible: {
+      cost: {},
+      buildPoints: 0,
+      maxCount: 1,
+      footprintRadius: 0.8,
+      gift: { from: 'polishedStone', near: { x: 4, z: -5 } },
     },
   },
   warehouse: {

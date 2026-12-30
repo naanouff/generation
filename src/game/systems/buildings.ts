@@ -60,7 +60,8 @@ export function contributeBuildingModifiers(colony: Colony): PartialColonyModifi
 export function canStartConstruction(colony: Colony, kind: string): boolean {
   const def = structureDef(kind);
   if (!def || !isConstructibleArchetype(def) || colony.outcome !== 'playing') return false;
-  const { maxCount, knowledge } = def.constructible;
+  const { maxCount, knowledge, gift } = def.constructible;
+  if (gift) return false;
   if (knowledge && !knows(colony, knowledge)) return false;
   if (maxCount !== null && colony.structures.filter((structure) => structure.kind === kind).length >= maxCount) {
     return false;
@@ -113,7 +114,7 @@ export function cancelConstruction(colony: Colony, siteId?: string): Colony {
   return next;
 }
 
-function issueStructureId(
+export function issueStructureId(
   colony: Colony,
   kind: string
 ): { id: string; colony: Colony } {

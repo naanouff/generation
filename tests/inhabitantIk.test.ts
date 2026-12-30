@@ -22,7 +22,10 @@ const toolEntities = (axe: number, other: number) => ({
   mallet: other,
   basket: other,
   jar: other,
-  bow: other, rod: other,
+  bow: other,
+  rod: other,
+  polishedAxe: other,
+  scraper: other,
 });
 
 describe('inhabitant hand IK', () => {

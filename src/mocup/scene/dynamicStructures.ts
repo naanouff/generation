@@ -18,6 +18,7 @@ import {
   type StructureModel,
 } from '../blockout/structureModels';
 import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
+import { createGiftReveal, type GiftReveal } from './giftReveal';
 
 type StructureNode = {
   node: SceneNode;
@@ -30,10 +31,11 @@ export type DynamicStructureHandle = {
   nodes: Map<string, StructureNode>;
   inFlight: Map<string, Promise<StructureNode>>;
   applied: Map<string, number>;
+  reveal: GiftReveal;
 };
 
 export function createDynamicStructures(): DynamicStructureHandle {
-  return { nodes: new Map(), inFlight: new Map(), applied: new Map() };
+  return { nodes: new Map(), inFlight: new Map(), applied: new Map(), reveal: createGiftReveal() };
 }
 
 export async function syncDynamicStructures(
@@ -67,11 +69,15 @@ export async function syncDynamicStructures(
     }
     applyStructurePose(world, field, structure, model, entry);
     const standing = structure.state === 'standing';
-    applyStructureScale(handle, world, structure.id, entry, standing ? entry.scale : 0, standing);
+    const share = standing ? handle.reveal.share(structure.id, structure.kind, performance.now()) : 0;
+    applyStructureScale(handle, world, structure.id, entry, entry.scale * share, standing);
   }
   for (const [id, entry] of handle.nodes) {
-    if (!keep.has(id)) applyStructureScale(handle, world, id, entry, 0, false);
+    if (keep.has(id)) continue;
+    handle.reveal.forget(id);
+    applyStructureScale(handle, world, id, entry, 0, false);
   }
+  handle.reveal.settle();
 }
 
 async function ensureStructure(

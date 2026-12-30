@@ -63,7 +63,9 @@ import {
   bindCameraKeys,
   configureValleyCamera,
   createCameraGuide,
+  aimValleyCamera,
   guideValleyCamera,
+  shownCameraDistance,
   setValleyCameraOrbitLocked,
   syncValleyGrassLod,
 } from './scene/valleyCamera';
@@ -90,6 +92,7 @@ import {
   valleyTimeOfDay,
   type ValleyEnvironment,
 } from './scene/valleyEnvironment';
+import { createValleyLens, syncValleyLens } from './scene/valleyLens';
 import { buildValleyWorld, type ValleySceneHandles } from './scene/valleyWorldBuilder';
 
 export class ValleyProject extends LitAbstractProject {
@@ -100,6 +103,7 @@ export class ValleyProject extends LitAbstractProject {
   private env: ValleyEnvironment = createValleyEnvironment(this.settings);
   private cameraParams: ProjectLoadParams | null = null;
   private cameraGuide = createCameraGuide();
+  private readonly lens = createValleyLens();
   private readonly cameraKeys = typeof window === 'undefined' ? null : bindCameraKeys(window);
   private grassLod: GrassLodHandle | null = null;
   private navRuntime: ValleyNavRuntime | null = null;
@@ -200,6 +204,16 @@ export class ValleyProject extends LitAbstractProject {
     applyValleyRenderSettings(this.env);
   }
 
+  public setDepthOfField(enabled: boolean): void {
+    this.settings = { ...this.settings, depthOfField: enabled };
+    this.env.settings = this.settings;
+  }
+
+  public setMotionBlur(enabled: boolean): void {
+    this.settings = { ...this.settings, motionBlur: enabled };
+    this.env.settings = this.settings;
+  }
+
   public setWeather(weather: WeatherMode): void {
     setValleyEnvironmentWeather(this.env, weather);
     this.settings = this.env.settings;
@@ -242,6 +256,10 @@ export class ValleyProject extends LitAbstractProject {
     this.scene?.rainPuddles.dry();
   }
 
+  public lookAt(place: { x: number; z: number }): void {
+    aimValleyCamera(this.cameraParams, this.cameraGuide, place);
+  }
+
   public isColonyPaused(): boolean {
     return this.navRuntime?.paused ?? false;
   }
@@ -265,6 +283,12 @@ export class ValleyProject extends LitAbstractProject {
       });
     }
     this.followCameraPlace();
+    syncValleyLens(this.env.engine, this.lens, {
+      distance: shownCameraDistance(this.cameraParams),
+      deltaTime,
+      depthOfField: this.settings.depthOfField,
+      motionBlur: this.settings.motionBlur,
+    });
     syncValleyGrassLod(this.env.engine, this.grassLod, this.cameraGuide);
     tickValleyEnvironment(this.env, deltaTime, this.colonyPace(), this.isColonyPaused());
     if (this.env.engine) this.updateTime(this.env.clock.hour);

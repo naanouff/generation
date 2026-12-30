@@ -139,6 +139,8 @@ async function boot(): Promise<void> {
       if (patch.grassWind !== undefined) project.setGrassWind(patch.grassWind);
       if (patch.shadows !== undefined) project.setShadows(patch.shadows);
       if (patch.hbao !== undefined) project.setHbao(patch.hbao);
+      if (patch.depthOfField !== undefined) project.setDepthOfField(patch.depthOfField);
+      if (patch.motionBlur !== undefined) project.setMotionBlur(patch.motionBlur);
       if (patch.weather !== undefined) project.setWeather(patch.weather);
       if (
         patch.navMeshVisible !== undefined ||
@@ -168,7 +170,7 @@ async function boot(): Promise<void> {
 
   loading.progress(SCENE_SHARE);
 
-  const news = mountNewsCard();
+  const news = mountNewsCard((place) => project.lookAt(place));
   let warmup: Warmup | null = createWarmup();
   const startOver = (fresh: Colony): void => {
     colony = fresh;

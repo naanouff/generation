@@ -27,7 +27,13 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-s9-puits.glb](r8-s9-puits.glb) — puits rustique ;
 - [r8-s10-reserves.glb](r8-s10-reserves.glb) — pièces des réserves, produites par `scripts/build-stock-models.py` ;
 - [r8-s11-cadre-peaux.glb](r8-s11-cadre-peaux.glb) — cadre à peaux, forme provisoire de `scripts/build-hide-frame.py` ;
-- [r8-s12-atelier-couture.glb](r8-s12-atelier-couture.glb) — atelier de couture, forme provisoire de `scripts/build-sewing-shelter.py` ;
+- [r8-s12-atelier-couture.glb](r8-s12-atelier-couture.glb) — atelier de couture de l’auteur, préparé par `scripts/prepare-author-models.py`, 2,60 m de haut pour qu’on y tienne debout ;
+- [r8-s16-poste-peche.glb](r8-s16-poste-peche.glb) — poste de pêche de l’auteur, sur la berge, offert par le savoir Pêche ;
+- [r8-s19-polissoir.glb](r8-s19-polissoir.glb) — polissoir de l’auteur, offert par le savoir Pierre polie ;
+- [r8-o2-hache-polie.glb](r8-o2-hache-polie.glb) et [r8-o3-grattoir.glb](r8-o3-grattoir.glb) — outils de l’auteur, tenus en main ;
+- [r8-v16-jeune-arbre.glb](r8-v16-jeune-arbre.glb) — feuillu qui grandit ;
+- [r8-h4-grande-hutte.glb](r8-h4-grande-hutte.glb), [r8-s20-tombe.glb](r8-s20-tombe.glb) et [r8-s21-couche-chien.glb](r8-s21-couche-chien.glb) — grande hutte, tombe et couche du chien, pas encore dans la scène ;
+- [r8-s13-grenier.glb](r8-s13-grenier.glb), [r8-s14-sac-graines.glb](r8-s14-sac-graines.glb), [r8-s15-jarre-graines.glb](r8-s15-jarre-graines.glb), [r8-s17-tas-peaux.glb](r8-s17-tas-peaux.glb), [r8-s18-tas-os.glb](r8-s18-tas-os.glb) et [r8-v15-souche.glb](r8-v15-souche.glb) — grenier, sac et jarre de graines, tas de peaux, tas d’os et souche de l’auteur, préparés par `scripts/prepare-author-models.py`, pas encore dans la scène ;
 - [r8-v9-buisson-baies.glb](r8-v9-buisson-baies.glb) — buisson à baies ;
 - [r8-v10-champignons.glb](r8-v10-champignons.glb) — rond de champignons ;
 - [r8-v11-carotte-sauvage.glb](r8-v11-carotte-sauvage.glb) — touffe de carottes sauvages ;

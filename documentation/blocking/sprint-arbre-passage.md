@@ -85,7 +85,7 @@ Une matière passe par plusieurs mains avant de servir. Chiffres en **propositio
 | Étape | Où | Par journée |
 | ----- | -- | ----------- |
 | Chasse | Dans la vallée | Lièvre, biche et sanglier donnent une peau brute |
-| Grattage | Cadre à peaux : 8 bois, un seul au camp | 3 peaux brutes deviennent 3 peaux grattées |
+| Grattage | Cadre à peaux : un seul au camp, offert par le savoir Peaux | 3 peaux brutes deviennent 3 peaux grattées |
 | Couture | À l’atelier de couture ([ajouté au lot 3](sprint-fin-neolithique.md#corrections-après-la-partie-de-lauteur)) | 1,5 peau grattée devient une demi-tenue |
 
 - **Coût** : 3 peaux par tenue. Les 12 peaux qui ouvrent le savoir en font donc 4.

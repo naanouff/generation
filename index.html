@@ -32,6 +32,11 @@
       <p data-version class="absolute bottom-4 m-0 text-xs tabular-nums opacity-70"></p>
     </div>
     <div id="game-hud" hidden class="pointer-events-none fixed inset-0 z-10 flex flex-col gap-3 p-4">
+      <!-- Sous tous les panneaux : ces pastilles suivent les habitants dans la vallée. -->
+      <div
+        id="hud-agent-marks"
+        class="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      ></div>
       <header
         id="hud-top"
         class="pointer-events-auto flex flex-wrap items-center gap-x-2 gap-y-2 rounded-2xl bg-parchment/95 px-3 py-2 shadow-lg"
@@ -288,6 +293,14 @@
               <span class="inline-flex items-center gap-1.5"><i data-lucide="eye" class="size-4 shrink-0" aria-hidden="true"></i>Ombres de contact (HBAO)</span>
               <input id="render-hbao" type="checkbox" class="hud-check" />
             </label>
+            <label class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="camera" class="size-4 shrink-0" aria-hidden="true"></i>Flou du lointain en vue proche</span>
+              <input id="render-depth-of-field" type="checkbox" class="hud-check" />
+            </label>
+            <label class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="wind" class="size-4 shrink-0" aria-hidden="true"></i>Flou de mouvement de la caméra</span>
+              <input id="render-motion-blur" type="checkbox" class="hud-check" />
+            </label>
             </div>
           </details>
             <details name="settings" class="hud-section">
@@ -376,7 +389,10 @@
       >
         <h2 id="hud-news-title" class="m-0 flex items-center gap-2 text-base font-medium"></h2>
         <div id="hud-news-text" class="text-sm"></div>
-        <button id="hud-news-close" type="button" class="hud-btn self-start px-3 text-sm">Continuer</button>
+        <div class="flex gap-2">
+          <button id="hud-news-see" type="button" hidden class="hud-btn px-3 text-sm">Aller voir</button>
+          <button id="hud-news-close" type="button" class="hud-btn px-3 text-sm">Continuer</button>
+        </div>
       </div>
       <div
         id="hud-event"
@@ -389,10 +405,6 @@
         </p>
         <div id="hud-event-choices" class="flex flex-wrap gap-2"></div>
       </div>
-      <div
-        id="hud-agent-marks"
-        class="pointer-events-none fixed inset-0 z-[5] overflow-hidden"
-      ></div>
       <div
         id="hud-draft-actions"
         hidden

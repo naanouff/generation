@@ -8,10 +8,11 @@ export type NewsCard = {
 };
 
 /** Une nouvelle à la fois. Elle attend le joueur, sans arrêter le temps. */
-export function mountNewsCard(): NewsCard {
+export function mountNewsCard(lookAt: (place: NonNullable<News['place']>) => void): NewsCard {
   const card = required<HTMLElement>('#hud-news');
   const title = required<HTMLElement>('#hud-news-title');
   const text = required<HTMLElement>('#hud-news-text');
+  const see = required<HTMLButtonElement>('#hud-news-see');
   const close = required<HTMLButtonElement>('#hud-news-close');
   let waiting: News[] = [];
 
@@ -21,9 +22,16 @@ export function mountNewsCard(): NewsCard {
     if (!news) return;
     title.innerHTML = `${iconMarkup(news.icon)}<span></span>`;
     title.querySelector('span')!.textContent = news.title;
+    see.hidden = !news.place;
     text.replaceChildren(...news.lines.map((line) => inspectLine(line)));
     paintIcons(title);
   };
+
+  see.addEventListener('click', () => {
+    const place = waiting[0]?.place;
+    if (place) lookAt(place);
+    see.blur();
+  });
 
   close.addEventListener('click', () => {
     waiting = waiting.slice(1);

@@ -154,6 +154,9 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
           const { name, gain, earned } = KNOWLEDGE_LABELS[event.id];
           add(after, 'info', `Savoir ouvert : ${name}`, [earned, gain]);
         }
+        if (event.type === 'workshopGiven') {
+          add(after, 'info', `Cadeau du savoir ${KNOWLEDGE_LABELS[event.from].name} : ${structureLabel(event.kind).name}`);
+        }
         if (event.type === 'milestoneMoved') {
           const { title, lines } = milestoneNews(after, event.change);
           add(after, event.change === 'lost' ? 'warning' : 'info', title, lines);

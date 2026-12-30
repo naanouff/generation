@@ -52,7 +52,7 @@ export function applyValleyPresentation(
       handles.indoor.delete(person.id);
       setEntityVisible(handles.world, entity, false, scale);
       drives.set(entity, hiddenDrive(person));
-      showDriveTool(handles.world, entity, hiddenDrive(person));
+      showDriveTool(handles.world, entity, hiddenDrive(person), view.polishedTools);
       visible.push(false);
       return;
     }
@@ -92,13 +92,13 @@ export function applyValleyPresentation(
     if (!shown) {
       const hidden = hiddenDrive(person);
       drives.set(entity, hidden);
-      showDriveTool(handles.world, entity, hidden);
+      showDriveTool(handles.world, entity, hidden, view.polishedTools);
       return;
     }
     if (person.intent.kind === 'wander') {
       const drive = liveDrive(handles, person, null, true);
       drives.set(entity, drive);
-      showDriveTool(handles.world, entity, drive);
+      showDriveTool(handles.world, entity, drive, view.polishedTools);
       return;
     }
     const place = stay.destination ? null : workPlace(handles, view, person.intent);
@@ -114,12 +114,12 @@ export function applyValleyPresentation(
     if (stay.destination) drive.workClip = null;
     if (place) drive.lookAt = facingFor(drive.workClip, point, place);
     drives.set(entity, drive);
-    showDriveTool(handles.world, entity, drive);
+    showDriveTool(handles.world, entity, drive, view.polishedTools);
   });
   return { drives, visible };
 }
 
-function showDriveTool(world: World, entity: number, drive: InhabitantDrive): void {
+function showDriveTool(world: World, entity: number, drive: InhabitantDrive, polished: boolean): void {
   const ik = world.getComponent(entity, InhabitantIkComponent);
   if (!ik) return;
   showInhabitantTool(
@@ -130,6 +130,7 @@ function showDriveTool(world: World, entity: number, drive: InhabitantDrive): vo
       body: drive.body ?? 'corps-h-adulte',
       activity: drive.activity ?? 'idle',
       visible: drive.visible,
+      polished,
     })
   );
 }

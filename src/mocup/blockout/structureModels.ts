@@ -18,7 +18,9 @@ const STRUCTURE_MODELS: Record<string, StructureModel> = {
   well: { id: 'r8-s9', url: '/models/r8-s9-puits.glb', height: 2.2, sink: PROP_GROUND_SINK, grassFreeRadius: 0.62 },
   dryer: { id: 'r8-s5', url: '/models/r8-s5-sechoir.glb', height: 1.6, sink: PROP_GROUND_SINK, grassFreeRadius: 0.6 },
   hide_frame: { id: 'r8-s11', url: '/models/r8-s11-cadre-peaux.glb', height: 1.7, sink: PROP_GROUND_SINK, grassFreeRadius: 0.8 },
-  sewing_shelter: { id: 'r8-s12', url: '/models/r8-s12-atelier-couture.glb', height: 2.2, sink: PROP_GROUND_SINK, grassFreeRadius: 1.2 },
+  sewing_shelter: { id: 'r8-s12', url: '/models/r8-s12-atelier-couture.glb', height: 2.6, sink: PROP_GROUND_SINK, grassFreeRadius: 1.4 },
+  fishing_stand: { id: 'r8-s16', url: '/models/r8-s16-poste-peche.glb', height: 2, sink: PROP_GROUND_SINK, grassFreeRadius: 0.9 },
+  polisher: { id: 'r8-s19', url: '/models/r8-s19-polissoir.glb', height: 0.5, sink: PROP_GROUND_SINK, grassFreeRadius: 0.75 },
   warehouse: { id: 'r8-s8', url: '/models/r8-s8-entrepot.glb', height: 2.8, sink: PROP_GROUND_SINK, grassFreeRadius: 2.5 },
 };
 

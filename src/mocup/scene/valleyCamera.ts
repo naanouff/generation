@@ -57,6 +57,8 @@ const STILL: CameraKeys = { ahead: 0, side: 0, turn: 0, home: false };
 /** Part de la distance de vue parcourue en une seconde : on va plus vite de loin. */
 const KEY_PACE = 0.9;
 const KEY_TURN = 1.5;
+/** Assez près pour reconnaître un ouvrage. */
+const LOOK_DISTANCE = 16;
 /** Le bord de la vallée ne se vise pas : on y verrait le vide. */
 const FOCUS_REACH = VALLEY.size / 2 - 8;
 
@@ -102,6 +104,27 @@ export function guideValleyCamera(
   );
   guide.focus = vec3.clone(orbit.targetFocusPoint);
   guide.radius = orbit.targetRadius;
+}
+
+/** Pose le regard sur un point de la vallée ; le moteur l’y mène en douceur. */
+export function aimValleyCamera(
+  cameraParams: ProjectLoadParams | null,
+  guide: CameraGuide,
+  place: { x: number; z: number }
+): void {
+  const controller = cameraParams?.cameraControllerManager.getActiveController();
+  if (!(controller instanceof OrbitalCameraController)) return;
+  const orbit = controller as unknown as OrbitState;
+  orbit.targetRadius = Math.min(orbit.targetRadius, LOOK_DISTANCE);
+  vec3.set(orbit.targetFocusPoint, place.x, orbit.targetFocusPoint[1]!, place.z);
+  guide.focus = vec3.clone(orbit.targetFocusPoint);
+}
+
+/** Le recul montré à l’écran, qui rejoint en douceur celui que le joueur a demandé. */
+export function shownCameraDistance(cameraParams: ProjectLoadParams | null): number {
+  const controller = cameraParams?.cameraControllerManager.getActiveController();
+  if (!(controller instanceof OrbitalCameraController)) return CAMERA.defaultDistance;
+  return (controller as unknown as OrbitState).currentRadius;
 }
 
 const KEY_MOVES: Record<string, Partial<CameraKeys>> = {

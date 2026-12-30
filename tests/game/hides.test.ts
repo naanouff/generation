@@ -4,7 +4,6 @@ import { assignJob, createColony, stocksOf, withStocks, type Colony } from '../.
 import type { DomainEvent } from '../../src/game/kernel/events';
 import { resolveModifiers } from '../../src/game/kernel/modifiers';
 import { createGame, stepGame } from '../../src/game/step';
-import { canStartConstruction } from '../../src/game/systems/buildings';
 import { isClothed, wearOutfits } from '../../src/game/systems/clothing';
 import { stepHunting } from '../../src/game/systems/hunting';
 import { estimateJobDailyGain, runWorkshops } from '../../src/game/systems/production';
@@ -32,14 +31,11 @@ describe('from the beast to the outfit', () => {
     expect(stocksOf(colony).hide).toBe(colony.knowledge.work.hides);
   });
 
-  it('opens the two workshops with the knowledge, and each trade with its workshop', () => {
+  it('opens each trade with its workshop', () => {
     const plain = withStocks(createColony(1), { wood: 25 });
     const jobs = (colony: Colony) => resolveModifiers(colony).unlockedJobs;
-    expect(canStartConstruction(plain, 'hide_frame')).toBe(false);
     expect(jobs(plain).has('sewing')).toBe(false);
     const open = knowing(plain);
-    expect(canStartConstruction(open, 'hide_frame')).toBe(true);
-    expect(canStartConstruction(open, 'sewing_shelter')).toBe(true);
     const trades = (colony: Colony) => [jobs(colony).has('scraping'), jobs(colony).has('sewing')];
     expect(trades(open)).toEqual([false, false]);
     expect(trades(withFrame(open))).toEqual([true, false]);

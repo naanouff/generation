@@ -4,6 +4,7 @@ import valleyLitGraph from '../public/graphs/ValleyLitGraph.json';
 import { CAMERA } from '../src/mocup/camera';
 import {
   applyValleyShadowCascades,
+  lensValleyPasses,
   optionalValleyPasses,
   VALLEY_CSM,
   VALLEY_IDLE_GRAPH_PATH,
@@ -60,7 +61,47 @@ describe('valley lit graph', () => {
     const firstInput = (name: string) => valleyLitGraph.passes.find((pass) => pass.name === name)?.inputs[0];
 
     expect(firstInput('04f_FogApply')).toBe('aoSceneColor');
-    expect(firstInput('06b_Outline')).toBe('ldrBuffer');
+    expect(firstInput('04h_DepthBlurApply')).toBe('sceneColor');
+    expect(firstInput('05b_MotionBlur')).toBe('ldrBuffer');
+    expect(firstInput('06b_Outline')).toBe('movedLdr');
+  });
+
+  it('blurs depth before tone mapping and camera motion before outlines', () => {
+    const passNames = valleyLitGraph.passes.map((pass) => pass.name);
+    const names = Object.keys(lensValleyPasses({ depthOfField: true, motion: true }));
+
+    for (const name of names) expect(passNames).toContain(name);
+    expect(passNames.indexOf('04g_DepthBlur')).toBeGreaterThan(passNames.indexOf('04f_FogApply'));
+    expect(passNames.indexOf('04h_DepthBlurApply')).toBe(passNames.indexOf('04g_DepthBlur') + 1);
+    expect(passNames.indexOf('05_ToneMapping')).toBe(passNames.indexOf('04h_DepthBlurApply') + 1);
+    expect(passNames.indexOf('05b_MotionBlur')).toBeGreaterThan(passNames.indexOf('Debug Lines Pass'));
+    expect(passNames.indexOf('06_HoverMask')).toBeGreaterThan(passNames.indexOf('05b_MotionBlur'));
+  });
+
+  it('names an image after depth only when it holds depth', () => {
+    // The engine binds any input whose name says depth as a depth texture.
+    for (const resource of valleyLitGraph.resources) {
+      expect(resource.name.toLowerCase().includes('depth'), resource.name).toBe(
+        resource.format.startsWith('depth') && resource.name !== 'shadowMap'
+      );
+    }
+  });
+
+  it('never lets two passes share an engine layout while binding depth at different places', () => {
+    // The engine keys a pass layout by its number of inputs and uniforms, not by where depth is.
+    const depthPlaces = new Map<string, string>();
+    for (const pass of valleyLitGraph.passes as Array<{
+      type: string;
+      inputs: string[];
+      useFrameUniforms?: boolean;
+      uniforms?: object;
+    }>) {
+      if (pass.type !== 'fullscreen' || !pass.useFrameUniforms) continue;
+      const key = `${pass.inputs.length}:${Object.keys(pass.uniforms ?? {}).length}`;
+      const places = pass.inputs.map((input) => input.toLowerCase().includes('depth')).join();
+      expect(depthPlaces.get(key) ?? places).toBe(places);
+      depthPlaces.set(key, places);
+    }
   });
 
   it('projects puddle decals after opaques, using scene depth and normals', () => {
@@ -113,7 +154,7 @@ describe('valley lit graph', () => {
       expect(pass(name)?.depthCompare).toBe('less-equal');
       expect(resource).toMatchObject({ format: 'rgba16float', sizeType: 'relative', width: 1, height: 1 });
     }
-    expect(pass('06b_Outline')?.inputs).toEqual(['ldrBuffer', 'hoverMask', 'selectionMask']);
+    expect(pass('06b_Outline')?.inputs).toEqual(['movedLdr', 'hoverMask', 'selectionMask']);
     expect(pass('06b_Outline')?.outputs).toEqual(['outlinedLdr']);
     expect(pass('07_FXAA')?.inputs).toEqual(['outlinedLdr']);
   });

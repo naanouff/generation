@@ -42,10 +42,10 @@ export function validateStructurePlacement(
 ): PlacementResult {
   const def = structureDef(kind);
   if (!def || !isConstructibleArchetype(def)) return { ok: false, reason: 'unknown' };
-  const { footprintRadius: radius, clearsGround = false } = def.constructible;
+  const { footprintRadius: radius, clearsGround = false, riverClearance = RIVER_CLEARANCE } = def.constructible;
   if (!ground.onCampBank(pose.x, pose.z)) return { ok: false, reason: 'bank' };
   if (clearsGround && Math.hypot(pose.x, pose.z) > BALANCE.clearedLandReach) return { ok: false, reason: 'far' };
-  if (ground.riverDistance(pose.x, pose.z) < RIVER_CLEARANCE + radius) return { ok: false, reason: 'river' };
+  if (ground.riverDistance(pose.x, pose.z) < riverClearance + radius) return { ok: false, reason: 'river' };
   if (slopeUnder(ground, pose.x, pose.z, radius) > MAX_SLOPE) return { ok: false, reason: 'slope' };
 
   const taken = takenGround(colony, pose, radius, clearsGround);
@@ -54,7 +54,7 @@ export function validateStructurePlacement(
   if (clearsGround) return { ok: true };
   const door = entrancePoint(pose, radius);
   if (!ground.onCampBank(door.x, door.z)) return { ok: false, reason: 'door' };
-  if (ground.riverDistance(door.x, door.z) < RIVER_CLEARANCE) return { ok: false, reason: 'door' };
+  if (ground.riverDistance(door.x, door.z) < riverClearance) return { ok: false, reason: 'door' };
   return { ok: true };
 }
 

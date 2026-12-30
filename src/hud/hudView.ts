@@ -145,6 +145,7 @@ export function selectHudView(colony: Colony): HudView {
     })),
     buildings: Object.values(STRUCTURE_DEFS)
       .filter(isConstructibleArchetype)
+      .filter(({ constructible }) => !constructible.gift)
       .map((def) => buildingView(colony, def, stocks)),
     activeDilemma: dilemma
       ? {

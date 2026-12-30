@@ -115,6 +115,15 @@ const NODE_MODELS: Record<ResourceNodeKind, VisualSpec> = {
   },
 };
 
+/** Tant qu’il grandit, un feuillu a la silhouette grêle d’un jeune arbre. */
+const YOUNG_TREE: VisualSpec = {
+  url: '/models/r8-v16-jeune-arbre.glb',
+  id: 'r8-v16',
+  height: 3.2,
+  castShadow: true,
+  foliage: 'tree',
+};
+
 const EMPTY_NEST: VisualSpec = {
   url: '/models/r8-v14-nid-vide.glb',
   id: 'r8-v14',
@@ -413,7 +422,7 @@ function visualsOf(node: NodeEntry, season: Season, look: SeasonLook): Array<{ s
     const leaves = dead ? 0 : stepped(ownShare(look.leaves, own));
     const bare = { spec: WINTER_TREE, color: [dead ? 0 : 1, 0, own] as const };
     if (leaves <= 0) return [bare];
-    const leafy = { spec: NODE_MODELS[kind], color: [1, leaves, own] as const };
+    const leafy = { spec: node.growth < 1 ? YOUNG_TREE : NODE_MODELS[kind], color: [1, leaves, own] as const };
     return leaves >= 1 ? [leafy] : [leafy, bare];
   }
   if (kind === 'fir_tree') return [{ spec: NODE_MODELS[kind], color: dead ? DEAD_LIFE : HEALTHY }];

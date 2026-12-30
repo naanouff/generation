@@ -2816,6 +2816,33 @@ Cinq sols reçus aussi : labour, terre noircie, prairie humide, pavage, Lune. Il
 
 Manquent : truite, puits du camp, biche adulte, canard femelle, chiot.
 
+## 2026-12-30 — Passage en 3D du néolithique
+
+Décision de l’auteur : plus de crédits 2D, on passe en 3D les images validées de ce qui manque au jeu. Quinze modèles pour Meshy, le grenier et le sac de graines d’abord. Les sujets trop fins se font par script. Les personnages attendent leur nouvelle pose.
+
+Grenier et sac de graines reçus, lissés et allégés : 660 et 105 Ko pour le jeu. Ils sont prêts, hors scène : le grenier attend `NEO-3`.
+
+Lot 2 reçu : six modèles. L’atelier de couture remplace la forme provisoire, dont le script est retiré. Il passe de 2,20 à 2,60 m : les têtes traversaient le toit. Les cinq autres sont prêts, hors scène.
+
+Décision de l’auteur : un savoir acquis fait apparaître ses ateliers. C’est une récompense, le joueur est surpris. Pêche offre le poste de pêche, Peaux offre le cadre et l’atelier de couture. Ils ne coûtent plus rien et quittent le menu de construction.
+
+- L’ouvrage se pose au premier endroit libre près de son coin du camp, et surgit avec un petit rebond.
+- La carte du savoir nomme le cadeau. « Aller voir » y mène la caméra.
+- Une partie en cours reçoit ses ateliers à la reprise. Un chantier déjà commencé se termine.
+- Règle : [`gifts.ts`](../src/game/systems/gifts.ts).
+
+Lots 3 et 4 reçus : sept modèles, les quinze sont là. Pierre polie offre le polissoir et met la hache polie dans la main des bûcherons. Le grattage a son grattoir. Un feuillu qui grandit a sa silhouette de jeune arbre. La grande hutte, la tombe et la couche du chien sont prêtes, hors scène : leur système n’existe pas encore.
+
+Détail : [gdd/modeles-3d-neolithique.md](gdd/modeles-3d-neolithique.md).
+
+## 2026-12-30 — Deux flous de caméra, et les pastilles sous l’interface
+
+Remarques de l’auteur en jouant. En vue proche, ce qui est loin du point visé se floute ; dès 13 m de recul, tout reste net. Quand la caméra bouge, l’image laisse une courte traînée, la même à 30 et à 120 images par seconde. Les deux effets s’éteignent dans les réglages, et ne coûtent rien quand ils ne montrent rien.
+
+Les pastilles des habitants passent sous tous les panneaux.
+
+Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#troisième-passe).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines et la terre défrichée sont livrées, les tenues se voient, le champ et le grenier suivent. La vallée s’ouvre avec `pnpm dev`.

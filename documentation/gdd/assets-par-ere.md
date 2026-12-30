@@ -26,7 +26,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 
 | Ère | Lignes | Existe | Partiel | À faire | Pièces à faire ou à finir | Sans référence 2D |
 | --- | ------ | ------ | ------- | ------- | -------------------------- | ----------------- |
-| Néolithique | 35 | 8 | 14 | 13 | 79 | 0 |
+| Néolithique | 35 | 10 | 20 | 5 | 76 | 0 |
 | Village agricole | 37 | 0 | 3 | 34 | 93 | 29 |
 | Âge des métaux | 21 | 0 | 1 | 20 | 48 | 17 |
 | Âge du fer | 17 | 0 | 1 | 16 | 43 | 12 |
@@ -40,7 +40,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 | Voie : plasma | 7 | 0 | 0 | 7 | 13 | 6 |
 | Voie : atome | 7 | 0 | 0 | 7 | 13 | 6 |
 | Ruines | 7 | 0 | 0 | 7 | 16 | 0 |
-| **Total** | **240** | **8** | **21** | **211** | **572** | **160** |
+| **Total** | **240** | **10** | **27** | **203** | **569** | **160** |
 
 Les nombres de pièces sont des estimations. Une partie ne montre qu’une voie sur quatre.
 
@@ -50,7 +50,7 @@ L’interface, le son et la nature déjà en place restent dans l’[annexe](ann
 
 **Proposition.** Trois lots, dans cet ordre :
 
-1. **Finir le néolithique** : les 17 lignes de priorité 1 encore à faire ou à finir, soit 55 pièces.
+1. **Finir le néolithique** : les 15 lignes de priorité 1 encore à faire ou à finir, soit 52 pièces.
 2. **Ouvrir le village** : ses 20 lignes de priorité 1, soit 57 pièces. Les bêtes viennent après, avec le bonus.
 3. **Éprouver une ère lointaine** en volumes gris, avant tout modèle fini.
 
@@ -78,24 +78,24 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-12` | Corps d’adultes, d’adolescents et d’enfants | Tous les métiers, naissances | Habitant | 6 | Banque commune | [Corps types](../mocup/illustrations/corps-types/README.md) | 1 | **Partiel** |
 | `N-13` | Anciens, homme et femme | Vieillesse, mémoire | Habitant | 2 | Marche lente | [`ref-ancien`](references-assets/ref-ancien.jpg), [`ref-ancienne`](references-assets/ref-ancienne.jpg) à adapter | 1 | **À faire** |
 | `N-14` | Visages et coiffures | Reconnaître la lignée | Habitant | 8 | — | [`ref-tetes-adultes`](references-assets/ref-tetes-adultes.jpg), [`ref-tetes-enfants`](references-assets/ref-tetes-enfants.jpg) | 2 | **À faire** |
-| `N-15` | Hache polie et polissoir | Pierre polie | Objet | 2 | En main | [`ref-hache-polie`](references-assets/ref-hache-polie.jpg), [`ref-polissoir`](references-assets/ref-polissoir.jpg) | 1 | **À faire** |
+| `N-15` | Hache polie et polissoir | Pierre polie | Objet | 2 | En main | [`ref-hache-polie`](references-assets/ref-hache-polie.jpg), [`ref-polissoir`](references-assets/ref-polissoir.jpg) | 1 | **Existe** |
 | `N-16` | Cadre à peaux et atelier de couture | Peaux | Bâtiment | 3 | — | [`ref-cadre-peaux`](references-assets/ref-cadre-peaux.jpg), [`ref-cadre-peaux-vide`](references-assets/ref-cadre-peaux-vide.jpg), [`ref-atelier-couture`](references-assets/ref-atelier-couture.jpg) | 1 | **Partiel** |
 | `N-17` | Tas de peaux et d’os | Peaux, Pêche | Objet | 2 | Pièce par pièce | [`ref-tas-peaux`](references-assets/ref-tas-peaux.jpg), [`ref-tas-os`](references-assets/ref-tas-os.jpg) | 1 | **Partiel** |
-| `N-18` | Aiguille d’os et grattoir | Peaux | Objet | 2 | En main | [`ref-aiguille-os`](references-assets/ref-aiguille-os.jpg), [`ref-grattoir`](references-assets/ref-grattoir.jpg) | 2 | **À faire** |
+| `N-18` | Aiguille d’os et grattoir | Peaux | Objet | 2 | En main | [`ref-aiguille-os`](references-assets/ref-aiguille-os.jpg), [`ref-grattoir`](references-assets/ref-grattoir.jpg) | 2 | **Partiel** |
 | `N-19` | Tenues de peau, été et hiver | Peaux | Habitant | 12 | Suit le corps | [`ref-tenue-peau-ete-femme`](references-assets/ref-tenue-peau-ete-femme.jpg), [`ref-tenue-peau-ete-homme`](references-assets/ref-tenue-peau-ete-homme.jpg), [`ref-tenue-peau-hiver-femme`](references-assets/ref-tenue-peau-hiver-femme.jpg), [`ref-tenue-peau-hiver-homme`](references-assets/ref-tenue-peau-hiver-homme.jpg), [`ref-tenue-peau-enfant`](references-assets/ref-tenue-peau-enfant.jpg) à adapter | 1 | **Partiel** |
-| `N-20` | Poste de pêche sur la berge | Pêche | Bâtiment | 1 | — | [`ref-poste-peche`](references-assets/ref-poste-peche.jpg) | 1 | **À faire** |
+| `N-20` | Poste de pêche sur la berge | Pêche | Bâtiment | 1 | — | [`ref-poste-peche`](references-assets/ref-poste-peche.jpg) | 1 | **Existe** |
 | `N-21` | Hameçon, ligne et nasse | Pêche | Objet | 3 | En main | [`ref-hamecon-ligne`](references-assets/ref-hamecon-ligne.jpg), [`ref-canne-peche`](references-assets/ref-canne-peche.jpg), [`ref-nasse`](references-assets/ref-nasse.jpg) | 1 | **Partiel** |
 | `N-22` | Poisson, vivant et pêché | Pêche | Animal | 2 | Nage | [`ref-poisson`](references-assets/ref-poisson.jpg) à adapter | 1 | **Partiel** |
 | `N-23` | Loup | Chien, menace | Animal | 2 | Marche, course, attaque | [`ref-loup`](references-assets/ref-loup.jpg) | 2 | **Partiel** |
 | `N-24` | Chien et chiots | Chien | Animal | 2 | Marche, course, garde | [`ref-chien`](references-assets/ref-chien.jpg) | 2 | **Partiel** |
-| `N-25` | Couche du chien | Chien | Objet | 1 | — | [`ref-couche-chien`](references-assets/ref-couche-chien.jpg) | 3 | **À faire** |
+| `N-25` | Couche du chien | Chien | Objet | 1 | — | [`ref-couche-chien`](references-assets/ref-couche-chien.jpg) | 3 | **Partiel** |
 | `N-26` | Terre défrichée et champ labouré à la houe | Champ et grenier | Terrain | 2 | — | [`ref-sol-laboure`](references-assets/ref-sol-laboure.jpg) | 1 | **Partiel** |
-| `N-27` | Grenier sur poteaux | Champ et grenier | Bâtiment | 1 | — | [`ref-grenier-poteaux`](references-assets/ref-grenier-poteaux.jpg) | 1 | **À faire** |
-| `N-28` | Sac et jarre de graines | Champ et grenier | Objet | 2 | En main | [`ref-sac-graines`](references-assets/ref-sac-graines.jpg), [`ref-jarre-graines`](references-assets/ref-jarre-graines.jpg) | 1 | **À faire** |
+| `N-27` | Grenier sur poteaux | Champ et grenier | Bâtiment | 1 | — | [`ref-grenier-poteaux`](references-assets/ref-grenier-poteaux.jpg) | 1 | **Partiel** |
+| `N-28` | Sac et jarre de graines | Champ et grenier | Objet | 2 | En main | [`ref-sac-graines`](references-assets/ref-sac-graines.jpg), [`ref-jarre-graines`](references-assets/ref-jarre-graines.jpg) | 1 | **Partiel** |
 | `N-29` | Gens de passage | Accueil, premières graines | Habitant | 4 | Marche chargée | [`ref-passant-homme`](references-assets/ref-passant-homme.jpg), [`ref-passante-femme`](references-assets/ref-passante-femme.jpg) à adapter | 1 | **À faire** |
-| `N-30` | Tombe isolée | Morts du camp | Terrain | 1 | — | [`ref-tombe-isolee`](references-assets/ref-tombe-isolee.jpg) | 2 | **À faire** |
+| `N-30` | Tombe isolée | Morts du camp | Terrain | 1 | — | [`ref-tombe-isolee`](references-assets/ref-tombe-isolee.jpg) | 2 | **Partiel** |
 | `N-31` | Souches et jeunes arbres | Coupe, trace de la crise : berge nue | Terrain | 4 | — | [`ref-souche`](references-assets/ref-souche.jpg), [`ref-jeune-arbre`](references-assets/ref-jeune-arbre.jpg), [`ref-pousse`](references-assets/ref-pousse.jpg) | 1 | **Partiel** |
-| `N-32` | Grande hutte commune | Trace de la crise | Bâtiment | 1 | — | [`ref-grande-hutte`](references-assets/ref-grande-hutte.jpg) | 2 | **À faire** |
+| `N-32` | Grande hutte commune | Trace de la crise | Bâtiment | 1 | — | [`ref-grande-hutte`](references-assets/ref-grande-hutte.jpg) | 2 | **Partiel** |
 | `N-33` | Pêcher, gratter une peau, coudre | Peaux, Pêche | Geste | 3 | — | — | 1 | **Partiel** |
 | `N-34` | Approcher, nourrir et dresser une bête | Chien | Geste | 3 | — | — | 2 | **À faire** |
 | `N-35` | Canard femelle et faon | Vie de la vallée | Animal | 2 | Marche, fuite | [`ref-biche`](references-assets/ref-biche.jpg) à adapter | 3 | **À faire** |

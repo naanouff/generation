@@ -153,6 +153,8 @@ L’accueil existe avant le commerce. Ce n’est pas encore un marché. Les gens
 
 **Figé.** Un nœud s’ouvre par le travail ou l’ouvrage tenu. On débloque en faisant. Un nœud rend possible un geste, un ouvrage, une recette ou un stock. Il ne remplace ni le palier de population, ni la durée de tenue.
 
+**Figé.** Un savoir acquis offre ses ateliers. Ils surgissent tout seuls au camp, sans coût ni chantier : le joueur est surpris et récompensé. Les autres ouvrages se bâtissent, l’ouvrage d’ouverture aussi.
+
 **Figé.** Chaque nœud respecte l’époque. Prérequis déjà ouverts, ère en cours ou déjà passée.
 
 **Figé.** Lecture des tableaux :

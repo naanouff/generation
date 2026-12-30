@@ -13,6 +13,7 @@ import { resolveModifiers } from '../game/kernel/modifiers';
 import { ANIMAL_DEFS, type AnimalKind } from '../game/model/animals';
 import { structureDef } from '../game/model/structures';
 import { isClothed } from '../game/systems/clothing';
+import { knows } from '../game/systems/knowledge';
 import { selectHarvestTarget } from '../game/systems/harvesting';
 import { selectPrey } from '../game/systems/hunting';
 import type { InhabitantBody } from '../mocup/layout';
@@ -65,6 +66,8 @@ export type ColonyView = {
   site: { id: string; kind: string; progress: number; x: number; z: number; yaw: number } | null;
   sites: Array<{ id: string; kind: string; progress: number; x: number; z: number; yaw: number }>;
   homes: Array<{ x: number; z: number; yaw: number }>;
+  /** Le camp sait polir la pierre. */
+  polishedTools: boolean;
   people: PersonView[];
 };
 
@@ -100,6 +103,7 @@ export function colonyView(colony: Colony): ColonyView {
       z: home.position.z,
       yaw: home.yaw ?? 0,
     })),
+    polishedTools: knows(colony, 'polishedStone'),
     people: colony.people.map((person) => personView(colony, person, work)),
   };
 }

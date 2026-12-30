@@ -19,6 +19,7 @@ import {
   setValleyFoliageGraph,
 } from '../src/mocup/blockout/materials';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
+import { createGiftReveal } from '../src/mocup/scene/giftReveal';
 import { spawnResourceNodes, syncResourceNodes } from '../src/mocup/scene/resourceNodeScene';
 import {
   setOutlineProxyVisible,
@@ -197,7 +198,7 @@ describe('selection outline proxy visibility', () => {
       device: {} as GPUDevice,
       field: bakeValley(),
       ghosts: { siteGhosts },
-      dynamicStructures: { nodes: dynamicNodes, inFlight: new Map(), applied: new Map() },
+      dynamicStructures: { nodes: dynamicNodes, inFlight: new Map(), applied: new Map(), reveal: createGiftReveal() },
     });
     const base = { ...createSettledColony(1), hour: 10 };
     const colonyWith = (state: 'site' | 'standing') => ({

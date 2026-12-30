@@ -53,7 +53,7 @@ Une partie peut se jouer après `NEO-3`, avant que la santé ne durcisse la vie.
 | S’ouvre après | 8 bêtes à os abattues (lièvre, biche, sanglier) et 6 journées à la berge |
 | Prise par journée | 3 poissons au printemps et en été, 2 en automne, 1 en hiver, sous la glace |
 | Un poisson | 1,2 ration. Se gâte de 10 % par jour, plus vite que la viande |
-| Poste | Sur la rive du camp, sans rien bâtir |
+| Poste | Sur la rive du camp, sans rien bâtir. Il se dresse seul quand le savoir s’ouvre |
 
 - **Les os** se comptent, comme les peaux au début. Pas de stock ni de tas : rien d’autre ne s’en sert dans cette ère.
 - **Les journées à la berge** sont celles du métier Eau à la rivière, et celles passées à chasser le canard. Sans le canard, un camp qui a bâti son puits n’irait plus à la berge et ne pourrait jamais ouvrir ce savoir.
@@ -92,7 +92,7 @@ L’auteur a joué jusqu’au jour 155, en l’an 7, à 12 habitants. Son journa
 **Ses remarques.**
 
 - **Entrepôt** : trois panneaux flottaient et le mur du fond était ouvert. Le modèle est refermé.
-- **Atelier de couture** : la Couture a son ouvrage, 10 bois et 3 journées (**proposition**). On n’y coud qu’une fois bâti.
+- **Atelier de couture** : la Couture a son ouvrage. D’abord bâti pour 10 bois et 3 journées, il est désormais offert par le savoir Peaux.
 - **Pêche** : une canne avec sa ligne et son bouchon, et un geste. On attend, on ferre, on repose. Les pêcheurs se rangent le long de la rive.
 - **Tenues** : qui a une tenue de peau la porte à l’écran, enfants compris.
 
@@ -134,6 +134,20 @@ Contrôlé dans le jeu : pêcheurs, tenues, atelier, entrepôt, eau en rouge.
 | 100 habitants | 50 → 39 | 187 → 50 | 226 → 206 |
 
 À 50 habitants et plus, une image isolée de 170 à 200 ms reste, sans cause unique trouvée. Les ouvrages posés coûtent peu, les habitants coûtent cher.
+
+### Troisième passe
+
+**Flou du lointain.** Plein à 6 m de recul et moins, nul à partir de 13 m. Le point visé et ses alentours restent nets, à 20 % de la distance près. Un personnage net ne bave pas sur le fond.
+
+**Flou de mouvement.** Il suit la caméra seule : les habitants et les bêtes n’en laissent pas. La traînée vaut un soixantième de seconde, 3 % de la hauteur de l’image au plus. Un saut de caméra n’en fait pas.
+
+**Réglages.** Une case pour chacun, dans Graphismes, cochée au départ.
+
+**Pastilles.** Elles étaient posées au-dessus des panneaux. Elles passent dessous, comme la fiche d’un habitant.
+
+**Coût.** En 4K, le panneau d’essai tient ses 30 images par seconde avec ou sans les flous. Il est plafonné à 30 : le coût exact reste à lire sur la machine de l’auteur.
+
+**Propositions**, à juger en jouant : la force des deux flous et les distances 6 et 13 m.
 
 ## `NEO-2` Graines et terre défrichée
 

@@ -1,17 +1,17 @@
 import { Mesh, type ResourceManager } from '@naanouff/w3dts-core';
 import { quat } from 'gl-matrix';
-import { parsePartsGlb } from './hutGlb';
+import { parsePartsGlb, parsePropGlb } from './hutGlb';
 import { propMaterial } from './materials';
 import { fetchModelBuffer } from './modelPrefetch';
 import { uploadGlbTexture } from './uploadGlbTexture';
 
-export const TOOL_NAMES = ['axe', 'pick', 'mallet', 'basket', 'jar', 'bow', 'rod'] as const;
+export const TOOL_NAMES = ['axe', 'pick', 'mallet', 'basket', 'jar', 'bow', 'rod', 'polishedAxe', 'scraper'] as const;
 
 export type ToolName = (typeof TOOL_NAMES)[number];
 
 export type ToolModels = {
   meshes: Record<ToolName, Mesh>;
-  material: ReturnType<typeof propMaterial>;
+  materials: Record<ToolName, ReturnType<typeof propMaterial>>;
 };
 
 type Vec3 = readonly [number, number, number];
@@ -25,6 +25,11 @@ export type ToolGrip = {
 };
 
 const TOOLS_URL = '/models/r8-o1-outils.glb';
+/** Les outils modelés par l’auteur, chacun avec sa texture. */
+const AUTHOR_TOOL_URLS: Partial<Record<ToolName, string>> = {
+  polishedAxe: '/models/r8-o2-hache-polie.glb',
+  scraper: '/models/r8-o3-grattoir.glb',
+};
 
 /** Creux du poing fermé, et axe d’un manche serré dedans, dans le repère de la main droite. */
 const FIST: Vec3 = [-0.012, 0.09, 0.016];
@@ -41,27 +46,35 @@ const AIMED = quat.normalize(quat.create(), quat.fromValues(0.14, 0.28, 0.7, 0.6
 
 export const TOOL_GRIPS: Record<ToolName, ToolGrip> = {
   axe: { hand: 'right', position: FIST, rotation: HANDLED, secondHand: alongHandle(-0.28) },
+  polishedAxe: { hand: 'right', position: FIST, rotation: HANDLED, secondHand: alongHandle(-0.28) },
   pick: { hand: 'right', position: FIST, rotation: HANDLED, secondHand: alongHandle(-0.45) },
   mallet: { hand: 'right', position: FIST, rotation: HANDLED, secondHand: alongHandle(-0.22) },
   basket: { hand: 'right', position: FIST, rotation: HUNG },
   jar: { hand: 'right', position: FIST, rotation: HUNG },
   rod: { hand: 'right', position: FIST, rotation: HANDLED },
+  scraper: { hand: 'right', position: FIST, rotation: HANDLED },
   bow: { hand: 'left', position: [0, 0.07, 0], rotation: AIMED },
 };
 
 export async function loadToolModels(resourceManager: ResourceManager, device: GPUDevice): Promise<ToolModels> {
   const parts = parsePartsGlb(await fetchModelBuffer(TOOLS_URL));
-  const texture = await uploadGlbTexture(device, parts[0]!.mesh.textureImage);
-  const meshes = Object.fromEntries(
-    TOOL_NAMES.map((tool) => {
-      const part = parts.find((entry) => entry.name === tool);
-      if (!part) throw new Error(`L’outil ${tool} manque dans ${TOOLS_URL}.`);
-      const mesh = new Mesh(part.mesh.vertices, part.mesh.indices, `tool-${tool}`);
+  const materialOf = async (name: string, image: (typeof parts)[number]['mesh']['textureImage']) =>
+    propMaterial(resourceManager, name, await uploadGlbTexture(device, image), false);
+  const shared = await materialOf('inhabitant-tools', parts[0]!.mesh.textureImage);
+  const tools = await Promise.all(
+    TOOL_NAMES.map(async (tool) => {
+      const url = AUTHOR_TOOL_URLS[tool];
+      const shape = url ? parsePropGlb(await fetchModelBuffer(url)) : parts.find(({ name }) => name === tool)?.mesh;
+      if (!shape) throw new Error(`L’outil ${tool} manque dans ${TOOLS_URL}.`);
+      const mesh = new Mesh(shape.vertices, shape.indices, `tool-${tool}`);
       resourceManager.uploadMesh(mesh);
-      return [tool, mesh];
+      return { tool, mesh, material: url ? await materialOf(`tool-${tool}`, shape.textureImage) : shared };
     })
-  ) as Record<ToolName, Mesh>;
-  return { meshes, material: propMaterial(resourceManager, 'inhabitant-tools', texture, false) };
+  );
+  return {
+    meshes: Object.fromEntries(tools.map(({ tool, mesh }) => [tool, mesh])) as ToolModels['meshes'],
+    materials: Object.fromEntries(tools.map(({ tool, material }) => [tool, material])) as ToolModels['materials'],
+  };
 }
 
 function alongHandle(distance: number): Vec3 {
