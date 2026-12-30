@@ -2712,6 +2712,16 @@ L’auteur demande une barre qui montre où l’on en est de l’année : elle e
 
 Constat de simulation : une mort de soif pouvait être annoncée comme une mort de faim. Corrigé : la cause est ce qui explique la santé qui manque au moment de la mort.
 
+## 2026-12-29 — Des gens de passage peuvent rester
+
+L’auteur a joué jusqu’en l’an 9. L’hiver à −12 °C lui convient. Mais le quatrième habitant était hors d’atteinte, et les savoirs ne disaient pas comment ils s’ouvrent.
+
+`ARB-5` : à sa demande, l’accueil est avancé du lot 3. Chaque été, à partir de l’an 2, une ou deux personnes demandent à rester. Il faut une place en hutte et 5 rations par personne. L’objectif dit ce qui manque maintenant, et chaque savoir dit quel travail l’ouvre.
+
+Les chemins tracés par les pas se gardent avec la partie.
+
+**Propositions**, à juger en jouant : le rythme des venues et les 5 rations.
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, reste l’essai de foule. Lot 2 en cours : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, reste l’essai de foule. Lot 2 en cours : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage. La vallée s’ouvre avec `pnpm dev`.

@@ -64,7 +64,7 @@ Le compte tombe juste. Les paliers du GDD demandent 24 années de tenue. À 24 j
 **Ce que la spécification fait apparaître.** À deux, le camp ne peut pas durer seul : les enfants d’Awa et Tor sont frères et sœurs. La deuxième génération demande des gens de passage. Donc :
 
 - **Lot 1 :** seuls des adultes sans parent commun ont un enfant. Au début, c’est le couple de départ.
-- **Lot 3 :** l’accueil (`SN-13`) ouvre la génération suivante. Il n’est pas un confort : sans lui, la lignée s’arrête.
+- **Lot 3 :** l’accueil (`SN-13`) ouvre la génération suivante. Il n’est pas un confort : sans lui, la lignée s’arrête. Sa venue et son choix sont avancés au lot 2, à la demande de l’auteur ; les graines et les bêtes restent au lot 3.
 - Le palier de 4 habitants reste atteignable par les naissances seules.
 
 ## Ce que le code permet déjà

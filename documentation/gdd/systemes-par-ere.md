@@ -26,7 +26,7 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 | Ère | Lignes | Existe | Partiel | À faire | Moteurs restants | Extensions | Contenus | Gros |
 | --- | ------ | ------ | ------- | ------- | ---------------- | ---------- | -------- | ---- |
 | Socle commun | 24 | 11 | 6 | 7 | 11 | 2 | 0 | 4 |
-| Néolithique | 25 | 12 | 3 | 10 | 1 | 9 | 3 | 1 |
+| Néolithique | 25 | 12 | 4 | 9 | 1 | 9 | 3 | 1 |
 | Village agricole | 15 | 0 | 0 | 15 | 5 | 4 | 6 | 3 |
 | Âge des métaux | 13 | 0 | 0 | 13 | 2 | 5 | 6 | 1 |
 | Âge du fer | 10 | 0 | 0 | 10 | 2 | 2 | 6 | 1 |
@@ -39,7 +39,7 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 | Voie : pétrole | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : plasma | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : atome | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **157** | **23** | **10** | **124** | **35** | **41** | **58** | **19** |
+| **Total** | **157** | **23** | **11** | **123** | **35** | **41** | **58** | **19** |
 
 « Moteurs restants », « Extensions », « Contenus » et « Gros » ne comptent que ce qui n’existe pas encore.
 
@@ -150,7 +150,7 @@ La maquette joue déjà la survie. Restent la famille qui grandit, l’arbre, et
 | `SN-10` | Naissances | Un enfant entre vraiment au camp, si vivres, adultes et places tiennent | Palier de 4 habitants | Extension | `SO-11`, `SN-01` | Petit | 1 | **Existe** |
 | `SN-11` | Âges de la vie | Grandir, travailler, vieillir, mourir | Toutes les ères | Extension | `SO-11`, `SN-01` | Moyen | 1 | **Existe** |
 | `SN-12` | Lignée | Parents et enfants connus. Un descendant d’Awa et Tor se reconnaît | Saut, Le tison | Moteur | `SN-10`, `SN-11` | Moyen | 1 | **Existe** |
-| `SN-13` | Accueil de gens de passage | Une venue certaine. Les nourrir et les loger, ou non. Ils laissent des graines ou des bêtes | Champ et grenier | Moteur | `SO-11`, `SN-01` | Moyen | 1 | **À faire** |
+| `SN-13` | Accueil de gens de passage | Une venue certaine. Les nourrir et les loger, ou non. Ils laissent des graines ou des bêtes | Champ et grenier | Moteur | `SO-11`, `SN-01` | Moyen | 1 | **Partiel** |
 | `SN-14` | Départs | On quitte une vie trop dure | Exode, palier perdu | Extension | `SN-15` | Petit | 1 | **À faire** |
 | `SN-15` | Santé complète | Travail excessif, avarié, diversité, maladies nommées, soin | Toutes les crises de santé | Extension | `SN-02`, `SN-06` | Gros | 1 | **Partiel** |
 | `SN-16` | Vêtements | Une tenue par personne. La chaleur suit la matière | Peaux | Extension | `SN-05`, `SN-20` | Petit | 1 | **Partiel** |
