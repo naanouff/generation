@@ -377,7 +377,8 @@ export function createValleyWaterMaterialOptions(graph: ShaderGraph): MaterialOp
       opacity: 0.42,
       ior: 1.33,
       transmissionFactor: 0.94,
-      thicknessFactor: 0.16,
+      /** Profondeur d’eau que les rides déforment, en mètres. Plus que le lit réel, pour que l’effet se lise. */
+      thicknessFactor: 1.8,
       weatherClear: 1,
       weatherRain: 0,
       skyHorizon: [0.6, 0.75, 0.9, 12],

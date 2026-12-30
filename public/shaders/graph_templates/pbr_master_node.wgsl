@@ -464,10 +464,13 @@ let I_view = normalize(pos_v);
 let N_view = normalize((frame.viewMatrix * vec4<f32>(N, 0.0)).xyz);
 let eta = 1.0 / max(ior_safe, 1.0);
 let T_view = refract(I_view, N_view, eta);
-let ssrScale =
-    0.08 * transmissionAmt * mix(0.08, 1.0, saturate(material.thicknessFactor * 8.0));
+// Tison: only what the ripples bend moves the picture. The engine also slid it as a whole, then hid three
+// quarters of the result under the straight picture. The shift is in metres, so it shrinks with distance.
+let N_calm = normalize((frame.viewMatrix * vec4<f32>(normalize(input.world_normal), 0.0)).xyz);
+let T_calm = refract(I_view, faceForward(N_calm, I_view, N_calm), eta);
+let ssrScale = transmissionAmt * material.thicknessFactor * 0.5 / max(length(pos_v), 0.5);
 let T_ok = dot(T_view, T_view) > 1e-8;
-let parallax = T_view.xy * ssrScale;
+let parallax = (T_view.xy - T_calm.xy) * ssrScale * vec2<f32>(frame.projectionMatrix[0][0], -frame.projectionMatrix[1][1]);
 let uv_r_raw = uv_s + parallax;
 let ssrUvLo = vec2<f32>(0.02);
 let ssrUvHi = vec2<f32>(0.98);
@@ -498,12 +501,7 @@ let bgParallax = min(
 );
 // [[PBR_STRIP:e:khr_dispersion]]
 
-var bgAligned = vec3<f32>(0.0);
-if (transmissionAmt > 0.0) {
-    bgAligned = min(textureSampleLevel(sceneOpaqueColor, sceneOpaqueSampler, uv_s, 0.0).rgb, vec3<f32>(8.0));
-}
-let nestedAlignAmt = select(0.75, 0.0, material.dispersionFactor > 1e-4);
-let refractedBg = mix(bgParallax, bgAligned, nestedAlignAmt);
+let refractedBg = bgParallax;
 let glassTint = albedo;
 // Transmission blur scales by `applyIorToRoughness` so `ior = 1.0` stays completely sharp at any roughness.
 let ssrAmt = clamp(transmissionAmt, 0.0, 1.0) * pow(1.0 - transRoughIbl, 4.0);
@@ -645,6 +643,11 @@ let fresnelMean = (Fnv_glass.x + Fnv_glass.y + Fnv_glass.z) / 3.0;
 let edgeGlassAlpha = clamp(fresnelMean * 0.52 + 0.07, 0.06, 0.95);
 let glassAlpha = mix(edgeGlassAlpha, 1.0, transmissionAmt);
 var final_alpha = mix(alpha, glassAlpha, transmissionAmt);
+// Tison: blending let the straight picture show through the bent one. The surface lays its own background, bent too.
+if (transmissionAmt > 0.0 && ALPHA_MODE != 2u) {
+    final_color = mix(bgParallax, final_color, final_alpha);
+    final_alpha = 1.0;
+}
 if (ALPHA_MODE == 2u) {
     final_alpha = 1.0;
 }

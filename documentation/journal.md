@@ -2957,6 +2957,12 @@ L’auteur veut une boîte à idées pour ne rien perdre. Elle ouvre le [backlog
 
 La simulation compte environ 5 journées de travail en plus par an, sans mort ni habitant en moins. Détail : [`NEO-4`](blocking/sprint-fin-neolithique.md#neo-4-tenues-qui-se-voient-et-susent).
 
+## 2026-12-30 — Le fond de la rivière ondule
+
+La déformation livrée le 2026-12-26 ne se voyait pas, pour deux raisons. Le moteur glissait toute l’image d’un bloc et remettait 75 % d’image droite par-dessus. La transparence de l’eau laissait en plus voir le fond net derrière.
+
+Seules les rides déplacent maintenant l’image, et plus aucune copie droite ne la couvre. Les galets se tordent de près et bougent à peine en vue de gestion. L’écart avec le moteur est signalé par « Tison » dans `pbr_master_node.wgsl`. Un léger reflet peut rester autour des plantes posées au bord de l’eau. À relire par l’auteur.
+
 ## 2026-12-30 — Scénario, un chapitre par ère
 
 L’auteur dépose une idée : écrire le lore, l’histoire et le scénario du jeu. Il la développe aussitôt, elle ne reste pas dans la boîte. Il y aura un chapitre de scénario par ère, au service du jeu : situation, personnages, fil, crise, fin, récit du saut, scènes à montrer. Le scénario complète le GDD validé, sans rouvrir l’étape 3 ni toucher au code de l’étape 4.
