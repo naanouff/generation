@@ -11,7 +11,7 @@ export const BUILD_CATEGORIES: ReadonlyArray<{ id: BuildCategory; label: string 
 
 /** Le puits garde aussi de l’eau, mais on y travaille : c’est un atelier. Le feu se range avec le logis. */
 export function buildCategoryOf(def: StructureArchetype): BuildCategory {
-  if (def.constructible?.clearsGround) return 'land';
+  if (def.constructible?.clearsGround || def.constructible?.on) return 'land';
   if (isWorkshopArchetype(def)) return 'workshop';
   return def.housing || def.heatSource ? 'housing' : 'storage';
 }

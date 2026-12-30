@@ -114,7 +114,11 @@ describe('clearing the land', () => {
     const nearest = free.sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0]!;
     expect(Math.hypot(nearest.x, nearest.z)).toBeLessThan(15);
     const before = bakeCampNavMesh(field, colony).indices.length;
-    expect(bakeCampNavMesh(field, startConstruction(colony, 'cleared_land', nearest)).indices.length).toBeGreaterThanOrEqual(before);
+    const cleared = startConstruction(colony, 'cleared_land', nearest);
+    const open = bakeCampNavMesh(field, cleared).indices.length;
+    expect(open).toBeGreaterThanOrEqual(before);
+    const sown = { id: 'sown_field:0', kind: 'sown_field', position: nearest, state: 'standing' as const };
+    expect(bakeCampNavMesh(field, { ...cleared, structures: [...cleared.structures, sown] }).indices.length).toBe(open);
   });
 
   it('shows the soil spreading from the middle, and stakes around the plot', () => {

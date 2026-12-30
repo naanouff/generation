@@ -169,6 +169,12 @@ export const BALANCE = {
   clearedLandPoints: 6,
   clearedLandReach: 26,
   clearingFellEvery: 0.5,
+  sowingPoints: 2,
+  granaryWood: 30,
+  granaryStone: 12,
+  granaryRations: 20,
+  granaryPoints: 8,
+  granaryCapacity: 80,
 } as const;
 
 export const STARTING_PEOPLE = [

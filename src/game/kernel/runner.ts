@@ -24,6 +24,7 @@ import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../system
 import { wearOutfits } from '../systems/clothing';
 import { giveWorkshops } from '../systems/gifts';
 import { openKnowledge } from '../systems/knowledge';
+import { announceEraEnd } from '../systems/era';
 import { announceMilestone } from '../systems/milestone';
 import { growVegetation } from '../systems/vegetation';
 import { settleVisitors } from '../systems/visitors';
@@ -186,6 +187,7 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     if (next.outcome !== 'playing') break;
   }
   announceMilestone(colony, next, queue.emit);
+  announceEraEnd(colony, next, queue.emit);
   return { colony: next, events: queue.events };
 }
 

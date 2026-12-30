@@ -4,6 +4,7 @@ import type { DomainEvent, StockReason, VegetationChange } from '../game/kernel/
 import type { GameCommand } from '../game/kernel/system';
 import { ANIMAL_DEFS } from '../game/model/animals';
 import { resourceNodeDef } from '../game/model/resourceNodes';
+import { constructionObstacle } from '../game/systems/buildings';
 import { FOOD_IDS, HIDE_IDS, rationsIn, RESOURCE_IDS, type ResourceId, type Stocks } from '../game/model/resources';
 import { structureDef } from '../game/model/structures';
 import { outdoorTempC } from '../game/systems/climate';
@@ -13,7 +14,8 @@ import { dailyWaterNeed, deathCause, lacksWater, mainHealthCause } from '../game
 import { placementTerrain, validateStructurePlacement } from '../game/systems/placement';
 import { feltTempC } from '../game/systems/thermal';
 import { valleyYear } from '../game/systems/valleyTally';
-import { PLACEMENT_LABELS } from './placementLabels';
+import { eraNews } from './eraLabels';
+import { OBSTACLE_LABELS, PLACEMENT_LABELS } from './placementLabels';
 import { JOB_LABELS } from './jobLabels';
 import { ending } from './ending';
 import { KNOWLEDGE_LABELS } from './knowledgeLabels';
@@ -160,6 +162,10 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
         if (event.type === 'milestoneMoved') {
           const { title, lines } = milestoneNews(after, event.change);
           add(after, event.change === 'lost' ? 'warning' : 'info', title, lines);
+        }
+        if (event.type === 'eraEnded') {
+          const { title, lines } = eraNews(after);
+          add(after, 'info', title, lines);
         }
         if (event.type === 'personDied') {
           const person = after.people.find((entry) => entry.id === event.personId);
@@ -365,13 +371,18 @@ function buildRefusal(command: Extract<GameCommand, { type: 'build' }>, colony: 
   if (contract.knowledge && !knows(colony, contract.knowledge)) {
     return `il faut le savoir ${KNOWLEDGE_LABELS[contract.knowledge].name}`;
   }
-  const stocks = stocksOf(colony);
-  const missing = RESOURCE_IDS.filter((id) => (contract.cost[id] ?? 0) > stocks[id] + 1e-9);
-  if (missing.length > 0) {
-    return missing
-      .map((id) => `il manque ${qty((contract.cost[id] ?? 0) - stocks[id])} ${RESOURCE_LABELS[id]}`)
-      .join(', ');
+  const obstacle = constructionObstacle(colony, command.kind);
+  if (obstacle === 'cost') {
+    const stocks = stocksOf(colony);
+    const hungry = (contract.rations ?? 0) - rationsIn(stocks);
+    return [
+      ...RESOURCE_IDS.filter((id) => (contract.cost[id] ?? 0) > stocks[id] + 1e-9).map(
+        (id) => `il manque ${qty((contract.cost[id] ?? 0) - stocks[id])} ${RESOURCE_LABELS[id]}`
+      ),
+      ...(hungry > 0 ? [`il manque ${qty(hungry)} rations`] : []),
+    ].join(', ');
   }
+  if (obstacle && obstacle !== 'built') return OBSTACLE_LABELS[obstacle];
   if (command.x === undefined || command.z === undefined) return 'aucun emplacement';
   const pose = { x: command.x, z: command.z, yaw: command.yaw ?? 0 };
   const check = validateStructurePlacement(colony, placementTerrain(), command.kind, pose);
@@ -379,8 +390,10 @@ function buildRefusal(command: Extract<GameCommand, { type: 'build' }>, colony: 
 }
 
 function costText(kind: string): string {
-  const cost = structureDef(kind)?.constructible?.cost ?? {};
+  const { cost = {}, rations, sows } = structureDef(kind)?.constructible ?? {};
   const parts = RESOURCE_IDS.filter((id) => cost[id]).map((id) => `${cost[id]} ${RESOURCE_LABELS[id]}`);
+  if (rations) parts.push(`${rations} rations`);
+  if (sows) parts.push('le sac de graines');
   return parts.length > 0 ? `coût ${parts.join(', ')}` : 'sans matière';
 }
 

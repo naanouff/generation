@@ -26,7 +26,7 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 | Ère | Lignes | Existe | Partiel | À faire | Moteurs restants | Extensions | Contenus | Gros |
 | --- | ------ | ------ | ------- | ------- | ---------------- | ---------- | -------- | ---- |
 | Socle commun | 24 | 12 | 5 | 7 | 10 | 2 | 0 | 3 |
-| Néolithique | 25 | 15 | 3 | 7 | 1 | 6 | 3 | 1 |
+| Néolithique | 25 | 16 | 3 | 6 | 1 | 6 | 2 | 1 |
 | Village agricole | 15 | 0 | 0 | 15 | 5 | 4 | 6 | 3 |
 | Âge des métaux | 13 | 0 | 0 | 13 | 2 | 5 | 6 | 1 |
 | Âge du fer | 10 | 0 | 0 | 10 | 2 | 2 | 6 | 1 |
@@ -39,7 +39,7 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 | Voie : pétrole | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : plasma | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : atome | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **157** | **27** | **9** | **121** | **34** | **38** | **58** | **18** |
+| **Total** | **157** | **28** | **9** | **120** | **34** | **38** | **57** | **18** |
 
 « Moteurs restants », « Extensions », « Contenus » et « Gros » ne comptent que ce qui n’existe pas encore.
 
@@ -160,7 +160,7 @@ La maquette joue déjà la survie. Restent la famille qui grandit, l’arbre, et
 | `SN-20` | Recettes et chaînes | Une matière devient une autre, en plusieurs étapes et par plusieurs postes | Peaux, puis tous les ateliers | Extension | `SN-06`, `SN-09` | Moyen | 1 | **Existe** |
 | `SN-21` | Domestication | Obtenir, garder un hiver, faire naître. Chaque étape peut échouer | Chien | Extension | `SO-19`, `SN-05` | Moyen | 2 | **À faire** |
 | `SN-22` | Les morts du camp | Un mort se pose près du camp. Sa tombe garde son nom | Mémoire du lieu | Extension | `SN-12` | Petit | 2 | **À faire** |
-| `SN-23` | Ouvrage : champ et grenier | Une terre défrichée, des graines, le premier grenier | Champ et grenier | Contenu | `SO-15`, `SN-09`, `SN-13`, `SN-17` | Petit | 1 | **À faire** |
+| `SN-23` | Ouvrage : champ et grenier | Une terre défrichée, des graines, le premier grenier | Champ et grenier | Contenu | `SO-15`, `SN-09`, `SN-13`, `SN-17` | Petit | 1 | **Existe** |
 | `SN-24` | Crise : le feu qui baisse | Abattre la berge, ou se serrer dans une hutte | Crise majeure | Contenu | `SO-18`, `SN-07` | Petit | 1 | **À faire** |
 | `SN-25` | Crise courte : gibier parti | Une saison sans prises | Tension | Contenu | `SO-17`, `SN-19` | Petit | 3 | **À faire** |
 

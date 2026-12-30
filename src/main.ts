@@ -16,6 +16,7 @@ import { selectAgentMarks } from './gameView/agentMarks';
 import { isTargetSelectable, type SelectionTarget } from './gameView/selection';
 import { draftCheck } from './gameView/placementLabels';
 import { createDraftController, type BuildCommand } from './gameView/draftController';
+import { structureDef } from './game/model/structures';
 import { placementTerrain, validateStructurePlacement } from './game/systems/placement';
 import { paintAgentMarks } from './hud/agentMarksHud';
 import { bindGameHudEvents, mountGameHud } from './hud/gameHud';
@@ -216,7 +217,9 @@ async function boot(): Promise<void> {
       project.setSelection(target);
     },
     (kind) => {
-      draftInput.toggleKind(kind);
+      // Un champ prend la place de sa terre : rien à placer.
+      if (structureDef(kind)?.constructible?.on) dispatch({ type: 'build', kind });
+      else draftInput.toggleKind(kind);
     },
     () => {
       draftInput.cancel();

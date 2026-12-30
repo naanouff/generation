@@ -98,6 +98,8 @@ export type InspectView =
       progress: number;
       woodReserved: number;
       stoneReserved: number;
+      /** Les rations que le chantier mange à mesure qu’il avance. */
+      rationsReserved: number;
       canCancel: boolean;
     }
   | ({ kind: 'post' } & JobStaffing)
@@ -131,7 +133,7 @@ export function selectableTargets(colony: Colony): SelectionTarget[] {
     if (hutSelectable(colony, index)) targets.push({ kind: 'hut', index, id: hut.id });
   });
   for (const structure of colony.structures) {
-    if (isSelectableBuilding(structure)) targets.push({ kind: 'building', id: structure.id });
+    if (isSelectableBuilding(structure) && !isCovered(colony, structure)) targets.push({ kind: 'building', id: structure.id });
     if (structure.state === 'site') targets.push({ kind: 'site', id: structure.id });
   }
   for (const job of JOBS) targets.push({ kind: 'post', job });
@@ -242,6 +244,11 @@ function isSelectableBuilding(structure: Colony['structures'][number]): boolean 
   return structure.state === 'standing' && Boolean(def?.constructible) && !def?.housing;
 }
 
+/** Une terre sous son champ : on clique sur le champ. */
+function isCovered(colony: Colony, { kind }: Colony['structures'][number]): boolean {
+  return colony.structures.some((other) => structureDef(other.kind)?.constructible?.on === kind);
+}
+
 function inspectBuilding(colony: Colony, id: string): InspectView | null {
   const structure = structureById(colony, id);
   if (!structure || !isSelectableBuilding(structure)) return null;
@@ -287,6 +294,7 @@ function inspectSite(colony: Colony, id: string): InspectView | null {
     progress: required > 0 ? points / required : 0,
     woodReserved: def?.constructible?.cost.wood ?? 0,
     stoneReserved: def?.constructible?.cost.stone ?? 0,
+    rationsReserved: def?.constructible?.rations ?? 0,
     canCancel: true,
   };
 }

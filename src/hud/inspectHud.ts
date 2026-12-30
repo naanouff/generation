@@ -75,6 +75,7 @@ export function inspectLines(view: InspectView): string[] {
     const reserved = [`Avancement ${Math.round(view.progress * 100)} %`];
     if (view.woodReserved > 0) reserved.push(`${view.woodReserved} bois réservés`);
     if (view.stoneReserved > 0) reserved.push(`${view.stoneReserved} pierre réservée`);
+    if (view.rationsReserved > 0) reserved.push(`${view.rationsReserved} rations pour nourrir le chantier`);
     return reserved;
   }
   if (view.kind === 'node') {
@@ -93,7 +94,7 @@ function animalLines(view: Extract<InspectView, { kind: 'animal' }>): string[] {
 }
 
 function buildingLines(view: Extract<InspectView, { kind: 'building' }>): string[] {
-  const lines: string[] = view.land ? ['Plus rien n’y repousse', view.land] : [];
+  const lines: string[] = view.land ? [view.building === 'cleared_land' ? 'Plus rien n’y repousse' : 'Une terre semée', view.land] : [];
   if (view.heat) {
     lines.push(
       view.heat.lit ? 'Allumé' : 'Éteint',

@@ -56,6 +56,7 @@ import {
 } from './scene/valleyPick';
 import { landRingOf } from '../gameView/landRing';
 import { syncLandStakes } from './scene/landStakes';
+import { syncSownField } from './scene/sownField';
 import { draftHelperGroundY } from './blockout/draftHelper';
 import { sampleValleyHeight } from './blockout/valleyHeight';
 import { loadValleyShaderGraphs } from './scene/shaderGraphs';
@@ -342,6 +343,7 @@ export class ValleyProject extends LitAbstractProject {
       );
       this.presentedVisible = followed.visible;
     }
+    syncSownField(this.scene.sownField, this.scene.world, this.env.resourceManager, this.scene.field, colony.structures);
     syncLandStakes(
       this.scene.landStakes,
       this.scene.world,

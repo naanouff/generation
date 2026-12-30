@@ -212,6 +212,12 @@ function defaultHarvestObstacles(): CampObstacle[] {
     }));
 }
 
+/** Une terre défrichée ou un champ : on marche dessus. */
+function isOpenGround(kind: string): boolean {
+  const contract = structureDef(kind)?.constructible;
+  return Boolean(contract?.clearsGround || contract?.on);
+}
+
 function obstaclesFromColony(colony: Colony): CampObstacle[] {
   const nodes = colony.resourceNodes
     .filter(blocksTheWay)
@@ -225,7 +231,7 @@ function obstaclesFromColony(colony: Colony): CampObstacle[] {
       (structure) =>
         (structure.state === 'standing' || structure.state === 'site') &&
         structureDef(structure.kind)?.constructible &&
-        !structureDef(structure.kind)!.constructible!.clearsGround
+        !isOpenGround(structure.kind)
     )
     .map((structure) => ({
       x: structure.position.x,

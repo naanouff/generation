@@ -13,6 +13,7 @@ const CAMP_MODEL_URLS = [
   '/models/r8-s36-bobine.glb',
   '/models/r8-s19-polissoir.glb',
   '/models/r8-s8-entrepot.glb',
+  '/models/r8-s13-grenier.glb',
   '/models/r8-s34-puits-camp.glb',
   '/models/r8-v9-buisson-baies.glb',
   '/models/r8-v10-champignons.glb',

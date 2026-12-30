@@ -4,7 +4,7 @@ import type { DomainEvent } from '../game/kernel/events';
 import type { KnowledgeId } from '../game/model/knowledge';
 import { FOOD_IDS, RESOURCE_DEFS } from '../game/model/resources';
 import type { DayFlows } from './journal';
-import { landRadius } from './landRing';
+import { eraNews, granaryNews } from './eraLabels';
 import { KNOWLEDGE_LABELS } from './knowledgeLabels';
 import { milestoneNews } from './milestoneLabels';
 import { fieldHint, SEEDS_NEWS } from './seedLabels';
@@ -31,9 +31,12 @@ export function newsOf(colony: Colony, events: readonly DomainEvent[], days: rea
       news.push({ icon, title: `Savoir ouvert : ${name}`, lines: [`${earned}.`, ...(gift ? [gift.line] : []), `${gain}.`], ...(gift && { place: gift.place }) });
     }
     if (event.type === 'seedsReceived') news.push(SEEDS_NEWS);
-    if (event.type === 'buildingCompleted' && landRadius(event.kind)) news.push(landNews(colony));
+    if (event.type === 'buildingCompleted' && event.kind === 'cleared_land') news.push(landNews(colony));
+    if (event.type === 'buildingCompleted' && event.kind === 'sown_field') news.push(fieldNews(colony));
+    if (event.type === 'buildingCompleted' && event.kind === 'granary') news.push(granaryNews(colony));
     if (event.type === 'personArrived') arrivals.push(`${arrivalLine(colony.people, event.personId)}.`);
     if (event.type === 'milestoneMoved') news.push(milestoneNews(colony, event.change));
+    if (event.type === 'eraEnded') news.push(eraNews(colony));
     if (event.type === 'daySettled' && yearOf(event.day + 1) !== yearOf(event.day)) {
       news.push(yearNews(colony, yearOf(event.day), events, days));
     }
@@ -74,6 +77,10 @@ function landNews(colony: Colony): News {
     title: 'Une terre est défrichée',
     lines: ['Plus rien n’y repousse.', fieldHint(colony)],
   };
+}
+
+function fieldNews(colony: Colony): News {
+  return { icon: 'sprout', title: 'Votre premier champ', lines: [fieldHint(colony), 'Vous pouvez maintenant bâtir le grenier.'] };
 }
 
 function yearNews(colony: Colony, year: number, events: readonly DomainEvent[], days: readonly DayFlows[]): News {

@@ -1,7 +1,7 @@
 import type { HudKnowledgeView, HudMilestoneView, HudStepView } from './hudView';
 import { iconMarkup, paintIcons } from './icons';
 
-export type KnowledgePanel = { sync: (milestone: HudMilestoneView, knowledge: readonly HudKnowledgeView[]) => void };
+export type KnowledgePanel = { sync: (goals: readonly HudMilestoneView[], over: string | null, knowledge: readonly HudKnowledgeView[]) => void };
 
 /** Le panneau de ce qui reste à atteindre : l’objectif de l’ère, puis les savoirs que le travail ouvre. */
 export function mountKnowledgePanel(): KnowledgePanel {
@@ -27,24 +27,26 @@ export function mountKnowledgePanel(): KnowledgePanel {
   });
 
   return {
-    sync(milestone, knowledge) {
-      const key = JSON.stringify([milestone, knowledge]);
+    sync(goals, over, knowledge) {
+      const key = JSON.stringify([goals, over, knowledge]);
       if (key === paintedKey) return;
       paintedKey = key;
       list.replaceChildren(...knowledge.map(knowledgeRow));
       more.hidden = knowledge.some(({ openedOn }) => openedOn === null);
-      goal.innerHTML = milestoneMarkup(milestone);
+      goal.innerHTML = goals.map(milestoneMarkup).join('') + (over ? `<p class="m-0 font-medium">${over}</p>` : '');
       paintIcons(goal);
       paintIcons(list);
     },
   };
 }
 
-function milestoneMarkup({ title, hint, reached, steps }: HudMilestoneView): string {
+function milestoneMarkup({ title, hint, reached, steps }: HudMilestoneView, index: number): string {
   return `
-    <div class="flex items-center gap-1.5 font-medium">${iconMarkup('users')}<span class="flex-1">${title}</span>${reached ? iconMarkup('check') : ''}</div>
+    <div>
+    <div class="flex items-center gap-1.5 font-medium">${iconMarkup(index === 0 ? 'users' : 'wheat')}<span class="flex-1">${title}</span>${reached ? iconMarkup('check') : ''}</div>
     ${reached ? '' : stepsMarkup(title, steps)}
     <p class="m-0 mt-1 text-ink/75">${hint}</p>
+    </div>
   `;
 }
 

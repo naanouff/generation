@@ -30,6 +30,7 @@ describe('construction draft hud state', () => {
         progress: 0,
         woodReserved: 15,
         stoneReserved: 0,
+        rationsReserved: 0,
         canCancel: true,
       })
     ).toEqual({ type: 'cancelSite', siteId: 'hut:2' });

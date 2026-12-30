@@ -42,7 +42,11 @@ export function validateStructurePlacement(
 ): PlacementResult {
   const def = structureDef(kind);
   if (!def || !isConstructibleArchetype(def)) return { ok: false, reason: 'unknown' };
-  const { footprintRadius: radius, clearsGround = false, inWater } = def.constructible;
+  const { footprintRadius: radius, clearsGround = false, inWater, on } = def.constructible;
+  if (on) {
+    const under = groundWork(colony, on);
+    return under && under.x === pose.x && under.z === pose.z ? { ok: true } : { ok: false, reason: 'land' };
+  }
   if (!ground.onCampBank(pose.x, pose.z)) return { ok: false, reason: 'bank' };
   if (clearsGround && Math.hypot(pose.x, pose.z) > BALANCE.clearedLandReach) return { ok: false, reason: 'far' };
   if (inWater) {
@@ -61,6 +65,12 @@ export function validateStructurePlacement(
   if (!ground.onCampBank(door.x, door.z)) return { ok: false, reason: 'door' };
   if (ground.riverDistance(door.x, door.z) < RIVER_CLEARANCE) return { ok: false, reason: 'door' };
   return { ok: true };
+}
+
+/** La place d’un ouvrage qui en recouvre un autre, déjà fini. */
+export function groundWork(colony: Colony, kind: string): PlacementPose | null {
+  const under = colony.structures.find((structure) => structure.kind === kind && structure.state === 'standing');
+  return under ? { ...under.position, yaw: under.yaw ?? 0 } : null;
 }
 
 export function standsInWater(

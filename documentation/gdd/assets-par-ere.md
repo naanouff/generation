@@ -26,7 +26,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 
 | Ère | Lignes | Existe | Partiel | À faire | Pièces à faire ou à finir | Sans référence 2D |
 | --- | ------ | ------ | ------- | ------- | -------------------------- | ----------------- |
-| Néolithique | 36 | 17 | 17 | 2 | 50 | 0 |
+| Néolithique | 36 | 19 | 15 | 2 | 47 | 0 |
 | Village agricole | 37 | 0 | 3 | 34 | 93 | 29 |
 | Âge des métaux | 21 | 0 | 1 | 20 | 48 | 17 |
 | Âge du fer | 17 | 0 | 1 | 16 | 43 | 12 |
@@ -40,7 +40,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 | Voie : plasma | 7 | 0 | 0 | 7 | 13 | 6 |
 | Voie : atome | 7 | 0 | 0 | 7 | 13 | 6 |
 | Ruines | 7 | 0 | 0 | 7 | 16 | 0 |
-| **Total** | **241** | **17** | **24** | **200** | **543** | **160** |
+| **Total** | **241** | **19** | **22** | **200** | **540** | **160** |
 
 Les nombres de pièces sont des estimations. Une partie ne montre qu’une voie sur quatre.
 
@@ -89,8 +89,8 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-23` | Loup | Chien, menace | Animal | 2 | Marche, course, attaque | [`ref-loup`](references-assets/ref-loup.jpg) | 2 | **Partiel** |
 | `N-24` | Chien et chiots | Chien | Animal | 2 | Marche, course, garde | [`ref-chien`](references-assets/ref-chien.jpg), [`ref-chiot`](references-assets/ref-chiot.jpg) | 2 | **Partiel** |
 | `N-25` | Couche du chien | Chien | Objet | 1 | — | [`ref-couche-chien`](references-assets/ref-couche-chien.jpg) | 3 | **Partiel** |
-| `N-26` | Terre défrichée et champ labouré à la houe | Champ et grenier | Terrain | 2 | — | [`ref-sol-laboure`](references-assets/ref-sol-laboure.jpg) | 1 | **Partiel** |
-| `N-27` | Grenier sur poteaux | Champ et grenier | Bâtiment | 1 | — | [`ref-grenier-poteaux`](references-assets/ref-grenier-poteaux.jpg) | 1 | **Partiel** |
+| `N-26` | Terre défrichée et champ labouré à la houe | Champ et grenier | Terrain | 2 | — | [`ref-sol-laboure`](references-assets/ref-sol-laboure.jpg) | 1 | **Existe** |
+| `N-27` | Grenier sur poteaux | Champ et grenier | Bâtiment | 1 | — | [`ref-grenier-poteaux`](references-assets/ref-grenier-poteaux.jpg) | 1 | **Existe** |
 | `N-28` | Sac et jarre de graines | Champ et grenier | Objet | 2 | En main | [`ref-sac-graines`](references-assets/ref-sac-graines.jpg), [`ref-jarre-graines`](references-assets/ref-jarre-graines.jpg) | 1 | **Partiel** |
 | `N-29` | Gens de passage | Accueil, premières graines | Habitant | 4 | Marche chargée | [`ref-passant-homme-face`](references-assets/ref-passant-homme-face.jpg), [`ref-passante-femme-face`](references-assets/ref-passante-femme-face.jpg). Charges : [`ref-hotte`](references-assets/ref-hotte.jpg), [`ref-baton-marche`](references-assets/ref-baton-marche.jpg), [`ref-sac-voyage`](references-assets/ref-sac-voyage.jpg) | 1 | **Partiel** |
 | `N-30` | Tombe isolée | Morts du camp | Terrain | 1 | — | [`ref-tombe-isolee`](references-assets/ref-tombe-isolee.jpg) | 2 | **Partiel** |

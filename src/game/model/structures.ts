@@ -9,6 +9,8 @@ export type StructureState = 'plot' | 'site' | 'standing';
 
 export interface ConstructibleContract {
   readonly cost: Partial<ResourceAmounts>;
+  /** Des rations de n’importe quel aliment, mangées par le chantier. */
+  readonly rations?: number;
   readonly buildPoints: number;
   readonly maxCount: number | null;
   readonly footprintRadius: number;
@@ -20,6 +22,14 @@ export interface ConstructibleContract {
   readonly inWater?: { readonly from: number; readonly to: number };
   /** Une terre ouverte : le chantier abat les plantes dessous, et on y marche. */
   readonly clearsGround?: true;
+  /** L’ouvrage qu’il recouvre : sa place est la sienne, le joueur n’en choisit pas. */
+  readonly on?: string;
+  /** L’ouvrage qui doit être debout avant lui. */
+  readonly after?: string;
+  /** Prend le sac de graines. */
+  readonly sows?: true;
+  /** Les saisons où il peut commencer. */
+  readonly seasons?: readonly Season[];
 }
 
 export interface HousingContract {
@@ -245,6 +255,36 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
       footprintRadius: BALANCE.clearedLandRadius,
       knowledge: 'polishedStone',
       clearsGround: true,
+    },
+  },
+  sown_field: {
+    kind: 'sown_field',
+    constructible: {
+      cost: {},
+      buildPoints: BALANCE.sowingPoints,
+      maxCount: 1,
+      footprintRadius: BALANCE.clearedLandRadius,
+      knowledge: 'polishedStone',
+      on: 'cleared_land',
+      sows: true,
+      seasons: ['spring', 'autumn'],
+    },
+  },
+  granary: {
+    kind: 'granary',
+    constructible: {
+      cost: { wood: BALANCE.granaryWood, stone: BALANCE.granaryStone },
+      rations: BALANCE.granaryRations,
+      buildPoints: BALANCE.granaryPoints,
+      maxCount: 1,
+      footprintRadius: 2,
+      knowledge: 'polishedStone',
+      after: 'sown_field',
+    },
+    storage: {
+      acceptedResources: FOOD_IDS,
+      capacity: BALANCE.granaryCapacity,
+      spoilFactor: BALANCE.warehouseSpoilFactor,
     },
   },
   gathering_post: workshopPost('gathering_post', 'gathering'),

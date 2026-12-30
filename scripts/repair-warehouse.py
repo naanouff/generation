@@ -5,11 +5,9 @@ Running it twice changes nothing: the walls it adds carry their own mesh.
 
 Usage: python scripts/repair-warehouse.py
 """
-import json
-import struct
-
 import numpy as np
 
+from glbmesh import mesh_of, read, write_mesh
 from modelkit import TARGETS
 
 NAME = "r8-s8-entrepot.glb"
@@ -18,21 +16,6 @@ MARK = "scripts/repair-warehouse.py"
 STRAW_U, STRAW_V = (0.275, 0.345), (0.865, 0.915)
 LEFT, RIGHT, BACK, FRONT, FLOOR = -0.27, 0.287, -0.408, 0.362, 0.085
 EAVES = 0.4
-
-
-def read(path):
-    data = path.read_bytes()
-    size = struct.unpack_from("<I", data, 12)[0]
-    return json.loads(data[20 : 20 + size]), data[28 + size :]
-
-
-def values(doc, blob, index, kind, width):
-    accessor = doc["accessors"][index]
-    view = doc["bufferViews"][accessor["bufferView"]]
-    start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
-    stride = view.get("byteStride", np.dtype(kind).itemsize * width)
-    rows = np.ndarray((accessor["count"], width), kind, blob, start, (stride, np.dtype(kind).itemsize))
-    return np.array(rows)
 
 
 def islands(points, tris):
@@ -108,44 +91,14 @@ def repair(path):
     if MARK in doc["asset"].get("generator", ""):
         print(path, "already repaired")
         return
-    primitive = doc["meshes"][0]["primitives"][0]
-    names = primitive["attributes"]
-    points = values(doc, blob, names["POSITION"], "<f4", 3)
-    normals = values(doc, blob, names["NORMAL"], "<f4", 3)
-    uvs = values(doc, blob, names["TEXCOORD_0"], "<f4", 2)
-    kind = {5123: "<u2", 5125: "<u4"}[doc["accessors"][primitive["indices"]]["componentType"]]
-    tris = values(doc, blob, primitive["indices"], kind, 1).reshape(-1, 3).astype(int)
+    points, normals, uvs, tris = mesh_of(doc, blob)
 
     loose, ids = loose_panels(points, tris)
     kept = tris[~loose]
     more = walls(roof_line(points, kept, ids))
     tris = np.concatenate([kept, more[3] + len(points)])
     arrays = [np.concatenate(pair).astype("<f4") for pair in ((points, more[0]), (normals, more[1]), (uvs, more[2]))]
-    used, tris = np.unique(tris, return_inverse=True)
-    arrays = [a[used] for a in arrays] + [tris.reshape(-1).astype("<u4")]
-
-    picture = doc["bufferViews"][doc["images"][0]["bufferView"]]
-    start = picture.get("byteOffset", 0)
-    chunks = [a.tobytes() for a in arrays] + [blob[start : start + picture["byteLength"]]]
-    views, out = [], b""
-    for chunk in chunks:
-        views.append({"buffer": 0, "byteOffset": len(out), "byteLength": len(chunk)})
-        out += chunk + b"\0" * (-len(chunk) % 4)
-    doc["bufferViews"] = views
-    doc["images"][0]["bufferView"] = 4
-    shapes = [(5126, "VEC3"), (5126, "VEC3"), (5126, "VEC2"), (5125, "SCALAR")]
-    doc["accessors"] = [
-        {"bufferView": k, "componentType": code, "type": shape, "count": len(arrays[k])} for k, (code, shape) in enumerate(shapes)
-    ]
-    doc["accessors"][0].update(min=arrays[0].min(0).tolist(), max=arrays[0].max(0).tolist())
-    primitive["attributes"] = {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2}
-    primitive["indices"] = 3
-    doc["buffers"] = [{"byteLength": len(out)}]
-    doc["asset"]["generator"] = f"{doc['asset'].get('generator', '')} + {MARK}"
-    text = json.dumps(doc, separators=(",", ":")).encode()
-    text += b" " * (-len(text) % 4)
-    glb = struct.pack("<III", 0x46546C67, 2, 28 + len(text) + len(out)) + struct.pack("<II", len(text), 0x4E4F534A) + text
-    path.write_bytes(glb + struct.pack("<II", len(out), 0x004E4942) + out)
+    write_mesh(path, doc, blob, arrays, tris, MARK)
     print(path, loose.sum(), "loose triangles removed,", len(more[3]), "added")
 
 

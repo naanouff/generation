@@ -204,7 +204,7 @@ export function mountGameHud(
       }
 
       jobs.sync(view.jobs, view.freeWorkers);
-      knowledge.sync(view.milestone, view.knowledge);
+      knowledge.sync([view.milestone, view.granary], view.eraOver, view.knowledge);
 
       const peopleKey = view.people
         .map((person) =>
@@ -220,7 +220,7 @@ export function mountGameHud(
       }
 
       const draftHud = buildDraftHud(draft);
-      const buildKey = `${draftHud.activeKind}:${view.buildings.map((building) => `${building.kind}:${building.obstacle}:${building.lacksWood}:${building.lacksStone}`).join('|')}`;
+      const buildKey = `${draftHud.activeKind}:${view.buildings.map((building) => `${building.kind}:${building.obstacle}:${building.lacksWood}:${building.lacksStone}:${building.lacksRations}`).join('|')}`;
       if (buildKey !== lastBuild) {
         lastBuild = buildKey;
         paintBuildBar(build, view.buildings, draftHud.activeKind, onBuildDraft, onCancelDraft);

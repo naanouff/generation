@@ -49,6 +49,7 @@ const STRUCTURE_MODELS: Record<string, StructureModel> = {
     props: [{ id: 'r8-s35', url: '/models/r8-s35-nasse.glb', x: 0.45, y: 0.89, z: 0.2, yaw: 0.15 }],
   },
   polisher: { id: 'r8-s19', url: '/models/r8-s19-polissoir.glb', height: 0.5, sink: PROP_GROUND_SINK, grassFreeRadius: 0.75 },
+  granary: { id: 'r8-s13', url: '/models/r8-s13-grenier.glb', height: 3.8, sink: PROP_GROUND_SINK, grassFreeRadius: 1.5 },
   warehouse: { id: 'r8-s8', url: '/models/r8-s8-entrepot.glb', height: 2.8, sink: PROP_GROUND_SINK, grassFreeRadius: 2.5 },
 };
 

@@ -209,6 +209,16 @@ describe('saved game', () => {
     expect(read.colony.structures.at(-1)).toEqual(land);
   });
 
+  it('keeps the sown field and what the granary site has eaten', () => {
+    const run = played(3);
+    const field = { id: 'sown_field:0', kind: 'sown_field', position: { x: 12, z: 12 }, yaw: 0, state: 'standing' as const };
+    const site = { id: 'granary:0', kind: 'granary', position: { x: 12, z: -12 }, yaw: 0, state: 'site' as const, buildPoints: 3, fed: { meat: 2, dried: 16.4 } };
+    run.colony = { ...run.colony, seedsOn: 40, structures: [...run.colony.structures, field, site] };
+    const read = readGame(savedRun(run).storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.structures.slice(-2)).toEqual([field, site]);
+  });
+
   it('keeps the valley tally in the save', () => {
     const { storage, saved } = savedRun();
     const valley = { 1: { treesFelled: 2, treesSprouted: 1, treesDied: 0, gameKilled: 3, gameReturned: 1 } };

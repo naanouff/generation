@@ -10,6 +10,8 @@ const STRUCTURE_LABELS: Record<string, StructureLabel> = {
   fishing_stand: { name: 'Poste de pêche', icon: 'fish', height: 1.9 },
   polisher: { name: 'Polissoir', icon: 'axe', height: 0.9 },
   cleared_land: { name: 'Terre défrichée', icon: 'shovel', height: 0.6 },
+  sown_field: { name: 'Champ', icon: 'sprout', height: 0.6 },
+  granary: { name: 'Grenier', icon: 'wheat', height: 3.8 },
   warehouse: { name: 'Entrepôt', icon: 'warehouse', height: 3.1 },
 };
 

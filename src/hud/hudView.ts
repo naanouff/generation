@@ -12,14 +12,17 @@ import { resolveModifiers } from '../game/kernel/modifiers';
 import { KNOWLEDGE_DEFS, type Craft, type KnowledgeId } from '../game/model/knowledge';
 import { FOOD_IDS, rationsIn, RESOURCE_IDS, type Stocks } from '../game/model/resources';
 import { isConstructibleArchetype, STRUCTURE_DEFS, type ConstructibleArchetype } from '../game/model/structures';
-import { canStartConstruction } from '../game/systems/buildings';
+import { constructionObstacle, type ConstructionObstacle } from '../game/systems/buildings';
 import { isClothed } from '../game/systems/clothing';
 import { offeredChoices, pendingDilemma } from '../game/systems/events';
+import { eraIsOver } from '../game/systems/era';
 import { knows } from '../game/systems/knowledge';
 import { lacksWater } from '../game/systems/needs';
 import { milestoneOf } from '../game/systems/milestone';
+import { hasSeeds } from '../game/systems/seeds';
 import { buildCategoryOf, type BuildCategory } from '../gameView/buildCategories';
 import { ending, type Ending } from '../gameView/ending';
+import { ERA_OVER, granaryHint, granarySteps, GRANARY_TITLE } from '../gameView/eraLabels';
 import { freeWorkerCount, jobStaffing, type JobStaffing } from '../gameView/jobStaffing';
 import { CRAFT_LABELS, KNOWLEDGE_LABELS } from '../gameView/knowledgeLabels';
 import { milestoneHint, MILESTONE_TITLE } from '../gameView/milestoneLabels';
@@ -45,11 +48,14 @@ export type HudBuildingView = {
   category: BuildCategory;
   woodCost: number;
   stoneCost: number;
+  rationCost: number;
+  takesSeeds: boolean;
   points: number;
   lacksWood: boolean;
   lacksStone: boolean;
+  lacksRations: boolean;
   /** Ce qui empêche de poser l’ouvrage maintenant. */
-  obstacle: 'built' | 'cost' | null;
+  obstacle: ConstructionObstacle | null;
 };
 
 export type HudKnowledgeView = {
@@ -96,6 +102,10 @@ export type HudView = {
   buildings: HudBuildingView[];
   activeDilemma: HudDilemmaView | null;
   milestone: HudMilestoneView;
+  /** La seconde condition de l’ère. */
+  granary: HudMilestoneView;
+  /** Ce qui se dit une fois l’ère finie, ou null. */
+  eraOver: string | null;
   knowledge: HudKnowledgeView[];
   ending: Ending | null;
 };
@@ -117,7 +127,7 @@ export function selectHudView(colony: Colony): HudView {
     speed: colony.speed,
     stocks,
     waterShort: lacksWater(colony),
-    seeds: colony.seedsOn !== null,
+    seeds: hasSeeds(colony),
     capacities: Object.fromEntries(
       RESOURCE_IDS.map((id) => [id, storageCapacityOf(colony, id)])
     ) as Stocks,
@@ -159,6 +169,8 @@ export function selectHudView(colony: Colony): HudView {
         }
       : null,
     milestone: milestoneView(colony),
+    granary: granaryView(colony),
+    eraOver: eraIsOver(colony) ? ERA_OVER : null,
     knowledge: Object.values(KNOWLEDGE_DEFS).map(({ id, needs }) => ({
       id,
       ...KNOWLEDGE_LABELS[id],
@@ -187,22 +199,29 @@ function milestoneView(colony: Colony): HudMilestoneView {
   };
 }
 
+function granaryView(colony: Colony): HudMilestoneView {
+  const steps = granarySteps(colony);
+  return { title: GRANARY_TITLE, hint: granaryHint(colony), reached: steps.done === steps.needed, steps: [steps] };
+}
+
 function buildingView(colony: Colony, def: ConstructibleArchetype, stocks: Stocks): HudBuildingView {
-  const { cost, buildPoints } = def.constructible;
+  const { cost, buildPoints, rations: rationCost = 0, sows = false } = def.constructible;
   const woodCost = cost.wood ?? 0;
   const stoneCost = cost.stone ?? 0;
   const lacksWood = stocks.wood < woodCost;
   const lacksStone = stocks.stone < stoneCost;
-  const shortage = lacksWood || lacksStone ? 'cost' : 'built';
   return {
     kind: def.kind,
     category: buildCategoryOf(def),
     woodCost,
     stoneCost,
+    rationCost,
+    takesSeeds: sows,
     points: buildPoints,
     lacksWood,
     lacksStone,
-    obstacle: canStartConstruction(colony, def.kind) ? null : shortage,
+    lacksRations: rationsIn(stocks) < rationCost,
+    obstacle: constructionObstacle(colony, def.kind),
   };
 }
 

@@ -1,4 +1,5 @@
 import { BALANCE } from '../balance';
+import { seasonForDay } from '../clock';
 import {
   addStock,
   replaceStructure,
@@ -12,7 +13,7 @@ import {
   unlockedWorkshopJobs,
 } from '../colonyState';
 import type { PartialColonyModifiers } from '../kernel/modifiers';
-import type { ResourceId } from '../model/resources';
+import { FOOD_IDS, rationsIn, type ResourceAmounts, type ResourceId } from '../model/resources';
 import {
   isConstructibleArchetype,
   registerStructureDef,
@@ -23,7 +24,9 @@ import {
 } from '../model/structures';
 import { clearPlants } from './clearing';
 import { knows } from './knowledge';
-import { placementTerrain, validateStructurePlacement } from './placement';
+import { takeRations } from './needs';
+import { groundWork, placementTerrain, validateStructurePlacement } from './placement';
+import { hasSeeds } from './seeds';
 
 export type BuildingDef = {
   kind: string;
@@ -57,28 +60,41 @@ export function contributeBuildingModifiers(colony: Colony): PartialColonyModifi
   };
 }
 
-export function canStartConstruction(colony: Colony, kind: string): boolean {
+/** Ce qui empêche d’ouvrir un chantier, la première raison à lever d’abord. */
+export type ConstructionObstacle = 'closed' | 'knowledge' | 'built' | 'land' | 'field' | 'seeds' | 'season' | 'cost';
+
+export function constructionObstacle(colony: Colony, kind: string): ConstructionObstacle | null {
   const def = structureDef(kind);
-  if (!def || !isConstructibleArchetype(def) || colony.outcome !== 'playing') return false;
-  const { maxCount, knowledge, gift } = def.constructible;
-  if (gift) return false;
-  if (knowledge && !knows(colony, knowledge)) return false;
-  if (maxCount !== null && colony.structures.filter((structure) => structure.kind === kind).length >= maxCount) {
-    return false;
-  }
-  return canAfford(colony, def.constructible.cost);
+  if (!def || !isConstructibleArchetype(def) || colony.outcome !== 'playing') return 'closed';
+  const { cost, rations = 0, maxCount, knowledge, gift, on, after, sows, seasons } = def.constructible;
+  if (gift) return 'closed';
+  if (knowledge && !knows(colony, knowledge)) return 'knowledge';
+  if (maxCount !== null && colony.structures.filter((structure) => structure.kind === kind).length >= maxCount) return 'built';
+  if (on && !groundWork(colony, on)) return 'land';
+  if (after && !groundWork(colony, after)) return 'field';
+  if (sows && !hasSeeds(colony)) return 'seeds';
+  if (seasons && !seasons.includes(seasonForDay(colony.day))) return 'season';
+  return canAfford(colony, cost) && rationsIn(stocksOf(colony)) + 1e-9 >= rations ? null : 'cost';
+}
+
+export function canStartConstruction(colony: Colony, kind: string): boolean {
+  return constructionObstacle(colony, kind) === null;
 }
 
 export function startConstruction(
   colony: Colony,
   kind: string,
-  pose?: { x: number; z: number; yaw: number }
+  chosen?: { x: number; z: number; yaw: number }
 ): Colony {
-  if (!canStartConstruction(colony, kind) || !pose) return colony;
+  if (!canStartConstruction(colony, kind)) return colony;
+  const { on, rations } = structureDef(kind)!.constructible!;
+  const pose = on ? groundWork(colony, on) : chosen;
+  if (!pose) return colony;
   const check = validateStructurePlacement(colony, placementTerrain(), kind, pose);
   if (!check.ok) return colony;
   const def = structureDef(kind)!;
-  const paid = payCost(colony, def.constructible!.cost);
+  const supplied = takeRations(colony, rations ?? 0);
+  const paid = payCost(supplied, def.constructible!.cost);
   const issued = issueStructureId(paid, kind);
   return {
     ...issued.colony,
@@ -91,9 +107,15 @@ export function startConstruction(
         yaw: pose.yaw,
         state: 'site',
         buildPoints: 0,
+        ...(rations && { fed: foodTaken(colony, supplied) }),
       },
     ],
   };
+}
+
+function foodTaken(before: Colony, after: Colony): Partial<ResourceAmounts> {
+  const [had, has] = [stocksOf(before), stocksOf(after)];
+  return Object.fromEntries(FOOD_IDS.filter((id) => had[id] > has[id]).map((id) => [id, had[id] - has[id]]));
 }
 
 export function cancelConstruction(colony: Colony, siteId?: string): Colony {
@@ -110,6 +132,11 @@ export function cancelConstruction(colony: Colony, siteId?: string): Colony {
   };
   for (const [resource, amount] of Object.entries(def.constructible.cost) as Array<[ResourceId, number]>) {
     next = addStock(next, resource, amount);
+  }
+  // Le chantier mange à mesure qu’il avance : le reste revient au camp.
+  const uneaten = 1 - (site.buildPoints ?? 0) / def.constructible.buildPoints;
+  for (const [resource, amount] of Object.entries(site.fed ?? {}) as Array<[ResourceId, number]>) {
+    next = addStock(next, resource, amount * uneaten);
   }
   return next;
 }
@@ -151,8 +178,9 @@ export function advanceConstruction(colony: Colony, dayFraction = 1, yieldSum = 
   if (points + 1e-9 < required) {
     return replaceStructure(ground, { ...site, buildPoints: points });
   }
+  const { fed: _eaten, ...built } = site;
   return replaceStructure(ground, {
-    ...site,
+    ...built,
     state: 'standing',
     buildPoints: undefined,
     ...(def?.heatSource ? { lit: true } : {}),

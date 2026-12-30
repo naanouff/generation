@@ -36,7 +36,7 @@ Le nom des options peut changer d’une version à l’autre.
 
 Lots 1 à 18, au complet. « Prêt » : le modèle attend son système, il n’est pas encore dans la scène.
 
-**Lot 1, reçu le 30 déc. 2026 :** le grenier (7 356 triangles) et le sac de graines (1 898). Fidèles à leur image. Ils arrivent en facettes : la préparation les lisse et garde les arêtes des planches. Une moitié de pignon du grenier est ouverte, gardée comme aération. Prêts, ils attendent le système Champ et grenier.
+**Lot 1, reçu le 30 déc. 2026 :** le grenier (7 356 triangles) et le sac de graines (1 898). Fidèles à leur image. Ils arrivent en facettes : la préparation les lisse et garde les arêtes des planches. Le grenier est **en jeu** depuis `NEO-3`. L’auteur y a vu des trous : il manquait des planches au plancher des deux côtés, et une moitié de pignon était ouverte. `scripts/repair-granary.py` les comble avec le bois des planches voisines : 7 424 triangles. Le sac attend encore sa place au camp.
 
 **Lot 2, reçu le 30 déc. 2026 :** six modèles, tous fidèles et sous leur cible de triangles.
 
@@ -168,7 +168,7 @@ Une personne accueillie garde sa charge le jour de son arrivée. Elle la pose d�
 
 Les deux adolescents portent les tenues d’hiver des adultes, resserrées sur leurs os : 436 Ko pour elle, 434 Ko pour lui. Leurs tenues d’été viennent de même de celles des adultes, 528 et 504 Ko. En hiver, il reste tête nue : ses mèches traverseraient le bonnet.
 
-La terre labourée (`N-26`) n’est pas un modèle, mais une texture de sol. Elle se prépare d’après [`ref-sol-laboure`](references-assets/ref-sol-laboure.jpg), avec le système Champ et grenier.
+La terre labourée (`N-26`) n’est pas un modèle, mais une texture de sol, `public/textures/sol-laboure.webp`, réduite à 1 024 pixels depuis [`ref-sol-laboure`](references-assets/ref-sol-laboure.jpg). Le jeu la pose sur des sillons en relief de 40 cm, qui suivent le terrain.
 
 ## Ensuite
 

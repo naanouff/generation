@@ -1,6 +1,6 @@
 # Sprint — La fin du néolithique (`NEO`)
 
-**Statut :** ouvert, `NEO-1` livré, partie de l’auteur corrigée en deux passes  
+**Statut :** ouvert, `NEO-1` à `NEO-3` livrés, partie de l’auteur corrigée en deux passes  
 **Date :** 2026-12-30  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 3
@@ -25,7 +25,7 @@ L’objectif de 4 habitants se tient, puis le jeu n’a plus rien à demander. C
 | ------ | ------- | -------- | ------ | ---- |
 | `NEO-1` Pêche | Un savoir, un poste sur la berge, un poisson | `SN-18` | Moyen | **Livré** |
 | `NEO-2` Graines et terre défrichée | Les gens de passage laissent des graines. On ouvre une terre | `SN-13`, `SN-17` | Moyen | **Livré** |
-| `NEO-3` Champ et grenier | L’ouvrage qui ferme l’ère, sa carte et son récit | `SN-23` | Petit | À faire |
+| `NEO-3` Champ et grenier | L’ouvrage qui ferme l’ère, sa carte et son récit | `SN-23` | Petit | **Livré** |
 | `NEO-4` Tenues qui se voient et s’usent | Le corps vêtu, l’usure, la chaleur par matière | `SN-16` | Petit | **En cours** : le corps vêtu est livré |
 | `NEO-5` Santé complète | Fatigue, repas variés, trois maladies, soin | `SN-15` | Gros | À faire |
 | `NEO-6` Départs | On quitte une vie trop dure, après un avertissement | `SN-14` | Petit | À faire |
@@ -246,6 +246,36 @@ Contrôlé dans le jeu avec une sauvegarde au format 9 : question, repas partag�
 - **Ordre libre avec l’objectif.** Le grenier peut se bâtir avant ou après l’année à 4 habitants. L’ère est finie quand les deux sont faits.
 - **À la fin** : une carte dit les années passées, qui a vécu là, ce qui a été bâti. Le panneau Objectif dit que le village n’est pas encore dans cette version. La partie continue.
 - **Le champ ne donne rien** dans ce lot. Moissonner est l’Agriculture (`SV-01`), hors étape. Le jeu doit le dire, pour que personne n’attende une récolte.
+
+### Ce qui est livré
+
+- **Semer** : un bouton Champ sous Terres. Rien à placer, le champ prend la place de la terre défrichée. S’il ne peut pas commencer, le bouton dit pourquoi : terre, graines, saison.
+- **Le sac de graines** : le champ le prend, l’annuler le rend. Les gens de passage n’en proposent pas un second.
+- **Grenier** : le bouton est visible dès la Pierre polie, et s’ouvre une fois le champ semé.
+- **Les 20 rations** : prises à l’ouverture, l’aliment qui se gâte le plus vite d’abord. Annuler le chantier rend la part qui n’a pas encore été mangée.
+- **À l’écran** : les sillons gagnent un huitième du champ à la fois, sur l’image de terre labourée de l’auteur. On marche dans le champ. Le grenier est le modèle de l’auteur.
+- **Objectif** montre les deux conditions, chacune avec son conseil. Une nouvelle dit le champ semé, une autre le grenier bâti, puis la carte de fin d’ère. Le journal la garde.
+- `SAVE_FORMAT` reste à 10 : rien ne change de forme. Une partie en cours sème dès qu’elle a sa terre et ses graines.
+- **Pas encore** : le champ reste nu, sans pousse, et le sac de graines ne se voit pas au camp.
+- Règles : [`buildings.ts`](../../src/game/systems/buildings.ts), [`seeds.ts`](../../src/game/systems/seeds.ts) et [`era.ts`](../../src/game/systems/era.ts).
+
+**Simulation, 24 graines, huit années, un joueur ordinaire qui pêche et défriche loin des plantes à manger :**
+
+| | Sans défricher | Terre et champ | Avec le grenier |
+| --- | --- | --- | --- |
+| Parties perdues | 0 | 0 | 0 |
+| Champ semé | — | An 3 (3 parties) ou 4 (21) | An 3 (3 parties) ou 4 (21) |
+| Grenier bâti | — | — | An 4, dans les 24 parties |
+| Ère finie | — | — | An 4 (21 parties), 5 (2) ou 6 (1) |
+| Morts, sur les 24 parties | 16 | 18 | 5 |
+| Rations au premier jour du printemps | 19,7 | 19,2 | 26,9 |
+| Habitants à la fin | 8,7 | 8,6 | 9,0 |
+
+**Plus tôt que le repère.** Le repère proposé était entre l’an 5 et l’an 8. Le grenier est bâti l’année où l’objectif se tient : il ne retarde presque jamais la fin de l’ère. Il aide en revanche beaucoup le camp, par ses 80 places et sa conservation.
+
+**À juger en jouant.** Le prix du grenier (30 bois, 12 pierres, 20 rations, 8 journées) et la date de la fin de l’ère.
+
+Contrôlé dans le jeu : semis, pose du grenier, chantier, objectif, carte de fin et reprise.
 
 ## `NEO-4` Tenues qui se voient et s’usent
 

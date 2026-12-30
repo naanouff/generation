@@ -13,6 +13,8 @@ export type StructureInstance = {
   readonly buildPoints?: number;
   readonly lit?: boolean;
   readonly stored?: Partial<ResourceAmounts>;
+  /** La nourriture prise à l’ouverture du chantier : l’annuler rend ce que personne n’a encore mangé. */
+  readonly fed?: Partial<ResourceAmounts>;
 };
 
 export const CAMP_POINTS = VALLEY.camp;

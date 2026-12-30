@@ -31,8 +31,8 @@ export function bareSoilOf(structures: Colony['structures']): Array<{ x: number;
   });
 }
 
-/** Le rayon d’une terre à défricher, ou 0 pour un ouvrage ordinaire. */
+/** Le rayon d’une terre ou du champ qui la couvre, ou 0 pour un ouvrage ordinaire. */
 export function landRadius(kind: string): number {
   const contract = structureDef(kind)?.constructible;
-  return contract?.clearsGround ? contract.footprintRadius : 0;
+  return contract?.clearsGround || contract?.on ? contract.footprintRadius : 0;
 }

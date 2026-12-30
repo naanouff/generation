@@ -2939,6 +2939,14 @@ La hotte, le bâton et le sac de l’auteur sont en jeu, avec des bretelles et u
 
 Quatre images de têtes d’adultes arrivent, toutes retenues. Une seule passe d’abord en 3D, pour essayer le raccord au cou. Restent quatre têtes d’enfants et d’adolescents à générer : [prompts](gdd/prompts-neolithique.md).
 
+## 2026-12-30 — Champ et grenier
+
+L’auteur met les têtes de côté et ouvre `NEO-3`. On sème la terre défrichée avec le sac de graines, puis on bâtit le grenier sur poteaux. L’ère finit quand l’année à 4 habitants et le grenier sont faits, dans l’ordre que l’on veut. Une carte dit les années, les gens et les ouvrages, et la partie continue. Le jeu dit que le champ ne donne pas encore de récolte.
+
+L’auteur voit des trous dans le plancher du grenier : des planches manquaient au modèle. Un script les ajoute et ferme aussi le pignon ouvert.
+
+La simulation finit l’ère en l’an 4 dans 21 parties sur 24, plus tôt que le repère de l’an 5 à l’an 8. À juger en jouant : [détail](blocking/sprint-fin-neolithique.md#neo-3-champ-et-grenier).
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines et la terre défrichée sont livrées, les tenues se voient, le champ et le grenier suivent. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient. L’ère a une fin. Suivent l’usure des tenues, la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`.
