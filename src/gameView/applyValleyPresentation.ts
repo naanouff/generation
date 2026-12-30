@@ -87,7 +87,7 @@ export function applyValleyPresentation(
         ? stay.visible
         : true;
     setEntityVisible(handles.world, entity, shown, scale);
-    wearOutfit(handles.world, entity, person.clothed);
+    wearOutfit(handles.world, entity, person.dress);
     visible.push(shown);
     if (!shown) {
       const hidden = hiddenDrive(person);

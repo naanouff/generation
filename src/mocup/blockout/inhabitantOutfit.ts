@@ -1,4 +1,5 @@
 import { Mesh, RenderableComponent, SceneNode, SkinnedMeshComponent, type World } from '@naanouff/w3dts-core';
+import type { InhabitantDress } from '../layout';
 import { applyMeshVisibility } from './meshVisibility';
 import type { SkinnedGlbMesh } from './skinnedGlb';
 
@@ -10,28 +11,29 @@ type SkinnedShape = Pick<SkinnedGlbMesh, 'vertices' | 'indices' | 'skinVertexDat
 /** Quatre os puis quatre poids par sommet. */
 const SKIN_BYTES = 32;
 const BARE_BONES = /^(head|neck)|Hand/i;
+const ARM_BONES = /Arm|Hand/;
 
-/** Les deux aspects d’un corps : celui de tous les jours, et celui avec la tenue de peau, dès que son porteur en a une. */
+/** Les aspects d’un corps, selon ce que porte la personne. Deux peuvent partager un même vêtement. */
 export class InhabitantOutfitComponent {
   public static readonly componentName = 'InhabitantOutfitComponent';
 
-  public worn: boolean | null = null;
+  public worn: InhabitantDress | null = null;
 
   public constructor(
     public readonly body: number,
-    public readonly everyday: Look,
-    public readonly hides: Look
+    public readonly looks: Readonly<Record<InhabitantDress, Look>>
   ) {}
 }
 
-export function wearOutfit(world: World, body: number, worn: boolean): void {
+export function wearOutfit(world: World, body: number, worn: InhabitantDress): void {
   const held = world.getComponent(body, InhabitantOutfitComponent);
   if (!held || held.worn === worn) return;
   held.worn = worn;
-  showCloth(world, held.everyday.cloth, !worn);
-  showCloth(world, held.hides.cloth, worn);
+  const look = held.looks[worn];
+  for (const { cloth } of Object.values(held.looks)) if (cloth !== look.cloth) showCloth(world, cloth, false);
+  showCloth(world, look.cloth, true);
   const renderable = world.getComponent(held.body, RenderableComponent);
-  if (renderable) renderable.mesh = (worn ? held.hides : held.everyday).body;
+  if (renderable) renderable.mesh = look.body;
 }
 
 function showCloth(world: World, cloth: number | null, shown: boolean): void {
@@ -46,7 +48,7 @@ function showCloth(world: World, cloth: number | null, shown: boolean): void {
 export function outfitSilhouette(world: World, body: number): Mesh | null {
   const held = world.getComponent(body, InhabitantOutfitComponent);
   if (!held) return null;
-  return (held.worn ? held.hides : held.everyday).silhouette;
+  return held.looks[held.worn ?? 'everyday'].silhouette;
 }
 
 /** Sous l’encolure en V d’un manteau, la peau se voit : profondeur de la pointe sous l’os du cou, en mètres, et évasement. */
@@ -68,25 +70,51 @@ function boneHeight(body: Pick<SkinnedGlbMesh, 'inverseBindMatrices' | 'jointInd
   return -(bind[4]! * bind[12]! + bind[5]! * bind[13]! + bind[6]! * bind[14]!);
 }
 
-/** Les faces tenues par la tête, le cou ou les mains, et celles de l’encolure : le reste se cache sous la tenue. */
-export function bareIndices(body: Pick<SkinnedGlbMesh, 'vertices' | 'indices' | 'skinVertexData' | 'inverseBindMatrices' | 'jointIndices' | 'nodes'>): Uint32Array {
-  const tip = boneHeight(body, 'neck') - NECKLINE_DROP;
-  const bare = body.jointIndices.map((node) => BARE_BONES.test(body.nodes[node]?.name ?? ''));
+type BoundBody = Pick<SkinnedGlbMesh, 'vertices' | 'indices' | 'skinVertexData' | 'inverseBindMatrices' | 'jointIndices' | 'nodes'>;
+
+/** Dit si un sommet est tenu surtout par ces os. */
+function heldBy(body: BoundBody, bones: RegExp): (vertex: number) => boolean {
+  const chosen = body.jointIndices.map((node) => bones.test(body.nodes[node]?.name ?? ''));
   const skin = new DataView(body.skinVertexData);
-  const shows = (vertex: number): boolean => {
+  return (vertex) => {
     let share = 0;
     for (let slot = 0; slot < 4; slot += 1) {
       const offset = vertex * SKIN_BYTES + slot * 4;
-      if (bare[skin.getUint32(offset, true)]) share += skin.getFloat32(offset + 16, true);
+      if (chosen[skin.getUint32(offset, true)]) share += skin.getFloat32(offset + 16, true);
     }
     return share > 0.5;
   };
+}
+
+function keptFaces(body: BoundBody, keeps: (face: readonly number[]) => boolean): Uint32Array {
   const kept: number[] = [];
   for (let corner = 0; corner < body.indices.length; corner += 3) {
     const face = [...body.indices.subarray(corner, corner + 3)];
-    if (face.some(shows) || inNeckline(body.vertices, face, tip)) kept.push(...face);
+    if (keeps(face)) kept.push(...face);
   }
   return Uint32Array.from(kept);
+}
+
+/** Sous une tunique sans manches, seuls le ventre et le haut des cuisses se cachent : en part du genou et du cou. */
+const TUNIC_FROM_KNEE = 1.3;
+const TUNIC_TO_NECK = 0.81;
+
+/** Les faces qui restent visibles sous la tenue d’été : bras, jambes, tête et haut du buste. */
+export function sleevelessIndices(body: BoundBody): Uint32Array {
+  const low = boneHeight(body, 'LeftLeg') * TUNIC_FROM_KNEE;
+  const high = boneHeight(body, 'neck') * TUNIC_TO_NECK;
+  const arm = heldBy(body, ARM_BONES);
+  return keptFaces(body, (face) => {
+    const height = face.reduce((sum, vertex) => sum + body.vertices[vertex * VERTEX_FLOATS + 1]!, 0) / face.length;
+    return height <= low || height >= high || face.some(arm);
+  });
+}
+
+/** Les faces tenues par la tête, le cou ou les mains, et celles de l’encolure : le reste se cache sous la tenue. */
+export function bareIndices(body: BoundBody): Uint32Array {
+  const tip = boneHeight(body, 'neck') - NECKLINE_DROP;
+  const bare = heldBy(body, BARE_BONES);
+  return keptFaces(body, (face) => face.some(bare) || inNeckline(body.vertices, face, tip));
 }
 
 /** Deux formes sur les mêmes os, réunies en une. */

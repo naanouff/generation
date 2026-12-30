@@ -17,6 +17,9 @@ export const INHABITANT_BODIES = [
 
 export type InhabitantBody = (typeof INHABITANT_BODIES)[number];
 
+/** Ce qu’on porte : ses habits de tous les jours, ou une tenue de peau, chaude ou légère. */
+export type InhabitantDress = 'everyday' | 'winter' | 'summer';
+
 export type InhabitantLayout = {
   role: InhabitantRole;
   body: InhabitantBody;

@@ -29,6 +29,9 @@ from modelkit import TARGETS
 author = importlib.import_module("prepare-author-models")
 RUNTIME_SIZE = 1024
 CREASE = 60  # degrees: a sharper fold stays sharp
+# A summer tunic leaves the arms and legs bare: they go through its openings.
+SUMMER = "tenue-ete-"
+CAP_FACES = 20
 SKIN = "mains"  # in the name of the mesh that shows the head and hands
 HAT_SHARE = 0.2  # of the height of the image
 TUCK = 0.05  # metres: how far the thighs go in under the coat
@@ -60,6 +63,14 @@ def tucked(points, normals):
     depth = author.ramp(points[:, 1], TUCK_FROM, TUCK_FULL) * TUCK
     flat = normals * [1, 0, 1]
     return points - flat / np.maximum(np.linalg.norm(flat, axis=1, keepdims=True), 1e-6) * depth[:, None]
+
+
+def opened(points, index):
+    """The faces without the hidden caps that close the hem, the collar and the armholes: fans around one point."""
+    _, spot = np.unique(points.round(5), axis=0, return_inverse=True)
+    faces = spot.ravel()[index.astype(int)].reshape(-1, 3)
+    fans = np.bincount(faces.ravel()) > CAP_FACES
+    return index.reshape(-1, 3)[~fans[faces].any(1)].ravel()
 
 
 def image_of(doc, blob, material):
@@ -123,10 +134,13 @@ def main(path, body, name):
         if "Bonnet" in part:
             middle = (points.min(0) + points.max(0)) / 2
             points = middle + (points - middle) * [HAT_ROOM, 1, HAT_ROOM]
+        index = outfits.accessor(doc, blob, shape["indices"]).ravel()
+        if "Tunique" in part and name.startswith(SUMMER):
+            index = opened(points, index)
         points = points + (shift[joints] * weights[..., None]).sum(1)
         low, share = places_in[materials.index(shape["material"])]
         cloth = {"POSITION": points, "NORMAL": read("NORMAL"), "TEXCOORD_0": read("TEXCOORD_0") * [1, share] + [0, low], "JOINTS_0": match[joints], "WEIGHTS_0": weights}
-        cloth, index = author.smooth_creased(cloth, outfits.accessor(doc, blob, shape["indices"]), CREASE)
+        cloth, index = author.smooth_creased(cloth, index, CREASE)
         if "Pantalon" in part and long_coat:
             around, _ = author.smooth(cloth, index)
             _, where = np.unique(around["POSITION"].round(5), axis=0, return_index=True)

@@ -43,6 +43,10 @@ const TIER_1024 = [
   'tenue-peau-f-adolescente.glb',
   'tenue-peau-h-enfant.glb',
   'tenue-peau-f-enfant.glb',
+  'tenue-ete-h-adulte.glb',
+  'tenue-ete-f-adulte.glb',
+  'tenue-ete-h-adolescent.glb',
+  'tenue-ete-f-adolescente.glb',
   'tenue-voyage-h-adulte.glb',
   'tenue-voyage-f-adulte.glb',
 ] as const;

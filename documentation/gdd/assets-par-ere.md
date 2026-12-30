@@ -26,7 +26,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 
 | Ère | Lignes | Existe | Partiel | À faire | Pièces à faire ou à finir | Sans référence 2D |
 | --- | ------ | ------ | ------- | ------- | -------------------------- | ----------------- |
-| Néolithique | 36 | 16 | 18 | 2 | 62 | 0 |
+| Néolithique | 36 | 17 | 17 | 2 | 50 | 0 |
 | Village agricole | 37 | 0 | 3 | 34 | 93 | 29 |
 | Âge des métaux | 21 | 0 | 1 | 20 | 48 | 17 |
 | Âge du fer | 17 | 0 | 1 | 16 | 43 | 12 |
@@ -40,7 +40,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 | Voie : plasma | 7 | 0 | 0 | 7 | 13 | 6 |
 | Voie : atome | 7 | 0 | 0 | 7 | 13 | 6 |
 | Ruines | 7 | 0 | 0 | 7 | 16 | 0 |
-| **Total** | **241** | **16** | **25** | **200** | **555** | **160** |
+| **Total** | **241** | **17** | **24** | **200** | **543** | **160** |
 
 Les nombres de pièces sont des estimations. Une partie ne montre qu’une voie sur quatre.
 
@@ -82,7 +82,7 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-16` | Cadre à peaux et atelier de couture | Peaux | Bâtiment | 3 | — | [`ref-cadre-peaux`](references-assets/ref-cadre-peaux.jpg), [`ref-cadre-peaux-vide`](references-assets/ref-cadre-peaux-vide.jpg), [`ref-atelier-couture`](references-assets/ref-atelier-couture.jpg) | 1 | **Existe** |
 | `N-17` | Tas de peaux et d’os | Peaux, Pêche | Objet | 2 | Pièce par pièce | [`ref-tas-peaux`](references-assets/ref-tas-peaux.jpg), [`ref-tas-os`](references-assets/ref-tas-os.jpg), [`ref-peau-brute`](references-assets/ref-peau-brute.jpg), [`ref-peau-grattee`](references-assets/ref-peau-grattee.jpg), [`ref-tenue-pliee`](references-assets/ref-tenue-pliee.jpg) | 1 | **Partiel** |
 | `N-18` | Aiguille d’os et grattoir | Peaux | Objet | 2 | En main | [`ref-aiguille-os`](references-assets/ref-aiguille-os.jpg), [`ref-grattoir`](references-assets/ref-grattoir.jpg) | 2 | **Existe** |
-| `N-19` | Tenues de peau, été et hiver | Peaux | Habitant | 12 | Suit le corps | [`ref-tenue-peau-ete-femme`](references-assets/ref-tenue-peau-ete-femme.jpg), [`ref-tenue-peau-ete-homme`](references-assets/ref-tenue-peau-ete-homme.jpg), [`ref-tenue-peau-hiver-femme`](references-assets/ref-tenue-peau-hiver-femme.jpg), [`ref-tenue-peau-hiver-homme`](references-assets/ref-tenue-peau-hiver-homme.jpg), [`ref-tenue-peau-enfant`](references-assets/ref-tenue-peau-enfant.jpg) | 1 | **Partiel** |
+| `N-19` | Tenues de peau, été et hiver | Peaux | Habitant | 12 | Suit le corps | [`ref-tenue-peau-ete-femme`](references-assets/ref-tenue-peau-ete-femme.jpg), [`ref-tenue-peau-ete-homme`](references-assets/ref-tenue-peau-ete-homme.jpg), [`ref-tenue-peau-hiver-femme`](references-assets/ref-tenue-peau-hiver-femme.jpg), [`ref-tenue-peau-hiver-homme`](references-assets/ref-tenue-peau-hiver-homme.jpg), [`ref-tenue-peau-enfant`](references-assets/ref-tenue-peau-enfant.jpg) | 1 | **Existe** |
 | `N-20` | Poste de pêche sur la berge | Pêche | Bâtiment | 1 | — | [`ref-poste-peche`](references-assets/ref-poste-peche.jpg) | 1 | **Existe** |
 | `N-21` | Hameçon, ligne et nasse | Pêche | Objet | 3 | En main | [`ref-hamecon-ligne`](references-assets/ref-hamecon-ligne.jpg), [`ref-canne-peche`](references-assets/ref-canne-peche.jpg), [`ref-nasse`](references-assets/ref-nasse.jpg) | 1 | **Existe** |
 | `N-22` | Poisson, vivant et pêché | Pêche | Animal | 2 | Nage | [`ref-truite`](references-assets/ref-truite.jpg) | 1 | **Existe** |

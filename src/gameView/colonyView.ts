@@ -16,7 +16,7 @@ import { isClothed } from '../game/systems/clothing';
 import { knows } from '../game/systems/knowledge';
 import { selectHarvestTarget } from '../game/systems/harvesting';
 import { selectPrey } from '../game/systems/hunting';
-import type { InhabitantBody } from '../mocup/layout';
+import type { InhabitantBody, InhabitantDress } from '../mocup/layout';
 import { bodyOf } from './inhabitantBody';
 import { animalPose, animalStop, type AnimalPose } from '../game/systems/wildlife';
 
@@ -49,8 +49,7 @@ export type PersonView = {
   activity: PersonActivity;
   intent: PersonIntent;
   health: number;
-  /** Porte une tenue de peau. */
-  clothed: boolean;
+  dress: InhabitantDress;
 };
 
 /** `goal` est la halte où la bête se rend, ou celle où elle broute déjà. */
@@ -108,6 +107,12 @@ export function colonyView(colony: Colony): ColonyView {
   };
 }
 
+/** En fin d’été, la tenue de peau légère remplace la chaude. Le printemps est plus froid que l’automne. */
+function dressOf(colony: Colony, person: Person): InhabitantDress {
+  if (!isClothed(person)) return 'everyday';
+  return seasonForDay(colony.day) === 'lateSummer' ? 'summer' : 'winter';
+}
+
 function personView(colony: Colony, person: Person, work: boolean): PersonView {
   const hutIndex = hutIndexOf(colony, person);
   const hutSlot = hutSlotOf(colony, person);
@@ -122,7 +127,7 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
       activity: 'hidden',
       intent: { kind: 'fire' },
       health: person.health,
-      clothed: isClothed(person),
+      dress: dressOf(colony, person),
     };
   }
   if (!work) {
@@ -136,7 +141,7 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
       activity: 'sleep',
       intent: hutIndex === null ? { kind: 'fire' } : { kind: 'hut', hutIndex },
       health: person.health,
-      clothed: isClothed(person),
+      dress: dressOf(colony, person),
     };
   }
   if (person.job) {
@@ -150,7 +155,7 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
       activity: person.job,
       intent: workIntent(colony, person.job),
       health: person.health,
-      clothed: isClothed(person),
+      dress: dressOf(colony, person),
     };
   }
   return {
@@ -163,7 +168,7 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
     activity: 'idle',
     intent: { kind: 'wander' },
     health: person.health,
-    clothed: isClothed(person),
+    dress: dressOf(colony, person),
   };
 }
 

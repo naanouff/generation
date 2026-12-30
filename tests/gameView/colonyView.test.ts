@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { seasonStart } from '../../src/game/clock';
 import {
   assignJob,
   withConstructionSite,
@@ -102,5 +103,17 @@ describe('colony view mapping', () => {
         coldSnap: { ...colony.coldSnap, announced: true, choice: 'hold' },
       }).weather
     ).toBe('snow');
+  });
+
+  it('dresses in light hides in late summer, in warm ones the rest of the year, and only those who own some', () => {
+    const colony = createSettledColony(1);
+    const [first, ...others] = colony.people;
+    const people = [{ ...first!, clothingWarmthC: 8 }, ...others.map((person) => ({ ...person, clothingWarmthC: 0 }))];
+    const dressOn = (day: number) => colonyView({ ...colony, people, day }).people.map(({ dress }) => dress);
+    expect(dressOn(1)[0]).toBe('summer');
+    for (const season of ['autumn', 'winter'] as const) expect(dressOn(seasonStart(1, season)!)[0]).toBe('winter');
+    expect(dressOn(seasonStart(2, 'spring')!)[0]).toBe('winter');
+    expect(dressOn(seasonStart(2, 'lateSummer')!)[0]).toBe('summer');
+    expect(dressOn(1).slice(1).every((dress) => dress === 'everyday')).toBe(true);
   });
 });
