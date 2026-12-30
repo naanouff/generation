@@ -2949,8 +2949,14 @@ La simulation finit l’ère en l’an 4 dans 21 parties sur 24, plus tôt que l
 
 ## 2026-12-30 — Boîte à idées
 
-L’auteur veut une boîte à idées pour ne rien perdre. Elle ouvre le [backlog](idees.md#boîte-à-idées), avec quatre premières idées : la déformation dans l’eau, un compositeur d’avatar, un studio de cut scenes sur le moteur du jeu, des langages inventés. Rien n’est encore trié.
+L’auteur veut une boîte à idées pour ne rien perdre. Elle ouvre le [backlog](idees.md#boîte-à-idées), avec quatre premières idées : la déformation dans l’eau, un compositeur d’avatar, un studio de cut scenes sur le moteur du jeu, des langages inventés. Rien n’est encore trié. Pour l’eau, l’auteur précise : la déformation du fond, livrée le 2026-12-26, ne se voit pas. C’est un défaut à corriger.
+
+## 2026-12-30 — Usure des tenues
+
+`NEO-4` est livré. Une tenue de peau se porte 3 ans, puis il faut en coudre une autre. Une saison avant, la chemise passe au rouge et le journal prévient. La fiche dit combien de jours il reste. La tenue d’un mort revient au tas avec son usure et sert à quelqu’un d’autre.
+
+La simulation compte environ 5 journées de travail en plus par an, sans mort ni habitant en moins. Détail : [`NEO-4`](blocking/sprint-fin-neolithique.md#neo-4-tenues-qui-se-voient-et-susent).
 
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient. L’ère a une fin. Suivent l’usure des tenues, la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`.

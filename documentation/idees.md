@@ -16,7 +16,7 @@ Les idées neuves arrivent ici, dans les mots de l’auteur, sans priorité ni �
 
 | Reçue le | Idée | À préciser |
 | -------- | ---- | ---------- |
-| 2026-12-30 | Pas d’effet de déformation dans l’eau | Retirer la déformation du fond posée le 2026-12-26, ou corriger un endroit où elle manque ? |
+| 2026-12-30 | Pas d’effet de déformation dans l’eau : elle devrait se voir, elle ne se voit pas | Défaut à corriger. Piste lue dans le code, pas encore essayée : `pbr_master_node.wgsl` mélange 75 % d’image non déformée (`nestedAlignAmt`), et le décalage restant est de quelques pixels |
 | 2026-12-30 | Générateur / compositeur d’avatar | |
 | 2026-12-30 | Studio pour construire les cut scenes, basé sur le moteur du jeu | |
 | 2026-12-30 | Inventer des langages (lore) | |
