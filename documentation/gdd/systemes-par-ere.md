@@ -25,7 +25,7 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 
 | Ère | Lignes | Existe | Partiel | À faire | Moteurs restants | Extensions | Contenus | Gros |
 | --- | ------ | ------ | ------- | ------- | ---------------- | ---------- | -------- | ---- |
-| Socle commun | 24 | 11 | 6 | 7 | 11 | 2 | 0 | 4 |
+| Socle commun | 24 | 12 | 5 | 7 | 10 | 2 | 0 | 3 |
 | Néolithique | 25 | 13 | 3 | 9 | 1 | 8 | 3 | 1 |
 | Village agricole | 15 | 0 | 0 | 15 | 5 | 4 | 6 | 3 |
 | Âge des métaux | 13 | 0 | 0 | 13 | 2 | 5 | 6 | 1 |
@@ -39,11 +39,11 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 | Voie : pétrole | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : plasma | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : atome | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **157** | **24** | **10** | **123** | **35** | **40** | **58** | **19** |
+| **Total** | **157** | **25** | **9** | **123** | **34** | **40** | **58** | **18** |
 
 « Moteurs restants », « Extensions », « Contenus » et « Gros » ne comptent que ce qui n’existe pas encore.
 
-**Ce que le bilan montre.** Le socle et le néolithique demandent à eux deux 12 des 35 moteurs restants. Ensuite, les gros changements viennent par vagues : le village (5 moteurs : terre, troupeau, carte), la cité (6 : familles, foule, commerce, eau) et l’industriel (4 : quartiers, pollution, réseau). Entre ces vagues, le contenu domine : une crise ou un ouvrage d’ouverture se décrit sur un moteur déjà prêt.
+**Ce que le bilan montre.** Le socle et le néolithique demandent à eux deux 11 des 34 moteurs restants. Ensuite, les gros changements viennent par vagues : le village (5 moteurs : terre, troupeau, carte), la cité (6 : familles, foule, commerce, eau) et l’industriel (4 : quartiers, pollution, réseau). Entre ces vagues, le contenu domine : une crise ou un ouvrage d’ouverture se décrit sur un moteur déjà prêt.
 
 L’interface reste dans la [section 6 de l’annexe](annexe-assets-systemes.md#6-interface).
 
@@ -119,7 +119,7 @@ Ce qui porte toutes les ères. Rien d’autre ne tient sans les lignes de priori
 | `SO-10` | Sauvegarde | Enregistrer et relire toute la partie, avec un numéro de format | Une partie de dix heures | Moteur | `SO-01`, `SO-02` | Moyen | 1 | **Existe** |
 | `SO-11` | Années qui continuent | Le printemps n’arrête plus la partie. Les quatre saisons reviennent, les événements aussi | Durées de tenue | Extension | `SO-03` | Moyen | 1 | **Existe** |
 | `SO-12` | Échec et fin | Famine, exode, lignée sous le seuil. Fin racontée, jamais sèche | Toutes les ères | Extension | `SO-11` | Petit | 1 | **Partiel** |
-| `SO-13` | Description unique de la vallée | Relief, rivière, gué, gisements et camp lus au même endroit, shaders compris | Lieu, puis graine | Moteur | — | Gros | 1 | **Partiel** |
+| `SO-13` | Description unique de la vallée | Relief, rivière, gué, gisements et camp lus au même endroit, shaders compris | Lieu, puis graine | Moteur | — | Gros | 1 | **Existe** |
 | `SO-14` | Arbre des technologies | Nœuds, prérequis, travail compté, ouverture, prévenir le joueur | Les 59 nœuds | Moteur | `SO-01` | Gros | 1 | **Partiel** |
 | `SO-15` | Passage d’ère | Palier de population, durée tenue, reprise si le palier retombe, ouvrage d’ouverture | Les huit passages | Moteur | `SO-11`, `SO-14` | Moyen | 1 | **Partiel** |
 | `SO-16` | Saut de générations | Nouveaux habitants, lignée, ouvrages gardés, réserve de départ, court récit | Les huit passages | Moteur | `SO-15`, `SO-18`, `SO-20`, `SN-12` | Gros | 1 | **À faire** |

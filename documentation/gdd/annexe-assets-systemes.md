@@ -95,7 +95,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Énergie | Eau, charbon, vapeur, réseau | **À faire** | — |
 | Portage réel | Ce que chacun transporte | **À faire** | Les stocks arrivent sans transport compté |
 | Transport et routes | Voie, rails, distances | **Partiel** | Les chemins s’usent sous les pas, sans effet sur la vitesse |
-| Vallée tirée d’une graine | Une région par partie, décrite dès le départ | **Partiel** | Relief calculé, mais ses graines sont fixes. Rivière, gué, gisements et camp sont placés à la main, et le tracé de la rivière est recopié dans les shaders |
+| Vallée tirée d’une graine | Une région par partie, décrite dès le départ | **Partiel** | Une seule description, [`valley.ts`](../../src/game/model/valley.ts), lue par le jeu et les shaders. Elle est écrite à la main : aucune graine ne la remplit encore |
 | Contrôle des vallées | Écarter une vallée injouable, essayer beaucoup de graines | **À faire** | — |
 | Carte qui grandit | Révéler une partie de la région à chaque ère | **À faire** | Une seule vallée de 80 m de côté |
 

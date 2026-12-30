@@ -1,6 +1,6 @@
 # Sprint — L’arbre et le passage (`ARB`)
 
-**Statut :** ouvert, `ARB-0` à `ARB-3` et `ARB-5` livrés  
+**Statut :** livré, `ARB-0` à `ARB-5`  
 **Date :** 2026-12-30  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 2
@@ -21,9 +21,9 @@ L’auteur a joué cinq années ([sprint-partie-qui-dure.md](sprint-partie-qui-d
 | `ARB-2` Palier de l’ère | 4 habitants tenus une année, montrés à l’écran, repris s’ils retombent. Barre de l’année sous la saison | **Livré** |
 | `ARB-5` Accueil de gens de passage | Chaque été, une ou deux personnes demandent à rester. Avancé du lot 3 à la demande de l’auteur | **Livré** |
 | `ARB-3` Recettes en plusieurs étapes | `SN-20` : chasser, gratter, coudre, porter | **Livré** |
-| `ARB-4` Description unique de la vallée | `SO-13` | À faire |
+| `ARB-4` Description unique de la vallée | `SO-13` : relief, rivière, gué, gisements, gibier et camp lus au même endroit, shaders compris | **Livré** |
 
-Il reste `ARB-4`.
+Tous les paliers sont livrés. La suite est le lot 3.
 
 ## Savoirs : ce qui est livré
 
@@ -99,6 +99,17 @@ Une matière passe par plusieurs mains avant de servir. Chiffres en **propositio
 **Simulation, 8 graines, douze années.** Quatre parties se perdent avant que Peaux s’ouvre. Dans les quatre autres, le savoir s’ouvre en l’an 2 ou 3, la première tenue est portée en l’an 3, et tous sont vêtus à la fin. La santé perdue au froid y est quatre fois plus faible que sans aucune tenue. L’objectif est tenu en l’an 4 dans les deux cas.
 
 Contrôlé dans le jeu avec deux sauvegardes préparées, dont une au format 6.
+
+## Description de la vallée : ce qui est livré
+
+Rien ne change en jouant. Avant, le tracé de la rivière était recopié dans deux shaders, et le camp décrit deux fois. Changer la vallée demandait de retoucher chaque copie.
+
+- **Un seul endroit** : [`valley.ts`](../../src/game/model/valley.ts). Il porte l’étendue, le relief et ses graines, la rivière, le gué, le camp, les gisements et le gibier.
+- **Shaders** : le jeu écrit la description en tête des shaders du sol et de l’eau quand il les charge ([`valleyShader.ts`](../../src/mocup/blockout/valleyShader.ts)). La courbe de la rivière n’y est plus écrite qu’une fois, dans `valley_river.wgsl`.
+- **Règle à garder** : la rivière coule toujours vers les z croissants. Les shaders lisent son lit d’après z. Un test le vérifie.
+- **Pas encore** : le camp reste au centre de la vallée, et une partie n’a pas le choix de sa vallée. Tirer une vallée d’une graine est `SO-23`.
+
+Contrôlé par une empreinte prise avant et après : relief, rivière, gué, chemins, gisements, gibier et camp sont identiques. À l’écran, l’ancienne et la nouvelle version donnent la même image. Les parties enregistrées ne changent pas.
 
 ## Barre de défilement
 

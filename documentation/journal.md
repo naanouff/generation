@@ -2734,6 +2734,14 @@ L’auteur demande une barre de défilement propre à l’interface. Tous les pa
 
 Détail : [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md#recettes--ce-qui-est-livré).
 
+## 2026-12-30 — La vallée est décrite à un seul endroit
+
+`ARB-4` : relief, rivière, gué, gisements, gibier et camp se lisent dans un seul fichier. Les shaders reçoivent cette description au chargement au lieu d’en garder une copie. Rien ne change à l’écran ni dans les parties enregistrées.
+
+C’est ce qui permettra de tirer une vallée d’une graine (`SO-23`). Le lot 2 est livré.
+
+Détail : [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md#description-de-la-vallée--ce-qui-est-livré).
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, reste l’essai de foule. Lot 2 en cours : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. Reste la description unique de la vallée. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, reste l’essai de foule. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. La vallée s’ouvre avec `pnpm dev`.
