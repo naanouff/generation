@@ -26,6 +26,7 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-s8-entrepot.glb](r8-s8-entrepot.glb) — entrepôt primitif, murs refermés ;
 - [r8-s9-puits.glb](r8-s9-puits.glb) — puits rustique ;
 - [r8-s10-reserves.glb](r8-s10-reserves.glb) — pièces des réserves, produites par `scripts/build-stock-models.py` ;
+- [r8-s11-cadre-peaux.glb](r8-s11-cadre-peaux.glb) — cadre à peaux, forme provisoire de `scripts/build-hide-frame.py` ;
 - [r8-v9-buisson-baies.glb](r8-v9-buisson-baies.glb) — buisson à baies ;
 - [r8-v10-champignons.glb](r8-v10-champignons.glb) — rond de champignons ;
 - [r8-v11-carotte-sauvage.glb](r8-v11-carotte-sauvage.glb) — touffe de carottes sauvages ;

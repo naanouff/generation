@@ -2722,6 +2722,18 @@ Les chemins tracés par les pas se gardent avec la partie.
 
 **Propositions**, à juger en jouant : le rythme des venues et les 5 rations.
 
+## 2026-12-30 — Les peaux deviennent des tenues
+
+`ARB-3` : première recette en plusieurs étapes. On chasse, on gratte au cadre à peaux, on coud, et chaque tenue finie va à la personne qui a le plus froid. Le savoir Peaux ne réchauffe donc plus tout le camp à lui seul : il ouvre ce travail.
+
+Dans une partie en cours où Peaux était ouvert, chacun porte déjà une tenue.
+
+L’auteur demande une barre de défilement propre à l’interface. Tous les panneaux qui défilent partagent la même.
+
+**Propositions**, à juger en jouant : 3 peaux par tenue, 8 °C au froid.
+
+Détail : [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md#recettes--ce-qui-est-livré).
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, reste l’essai de foule. Lot 2 en cours : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, reste l’essai de foule. Lot 2 en cours : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. Reste la description unique de la vallée. La vallée s’ouvre avec `pnpm dev`.

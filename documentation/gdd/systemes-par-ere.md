@@ -26,7 +26,7 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 | Ère | Lignes | Existe | Partiel | À faire | Moteurs restants | Extensions | Contenus | Gros |
 | --- | ------ | ------ | ------- | ------- | ---------------- | ---------- | -------- | ---- |
 | Socle commun | 24 | 11 | 6 | 7 | 11 | 2 | 0 | 4 |
-| Néolithique | 25 | 12 | 4 | 9 | 1 | 9 | 3 | 1 |
+| Néolithique | 25 | 13 | 3 | 9 | 1 | 8 | 3 | 1 |
 | Village agricole | 15 | 0 | 0 | 15 | 5 | 4 | 6 | 3 |
 | Âge des métaux | 13 | 0 | 0 | 13 | 2 | 5 | 6 | 1 |
 | Âge du fer | 10 | 0 | 0 | 10 | 2 | 2 | 6 | 1 |
@@ -39,7 +39,7 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 | Voie : pétrole | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : plasma | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : atome | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **157** | **23** | **11** | **123** | **35** | **41** | **58** | **19** |
+| **Total** | **157** | **24** | **10** | **123** | **35** | **40** | **58** | **19** |
 
 « Moteurs restants », « Extensions », « Contenus » et « Gros » ne comptent que ce qui n’existe pas encore.
 
@@ -55,7 +55,7 @@ Les systèmes encore incomplets dont le plus de lignes dépendent :
 | ------- | ----------- | ---- |
 | `SO-17` Moteur de crises | 15 lignes | **Partiel** |
 | `SO-18` Mémoire des choix | 13 lignes | **À faire** |
-| `SN-20` Recettes et chaînes | 11 lignes | **Partiel** |
+| `SN-20` Recettes et chaînes | 11 lignes | **Existe** |
 | `SO-15` Passage d’ère | 10 lignes | **Partiel** |
 | `SI-05` Choix de la voie | 10 lignes | **À faire** |
 | `SV-01` Agriculture | 8 lignes | **À faire** |
@@ -157,7 +157,7 @@ La maquette joue déjà la survie. Restent la famille qui grandit, l’arbre, et
 | `SN-17` | Défrichage | Couper et dessoucher pour ouvrir une terre | Pierre polie, Champ et grenier | Extension | `SN-04`, `SO-14` | Petit | 1 | **À faire** |
 | `SN-18` | Pêche | Un poste sur la berge, un poisson qui varie avec la saison et l’état de l’eau | Pêche | Extension | `SN-05`, `SO-14` | Moyen | 1 | **À faire** |
 | `SN-19` | Équilibre du gibier | Les bêtes naissent, partent ou disparaissent selon la chasse et la forêt | Vallée intacte, Élevage | Extension | `SN-05`, `SO-11` | Moyen | 2 | **À faire** |
-| `SN-20` | Recettes et chaînes | Une matière devient une autre, en plusieurs étapes et par plusieurs postes | Peaux, puis tous les ateliers | Extension | `SN-06`, `SN-09` | Moyen | 1 | **Partiel** |
+| `SN-20` | Recettes et chaînes | Une matière devient une autre, en plusieurs étapes et par plusieurs postes | Peaux, puis tous les ateliers | Extension | `SN-06`, `SN-09` | Moyen | 1 | **Existe** |
 | `SN-21` | Domestication | Obtenir, garder un hiver, faire naître. Chaque étape peut échouer | Chien | Extension | `SO-19`, `SN-05` | Moyen | 2 | **À faire** |
 | `SN-22` | Les morts du camp | Un mort se pose près du camp. Sa tombe garde son nom | Mémoire du lieu | Extension | `SN-12` | Petit | 2 | **À faire** |
 | `SN-23` | Ouvrage : champ et grenier | Une terre défrichée, des graines, le premier grenier | Champ et grenier | Contenu | `SO-15`, `SN-09`, `SN-13`, `SN-17` | Petit | 1 | **À faire** |

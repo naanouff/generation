@@ -26,7 +26,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 
 | Ère | Lignes | Existe | Partiel | À faire | Pièces à faire ou à finir | Sans référence 2D |
 | --- | ------ | ------ | ------- | ------- | -------------------------- | ----------------- |
-| Néolithique | 35 | 8 | 7 | 20 | 78 | 17 |
+| Néolithique | 35 | 8 | 9 | 18 | 78 | 17 |
 | Village agricole | 37 | 0 | 2 | 35 | 93 | 29 |
 | Âge des métaux | 21 | 0 | 1 | 20 | 48 | 18 |
 | Âge du fer | 17 | 0 | 1 | 16 | 43 | 13 |
@@ -40,7 +40,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 | Voie : plasma | 7 | 0 | 0 | 7 | 13 | 6 |
 | Voie : atome | 7 | 0 | 0 | 7 | 13 | 6 |
 | Ruines | 7 | 0 | 0 | 7 | 16 | 0 |
-| **Total** | **240** | **8** | **11** | **221** | **571** | **181** |
+| **Total** | **240** | **8** | **13** | **219** | **571** | **181** |
 
 Les nombres de pièces sont des estimations. Une partie ne montre qu’une voie sur quatre.
 
@@ -79,8 +79,8 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-13` | Anciens, homme et femme | Vieillesse, mémoire | Habitant | 2 | Marche lente | Manque | 1 | **À faire** |
 | `N-14` | Visages et coiffures | Reconnaître la lignée | Habitant | 8 | — | Manque | 2 | **À faire** |
 | `N-15` | Hache polie et polissoir | Pierre polie | Objet | 2 | En main | Manque | 1 | **À faire** |
-| `N-16` | Cadre à peaux | Peaux | Bâtiment | 2 | — | Manque | 1 | **À faire** |
-| `N-17` | Tas de peaux et d’os | Peaux, Pêche | Objet | 2 | Pièce par pièce | Manque | 1 | **À faire** |
+| `N-16` | Cadre à peaux | Peaux | Bâtiment | 2 | — | Manque | 1 | **Partiel** |
+| `N-17` | Tas de peaux et d’os | Peaux, Pêche | Objet | 2 | Pièce par pièce | Manque | 1 | **Partiel** |
 | `N-18` | Aiguille d’os et grattoir | Peaux | Objet | 2 | En main | Manque | 2 | **À faire** |
 | `N-19` | Tenues de peau, été et hiver | Peaux | Habitant | 12 | Suit le corps | Manque | 1 | **À faire** |
 | `N-20` | Poste de pêche sur la berge | Pêche | Bâtiment | 1 | — | Manque | 1 | **À faire** |

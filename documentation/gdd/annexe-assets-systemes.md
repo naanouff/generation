@@ -23,14 +23,14 @@ Ce que le jeu entier demande, du camp à la Lune, et ce que la maquette contient
 
 | Partie | Existe | Partiel | À faire |
 | ------ | ------ | ------- | ------- |
-| Systèmes | 24 | 11 | 33 |
+| Systèmes | 25 | 10 | 33 |
 | Assets communs | 14 | 7 | 24 |
-| Bâtiments et ouvrages | 6 | 2 | 52 |
+| Bâtiments et ouvrages | 6 | 3 | 51 |
 | Quatre voies | 0 | 0 | 4 |
-| Ressources | 1 | 0 | 9 |
+| Ressources | 1 | 1 | 8 |
 | Interface | 8 | 1 | 12 |
 | Son | 0 | 0 | 8 |
-| **Total** | **53** | **21** | **142** |
+| **Total** | **54** | **22** | **140** |
 
 Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. Ce tableau dit la couverture, pas la charge de travail.
 
@@ -68,7 +68,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Lignée | Filiation, descendants mis en avant | **Partiel** | Parents, premiers ancêtres et enfants sur la fiche. Pas de descendants mis en avant |
 | Affectation par famille | Gérer de 40 à 300 habitants | **À faire** | — |
 | Affectation par quartier | Gérer 300 habitants et plus | **À faire** | — |
-| Vêtements et chaleur | Bonus selon la matière | **Partiel** | Le bonus existe dans le calcul, à zéro. Aucun vêtement |
+| Vêtements et chaleur | Bonus selon la matière | **Partiel** | Une tenue de peau par personne, 8 °C au froid. Une seule matière, rien ne se voit sur les corps |
 | Bien-être | À partir du Moyen Âge | **À faire** | — |
 | Métiers et savoir-faire | Meilleur rendement avec l’expérience | **À faire** | — |
 
@@ -86,7 +86,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Équilibre du gibier | Bêtes qui se reproduisent ou disparaissent | **À faire** | — |
 | Aliments distincts et avarie | Rations et pertes par aliment | **Existe** | [`resources.ts`](../../src/game/model/resources.ts) |
 | Séchage | Conserver avant le grain | **Existe** | [`production.ts`](../../src/game/systems/production.ts) |
-| Chaînes de production | Transformer en plusieurs étapes | **Partiel** | Une seule transformation, le séchage |
+| Chaînes de production | Transformer en plusieurs étapes | **Existe** | Séchage en une étape, peaux en deux : grattage puis couture |
 | Stockage | Capacité par type de bâtiment | **Existe** | Réserves de départ, puits et entrepôt primitif |
 | Agriculture | Semis, moisson, jachère, rendement, potager | **À faire** | — |
 | Pêche | Poisson, nasse, filet | **À faire** | — |
@@ -226,7 +226,7 @@ La première colonne reprend les nœuds de l’[arbre](gdd.md#7-arbre-des-techno
 | Cueillette | Panier, réserve de nourriture | **Partiel** | Fruits, œufs, viande et séché ont des formes provisoires |
 | Poterie à la main | Petites jarres | **Existe** | `r8-s10-reserves.glb` |
 | Pierre polie | Polissoir, hache polie | **À faire** | — |
-| Peaux | Cadre à peaux, tenues de peau | **À faire** | — |
+| Peaux | Cadre à peaux, tenues de peau | **Partiel** | `r8-s11-cadre-peaux.glb` et un tas de peaux, formes provisoires. Pas de tenue sur les corps |
 | Pêche | Poste de berge, nasse, poisson | **À faire** | — |
 | Chien | Loup, chien, niche | **À faire** | — |
 | Champ et grenier | Champ labouré, grenier sur poteaux | **À faire** | Un entrepôt primitif existe, `r8-s8-entrepot.glb`, au menu |
@@ -361,7 +361,7 @@ Chaque voie habille les deux dernières ères. Une seule peut être finie d’ab
 | Ère | Ressources | État | Dans la maquette |
 | --- | ---------- | ---- | ---------------- |
 | Néolithique, camp | Bois, pierre, eau, viande, fruits, légumes, œufs, séché | **Existe** | Huit stocks, tas pièce par pièce |
-| Néolithique, suite | Peaux, os, poisson, graines | **À faire** | — |
+| Néolithique, suite | Peaux, os, poisson, graines | **Partiel** | Peaux brutes, peaux grattées et tenues, sur leur tas |
 | Village agricole | Grain, farine, pain, lin, étoffe, argile, jarres, lait | **À faire** | — |
 | Âge des métaux | Cuivre, étain, bronze, charbon de bois, laine | **À faire** | — |
 | Âge du fer | Minerai de fer, fer, outils | **À faire** | — |

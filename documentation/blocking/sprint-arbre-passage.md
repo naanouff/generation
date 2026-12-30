@@ -1,7 +1,7 @@
 # Sprint — L’arbre et le passage (`ARB`)
 
-**Statut :** ouvert, `ARB-0` à `ARB-2` et `ARB-5` livrés  
-**Date :** 2026-12-29  
+**Statut :** ouvert, `ARB-0` à `ARB-3` et `ARB-5` livrés  
+**Date :** 2026-12-30  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 2
 
@@ -20,10 +20,10 @@ L’auteur a joué cinq années ([sprint-partie-qui-dure.md](sprint-partie-qui-d
 | `ARB-1` Bilan de l’année | Une carte au printemps : années tenues, récolte et record, naissances ou ce qui a manqué | **Livré** |
 | `ARB-2` Palier de l’ère | 4 habitants tenus une année, montrés à l’écran, repris s’ils retombent. Barre de l’année sous la saison | **Livré** |
 | `ARB-5` Accueil de gens de passage | Chaque été, une ou deux personnes demandent à rester. Avancé du lot 3 à la demande de l’auteur | **Livré** |
-| `ARB-3` Recettes en plusieurs étapes | `SN-20` | À faire |
+| `ARB-3` Recettes en plusieurs étapes | `SN-20` : chasser, gratter, coudre, porter | **Livré** |
 | `ARB-4` Description unique de la vallée | `SO-13` | À faire |
 
-L’ordre de `ARB-3` et `ARB-4` est une **proposition**.
+Il reste `ARB-4`.
 
 ## Savoirs : ce qui est livré
 
@@ -32,13 +32,12 @@ Chiffres en **proposition**, dans [`balance.ts`](../../src/game/balance.ts).
 | Nœud | S’ouvre quand | Effet |
 | ---- | ------------- | ----- |
 | Pierre polie | 120 bois coupés et 20 pierres taillées | 25 % de bois et de pierre en plus par journée |
-| Peaux | 12 peaux gardées. Lièvre, biche et sanglier en donnent une, le canard aucune | 5 °C de plus quand il fait froid, sans jamais donner chaud |
+| Peaux | 12 peaux gardées. Lièvre, biche et sanglier en donnent une, le canard aucune | Le cadre à peaux, le Grattage et la Couture ([détail](#recettes--ce-qui-est-livré)) |
 
 - Règles : [`knowledge.ts`](../../src/game/systems/knowledge.ts). Panneau **Savoirs**, touche `K`.
 - Le panneau dit quel métier fait avancer un savoir. Une fois ouvert, il dit par quel travail et quel jour.
 - Quand tout est ouvert, le panneau dit que la suite n’est pas encore dans cette version. Rien à l’écran ne doit faire attendre ce qui n’existe pas.
 - Pêche, Chien et Champ et grenier n’y figurent pas : ils demandent le lot 3.
-- Les peaux sont une première forme des vêtements (`SN-16`) : pas de tenue par personne, et rien ne se voit sur les corps.
 - `SAVE_FORMAT` passe à 5. Une partie plus ancienne garde le mérite du travail déjà fait, lu dans son journal. Chaque bête tuée y compte alors pour une peau.
 
 **Simulation, 12 graines, huit années.** Pierre polie s’ouvre en l’an 2. Peaux s’ouvre entre l’an 2 et l’an 6, selon la part de chasse.
@@ -78,6 +77,32 @@ Chiffres en **proposition**, dans [`balance.ts`](../../src/game/balance.ts).
 **Simulation, un joueur ordinaire qui accueille.** Avec une hutte, le camp ne dépasse jamais 3 habitants (6 graines). Avec 2 huttes, l’objectif est tenu en l’an 4 et les 6 parties durent encore en l’an 16. Avec 4 huttes, il est tenu en l’an 4 aussi, mais 2 parties sur 6 se perdent en l’an 10. L’objectif vient donc plus vite qu’avant l’accueil : à juger en jouant.
 
 Contrôlé dans le jeu : deux personnes accueillies, puis une refusée faute de place.
+
+## Recettes : ce qui est livré
+
+Une matière passe par plusieurs mains avant de servir. Chiffres en **proposition**, dans [`balance.ts`](../../src/game/balance.ts).
+
+| Étape | Où | Par journée |
+| ----- | -- | ----------- |
+| Chasse | Dans la vallée | Lièvre, biche et sanglier donnent une peau brute |
+| Grattage | Cadre à peaux : 8 bois, un seul au camp | 3 peaux brutes deviennent 3 peaux grattées |
+| Couture | Près du tas de peaux, sans bâtir | 1,5 peau grattée devient une demi-tenue |
+
+- **Coût** : 3 peaux par tenue. Les 12 peaux qui ouvrent le savoir en font donc 4.
+- **Porter** : le soir, une tenue finie va à la personne qui a le plus froid et n’en a pas. Le journal le dit.
+- **Effet** : 8 °C de plus au froid, pour elle seule, sans jamais donner chaud. Le savoir Peaux ne réchauffe plus tout le camp à lui seul.
+- **À l’écran** : trois comptes en haut, un tas au camp, une chemise à côté du nom de qui est vêtu. Un poste sans matière le dit.
+- Règles : [`production.ts`](../../src/game/systems/production.ts) pour toutes les recettes, [`clothing.ts`](../../src/game/systems/clothing.ts) pour les tenues.
+- **Pas encore** : les tenues ne s’usent pas et ne se voient pas sur les corps. La chaleur ne dépend pas de la matière (`SN-16`). Le cadre et le tas sont des formes provisoires.
+- `SAVE_FORMAT` passe à 7. Si Peaux était ouvert, chaque vivant porte déjà une tenue. Les peaux qui restent vont au tas.
+
+**Simulation, 8 graines, douze années.** Quatre parties se perdent avant que Peaux s’ouvre. Dans les quatre autres, le savoir s’ouvre en l’an 2 ou 3, la première tenue est portée en l’an 3, et tous sont vêtus à la fin. La santé perdue au froid y est quatre fois plus faible que sans aucune tenue. L’objectif est tenu en l’an 4 dans les deux cas.
+
+Contrôlé dans le jeu avec deux sauvegardes préparées, dont une au format 6.
+
+## Barre de défilement
+
+Demandée par l’auteur : la barre du navigateur couvrait la fin des lignes. Tous les panneaux qui défilent partagent maintenant une barre fine, aux couleurs du parchemin, qui a sa propre place. C’est la classe `hud-scroll` de [`style.css`](../../src/style.css), à reprendre pour tout nouveau panneau. Le panneau Objectif défile aussi quand la place manque.
 
 ## Chemins gardés
 
