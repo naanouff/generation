@@ -72,6 +72,9 @@ const CAMP_MODEL_URLS = [
   '/models/r8-o9-panier.glb',
   '/models/r8-o10-jarre-eau.glb',
   '/models/r8-o11-aiguille-os.glb',
+  '/models/r8-o12-hotte.glb',
+  '/models/r8-o13-baton.glb',
+  '/models/r8-o14-sac-voyage.glb',
 ] as const;
 
 export function campModelUrls(): string[] {

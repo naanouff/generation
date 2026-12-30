@@ -77,7 +77,7 @@ function poseArm(
 }
 
 /** Replace un os et ce qui en dépend, sans repasser sur le reste de la vallée. */
-function refreshLimb(world: World, bone: number): void {
+export function refreshLimb(world: World, bone: number): void {
   const transform = world.getComponent(bone, TransformComponent);
   if (!transform) return;
   const hierarchy = world.getComponent(bone, HierarchyComponent);

@@ -2933,6 +2933,12 @@ Pour finir le néolithique, il manque les charges des voyageurs, huit têtes et 
 
 Les images de la hotte, du bâton et du sac arrivent aussitôt, toutes retenues. Restent les huit têtes à générer.
 
+## 2026-12-30 — Charges des voyageurs et quatre têtes
+
+La hotte, le bâton et le sac de l’auteur sont en jeu, avec des bretelles et une bandoulière faites par script. Une personne accueillie les garde le jour de son arrivée, puis les pose dès qu’elle a un métier ou que la nuit tombe. Essai en jeu réussi, en marche et au travail.
+
+Quatre images de têtes d’adultes arrivent, toutes retenues. Une seule passe d’abord en 3D, pour essayer le raccord au cou. Restent quatre têtes d’enfants et d’adolescents à générer : [prompts](gdd/prompts-neolithique.md).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines et la terre défrichée sont livrées, les tenues se voient, le champ et le grenier suivent. La vallée s’ouvre avec `pnpm dev`.

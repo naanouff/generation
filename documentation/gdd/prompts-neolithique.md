@@ -1,32 +1,24 @@
 # Prompts du néolithique à coller
 
-**Statut :** huit têtes à générer ; trois charges prêtes pour la 3D ; sept gestes à trouver ou à décrire  
+**Statut :** quatre têtes à générer, quatre prêtes pour la 3D ; sept gestes à trouver ou à décrire  
 **Date :** 30 déc. 2026  
 **Prompts des autres ères :** [prompts-references-assets.md](prompts-references-assets.md)  
 **Passage en 3D :** [modeles-3d-neolithique.md](modeles-3d-neolithique.md)
 
-Les autres images de l’ère sont dans les [références](references-assets/README.md#néolithique). Il manque huit têtes : l’outil 3D veut **un sujet par image**, et les visages sont dessinés à quatre par planche, de trois quarts.
+Les autres images de l’ère sont dans les [références](references-assets/README.md#néolithique). Il manque quatre têtes d’enfants et d’adolescents : l’outil 3D veut **un sujet par image**, et les visages sont dessinés à quatre par planche, de trois quarts.
 
 ## Limites de triangles
 
 | Pièce | N° | Image | Fichier 3D | Triangles au plus | Taille en jeu | Priorité |
 | --- | --- | --- | --- | --- | --- | --- |
-| Hotte du voyageur | `N-29` | [`ref-hotte`](references-assets/ref-hotte.jpg), reçue | `Hotte.glb` | 2 500 | 0,65 m de haut | 1 |
-| Bâton de marche | `N-29` | [`ref-baton-marche`](references-assets/ref-baton-marche.jpg), reçue | `Baton.glb` | 500 | 1,50 m | 1 |
-| Sac de la voyageuse | `N-29` | [`ref-sac-voyage`](references-assets/ref-sac-voyage.jpg), reçue | `Sac-voyage.glb` | 1 000 | 0,35 m de large | 1 |
-| Huit têtes | `N-14` | `ref-tete-…`, une par tête, à générer | `Tete-….glb` | 2 500 chacune | Ajustée au cou du jeu | 2 |
+| Quatre têtes d’adultes | `N-14` | [`ref-tete-femme-1`](references-assets/ref-tete-femme-1.jpg), [`ref-tete-homme-1`](references-assets/ref-tete-homme-1.jpg), [`ref-tete-femme-2`](references-assets/ref-tete-femme-2.jpg), [`ref-tete-homme-2`](references-assets/ref-tete-homme-2.jpg), reçues | `Tete-….glb` | 3 000 chacune, épaules comprises | Ajustée au cou du jeu | 2 |
+| Quatre têtes d’enfants et d’adolescents | `N-14` | `ref-tete-…`, à générer | `Tete-….glb` | 2 500 chacune | Ajustée au cou du jeu | 2 |
 
-Les têtes actuelles du jeu comptent de 1 600 à 3 100 triangles : 2 500 reste dans la même famille. Texture 2048 à l’export, réduite ensuite pour le jeu.
-
-## Charges des voyageurs
-
-Les trois images sont reçues : [`ref-hotte`](references-assets/ref-hotte.jpg), [`ref-baton-marche`](references-assets/ref-baton-marche.jpg) et [`ref-sac-voyage`](references-assets/ref-sac-voyage.jpg). Elles passent en 3D avec les limites du tableau.
-
-**Sans bretelles, exprès.** Une lanière générée avec l’objet flotte ou traverse les épaules. Elles se font ici par script, sur le corps du jeu.
+Les têtes actuelles du jeu comptent de 1 600 à 3 100 triangles : 2 500 reste dans la même famille. Les adultes ont en plus des épaules, coupées ici ensuite. Texture 2048 à l’export, réduite ensuite pour le jeu.
 
 ## Têtes
 
-Huit têtes, pour reconnaître une lignée. Joindre la planche citée dans chaque prompt : [`ref-tetes-adultes`](references-assets/ref-tetes-adultes.jpg) ou [`ref-tetes-enfants`](references-assets/ref-tetes-enfants.jpg). Coller ce socle, une fois par planche :
+Huit têtes, pour reconnaître une lignée. Les quatre adultes sont reçus. Pour les autres, joindre la planche [`ref-tetes-enfants`](references-assets/ref-tetes-enfants.jpg) et coller ce socle une fois :
 
 ```text
 L’image jointe est une planche de quatre têtes. Fais une seule tête à la fois, celle que je nomme, et attends la suivante.
@@ -39,7 +31,7 @@ Fond blanc uni, aucune ombre portée. Lumière douce et égale. Peinture lisse, 
 Aucun texte. Format carré.
 ```
 
-Avec la planche des adultes :
+Déjà reçues, avec la planche [`ref-tetes-adultes`](references-assets/ref-tetes-adultes.jpg) :
 
 ```text
 Fais ref-tete-femme-1 : la jeune femme en haut à gauche, mais avec une autre coiffure : cheveux bruns mi-longs ramenés derrière les oreilles, tenus par un bandeau de cuir. Pas de tresse.
@@ -57,7 +49,7 @@ Fais ref-tete-femme-2 : la femme mûre en bas à gauche. Cheveux bruns mêlés d
 Fais ref-tete-homme-2 : l’homme mûr en bas à droite. Cheveux bruns et gris tirés en arrière, courte queue basse, barbe pleine en une seule masse.
 ```
 
-Avec la planche des enfants :
+À générer, avec la planche des enfants :
 
 ```text
 Fais ref-tete-fille : la fille en haut à gauche. Une seule tresse épaisse, remontée et enroulée derrière la tête.
@@ -88,7 +80,7 @@ Trois écarts voulus avec les planches :
 - **À vérifier avant la texture :** le cou est fermé et coupé droit, les oreilles sont détachées des cheveux, le crâne n’a pas de trou à l’arrière.
 - **À livrer :** un GLB par pièce. La pose sur le cou, l’échelle et le raccord de peau se font ici.
 
-Commencer par **une seule tête**, `ref-tete-homme-1` : le raccord au cou et le bonnet d’hiver restent à essayer.
+Commencer par **une seule tête**, [`ref-tete-femme-1`](references-assets/ref-tete-femme-1.jpg). Ses cheveux forment une masse nette. Trois points restent à essayer : le raccord au cou, les cols de fourrure, et l’accord avec les visages du jeu, aux yeux plus grands.
 
 ## Gestes
 
@@ -137,7 +129,7 @@ Dresser : debout, la personne lève un bras devant elle, paume ouverte pour dire
 ## Rien à demander
 
 - **Terre labourée (`N-26`) :** [`ref-sol-laboure`](references-assets/ref-sol-laboure.jpg) suffit. Elle devient une texture de sol, donc sans triangles.
-- **Bretelles et bandoulière :** faites par script.
+- **Charges des voyageurs (`N-29`) :** en jeu, bretelles et bandoulière faites par script.
 
 ## Pour les personnages des autres ères
 

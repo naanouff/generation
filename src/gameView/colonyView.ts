@@ -50,6 +50,8 @@ export type PersonView = {
   intent: PersonIntent;
   health: number;
   dress: InhabitantDress;
+  /** Arrivé aujourd’hui, il a encore sa charge de route. */
+  loaded: boolean;
 };
 
 /** `goal` est la halte où la bête se rend, ou celle où elle broute déjà. */
@@ -128,6 +130,7 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
       intent: { kind: 'fire' },
       health: person.health,
       dress: dressOf(colony, person),
+      loaded: false,
     };
   }
   if (!work) {
@@ -142,6 +145,7 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
       intent: hutIndex === null ? { kind: 'fire' } : { kind: 'hut', hutIndex },
       health: person.health,
       dress: dressOf(colony, person),
+      loaded: false,
     };
   }
   if (person.job) {
@@ -156,12 +160,14 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
       intent: workIntent(colony, person.job),
       health: person.health,
       dress: dressOf(colony, person),
+      loaded: false,
     };
   }
   return {
     id: person.id,
     body: bodyOf(person),
     visible: true,
+    loaded: person.arrivedOn === colony.day && !isClothed(person),
     job: null,
     hutIndex,
     hutSlot,

@@ -11,6 +11,7 @@ import { archerFacing, hunterSpot } from './hunterStance';
 import { AIM_CLIP, FISH_CLIP, workClipFor } from './inhabitantClip';
 import { InhabitantIkComponent } from '../mocup/blockout/inhabitantIk';
 import { wearOutfit } from '../mocup/blockout/inhabitantOutfit';
+import { carryTravelLoad } from '../mocup/blockout/travelLoads';
 import { showInhabitantTool, toolFor } from '../mocup/blockout/inhabitantTools';
 
 export type ValleyPresentationHandles = {
@@ -88,6 +89,7 @@ export function applyValleyPresentation(
         : true;
     setEntityVisible(handles.world, entity, shown, scale);
     wearOutfit(handles.world, entity, person.dress);
+    carryTravelLoad(handles.world, entity, person.loaded);
     visible.push(shown);
     if (!shown) {
       const hidden = hiddenDrive(person);

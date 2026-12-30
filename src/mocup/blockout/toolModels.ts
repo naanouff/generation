@@ -39,7 +39,7 @@ const TOOL_URLS: Record<ToolName, string> = {
 };
 
 /** Creux du poing fermé, et axe d’un manche serré dedans, dans le repère de la main droite. */
-const FIST: Vec3 = [-0.012, 0.09, 0.016];
+export const FIST: Vec3 = [-0.012, 0.09, 0.016];
 const HANDLE_AXIS: Vec3 = [0.796, 0.1, 0.597];
 /** Dans les clips de frappe, l’outil avance du côté des doigts. */
 const STRIKE_AXIS: Vec3 = [0, 1, 0];
@@ -67,17 +67,28 @@ export const TOOL_GRIPS: Record<ToolName, ToolGrip> = {
 export async function loadToolModels(resourceManager: ResourceManager, device: GPUDevice): Promise<ToolModels> {
   const tools = await Promise.all(
     TOOL_NAMES.map(async (tool) => {
-      const shape = parsePropGlb(await fetchModelBuffer(TOOL_URLS[tool]));
-      const mesh = new Mesh(shape.vertices, shape.indices, `tool-${tool}`);
-      resourceManager.uploadMesh(mesh);
-      const texture = await uploadGlbTexture(device, shape.textureImage);
-      return { tool, mesh, material: propMaterial(resourceManager, `tool-${tool}`, texture, false) };
+      const model = await loadPropModel(resourceManager, device, `tool-${tool}`, TOOL_URLS[tool]);
+      return { tool, ...model };
     })
   );
   return {
     meshes: Object.fromEntries(tools.map(({ tool, mesh }) => [tool, mesh])) as ToolModels['meshes'],
     materials: Object.fromEntries(tools.map(({ tool, material }) => [tool, material])) as ToolModels['materials'],
   };
+}
+
+/** Un objet porté, avec sa texture. */
+export async function loadPropModel(
+  resourceManager: ResourceManager,
+  device: GPUDevice,
+  name: string,
+  url: string
+): Promise<{ mesh: Mesh; material: ReturnType<typeof propMaterial> }> {
+  const shape = parsePropGlb(await fetchModelBuffer(url));
+  const mesh = new Mesh(shape.vertices, shape.indices, name);
+  resourceManager.uploadMesh(mesh);
+  const texture = await uploadGlbTexture(device, shape.textureImage);
+  return { mesh, material: propMaterial(resourceManager, name, texture, false) };
 }
 
 function alongHandle(distance: number): Vec3 {

@@ -28,6 +28,7 @@ function person(
       hutSlot: 0,
       health: 100,
       dress: 'everyday',
+      loaded: false,
       ...view,
     },
   };

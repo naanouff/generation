@@ -63,7 +63,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Santé complète | Travail excessif, avarié, diversité, maladies, soin | **Partiel** | La santé suit faim, soif, froid et chaleur. Aucune maladie, aucun soin |
 | Naissances | Faire grandir la lignée | **Existe** | Au printemps, si un couple, 15 rations et une place libre |
 | Âges de la vie | Grandir, vieillir, mourir de vieillesse | **Existe** | Quatre âges. Mort de vieillesse après 2 à 4 ans d’ancien |
-| Accueil de gens de passage | Grandir autrement, recevoir graines et bêtes | **Partiel** | [`visitors.ts`](../../src/game/systems/visitors.ts). Une venue chaque été : accueillir, partager un repas ou laisser partir. Des graines, pas de bêtes. Habits de voyage de l’auteur, `tenue-voyage-*.glb`, portés une fois accueillis |
+| Accueil de gens de passage | Grandir autrement, recevoir graines et bêtes | **Partiel** | [`visitors.ts`](../../src/game/systems/visitors.ts). Une venue chaque été : accueillir, partager un repas ou laisser partir. Des graines, pas de bêtes. Habits de voyage de l’auteur, `tenue-voyage-*.glb`, portés une fois accueillis. Hotte, bâton et sac gardés le jour de l’arrivée |
 | Départs | Perdre des gens quand la vie est trop dure | **À faire** | — |
 | Lignée | Filiation, descendants mis en avant | **Partiel** | Parents, premiers ancêtres et enfants sur la fiche. Pas de descendants mis en avant |
 | Affectation par famille | Gérer de 40 à 300 habitants | **À faire** | — |

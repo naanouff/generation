@@ -10,6 +10,7 @@ import { quat } from 'gl-matrix';
 import { lookAheadPoint, wrapAngle } from './navPath';
 import { yawToward } from './inhabitantWander';
 import { applyInhabitantIk } from './inhabitantIk';
+import { steadyStaffs } from './travelLoads';
 import { PoseMixer } from './poseMixer';
 
 export const NECK_YAW_MAX = 0.55;
@@ -62,6 +63,7 @@ export function installInhabitantLook(
     animation(world, animDelta, totalTime);
     applyInhabitantLook(world, animDelta);
     applyInhabitantIk(world);
+    steadyStaffs(world);
   });
 }
 

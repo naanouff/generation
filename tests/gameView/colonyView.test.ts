@@ -116,4 +116,17 @@ describe('colony view mapping', () => {
     expect(dressOn(seasonStart(2, 'lateSummer')!)[0]).toBe('summer');
     expect(dressOn(1).slice(1).every((dress) => dress === 'everyday')).toBe(true);
   });
+
+  it('leaves newcomers their travel load on the day they arrive, until they work, sleep or change clothes', () => {
+    const colony = createSettledColony(1);
+    const newcomer = { ...colony.people[0]!, arrivedOn: 5, job: null, clothingWarmthC: 0 };
+    const loadedWith = (change: Partial<(typeof colony.people)[number]>, day = 5, hour = 12) =>
+      colonyView({ ...colony, day, hour, people: [{ ...newcomer, ...change }] }).people[0]!.loaded;
+    expect(loadedWith({})).toBe(true);
+    expect(loadedWith({}, 6)).toBe(false);
+    expect(loadedWith({}, 5, 23)).toBe(false);
+    expect(loadedWith({ job: 'wood' })).toBe(false);
+    expect(loadedWith({ clothingWarmthC: 8 })).toBe(false);
+    expect(loadedWith({ arrivedOn: undefined })).toBe(false);
+  });
 });

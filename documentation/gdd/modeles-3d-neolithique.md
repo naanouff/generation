@@ -1,6 +1,6 @@
 # Passage en 3D — néolithique
 
-**Statut :** lots 1 à 17 reçus, lots 18 et 19 à venir  
+**Statut :** lots 1 à 18 reçus, lot 19 à venir  
 **Date :** 30 déc. 2026  
 **Images de départ :** [references-assets/](references-assets/README.md#néolithique)  
 **Liste de production :** [assets-par-ere.md](assets-par-ere.md#1-néolithique)
@@ -9,12 +9,11 @@ Décision de l’auteur : la génération 2D s’arrête faute de crédits. On p
 
 ## À passer dans Meshy
 
-Les images du lot 18 sont prêtes, celles du lot 19 restent à générer. Prompts, limites et gestes manquants : [prompts-neolithique.md](prompts-neolithique.md).
+Quatre images du lot 19 sont prêtes, quatre restent à générer. Prompts, limites et gestes manquants : [prompts-neolithique.md](prompts-neolithique.md).
 
 | Lot | N° | Pièces | Triangles au plus | À livrer |
 | --- | -- | ------ | ----------------- | -------- |
-| 18. Charges | `N-29` | [Hotte](references-assets/ref-hotte.jpg), [bâton](references-assets/ref-baton-marche.jpg), [sac](references-assets/ref-sac-voyage.jpg) | 2 500, 500 et 1 000 | `Hotte.glb`, `Baton.glb`, `Sac-voyage.glb`. Objets seuls, sans bretelles |
-| 19. Têtes | `N-14` | Huit têtes, une par fichier | 2 500 chacune | Tête et cou, sans squelette. Une seule d’abord, pour essai |
+| 19. Têtes | `N-14` | Huit têtes, une par fichier | 3 000 chacune | Tête, cou et épaules, sans squelette. Une seule d’abord, pour essai |
 
 - **Livraison des personnages :** un GLB avec squelette, comme la tenue d’hiver de la femme. Mêmes noms d’os, un clip de marche pour vérifier. Vêtements détachés pour les tenues.
 
@@ -35,7 +34,7 @@ Le nom des options peut changer d’une version à l’autre.
 
 ## Déjà reçus
 
-Lots 1 à 17, au complet. « Prêt » : le modèle attend son système, il n’est pas encore dans la scène.
+Lots 1 à 18, au complet. « Prêt » : le modèle attend son système, il n’est pas encore dans la scène.
 
 **Lot 1, reçu le 30 déc. 2026 :** le grenier (7 356 triangles) et le sac de graines (1 898). Fidèles à leur image. Ils arrivent en facettes : la préparation les lisse et garde les arêtes des planches. Une moitié de pignon du grenier est ouverte, gardée comme aération. Prêts, ils attendent le système Champ et grenier.
 
@@ -140,7 +139,7 @@ Lots 1 à 17, au complet. « Prêt » : le modèle attend son système, il n’e
 
 Les anciens arrivent sans clip : ils reprennent la marche des adultes, au même pas. Les tenues d’hiver des adultes leur vont sans retouche, bonnet compris.
 
-Les voyageurs sont livrés en vêtements détachés, sacoche comprise : ils gardent les visages du jeu. Une personne accueillie garde ses habits de voyage jusqu’à recevoir une tenue de peau, ou jusqu’à devenir ancienne. Ces habits se voient seulement : ils ne tiennent pas plus chaud. Restent à modéliser la hotte, le bâton et le sac.
+Les voyageurs sont livrés en vêtements détachés, sacoche comprise : ils gardent les visages du jeu. Une personne accueillie garde ses habits de voyage jusqu’à recevoir une tenue de peau, ou jusqu’à devenir ancienne. Ces habits se voient seulement : ils ne tiennent pas plus chaud.
 
 **Lot 16, reçu le 30 déc. 2026 :** les deux tenues d’été, tunique sans manches, ceinture de corde et sandales. **En jeu.**
 
@@ -152,6 +151,18 @@ Les voyageurs sont livrés en vêtements détachés, sacoche comprise : ils gard
 Un bouchon caché fermait l’ourlet, le col et les manches ; chez l’homme, sa pointe traversait le ventre. Les bouchons sont retirés. Sous la tunique, le jeu montre les bras et les jambes, et cache le ventre et le haut des cuisses, qui perçaient la jupe en marche.
 
 Qui possède une tenue de peau porte la légère en fin d’été et la chaude le reste de l’année : au printemps, il fait plus froid qu’en automne. Seule l’image change, pas la chaleur gagnée. Les enfants gardent leur tunique à lacet toute l’année : celles des adultes leur glissent sous les épaules.
+
+**Lot 18, reçu le 30 déc. 2026 :** les charges des voyageurs, fidèles à leur image. **En jeu.**
+
+| Modèle | Triangles reçus | En jeu, lanières comprises | Poids en jeu | Porté par |
+| --- | --- | --- | --- | --- |
+| Hotte | 2 393 | 2 953 | 203 Ko | Voyageur, dans le dos |
+| Bâton de marche | 480 | 480 | 33 Ko | Voyageur, main droite |
+| Sac | 994 | 1 394 | 87 Ko | Voyageuse, sur la hanche gauche |
+
+`scripts/build-travel-loads.py` lisse les objets, les met à la taille du corps et trace les bretelles et la bandoulière. Les lanières sont mesurées sur les habits **en marche** : au repos les bras sont écartés, les épaules hautes, et elles flotteraient. La hotte est ramenée à 0,56 m et un peu aplatie pour tenir contre le dos, le sac à 0,27 m de large. En jeu, le bâton reste droit et son pied touche le sol pendant que le bras balance.
+
+Une personne accueillie garde sa charge le jour de son arrivée. Elle la pose dès qu’elle reçoit un métier, une tenue de peau, ou que la nuit tombe.
 
 ## Fait ici, sans crédit
 

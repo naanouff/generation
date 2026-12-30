@@ -3,7 +3,7 @@
 **Statut :** reçues de l’auteur les 29 et 30 déc. 2026, remarques à relire  
 **Annexe :** [../annexe-assets-systemes.md](../annexe-assets-systemes.md)
 
-Quatre-vingt-sept images de l’auteur : quatre-vingt-deux sujets sur fond blanc et cinq sols. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
+Quatre-vingt-onze images de l’auteur : quatre-vingt-six sujets sur fond blanc et cinq sols. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
 
 Les ères des animaux suivent le [GDD](../gdd.md), sauf le cheval, placé d’après sa silhouette. Celles des plantes suivent sa section [Potager et cultures](../gdd.md#potager-et-cultures). Les remarques et les noms « blé » et « orge » sont des **propositions**.
 
@@ -72,6 +72,10 @@ Les personnages sont de face, bras écartés, prêts pour un modèle 3D. Il ne m
 | `N-13` | [`ref-ancienne`](ref-ancienne.jpg) | Ancienne | Tunique longue : à vérifier en marche |
 | `N-14` | [`ref-tetes-adultes`](ref-tetes-adultes.jpg) | Quatre têtes d’adultes | La jeune femme en haut à gauche revient presque à l’identique sur la planche des enfants |
 | `N-14` | [`ref-tetes-enfants`](ref-tetes-enfants.jpg) | Quatre têtes d’enfants et d’adolescents | — |
+| `N-14` | [`ref-tete-femme-1`](ref-tete-femme-1.jpg) | Jeune femme de face | La plus simple à passer en 3D. Épaules à couper, comme sur les trois suivantes |
+| `N-14` | [`ref-tete-homme-1`](ref-tete-homme-1.jpg) | Jeune homme de face | Mèches fines et pointues : elles peuvent fondre en 3D ou percer le bonnet d’hiver |
+| `N-14` | [`ref-tete-femme-2`](ref-tete-femme-2.jpg) | Femme mûre de face | Épingle d’os large : vérifier qu’elle reste entière. Quelques cheveux isolés, sans gravité |
+| `N-14` | [`ref-tete-homme-2`](ref-tete-homme-2.jpg) | Homme mûr de face | Barbe longue et queue sur l’épaule : à vérifier contre les cols de fourrure |
 | `N-15` | [`ref-hache-polie`](ref-hache-polie.jpg) | Hache polie | Manche court et lame large : allonger le manche en 3D |
 | `N-15` | [`ref-polissoir`](ref-polissoir.jpg) | Polissoir et sa lame | — |
 | `N-16` | [`ref-cadre-peaux`](ref-cadre-peaux.jpg) | Cadre et peau tendue | Quelques taches claires sur la peau : à unir |
@@ -103,9 +107,9 @@ Les personnages sont de face, bras écartés, prêts pour un modèle 3D. Il ne m
 | `N-29` | [`ref-passante-femme`](ref-passante-femme.jpg) | Voyageuse, chargée | Montre le sac, qui a maintenant son image |
 | `N-29` | [`ref-passant-homme-face`](ref-passant-homme-face.jpg) | Voyageur | Cape de fourrure, comme l’ancien |
 | `N-29` | [`ref-passante-femme-face`](ref-passante-femme-face.jpg) | Voyageuse | — |
-| `N-29` | [`ref-hotte`](ref-hotte.jpg) | Hotte du voyageur | Ronde : le côté du dos sera aplati en 3D si elle entre dans la cape. Osier à peindre dans la texture |
+| `N-29` | [`ref-hotte`](ref-hotte.jpg) | Hotte du voyageur | Ronde sur l’image, un peu aplatie en jeu pour tenir contre le dos |
 | `N-29` | [`ref-baton-marche`](ref-baton-marche.jpg) | Bâton de marche | — |
-| `N-29` | [`ref-sac-voyage`](ref-sac-voyage.jpg) | Sac de la voyageuse | Rabat arrière en arche : vérifier que le creux reste ouvert. Lacets à garder épais |
+| `N-29` | [`ref-sac-voyage`](ref-sac-voyage.jpg) | Sac de la voyageuse | En jeu, creux du rabat et lacets conservés |
 | `N-30` | [`ref-tombe-isolee`](ref-tombe-isolee.jpg) | Tombe isolée | — |
 | `N-31` | [`ref-souche`](ref-souche.jpg) | Souche | — |
 | `N-31` | [`ref-jeune-arbre`](ref-jeune-arbre.jpg) | Jeune arbre | — |
@@ -241,6 +245,14 @@ Tous les prompts sont dans [prompts-references-assets.md](../prompts-references-
 ![Quatre têtes d’adultes](ref-tetes-adultes.jpg)
 
 ![Quatre têtes d’enfants et d’adolescents](ref-tetes-enfants.jpg)
+
+![Jeune femme de face](ref-tete-femme-1.jpg)
+
+![Jeune homme de face](ref-tete-homme-1.jpg)
+
+![Femme mûre de face](ref-tete-femme-2.jpg)
+
+![Homme mûr de face](ref-tete-homme-2.jpg)
 
 ![Hache polie](ref-hache-polie.jpg)
 

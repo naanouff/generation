@@ -103,6 +103,9 @@ const TIER_512 = [
   'r8-o8-arc.glb',
   'r8-o9-panier.glb',
   'r8-o10-jarre-eau.glb',
+  'r8-o12-hotte.glb',
+  'r8-o13-baton.glb',
+  'r8-o14-sac-voyage.glb',
   'r8-s20-tombe.glb',
   'r8-s21-couche-chien.glb',
 ] as const;

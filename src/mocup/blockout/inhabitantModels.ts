@@ -11,6 +11,7 @@ import { InhabitantIkComponent } from './inhabitantIk';
 import { bareIndices, sleevelessIndices, InhabitantOutfitComponent, joinSkinned, wearOutfit, type Look } from './inhabitantOutfit';
 import { spawnInhabitantTools } from './inhabitantTools';
 import { loadToolModels, type ToolModels } from './toolModels';
+import { loadTravelLoads, spawnTravelLoad } from './travelLoads';
 import { closeLoop, loopWorkClip } from './workClips';
 import { applyPose } from './spawn';
 import { fetchModelBuffer } from './modelPrefetch';
@@ -150,6 +151,7 @@ export async function loadCharacterSpawner(
   const bank = parseAnimBanque(await fetchModelBuffer(ANIM_BANQUE_URL));
   const workBank = parseAnimBanque(await fetchModelBuffer(WORK_BANK_URL));
   const tools = await loadToolModels(resourceManager, device);
+  const travelLoads = await loadTravelLoads(resourceManager, device);
   const models = new Map<InhabitantBody, CharacterModel>();
   const clipsByFile = new Map<string, SkinnedGlbClip[]>();
 
@@ -217,7 +219,9 @@ export async function loadCharacterSpawner(
     });
     const name = `Inhabitant${serial}`;
     serial += 1;
-    return spawnSkinnedAdult(scene, world, resourceManager, device, name, model, pose, MALE_IDLE_CLIP, tools);
+    const { root, nodes } = spawnSkinnedAdult(scene, world, resourceManager, device, name, model, pose, MALE_IDLE_CLIP, tools);
+    spawnTravelLoad(scene, world, travelLoads, body, { name, root, nodes, skeleton: loaded.parsed });
+    return root;
   };
 }
 
@@ -239,7 +243,7 @@ function spawnSkinnedAdult(
   pose: { x: number; y: number; z: number; yaw: number; scale: number },
   idleClip: string,
   toolModels: ToolModels
-): number {
+): { root: number; nodes: readonly SceneNode[] } {
   const target = { scene, world, resourceManager, device };
   const spawned = spawnSkinnedModel(target, name, loaded, clipsStartingWith(clips, idleClip));
   const { root, nodes } = spawned;
@@ -287,7 +291,7 @@ function spawnSkinnedAdult(
       null
     )
   );
-  return root.entityId;
+  return { root: root.entityId, nodes };
 }
 
 function armBones(
