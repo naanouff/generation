@@ -2782,6 +2782,12 @@ Essai de foule fait jusqu’à 100 habitants, environ 25 images par seconde en 4
 
 Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#seconde-passe).
 
+## 2026-12-30 — Illustrations du GDD, plus aucun montage
+
+L’auteur régénère huit images. Elles remplacent tous les montages : `11`, `31`, `32`, `35`, `36`, `42`, `50`, `51`. La Terre de `50` montre enfin l’Europe et l’Afrique.
+
+Petits défauts connus, gardés : cheminée de pierre dans `11`, femme au livre absente de `42`. Détail : [gdd/prompts-illustrations.md](gdd/prompts-illustrations.md).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche est livrée, les tenues se voient, les graines et la terre défrichée suivent. La vallée s’ouvre avec `pnpm dev`.

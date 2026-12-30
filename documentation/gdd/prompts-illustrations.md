@@ -1,7 +1,7 @@
 # Prompts — illustrations du GDD
 
-**Statut :** 30 images sur 30 placées. Huit sont des montages, à régénérer un jour si on veut mieux  
-**Date :** 29 déc. 2026  
+**Statut :** 30 images sur 30 placées, plus aucun montage  
+**Date :** 30 déc. 2026  
 **GDD :** [gdd.md](gdd.md)
 
 La maquette illustre déjà le néolithique : cinq [captures](#ce-que-la-maquette-montre-déjà) entrent telles quelles dans le GDD. Les 30 prompts couvrent ce qu’elle ne montre pas. Ces images aident à voir le jeu. Ce ne sont pas des assets.
@@ -63,7 +63,7 @@ Seuls changent les bâtiments, les champs, les gens et la saison. Le premier foy
 
 ## Images reçues
 
-Vingt-neuf images de l’auteur, le 29 déc. 2026. Sept d’entre elles sont corrigées par montage, à partir des autres images. La crise `32` est entièrement un montage. Le style tient, et la vallée se reconnaît du village à la fusée. Toutes sont placées dans le GDD.
+Trente images de l’auteur, reçues les 29 et 30 déc. 2026. Le 30 déc., huit images régénérées remplacent les montages : `11`, `31`, `32`, `35`, `36`, `42`, `50`, `51`. Le style tient, et la vallée se reconnaît du village à la fusée. Toutes sont placées dans le GDD.
 
 | Image | État | Remarque |
 | ----- | ---- | -------- |
@@ -71,7 +71,7 @@ Vingt-neuf images de l’auteur, le 29 déc. 2026. Sept d’entre elles sont cor
 | `02-saut-de-generations` | Retenue | Corrigée. Pointe de lance en silex, un peu brillante |
 | `03-trois-vallees` | Retenue | Trait plus dessiné que les autres, sans gêne |
 | `10-village` | Retenue | Corrigée. Faucille à éclats de silex, jarre au feu |
-| `11-metaux` | Montage | Village refait sur la caméra de `10`, avec le four, la fouille et le tertre de l’ancienne image. Quelques raccords visibles de près |
+| `11-metaux` | Retenue | Régénérée, sans raccord. Six maisons au lieu de huit. Potager corrigé. Une petite cheminée de pierre reste sur la maison du haut, déjà dans `10` : petit détail, gardé |
 | `12-fer` | Retenue | Une cheminée de pierre en trop, à droite |
 | `13-cite` | Retenue | Blé déjà mûr au printemps |
 | `14-moyen-age` | Retenue | — |
@@ -82,96 +82,38 @@ Vingt-neuf images de l’auteur, le 29 déc. 2026. Sept d’entre elles sont cor
 | `22-voie-plasma` | Retenue | Corrigée. Plus rien du pétrole |
 | `23-voie-atome` | Retenue | Corrigée. Plus rien du pétrole |
 | `30-crise-feu` | Retenue | Corrigée. Berge boisée à droite. Bûcherons toujours peu couverts : trop petits pour gêner |
-| `31-crise-secheresse` | Montage | Jarre au feu, plus de cheminée, outils assombris |
-| `32-crise-fumees` | Montage | Four au loin, puis four entre les maisons sur une terre noire. Personne ne tousse |
+| `31-crise-secheresse` | Retenue | Régénérée. Rigole lisible, jarre au bord du feu. Une houe et une faucille à lame grise : pierre ou métal, on ne sait pas |
+| `32-crise-fumees` | Retenue | Régénérée. Four au loin sur sa butte, puis entre les maisons sur une terre noire. Une personne tousse dans son bras. Le cadrage glisse un peu d’un panneau à l’autre |
 | `33-crise-crue` | Retenue | — |
 | `34-crise-marchand` | Retenue | — |
-| `35-crise-peste` | Montage | Porte fermée au pont, roue arrêtée, forge éteinte. Les étals gardent quelques paniers |
-| `36-crise-incendie` | Montage | Cascade rétablie, carrière déplacée sur la colline |
+| `35-crise-peste` | Retenue | Régénérée. Barrière au pont, roue arrêtée, étals vides. Quelques braises à la forge |
+| `36-crise-incendie` | Retenue | Régénérée. Carrière à gauche, colline nue à droite, cascade dans les deux |
 | `37-crise-vallee` | Retenue | Le train des familles n’a pas de locomotive : petit détail, gardé |
 | `38-crise-dernier-tir` | Retenue | Pont, église et cadrage différents des autres. À refaire seulement si la gêne se voit |
 | `40-domestication` | Retenue | — |
 | `41-cloche` | Retenue | — |
-| `42-registre-du-ciel` | Montage | Champ et jardins sous la neige. L’imprimerie en plein air reste, la femme au livre manque |
+| `42-registre-du-ciel` | Retenue | Régénérée. Champ et jardins sous la neige, imprimerie vide mais toujours sans toit. La femme au livre manque |
 | `43-riviere-vivante` | Retenue | — |
 | `44-tison` | Retenue | — |
-| `50-colonie-lunaire` | Montage | L’arbre et les habitants sont sous un petit dôme de verre. La Terre montre toujours l’Amérique |
-| `51-dernier-regard` | Montage | Plus de viseur. Le hublot montre la vallée de `23`, verte puis abîmée |
+| `50-colonie-lunaire` | Retenue | Régénérée. Quatre habitants et l’arbre dans la serre. La Terre montre l’Europe et l’Afrique |
+| `51-dernier-regard` | Retenue | Régénérée. Simple hublot. Même vallée des deux côtés, verte puis abîmée. Trait plus dessiné que les autres, sans gêne |
 
 ### Retouches
 
-Plus rien n’est attendu. Ces textes servent seulement à remplacer un montage par une image générée.
+Rien n’est obligatoire. Les textes des retouches faites sont retirés d’ici ; git les garde.
 
 Joindre l’image à corriger, puis coller le texte. Sans le socle ni le cadre : l’image les porte déjà. L’image corrigée remplace l’ancienne, sous le même nom.
-
-`11-metaux` : joindre [`10`](illustrations/10-village.jpg) en premier, pour la caméra, puis [`11`](illustrations/11-metaux.jpg), pour le contenu. Ne pas joindre `12` : elle ramène l’âge du fer.
-
-```text
-Pars de la première image. Garde exactement sa caméra, son ciel, sa colline, sa double cascade, sa forêt, son gué et son premier foyer. L’été, comme sur l’image.
-Change seulement le village, d’après la seconde image, quelques siècles plus tard :
-Huit maisons de bois et de chaume, sans cheminée. Des champs plus larges.
-À l’écart, à droite, un petit four de terre qui fume. Un artisan verse du bronze liquide dans un moule de pierre, près d’un tas de minerai vert.
-Une petite fouille de roche à ciel ouvert, sur la pente près des rochers. Un tertre d’herbe sur l’autre rive.
-La longue maison n’est plus qu’une trace de poteaux dans l’herbe.
-Aucune palissade, aucun mur, aucun fossé, aucune forge, aucune enclume, aucun fer, aucun tonneau.
-```
-
-`31-crise-secheresse`
-
-```text
-Garde l’image identique, sauf les outils et la marmite.
-Dans le panneau gauche, les houes sont entièrement en bois, ou en bois avec une pointe de pierre. La faucille est en bois, au tranchant d’éclats de silex. Aucune lame de métal.
-Dans les deux panneaux, enlève la marmite et le trépied au-dessus du feu. Pose une jarre de terre cuite au bord des braises. Enlève la cheminée de pierre de la maison de droite.
-```
-
-`35-crise-peste`
-
-```text
-Modifie seulement le panneau de gauche. Garde le panneau de droite identique.
-Une barrière de bois fermée barre le pont de pierre. Les portes et les volets des maisons sont clos.
-La roue du moulin est arrêtée : elle ne projette pas d’eau. Le feu de la forge est éteint.
-Les étals du marché sont vides, sous leur toile. Aucun habitant dehors, sauf une personne qui pose des fleurs au cimetière.
-```
-
-`36-crise-incendie`
-
-```text
-Modifie seulement le panneau de gauche. Garde le panneau de droite identique.
-Remets la double cascade et les rochers en haut à droite, exactement comme dans le panneau de droite.
-Déplace la carrière de pierre claire sur la colline boisée, à gauche de la cascade, là où le panneau de droite montre les souches.
-```
 
 `42-registre-du-ciel`
 
 ```text
-Garde l’image identique, sauf quatre détails.
-En bas à gauche, le champ de blé devient un champ nu sous la neige. Dans les jardins, les légumes verts disparaissent sous la neige.
-En bas au centre, l’atelier d’imprimerie est vide et rangé, sans personne ni feuilles qui sèchent.
-À la fenêtre éclairée de la maison sur la colline, on voit une femme penchée sur un grand livre ouvert.
-```
-
-`50-colonie-lunaire`
-
-```text
-Garde l’image identique, sauf trois détails.
-Les habitants et le jeune arbre sont à l’intérieur de la serre, visibles à travers le verre. Dehors, aucune plante et aucune terre brune. Ils sont quatre.
-La Terre montre l’Europe et l’Afrique.
-Aucune inscription sur les combinaisons.
-```
-
-`51-dernier-regard`, avec [`21`](illustrations/21-voie-petrole.jpg) jointe en plus :
-
-```text
-Garde la première image : même diptyque, même fenêtre ronde, même silhouette de dos.
-Enlève tous les traits et repères dessinés sur la vitre et autour : une simple fenêtre, pas un viseur.
-Dans la vitre de gauche, montre la vallée de la seconde image : même rivière, double cascade, pont, église, moulin à eau, pas de tir. Forêt dense, eau claire.
-Dans la vitre de droite, exactement la même vallée et la même ville, avec une cicatrice brune autour du pas de tir et une forêt clairsemée.
-Aucun moulin à vent.
+Garde l’image identique, sauf un détail.
+À une fenêtre éclairée de la maison sur la colline, on voit une femme penchée sur un grand livre ouvert, sans écriture lisible.
 ```
 
 ## Suite
 
-Les 30 images sont en place. Pour régénérer un montage, commencer par `50`, dont la Terre reste à corriger.
+Les 30 images sont en place. Rien n’est attendu.
 
 ## Liste
 
