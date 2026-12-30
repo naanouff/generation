@@ -1,6 +1,6 @@
 # Passage en 3D — néolithique
 
-**Statut :** objets et animaux reçus, six personnages à passer dans Meshy  
+**Statut :** objets et animaux reçus, deux tenues d’été à passer dans Meshy  
 **Date :** 30 déc. 2026  
 **Images de départ :** [references-assets/](references-assets/README.md#néolithique)  
 **Liste de production :** [assets-par-ere.md](assets-par-ere.md#1-néolithique)
@@ -9,14 +9,10 @@ Décision de l’auteur : la génération 2D s’arrête faute de crédits. On p
 
 ## À passer dans Meshy
 
-Les images sont prêtes. Dans cet ordre, le plus utile d’abord.
+Les images sont prêtes.
 
 | Lot | N° | Image | Fichier à rendre | Triangles | À livrer |
 | --- | -- | ----- | ---------------- | --------- | -------- |
-| 14. Anciens | `N-13` | [`ref-ancien`](references-assets/ref-ancien.jpg) | `Ancien.glb` | 8 000 | Personnage entier, avec sa tête |
-| 14. Anciens | `N-13` | [`ref-ancienne`](references-assets/ref-ancienne.jpg) | `Ancienne.glb` | 8 000 | Personnage entier, avec sa tête |
-| 15. Voyageurs | `N-29` | [`ref-passant-homme-face`](references-assets/ref-passant-homme-face.jpg) | `Voyageur.glb` | 8 000 | Personnage entier. Hotte et bâton viendront à part |
-| 15. Voyageurs | `N-29` | [`ref-passante-femme-face`](references-assets/ref-passante-femme-face.jpg) | `Voyageuse.glb` | 8 000 | Personnage entier. Le sac viendra à part |
 | 16. Été | `N-19` | [`ref-tenue-peau-ete-femme`](references-assets/ref-tenue-peau-ete-femme.jpg) | `Tenue-ete-femme.glb` | 5 000 | Tenue détachée. Le jeu ne change pas encore de tenue selon la saison |
 | 16. Été | `N-19` | [`ref-tenue-peau-ete-homme`](references-assets/ref-tenue-peau-ete-homme.jpg) | `Tenue-ete-homme.glb` | 5 000 | Comme la femme |
 
@@ -39,7 +35,7 @@ Le nom des options peut changer d’une version à l’autre.
 
 ## Déjà reçus
 
-Lots 1 à 13 et 17, au complet. « Prêt » : le modèle attend son système, il n’est pas encore dans la scène.
+Lots 1 à 15 et 17, au complet. « Prêt » : le modèle attend son système, il n’est pas encore dans la scène.
 
 **Lot 1, reçu le 30 déc. 2026 :** le grenier (7 356 triangles) et le sac de graines (1 898). Fidèles à leur image. Ils arrivent en facettes : la préparation les lisse et garde les arêtes des planches. Une moitié de pignon du grenier est ouverte, gardée comme aération. Prêts, ils attendent le système Champ et grenier.
 
@@ -132,6 +128,19 @@ Lots 1 à 13 et 17, au complet. « Prêt » : le modèle attend son système, il
 | Pousse | 429 | 45 Ko | **En jeu**, pour un feuillu qui sort de terre. À un quart de sa croissance, il devient le jeune arbre. Racines retirées |
 
 **Tenues d’enfant du lot 13, reçues le 30 déc. 2026 :** une pour le garçon, une pour la fille, 4 296 triangles et 465 Ko chacune. **En jeu.** Tunique à lacet, ceinture de corde, pantalon et bottes. Elles arrivent calées sur les os du jeu : rien ne traverse en marche, aucune retouche. Les six corps portent maintenant une tenue de l’auteur.
+
+**Lots 14 et 15, reçus le 30 déc. 2026 :** quatre modèles, déjà calés sur les os des adultes du jeu.
+
+| Modèle | Triangles | Poids en jeu | État |
+| --- | --- | --- | --- |
+| Ancien | 7 380 | 685 Ko | **En jeu**, dès qu’un homme devient ancien |
+| Ancienne | 7 548 | 623 Ko | **En jeu**, de même pour une femme |
+| Habits du voyageur | 4 464 | 509 Ko | **En jeu**, sur l’homme adulte accueilli |
+| Habits de la voyageuse | 4 646 | 520 Ko | **En jeu**, sur la femme adulte accueillie |
+
+Les anciens arrivent sans clip : ils reprennent la marche des adultes, au même pas. Les tenues d’hiver des adultes leur vont sans retouche, bonnet compris.
+
+Les voyageurs sont livrés en vêtements détachés, sacoche comprise : ils gardent les visages du jeu. Une personne accueillie garde ses habits de voyage jusqu’à recevoir une tenue de peau, ou jusqu’à devenir ancienne. Ces habits se voient seulement : ils ne tiennent pas plus chaud. Restent à modéliser la hotte, le bâton et le sac.
 
 ## Fait ici, sans crédit
 

@@ -2919,6 +2919,10 @@ L’aiguille passe en main à la couture, la bobine se pose à l’atelier, la n
 
 L’auteur livre deux tenues, une pour le garçon et une pour la fille, déjà calées sur les corps du jeu. Elles entrent en scène sans retouche. Les six corps portent une tenue de l’auteur : les formes provisoires et leur script disparaissent. Restent six personnages à passer en 3D : ancien, ancienne, voyageur, voyageuse et deux tenues d’été.
 
+## 2026-12-30 — Anciens et gens de passage
+
+Quatre modèles de l’auteur, tous en jeu. L’ancien et l’ancienne ont leur corps : on voit enfin quelqu’un vieillir. Les adultes accueillis au camp gardent leurs habits de voyage jusqu’à recevoir une tenue de peau. Un essai en jeu montre les anciens et les voyageurs en marche. Restent à passer en 3D les deux tenues d’été, et plus tard la hotte, le bâton et le sac : [passage en 3D](gdd/modeles-3d-neolithique.md).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines et la terre défrichée sont livrées, les tenues se voient, le champ et le grenier suivent. La vallée s’ouvre avec `pnpm dev`.

@@ -91,7 +91,7 @@ Awa et Tor commencent adultes, dans leur première année d’adulte.
 - La mort de vieillesse met la partie en pause, comme les autres morts. Le journal donne la cause.
 - Chaque vivant porte le corps de son âge. Le nouveau-né apparaît près de sa mère. Qui grandit change de corps sur place.
 - Les six corps se préparent au chargement. Image la plus longue pendant le passage au printemps, avec une naissance : 59 ms.
-- **L’ancien garde le corps adulte** : aucun modèle d’ancien n’existe.
+- **L’ancien gardait le corps adulte**, faute de modèle. Depuis le 30 déc. 2026, il a le sien.
 - `SAVE_FORMAT` passe à 2. Une partie au format 1 est convertie.
 
 Contrôlé dans le jeu : une naissance, une adolescente au travail, une mort de vieillesse, et sept habitants à l’écran. Ces sept-là viennent d’une sauvegarde préparée à la main.

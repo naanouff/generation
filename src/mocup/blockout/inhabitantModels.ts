@@ -1,4 +1,4 @@
-import type { ResourceManager, Scene, SceneNode, World } from '@naanouff/w3dts-core';
+import type { Mesh, ResourceManager, Scene, SceneNode, World } from '@naanouff/w3dts-core';
 import type { InhabitantBody, InhabitantLayout } from '../layout';
 import { SLEEP_CLIP } from '../../gameView/inhabitantClip';
 import { isStrideClip } from './locomotionPlayback';
@@ -8,7 +8,7 @@ import { retargetClip, retargetIdleClip } from './retargetIdleClip';
 import { parseAnimBanque, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
 import { InhabitantLookComponent } from './inhabitantLook';
 import { InhabitantIkComponent } from './inhabitantIk';
-import { bareIndices, InhabitantOutfitComponent, joinSkinned, wearOutfit, type CoveredBody } from './inhabitantOutfit';
+import { bareIndices, InhabitantOutfitComponent, joinSkinned, wearOutfit, type Look } from './inhabitantOutfit';
 import { spawnInhabitantTools } from './inhabitantTools';
 import { loadToolModels, type ToolModels } from './toolModels';
 import { closeLoop, loopWorkClip } from './workClips';
@@ -44,17 +44,26 @@ function modelRef(body: InhabitantBody): CharacterModelRef {
   return { id: body, url: `/models/${body}.glb` };
 }
 
-type CoveredMeshes = Omit<CoveredBody, 'entity'>;
-type CharacterModel = { loaded: SkinnedModel; outfit: SkinnedModel; covered: CoveredMeshes; clips: SkinnedGlbClip[] };
+/** Un vêtement couvre le corps, sauf la tête et les mains. */
+type Garment = { model: SkinnedModel; silhouette: Mesh };
+type CharacterModel = { loaded: SkinnedModel; clips: SkinnedGlbClip[]; bare: Mesh; hides: Garment; travel: Garment | null };
 
-/** La tenue de peau reprend les os du corps qui la porte, et le couvre sauf la tête et les mains. */
-function outfitModel(body: InhabitantBody): { id: string; url: string } {
-  const id = body.replace('corps-', 'tenue-peau-');
-  return { id, url: `/models/${id}.glb` };
+/** Le corps, la tenue de peau et les habits de voyage de chacun. Tous partagent les mêmes os. */
+type Wardrobe = { body: string; hides: string; travel?: string };
+
+const WARDROBES: Partial<Record<InhabitantBody, Wardrobe>> = {
+  'corps-h-ancien': { body: 'corps-h-ancien', hides: 'tenue-peau-h-adulte' },
+  'corps-f-ancienne': { body: 'corps-f-ancienne', hides: 'tenue-peau-f-adulte' },
+  'corps-h-passant': { body: 'corps-h-adulte', hides: 'tenue-peau-h-adulte', travel: 'tenue-voyage-h-adulte' },
+  'corps-f-passante': { body: 'corps-f-adulte', hides: 'tenue-peau-f-adulte', travel: 'tenue-voyage-f-adulte' },
+};
+
+function wardrobeOf(body: InhabitantBody): Wardrobe {
+  return WARDROBES[body] ?? { body, hides: body.replace('corps-', 'tenue-peau-') };
 }
 
 export function assembleCharacterClips(
-  body: InhabitantBody,
+  body: string,
   nativeClips: readonly SkinnedGlbClip[],
   retargetedIdle: SkinnedGlbClip,
   bankClips: readonly SkinnedGlbClip[] = []
@@ -105,16 +114,24 @@ export async function loadCharacterSpawner(
   field: ValleyHeightfield,
   bodies: readonly InhabitantBody[]
 ): Promise<(body: InhabitantBody, place: { x: number; z: number; yaw: number }) => number> {
-  const maleSource = await loadSkinnedModel(resourceManager, device, MALE_MODEL);
+  const files = new Map<string, Promise<SkinnedModel>>();
+  const load = (id: string): Promise<SkinnedModel> => {
+    const file = files.get(id) ?? loadSkinnedModel(resourceManager, device, { id, url: `/models/${id}.glb` });
+    files.set(id, file);
+    return file;
+  };
+  const maleSource = await load(MALE_MODEL.id);
   const maleIdle = idleClipFrom(maleSource.parsed.clips, MALE_IDLE_CLIP);
   const bank = parseAnimBanque(await fetchModelBuffer(ANIM_BANQUE_URL));
   const workBank = parseAnimBanque(await fetchModelBuffer(WORK_BANK_URL));
   const tools = await loadToolModels(resourceManager, device);
   const models = new Map<InhabitantBody, CharacterModel>();
+  const clipsByFile = new Map<string, SkinnedGlbClip[]>();
 
-  for (const body of bodies) {
-    const male = body === MALE_MODEL.id;
-    const loaded = male ? maleSource : await loadSkinnedModel(resourceManager, device, modelRef(body));
+  const clipsFor = (file: string, loaded: SkinnedModel): SkinnedGlbClip[] => {
+    const known = clipsByFile.get(file);
+    if (known) return known;
+    const male = file === MALE_MODEL.id;
     const { nodes } = loaded.parsed;
     const idleClip = male ? maleIdle : retargetIdleClip(maleSource.parsed.nodes, maleIdle, nodes);
     const bankClips = bank.clips.map((clip) => {
@@ -127,16 +144,32 @@ export async function loadCharacterSpawner(
       const fitted = retargetClip(workBank.nodes, clip, nodes);
       return clip.name === SLEEP_CLIP ? groundSleepClip(fitted, nodes) : loopWorkClip(fitted, nodes);
     });
-    const clips = assembleCharacterClips(body, loaded.parsed.clips, idleClip, [
+    const clips = assembleCharacterClips(file, loaded.parsed.clips, idleClip, [
       ...bankClips,
       ...tradeClips,
       sitClip(clipNamed(tradeClips, SLEEP_CLIP), nodes),
       kneelClip(clipNamed(bankClips, 'Pull_Radish')),
       fishClip(idleClip, nodes),
     ]);
-    const outfit = await loadSkinnedModel(resourceManager, device, outfitModel(body));
-    const covered = coveredMeshes(resourceManager, body, loaded, outfit);
-    models.set(body, { loaded, outfit, covered, clips });
+    clipsByFile.set(file, clips);
+    return clips;
+  };
+
+  for (const body of bodies) {
+    const wardrobe = wardrobeOf(body);
+    const loaded = await load(wardrobe.body);
+    const shape = { ...loaded.parsed, indices: bareIndices(loaded.parsed) };
+    const garment = async (id: string): Promise<Garment> => {
+      const model = await load(id);
+      return { model, silhouette: skinnedMesh(resourceManager, `${body}-${id}`, joinSkinned(shape, model.parsed)) };
+    };
+    models.set(body, {
+      loaded,
+      clips: clipsFor(wardrobe.body, loaded),
+      bare: skinnedMesh(resourceManager, `${body}-tete-mains`, shape),
+      hides: await garment(wardrobe.hides),
+      travel: wardrobe.travel ? await garment(wardrobe.travel) : null,
+    });
   }
 
   let serial = 0;
@@ -156,20 +189,6 @@ export async function loadCharacterSpawner(
   };
 }
 
-function coveredMeshes(
-  resourceManager: ResourceManager,
-  body: InhabitantBody,
-  loaded: SkinnedModel,
-  outfit: SkinnedModel
-): CoveredMeshes {
-  const bare = { ...loaded.parsed, indices: bareIndices(loaded.parsed) };
-  return {
-    whole: loaded.mesh,
-    bare: skinnedMesh(resourceManager, `${body}-tete-mains`, bare),
-    silhouette: skinnedMesh(resourceManager, `${body}-habille`, joinSkinned(bare, outfit.parsed)),
-  };
-}
-
 function idleClipFrom(clips: SkinnedGlbClip[], name: string): SkinnedGlbClip {
   const clip = clips.find((entry) => entry.name === name);
   if (!clip) {
@@ -184,7 +203,7 @@ function spawnSkinnedAdult(
   resourceManager: ResourceManager,
   device: GPUDevice,
   name: string,
-  { loaded, outfit, covered, clips }: CharacterModel,
+  { loaded, clips, bare, hides, travel }: CharacterModel,
   pose: { x: number; y: number; z: number; yaw: number; scale: number },
   idleClip: string,
   toolModels: ToolModels
@@ -192,8 +211,16 @@ function spawnSkinnedAdult(
   const target = { scene, world, resourceManager, device };
   const spawned = spawnSkinnedModel(target, name, loaded, clipsStartingWith(clips, idleClip));
   const { root, nodes } = spawned;
-  const worn = spawnWornModel(target, `${name}-tenue`, outfit, spawned);
-  world.addComponent(root.entityId, new InhabitantOutfitComponent(worn.entityId, { ...covered, entity: spawned.meshNode.entityId }));
+  const dressed = ({ model, silhouette }: Garment, label: string): Look => ({
+    cloth: spawnWornModel(target, `${name}-${label}`, model, spawned).entityId,
+    body: bare,
+    silhouette,
+  });
+  const everyday = travel ? dressed(travel, 'voyage') : { cloth: null, body: loaded.mesh, silhouette: loaded.mesh };
+  world.addComponent(
+    root.entityId,
+    new InhabitantOutfitComponent(spawned.meshNode.entityId, everyday, dressed(hides, 'tenue'))
+  );
   wearOutfit(world, root.entityId, false);
   applyPose(world, root, {
     x: pose.x,

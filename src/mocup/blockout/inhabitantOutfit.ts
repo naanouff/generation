@@ -2,8 +2,8 @@ import { Mesh, RenderableComponent, SceneNode, SkinnedMeshComponent, type World 
 import { applyMeshVisibility } from './meshVisibility';
 import type { SkinnedGlbMesh } from './skinnedGlb';
 
-/** Un corps sous une tenue qui le couvre : entier sans elle, tête et mains seules avec elle. */
-export type CoveredBody = { entity: number; whole: Mesh; bare: Mesh; silhouette: Mesh };
+/** Une façon d’être habillé : le vêtement montré s’il y en a un, ce qu’on voit du corps dessous, et la forme à entourer. */
+export type Look = { cloth: number | null; body: Mesh; silhouette: Mesh };
 
 type SkinnedShape = Pick<SkinnedGlbMesh, 'vertices' | 'indices' | 'skinVertexData'>;
 
@@ -11,15 +11,16 @@ type SkinnedShape = Pick<SkinnedGlbMesh, 'vertices' | 'indices' | 'skinVertexDat
 const SKIN_BYTES = 32;
 const BARE_BONES = /^(head|neck)|Hand/i;
 
-/** La tenue de peau d’un corps : cousue sur ses os, visible dès que son porteur en a une. */
+/** Les deux aspects d’un corps : celui de tous les jours, et celui avec la tenue de peau, dès que son porteur en a une. */
 export class InhabitantOutfitComponent {
   public static readonly componentName = 'InhabitantOutfitComponent';
 
   public worn: boolean | null = null;
 
   public constructor(
-    public readonly outfit: number,
-    public readonly covered: CoveredBody
+    public readonly body: number,
+    public readonly everyday: Look,
+    public readonly hides: Look
   ) {}
 }
 
@@ -27,19 +28,25 @@ export function wearOutfit(world: World, body: number, worn: boolean): void {
   const held = world.getComponent(body, InhabitantOutfitComponent);
   if (!held || held.worn === worn) return;
   held.worn = worn;
-  // Une tenue rangée ne suit pas les os : une grande colonie en porterait autant de calculs pour rien.
-  const skin = world.getComponent(held.outfit, SkinnedMeshComponent);
-  if (skin) skin.jointCount = worn ? skin.jointEntities.length : 0;
-  applyMeshVisibility(world, new SceneNode(undefined, world, undefined, undefined, undefined, held.outfit), worn);
-  const renderable = world.getComponent(held.covered.entity, RenderableComponent);
-  if (renderable) renderable.mesh = worn ? held.covered.bare : held.covered.whole;
+  showCloth(world, held.everyday.cloth, !worn);
+  showCloth(world, held.hides.cloth, worn);
+  const renderable = world.getComponent(held.body, RenderableComponent);
+  if (renderable) renderable.mesh = (worn ? held.hides : held.everyday).body;
 }
 
-/** La forme à entourer quand la personne porte une tenue qui la couvre. */
+function showCloth(world: World, cloth: number | null, shown: boolean): void {
+  if (cloth === null) return;
+  // Une tenue rangée ne suit pas les os : une grande colonie en porterait autant de calculs pour rien.
+  const skin = world.getComponent(cloth, SkinnedMeshComponent);
+  if (skin) skin.jointCount = shown ? skin.jointEntities.length : 0;
+  applyMeshVisibility(world, new SceneNode(undefined, world, undefined, undefined, undefined, cloth), shown);
+}
+
+/** La forme à entourer, vêtements compris. */
 export function outfitSilhouette(world: World, body: number): Mesh | null {
   const held = world.getComponent(body, InhabitantOutfitComponent);
   if (!held) return null;
-  return held.worn ? held.covered.silhouette : held.covered.whole;
+  return (held.worn ? held.hides : held.everyday).silhouette;
 }
 
 /** Sous l’encolure en V d’un manteau, la peau se voit : profondeur de la pointe sous l’os du cou, en mètres, et évasement. */

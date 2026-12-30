@@ -1,4 +1,4 @@
-"""Read a rigged GLB, and write an outfit bound to the bones of a body of the game."""
+"""Read a rigged GLB, and write a mesh bound to the bones of a body of the game."""
 import io
 import json
 import struct
@@ -23,7 +23,17 @@ def accessor(doc, blob, index):
     return rows.astype(float) if kind == "<f4" else rows.astype(int)
 
 
-def write(body, source, inverse, atlas, points, normals, uvs, joints, weights, index, folders):
+def clip_of(doc, blob, name):
+    """The curves of a clip: node, path, times and values."""
+    clip = next(entry for entry in doc["animations"] if entry["name"] == name)
+    curves = []
+    for channel in clip["channels"]:
+        sampler = clip["samplers"][channel["sampler"]]
+        curves.append((channel["target"], sampler.get("interpolation", "LINEAR"), accessor(doc, blob, sampler["input"]), accessor(doc, blob, sampler["output"])))
+    return {"name": name, "curves": curves}
+
+
+def write(name, source, inverse, atlas, points, normals, uvs, joints, weights, index, folders, clip=None):
     picture = io.BytesIO()
     atlas.save(picture, "WEBP", quality=90)
     views, accessors, blob = [], [], b""
@@ -49,6 +59,14 @@ def write(body, source, inverse, atlas, points, normals, uvs, joints, weights, i
     }
     shape = {"attributes": attributes, "indices": attribute(index, "<u2", 5123), "material": 0}
     skin = {**source["skins"][0], "inverseBindMatrices": attribute(inverse, "<f4", 5126)}
+    animations = []
+    if clip:
+        samplers = [
+            {"input": attribute(times, "<f4", 5126, min=times.min(0).tolist(), max=times.max(0).tolist()), "output": attribute(values, "<f4", 5126), "interpolation": how}
+            for _, how, times, values in clip["curves"]
+        ]
+        channels = [{"sampler": k, "target": curve[0]} for k, curve in enumerate(clip["curves"])]
+        animations = [{"name": clip["name"], "samplers": samplers, "channels": channels}]
     doc = {
         "asset": {"version": "2.0", "generator": "Tison"},
         "extensionsUsed": ["EXT_texture_webp"],
@@ -57,7 +75,8 @@ def write(body, source, inverse, atlas, points, normals, uvs, joints, weights, i
         "scenes": source["scenes"],
         "nodes": source["nodes"],
         "skins": [skin],
-        "meshes": [{"name": "outfit", "primitives": [shape]}],
+        "meshes": [{"name": name, "primitives": [shape]}],
+        **({"animations": animations} if animations else {}),
         "materials": [{"pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0, "roughnessFactor": 1}}],
         "textures": [{"extensions": {"EXT_texture_webp": {"source": 0}}}],
         "images": [{"bufferView": add(picture.getvalue()), "mimeType": "image/webp"}],
@@ -70,5 +89,5 @@ def write(body, source, inverse, atlas, points, normals, uvs, joints, weights, i
     glb = struct.pack("<III", 0x46546C67, 2, 28 + len(text) + len(blob)) + struct.pack("<II", len(text), 0x4E4F534A) + text
     glb += struct.pack("<II", len(blob), 0x004E4942) + blob
     for folder in folders:
-        (folder / f"tenue-peau-{body}.glb").write_bytes(glb)
-    print(f"tenue-peau-{body}.glb", len(index) // 3, "triangles", len(glb), "bytes")
+        (folder / f"{name}.glb").write_bytes(glb)
+    print(f"{name}.glb", len(index) // 3, "triangles", len(glb), "bytes")

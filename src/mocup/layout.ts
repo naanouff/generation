@@ -9,6 +9,10 @@ export const INHABITANT_BODIES = [
   'corps-f-adolescente',
   'corps-h-enfant',
   'corps-f-enfant',
+  'corps-h-ancien',
+  'corps-f-ancienne',
+  'corps-h-passant',
+  'corps-f-passante',
 ] as const;
 
 export type InhabitantBody = (typeof INHABITANT_BODIES)[number];

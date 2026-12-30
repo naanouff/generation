@@ -1,6 +1,6 @@
 # Modèles — tests d’aide à la décision
 
-Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking sont dans la maquette. Les six habitants portent les six GLB de corps types. Ils marchent, puis jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. Fagot, petit tas et aire restent hors scène. Le sprint `PLG` a converti cinq USDZ Meshy (entrepôt aux murs refermés, buisson à baies, champignons, carotte sauvage, feuillu d’hiver) et réexporté la pierre de taille en GLB runtime ; voir [../../gameplay/placement-gisements.md](../../gameplay/placement-gisements.md).
+Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking sont dans la maquette. Les habitants portent les huit GLB de corps types. Ils marchent, puis jouent l’idle de respiration, retargeté depuis l’homme adulte. Les adolescents et les enfants sont réduits. Fagot, petit tas et aire restent hors scène. Le sprint `PLG` a converti cinq USDZ Meshy (entrepôt aux murs refermés, buisson à baies, champignons, carotte sauvage, feuillu d’hiver) et réexporté la pierre de taille en GLB runtime ; voir [../../gameplay/placement-gisements.md](../../gameplay/placement-gisements.md).
 
 ## Blocking `r8` dans la maquette
 
@@ -47,6 +47,7 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [tenue-peau-f-adulte.glb](tenue-peau-f-adulte.glb) et [tenue-peau-h-adulte.glb](tenue-peau-h-adulte.glb) — tenues d’hiver des adultes, de l’auteur, recalées sur les os du corps par `scripts/fit-author-outfit.py` ;
 - [tenue-peau-f-adolescente.glb](tenue-peau-f-adolescente.glb) et [tenue-peau-h-adolescent.glb](tenue-peau-h-adolescent.glb) — les mêmes, resserrées sur les corps des adolescents par le même script ;
 - [tenue-peau-h-enfant.glb](tenue-peau-h-enfant.glb) et [tenue-peau-f-enfant.glb](tenue-peau-f-enfant.glb) — tenues d’hiver du garçon et de la fille, de l’auteur, préparées par le même script ;
+- [tenue-voyage-h-adulte.glb](tenue-voyage-h-adulte.glb) et [tenue-voyage-f-adulte.glb](tenue-voyage-f-adulte.glb) — habits des gens de passage, de l’auteur, préparés par le même script ;
 - [animal-lievre.glb](animal-lievre.glb), [animal-canard.glb](animal-canard.glb), [animal-cane.glb](animal-cane.glb), [animal-biche.glb](animal-biche.glb), [animal-sanglier.glb](animal-sanglier.glb), [animal-truite.glb](animal-truite.glb) — bêtes animées de l’auteur, préparées par `scripts/prepare-author-models.py` ;
 - [animal-faon.glb](animal-faon.glb), [animal-chiot.glb](animal-chiot.glb), [animal-mouton.glb](animal-mouton.glb), [animal-loup.glb](animal-loup.glb), [animal-poisson.glb](animal-poisson.glb), [animal-poule.glb](animal-poule.glb), [animal-aurochs.glb](animal-aurochs.glb), [animal-vache.glb](animal-vache.glb), [animal-chien.glb](animal-chien.glb), [animal-chat.glb](animal-chat.glb), [animal-cheval.glb](animal-cheval.glb), [animal-chevre.glb](animal-chevre.glb) — bêtes animées de l’auteur, prêtes mais **hors scène**. Clips `Marche`, `Mange`, `Court`, `Dort` ; `Nage`, `Mange`, `Nage vite`, `Dort` pour le poisson.
 
@@ -59,11 +60,12 @@ Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et gard
 - [corps-h-adolescent.glb](corps-h-adolescent.glb) — homme adolescent, porteur de bois, échelle 0,9 ;
 - [corps-f-adolescente.glb](corps-f-adolescente.glb) — femme adolescente, cueilleuse, échelle 0,9 ;
 - [corps-h-enfant.glb](corps-h-enfant.glb) — garçon enfant, échelle 0,72 ;
-- [corps-f-enfant.glb](corps-f-enfant.glb) — fille enfant, échelle 0,72.
+- [corps-f-enfant.glb](corps-f-enfant.glb) — fille enfant, échelle 0,72 ;
+- [corps-h-ancien.glb](corps-h-ancien.glb) et [corps-f-ancienne.glb](corps-f-ancienne.glb) — ancien et ancienne, de l’auteur. Os et marche des adultes, ajoutés par `scripts/fit-author-outfit.py`. Ils portent les tenues d’hiver des adultes.
 
-À l’arrêt, les attentes de la banque s’enchaînent. En marche, `Walking` natif reste une variante parmi les clips retargetés. Les GLB runtime des cinq autres corps ne gardent que `Walking`. Les GLB sortent tous vers 1,9 m : l’échelle rattrape l’âge. Copies runtime : `public/models/`.
+À l’arrêt, les attentes de la banque s’enchaînent. En marche, `Walking` natif reste une variante parmi les clips retargetés. Les GLB runtime des autres corps ne gardent que `Walking`. Les GLB sortent tous vers 1,9 m : l’échelle rattrape l’âge. Copies runtime : `public/models/`.
 
-La source Meshy est [friendly-3d-character-animate.glb](friendly-3d-character-animate.glb). Le runtime [`public/models/anim-banque.glb`](../../../public/models/anim-banque.glb) ne garde ni mesh ni texture Friendly, seulement les clips de la banque. Les six corps types restent les meshes. Plan : [../../gameplay/banque-animation.md](../../gameplay/banque-animation.md). Catalogue : [../../gameplay/catalogue-animations.md](../../gameplay/catalogue-animations.md). Sprint : [`BAN`](../../gameplay/sprint-banque-animation.md).
+La source Meshy est [friendly-3d-character-animate.glb](friendly-3d-character-animate.glb). Le runtime [`public/models/anim-banque.glb`](../../../public/models/anim-banque.glb) ne garde ni mesh ni texture Friendly, seulement les clips de la banque. Les corps types restent les meshes. Plan : [../../gameplay/banque-animation.md](../../gameplay/banque-animation.md). Catalogue : [../../gameplay/catalogue-animations.md](../../gameplay/catalogue-animations.md). Sprint : [`BAN`](../../gameplay/sprint-banque-animation.md).
 
 Cible peinte : [../illustrations/README.md](../illustrations/README.md).  
 Budget runtime : [../illustrations/runtime/README.md](../illustrations/runtime/README.md).  
@@ -92,7 +94,7 @@ Lecture :
 
 Le test montre que Meshy peut sortir une silhouette d’habitant, plus proche de l’esprit Nintendo que les capsules.
 
-Ce fichier reste hors maquette. Les habitants portent maintenant les six corps types. Les assets 3D d’habitants arrivent à l’étape 5.
+Ce fichier reste hors maquette. Les habitants portent maintenant les corps types. Les assets 3D d’habitants arrivent à l’étape 5.
 
 Raisons :
 

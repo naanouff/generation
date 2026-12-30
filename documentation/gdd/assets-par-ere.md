@@ -26,7 +26,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 
 | Ère | Lignes | Existe | Partiel | À faire | Pièces à faire ou à finir | Sans référence 2D |
 | --- | ------ | ------ | ------- | ------- | -------------------------- | ----------------- |
-| Néolithique | 36 | 16 | 16 | 4 | 62 | 0 |
+| Néolithique | 36 | 16 | 18 | 2 | 62 | 0 |
 | Village agricole | 37 | 0 | 3 | 34 | 93 | 29 |
 | Âge des métaux | 21 | 0 | 1 | 20 | 48 | 17 |
 | Âge du fer | 17 | 0 | 1 | 16 | 43 | 12 |
@@ -40,7 +40,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 | Voie : plasma | 7 | 0 | 0 | 7 | 13 | 6 |
 | Voie : atome | 7 | 0 | 0 | 7 | 13 | 6 |
 | Ruines | 7 | 0 | 0 | 7 | 16 | 0 |
-| **Total** | **241** | **16** | **23** | **202** | **555** | **160** |
+| **Total** | **241** | **16** | **25** | **200** | **555** | **160** |
 
 Les nombres de pièces sont des estimations. Une partie ne montre qu’une voie sur quatre.
 
@@ -76,7 +76,7 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-10` | Entrepôt primitif | Stockage | Bâtiment | 1 | — | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 2 | **Partiel** |
 | `N-11` | Lièvre, canard mâle, biche, sanglier | Chasse à l’arc | Animal | 4 | Marche, fuite, mort | [`ref-lievre`](references-assets/ref-lievre.jpg), [`ref-canard`](references-assets/ref-canard.jpg), [`ref-biche-adulte`](references-assets/ref-biche-adulte.jpg), [`ref-sanglier`](references-assets/ref-sanglier.jpg) | 1 | **Existe** |
 | `N-12` | Corps d’adultes, d’adolescents et d’enfants | Tous les métiers, naissances | Habitant | 6 | Banque commune | [Corps types](../mocup/illustrations/corps-types/README.md) | 1 | **Partiel** |
-| `N-13` | Anciens, homme et femme | Vieillesse, mémoire | Habitant | 2 | Marche lente | [`ref-ancien`](references-assets/ref-ancien.jpg), [`ref-ancienne`](references-assets/ref-ancienne.jpg) | 1 | **À faire** |
+| `N-13` | Anciens, homme et femme | Vieillesse, mémoire | Habitant | 2 | Marche lente | [`ref-ancien`](references-assets/ref-ancien.jpg), [`ref-ancienne`](references-assets/ref-ancienne.jpg) | 1 | **Partiel** |
 | `N-14` | Visages et coiffures | Reconnaître la lignée | Habitant | 8 | — | [`ref-tetes-adultes`](references-assets/ref-tetes-adultes.jpg), [`ref-tetes-enfants`](references-assets/ref-tetes-enfants.jpg) | 2 | **À faire** |
 | `N-15` | Hache polie et polissoir | Pierre polie | Objet | 2 | En main | [`ref-hache-polie`](references-assets/ref-hache-polie.jpg), [`ref-polissoir`](references-assets/ref-polissoir.jpg) | 1 | **Existe** |
 | `N-16` | Cadre à peaux et atelier de couture | Peaux | Bâtiment | 3 | — | [`ref-cadre-peaux`](references-assets/ref-cadre-peaux.jpg), [`ref-cadre-peaux-vide`](references-assets/ref-cadre-peaux-vide.jpg), [`ref-atelier-couture`](references-assets/ref-atelier-couture.jpg) | 1 | **Existe** |
@@ -92,7 +92,7 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-26` | Terre défrichée et champ labouré à la houe | Champ et grenier | Terrain | 2 | — | [`ref-sol-laboure`](references-assets/ref-sol-laboure.jpg) | 1 | **Partiel** |
 | `N-27` | Grenier sur poteaux | Champ et grenier | Bâtiment | 1 | — | [`ref-grenier-poteaux`](references-assets/ref-grenier-poteaux.jpg) | 1 | **Partiel** |
 | `N-28` | Sac et jarre de graines | Champ et grenier | Objet | 2 | En main | [`ref-sac-graines`](references-assets/ref-sac-graines.jpg), [`ref-jarre-graines`](references-assets/ref-jarre-graines.jpg) | 1 | **Partiel** |
-| `N-29` | Gens de passage | Accueil, premières graines | Habitant | 4 | Marche chargée | [`ref-passant-homme-face`](references-assets/ref-passant-homme-face.jpg), [`ref-passante-femme-face`](references-assets/ref-passante-femme-face.jpg). Charges : [`ref-passant-homme`](references-assets/ref-passant-homme.jpg), [`ref-passante-femme`](references-assets/ref-passante-femme.jpg) | 1 | **À faire** |
+| `N-29` | Gens de passage | Accueil, premières graines | Habitant | 4 | Marche chargée | [`ref-passant-homme-face`](references-assets/ref-passant-homme-face.jpg), [`ref-passante-femme-face`](references-assets/ref-passante-femme-face.jpg). Charges : [`ref-passant-homme`](references-assets/ref-passant-homme.jpg), [`ref-passante-femme`](references-assets/ref-passante-femme.jpg) | 1 | **Partiel** |
 | `N-30` | Tombe isolée | Morts du camp | Terrain | 1 | — | [`ref-tombe-isolee`](references-assets/ref-tombe-isolee.jpg) | 2 | **Partiel** |
 | `N-31` | Souches et jeunes arbres | Coupe, trace de la crise : berge nue | Terrain | 4 | — | [`ref-souche`](references-assets/ref-souche.jpg), [`ref-jeune-arbre`](references-assets/ref-jeune-arbre.jpg), [`ref-pousse`](references-assets/ref-pousse.jpg) | 1 | **Partiel** |
 | `N-32` | Grande hutte commune | Trace de la crise | Bâtiment | 1 | — | [`ref-grande-hutte`](references-assets/ref-grande-hutte.jpg) | 2 | **Partiel** |

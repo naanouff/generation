@@ -1,4 +1,4 @@
-"""Fit an outfit modelled by the author on the bones of a body of the game.
+"""Fit an outfit, or a whole body, modelled by the author on the bones of a body of the game.
 
 The outfit comes with its own skeleton: same bone names, a few centimetres
 apart. Each point follows its bones to their place in the body. The head and
@@ -10,7 +10,10 @@ Trousers are drawn in under the coat, or the thigh would pierce it at each step.
 
 An outfit already fitted to an adult can be given again, to fit it to an adolescent.
 
-Usage: python scripts/fit-author-outfit.py <file.glb> <body>, for example f-adulte
+A body named "corps-..." also takes the walk of the body whose bones it shares.
+
+Usage: python scripts/fit-author-outfit.py <file.glb> <body> [<name of the result>]
+for example: Ancien-v2.glb h-adulte corps-h-ancien. By default: tenue-peau-<body>
 """
 import importlib
 import io
@@ -89,7 +92,7 @@ def skeleton(doc, blob):
     return names, inverse, np.linalg.inv(inverse.reshape(-1, 4, 4).transpose(0, 2, 1))[:, :3, 3]
 
 
-def main(path, body):
+def main(path, body, name):
     doc, blob = outfits.read_glb(path)
     target, target_blob = outfits.read_glb(TARGETS[0] / f"corps-{body}.glb")
     names, _, places = skeleton(doc, blob)
@@ -100,31 +103,31 @@ def main(path, body):
     names_of = {node["mesh"]: node.get("name", "") for node in doc["nodes"] if "mesh" in node}
     worn = [(names_of[k], mesh["primitives"][0]) for k, mesh in enumerate(doc["meshes"]) if SKIN not in names_of[k]]
     if body in BARE_HEADED:
-        worn = [(name, shape) for name, shape in worn if "Bonnet" not in name]
+        worn = [(part, shape) for part, shape in worn if "Bonnet" not in part]
     # The coat first: its picture is the largest part of the image.
     materials = sorted({shape["material"] for _, shape in worn}, key=lambda m: any(s["material"] == m and "Bonnet" in n for n, s in worn))
     picture, places_in = gather([image_of(doc, blob, material) for material in materials])
 
     legs = None
-    long_coat = any("Manteau" in name for name, _ in worn)
-    for name, shape in worn:
-        if "Pantalon" in name:
+    long_coat = any("Manteau" in part for part, _ in worn)
+    for part, shape in worn:
+        if "Pantalon" in part:
             legs = [outfits.accessor(doc, blob, shape["attributes"][key]) for key in ("POSITION", "JOINTS_0", "WEIGHTS_0")]
     parts, count = [], 0
-    for name, shape in worn:
+    for part, shape in worn:
         read = lambda key: outfits.accessor(doc, blob, shape["attributes"][key])
         points, joints, weights = read("POSITION"), read("JOINTS_0"), read("WEIGHTS_0")
         weights = weights / weights.sum(1, keepdims=True)
-        if "Manteau" in name and legs:
+        if "Manteau" in part and legs:
             joints, weights = following(points, joints, weights, legs)
-        if "Bonnet" in name:
+        if "Bonnet" in part:
             middle = (points.min(0) + points.max(0)) / 2
             points = middle + (points - middle) * [HAT_ROOM, 1, HAT_ROOM]
         points = points + (shift[joints] * weights[..., None]).sum(1)
         low, share = places_in[materials.index(shape["material"])]
         cloth = {"POSITION": points, "NORMAL": read("NORMAL"), "TEXCOORD_0": read("TEXCOORD_0") * [1, share] + [0, low], "JOINTS_0": match[joints], "WEIGHTS_0": weights}
         cloth, index = author.smooth_creased(cloth, outfits.accessor(doc, blob, shape["indices"]), CREASE)
-        if "Pantalon" in name and long_coat:
+        if "Pantalon" in part and long_coat:
             around, _ = author.smooth(cloth, index)
             _, where = np.unique(around["POSITION"].round(5), axis=0, return_index=True)
             spots = {tuple(p): n for p, n in zip(around["POSITION"][where].round(5), around["NORMAL"][where])}
@@ -134,9 +137,10 @@ def main(path, body):
 
     shape = [np.concatenate(arrays) for arrays in zip(*parts)]
     small = picture.resize((RUNTIME_SIZE, RUNTIME_SIZE), Image.LANCZOS)
+    clip = outfits.clip_of(target, target_blob, "Walking") if name.startswith("corps-") else None
     for folder, atlas in zip(TARGETS, (small, picture)):
-        outfits.write(body, target, inverse, atlas, *shape, folders=[folder])
+        outfits.write(name, target, inverse, atlas, *shape, folders=[folder], clip=clip)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), sys.argv[2])
+    main(Path(sys.argv[1]), sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else f"tenue-peau-{sys.argv[2]}")

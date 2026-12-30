@@ -63,7 +63,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Santé complète | Travail excessif, avarié, diversité, maladies, soin | **Partiel** | La santé suit faim, soif, froid et chaleur. Aucune maladie, aucun soin |
 | Naissances | Faire grandir la lignée | **Existe** | Au printemps, si un couple, 15 rations et une place libre |
 | Âges de la vie | Grandir, vieillir, mourir de vieillesse | **Existe** | Quatre âges. Mort de vieillesse après 2 à 4 ans d’ancien |
-| Accueil de gens de passage | Grandir autrement, recevoir graines et bêtes | **Partiel** | [`visitors.ts`](../../src/game/systems/visitors.ts). Une venue chaque été : accueillir, partager un repas ou laisser partir. Des graines, pas de bêtes |
+| Accueil de gens de passage | Grandir autrement, recevoir graines et bêtes | **Partiel** | [`visitors.ts`](../../src/game/systems/visitors.ts). Une venue chaque été : accueillir, partager un repas ou laisser partir. Des graines, pas de bêtes. Habits de voyage de l’auteur, `tenue-voyage-*.glb`, portés une fois accueillis |
 | Départs | Perdre des gens quand la vie est trop dure | **À faire** | — |
 | Lignée | Filiation, descendants mis en avant | **Partiel** | Parents, premiers ancêtres et enfants sur la fiche. Pas de descendants mis en avant |
 | Affectation par famille | Gérer de 40 à 300 habitants | **À faire** | — |
@@ -140,8 +140,8 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Asset | Sert à | État | Dans la maquette |
 | ----- | ------ | ---- | ---------------- |
 | Homme et femme adultes | Tous les métiers | **Existe** | `corps-h-adulte.glb`, `corps-f-adulte.glb` |
-| Adolescents, enfants | Famille, naissances | **Existe** | Quatre corps. Chacun change avec l’âge. Pas de corps d’ancien |
-| Anciens | Vieillesse, mémoire | **À faire** | — |
+| Adolescents, enfants | Famille, naissances | **Existe** | Quatre corps. Chacun change avec l’âge |
+| Anciens | Vieillesse, mémoire | **Partiel** | `corps-h-ancien.glb`, `corps-f-ancienne.glb`, de l’auteur, en jeu. Même pas que les adultes |
 | Visages et coiffures variés | Reconnaître la lignée | **À faire** | — |
 | Vêtements d’ère | Neuf garde-robes, tenues de métier | **Partiel** | Une tenue de peau pour chacun des six corps : toutes sont de l’auteur. Rien pour les autres ères |
 | Marche, course, virage, attente, sommeil | Vie du camp | **Existe** | `anim-banque.glb`, `anim-metiers.glb` |
@@ -226,7 +226,7 @@ La première colonne reprend les nœuds de l’[arbre](gdd.md#7-arbre-des-techno
 | Cueillette | Panier, réserve de nourriture | **Existe** | `r8-o9-panier.glb`, `r8-s10-reserves.glb` |
 | Poterie à la main | Petites jarres | **Existe** | `r8-s10-reserves.glb` |
 | Pierre polie | Polissoir, hache polie | **Existe** | `r8-s19-polissoir.glb`, offert par le savoir. `r8-o2-hache-polie.glb`, en main des bûcherons |
-| Peaux | Cadre à peaux, atelier de couture, tenues de peau | **Partiel** | `r8-s12-atelier-couture.glb` et cadre plein ou vide, `r8-s11-cadre-peaux.glb` et `r8-s22-cadre-peaux-vide.glb`, de l’auteur, en jeu. Bobine `r8-s36-bobine.glb` à l’atelier. Six `tenue-peau-*.glb` de l’auteur, en jeu, une par corps. Tas de peaux de l’auteur, en jeu, dans `r8-s10-reserves.glb`. `r8-s17-tas-peaux.glb` prêt, hors scène |
+| Peaux | Cadre à peaux, atelier de couture, tenues de peau | **Partiel** | `r8-s12-atelier-couture.glb` et cadre plein ou vide, `r8-s11-cadre-peaux.glb` et `r8-s22-cadre-peaux-vide.glb`, de l’auteur, en jeu. Bobine `r8-s36-bobine.glb` à l’atelier. Six `tenue-peau-*.glb` de l’auteur, en jeu ; les anciens portent celles des adultes. Tas de peaux de l’auteur, en jeu, dans `r8-s10-reserves.glb`. `r8-s17-tas-peaux.glb` prêt, hors scène |
 | Pêche | Poste de berge, canne, nasse, poisson | **Partiel** | Canne de l’auteur `r8-o4-canne-peche.glb`. Truite pêchée dans `r8-s10-reserves.glb`. `r8-s16-poste-peche.glb` en jeu, offert par le savoir. Nasse `r8-s35-nasse.glb` posée dessus. `r8-s18-tas-os.glb` prêt, hors scène |
 | Chien | Loup, chien, niche | **À faire** | — |
 | Champ et grenier | Champ labouré, grenier sur poteaux | **Partiel** | `r8-s13-grenier.glb`, `r8-s14-sac-graines.glb` et `r8-s15-jarre-graines.glb` prêts, hors scène. Champ à faire |

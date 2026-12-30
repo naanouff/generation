@@ -35,12 +35,16 @@ const TIER_1024 = [
   'corps-f-adolescente.glb',
   'corps-h-enfant.glb',
   'corps-f-enfant.glb',
+  'corps-h-ancien.glb',
+  'corps-f-ancienne.glb',
   'tenue-peau-f-adulte.glb',
   'tenue-peau-h-adulte.glb',
   'tenue-peau-h-adolescent.glb',
   'tenue-peau-f-adolescente.glb',
   'tenue-peau-h-enfant.glb',
   'tenue-peau-f-enfant.glb',
+  'tenue-voyage-h-adulte.glb',
+  'tenue-voyage-f-adulte.glb',
 ] as const;
 
 const TIER_512 = [
@@ -150,7 +154,7 @@ describe('runtime model budget', () => {
     expect(clips).toEqual(expect.arrayContaining(['Walking', 'Short_Breathe_and_Look_Around']));
   });
 
-  it('keeps only Walking on the other five bodies', () => {
+  it('keeps only Walking on the other bodies', () => {
     for (const name of SKINNED_MODELS) {
       if (name === ADULT_MALE) continue;
       expect(clipNames(join(RUNTIME_DIR, name)), name).toEqual(['Walking']);

@@ -11,6 +11,8 @@ import {
 } from '../src/mocup/blockout/inhabitantOutfit';
 import { parseSkinnedGlb } from '../src/mocup/blockout/skinnedGlb';
 
+const look = (cloth: number | null, body = {} as Mesh, silhouette = body) => ({ cloth, body, silhouette });
+
 describe('hide outfit', () => {
   it('follows the bones only while someone wears it', () => {
     const world = new World();
@@ -21,7 +23,7 @@ describe('hide outfit', () => {
       jointCount: 3,
     });
     world.addComponent(outfit, skin);
-    world.addComponent(body, new InhabitantOutfitComponent(outfit, { entity: body, whole: {} as Mesh, bare: {} as Mesh, silhouette: {} as Mesh }));
+    world.addComponent(body, new InhabitantOutfitComponent(body, look(null), look(outfit)));
 
     wearOutfit(world, body, false);
     expect(skin.jointCount).toBe(0);
@@ -30,13 +32,24 @@ describe('hide outfit', () => {
   });
 });
 
-describe.each(['h-adulte', 'f-adulte', 'h-adolescent', 'f-adolescente', 'h-enfant', 'f-enfant'])('covering outfit of %s', (person) => {
+describe.each([
+  ['h-adulte', 'tenue-peau-h-adulte'],
+  ['f-adulte', 'tenue-peau-f-adulte'],
+  ['h-adolescent', 'tenue-peau-h-adolescent'],
+  ['f-adolescente', 'tenue-peau-f-adolescente'],
+  ['h-enfant', 'tenue-peau-h-enfant'],
+  ['f-enfant', 'tenue-peau-f-enfant'],
+  ['h-ancien', 'tenue-peau-h-adulte'],
+  ['f-ancienne', 'tenue-peau-f-adulte'],
+  ['h-adulte', 'tenue-voyage-h-adulte'],
+  ['f-adulte', 'tenue-voyage-f-adulte'],
+])('body %s under %s', (person, cloth) => {
   const load = (name: string) => {
     const bytes = readFileSync(fileURLToPath(new URL(`../public/models/${name}`, import.meta.url)));
     return parseSkinnedGlb(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
   };
   const body = load(`corps-${person}.glb`);
-  const outfit = load(`tenue-peau-${person}.glb`);
+  const outfit = load(`${cloth}.glb`);
 
   it('shares the bones of the body, in the same order', () => {
     expect(outfit.jointIndices).toEqual(body.jointIndices);
@@ -61,7 +74,7 @@ describe.each(['h-adulte', 'f-adulte', 'h-adolescent', 'f-adolescente', 'h-enfan
     world.addComponent(skin, renderable);
     world.addComponent(
       person,
-      new InhabitantOutfitComponent(cloth, { entity: skin, whole: whole!, bare: bare!, silhouette: silhouette! })
+      new InhabitantOutfitComponent(skin, look(null, whole!), look(cloth, bare!, silhouette!))
     );
 
     wearOutfit(world, person, true);
@@ -70,6 +83,22 @@ describe.each(['h-adulte', 'f-adulte', 'h-adolescent', 'f-adolescente', 'h-enfan
     wearOutfit(world, person, false);
     expect(renderable.mesh).toBe(whole);
     expect(outfitSilhouette(world, person)).toBe(whole);
+  });
+
+  it('swaps the travel clothes for the hide outfit', () => {
+    const world = new World();
+    const [person, skin, travel, hides] = [world.createEntity(), world.createEntity(), world.createEntity(), world.createEntity()];
+    const clothes = [travel, hides].map((entity) => {
+      const component = Object.assign(Object.create(SkinnedMeshComponent.prototype) as SkinnedMeshComponent, { jointEntities: [4, 5], jointCount: 2 });
+      world.addComponent(entity, component);
+      return component;
+    });
+    world.addComponent(person, new InhabitantOutfitComponent(skin, look(travel), look(hides)));
+
+    wearOutfit(world, person, false);
+    expect(clothes.map(({ jointCount }) => jointCount)).toEqual([2, 0]);
+    wearOutfit(world, person, true);
+    expect(clothes.map(({ jointCount }) => jointCount)).toEqual([0, 2]);
   });
 
   it('joins two shapes without mixing their points', () => {
