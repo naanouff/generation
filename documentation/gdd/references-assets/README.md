@@ -3,7 +3,7 @@
 **Statut :** reçues de l’auteur les 29 et 30 déc. 2026, remarques à relire  
 **Annexe :** [../annexe-assets-systemes.md](../annexe-assets-systemes.md)
 
-Soixante-dix-sept images de l’auteur : soixante-douze sujets sur fond blanc et cinq sols. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
+Quatre-vingt-deux images de l’auteur : soixante-dix-sept sujets sur fond blanc et cinq sols. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
 
 Les ères des animaux suivent le [GDD](../gdd.md), sauf le cheval, placé d’après sa silhouette. Celles des plantes suivent sa section [Potager et cultures](../gdd.md#potager-et-cultures). Les remarques et les noms « blé » et « orge » sont des **propositions**.
 
@@ -49,7 +49,7 @@ Des puits à cuvelage de chêne existent chez les premiers fermiers d’Europe c
 
 ## Néolithique
 
-Cinquante et une images reçues le 30 déc. 2026. Les numéros sont ceux de la [liste de production](../assets-par-ere.md#1-néolithique).
+Cinquante-six images reçues le 30 déc. 2026. Les numéros sont ceux de la [liste de production](../assets-par-ere.md#1-néolithique).
 
 Les habitants notés « pose à refaire » servent déjà pour les vêtements et les couleurs. Pour un modèle 3D, il leur faut la pose de `ref-tenue-peau-hiver-femme` : de face, bras écartés. Prompts : [prompts-neolithique.md](../prompts-neolithique.md#personnages).
 
@@ -65,6 +65,8 @@ Les habitants notés « pose à refaire » servent déjà pour les vêtements et
 | `N-04` | [`ref-nourriture-sechee`](ref-nourriture-sechee.jpg) | Botte de viande séchée | Sept lanières au lieu de cinq : sans gêne |
 | `N-05` | [`ref-jarre-eau`](ref-jarre-eau.jpg) | Jarre d’eau | — |
 | `N-06` | [`ref-puits-camp`](ref-puits-camp.jpg) | Puits du camp | Seau posé sur le bord. Corde fine : elle peut se perdre en 3D |
+| `N-09` | [`ref-buche`](ref-buche.jpg) | Bûche | Nœuds saillants : à raccourcir en 3D pour empiler |
+| `N-09` | [`ref-pierre-taillee`](ref-pierre-taillee.jpg) | Pierre taillée | Beige, alors que les rochers du jeu sont gris : teinte à accorder |
 | `N-11` | [`ref-biche-adulte`](ref-biche-adulte.jpg) | Biche adulte | — |
 | `N-13` | [`ref-ancien`](ref-ancien.jpg) | Ancien | Pose à refaire : de trois quarts, bras près du corps |
 | `N-13` | [`ref-ancienne`](ref-ancienne.jpg) | Ancienne | Pose à refaire : de trois quarts, bras près du corps |
@@ -105,6 +107,9 @@ Les habitants notés « pose à refaire » servent déjà pour les vêtements et
 | `N-31` | [`ref-pousse`](ref-pousse.jpg) | Pousse d’arbre | Racines à enterrer |
 | `N-32` | [`ref-grande-hutte`](ref-grande-hutte.jpg) | Grande hutte | Sol peint dans les entrées : à ne pas modéliser |
 | `N-35` | [`ref-canard-femelle`](ref-canard-femelle.jpg) | Canard femelle | — |
+| `N-36` | [`ref-bois-chauffage`](ref-bois-chauffage.jpg) | Bûche fendue, bois de chauffage | — |
+| `N-36` | [`ref-poutre`](ref-poutre.jpg) | Poutre grossière | — |
+| `N-36` | [`ref-planche`](ref-planche.jpg) | Planche grossière | — |
 | — | [`ref-nid`](ref-nid.jpg) | Nid vide | Brindilles et plumes fines : à peindre dans la texture |
 
 ## Sols
@@ -213,6 +218,16 @@ Tous les prompts sont dans [prompts-references-assets.md](../prompts-references-
 ![Canard femelle](ref-canard-femelle.jpg)
 
 ![Chiot](ref-chiot.jpg)
+
+![Bûche](ref-buche.jpg)
+
+![Pierre taillée](ref-pierre-taillee.jpg)
+
+![Bûche fendue](ref-bois-chauffage.jpg)
+
+![Poutre grossière](ref-poutre.jpg)
+
+![Planche grossière](ref-planche.jpg)
 
 ![Ancien](ref-ancien.jpg)
 

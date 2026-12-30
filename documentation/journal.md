@@ -2889,6 +2889,12 @@ L’essai de tenue est réussi. La femme adulte porte en jeu la tenue d’hiver 
 
 Cinq images reçues : truite, puits du camp, biche adulte, canard femelle et chiot. Elles forment les lots 10 et 11 du [passage en 3D](gdd/modeles-3d-neolithique.md#formes-provisoires-à-remplacer). Restent huit images à générer, toutes des personnages.
 
+## 2026-12-30 — Bûche, pierre et bois travaillé
+
+L’auteur juge faibles la bûche et la pierre des réserves. Deux images les remplacent et rejoignent le lot 8. Trois ajouts forment le lot 12 : bois de chauffage, poutre et planche grossières. L’auteur garde une seule ressource, le bois : ces pièces se voient près du feu et sur les chantiers, sans changer l’équilibrage. Détail : [passage en 3D](gdd/modeles-3d-neolithique.md#formes-provisoires-à-remplacer).
+
+Les cinq modèles arrivent, fidèles et légers. La bûche et la pierre remplacent les anciennes, la pierre passée au gris des rochers. Le bois fendu se pose derrière le feu et baisse avec la réserve. Les chantiers montrent poutres et planches, qui partent à mesure qu’ils avancent. L’herbe ne pousse pas au travers.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines et la terre défrichée sont livrées, les tenues se voient, le champ et le grenier suivent. La vallée s’ouvre avec `pnpm dev`.

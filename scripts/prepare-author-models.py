@@ -70,6 +70,12 @@ RECEIVED = {
     'Couche-pour-chien.glb': ('r8-s21-couche-chien.glb', 512),
     'Grattoir-en-pierre.glb': ('r8-o3-grattoir.glb', 512),
     'Canne-a-peche.glb': ('r8-o4-canne-peche.glb', 512),
+    # Sans taille de jeu : ces pièces passent dans l’image commune des réserves, `build-stock-models.py`.
+    'Buche.glb': ('r8-s23-buche.glb', None),
+    'Pierre-taillee.glb': ('r8-s24-pierre-taillee.glb', None),
+    'Bois-de-chauffage-v2.glb': ('r8-s25-bois-chauffage.glb', None),
+    'Poutre-brute.glb': ('r8-s26-poutre.glb', None),
+    'Planche-brute-v2.glb': ('r8-s27-planche.glb', None),
     'Hache-en-pierre-taillee.glb': ('r8-o5-hache-pierre.glb', 512),
     'Pic.glb': ('r8-o6-pic.glb', 512),
     'Maillet-en-bois.glb': ('r8-o7-maillet.glb', 512),
@@ -87,7 +93,8 @@ CREASED = {'Grenier-sur-poteaux.glb': 50, 'Sac-de-graines.glb': 75, 'Jarre-de-gr
            'Polissoir.glb': 45, 'Hache-en-pierre-polie.glb': 40,
            'Tombe-isolee.glb': 50, 'Couche-pour-chien.glb': 60, 'Grattoir-en-pierre.glb': 40,
            'Hache-en-pierre-taillee.glb': 35, 'Pic.glb': 50, 'Maillet-en-bois.glb': 45, 'Arc-en-bois.glb': 60,
-           'Panier-en-osier.glb': 60, 'Jarre-a-eau.glb': 45,
+           'Buche.glb': 50, 'Pierre-taillee.glb': 35, 'Bois-de-chauffage-v2.glb': 50, 'Poutre-brute.glb': 40,
+           'Planche-brute-v2.glb': 40, 'Panier-en-osier.glb': 60, 'Jarre-a-eau.glb': 45,
            'Canne-a-peche.glb': 60, 'Cadre-de-sechage-des-peaux.glb': 50, 'Cadre-de-sechage-vide.glb': 50}
 FACING_SIDE = {'Poisson-anime.glb', 'Poule-anime.glb'}
 # Mesures prises sur le modèle : milieu du corps en x, demi-écart entre les pattes, zone arrière en z et en y,
@@ -571,6 +578,8 @@ def main():
         if not (folder / received).exists():
             continue
         for target, size in ((SOURCES / name, 2048), (RUNTIME / name, runtime_size)):
+            if size is None:
+                continue
             write_glb(target, *lighten(folder / received, size))
             print(f'{target.relative_to(ROOT)} : {target.stat().st_size // 1024} Ko')
 

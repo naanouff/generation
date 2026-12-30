@@ -26,7 +26,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 
 | Ère | Lignes | Existe | Partiel | À faire | Pièces à faire ou à finir | Sans référence 2D |
 | --- | ------ | ------ | ------- | ------- | -------------------------- | ----------------- |
-| Néolithique | 35 | 11 | 19 | 5 | 76 | 0 |
+| Néolithique | 36 | 12 | 19 | 5 | 76 | 0 |
 | Village agricole | 37 | 0 | 3 | 34 | 93 | 29 |
 | Âge des métaux | 21 | 0 | 1 | 20 | 48 | 17 |
 | Âge du fer | 17 | 0 | 1 | 16 | 43 | 12 |
@@ -40,7 +40,7 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 | Voie : plasma | 7 | 0 | 0 | 7 | 13 | 6 |
 | Voie : atome | 7 | 0 | 0 | 7 | 13 | 6 |
 | Ruines | 7 | 0 | 0 | 7 | 16 | 0 |
-| **Total** | **240** | **11** | **26** | **203** | **569** | **160** |
+| **Total** | **241** | **12** | **26** | **203** | **569** | **160** |
 
 Les nombres de pièces sont des estimations. Une partie ne montre qu’une voie sur quatre.
 
@@ -72,7 +72,7 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-06` | Puits du camp | Eau portée | Bâtiment | 1 | — | [`ref-puits-camp`](references-assets/ref-puits-camp.jpg) | 1 | **Existe** |
 | `N-07` | Hutte familiale | Hutte | Bâtiment | 3 | — | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Partiel** |
 | `N-08` | Séchoir | Séchage | Bâtiment | 1 | — | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
-| `N-09` | Tas de bois et de pierre | Hache de pierre | Objet | 2 | Pièce par pièce | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
+| `N-09` | Tas de bois et de pierre | Hache de pierre | Objet | 2 | Pièce par pièce | [`ref-buche`](references-assets/ref-buche.jpg), [`ref-pierre-taillee`](references-assets/ref-pierre-taillee.jpg) | 1 | **Existe** |
 | `N-10` | Entrepôt primitif | Stockage | Bâtiment | 1 | — | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 2 | **Partiel** |
 | `N-11` | Lièvre, canard mâle, biche, sanglier | Chasse à l’arc | Animal | 4 | Marche, fuite, mort | [`ref-lievre`](references-assets/ref-lievre.jpg), [`ref-canard`](references-assets/ref-canard.jpg), [`ref-biche-adulte`](references-assets/ref-biche-adulte.jpg), [`ref-sanglier`](references-assets/ref-sanglier.jpg) | 1 | **Existe** |
 | `N-12` | Corps d’adultes, d’adolescents et d’enfants | Tous les métiers, naissances | Habitant | 6 | Banque commune | [Corps types](../mocup/illustrations/corps-types/README.md) | 1 | **Partiel** |
@@ -99,6 +99,7 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | `N-33` | Pêcher, gratter une peau, coudre | Peaux, Pêche | Geste | 3 | — | — | 1 | **Partiel** |
 | `N-34` | Approcher, nourrir et dresser une bête | Chien | Geste | 3 | — | — | 2 | **À faire** |
 | `N-35` | Canard femelle et faon | Vie de la vallée | Animal | 2 | Marche, fuite | [`ref-canard-femelle`](references-assets/ref-canard-femelle.jpg), [`ref-biche`](references-assets/ref-biche.jpg) pour le faon | 3 | **À faire** |
+| `N-36` | Bois de chauffage, poutre et planche grossières | Feu, chantiers | Objet | 3 | Pièce par pièce | [`ref-bois-chauffage`](references-assets/ref-bois-chauffage.jpg), [`ref-poutre`](references-assets/ref-poutre.jpg), [`ref-planche`](references-assets/ref-planche.jpg) | 2 | **Existe** |
 
 ## 2. Village agricole
 

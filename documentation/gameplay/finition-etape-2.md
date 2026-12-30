@@ -29,12 +29,14 @@ Ce qu’on voit au sol est ce qu’il reste, pièce par pièce.
 | ------- | ------- |
 | Bois | Une bûche par bois, en pile triangulaire. |
 | Pierre | Un bloc par pierre, en étages. |
+| Feu | Un morceau fendu pour trois bois du camp, douze au plus. |
+| Chantier | Poutres et planches, de moins en moins à mesure qu’il avance. |
 | Eau | Une jarre pour deux d’eau. |
 | Nourriture | Un panier par aliment, jusqu’à dix pièces dedans, puis un autre panier. |
 
 Les quantités sont arrondies vers le haut. Le stock d’un entrepôt ou d’un puits ne s’ajoute pas à ces tas.
 
-Les pièces sont dans `r8-s10-reserves.glb`, produit par [`scripts/build-stock-models.py`](../../scripts/build-stock-models.py). Bûche, bloc, panier, jarre et carotte sont découpés dans les modèles de l’auteur. Fruits, œuf, viande et viande séchée sont des formes provisoires.
+Les pièces sont dans `r8-s10-reserves.glb`, produit par [`scripts/build-stock-models.py`](../../scripts/build-stock-models.py). Bûche, pierre, bois de chauffage, poutre et planche sont des modèles de l’auteur ; panier, jarre et carotte sont découpés dans les siens. Fruits, œuf, viande et viande séchée sont des formes provisoires.
 
 La réserve d’eau s’est écartée de la nourriture, pour qu’on passe entre les deux.
 

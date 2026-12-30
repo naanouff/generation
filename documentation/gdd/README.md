@@ -26,7 +26,7 @@ Le GDD dit le jeu entier : du couple néolithique jusqu’à la colonie lunaire.
 - [prompts-neolithique.md](prompts-neolithique.md) — huit prompts complets : les personnages du néolithique.
 - [prompts-references-assets.md](prompts-references-assets.md) — prompts des références 2D manquantes, première étape vers les références 3D.
 - [prompts-illustrations.md](prompts-illustrations.md) — prompts des images du GDD, images reçues et retouches.
-- [references-assets/](references-assets/README.md) — soixante-dix-sept références 2D : animaux, plantes, puits, sols, et presque tout le néolithique.
+- [references-assets/](references-assets/README.md) — quatre-vingt-deux références 2D : animaux, plantes, puits, sols, et presque tout le néolithique.
 - [illustrations/](illustrations/) — vallée de référence et 30 illustrations : lignée, ères, quatre voies, crises, bonus, fin.
 
 ## Hors GDD

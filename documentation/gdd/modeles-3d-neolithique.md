@@ -74,6 +74,18 @@ Dans cet ordre. On peut s’arrêter après chaque lot. Les triangles sont des c
 
 **Lot 6, reçu le 30 déc. 2026 :** la tenue d’hiver de la femme adulte, 4 534 triangles et 450 Ko. **En jeu.** L’auteur l’a livrée déjà détachée et liée à un squelette : essai réussi, rien ne traverse en marche. Elle est recalée de quelques centimètres sur les os du jeu. La tête livrée avec elle, à queue de cheval, est laissée de côté : l’habitante garde son visage en s’habillant. Sous la tenue, le jeu ne dessine que la tête et les mains.
 
+**Bûche et pierre du lot 8, lot 12 entier, reçus le 30 déc. 2026 :** cinq modèles, fidèles, sous 300 triangles. Les cinq partagent un fichier avec les autres pièces des réserves, 642 Ko en tout.
+
+| Modèle | Triangles | Taille en jeu | État |
+| --- | --- | --- | --- |
+| Bûche | 240 | 0,70 m | **En jeu**, une par bois, dans les tas et contre l’entrepôt |
+| Pierre taillée | 276 | 0,34 m | **En jeu**, une par pierre. Beige à l’arrivée : passée au gris des rochers |
+| Bois de chauffage | 298 | 0,38 m | **En jeu**, près du feu |
+| Poutre | 292 | 1,15 m | **En jeu**, sur les chantiers |
+| Planche | 298 | 1,10 m | **En jeu**, sur les chantiers |
+
+**Une seule ressource, décision de l’auteur :** le bois reste le bois. Près du feu, un morceau fendu pour trois bois du camp, douze au plus ; plus rien quand le bois manque. Un chantier qui demande du bois commence avec trois poutres et trois planches, qui partent à mesure qu’il avance. Rien ne change dans l’équilibrage. Les planches ne deviennent une ressource qu’au Moyen Âge.
+
 ## Formes provisoires à remplacer
 
 Ces modèles sont en jeu, mais fabriqués par script. Du plus utile au moins visible.

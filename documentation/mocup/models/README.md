@@ -8,7 +8,7 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-h2-hutte-fond.glb](r8-h2-hutte-fond.glb) — abri du fond, treillis ;
 - [r8-h3-hutte-droite.glb](r8-h3-hutte-droite.glb) — abri droit, peau sur le toit ;
 - [r8-f1-foyer.glb](r8-f1-foyer.glb) — foyer, sans flammes ;
-- [r8-s2-tas-buches.glb](r8-s2-tas-buches.glb) — tas de bûches, source des bûches de la réserve ;
+- [r8-s2-tas-buches.glb](r8-s2-tas-buches.glb) — premier tas de bûches, hors scène ;
 - [r8-s4-paniers.glb](r8-s4-paniers.glb) — paniers, source du panier de la réserve ;
 - [r8-v1-arbre.glb](r8-v1-arbre.glb) — feuillu, mesh partagé ;
 - [r8-v8-sapin.glb](r8-v8-sapin.glb) — sapin, mesh partagé ;
@@ -22,10 +22,11 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-v7-jonc-berge.glb](r8-v7-jonc-berge.glb) — jonc, au bord de l’eau, jusqu’à 2 m ;
 - [r8-l4-source-jardin.glb](r8-l4-source-jardin.glb) — jardin de pierres, source de la rivière, avec cascade et bassin animés ;
 - [r8-l5-fin-grotte.glb](r8-l5-fin-grotte.glb) — grotte, disparition de l’eau en fin de rivière ;
-- [r8-s7-pierre-taille.glb](r8-s7-pierre-taille.glb) — pierre de taille, source des blocs de la réserve ;
+- [r8-s7-pierre-taille.glb](r8-s7-pierre-taille.glb) — première pierre de taille, hors scène ;
 - [r8-s8-entrepot.glb](r8-s8-entrepot.glb) — entrepôt primitif, murs refermés par `scripts/repair-warehouse.py` ;
 - [r8-s9-puits.glb](r8-s9-puits.glb) — puits rustique ;
-- [r8-s10-reserves.glb](r8-s10-reserves.glb) — pièces des réserves, produites par `scripts/build-stock-models.py` ;
+- [r8-s10-reserves.glb](r8-s10-reserves.glb) — pièces des réserves, du feu et des chantiers, produites par `scripts/build-stock-models.py` ;
+- [r8-s23-buche.glb](r8-s23-buche.glb), [r8-s24-pierre-taillee.glb](r8-s24-pierre-taillee.glb), [r8-s25-bois-chauffage.glb](r8-s25-bois-chauffage.glb), [r8-s26-poutre.glb](r8-s26-poutre.glb) et [r8-s27-planche.glb](r8-s27-planche.glb) — bûche, pierre, bois de chauffage, poutre et planche de l’auteur, sources des pièces de `r8-s10-reserves.glb` ;
 - [r8-s11-cadre-peaux.glb](r8-s11-cadre-peaux.glb) et [r8-s22-cadre-peaux-vide.glb](r8-s22-cadre-peaux-vide.glb) — cadre à peaux de l’auteur, plein ou vide selon les peaux brutes du camp ;
 - [r8-s12-atelier-couture.glb](r8-s12-atelier-couture.glb) — atelier de couture de l’auteur, préparé par `scripts/prepare-author-models.py`, 2,60 m de haut pour qu’on y tienne debout ;
 - [r8-s16-poste-peche.glb](r8-s16-poste-peche.glb) — poste de pêche de l’auteur, sur la berge, offert par le savoir Pêche ;

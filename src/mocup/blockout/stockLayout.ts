@@ -4,6 +4,9 @@ import { FOOD_IDS, HIDE_IDS, type ResourceAmounts, type ResourceId } from '../..
 export const STOCK_PIECES = [
   'log',
   'stone',
+  'firewood',
+  'beam',
+  'plank',
   'jar',
   'basket',
   'vegetable',
@@ -59,6 +62,44 @@ export function stockLayout(kind: StockPileKind, stored: Partial<ResourceAmounts
   if (kind === 'water_jar') return jars(Math.ceil(whole(stored.water) / WATER_PER_JAR));
   if (kind === 'hide_pile') return hidePiles(stored);
   return baskets(stored);
+}
+
+/** Un morceau de bois fendu pour trois bois du camp, jusqu’à une petite pile pleine. */
+export const WOOD_PER_FIREWOOD = 3;
+const FIREWOOD_LAYER = 4;
+const FIREWOOD_LAYERS = 3;
+const FIREWOOD = { width: 0.2, length: 0.4, rise: 0.105 };
+/** Du milieu du feu au milieu de la pile : hors des flammes, dans la place que personne ne traverse. */
+export const FIREWOOD_DISTANCE = 1.1;
+export const FIREWOOD_RADIUS = 0.5;
+
+/** La réserve du feu, derrière ses pierres : elle baisse avec le bois du camp. */
+export function firewoodLayout(wood: number): StockPlace[] {
+  const count = Math.min(FIREWOOD_LAYER * FIREWOOD_LAYERS, Math.ceil(whole(wood) / WOOD_PER_FIREWOOD));
+  return Array.from({ length: count }, (_, index) => ({
+    piece: 'firewood',
+    x: ((Math.floor(index / 2) % 2) - 0.5) * FIREWOOD.length + (varied(index, 5) - 0.5) * 0.03,
+    y: Math.floor(index / FIREWOOD_LAYER) * FIREWOOD.rise,
+    z: -FIREWOOD_DISTANCE + ((index % 2) - 0.5) * FIREWOOD.width,
+    yaw: Math.PI * (varied(index, 2) < 0.5 ? 0.5 : 1.5) + (varied(index, 9) - 0.5) * 0.12,
+  }));
+}
+
+export const SITE_WOOD_RADIUS = 0.8;
+
+/** Poutres à gauche, planches à droite. Le chantier prend la dernière d’abord. */
+const SITE_WOOD: readonly StockPlace[] = [
+  { piece: 'beam', x: -0.42, y: 0, z: 0, yaw: 0.04 },
+  { piece: 'plank', x: 0.3, y: 0, z: 0.03, yaw: -0.03 },
+  { piece: 'beam', x: -0.15, y: 0, z: 0.05, yaw: Math.PI - 0.02 },
+  { piece: 'plank', x: 0.3, y: 0.1, z: -0.03, yaw: Math.PI + 0.06 },
+  { piece: 'plank', x: 0.31, y: 0.2, z: 0.02, yaw: -0.08 },
+  { piece: 'beam', x: -0.28, y: 0.215, z: 0, yaw: 0.03 },
+];
+
+/** Le bois posé sur un chantier, de moins en moins à mesure qu’il avance. */
+export function siteLayout(progress: number): StockPlace[] {
+  return SITE_WOOD.slice(0, Math.ceil(SITE_WOOD.length * (1 - Math.min(1, Math.max(0, progress))) - 1e-6));
 }
 
 /** Les murs de l’entrepôt, en mètres : la porte et ses marches regardent vers +z, les auvents couvrent les côtés. */

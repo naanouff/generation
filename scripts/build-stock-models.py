@@ -1,4 +1,4 @@
-"""Cut single logs, stones, baskets, jars and carrots out of the author models, and add the missing food.
+"""Gather the wood, stone, baskets, jars and carrots of the author, and add the missing food.
 
 The game stacks these pieces one by one, so that a stock shows how much it holds.
 Every piece is in metres and stands on y = 0.
@@ -18,7 +18,8 @@ from modelkit import ROOT, capsule, surface_nets, write_glb
 SOURCE = ROOT / "documentation" / "mocup" / "models"
 ATLAS = 1024
 # Where each source texture lands in the atlas: left, top, size.
-LOG, BASKET, STONE = (0, 0, 512), (512, 0, 512), (0, 512, 512)
+LOG, BASKET = (0, 0, 512), (512, 0, 512)
+STONE, FIREWOOD, BEAM, PLANK = (0, 512, 256), (256, 512, 256), (0, 768, 256), (256, 768, 256)
 CARROT, JAR, PAINT = (512, 512, 256), (768, 512, 256), (512, 768, 512)
 COLORS = {
     "berry": (0.80, 0.10, 0.12),
@@ -131,6 +132,26 @@ class Piece:
         return points.astype("<f4"), normals.astype("<f4"), uvs.astype("<f4"), tris.astype("<u4").reshape(-1)
 
 
+def laid(model, size):
+    """Lay a piece along z and give it this width, height and length, in metres."""
+    points, normals, uvs, tris = model
+    if np.ptp(points[:, 0]) > np.ptp(points[:, 2]):
+        turn = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]])
+        points, normals = points @ turn.T, normals @ turn.T
+    scale = np.array(size) / np.ptp(points, axis=0)
+    normals = normals / scale
+    return points * scale, normals / np.linalg.norm(normals, axis=1, keepdims=True), uvs, tris
+
+
+def matched(image, model, keep=0.35):
+    """Bring a texture to the average colour of another, keeping its light and a share of its hues."""
+    pixels = np.asarray(image).astype(float)
+    grey = pixels.mean(2, keepdims=True)
+    pixels = grey + (pixels - grey) * keep
+    target = np.asarray(model).astype(float).reshape(-1, 3).mean(0)
+    return Image.fromarray(np.clip(pixels * target / pixels.reshape(-1, 3).mean(0), 0, 255).astype("u1"))
+
+
 def painted(color, shapes, cell=0.012, blend=0.004):
     points, normals, tris = surface_nets(shapes, blend, cell)
     left, top, size = PAINT
@@ -186,12 +207,17 @@ def folded(color, tie=None):
 
 def main():
     atlas = Image.new("RGB", (ATLAS, ATLAS))
-    pile, log_skin = read_model("r8-s2-tas-buches.glb")
+    log, log_skin = read_model("r8-s23-buche.glb")
+    stone, stone_skin = read_model("r8-s24-pierre-taillee.glb")
+    firewood, firewood_skin = read_model("r8-s25-bois-chauffage.glb")
+    beam, beam_skin = read_model("r8-s26-poutre.glb")
+    plank, plank_skin = read_model("r8-s27-planche.glb")
     paniers, basket_skin = read_model("r8-s4-paniers.glb")
-    block, stone_skin = read_model("r8-s7-pierre-taille.glb")
+    # The rocks of the valley are grey: so is the stone cut from them.
+    stone_skin = matched(stone_skin, read_model("r8-r1-gros-bloc.glb")[1])
     bunch, carrot_skin = read_model("r8-v11-carotte-sauvage.glb")
     carried, jar_skin = read_model("r8-o10-jarre-eau.glb")
-    for image, (left, top, size) in ((log_skin, LOG), (basket_skin, BASKET), (stone_skin, STONE), (carrot_skin, CARROT), (jar_skin, JAR)):
+    for image, (left, top, size) in ((log_skin, LOG), (basket_skin, BASKET), (stone_skin, STONE), (firewood_skin, FIREWOOD), (beam_skin, BEAM), (plank_skin, PLANK), (carrot_skin, CARROT), (jar_skin, JAR)):
         atlas.paste(image.resize((size, size), Image.Resampling.LANCZOS), (left, top))
     left, top, size = PAINT
     for index, color in enumerate(COLORS.values()):
@@ -200,10 +226,7 @@ def main():
 
     # The pot and the rope of its neck: the carrying cord stays in the hand.
     pot = join(pieces(carried)[:2])
-    logs = [p for p in pieces(pile) if len(p[3]) >= 30]
-    log = min(logs, key=lambda p: abs(extent(p)[0] - 0.19) + abs(extent(p)[1] - 0.19) + 0.01 / len(p[3]))
     basket = max(pieces(paniers), key=lambda p: extent(p)[0])
-    stone = pieces(block)[0]
     roots = pieces(bunch)
     # Four roots, then their leaves.
     carrot = roots[0]
@@ -212,8 +235,11 @@ def main():
     write_glb(
         "r8-s10-reserves.glb",
         [
-            Piece("log", log, 0.7 / extent(log)[2], LOG),
-            Piece("stone", stone, 0.34 / extent(stone)[2], STONE),
+            Piece("log", laid(log, (0.2, 0.19, 0.7)), 1, LOG),
+            Piece("stone", laid(stone, (0.275, 0.2, 0.34)), 1, STONE),
+            Piece("firewood", laid(firewood, (0.19, 0.11, 0.38)), 1, FIREWOOD),
+            Piece("beam", laid(beam, (0.24, 0.22, 1.15)), 1, BEAM),
+            Piece("plank", laid(plank, (0.42, 0.1, 1.1)), 1, PLANK),
             Piece("basket", basket, 0.56 / extent(basket)[0], BASKET),
             Piece("jar", pot, 0.48 / extent(pot)[1], JAR),
             Piece("vegetable", join([carrot, *leaves]), 0.45, CARROT),

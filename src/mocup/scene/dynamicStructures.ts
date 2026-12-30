@@ -21,6 +21,7 @@ import {
 } from '../blockout/structureModels';
 import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
 import { createGiftReveal, type GiftReveal } from './giftReveal';
+import { woodAtWorkSpots } from './stockPiles';
 
 type StructureNode = {
   node: SceneNode;
@@ -55,6 +56,7 @@ export async function syncDynamicStructures(
   setBareSoil(soil);
   setGrassFreeSpots([
     ...soil,
+    ...woodAtWorkSpots(colony.structures),
     ...colony.structures.flatMap(({ kind, state, position }) => {
       if (state !== 'standing') return [];
       const radius = isStockPile(kind) ? STOCK_PILE_RADIUS[kind] : structureModel(kind)?.grassFreeRadius;

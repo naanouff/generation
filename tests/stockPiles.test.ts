@@ -4,7 +4,9 @@ import { STRUCTURE_DEFS } from '../src/game/model/structures';
 import { createGame } from '../src/game/step';
 import { parsePartsGlb } from '../src/mocup/blockout/hutGlb';
 import {
+  firewoodLayout,
   isStockPile,
+  siteLayout,
   STOCK_PIECES,
   STOCK_PILE_RADIUS,
   stockLayout,
@@ -13,7 +15,7 @@ import {
 } from '../src/mocup/blockout/stockLayout';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
 import { BALANCE } from '../src/game/balance';
-import { stockPoses } from '../src/mocup/scene/stockPiles';
+import { stockPoses, woodAtWorkSpots } from '../src/mocup/scene/stockPiles';
 
 const counted = (kind: StockPileKind, stored: Parameters<typeof stockLayout>[1], piece: string): number =>
   stockLayout(kind, stored).filter((place) => place.piece === piece).length;
@@ -118,6 +120,43 @@ describe('stock piles', () => {
     expect([...poses].map(([piece, { length }]) => [piece, length])).toEqual(
       expect.arrayContaining([['log', 25], ['vegetable', 20], ['basket', 2], ['stone', 4], ['jar', 4]])
     );
+  });
+
+  it('keeps split wood by the fire, less and less as the camp runs out', () => {
+    expect(firewoodLayout(0)).toEqual([]);
+    expect(firewoodLayout(1)).toHaveLength(1);
+    expect(firewoodLayout(25)).toHaveLength(9);
+    expect(firewoodLayout(500)).toHaveLength(12);
+    for (const { x, z } of firewoodLayout(500)) {
+      expect(Math.hypot(x, z)).toBeGreaterThan(0.9);
+      expect(Math.hypot(x, z)).toBeLessThan(1.3);
+    }
+    const { structures } = createGame(1);
+    const fire = { id: 'f', kind: 'campfire', position: { x: 2, z: 1 }, state: 'standing' as const };
+    const pieces = (list: typeof structures) => stockPoses(bakeValley(), list).get('firewood')?.length ?? 0;
+    expect(pieces(structures)).toBe(0);
+    expect(pieces([...structures, fire])).toBe(9);
+    expect(pieces([...structures, { ...fire, state: 'site' }])).toBe(0);
+    const turned = { ...fire, yaw: 1 };
+    const [spot] = woodAtWorkSpots([turned]);
+    for (const { x, z } of stockPoses(bakeValley(), [...structures, turned]).get('firewood')!) {
+      expect(Math.hypot(x - spot!.x, z - spot!.z)).toBeLessThan(spot!.radius);
+    }
+  });
+
+  it('lays beams and planks on a site that takes wood, and uses them as it goes up', () => {
+    expect(siteLayout(0)).toHaveLength(6);
+    expect(siteLayout(0.5)).toHaveLength(3);
+    expect(siteLayout(1)).toEqual([]);
+    const site = (kind: string, buildPoints: number) => ({ id: kind, kind, position: { x: 5, z: 1 }, state: 'site' as const, buildPoints });
+    const poses = (kind: string, points = 0) => stockPoses(bakeValley(), [site(kind, points)]);
+    expect(poses('hut').get('beam')).toHaveLength(3);
+    expect(poses('hut').get('plank')).toHaveLength(3);
+    expect(poses('hut', STRUCTURE_DEFS.hut!.constructible!.buildPoints).size).toBe(0);
+    expect(poses('campfire').size).toBe(0);
+    expect(poses('cleared_land').size).toBe(0);
+    const [spot] = woodAtWorkSpots([site('hut', 0), site('cleared_land', 0)]);
+    for (const { x, z } of [...poses('hut').values()].flat()) expect(Math.hypot(x - spot!.x, z - spot!.z)).toBeLessThan(spot!.radius);
   });
 
   it('finds every piece in the model, standing on the ground at its real size', () => {
