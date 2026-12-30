@@ -247,6 +247,19 @@ describe('inspect view projection', () => {
     expect(dryer).toMatchObject({ kind: 'building', building: 'dryer', staffing: { job: 'drying', assigned: 0, canIncrement: true, canDecrement: false } });
   });
 
+  it('reads what a warehouse keeps, the largest stock first', () => {
+    const colony = createSettledColony(3);
+    const stored = { wood: 12, stone: 30, meat: 0.01, vegetable: 4 };
+    const warehouse = { id: 'warehouse:0', kind: 'warehouse', position: { x: 9, z: 0 }, state: 'standing' as const, stored };
+    const view = selectInspectView({ ...colony, structures: [...colony.structures, warehouse] }, { kind: 'building', id: 'warehouse:0' });
+    expect(view).toMatchObject({
+      storage: {
+        capacity: BALANCE.warehouseCapacity,
+        kept: [{ resource: 'stone', amount: 30 }, { resource: 'wood', amount: 12 }, { resource: 'vegetable', amount: 4 }],
+      },
+    });
+  });
+
   it('selects an animal until its remains are gone, and tells what it does, what it gives and whether it is hunted', () => {
     const colony = { ...createSettledColony(1), day: 1, hour: 12 };
     const animal = colony.animals.find((entry) => entry.kind === 'deer')!;

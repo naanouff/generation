@@ -28,6 +28,8 @@ const FILL_SECONDS = 50;
 const DRY_SECONDS = 60;
 /** Chaque maille du terrain est coupée en autant de mailles de flaque. */
 const CELL_SPLIT = 3;
+/** Mailles découpées à chaque image. */
+const CELLS_PER_FRAME = 120;
 const DRY_WATERLINE = 1.35;
 const FULL_WATERLINE = 0.27;
 /** En dessous, ni eau ni boue, même au plus haut. */
@@ -100,12 +102,12 @@ export function spawnRainPuddles(
   );
   applyMeshVisibility(world, node, false);
 
-  /** Les flaques suivent les chemins du moment : la nappe est refaite quand la pluie commence. */
-  const layPuddles = (): void => {
+  /** La nappe en cours de découpe. L’eau ne se montre qu’après quelques secondes de pluie : elle a le temps. */
+  let laying: Generator<void, Mesh> | null = null;
+  const layPuddles = (sheet: Mesh): void => {
     const renderable = world.getComponent(node.entityId, RenderableComponent);
     if (!renderable) return;
     const dried = renderable.mesh;
-    const sheet = createPuddleSheet(field);
     resourceManager.uploadMesh(sheet);
     renderable.mesh = sheet;
     resourceManager.releaseMeshGpuBuffers(dried);
@@ -115,8 +117,12 @@ export function spawnRainPuddles(
   let level = 0;
   const fillTo = (next: number): void => {
     if (next === level) return;
-    if (level === 0) layPuddles();
-    if (level === 0 || next === 0) applyMeshVisibility(world, node, next > 0, false);
+    // Les flaques suivent les chemins du moment : la nappe est refaite quand la pluie commence.
+    if (level === 0) laying = layPuddleSheet(field);
+    if (next === 0) {
+      laying = null;
+      applyMeshVisibility(world, node, false);
+    }
     level = next;
     setValleyPuddleWaterline(resourceManager, puddleWaterline(level));
   };
@@ -126,6 +132,11 @@ export function spawnRainPuddles(
     },
     update(seconds: number) {
       fillTo(puddleLevel(level, precip, seconds));
+      const step = laying?.next();
+      if (!step?.done) return;
+      laying = null;
+      layPuddles(step.value);
+      applyMeshVisibility(world, node, true, false);
     },
     dry() {
       fillTo(0);
@@ -139,6 +150,15 @@ export function spawnRainPuddles(
  * quand la ligne descend, les flaques s’étendent, et deux voisines finissent par se rejoindre.
  */
 export function createPuddleSheet(field: ValleyHeightfield): Mesh {
+  const laying = layPuddleSheet(field);
+  for (;;) {
+    const step = laying.next();
+    if (step.done) return step.value;
+  }
+}
+
+/** La même nappe, découpée par petites tranches : une par image, sans à-coup au début de l’averse. */
+export function* layPuddleSheet(field: ValleyHeightfield): Generator<void, Mesh> {
   const sites = collectRainPuddleSites();
   const step = field.worldSize / (field.resolution - 1) / CELL_SPLIT;
   const vertices: number[] = [];
@@ -182,7 +202,8 @@ export function createPuddleSheet(field: ValleyHeightfield): Mesh {
     return index;
   };
 
-  for (const [col, row] of cellsAround(sites, field, step)) {
+  for (const [index, [col, row]] of cellsAround(sites, field, step).entries()) {
+    if (index % CELLS_PER_FRAME === CELLS_PER_FRAME - 1) yield;
     const wettest = Math.max(holdAt(col, row), holdAt(col + 1, row), holdAt(col, row + 1), holdAt(col + 1, row + 1));
     if (wettest < DRIEST_HOLD) continue;
     const i00 = vertexAt(col, row);

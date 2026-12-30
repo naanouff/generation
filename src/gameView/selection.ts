@@ -12,6 +12,7 @@ import { feltTempC, hutIndexOf } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
 import { ANIMAL_DEFS } from '../game/model/animals';
 import { plantStage, type PlantStage } from '../game/model/plants';
+import { RESOURCE_IDS, type ResourceAmounts, type ResourceId } from '../game/model/resources';
 import { nodeIsHarvestable, resourceNodeDef, type ResourceNodeInstance } from '../game/model/resourceNodes';
 import { structureDef } from '../game/model/structures';
 import { fireWoodCost } from '../game/production';
@@ -74,7 +75,8 @@ export type InspectView =
       kind: 'building';
       id: string;
       building: string;
-      storageCapacity: number | null;
+      /** Ce que l’ouvrage garde, du plus au moins gros, et ce qu’il peut garder. */
+      storage: { capacity: number | null; kept: ReadonlyArray<{ resource: ResourceId; amount: number }> } | null;
       /** Le métier de l’atelier, partagé par tous les ateliers du même genre. */
       staffing: JobStaffing | null;
       heat: {
@@ -245,7 +247,7 @@ function inspectBuilding(colony: Colony, id: string): InspectView | null {
     kind: 'building',
     id,
     building: structure.kind,
-    storageCapacity: def.storage?.capacity ?? null,
+    storage: def.storage ? { capacity: def.storage.capacity, kept: keptIn(structure.stored) } : null,
     staffing: def.workshop ? jobStaffing(colony, def.workshop.job) : null,
     heat: heat
       ? {
@@ -258,6 +260,13 @@ function inspectBuilding(colony: Colony, id: string): InspectView | null {
         }
       : null,
   };
+}
+
+/** Moins d’un dixième ne se lit pas : autant ne rien en dire. */
+function keptIn(stored: Partial<ResourceAmounts> = {}): Array<{ resource: ResourceId; amount: number }> {
+  return RESOURCE_IDS.map((resource) => ({ resource, amount: stored[resource] ?? 0 }))
+    .filter(({ amount }) => amount >= 0.05)
+    .sort((left, right) => right.amount - left.amount);
 }
 
 function inspectSite(colony: Colony, id: string): InspectView | null {

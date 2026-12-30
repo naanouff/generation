@@ -110,6 +110,8 @@ export function applyValleyPresentation(
       false
     );
     drive.crossing = stay.crossing;
+    // Sa couche est dans la hutte : devant la porte, on ne se couche pas, on entre.
+    if (stay.destination) drive.workClip = null;
     if (place) drive.lookAt = facingFor(drive.workClip, point, place);
     drives.set(entity, drive);
     showDriveTool(handles.world, entity, drive);

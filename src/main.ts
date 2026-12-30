@@ -296,11 +296,12 @@ async function boot(): Promise<void> {
     const bounds = canvas.getBoundingClientRect();
     const projected = project.projectDraftAnchor(canvas);
     const anchor = projected ? { x: projected.x + bounds.left, y: projected.y + bounds.top } : null;
+    // Avant que le HUD n’écrive dans la page : lire les tailles après lui referait toute la mise en page.
+    paintColonyAgentMarks(canvas, bounds, colony, selected, hovered, project);
     hud.sync(colony, selected, draftView, anchor);
     journalPanel.sync(journal, colony);
     statsPanel.sync(journal, colony);
     project.followColony(colony);
-    paintColonyAgentMarks(canvas, colony, selected, hovered, project);
 
     const clock = project.getSkyClock();
     settings = {
@@ -318,6 +319,7 @@ async function boot(): Promise<void> {
 
 function paintColonyAgentMarks(
   canvas: HTMLCanvasElement,
+  bounds: DOMRect,
   colony: ReturnType<typeof createGame>,
   selected: SelectionTarget | null,
   hovered: SelectionTarget | null,
@@ -325,7 +327,6 @@ function paintColonyAgentMarks(
 ): void {
   const root = document.querySelector<HTMLElement>('#hud-agent-marks');
   if (!root) return;
-  const bounds = canvas.getBoundingClientRect();
   const projected = project.projectAgentMarkAnchors(canvas, colony);
   const anchors = new Map<string, { x: number; y: number } | null>();
   for (const [id, point] of projected) {

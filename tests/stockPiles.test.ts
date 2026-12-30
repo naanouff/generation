@@ -8,9 +8,11 @@ import {
   STOCK_PIECES,
   STOCK_PILE_RADIUS,
   stockLayout,
+  warehouseLayout,
   type StockPileKind,
 } from '../src/mocup/blockout/stockLayout';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
+import { BALANCE } from '../src/game/balance';
 import { stockPoses } from '../src/mocup/scene/stockPiles';
 
 const counted = (kind: StockPileKind, stored: Parameters<typeof stockLayout>[1], piece: string): number =>
@@ -57,6 +59,55 @@ describe('stock piles', () => {
     for (const [kind, stored] of Object.entries(full) as Array<[StockPileKind, (typeof full)[StockPileKind]]>) {
       for (const { x, z } of stockLayout(kind, stored)) expect(Math.hypot(x, z)).toBeLessThanOrEqual(STOCK_PILE_RADIUS[kind]);
     }
+  });
+
+  it('lays what a warehouse keeps along its walls, whatever the mix, without mixing two piles', () => {
+    const mixes = [
+      { wood: 120 },
+      { stone: 120 },
+      { vegetable: 120 },
+      { wood: 60, stone: 60 },
+      { wood: 40, stone: 30, vegetable: 20, meat: 12, fish: 18 },
+      { wood: 12, stone: 7, dried: 61, egg: 20, fruit: 20 },
+      { wood: 1, stone: 1, vegetable: 1 },
+      {},
+    ];
+    for (const mix of mixes) {
+      const total = Object.values(mix).reduce((sum, amount) => sum + amount, 0);
+      const places = warehouseLayout(mix);
+      expect(places.filter(({ piece }) => piece !== 'basket')).toHaveLength(total);
+      for (const { x, y, z } of places) {
+        const outside = Math.abs(x) > 1.2 || z < -1.73 || z > 1.51;
+        expect(outside, JSON.stringify({ mix, x, z })).toBe(true);
+        expect(Math.hypot(x, z)).toBeLessThanOrEqual(STRUCTURE_DEFS.warehouse!.constructible!.footprintRadius);
+        expect(y).toBeLessThan(1.4);
+      }
+      const half = { log: { x: 0.35, z: 0.1 }, stone: { x: 0.14, z: 0.17 }, basket: { x: 0.28, z: 0.28 } };
+      const ground = places.flatMap((place) => {
+        const size = half[place.piece as keyof typeof half];
+        return size && place.y === 0 ? [{ ...place, size }] : [];
+      });
+      ground.forEach((one, index) => {
+        for (const other of ground.slice(index + 1)) {
+          const apart =
+            Math.abs(one.x - other.x) > one.size.x + other.size.x - 0.03 ||
+            Math.abs(one.z - other.z) > one.size.z + other.size.z - 0.03;
+          expect(apart, JSON.stringify({ mix, one, other })).toBe(true);
+        }
+      });
+    }
+  });
+
+  it('turns the stock with its warehouse, and adds it to the piles of the camp', () => {
+    const { structures } = createGame(1);
+    const warehouse = (yaw: number) => ({ id: 'w', kind: 'warehouse', position: { x: 9, z: 4 }, yaw, state: 'standing' as const, stored: { wood: BALANCE.warehouseCapacity } });
+    const field = bakeValley();
+    const logs = (yaw: number) => stockPoses(field, [...structures, warehouse(yaw)]).get('log')!;
+    expect(logs(0)).toHaveLength(25 + BALANCE.warehouseCapacity);
+    const straight = logs(0).at(-1)!;
+    const turned = logs(Math.PI / 2).at(-1)!;
+    expect(turned.x - 9).toBeCloseTo(straight.z - 4, 5);
+    expect(turned.z - 4).toBeCloseTo(-(straight.x - 9), 5);
   });
 
   it('gives every storage of the starting camp a pile, showing the starting resources', () => {

@@ -16,6 +16,11 @@ export const RESOURCE_LABELS: Record<ResourceId, string> = {
   outfit: 'tenues',
 };
 
+export function resourceTitle(id: ResourceId): string {
+  const name = RESOURCE_LABELS[id];
+  return `${name[0]!.toUpperCase()}${name.slice(1)}`;
+}
+
 /** Ce qu’une unité mangée retire à la faim. */
 export function hungerRelief(food: ResourceId): number {
   return Math.round(RESOURCE_DEFS[food].rationValue * BALANCE.hungerRecover);
@@ -23,8 +28,7 @@ export function hungerRelief(food: ResourceId): number {
 
 export function foodTip(food: ResourceId): string {
   const spoil = RESOURCE_DEFS[food].spoilRatePerDay;
-  const name = RESOURCE_LABELS[food];
-  return `${name[0]!.toUpperCase()}${name.slice(1)} : faim −${hungerRelief(food)} par unité, ${
+  return `${resourceTitle(food)} : faim −${hungerRelief(food)} par unité, ${
     spoil > 0 ? `perd ${Math.round(spoil * 100)} % par jour` : 'ne se gâte pas'
   }`;
 }

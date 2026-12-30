@@ -58,8 +58,10 @@ import { draftHelperGroundY } from './blockout/draftHelper';
 import { sampleValleyHeight } from './blockout/valleyHeight';
 import { loadValleyShaderGraphs } from './scene/shaderGraphs';
 import {
-  clampValleyCamera,
+  bindCameraKeys,
   configureValleyCamera,
+  createCameraGuide,
+  guideValleyCamera,
   setValleyCameraOrbitLocked,
   syncValleyGrassLod,
 } from './scene/valleyCamera';
@@ -95,6 +97,8 @@ export class ValleyProject extends LitAbstractProject {
   private settings: MockupSettings = { ...DEFAULT_MOCKUP_SETTINGS };
   private env: ValleyEnvironment = createValleyEnvironment(this.settings);
   private cameraParams: ProjectLoadParams | null = null;
+  private cameraGuide = createCameraGuide();
+  private readonly cameraKeys = typeof window === 'undefined' ? null : bindCameraKeys(window);
   private grassLod: GrassLodHandle | null = null;
   private navRuntime: ValleyNavRuntime | null = null;
   private scene: ValleySceneHandles | null = null;
@@ -201,8 +205,9 @@ export class ValleyProject extends LitAbstractProject {
   }
 
   public applyCameraPreset(preset: CameraPreset): void {
+    this.cameraGuide = createCameraGuide();
     configureValleyCamera(this.cameraParams, preset);
-    syncValleyGrassLod(this.env.engine, this.grassLod);
+    syncValleyGrassLod(this.env.engine, this.grassLod, this.cameraGuide);
   }
 
   public createNavSystems(engine: Engine): System[] {
@@ -250,9 +255,15 @@ export class ValleyProject extends LitAbstractProject {
   }
 
   public override update(deltaTime: number, _totalTime: number): void {
-    clampValleyCamera(this.cameraParams);
+    if (this.scene) {
+      guideValleyCamera(this.cameraParams, this.cameraGuide, this.scene.field, {
+        deltaTime,
+        zooming: this.env.engine?.inputManager.getAxis('cameraZoom') !== 0,
+        keys: this.cameraKeys?.(),
+      });
+    }
     this.followCameraPlace();
-    syncValleyGrassLod(this.env.engine, this.grassLod);
+    syncValleyGrassLod(this.env.engine, this.grassLod, this.cameraGuide);
     tickValleyEnvironment(this.env, deltaTime, this.colonyPace(), this.isColonyPaused());
     if (this.env.engine) this.updateTime(this.env.clock.hour);
     else applyReadableSun(this.env);
@@ -295,6 +306,7 @@ export class ValleyProject extends LitAbstractProject {
           seasonLook,
           dynamicStructures: this.scene.dynamicStructures,
           wildlife: this.scene.wildlife,
+          riverFish: this.scene.riverFish,
           scene: this.scene.scene,
           device: this.env.engine!.webGPUContext.device,
           draft: this.draft,
@@ -456,7 +468,7 @@ export class ValleyProject extends LitAbstractProject {
     applyAmbientSky(params.engine.ecsWorld);
     this.cameraParams = params;
     configureValleyCamera(this.cameraParams, 'management');
-    syncValleyGrassLod(this.env.engine, this.grassLod);
+    syncValleyGrassLod(this.env.engine, this.grassLod, this.cameraGuide);
     this.applyMockupSettings(this.settings);
   }
 

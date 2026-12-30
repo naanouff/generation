@@ -3,6 +3,7 @@ import { JOB_LABELS } from '../gameView/jobLabels';
 import { freeWorkersLabel, type JobStaffing } from '../gameView/jobStaffing';
 import { ageLabel } from '../gameView/peopleLabels';
 import type { InspectView, SelectionTarget } from '../gameView/selection';
+import { resourceTitle } from '../gameView/resourceLabels';
 import { structureLabel } from '../gameView/structureLabels';
 import { iconMarkup } from './icons';
 import { siteCancelCommand } from './draftHud';
@@ -106,7 +107,13 @@ function buildingLines(view: Extract<InspectView, { kind: 'building' }>): string
     else if (assigned > 0) lines.push(`Gain estimé ${formatQty(estimatedGain)} / jour`);
     lines.push(freeWorkersLabel(freeWorkers));
   }
-  if (view.storageCapacity !== null) lines.push(`Capacité ${view.storageCapacity}`);
+  if (view.storage) {
+    const { capacity, kept } = view.storage;
+    const total = formatQty(kept.reduce((sum, { amount }) => sum + amount, 0));
+    lines.push(capacity === null ? `Garde ${total}` : `Garde ${total} / ${capacity}`);
+    if (kept.length === 0) lines.push('Vide');
+    for (const { resource, amount } of kept) lines.push(`${resourceTitle(resource)} : ${formatQty(amount)}`);
+  }
   return lines;
 }
 

@@ -21,6 +21,7 @@ import { syncDynamicStructures, type DynamicStructureHandle } from './dynamicStr
 import { collectRainSurfaces, rainSurfaceSignature } from './rainSurfaces';
 import { syncResourceNodes, type ResourceNodeSceneHandle } from './resourceNodeScene';
 import { syncStockPiles, type StockPileHandle } from './stockPiles';
+import { syncRiverFish, type RiverFishHandle } from './riverFishScene';
 import { syncWildlife, type WildlifeHandle } from './wildlifeScene';
 
 export type ColonySceneHandles = {
@@ -38,6 +39,7 @@ export type ColonySceneHandles = {
   seasonLook: SeasonLook;
   dynamicStructures: DynamicStructureHandle;
   wildlife: WildlifeHandle;
+  riverFish: RiverFishHandle;
   scene: import('@naanouff/w3dts-core').Scene;
   device: GPUDevice;
   draft: (BuildDraft & { valid: boolean }) | null;
@@ -82,12 +84,14 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
     view
   );
   syncStockPiles(handles.stockPiles, handles.device, handles.field, colony.structures);
+  const river = { pace: colony.paused ? 0 : colony.speed, riverFrozen: handles.navRuntime.riverFrozen };
+  syncRiverFish(handles.riverFish, handles.world, river, performance.now());
   syncWildlife(
     handles.wildlife,
     handles.world,
     handles.field,
     view.animals,
-    { pace: colony.paused ? 0 : colony.speed, riverFrozen: handles.navRuntime.riverFrozen },
+    river,
     handles.resourceManager,
     performance.now()
   );
@@ -100,7 +104,7 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
   setValleyPace(handles.navRuntime, colony.speed, colony.paused);
   setValleyWalkSpeed(handles.world, colony.speed, colony.paused, handles.navRuntime);
   handles.weatherPrecip?.setPaused(colony.paused);
-  handles.weatherPrecip?.followSurfaces(rainSurfaceSignature(handles), () => collectRainSurfaces(handles));
+  handles.weatherPrecip?.followSurfaces(() => rainSurfaceSignature(handles), () => collectRainSurfaces(handles));
   syncDraftHelper(handles.world, handles.field, handles.draftHelper, handles.draft);
   return { view, visible: presented.visible };
 }

@@ -17,6 +17,8 @@ import { VALLEY_WORLD_SIZE } from './valleyGraph';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 const GROUND_STEP = 0.85;
+const GROUND_EDGE = VALLEY_WORLD_SIZE / 2 - 1;
+const GROUND_ROW = Math.ceil((GROUND_EDGE * 2) / GROUND_STEP);
 const VERTEX_STRIDE = 20;
 /** Impacts par mètre carré d’emprise au sol d’un objet. */
 const SURFACE_DENSITY = 4;
@@ -33,7 +35,7 @@ export type RainSurface = { mesh: Mesh; poses: readonly SurfacePose[]; shelters:
 export type RainSplashHandle = {
   setAmount: (amount: number) => void;
   /** `signature` change quand un objet apparaît, disparaît ou bouge : les impacts sont alors reposés. */
-  follow: (signature: string, surfaces: () => RainSurface[]) => void;
+  follow: (signature: () => string, surfaces: () => RainSurface[]) => void;
 };
 
 type Point = readonly [number, number, number];
@@ -72,6 +74,7 @@ export function spawnRainSplashes(
   let amount = 0;
   let placed: string | null = null;
   let count = 0;
+  const ground = groundSplashes(field);
   return {
     setAmount(next) {
       if (next === amount) return;
@@ -81,9 +84,11 @@ export function spawnRainSplashes(
       resourceManager.updateMaterialUniforms(material);
     },
     follow(signature, surfaces) {
-      if (amount <= 0 || signature === placed) return;
-      placed = signature;
-      const packed = packMeadowScatterInstances(collectRainSplashes(field, surfaces()));
+      if (amount <= 0) return;
+      const next = signature();
+      if (next === placed) return;
+      placed = next;
+      const packed = packMeadowScatterInstances(collectRainSplashes(field, surfaces(), ground));
       count = packed.length / MEADOW_SCATTER_STRIDE;
       instanced.instanceCount = count;
       device.queue.writeBuffer(buffer, 0, packed.buffer as ArrayBuffer, packed.byteOffset, packed.byteLength);
@@ -94,15 +99,15 @@ export function spawnRainSplashes(
 /** Où tombent les gouttes : le dessus des objets d’abord, puis le sol et l’eau qu’aucun toit n’abrite. */
 export function collectRainSplashes(
   field: ValleyHeightfield,
-  surfaces: readonly RainSurface[]
+  surfaces: readonly RainSurface[],
+  ground: readonly PackedInstancePose[] = groundSplashes(field)
 ): PackedInstancePose[] {
   const splashes: PackedInstancePose[] = [];
-  const roofs: Array<{ x: number; z: number; radius: number }> = [];
+  const dry = new Uint8Array(ground.length);
   for (const { mesh, poses, shelters } of surfaces) {
-    const tops = meshTops(mesh);
-    const reach = footprintRadius(mesh);
+    const { tops, reach } = rainedShape(mesh);
     for (const [index, pose] of poses.entries()) {
-      if (shelters) roofs.push({ x: pose.x, z: pose.z, radius: reach * pose.scale * 0.8 });
+      if (shelters) shelter(ground, dry, pose, reach * pose.scale * 0.8);
       const wanted = Math.ceil(Math.PI * (reach * pose.scale) ** 2 * SURFACE_DENSITY);
       for (let hit = 0; hit < Math.min(MAX_PER_SURFACE, wanted); hit += 1) {
         const top = tops[(index * 17 + hit) % Math.max(1, tops.length)];
@@ -110,16 +115,50 @@ export function collectRainSplashes(
       }
     }
   }
-  const edge = VALLEY_WORLD_SIZE / 2 - 1;
-  for (let gx = -edge; gx < edge; gx += GROUND_STEP) {
-    for (let gz = -edge; gz < edge; gz += GROUND_STEP) {
+  for (let index = 0; index < ground.length && splashes.length < MAX_RAIN_SPLASHES; index += 1) {
+    if (!dry[index]) splashes.push(ground[index]!);
+  }
+  return splashes.slice(0, MAX_RAIN_SPLASHES);
+}
+
+/** Les impacts au sol et sur l’eau, une fois pour toutes : le terrain ne change pas. Rangés par lignes de `GROUND_ROW`. */
+export function groundSplashes(field: ValleyHeightfield): PackedInstancePose[] {
+  const splashes: PackedInstancePose[] = [];
+  for (let row = 0; row < GROUND_ROW; row += 1) {
+    for (let col = 0; col < GROUND_ROW; col += 1) {
+      const gx = row * GROUND_STEP - GROUND_EDGE;
+      const gz = col * GROUND_STEP - GROUND_EDGE;
       const x = gx + hash(gx, gz) * GROUND_STEP;
       const z = gz + hash(gz + 3.1, gx) * GROUND_STEP;
-      if (roofs.some((roof) => Math.hypot(x - roof.x, z - roof.z) < roof.radius)) continue;
       splashes.push(splashAt(x, wetHeight(field, x, z), z));
     }
   }
-  return splashes.slice(0, MAX_RAIN_SPLASHES);
+  return splashes;
+}
+
+/** Seules les mailles sous le toit sont regardées. */
+function shelter(ground: readonly PackedInstancePose[], dry: Uint8Array, roof: SurfacePose, radius: number): void {
+  const cell = (at: number): number => Math.min(GROUND_ROW - 1, Math.max(0, Math.floor((at + GROUND_EDGE) / GROUND_STEP)));
+  for (let row = cell(roof.x - radius); row <= cell(roof.x + radius); row += 1) {
+    for (let col = cell(roof.z - radius); col <= cell(roof.z + radius); col += 1) {
+      const index = row * GROUND_ROW + col;
+      const spot = ground[index]!;
+      if (Math.hypot(spot.x - roof.x, spot.z - roof.z) < radius) dry[index] = 1;
+    }
+  }
+}
+
+type RainedShape = { tops: Point[]; reach: number };
+const rainedShapes = new WeakMap<Mesh, RainedShape>();
+
+/** Le dessus d’un modèle ne se mesure qu’une fois, quel que soit le nombre de ses copies. */
+function rainedShape(mesh: Mesh): RainedShape {
+  let shape = rainedShapes.get(mesh);
+  if (!shape) {
+    shape = { tops: meshTops(mesh), reach: footprintRadius(mesh) };
+    rainedShapes.set(mesh, shape);
+  }
+  return shape;
 }
 
 /** Des points du modèle tournés vers le ciel, tirés au sort selon l’aire vue d’en haut. */

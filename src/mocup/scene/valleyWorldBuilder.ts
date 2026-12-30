@@ -20,6 +20,7 @@ import { spawnSelectionOutlines, type SelectionOutlineHandle } from './selection
 import { spawnResourceNodes, type ResourceNodeSceneHandle } from './resourceNodeScene';
 import { createDynamicStructures, type DynamicStructureHandle } from './dynamicStructures';
 import { spawnStockPiles, type StockPileHandle } from './stockPiles';
+import { spawnRiverFish, type RiverFishHandle } from './riverFishScene';
 import { animalRoots, spawnWildlife, type WildlifeHandle } from './wildlifeScene';
 import { bindValleyPlacementTerrain } from './valleyPlacement';
 import {
@@ -47,6 +48,7 @@ export type ValleySceneHandles = {
   resourceNodes: ResourceNodeSceneHandle;
   dynamicStructures: DynamicStructureHandle;
   wildlife: WildlifeHandle;
+  riverFish: RiverFishHandle;
 };
 
 export async function buildValleyWorld(
@@ -139,6 +141,7 @@ export async function buildValleyWorld(
     params.resourceManager,
     params.engine.webGPUContext.device
   );
+  const riverFish = await spawnRiverFish(params.scene, params.world, params.resourceManager, params.engine.webGPUContext.device);
   const dynamicStructures = createDynamicStructures();
   const selectionOutlines = spawnSelectionOutlines({
     scene: params.scene,
@@ -175,5 +178,6 @@ export async function buildValleyWorld(
     resourceNodes,
     dynamicStructures,
     wildlife,
+    riverFish,
   };
 }

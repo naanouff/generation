@@ -61,6 +61,77 @@ export function stockLayout(kind: StockPileKind, stored: Partial<ResourceAmounts
   return baskets(stored);
 }
 
+/** Les murs de l’entrepôt, en mètres : la porte et ses marches regardent vers +z, les auvents couvrent les côtés. */
+const WALL = { side: 1.22, back: -1.74, front: 1.52, steps: 0.5 };
+/** Largeur abritée le long d’un mur. */
+const LEAN_TO = 0.76;
+const SIDE_LENGTH = WALL.front - WALL.back;
+const LOG_ROWS = 8;
+const LOG_LENGTH = 0.72;
+const STONE_LEVELS = 7;
+const WALL_BASKET = 0.57;
+
+/**
+ * Ce que garde un entrepôt, contre ses murs : le bois à gauche de la porte, la pierre à droite,
+ * les paniers derrière et devant, puis le long de ce qui reste des deux côtés.
+ */
+export function warehouseLayout(stored: Partial<ResourceAmounts>): StockPlace[] {
+  const logs = stackedLogs(whole(stored.wood));
+  const stones = stackedStones(whole(stored.stone));
+  const beside = WALL.side + WALL_BASKET / 2;
+  const behind = WALL.back - WALL_BASKET / 2;
+  const free = (side: number, used: number): Array<{ x: number; z: number }> =>
+    Array.from({ length: Math.max(0, Math.floor((SIDE_LENGTH - used) / WALL_BASKET)) }, (_, slot) => ({
+      x: side * beside,
+      z: WALL.front - WALL_BASKET * (slot + 0.5),
+    }));
+  const spots = [
+    ...[-1.5, -0.5, 0.5, 1.5].map((slot) => ({ x: slot * WALL_BASKET, z: behind })),
+    ...[-1, 1].map((side) => ({ x: side * (WALL.steps + WALL_BASKET / 2 + 0.05), z: WALL.front + WALL_BASKET / 2 + 0.08 })),
+    ...free(1, stones.used),
+    ...free(-1, logs.used),
+  ];
+  return [...logs.places, ...stones.places, ...baskets(stored, spots)];
+}
+
+/** Des bûches couchées en travers du mur, un rang sur deux décalé, rangées depuis le fond. */
+function stackedLogs(count: number): { places: StockPlace[]; used: number } {
+  let base = Math.min(4, count);
+  const room = (): number => LOG_ROWS * base - LOG_ROWS / 2;
+  while (base > 3 && room() < count) base += 1;
+  const places: StockPlace[] = [];
+  for (let row = 0; places.length < count; row += 1) {
+    const width = base - (row % 2);
+    for (let slot = 0; slot < width && places.length < count; slot += 1) {
+      places.push({
+        piece: 'log',
+        x: -(WALL.side + LOG_LENGTH / 2 + varied(slot, row) * (LEAN_TO - LOG_LENGTH)),
+        y: row * LOG_RISE,
+        z: WALL.back + LOG_WIDTH * (slot + 0.5 + (row % 2) / 2),
+        yaw: Math.PI * (varied(row, slot) < 0.5 ? 0.5 : 1.5),
+      });
+    }
+  }
+  return { places, used: base * LOG_WIDTH };
+}
+
+/** Un muret de deux pierres d’épaisseur, monté depuis le fond. */
+function stackedStones(count: number): { places: StockPlace[]; used: number } {
+  const length = Math.min(Math.ceil(count / 2), Math.max(3, Math.ceil(count / (2 * STONE_LEVELS))));
+  const places = Array.from({ length: count }, (_, index): StockPlace => {
+    const slot = index % (2 * length);
+    const level = Math.floor(index / (2 * length));
+    return {
+      piece: 'stone',
+      x: WALL.side + STONE_SPACING.x * (0.6 + (slot % 2)),
+      y: level * STONE_SPACING.y,
+      z: WALL.back + STONE_SPACING.z * (Math.floor(slot / 2) + 0.5),
+      yaw: (varied(slot, level) < 0.5 ? 0 : Math.PI) + (varied(level, slot) - 0.5) * 0.1,
+    };
+  });
+  return { places, used: length * STONE_SPACING.z };
+}
+
 /** Ce qui est entamé se voit encore entier. */
 function whole(amount = 0): number {
   return Math.ceil(amount - 1e-6);
@@ -132,7 +203,7 @@ function hidePiles(stored: Partial<ResourceAmounts>): StockPlace[] {
 }
 
 /** Un aliment, un panier : chacun garde les siens, et un panier plein en ouvre un autre. */
-function baskets(stored: Partial<ResourceAmounts>): StockPlace[] {
+function baskets(stored: Partial<ResourceAmounts>, places?: ReadonlyArray<{ x: number; z: number }>): StockPlace[] {
   const filled = FOOD_IDS.flatMap((food) => {
     const count = whole(stored[food]);
     return Array.from({ length: Math.ceil(count / FOOD_PER_BASKET) }, (_, index) => ({
@@ -140,8 +211,8 @@ function baskets(stored: Partial<ResourceAmounts>): StockPlace[] {
       count: Math.min(FOOD_PER_BASKET, count - index * FOOD_PER_BASKET),
     }));
   });
-  const spots = ringSpots(filled.length, BASKET_SPACING);
-  return filled.flatMap(({ food, count }, index) => {
+  const spots = places ?? ringSpots(filled.length, BASKET_SPACING);
+  return filled.slice(0, spots.length).flatMap(({ food, count }, index) => {
     const { x, z } = spots[index]!;
     const inside = Array.from({ length: count }, (_, slot): StockPlace => {
       const outer = slot < 6;

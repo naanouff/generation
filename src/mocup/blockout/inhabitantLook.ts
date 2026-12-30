@@ -1,7 +1,6 @@
 import {
   ENGINE_SYSTEMS,
   TransformComponent,
-  createTransformSystem,
   type Scheduler,
   type World,
 } from '@naanouff/w3dts-core';
@@ -49,8 +48,6 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-const refreshWorldTransforms = createTransformSystem();
-
 export function installInhabitantLook(
   scheduler: Scheduler,
   isPaused: () => boolean = () => false,
@@ -60,9 +57,7 @@ export function installInhabitantLook(
     if (isPaused()) return;
     const animDelta = deltaTime * Math.max(1, pace());
     animation(world, animDelta, totalTime);
-    refreshWorldTransforms(world);
     applyInhabitantLook(world, animDelta);
-    refreshWorldTransforms(world);
     applyInhabitantIk(world);
   });
 }

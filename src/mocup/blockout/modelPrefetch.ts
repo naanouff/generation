@@ -19,6 +19,7 @@ const CAMP_MODEL_URLS = [
   '/models/animal-canard.glb',
   '/models/animal-biche.glb',
   '/models/animal-sanglier.glb',
+  '/models/animal-poisson.glb',
   '/models/r8-v1-arbre.glb',
   '/models/r8-v8-sapin.glb',
   '/models/r8-r1-gros-bloc.glb',
