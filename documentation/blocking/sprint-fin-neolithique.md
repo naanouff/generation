@@ -1,6 +1,6 @@
 # Sprint — La fin du néolithique (`NEO`)
 
-**Statut :** ouvert, `NEO-1` livré  
+**Statut :** ouvert, `NEO-1` livré, partie de l’auteur corrigée  
 **Date :** 2026-12-30  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 3
@@ -26,7 +26,7 @@ L’objectif de 4 habitants se tient, puis le jeu n’a plus rien à demander. C
 | `NEO-1` Pêche | Un savoir, un poste sur la berge, un poisson | `SN-18` | Moyen | **Livré** |
 | `NEO-2` Graines et terre défrichée | Les gens de passage laissent des graines. On ouvre une terre | `SN-13`, `SN-17` | Moyen | À faire |
 | `NEO-3` Champ et grenier | L’ouvrage qui ferme l’ère, sa carte et son récit | `SN-23` | Petit | À faire |
-| `NEO-4` Tenues qui se voient et s’usent | Le corps vêtu, l’usure, la chaleur par matière | `SN-16` | Petit | À faire |
+| `NEO-4` Tenues qui se voient et s’usent | Le corps vêtu, l’usure, la chaleur par matière | `SN-16` | Petit | **En cours** : le corps vêtu est livré |
 | `NEO-5` Santé complète | Fatigue, repas variés, trois maladies, soin | `SN-15` | Gros | À faire |
 | `NEO-6` Départs | On quitte une vie trop dure, après un avertissement | `SN-14` | Petit | À faire |
 
@@ -62,11 +62,11 @@ Une partie peut se jouer après `NEO-3`, avant que la santé ne durcisse la vie.
 ### Ce qui est livré
 
 - **Savoir** dans le panneau Objectif, avec ses deux jauges. Le métier Pêche apparaît quand il s’ouvre.
-- **Poste** au coude de la rivière, côté camp. On y va avec un panier.
+- **Poste** au coude de la rivière, côté camp. On y pêche à la canne, face à l’eau.
 - **Poisson** : compté en haut, posé dans son panier au camp, mangé et séché avant tout le reste, car il se gâte le plus vite.
 - **Barre du haut** : elle passait sur deux lignes à 1280 pixels. Elle ne montre plus que les aliments et les peaux présents, en nombres entiers. Les six aliments, les peaux et un entrepôt plein tiennent sur une ligne.
 - `SAVE_FORMAT` passe à 8. Une partie en cours garde le mérite de sa chasse : chaque peau vaut un os, chaque canard une part de journée à la berge. Un camp qui a déjà beaucoup chassé ouvre donc la Pêche presque tout de suite.
-- **Pas encore** : le geste est celui de ramasser. Ni ligne, ni nasse, ni poisson vivant dans la rivière.
+- **Pas encore** : ni nasse, ni poisson vivant dans la rivière. Rien ne pend à la ligne quand on ferre.
 - Règles : [`harvesting.ts`](../../src/game/systems/harvesting.ts) pour la prise, [`knowledge.ts`](../../src/game/model/knowledge.ts) pour les seuils.
 
 **Simulation, 24 graines, huit années, un joueur ordinaire :**
@@ -84,6 +84,31 @@ Un tiers des rations environ vient de la rivière. La santé plus basse de l’h
 **À juger en jouant.** La Pêche s’ouvre en l’an 1 dans 11 parties sur 24, donc parfois avant le premier hiver. En hiver, elle ne donne qu’un poisson par journée.
 
 Contrôlé dans le jeu avec une sauvegarde au format 7.
+
+## Corrections après la partie de l’auteur
+
+L’auteur a joué jusqu’au jour 155, en l’an 7, à 12 habitants. Son journal montre trois défauts, et il fait quatre remarques. Tout est corrigé.
+
+**Ses remarques.**
+
+- **Entrepôt** : trois panneaux flottaient et le mur du fond était ouvert. Le modèle est refermé.
+- **Atelier de couture** : la Couture a son ouvrage, 10 bois et 3 journées (**proposition**). On n’y coud qu’une fois bâti.
+- **Pêche** : une canne avec sa ligne et son bouchon, et un geste. On attend, on ferre, on repose. Les pêcheurs se rangent le long de la rive.
+- **Tenues** : qui a une tenue de peau la porte à l’écran, enfants compris.
+
+**Les défauts.**
+
+| Défaut | Correction |
+| ------ | ---------- |
+| L’eau et les ateliers se comptaient à minuit, selon le métier tenu à cette heure. Changer de poste le soir donnait deux journées, ou en perdait une | Ils se comptent au fil des heures de travail, comme la cueillette et le bois |
+| Aucune alerte avant la soif | Quand la réserve ne suffit plus pour le soir, l’eau passe au rouge en haut de l’écran et le journal l’écrit |
+| Deux causes fausses : « aucune peau grattée » avec 15 peaux en réserve, et « surtout faim » pour qui sortait de la soif | La première disparaît avec le compte par heures. Pour la seconde, la blessure la plus légère guérit d’abord : la cause affichée reste ce qui a vraiment blessé |
+
+**Partie en cours.** `SAVE_FORMAT` passe à 9. Qui cousait redevient libre : il faut bâtir l’atelier. Les tenues déjà portées restent.
+
+**Simulation, 24 graines, huit années, le même joueur ordinaire en pêchant :** l’équilibre ne bouge pas. Aucune partie perdue, objectif tenu en l’an 4, 19,8 rations au printemps, santé la plus basse de l’hiver à 72, 8,6 habitants à la fin. Ce joueur ne change de métier qu’au matin : la mesure ne dit rien de qui en change le soir.
+
+Contrôlé dans le jeu : pêcheurs, tenues, atelier, entrepôt, eau en rouge.
 
 ## `NEO-2` Graines et terre défrichée
 
@@ -129,11 +154,11 @@ Aujourd’hui, un arbre interdit de bâtir à sa place. La terre à défricher e
 
 ## `NEO-4` Tenues qui se voient et s’usent
 
-Les tenues existent depuis `ARB-3`. Il manque trois choses.
+Les tenues existent depuis `ARB-3`. Elles se voient depuis la partie de l’auteur. Il manque l’usure et la matière.
 
 | Règle | Proposition |
 | ----- | ----------- |
-| Se voir | Un corps vêtu change de couleur, en forme provisoire |
+| Se voir | **Livré** : une tenue de peau par corps, en forme provisoire |
 | S’user | Une tenue dure 3 années, puis il faut la recoudre |
 | Matière | La chaleur se lit sur la matière. Une seule existe ici : la peau, 8 °C |
 
@@ -208,7 +233,7 @@ Lu le 30 déc. 2026.
 | `NEO-1` | Le savoir Pêche et ses jauges, un métier, le poisson dans la réserve |
 | `NEO-2` | Une troisième réponse, le sac de graines, la terre à choisir |
 | `NEO-3` | Le champ, le grenier, la carte de fin d’ère, l’Objectif en deux conditions |
-| `NEO-4` | Le corps vêtu, l’état de la tenue sur la fiche |
+| `NEO-4` | Le corps vêtu (livré), l’état de la tenue sur la fiche |
 | `NEO-5` | Fatigue et maladie sur la fiche et dans la liste, le métier Soin |
 | `NEO-6` | Une carte d’avertissement, le départ au journal |
 

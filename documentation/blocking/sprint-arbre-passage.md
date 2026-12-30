@@ -86,7 +86,7 @@ Une matière passe par plusieurs mains avant de servir. Chiffres en **propositio
 | ----- | -- | ----------- |
 | Chasse | Dans la vallée | Lièvre, biche et sanglier donnent une peau brute |
 | Grattage | Cadre à peaux : 8 bois, un seul au camp | 3 peaux brutes deviennent 3 peaux grattées |
-| Couture | Près du tas de peaux, sans bâtir | 1,5 peau grattée devient une demi-tenue |
+| Couture | À l’atelier de couture ([ajouté au lot 3](sprint-fin-neolithique.md#corrections-après-la-partie-de-lauteur)) | 1,5 peau grattée devient une demi-tenue |
 
 - **Coût** : 3 peaux par tenue. Les 12 peaux qui ouvrent le savoir en font donc 4.
 - **Porter** : le soir, une tenue finie va à la personne qui a le plus froid et n’en a pas. Le journal le dit.

@@ -68,7 +68,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Lignée | Filiation, descendants mis en avant | **Partiel** | Parents, premiers ancêtres et enfants sur la fiche. Pas de descendants mis en avant |
 | Affectation par famille | Gérer de 40 à 300 habitants | **À faire** | — |
 | Affectation par quartier | Gérer 300 habitants et plus | **À faire** | — |
-| Vêtements et chaleur | Bonus selon la matière | **Partiel** | Une tenue de peau par personne, 8 °C au froid. Une seule matière, rien ne se voit sur les corps |
+| Vêtements et chaleur | Bonus selon la matière | **Partiel** | Une tenue de peau par personne, 8 °C au froid. Elle se voit sur le corps. Une seule matière |
 | Bien-être | À partir du Moyen Âge | **À faire** | — |
 | Métiers et savoir-faire | Meilleur rendement avec l’expérience | **À faire** | — |
 
@@ -143,7 +143,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Adolescents, enfants | Famille, naissances | **Existe** | Quatre corps. Chacun change avec l’âge. Pas de corps d’ancien |
 | Anciens | Vieillesse, mémoire | **À faire** | — |
 | Visages et coiffures variés | Reconnaître la lignée | **À faire** | — |
-| Vêtements d’ère | Neuf garde-robes, tenues de métier | **À faire** | Corps en slip |
+| Vêtements d’ère | Neuf garde-robes, tenues de métier | **Partiel** | Une tenue de peau pour chacun des six corps, forme provisoire. Rien pour les autres ères |
 | Marche, course, virage, attente, sommeil | Vie du camp | **Existe** | `anim-banque.glb`, `anim-metiers.glb` |
 | Gestes des métiers actuels | Bois, pierre, cueillette, construction, tir | **Existe** | [Catalogue des animations](../gameplay/catalogue-animations.md) |
 | Gestes agricoles | Semer, moissonner, moudre, traire | **À faire** | — |
@@ -155,7 +155,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 
 | Asset | Sert à | État | Dans la maquette |
 | ----- | ------ | ---- | ---------------- |
-| Hache de pierre, pic, maillet, panier, jarre, arc | Métiers du camp | **Existe** | `r8-o1-outils.glb` |
+| Hache de pierre, pic, maillet, panier, jarre, arc, canne à pêche | Métiers du camp | **Existe** | `r8-o1-outils.glb` |
 | Hache polie, hameçon, nasse, aiguille d’os | Fin du néolithique | **À faire** | — |
 | Faucille, houe, araire, meule à main | Village agricole | **À faire** | — |
 | Outils de cuivre, de bronze, de fer | Trois niveaux de métal | **À faire** | — |
@@ -226,8 +226,8 @@ La première colonne reprend les nœuds de l’[arbre](gdd.md#7-arbre-des-techno
 | Cueillette | Panier, réserve de nourriture | **Partiel** | Fruits, œufs, viande et séché ont des formes provisoires |
 | Poterie à la main | Petites jarres | **Existe** | `r8-s10-reserves.glb` |
 | Pierre polie | Polissoir, hache polie | **À faire** | — |
-| Peaux | Cadre à peaux, tenues de peau | **Partiel** | `r8-s11-cadre-peaux.glb` et un tas de peaux, formes provisoires. Pas de tenue sur les corps |
-| Pêche | Poste de berge, nasse, poisson | **Partiel** | Poisson pêché dans `r8-s10-reserves.glb`, forme provisoire |
+| Peaux | Cadre à peaux, atelier de couture, tenues de peau | **Partiel** | `r8-s11-cadre-peaux.glb`, `r8-s12-atelier-couture.glb`, six `tenue-peau-*.glb` et un tas de peaux, formes provisoires |
+| Pêche | Poste de berge, canne, nasse, poisson | **Partiel** | Canne dans `r8-o1-outils.glb`, poisson pêché dans `r8-s10-reserves.glb`, formes provisoires. Pas de nasse |
 | Chien | Loup, chien, niche | **À faire** | — |
 | Champ et grenier | Champ labouré, grenier sur poteaux | **À faire** | Un entrepôt primitif existe, `r8-s8-entrepot.glb`, au menu |
 

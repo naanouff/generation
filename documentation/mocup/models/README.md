@@ -23,16 +23,18 @@ Fichiers 3D reçus pour juger une piste. Les GLB `r8` qui remplacent le blocking
 - [r8-l4-source-jardin.glb](r8-l4-source-jardin.glb) — jardin de pierres, source de la rivière, avec cascade et bassin animés ;
 - [r8-l5-fin-grotte.glb](r8-l5-fin-grotte.glb) — grotte, disparition de l’eau en fin de rivière ;
 - [r8-s7-pierre-taille.glb](r8-s7-pierre-taille.glb) — pierre de taille, source des blocs de la réserve ;
-- [r8-s8-entrepot.glb](r8-s8-entrepot.glb) — entrepôt primitif, murs refermés ;
+- [r8-s8-entrepot.glb](r8-s8-entrepot.glb) — entrepôt primitif, murs refermés par `scripts/repair-warehouse.py` ;
 - [r8-s9-puits.glb](r8-s9-puits.glb) — puits rustique ;
 - [r8-s10-reserves.glb](r8-s10-reserves.glb) — pièces des réserves, produites par `scripts/build-stock-models.py` ;
 - [r8-s11-cadre-peaux.glb](r8-s11-cadre-peaux.glb) — cadre à peaux, forme provisoire de `scripts/build-hide-frame.py` ;
+- [r8-s12-atelier-couture.glb](r8-s12-atelier-couture.glb) — atelier de couture, forme provisoire de `scripts/build-sewing-shelter.py` ;
 - [r8-v9-buisson-baies.glb](r8-v9-buisson-baies.glb) — buisson à baies ;
 - [r8-v10-champignons.glb](r8-v10-champignons.glb) — rond de champignons ;
 - [r8-v11-carotte-sauvage.glb](r8-v11-carotte-sauvage.glb) — touffe de carottes sauvages ;
 - [r8-v12-arbre-hiver.glb](r8-v12-arbre-hiver.glb) — feuillu d’hiver ;
 - [r8-v13-nid.glb](r8-v13-nid.glb) et [r8-v14-nid-vide.glb](r8-v14-nid-vide.glb) — nid, plein et vide, assemblages provisoires de `scripts/build-nest-models.py` ;
-- [r8-o1-outils.glb](r8-o1-outils.glb) — hache, pic, maillet, panier, jarre et arc, produits par `scripts/build-tool-models.py` ;
+- [r8-o1-outils.glb](r8-o1-outils.glb) — hache, pic, maillet, panier, jarre, arc et canne à pêche, produits par `scripts/build-tool-models.py` ;
+- `tenue-peau-*.glb` — tenue de peau de chacun des six corps, forme provisoire taillée dans le corps par `scripts/build-hide-outfits.py`. Elle reprend ses os et ses poids ;
 - [animal-lievre.glb](animal-lievre.glb), [animal-canard.glb](animal-canard.glb), [animal-biche.glb](animal-biche.glb), [animal-sanglier.glb](animal-sanglier.glb) — bêtes animées de l’auteur, préparées par `scripts/prepare-author-models.py` ;
 - [animal-mouton.glb](animal-mouton.glb), [animal-loup.glb](animal-loup.glb), [animal-poisson.glb](animal-poisson.glb), [animal-poule.glb](animal-poule.glb), [animal-aurochs.glb](animal-aurochs.glb), [animal-vache.glb](animal-vache.glb) — bêtes animées de l’auteur, prêtes mais **hors scène**. Clips `Marche`, `Mange`, `Court`, `Dort` ; `Nage`, `Mange`, `Nage vite`, `Dort` pour le poisson.
 

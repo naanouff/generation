@@ -2760,6 +2760,18 @@ L’auteur retient les quatre choix du sprint : le grenier avant la santé, des 
 
 Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-1-pêche).
 
+## 2026-12-30 — L’auteur a joué sept années
+
+Jour 155, 12 habitants. Son journal montre qu’une journée pouvait compter double, que la soif arrivait sans alerte, et que deux messages donnaient une fausse cause. Les trois sont corrigés.
+
+À sa demande : l’entrepôt est refermé, la Couture a son atelier à bâtir, on pêche à la canne avec un geste, et les tenues de peau se voient sur les corps.
+
+Dans une partie en cours, il faut bâtir l’atelier pour coudre de nouveau.
+
+**Proposition**, à juger en jouant : l’atelier à 10 bois et 3 journées.
+
+Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#corrections-après-la-partie-de-lauteur).
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, reste l’essai de foule. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche est livrée, les graines et la terre défrichée suivent. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, reste l’essai de foule. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche est livrée, les tenues se voient, les graines et la terre défrichée suivent. La vallée s’ouvre avec `pnpm dev`.
