@@ -1,5 +1,6 @@
 import {
   ENGINE_SYSTEMS,
+  GltfAnimationPlayerComponent,
   TransformComponent,
   type Scheduler,
   type World,
@@ -9,6 +10,7 @@ import { quat } from 'gl-matrix';
 import { lookAheadPoint, wrapAngle } from './navPath';
 import { yawToward } from './inhabitantWander';
 import { applyInhabitantIk } from './inhabitantIk';
+import { PoseMixer } from './poseMixer';
 
 export const NECK_YAW_MAX = 0.55;
 export const HEAD_YAW_MAX = 0.7;
@@ -54,12 +56,22 @@ export function installInhabitantLook(
   pace: () => number = () => 1
 ): void {
   scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
-    if (isPaused()) return;
-    const animDelta = deltaTime * Math.max(1, pace());
+    const paused = isPaused();
+    if (paused && !someoneAwaitsFirstPose(world)) return;
+    const animDelta = paused ? 0 : deltaTime * Math.max(1, pace());
     animation(world, animDelta, totalTime);
     applyInhabitantLook(world, animDelta);
     applyInhabitantIk(world);
   });
+}
+
+/** Une partie reprise s’ouvre en pause : chacun y prend sa première pose, sans que le temps avance. */
+function someoneAwaitsFirstPose(world: World): boolean {
+  const players = world.query<[GltfAnimationPlayerComponent]>([GltfAnimationPlayerComponent]);
+  for (const [, [player]] of players.iter()) {
+    if (player.source instanceof PoseMixer && player.source.awaitsFirstPose) return true;
+  }
+  return false;
 }
 
 const LOOK_SMOOTHING_SECONDS = 0.18;

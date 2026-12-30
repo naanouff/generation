@@ -8,6 +8,7 @@ import { NavAgentComponent } from '@naanouff/w3dts-ai-agents';
 import { ADULT_GROUND_SINK, characterScaleForModel } from './blockout/inhabitantModels';
 import type { InhabitantBody } from './layout';
 import { InhabitantIkComponent, armIkForTool } from './blockout/inhabitantIk';
+import { PoseMixer } from './blockout/poseMixer';
 import { isGrounded } from './blockout/inhabitantLocomotion';
 import { applyInhabitantLocomotion } from './blockout/inhabitantPose';
 import { grassTramplers } from './blockout/grassTrample';
@@ -40,7 +41,6 @@ const GRIP_SECONDS = 0.35;
 
 export function createInhabitantPoseSystem(runtime: ValleyNavRuntime): System {
   return (world, deltaTime) => {
-    if (runtime.paused) return;
     const field = runtime.field;
     const agents = world.query<[TransformComponent, GltfAnimationPlayerComponent, NavAgentComponent]>([
       TransformComponent,
@@ -48,9 +48,11 @@ export function createInhabitantPoseSystem(runtime: ValleyNavRuntime): System {
       NavAgentComponent,
     ]);
     for (const [entity, [transform, player]] of agents.iter()) {
+      // En pause, seul celui qui n’a encore aucune pose en reçoit une.
+      if (runtime.paused && (player.source instanceof PoseMixer || !runtime.drives.has(entity))) continue;
       const groundY = walkHeight(field, transform.position[0], transform.position[2], runtime.riverFrozen);
       transform.position[1] = groundY - ADULT_GROUND_SINK;
-      const animDelta = navAnimDelta(deltaTime, runtime.pace);
+      const animDelta = runtime.paused ? 0 : navAnimDelta(deltaTime, runtime.pace);
       const pose = applyInhabitantLocomotion({
         entity,
         transform,

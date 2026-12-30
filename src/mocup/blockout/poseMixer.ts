@@ -55,6 +55,11 @@ export class PoseMixer implements AnimationSource {
     this.rest = clips[0] ? sampleTracks(clips[0], 0) : { translation: new Map(), rotation: new Map() };
   }
 
+  /** Une pose est demandée, mais rien n’a encore été montré : le corps a toujours les bras en croix. */
+  public get awaitsFirstPose(): boolean {
+    return this.pose !== null && this.shown === null;
+  }
+
   /** Vrai une seule fois par tour de clip. */
   public takeClipEnded(): boolean {
     const ended = this.ended;
