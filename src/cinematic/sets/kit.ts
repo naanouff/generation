@@ -1,6 +1,6 @@
 import type { GrassFreeSpot } from '../../mocup/blockout/groundWear';
 import type { SunRotation } from '../../mocup/lighting';
-import type { SetProp } from '../sequence';
+import type { SetProp, Vec3 } from '../sequence';
 
 /** Les modèles des décors d’origine, par leur nom de fichier. */
 export const MODELS = {
@@ -59,9 +59,6 @@ export type Island = {
   focus?: { x: number; z: number; fine: number };
 };
 
-/** Une empreinte de pas. `yaw` : où pointe le pied. */
-export type Print = { x: number; z: number; yaw: number };
-
 /** Une touffe d’herbe haute. */
 export type Tuft = { x: number; z: number; yaw: number; height: number; color: Rgb };
 
@@ -76,13 +73,16 @@ export type Scenery = {
   trail?: Stream;
   /** Les pieds de cascade, en hauteur absolue : l’eau y rejaillit. */
   sprays?: readonly { x: number; y: number; z: number }[];
-  prints?: readonly Print[];
+  /** La neige garde l’empreinte des pas, là où un acteur vient de marcher. */
+  prints?: boolean;
   /** Arbres lointains et cailloux, dessinés d’un seul coup par modèle. `pale` : l’air les éclaircit, de 0 à 1. */
   forest?: readonly (Placed & { pale?: number })[];
   /** `blown` : le vent couche la fumée. */
   smokes?: readonly { x: number; z: number; lift: number; blown?: boolean }[];
   /** Les feux qui brûlent encore : flammes, étincelles et fumée. `size` : la hauteur des flammes, en mètres. */
   fires?: readonly { x: number; z: number; size: number }[];
+  /** Le jour froid qui entre par une ouverture : de `from`, en hauteur, à `to`, au sol. `radius` : sa largeur au sol. On ne le voit que dans la brume. */
+  beam?: { from: Vec3; to: Vec3; radius: number };
   /** Les modèles qui portent une braise. */
   glowing?: readonly string[];
 };
@@ -169,10 +169,21 @@ export function growTufts(
   return tufts;
 }
 
+type Wall = readonly [x: number, z: number, yaw: number, height: number];
+
 /** Des pans de falaise côte à côte, enfoncés dans la pente : leur pied ne doit pas flotter. */
-export function cliffs(places: ReadonlyArray<readonly [x: number, z: number, yaw: number, height: number]>): Placed[] {
+export function cliffs(places: readonly Wall[]): Placed[] {
   return places.map(([x, z, yaw, height]) => ({ model: 'cliff', x, z, yaw, height, lift: -height / 3 }));
 }
+
+/** Ce point est-il dans l’emprise d’un pan de falaise, à `margin` mètres près ? */
+export function insideCliff(x: number, z: number, [atX, atZ, yaw, height]: Wall, margin: number): boolean {
+  const [dx, dz, cos, sin] = [x - atX, z - atZ, Math.cos(yaw), Math.sin(yaw)];
+  return Math.abs(dx * cos - dz * sin) < height * 0.78 + margin && Math.abs(dx * sin + dz * cos) < height * 0.28 + margin;
+}
+
+/** Un sapin pousse hors de la roche, et ses branches n’y entrent pas : les plus larges font 3,8 m de rayon. */
+export const offRock = (x: number, z: number, walls: readonly Wall[]): boolean => !walls.some((wall) => insideCliff(x, z, wall, 3.8));
 
 /** Un pan de falaise s’enfonce assez pour que ses deux bouts, plus bas sur la pente, touchent aussi le sol. */
 export function rooted(wall: Placed, height: Island['height']): Placed {

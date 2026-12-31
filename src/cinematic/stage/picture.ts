@@ -1,7 +1,11 @@
 import type { Engine, FullscreenPassConfig, GraphPassConfig, RenderGraph } from '@naanouff/w3dts-core';
 import { fireSpan } from '../fireTrack';
 import { NEUTRAL_LOOK, toneShift, type Look } from '../look';
+import type { Vec3 } from '../sequence';
 import type { EmberSpot } from './sceneryStage';
+
+/** Ce qui, dans un décor, change l’air : son sol, son feu et le jour qui y entre. */
+export type AirPlaces = { floor: number; fire?: { at: Vec3; size: number }; beam?: { from: Vec3; to: Vec3; radius: number } };
 
 /** L’image à rendre. En vue libre, seules la lumière et les couleurs s’appliquent : le reste gênerait le travail. */
 export type Picture = { look: Look; mode: 'shot' | 'free'; focus: number; /** Secondes : le grain bouge avec le plan. */ time: number; /** Rayon de la couleur retrouvée, en mètres. */ front: number; /** La force du tison, de 0 à 1. */ fire: number };
@@ -46,7 +50,7 @@ export function addPicturePasses(graph: RenderGraph): void {
     inputs: ['smoothLdr', 'sceneDepth', 'glowColor'],
     outputs: ['FINAL_OUTPUT'],
     shaderPath: '/shaders/post-processing/cinematic_grade.frag.wgsl',
-    uniforms: { grade: { type: 'struct', value: gradeParams(NEUTRAL_LOOK, 'free', 0) }, embers: { type: 'struct', value: emberParams([], NEUTRAL_LOOK, 0, 1) } },
+    uniforms: { grade: { type: 'struct', value: gradeParams(NEUTRAL_LOOK, 'free', 0) }, embers: { type: 'struct', value: emberParams([], NEUTRAL_LOOK, 0, 1) }, air: { type: 'struct', value: airParams({ floor: 0 }, NEUTRAL_LOOK, 0) } },
   });
 }
 
@@ -73,6 +77,24 @@ export function applyBlur(engine: Engine, { focus, blur }: { focus: number; blur
 /** Dit à l’étalonnage où sont les braises. À appeler une fois les corps en place : l’une est portée. */
 export function applyEmbers(engine: Engine, spots: readonly EmberSpot[], { look, front, fire }: Picture): void {
   engine.setPassUniform(GRADE, 'embers', emberParams(spots, look, front, fire));
+}
+
+/** L’air du décor. Un feu qui faiblit chauffe moins. */
+export function applyAir(engine: Engine, places: AirPlaces, { look, fire }: Picture): void {
+  engine.setPassUniform(GRADE, 'air', airParams(places, look, fire));
+}
+
+/** Dans l’ordre d’`AirParams`. Zéro : pas de feu, ou pas de rayon. */
+export function airParams({ floor, fire, beam }: AirPlaces, look: Look, strength: number): number[] {
+  return [
+    ...(fire ? [...fire.at, fire.size] : [0, 0, 0, 0]),
+    ...(beam ? [...beam.from, beam.radius, ...beam.to] : [0, 0, 0, 0, 0, 0, 0]),
+    look.mist,
+    look.heat * strength,
+    floor,
+    0,
+    0,
+  ];
 }
 
 /** Dans l’ordre d’`EmberParams` : une place par braise, avec la portée de sa lueur dans l’air. Zéro : pas de braise. */

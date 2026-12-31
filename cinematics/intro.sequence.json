@@ -121,6 +121,8 @@
         "contrast": 0.15,
         "vignette": 0.4,
         "saturation": -1,
+        "mist": 0.6,
+        "heat": 0.6,
         "ember": 1.2
       },
       "faces": {
@@ -217,8 +219,8 @@
         "awa": [
           {
             "t": 1.5,
-            "x": 403.7,
-            "z": 8.4,
+            "x": 404.4,
+            "z": 7.4,
             "yaw": -0.67,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "basket",

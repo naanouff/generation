@@ -51,6 +51,8 @@ export const HUT_INTERIOR: CinematicSet = {
   scenery: {
     glowing: [MODELS.hearth, MODELS.emberBasket],
     fires: [{ x: 0, z: 0, size: 0.4 }],
+    // Le trou à fumée laisse tomber le jour sur les peaux vides, à gauche, loin du feu.
+    beam: { from: [-0.5, 2.7, -1.4], to: [-1.25, 0, -0.6], radius: 0.5 },
     // Quelques cailloux plus gros que ceux du sol, hors du foyer et d’Awa.
     forest: scatter(74, 46, 'boulder', { x: [-1.8, 1.8], z: [-1.6, 2] }, [0.018, 0.05], (x, z) => Math.hypot(x, z) > 0.62 && Math.hypot(x - 0.95, z) > 0.45).map((stone) => ({ ...stone, lift: 0.03 })),
   },

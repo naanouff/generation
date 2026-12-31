@@ -1,7 +1,8 @@
-// The picture of a cut scene: colours, halo, lens defects, grain and black bars, on the finished image.
+// The picture of a cut scene: air, colours, halo, lens defects, grain and black bars, on the finished image.
 // Values come from gradeParams() in src/cinematic/stage/picture.ts. All zero leaves the image untouched.
 
 #include "../shared/structs.wgsl"
+#include "../shared/cinematic_air.wgsl"
 
 @group(0) @binding(0) var<uniform> frame: FrameUniforms;
 
@@ -40,6 +41,7 @@ struct EmberParams {
 @group(1) @binding(3) var glowTex: texture_2d<f32>;
 @group(1) @binding(4) var<uniform> grade: GradeParams;
 @group(1) @binding(5) var<uniform> embers: EmberParams;
+@group(1) @binding(6) var<uniform> air: AirParams;
 
 const LUMA = vec3<f32>(0.2126, 0.7152, 0.0722);
 
@@ -64,17 +66,23 @@ struct EmberLight {
     edge: f32,
 };
 
-fn ember_light(uv: vec2<f32>) -> EmberLight {
+fn look_at(uv: vec2<f32>) -> Seen {
+    let depth = textureLoad(depthTex, vec2<i32>(floor(uv * vec2<f32>(textureDimensions(depthTex)))), 0);
+    let raw = frame.inverseViewProjectionMatrix * vec4<f32>(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, min(depth, 0.99999), 1.0);
+    let toward = raw.xyz / raw.w - frame.cameraPosition;
+    let far = length(toward);
+    return Seen(toward / far, far, depth >= 0.99999);
+}
+
+fn ember_light(at: Seen) -> EmberLight {
     var result = EmberLight(0.0, 0.0, 0.0, 0.0);
     if (embers.reach <= 0.0 && embers.front <= 0.0) {
         return result;
     }
-    let depth = textureLoad(depthTex, vec2<i32>(floor(uv * vec2<f32>(textureDimensions(depthTex)))), 0);
-    let raw = frame.inverseViewProjectionMatrix * vec4<f32>(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, min(depth, 0.99999), 1.0);
-    let seen = raw.xyz / raw.w - frame.cameraPosition;
-    let far = length(seen);
-    let ray = seen / far;
-    let sky = depth >= 0.99999;
+    let far = at.far;
+    let ray = at.ray;
+    let seen = ray * far;
+    let sky = at.sky;
 
     var nearest = 1e6;
     for (var i = 0; i < 2; i++) {
@@ -111,16 +119,26 @@ fn fs_main(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
     let dim = vec2<f32>(textureDimensions(imageTex));
     let aspect = dim.x / dim.y;
     let centred = uv - 0.5;
+    let seen = look_at(uv);
+    var read = uv;
+    if (air.heat > 0.0 && air.fire.w > 0.0) {
+        read = hot_air(uv, seen);
+    }
 
     let split = centred * dot(centred, centred) * grade.aberration * 0.03;
     var color = vec3<f32>(
-        textureSampleLevel(imageTex, s, uv - split, 0.0).r,
-        textureSampleLevel(imageTex, s, uv, 0.0).g,
-        textureSampleLevel(imageTex, s, uv + split, 0.0).b
+        textureSampleLevel(imageTex, s, read - split, 0.0).r,
+        textureSampleLevel(imageTex, s, read, 0.0).g,
+        textureSampleLevel(imageTex, s, read + split, 0.0).b
     );
 
     let halo = clamp(textureSampleLevel(glowTex, s, uv, 0.0).rgb * grade.glow, vec3<f32>(0.0), vec3<f32>(1.0));
     color = 1.0 - (1.0 - color) * (1.0 - halo);
+    if (air.mist > 0.0) {
+        let mist = cold_mist(seen, hash(vec3<f32>(floor(uv * dim), 7.0)));
+        // Flames shine through: greyed, they would lose their gold.
+        color = mix(color * (1.0 - mist.a) + mist.rgb, color, smoothstep(0.45, 0.75, color.r - color.b));
+    }
 
     color *= vec3<f32>(
         1.0 + 0.25 * grade.temperature + 0.08 * grade.tint,
@@ -130,7 +148,7 @@ fn fs_main(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
     // Around middle grey, so that contrast does not change the exposure.
     color = (color - 0.45) * (1.0 + 0.8 * grade.contrast) + 0.45;
     let light = clamp(dot(color, LUMA), 0.0, 1.0);
-    let ember = ember_light(uv);
+    let ember = ember_light(seen);
     let own = color;
     // A flame already has the colour of fire: grey, then tinted, its red rim would turn brown.
     let flame = ember.air * smoothstep(0.72, 0.9, color.r - color.b);

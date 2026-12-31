@@ -1,5 +1,6 @@
 import { Mesh } from '@naanouff/w3dts-core';
-import { linear, type Print, type Rgb } from '../sets/kit';
+import type { Print } from '../footprints';
+import { linear, type Rgb } from '../sets/kit';
 import { VERTEX_STRIDE, writeVertex, type Triple } from './islandMesh';
 
 const SNOW: Rgb = [0.86, 0.88, 0.91];

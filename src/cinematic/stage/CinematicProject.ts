@@ -27,7 +27,8 @@ import { ACTOR_BODIES, carriedEmber, createCastActor, driveStageActor, type Stag
 import { wearCostume } from './costumes';
 import { MoveGizmo, type GizmoListener } from './moveGizmo';
 import { twinkle } from '../fireTrack';
-import { addPicturePasses, applyEmbers, applyPicture, type Picture } from './picture';
+import { stepsBehind } from '../footprints';
+import { addPicturePasses, applyAir, applyEmbers, applyPicture, type AirPlaces, type Picture } from './picture';
 import { PropStage } from './propStage';
 import { SceneryStage, type EmberSpot } from './sceneryStage';
 import { applyShotCamera, drawShotGuides, freeStudioCamera, readFreeCamera } from './shotCamera';
@@ -79,6 +80,7 @@ export class CinematicProject extends ValleyProject {
   private picture: Picture = { look: NEUTRAL_LOOK, mode: 'free', focus: 1, time: 0, front: 0, fire: 1 };
   /** Les braises des modèles posés dans le décor du plan. */
   private hotSpots: readonly EmberSpot[] = [];
+  private air: AirPlaces = { floor: 0 };
 
   protected override async initializeScene(params: ProjectLoadParams): Promise<void> {
     await super.initializeScene(params);
@@ -141,6 +143,7 @@ export class CinematicProject extends ValleyProject {
     const fire = twinkle(this.picture.fire, this.picture.time);
     this.scenery.glow(spots, fire);
     applyEmbers(this.stageEngine, spots, { ...this.picture, fire });
+    applyAir(this.stageEngine, this.air, this.picture);
   }
 
   public followGizmo(listener: GizmoListener): void {
@@ -172,8 +175,10 @@ export class CinematicProject extends ValleyProject {
     if (options.mode === 'shot' && frame.camera) applyShotCamera(this.stageEngine, frame.camera);
     void this.props?.sync(options.sets, frame.shot, options.hidden);
     this.scenery?.show(frame.shot.set);
+    this.scenery?.tread(frame.shot.set, ACTOR_IDS.flatMap((id, seed) => stepsBehind(frame.shot.actors[id], frame.actors[id]?.distance ?? 0, seed)));
     const placed = setProps(options.sets, frame.shot.set);
     this.hotSpots = this.scenery?.hotSpots(frame.shot.set, this.props?.boxes(frame.shot.set) ?? [], (id) => placed.find((prop) => prop.id === id)?.model) ?? [];
+    this.air = this.scenery?.air(frame.shot.set, frame.camera?.eye ?? [0, 0, 0]) ?? { floor: 0 };
     if (options.outlined) this.outline(frame.shot.set, options.outlined, OUTLINE_COLOR);
     if (options.hovered && options.hovered !== options.outlined) this.outline(frame.shot.set, options.hovered, HOVER_COLOR);
     const handled = options.outlined && options.gizmo ? this.props?.entityOf(frame.shot.set, options.outlined) : null;

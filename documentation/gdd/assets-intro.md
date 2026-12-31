@@ -62,6 +62,7 @@ Rien à commander : ils se codent ici.
 | `EFF-05` | Sols des décors : neige, empreintes, plaques qui fondent, terre battue, graviers, herbe | 1 à 6 | Fait | P1 |
 | `EFF-06` | Buée du souffle | 3 | — | P2 |
 | `EFF-07` | Poussière soulevée par les pas | 6 | — | P2 |
+| `EFF-08` | Air froid de la hutte : brume au sol, rayon de jour, et chaleur qui tremble au-dessus du feu | 2 | Fait | P1 |
 
 ## Gestes
 
@@ -94,7 +95,7 @@ Le projet n’a aucun son. Rien n’est lu par le jeu ni par le studio.
 | Plan | Modèles | Effets | Gestes | Le décor suffit ? |
 | ---- | ------- | ------ | ------ | ----------------- |
 | 1 | `INT-08`, `INT-09` | `EFF-03`, `EFF-04`, `EFF-05` | — | Oui |
-| 2 | `INT-01`, `INT-02`, `INT-07` | `EFF-01`, `EFF-03` | `GES-01`, `GES-02` | Oui |
+| 2 | `INT-01`, `INT-02`, `INT-07` | `EFF-01`, `EFF-03`, `EFF-08` | `GES-01`, `GES-02` | Oui |
 | 3 | `INT-01`, `INT-02`, `INT-03` | `EFF-01`, `EFF-05`, `EFF-06` | `GES-01`, `GES-08` | Presque : le panier à deux mains manque |
 | 4 | `INT-01`, `INT-06`, `INT-09` | `EFF-01`, `EFF-02`, `EFF-05` | `GES-01`, `GES-05`, `GES-07` | Oui |
 | 5 | `INT-01` à `INT-04` | `EFF-01`, `EFF-05` | `GES-01`, `GES-03`, `GES-04` | Oui |

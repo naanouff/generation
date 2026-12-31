@@ -16,6 +16,10 @@ export const LOOK_RANGES = {
   grain: [0, 1],
   /** Les couleurs se séparent au bord de l’image. */
   aberration: [0, 1],
+  /** L’air froid : une brume qui traîne au sol et que la lumière du dehors traverse. */
+  mist: [0, 1],
+  /** L’air chaud qui fait trembler l’image au-dessus d’un feu. */
+  heat: [0, 1],
   /** Ouverture : plus elle est grande, plus ce qui n’est pas au point est flou. */
   blur: [0, 1],
   /** Jusqu’où le tison colore de sa lumière un monde sans couleur, en mètres. */
@@ -53,6 +57,8 @@ export const NEUTRAL_LOOK: Look = {
   vignette: 0,
   grain: 0,
   aberration: 0,
+  mist: 0,
+  heat: 0,
   blur: 0,
   ember: 0,
   spread: 0,
@@ -60,7 +66,7 @@ export const NEUTRAL_LOOK: Look = {
   bars: 'none',
 };
 
-/** Des points de départ pour la couleur. Ils ne touchent ni à la profondeur, ni aux bandes. */
+/** Des points de départ pour la couleur. Ils ne touchent ni à l’air, ni à la profondeur, ni aux bandes. */
 export const LOOK_PRESETS: readonly { label: string; look: Partial<Look> }[] = [
   { label: 'Neutre', look: {} },
   { label: 'Froid de montagne', look: { temperature: -0.35, saturation: -0.2, contrast: 0.1, shadows: '#6c7f98', vignette: 0.2 } },

@@ -3185,6 +3185,20 @@ L’auteur veut couvrir le sol de peaux et donner de la vie au fond : jarres, os
 - **Foyer du plan 2 :** des flammes basses, un filet de fumée et quelques étincelles.
 - **Tison :** sa lumière varie sans rythme régulier sur tous les plans. Plus il est faible, plus il vacille. La baisse du plan 4 et la reprise du plan 5 restent.
 
+## 2026-12-31 — Plan 3 : seule Awa laisse des traces
+
+- **Empreintes.** Elles couvraient tout le camp d’avance. Elles naissent maintenant sous les pas d’Awa, de la porte de la hutte jusqu’à Tor. Le plan 1 n’en montre plus : personne n’y marche.
+- **Awa** part de la porte de la hutte, et non plus d’un mètre devant.
+- **Tor** reste assis et ne marche pas, comme dans le storyboard. Il ne laisse aucune trace.
+- **Sapins.** Aucun ne pousse plus dans une falaise, ni n’y passe ses branches. La règle vaut aussi pour le plan 4.
+
+## 2026-12-31 — Plan 2 : le froid autour du feu
+
+- **Brume.** Un air froid traîne au sol de la hutte et dérive. Le feu le repousse : il ne chauffe qu’un petit cercle.
+- **Rayon de jour.** Il tombe du trou à fumée sur les peaux vides, à gauche. Le storyboard n’en parle pas : il y veut la braise pour seule lumière.
+- **Chaleur.** L’image tremble au-dessus des flammes. Un feu qui faiblit fait moins trembler.
+- **Réglages.** Deux curseurs dans le directeur photo, « Brume froide » et « Chaleur du feu », plan par plan.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

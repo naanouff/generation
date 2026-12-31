@@ -3,7 +3,7 @@ import { setFocus, setShotLook, shareLook } from '../../src/cinematic/edit';
 import { focusOnPoint, frameSubject } from '../../src/cinematic/framing';
 import { colourFront, LOOK_PRESETS, lookOf, NEUTRAL_LOOK, presetLook, toneShift } from '../../src/cinematic/look';
 import { parseSequence, serializeSequence } from '../../src/cinematic/sequence';
-import { emberParams, gradeParams } from '../../src/cinematic/stage/picture';
+import { airParams, emberParams, gradeParams } from '../../src/cinematic/stage/picture';
 import { sequenceFixture } from './sequenceFixture';
 
 describe('look of a shot', () => {
@@ -64,6 +64,19 @@ describe('colour of the tison', () => {
 
   it('tells the shader which embers are there', () => {
     expect(emberParams([{ at: [1, 2, 3], width: 0.4 }], look, 5, 1)).toEqual([1, 2, 3, 0.4, 0, 0, 0, 0, 1.2, 5, 1, 0]);
+  });
+});
+
+describe('air of a set', () => {
+  const look = { ...NEUTRAL_LOOK, mist: 0.6, heat: 0.5 };
+
+  it('tells the shader where the fire and the daylight are', () => {
+    const places = { floor: 0.1, fire: { at: [1, 2, 3] as const, size: 0.4 }, beam: { from: [4, 5, 6] as const, to: [7, 8, 9] as const, radius: 0.5 } };
+    expect(airParams(places, look, 1)).toEqual([1, 2, 3, 0.4, 4, 5, 6, 0.5, 7, 8, 9, 0.6, 0.5, 0.1, 0, 0]);
+  });
+
+  it('cools down with the fire, and keeps its layout without fire nor daylight', () => {
+    expect(airParams({ floor: 0 }, look, 0)).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.6, 0, 0, 0, 0]);
   });
 });
 

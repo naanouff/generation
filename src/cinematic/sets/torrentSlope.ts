@@ -1,4 +1,4 @@
-import { blend, cliffs, dressed, growTufts, mix, noise, rooted, roughNoise, scatter, smoothstep, type CinematicSet, type Matter, type Placed, type Rgb, type Stream } from './kit';
+import { blend, cliffs, dressed, growTufts, mix, noise, offRock, rooted, roughNoise, scatter, smoothstep, type CinematicSet, type Matter, type Placed, type Rgb, type Stream } from './kit';
 
 const GRASS: Rgb = [0.36, 0.42, 0.22];
 const OLD_GRASS: Rgb = [0.5, 0.46, 0.28];
@@ -6,6 +6,12 @@ const SNOW: Rgb = [0.92, 0.94, 0.96];
 const ROCK: Rgb = [0.46, 0.45, 0.43];
 const GRAVEL: Rgb = [0.5, 0.47, 0.42];
 const TRAIL: Rgb = [0.78, 0.69, 0.55];
+
+const WALLS = [
+  [38, -30, 0.1, 15],
+  [54, -40, -0.2, 21],
+  [62, -16, -0.5, 14],
+] as const;
 
 const SLOPE = 0.42;
 const FALL_EVERY = 12;
@@ -163,7 +169,7 @@ export const TORRENT_SLOPE: CinematicSet = {
         const beside = Math.abs(z - torrentAxis(x) - TRAIL_SIDE);
         return beside > 0.95 && beside < 1.35;
       }),
-      ...scatter(22, 22, 'fir', { x: [-20, 60], z: [-34, -5] }, [4.5, 8], (x, z) => clear(x, z, 8) && snowAt(x, z) < 0.5),
+      ...scatter(22, 22, 'fir', { x: [-20, 60], z: [-34, -5] }, [4.5, 8], (x, z) => clear(x, z, 8) && snowAt(x, z) < 0.5 && offRock(x, z, WALLS)),
       // Le sapin de droite, au bord du sentier d’amont, et des pierres dans la neige du premier plan.
       { model: 'fir', x: 15.6, z: 11.9, yaw: 1.2, height: 4.6 },
       { model: 'fir', x: 28.5, z: 11.8, yaw: 3.4, height: 4.4 },
@@ -172,11 +178,7 @@ export const TORRENT_SLOPE: CinematicSet = {
       { model: 'boulder', x: 1.6, z: 10.8, yaw: 2.9, height: 0.8, lift: -0.3 },
       { model: 'bankRock', x: -1.2, z: 9.7, yaw: 0.4, height: 0.45, lift: -0.1 },
       ...scatter(23, 10, 'boulder', { x: [-30, 40], z: [-24, 20] }, [0.8, 1.8], (x, z) => clear(x, z, 9)),
-      ...cliffs([
-        [38, -30, 0.1, 15],
-        [54, -40, -0.2, 21],
-        [62, -16, -0.5, 14],
-      ]).map((wall) => rooted(wall, height)),
+      ...cliffs(WALLS).map((wall) => rooted(wall, height)),
     ]),
   },
   scenery: {
@@ -193,7 +195,7 @@ export const TORRENT_SLOPE: CinematicSet = {
       return Math.max(smoothstep(0.3, 0.55, roughNoise(x * 0.4 + 2, z * 0.4)), 0.9 * (1 - smoothstep(1.1, 1.7, Math.abs(across - TRAIL_SIDE))));
     }),
     forest: scatter(25, 620, 'fir', { x: [-190, 170], z: [-330, -34] }, [6, 11], (x, z) => {
-      return roughNoise(x * 0.022, z * 0.022) > 0.46 && Math.abs(x - valleyAxis(-z)) > 16 && clear(x, z, 30);
+      return roughNoise(x * 0.022, z * 0.022) > 0.46 && Math.abs(x - valleyAxis(-z)) > 16 && clear(x, z, 30) && offRock(x, z, WALLS);
     }).map((tree) => ({ ...tree, pale: haze(tree.x, tree.z) })),
   },
 };

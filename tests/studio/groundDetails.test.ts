@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { HIDES } from '../../src/cinematic/sets/hutInterior';
-import type { Placed } from '../../src/cinematic/sets/kit';
+import { readFileSync } from 'node:fs';
+import { evaluateActor } from '../../src/cinematic/evaluate';
+import { stepsBehind } from '../../src/cinematic/footprints';
+import { parseSequence } from '../../src/cinematic/sequence';
+import { insideCliff, MODELS, type Placed } from '../../src/cinematic/sets/kit';
 import { MOUNTAIN_CAMP } from '../../src/cinematic/sets/mountainCamp';
 import { TORRENT_SLOPE, torrentLevel } from '../../src/cinematic/sets/torrentSlope';
 import { gridLine, VERTEX_STRIDE } from '../../src/cinematic/stage/islandMesh';
@@ -32,14 +36,32 @@ describe('ground details of the close shots', () => {
     }
   });
 
-  it('leaves footprints an adult could make, one foot after the other', () => {
-    const prints = MOUNTAIN_CAMP.scenery!.prints!;
-    expect(prints.length).toBeGreaterThan(60);
-    const gaps = prints.slice(1).map((print, index) => Math.hypot(print.x - prints[index]!.x, print.z - prints[index]!.z));
-    expect(gaps.filter((gap) => gap > 0.45 && gap < 0.95).length).toBeGreaterThan(gaps.length * 0.85);
+  it('leaves footprints only behind Awa in shot 3, one foot after the other', () => {
+    const read = parseSequence(JSON.parse(readFileSync('cinematics/intro.sequence.json', 'utf8')));
+    if (!read.ok) throw new Error('unreadable intro');
+    const shot = read.sequence.shots.find(({ id }) => id === 'intro-03')!;
+    const at = (id: 'awa' | 'tor', local: number) => stepsBehind(shot.actors[id], evaluateActor(shot.actors[id], local)!.distance, 0);
+    expect(MOUNTAIN_CAMP.scenery!.prints).toBe(true);
+    expect([at('tor', 7).length, at('awa', 1.5).length]).toEqual([0, 0]);
+    expect(at('awa', 3).length).toBeGreaterThan(0);
+    const walked = at('awa', 7);
+    expect(walked.length).toBeGreaterThan(at('awa', 3).length);
+    const gaps = walked.slice(1).map((print, index) => Math.hypot(print.x - walked[index]!.x, print.z - walked[index]!.z));
+    for (const gap of gaps) expect(Math.abs(gap - 0.68)).toBeLessThan(0.1);
     const { vertices, indices } = printMesh('print', [{ x: 0, z: 0, yaw: 0 }], flat);
     expect(Math.max(...heights(vertices))).toBeLessThan(0.03);
     expect(Math.max(...indices)).toBeLessThan(vertices.length / VERTEX_STRIDE);
+  });
+
+  it.each([
+    ['camp', MOUNTAIN_CAMP],
+    ['torrent', TORRENT_SLOPE],
+  ])('keeps the branches of the firs out of the cliffs of the %s', (_, set) => {
+    const props = set.island!.props;
+    const walls = props.filter(({ model }) => model === MODELS.cliff);
+    const firs = [...props, ...set.scenery!.forest!].filter(({ model }) => model === MODELS.fir || model === 'fir');
+    expect([walls.length > 2, firs.length > 150]).toEqual([true, true]);
+    for (const { x, z, height } of firs) expect(walls.some((wall) => insideCliff(x, z, [wall.x, wall.z, wall.yaw, wall.height], height * 0.34)), `${x} ${z}`).toBe(false);
   });
 
   it('shows a path that runs down the valley, above the ground', () => {

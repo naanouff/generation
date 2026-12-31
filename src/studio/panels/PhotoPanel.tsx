@@ -25,6 +25,10 @@ const TISON: readonly [LookAmount, string][] = [
   ['ember', 'Portée (m)'],
   ['spread', 'Propagation (s)'],
 ];
+const AIR: readonly [LookAmount, string][] = [
+  ['mist', 'Brume froide'],
+  ['heat', 'Chaleur du feu'],
+];
 const EFFECTS: readonly [LookAmount, string][] = [
   ['glow', 'Halo'],
   ['vignette', 'Vignettage'],
@@ -181,6 +185,10 @@ export function PhotoPanel() {
         <p className="studio-hint">{onFireKey ? 'Une clé de force est ici.' : 'Changer la force pose une clé ici.'} Elle passe en douceur d’une clé à la suivante.</p>
         {TISON.map(amount)}
         <p className="studio-hint">Sans saturation, seule sa lumière garde sa couleur. La propagation rend la couleur à toute l’image, jusqu’à la fin du plan.</p>
+      </Section>
+      <Section title="Air">
+        {AIR.map(amount)}
+        <p className="studio-hint">La brume traîne au sol et fuit le feu. La chaleur ne se voit qu’au-dessus d’un feu qui brûle.</p>
       </Section>
       <Section title="Effets">{EFFECTS.map(amount)}</Section>
       <button type="button" className="studio-danger" disabled={!trimLook(look)} onClick={() => studio.commitLook({})}>

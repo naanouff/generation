@@ -28,8 +28,9 @@ import { linear, MODELS, SWAYING, type Placed, type Rgb } from '../sets/kit';
 import { islandGroundMesh, streamMesh, VERTEX_STRIDE } from './islandMesh';
 import { lookGraph } from './lookGraph';
 import { fireSpan } from '../fireTrack';
-import { EMBERS } from './picture';
-import { printMesh } from './printMesh';
+import { EMBERS, type AirPlaces } from './picture';
+import { FootprintStage } from './footprintStage';
+import type { Print } from '../footprints';
 import type { StageContext } from './propStage';
 
 type Ground = (setName: string, x: number, z: number) => number;
@@ -95,6 +96,7 @@ const SPRAY = particleFlowGraph('cascade-spray', 'spray', [
 export class SceneryStage {
   private readonly dressings: Dressing[] = [];
   private embers: Ember[] = [];
+  private footprints!: FootprintStage;
   private quad!: Mesh;
   private shown: string | null = null;
 
@@ -109,6 +111,7 @@ export class SceneryStage {
     this.context.resourceManager.uploadMesh(this.quad);
     const graph = await loadPbrGraph();
     for (const set of sets) await this.dress(set, graph);
+    this.footprints = new FootprintStage(this.context);
     this.embers = Array.from({ length: EMBERS }, (_, index) => this.ember(index));
   }
 
@@ -118,12 +121,33 @@ export class SceneryStage {
     for (const { set, show } of this.dressings) show(set.name === setName);
   }
 
+  /** Les pas faits jusqu’ici, là où la neige les garde. */
+  public tread(setName: string, prints: readonly Print[]): void {
+    this.footprints?.show(CINEMATIC_SETS[setName]?.scenery?.prints ? prints : [], (x, z) => this.ground(setName, x, z));
+  }
+
   /** Où sont les braises des modèles posés. */
   public hotSpots(setName: string, boxes: Iterable<readonly [string, PropBox]>, modelOf: (id: string) => string | undefined): EmberSpot[] {
     const glowing = CINEMATIC_SETS[setName]?.scenery?.glowing ?? [];
     return [...boxes]
       .filter(([id]) => glowing.includes(modelOf(id) ?? ''))
       .map(([, { position: [x, y, z], min, max, scale }]) => ({ at: [x, y + max[1] * scale, z], width: (max[0] - min[0]) * scale }));
+  }
+
+  /** Ce qui change l’air du décor. Le sol se prend sous l’œil : la brume suit une pente. */
+  public air(setName: string, [eyeX, , eyeZ]: Vec3): AirPlaces {
+    const set = CINEMATIC_SETS[setName];
+    const floor = set ? this.heightAt(set, eyeX, eyeZ) : 0;
+    if (!set?.scenery) return { floor };
+    const { origin, scenery: { fires, beam } } = set;
+    const placed = ([x, y, z]: Vec3): Vec3 => [origin.x + x, y, origin.z + z];
+    const fire = fires?.[0];
+    const at: Vec3 | null = fire ? [origin.x + fire.x, this.heightAt(set, origin.x + fire.x, origin.z + fire.z), origin.z + fire.z] : null;
+    return {
+      floor,
+      ...(fire && at && { fire: { at, size: fire.size } }),
+      ...(beam && { beam: { ...beam, from: placed(beam.from), to: placed(beam.to) } }),
+    };
   }
 
   /** Une lueur sur chaque braise, plus ou moins vive selon `fire`, de 0 à 1. */
@@ -158,10 +182,6 @@ export class SceneryStage {
     }
     if (scenery?.stream) solid('stream', streamMesh(name, scenery.stream, origin), this.lookedMaterial('SetStream', torrentGraph(graph), 0.35));
     if (scenery?.trail) solid('trail', streamMesh(`${name}-trail`, scenery.trail, origin, linear(TRAIL_COLOR)), matteMaterial(resourceManager, 'SetTrail', [1, 1, 1]));
-    if (scenery?.prints) {
-      const prints = scenery.prints.map((print) => ({ ...print, x: origin.x + print.x, z: origin.z + print.z }));
-      solid('prints', printMesh(`${name}-prints`, prints, (x, z) => this.ground(name, x, z)), matteMaterial(resourceManager, 'SetPrints', [1, 1, 1], undefined, { doubleSided: true }));
-    }
     if (scenery?.tufts) {
       const tuft = createGrassTuftMesh();
       for (let at = 0; at < tuft.vertices.length; at += VERTEX_STRIDE) {

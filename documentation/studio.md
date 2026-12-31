@@ -42,7 +42,7 @@ Trois panneaux servent à composer : « Ressources » pour choisir un modèle, l
 
 Un décor sert à plusieurs plans : un changement se voit dans tous. Pour un seul plan, régler « Visible dans ». Dans la Combe, on ajoute des modèles, mais les arbres, les pierres et les bêtes de la vallée ne se modifient pas.
 
-**Ce qui ne se choisit pas dans la vue.** Le sol peint, l’herbe, les empreintes de pas, le torrent, le sentier lointain, la fumée, les lueurs de braise et les arbres lointains font partie du décor et se règlent dans son fichier. Une braise suit son modèle : déplacer le panier du tison déplace sa lumière. Un panier porté en main a aussi sa braise.
+**Ce qui ne se choisit pas dans la vue.** Le sol peint, l’herbe, le torrent, le sentier lointain, la fumée, les lueurs de braise et les arbres lointains font partie du décor et se règlent dans son fichier. Une braise suit son modèle : déplacer le panier du tison déplace sa lumière. Un panier porté en main a aussi sa braise. Dans la neige du camp, les empreintes naissent sous les pas de l’acteur qui marche : déplacer ses clés déplace ses traces.
 
 **Ajouter ses propres modèles.** « Importer », ou déposer un `.glb` sur le panneau Ressources. Le studio le copie dans `public/models/`, avec un nom en minuscules, chiffres et tirets, et n’écrase jamais un fichier. Le modèle apparaît sous « Autres ». Il doit être fait comme les modèles `r8` : un seul maillage et une texture de couleur.
 
@@ -54,6 +54,7 @@ Le panneau est un onglet à côté de l’inspecteur. Il règle l’image du pla
 - **Cadrer un acteur** : choisir Awa ou Tor, sa place dans l’image, puis la valeur de plan, du gros plan à l’ensemble. Le studio pose une clé de caméra à la tête de lecture. L’axe et la focale ne changent pas : la caméra avance, recule ou glisse de côté.
 - **Profondeur** : l’ouverture dose le flou. Le point net vient des clés de caméra, ou suit Awa ou Tor. « Viser dans la vue » le règle d’un clic. Sur une clé, il ne change qu’elle ; entre deux clés, il change tout le plan.
 - **Lumière et couleur** : exposition, contraste, température, teinte, saturation, couleur des ombres et des lumières. Sept ambiances servent de point de départ. Elles ne touchent ni à la profondeur, ni au format.
+- **Air** : la brume froide traîne au sol, dérive et s’écarte du feu. Si le décor a une ouverture, le jour y dessine un rayon. La chaleur fait trembler l’image au-dessus d’un feu qui brûle : elle ne se voit que dans un décor qui a des flammes.
 - **Tison** : la portée, en mètres, de sa lumière orange. Avec une saturation à -1, c’est la seule couleur de l’image : l’ambiance « Tison » règle les deux. La propagation, en secondes, rend la couleur à tout le plan : elle part de la braise et arrive au ciel à la fin du plan.
 - **Scintillement** : le tison scintille tout seul, sur tous les plans. L’éclat dépend de l’instant du plan : on le retrouve à chaque lecture. En pause, il se fige.
 - **Force du tison** : elle se règle à la tête de lecture, comme un visage. Changer la force pose une clé sur la piste « Tison » de la timeline. À 1, il brûle bien ; près de 0, il reste un point rouge qui n’éclaire plus rien ; à 0, il est mort. Sans clé, il brûle bien pendant tout le plan.
@@ -190,7 +191,7 @@ Les décors sont faits de modèles existants. L’heure du ciel, la météo et l
 
 - `matter` dit, en chaque point, la part de neige, de pierraille et d’air. Le shader en tire le grain, les graviers et les crêtes pâles au loin ;
 - `focus` resserre la grille du sol là où la caméra s’approche ;
-- `scenery` accepte des feux (`fires`), des empreintes (`prints`), un sentier lointain (`trail`) et des embruns (`sprays`).
+- `scenery` accepte des feux (`fires`), des empreintes sous les pas des acteurs (`prints: true`), un sentier lointain (`trail`), des embruns (`sprays`) et un rayon de jour (`beam`), visible dans la brume.
 
 Les sapins, arbres, buissons et touffes d’herbe plient au vent, comme dans le jeu. Le moteur ne donne pas l’orientation de chaque arbre : une tempête les secoue, elle ne les penche pas tous du même côté. La caméra du studio voit jusqu’à 900 m.
 

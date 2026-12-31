@@ -1,4 +1,4 @@
-import { blend, cliffs, dressed, growTufts, mix, noise, rooted, roughNoise, scatter, smoothstep, type CinematicSet, type Placed, type Print, type Rgb } from './kit';
+import { blend, cliffs, dressed, growTufts, mix, noise, offRock, rooted, roughNoise, scatter, smoothstep, type CinematicSet, type Placed, type Rgb } from './kit';
 
 const SNOW: Rgb = [0.93, 0.94, 0.96];
 const SNOW_HOLLOW: Rgb = [0.8, 0.85, 0.92];
@@ -26,12 +26,8 @@ function mound(x: number, z: number, [atX, atZ, top, spread]: readonly [number, 
   return top * Math.exp(-((x - atX) ** 2 + (z - atZ) ** 2) / spread);
 }
 
-/** Les pistes battues entre les huttes. La première est celle d’Awa, de sa porte à Tor, puis vers la sortie du camp. */
-const TRACKS: ReadonlyArray<readonly (readonly [number, number])[]> = [
-  [[4.4, 7.4], [3.7, 8.4], [2.1, 10.4], [0.4, 12.6], [-1.5, 17]],
-  [[4.2, 7.6], [0.5, 5.2], [-2.6, 1.6], [-8, -1]],
-  [[-0.5, 4.4], [0.6, -1.5], [1.2, -6.6]],
-];
+/** La seule piste du camp : celle d’Awa, de sa porte à Tor. La tempête a recouvert les autres. */
+const TRACK: readonly (readonly [number, number])[] = [[4.4, 7.4], [3.7, 8.4], [2.1, 10.4]];
 
 /** Le point le plus proche sur une piste : sa distance, et les mètres parcourus jusqu’à lui. */
 function onTrack(x: number, z: number, track: readonly (readonly [number, number])[]): { aside: number; along: number } {
@@ -50,45 +46,17 @@ function onTrack(x: number, z: number, track: readonly (readonly [number, number
   return best;
 }
 
-/** Des pas isolés, hors des pistes : quelqu’un est allé voir les huttes tombées, et Tor est venu s’asseoir là. */
-const WALKS: ReadonlyArray<readonly (readonly [number, number])[]> = [
-  [[-4.6, 5.9], [-3.4, 8.2], [-1.4, 9.9], [0.1, 10.7]],
-  [[2.6, 9.6], [2.9, 11.2], [2.3, 13.2], [2.9, 16]],
-  [[-3.2, 7.9], [-1.6, 5.4], [0.9, 2.2]],
-];
-const STRIDE = 0.62;
-
-/** Un pas tous les 62 cm, une fois à gauche, une fois à droite, un peu de travers. */
-function stepsAlong(path: readonly (readonly [number, number])[], seed: number): Print[] {
-  const prints: Print[] = [];
-  let left = 0;
-  for (let index = 1; index < path.length; index += 1) {
-    const [[ax, az], [bx, bz]] = [path[index - 1]!, path[index]!];
-    const length = Math.hypot(bx - ax, bz - az);
-    const [dx, dz] = [(bx - ax) / length, (bz - az) / length];
-    for (; left < length; left += STRIDE) {
-      const count = prints.length;
-      const side = (count % 2 === 0 ? 0.13 : -0.13) + 0.06 * (noise(count * 1.7, seed) - 0.5);
-      prints.push({ x: ax + dx * left + dz * side, z: az + dz * left - dx * side, yaw: Math.atan2(dx, dz) + 0.35 * (noise(count * 2.3, seed + 5) - 0.5) + Math.sign(side) * 0.1 });
-    }
-    left -= length;
-  }
-  return prints;
-}
-
 /** La neige du camp de près : des congères et des pistes tassées. En mètres. */
 function campSnow(x: number, z: number): number {
   const near = 1 - smoothstep(16, 26, Math.hypot(x, z - 4));
   if (near === 0) return 0;
   const drifts = 0.34 * (roughNoise(x * 0.55 + 3, z * 0.55) - 0.5) + 0.1 * (noise(x * 2.1, z * 2.1) - 0.5);
   let ground = drifts;
-  for (const track of TRACKS) {
-    const { aside, along } = onTrack(x, z, track);
-    const away = Math.abs(aside + 0.25 * (noise(along * 0.8, 3) - 0.5));
-    // La neige foulée se creuse, et déborde en bourrelets de chaque côté.
-    ground = mix(ground, -0.13, 1 - smoothstep(0.25, 0.62, away));
-    ground += 0.09 * Math.exp(-(((away - 0.72) / 0.2) ** 2));
-  }
+  const { aside, along } = onTrack(x, z, TRACK);
+  const away = Math.abs(aside + 0.25 * (noise(along * 0.8, 3) - 0.5));
+  // La neige foulée se creuse, et déborde en bourrelets de chaque côté.
+  ground = mix(ground, -0.13, 1 - smoothstep(0.25, 0.62, away));
+  ground += 0.09 * Math.exp(-(((away - 0.72) / 0.2) ** 2));
   // Le vent entasse la neige contre les huttes.
   for (const hut of HUTS) {
     const around = Math.hypot(x - hut.x, z - hut.z) - hut.height * 0.62;
@@ -184,7 +152,7 @@ export const MOUNTAIN_CAMP: CinematicSet = {
     props: dressed([
       ...HUTS,
       ...FOREGROUND,
-      ...scatter(11, 46, 'fir', { x: [-46, 46], z: [-70, 0] }, [5, 10], (x, z) => flank(x, z) > 1.5 && flank(x, z) < 26),
+      ...scatter(11, 46, 'fir', { x: [-46, 46], z: [-70, 0] }, [5, 10], (x, z) => flank(x, z) > 1.5 && flank(x, z) < 26 && offRock(x, z, WALLS)),
       ...scatter(12, 14, 'boulder', { x: [-26, 26], z: [-50, 26] }, [0.7, 2], (x, z) => Math.hypot(x, z) > 13 && z < 12),
       // Des pierres percent la neige autour de Tor et de la porte.
       { model: 'boulder', x: -3.4, z: 9.2, yaw: 0.7, height: 0.7, lift: -0.25 },
@@ -200,12 +168,12 @@ export const MOUNTAIN_CAMP: CinematicSet = {
   scenery: {
     // L’herbe morte dépasse où la neige est mince.
     tufts: growTufts(14, 1500, { x: [-12, 12], z: [-8, 14] }, [0.07, 0.17], [[0.5, 0.42, 0.28], [0.68, 0.6, 0.44]], (x, z) => {
-      const trodden = Math.min(...TRACKS.map((track) => Math.abs(onTrack(x, z, track).aside)));
+      const trodden = Math.abs(onTrack(x, z, TRACK).aside);
       if (trodden < 0.8 || Math.hypot(x - 0.35, z - 11) < 0.9 || HUTS.some((hut) => Math.hypot(x - hut.x, z - hut.z) < hut.height * 0.8)) return 0;
       return smoothstep(0.55, 0.68, roughNoise(x * 0.7 + 5, z * 0.7));
     }),
     smokes: [{ ...AWA_HUT, lift: 3.4, blown: true }],
-    prints: [...TRACKS, ...WALKS].flatMap((path, index) => stepsAlong(path, index * 11)),
-    forest: scatter(13, 150, 'fir', { x: [-85, 85], z: [-125, -20] }, [6, 11], (x, z) => flank(x, z) > (z < -55 ? 3 : 12) && roughNoise(x * 0.05, z * 0.05) > 0.45),
+    prints: true,
+    forest: scatter(13, 150, 'fir', { x: [-85, 85], z: [-125, -20] }, [6, 11], (x, z) => flank(x, z) > (z < -55 ? 3 : 12) && roughNoise(x * 0.05, z * 0.05) > 0.45 && offRock(x, z, WALLS)),
   },
 };
