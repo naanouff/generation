@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { isTyping } from '../typing';
 import type { StudioState } from './useStudioState';
 
 /** Les raccourcis du studio. Ils se taisent quand on écrit dans un champ. */
@@ -7,8 +8,7 @@ export function useStudioKeys(studio: StudioState): void {
   latest.current = studio;
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
-      const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      if (isTyping(event)) return;
       const s = latest.current;
       const command = event.ctrlKey || event.metaKey;
       const key = event.key.toLowerCase();

@@ -18,6 +18,7 @@ import {
 import type { GrassLodHandle } from '../blockout/grassField';
 import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
 import { VALLEY } from '../../game/model/valley';
+import { isTyping } from '../../typing';
 
 export function configureValleyCamera(
   cameraParams: ProjectLoadParams | null,
@@ -159,7 +160,7 @@ export function cameraKeysOf(held: ReadonlySet<string>): CameraKeys {
 export function bindCameraKeys(target: Window): () => CameraKeys {
   const held = new Set<string>();
   target.addEventListener('keydown', (event) => {
-    if (event.target instanceof HTMLInputElement || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (isTyping(event) || event.ctrlKey || event.metaKey || event.altKey) return;
     if (!(event.code in KEY_MOVES)) return;
     held.add(event.code);
     // Les flèches feraient défiler les panneaux.

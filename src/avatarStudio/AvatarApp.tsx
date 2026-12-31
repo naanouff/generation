@@ -47,6 +47,8 @@ export function AvatarApp() {
       if (!event.ctrlKey && !event.metaKey) return;
       const act = { s: () => void save(), z: event.shiftKey ? redo : undo, y: redo }[event.key.toLowerCase()];
       if (!act) return;
+      // Dans un texte, on annule ce qu’on vient d’écrire, pas le personnage.
+      if (event.target instanceof HTMLTextAreaElement && event.key.toLowerCase() !== 's') return;
       event.preventDefault();
       act();
     };
