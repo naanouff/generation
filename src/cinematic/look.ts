@@ -18,6 +18,10 @@ export const LOOK_RANGES = {
   aberration: [0, 1],
   /** Ouverture : plus elle est grande, plus ce qui n’est pas au point est flou. */
   blur: [0, 1],
+  /** Jusqu’où le tison colore de sa lumière un monde sans couleur, en mètres. */
+  ember: [0, 3],
+  /** Secondes que met la couleur, partie du tison, à gagner toute l’image. Elle arrive au bout à la fin du plan. */
+  spread: [0, 20],
 } as const satisfies Record<string, readonly [number, number]>;
 
 export const LOOK_BARS = ['none', '1.85', '2.39'] as const;
@@ -50,6 +54,8 @@ export const NEUTRAL_LOOK: Look = {
   grain: 0,
   aberration: 0,
   blur: 0,
+  ember: 0,
+  spread: 0,
   focusOn: 'keys',
   bars: 'none',
 };
@@ -62,6 +68,7 @@ export const LOOK_PRESETS: readonly { label: string; look: Partial<Look> }[] = [
   { label: 'Aube', look: { temperature: 0.15, tint: 0.1, contrast: -0.1, shadows: '#76809a', highlights: '#96836f', glow: 0.25 } },
   { label: 'Nuit', look: { exposure: -0.6, temperature: -0.4, saturation: -0.35, shadows: '#667a9e', vignette: 0.4 } },
   { label: 'Noir et blanc', look: { saturation: -1, contrast: 0.25, grain: 0.35, vignette: 0.25 } },
+  { label: 'Tison', look: { saturation: -1, ember: 1.2 } },
 ];
 
 const COLOUR_KEYS = [
@@ -76,6 +83,8 @@ const COLOUR_KEYS = [
   'vignette',
   'grain',
   'aberration',
+  'ember',
+  'spread',
 ] as const satisfies readonly (keyof Look)[];
 
 export function presetLook(current: Partial<Look> | undefined, preset: Partial<Look>): Partial<Look> {
@@ -93,6 +102,16 @@ export function trimLook(look: Partial<Look>): Partial<Look> | undefined {
     .filter((key) => look[key] !== undefined && look[key] !== NEUTRAL_LOOK[key])
     .map((key) => [key, look[key]]);
   return kept.length > 0 ? (Object.fromEntries(kept) as Partial<Look>) : undefined;
+}
+
+/** Rayon de la couleur retrouvée quand elle part, puis quand elle a tout gagné, ciel compris, en mètres. */
+const FRONT = { start: 0.3, end: 600 };
+
+/** Jusqu’où la couleur s’est propagée, en mètres. Elle accélère : la caméra peut reculer, elle garde son avance. */
+export function colourFront({ spread }: Look, local: number, duration: number): number {
+  if (spread === 0) return 0;
+  const done = 1 - (duration - local) / spread;
+  return done <= 0 ? 0 : FRONT.start * (FRONT.end / FRONT.start) ** done;
 }
 
 /** De combien une teinte tire vers sa couleur, sans éclaircir ni assombrir. */

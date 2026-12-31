@@ -21,19 +21,21 @@ import { loadUploadedProp, propPlacement } from '../../mocup/blockout/propModels
 import { applyPose, attachEntityToScene, spawnMesh } from '../../mocup/blockout/spawn';
 import { VALLEY_WORLD_SIZE } from '../../mocup/blockout/valleyGraph';
 import type { PropBox } from '../pickBox';
+import type { Vec3 } from '../sequence';
 import { CINEMATIC_SETS, type CinematicSet } from '../sets';
 import { linear, MODELS, type Placed } from '../sets/kit';
 import { islandGroundMesh, streamMesh, VERTEX_STRIDE } from './islandMesh';
+import { EMBERS } from './picture';
 import type { StageContext } from './propStage';
 
 type Ground = (setName: string, x: number, z: number) => number;
 type Dressing = { set: CinematicSet; show: (visible: boolean) => void };
 /** `heart` : le lit de braises, à plat, vu de dessus. `halo` : sa lueur, vue de côté. */
+/** Le dessus d’une braise, et la largeur de ce qui la porte. */
+export type EmberSpot = { at: Vec3; width: number };
 type Ember = { light: PointLightComponent; lamp: TransformComponent; heart: SceneNode; halo: SceneNode };
 
 const SURROUND_RESOLUTION = 151;
-/** Deux braises au plus dans un décor : le foyer et le panier. */
-const EMBERS = 2;
 const EMBER_LIGHT = 4;
 const EMBER_REACH = 5;
 /** L’herbe de la vallée se regarde de haut ; celle d’un décor, de près : ses brins sont plus écartés. */
@@ -66,18 +68,22 @@ export class SceneryStage {
     for (const { set, show } of this.dressings) show(set.name === setName);
   }
 
-  /** Une lueur sur chaque modèle qui porte une braise. */
-  public glow(setName: string, boxes: Iterable<readonly [string, PropBox]>, modelOf: (id: string) => string | undefined): void {
+  /** Où sont les braises des modèles posés. */
+  public hotSpots(setName: string, boxes: Iterable<readonly [string, PropBox]>, modelOf: (id: string) => string | undefined): EmberSpot[] {
     const glowing = CINEMATIC_SETS[setName]?.scenery?.glowing ?? [];
-    const hot = [...boxes].filter(([id]) => glowing.includes(modelOf(id) ?? '')).map(([, box]) => box);
+    return [...boxes]
+      .filter(([id]) => glowing.includes(modelOf(id) ?? ''))
+      .map(([, { position: [x, y, z], min, max, scale }]) => ({ at: [x, y + max[1] * scale, z], width: (max[0] - min[0]) * scale }));
+  }
+
+  /** Une lueur sur chaque braise. */
+  public glow(spots: readonly EmberSpot[]): void {
     this.embers.forEach(({ light, lamp, heart, halo }, index) => {
-      const box = hot[index];
-      light.intensity = box ? EMBER_LIGHT : 0;
-      for (const node of [heart, halo]) applyMeshVisibility(this.context.world, node, box !== undefined, false);
-      if (!box) return;
-      const [x, y, z] = box.position;
-      const top = y + box.max[1] * box.scale;
-      const width = (box.max[0] - box.min[0]) * box.scale;
+      const spot = spots[index];
+      light.intensity = spot ? EMBER_LIGHT : 0;
+      for (const node of [heart, halo]) applyMeshVisibility(this.context.world, node, spot !== undefined, false);
+      if (!spot) return;
+      const { at: [x, top, z], width } = spot;
       vec3.set(lamp.position, x, top + 0.25, z);
       lamp.updateLocalTransform();
       applyPose(this.context.world, heart, { x, y: top - width * 0.12, z, pitch: -Math.PI / 2, scale: [width * 0.95, width * 0.95, 1] });

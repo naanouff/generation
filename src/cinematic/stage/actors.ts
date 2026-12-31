@@ -1,6 +1,6 @@
 import { GltfAnimationPlayerComponent, TransformComponent, type World } from '@naanouff/w3dts-core';
 import { quat, vec3 } from 'gl-matrix';
-import { InhabitantIkComponent } from '../../mocup/blockout/inhabitantIk';
+import { InhabitantIkComponent, refreshLimb } from '../../mocup/blockout/inhabitantIk';
 import { ADULT_GROUND_SINK, characterSize, MALE_IDLE_CLIP } from '../../mocup/blockout/inhabitantModels';
 import { showInhabitantTool } from '../../mocup/blockout/inhabitantTools';
 import { isStrideClip, stridesOver } from '../../mocup/blockout/locomotionPlayback';
@@ -10,9 +10,12 @@ import { wearAvatar } from '../../mocup/blockout/avatarBody';
 import type { InhabitantBody } from '../../mocup/layout';
 import type { ActorGesture, ActorPose } from '../evaluate';
 import type { ActorId, Carry } from '../sequence';
+import type { EmberSpot } from './sceneryStage';
 
 export const ACTOR_BODIES: Record<ActorId, InhabitantBody> = { awa: CAST.get('awa')!.body, tor: CAST.get('tor')!.body };
 
+/** Au fond du panier, sous son bord, depuis la poignée. Les deux mesures sont en mètres. */
+const BASKET_EMBER = { place: [0.02, -0.22, 0] as const, width: 0.24 };
 const WALK_CLIPS = ['Walking_Woman', 'Walking', 'Casual_Walk'];
 
 export type StageActor = {
@@ -85,6 +88,15 @@ function clipOf(actor: StageActor, { clip, walking }: ActorGesture): string {
   const known = actor.clips.includes(clip);
   if (walking) return known && isStrideClip(clip) ? clip : actor.walkClip;
   return known ? clip : actor.idleClip;
+}
+
+/** La braise du panier porté : dans l’intro, c’est là que voyage le tison. */
+export function carriedEmber(world: World, actor: StageActor): EmberSpot | null {
+  const basket = actor.carry === 'basket' ? world.getComponent(actor.entity, InhabitantIkComponent)?.tools.basket : undefined;
+  if (basket === undefined) return null;
+  refreshLimb(world, actor.entity);
+  const [x, y, z] = vec3.transformMat4(vec3.create(), BASKET_EMBER.place, world.getComponent(basket, TransformComponent)!.worldTransform);
+  return { at: [x, y, z], width: BASKET_EMBER.width };
 }
 
 function showCarry(world: World, actor: StageActor, carry: Carry): void {

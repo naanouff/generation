@@ -42,7 +42,7 @@ Trois panneaux servent à composer : « Ressources » pour choisir un modèle, l
 
 Un décor sert à plusieurs plans : un changement se voit dans tous. Pour un seul plan, régler « Visible dans ». Dans la Combe, on ajoute des modèles, mais les arbres, les pierres et les bêtes de la vallée ne se modifient pas.
 
-**Ce qui ne se choisit pas dans la vue.** Le sol peint, l’herbe, le torrent, la fumée, les lueurs de braise et les arbres lointains font partie du décor et se règlent dans son fichier. Une braise suit son modèle : déplacer le panier du tison déplace sa lumière.
+**Ce qui ne se choisit pas dans la vue.** Le sol peint, l’herbe, le torrent, la fumée, les lueurs de braise et les arbres lointains font partie du décor et se règlent dans son fichier. Une braise suit son modèle : déplacer le panier du tison déplace sa lumière. Un panier porté en main a aussi sa braise.
 
 **Ajouter ses propres modèles.** « Importer », ou déposer un `.glb` sur le panneau Ressources. Le studio le copie dans `public/models/`, avec un nom en minuscules, chiffres et tirets, et n’écrase jamais un fichier. Le modèle apparaît sous « Autres ». Il doit être fait comme les modèles `r8` : un seul maillage et une texture de couleur.
 
@@ -53,7 +53,8 @@ Le panneau est un onglet à côté de l’inspecteur. Il règle l’image du pla
 - **Composition** : un guide sur la vue (tiers, nombre d’or, diagonales, centre, marges), le format avec ses bandes noires (16:9, 1,85, 2,39), et le cadrage d’un acteur.
 - **Cadrer un acteur** : choisir Awa ou Tor, sa place dans l’image, puis la valeur de plan, du gros plan à l’ensemble. Le studio pose une clé de caméra à la tête de lecture. L’axe et la focale ne changent pas : la caméra avance, recule ou glisse de côté.
 - **Profondeur** : l’ouverture dose le flou. Le point net vient des clés de caméra, ou suit Awa ou Tor. « Viser dans la vue » le règle d’un clic. Sur une clé, il ne change qu’elle ; entre deux clés, il change tout le plan.
-- **Lumière et couleur** : exposition, contraste, température, teinte, saturation, couleur des ombres et des lumières. Six ambiances servent de point de départ. Elles ne touchent ni à la profondeur, ni au format.
+- **Lumière et couleur** : exposition, contraste, température, teinte, saturation, couleur des ombres et des lumières. Sept ambiances servent de point de départ. Elles ne touchent ni à la profondeur, ni au format.
+- **Tison** : la portée, en mètres, de sa lumière orange. Avec une saturation à -1, c’est la seule couleur de l’image : l’ambiance « Tison » règle les deux. La propagation, en secondes, rend la couleur à tout le plan : elle part de la braise et arrive au ciel à la fin du plan.
 - **Effets** : halo, vignettage, grain, aberration.
 
 « Brut » compare avec l’image sans réglages. « À tous les plans » donne l’image du plan à toute la séquence. Un geste sur un curseur s’annule en une fois.
@@ -184,7 +185,7 @@ Les décors sont faits de modèles existants. L’heure du ciel, la météo et l
 
 ## Limites
 
-Le détail est dans le [bilan du sprint](sprint-studio.md#bilan-du-2026-12-30). En bref : pas de trident sur les clés de caméra et d’acteur, les gouttes n’éclaboussent le sol que dans la Combe, le torrent n’a pas d’eau. L’image d’un plan ne varie pas pendant le plan. Viser un modèle touche sa boîte, pas sa forme exacte.
+Le détail est dans le [bilan du sprint](sprint-studio.md#bilan-du-2026-12-30). En bref : pas de trident sur les clés de caméra et d’acteur, les gouttes n’éclaboussent le sol que dans la Combe, le torrent n’a pas d’eau. L’image d’un plan ne varie pas pendant le plan, sauf la propagation du tison. Viser un modèle touche sa boîte, pas sa forme exacte.
 
 ### 7. Documentation
 

@@ -80,6 +80,8 @@ Tor, jeune homme adulte, cheveux bruns en bataille, courte barbe, tunique et bot
 
 **Parole :** dans la langue inventée, sous-titrée. Les phrases ci-dessous sont la traduction. Le lexique vient plus tard.
 
+**Couleur :** l’intro est en noir et blanc. Seuls le tison et la lumière qu’il donne sont en couleur. Au plan 10, sa lumière se propage depuis le panier et rend ses couleurs au monde, juste avant que le joueur prenne la main.
+
 **Contrainte :** les personnages restent vêtus à l’image. Le slip du départ n’est pas montré : au plan 9, on ne voit que les mains et les tuniques posées au sol.
 
 | Plan | Durée | Cadrage et caméra | En une phrase |
@@ -310,6 +312,7 @@ Au centre, deux mains posent le petit panier garni d’argile, d’où rougeoie 
 - **Déplacements :** Awa et Tor, debout près de leurs affaires, deviennent deux petites silhouettes au centre droit.
 - **Jeu :** ils regardent autour d’eux. Tor montre la rivière, Awa le bord du bois.
 - **Son et parole :** la musique du jeu monte et prend le relais.
+- **Couleur :** la lumière du tison part du panier, passe sur Awa et Tor, puis gagne la rivière, les bois et toute l’image.
 - **Transition :** aucune. Le joueur prend la main.
 - **Intention :** on passe de la cinématique au jeu au même endroit, sans rupture.
 

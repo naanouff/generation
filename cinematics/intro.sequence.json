@@ -14,6 +14,10 @@
       },
       "board": "/documentation/gdd/storyboard/intro-01.jpg",
       "note": "Le camp de la montagne. Grue descendante lente, des crêtes au camp. Une seule fumée.",
+      "look": {
+        "saturation": -1,
+        "ember": 1.2
+      },
       "camera": [
         {
           "t": 0,
@@ -115,8 +119,9 @@
       "look": {
         "exposure": -0.45,
         "contrast": 0.15,
-        "temperature": 0.15,
-        "vignette": 0.4
+        "vignette": 0.4,
+        "saturation": -1,
+        "ember": 1.2
       },
       "faces": {
         "awa": [
@@ -170,6 +175,10 @@
       },
       "board": "/documentation/gdd/storyboard/intro-03.jpg",
       "note": "Partir. Caméra basse, panoramique sur les huttes éteintes, retour sur Tor quand Awa sort.",
+      "look": {
+        "saturation": -1,
+        "ember": 1.2
+      },
       "camera": [
         {
           "t": 0,
@@ -317,6 +326,10 @@
       },
       "board": "/documentation/gdd/storyboard/intro-04.jpg",
       "note": "La descente. Travelling latéral, ils descendent de droite à gauche. Tor ouvre le chemin.",
+      "look": {
+        "saturation": -1,
+        "ember": 0.7
+      },
       "camera": [
         {
           "t": 0,
@@ -556,11 +569,11 @@
         ]
       },
       "look": {
-        "temperature": 0.35,
         "contrast": 0.1,
-        "highlights": "#96805f",
         "glow": 0.35,
-        "vignette": 0.25
+        "vignette": 0.25,
+        "saturation": -1,
+        "ember": 1.2
       },
       "faces": {
         "awa": [
@@ -671,6 +684,10 @@
       },
       "board": "/documentation/gdd/storyboard/intro-06.jpg",
       "note": "Les tuniques usées. Gros plan au ras du sol, caméra posée au bord du chemin. Les pieds passent.",
+      "look": {
+        "saturation": -1,
+        "ember": 0.7
+      },
       "camera": [
         {
           "t": 0,
@@ -743,6 +760,10 @@
       },
       "board": "/documentation/gdd/storyboard/intro-07.jpg",
       "note": "La Combe. Grue qui découvre la vallée derrière eux.",
+      "look": {
+        "saturation": -1,
+        "ember": 0.7
+      },
       "camera": [
         {
           "t": 0,
@@ -923,6 +944,10 @@
       },
       "board": "/documentation/gdd/storyboard/intro-08.jpg",
       "note": "On s’arrête ici. Plan moyen à deux.",
+      "look": {
+        "saturation": -1,
+        "ember": 0.7
+      },
       "camera": [
         {
           "t": 0,
@@ -1084,6 +1109,10 @@
       },
       "board": "/documentation/gdd/storyboard/intro-09.jpg",
       "note": "Ce qu’il leur reste. Les affaires posées au sol, sans les corps.",
+      "look": {
+        "saturation": -1,
+        "ember": 1.2
+      },
       "camera": [
         {
           "t": 0,
@@ -1118,6 +1147,11 @@
       },
       "board": "/documentation/gdd/storyboard/intro-10.jpg",
       "note": "La vue de gestion. Grue continue jusqu’à la vue du jeu, sans coupe.",
+      "look": {
+        "saturation": -1,
+        "ember": 1.2,
+        "spread": 8
+      },
       "camera": [
         {
           "t": 0,

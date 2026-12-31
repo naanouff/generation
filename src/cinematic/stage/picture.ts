@@ -1,9 +1,15 @@
 import type { Engine, FullscreenPassConfig, GraphPassConfig, RenderGraph } from '@naanouff/w3dts-core';
 import { NEUTRAL_LOOK, toneShift, type Look } from '../look';
+import type { EmberSpot } from './sceneryStage';
 
 /** L’image à rendre. En vue libre, seules la lumière et les couleurs s’appliquent : le reste gênerait le travail. */
-export type Picture = { look: Look; mode: 'shot' | 'free'; focus: number; /** Secondes : le grain bouge avec le plan. */ time: number };
+export type Picture = { look: Look; mode: 'shot' | 'free'; focus: number; /** Secondes : le grain bouge avec le plan. */ time: number; /** Rayon de la couleur retrouvée, en mètres. */ front: number };
 
+/** Deux braises au plus dans un décor : le foyer et le panier. */
+export const EMBERS = 2;
+
+/** La lueur d’une braise, en part de la largeur de ce qui la porte : elle couvre son halo. */
+const AIR_GLOW = 1;
 const FXAA = '07_FXAA';
 const GRADE = '08_CinematicGrade';
 /** Rayon du plus grand flou, en part de la hauteur de l’image. */
@@ -35,10 +41,11 @@ export function addPicturePasses(graph: RenderGraph): void {
   add({
     name: GRADE,
     type: 'fullscreen',
-    inputs: ['smoothLdr', 'glowColor'],
+    useFrameUniforms: true,
+    inputs: ['smoothLdr', 'sceneDepth', 'glowColor'],
     outputs: ['FINAL_OUTPUT'],
     shaderPath: '/shaders/post-processing/cinematic_grade.frag.wgsl',
-    uniforms: { grade: { type: 'struct', value: gradeParams(NEUTRAL_LOOK, 'free', 0) } },
+    uniforms: { grade: { type: 'struct', value: gradeParams(NEUTRAL_LOOK, 'free', 0) }, embers: { type: 'struct', value: emberParams([], NEUTRAL_LOOK, 0) } },
   });
 }
 
@@ -55,6 +62,20 @@ export function applyPicture(engine: Engine, { look, mode, focus, time }: Pictur
   }
   engine.togglePass('04g_DepthBlur', blurred);
   engine.togglePass('04h_DepthBlurApply', blurred);
+}
+
+/** Dit à l’étalonnage où sont les braises. À appeler une fois les corps en place : l’une est portée. */
+export function applyEmbers(engine: Engine, spots: readonly EmberSpot[], { look, front }: Picture): void {
+  engine.setPassUniform(GRADE, 'embers', emberParams(spots, look, front));
+}
+
+/** Dans l’ordre d’`EmberParams` : une place par braise, avec la portée de sa lueur dans l’air. Zéro : pas de braise. */
+export function emberParams(spots: readonly EmberSpot[], look: Look, front: number): number[] {
+  const places = Array.from({ length: EMBERS }, (_, index) => {
+    const spot = spots[index];
+    return spot ? [...spot.at, spot.width * AIR_GLOW] : [0, 0, 0, 0];
+  });
+  return [...places.flat(), look.ember, front, 0, 0];
 }
 
 /** Quatre `vec4`, dans l’ordre de `GradeParams`. */

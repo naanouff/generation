@@ -3142,6 +3142,15 @@ L’auteur voit des traces grises aux bords pixélisés sur les pentes. Il manqu
 - **Sapins.** Trois sapins en file derrière la plateforme, une pente de sapins à droite, le camp dégagé au milieu.
 - **Cadre.** La grue descend tout droit, avec un champ un peu plus large.
 
+## 2026-12-31 — L’intro en noir et blanc, sauf le tison
+
+En attendant les personnages détaillés, l’auteur fixe l’image de l’intro : tout est en noir et blanc, sauf le tison, qui est la couleur et la lumière. Au dernier plan, sa lumière se propage et colore tout l’écran.
+
+- **Une vraie lumière, pas un cache.** La couleur se mesure depuis la braise, dans le décor : elle prend sur les mains, le visage et le sol proches, à toutes les distances de caméra.
+- **Le panier porté luit.** Sans cela, les plans du voyage n’auraient aucune couleur. C’est encore le panier de cueillette, en attendant le geste à deux mains.
+- **Le plan 10 rend la couleur.** Un bord de lumière dorée part du panier et avance de plus en plus vite. L’image finit aux couleurs du jeu, sans coupe.
+- **Deux réglages au directeur photo :** la portée du tison et la durée de la propagation.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

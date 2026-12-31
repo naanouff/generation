@@ -21,6 +21,10 @@ const TONES: readonly [LookTone, string][] = [
   ['shadows', 'Ombres'],
   ['highlights', 'Lumières'],
 ];
+const TISON: readonly [LookAmount, string][] = [
+  ['ember', 'Portée (m)'],
+  ['spread', 'Propagation (s)'],
+];
 const EFFECTS: readonly [LookAmount, string][] = [
   ['glow', 'Halo'],
   ['vignette', 'Vignettage'],
@@ -166,6 +170,10 @@ export function PhotoPanel() {
         </div>
         {COLOUR.map(amount)}
         {TONES.map(tone)}
+      </Section>
+      <Section title="Tison">
+        {TISON.map(amount)}
+        <p className="studio-hint">Sans saturation, seule sa lumière garde sa couleur. La propagation rend la couleur à toute l’image, jusqu’à la fin du plan.</p>
       </Section>
       <Section title="Effets">{EFFECTS.map(amount)}</Section>
       <button type="button" className="studio-danger" disabled={!trimLook(look)} onClick={() => studio.commitLook({})}>

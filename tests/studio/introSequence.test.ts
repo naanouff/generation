@@ -52,6 +52,15 @@ describe('intro sequence', () => {
     }
   });
 
+  it('is black and white but for the tison, whose colour fills the last shot', () => {
+    const { shots } = intro();
+    for (const { id, look } of shots) {
+      expect(look, id).toMatchObject({ saturation: -1 });
+      expect(look!.ember, id).toBeGreaterThan(0);
+      expect((look!.spread ?? 0) > 0, id).toBe(id === 'intro-10');
+    }
+  });
+
   it('reads the same once saved again by the studio', () => {
     expect(parseSequence(JSON.parse(serializeSequence(intro())))).toEqual({ ok: true, sequence: intro() });
   });

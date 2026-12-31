@@ -1,4 +1,4 @@
-import { Debug, TransformComponent, type Engine, type ProjectLoadParams, type RenderGraph } from '@naanouff/w3dts-core';
+import { Debug, ENGINE_SYSTEMS, TransformComponent, type Engine, type ProjectLoadParams, type RenderGraph } from '@naanouff/w3dts-core';
 import { GizmoOverlayPass } from '@naanouff/w3dts-editor';
 import { quat, vec3, vec4 } from 'gl-matrix';
 import { setBareSoil, setGrassFreeSpots, takeDirtyGrassChunks } from '../../mocup/blockout/groundWear';
@@ -13,7 +13,7 @@ import { openColony } from '../../game/step';
 import { ambianceColony } from '../ambiance';
 import type { CameraPose, SequenceFrame } from '../evaluate';
 import { focusOnPoint, frameSubject, type Place, type ShotSize, type Subject } from '../framing';
-import { lookOf, NEUTRAL_LOOK } from '../look';
+import { colourFront, lookOf, NEUTRAL_LOOK } from '../look';
 import { movedBy, type PropPatch } from '../compose';
 import { boxEdges, hitBox, pickBox } from '../pickBox';
 import { ACTOR_IDS, type ActorId, type Sequence, type SetProp, type Shot, type Vec3 } from '../sequence';
@@ -23,12 +23,12 @@ import { GazeComponent, installGaze, type GazeAim } from '../../avatar/stage/gaz
 import { loadStageCharacters } from '../../avatar/stage/stageCharacters';
 import { showFaceShapes } from '../../mocup/blockout/avatarFace';
 import { wearOutfit } from '../../mocup/blockout/inhabitantOutfit';
-import { ACTOR_BODIES, createCastActor, driveStageActor, type StageActor } from './actors';
+import { ACTOR_BODIES, carriedEmber, createCastActor, driveStageActor, type StageActor } from './actors';
 import { wearCostume } from './costumes';
 import { MoveGizmo, type GizmoListener } from './moveGizmo';
-import { addPicturePasses, applyPicture, type Picture } from './picture';
+import { addPicturePasses, applyEmbers, applyPicture, type Picture } from './picture';
 import { PropStage } from './propStage';
-import { SceneryStage } from './sceneryStage';
+import { SceneryStage, type EmberSpot } from './sceneryStage';
 import { applyShotCamera, drawShotGuides, freeStudioCamera, readFreeCamera } from './shotCamera';
 
 export type CameraMode = 'shot' | 'free';
@@ -75,7 +75,9 @@ export class CinematicProject extends ValleyProject {
   private readonly actors = new Map<ActorId, StageActor>();
   private readonly baseColony = openColony(1);
   private ambianceKey = '';
-  private picture: Picture = { look: NEUTRAL_LOOK, mode: 'free', focus: 1, time: 0 };
+  private picture: Picture = { look: NEUTRAL_LOOK, mode: 'free', focus: 1, time: 0, front: 0 };
+  /** Les braises des modèles posés dans le décor du plan. */
+  private hotSpots: readonly EmberSpot[] = [];
 
   protected override async initializeScene(params: ProjectLoadParams): Promise<void> {
     await super.initializeScene(params);
@@ -106,6 +108,10 @@ export class CinematicProject extends ValleyProject {
       this.actors.set(id, createCastActor(scene.world, entity, id));
     }
     installGaze(this.stageEngine.scheduler);
+    this.stageEngine.scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
+      animation(world, deltaTime, totalTime);
+      this.lightEmbers();
+    });
   }
 
   /** Le trident se dessine par-dessus l’image finie. */
@@ -123,6 +129,16 @@ export class CinematicProject extends ValleyProject {
   public override update(deltaTime: number, totalTime: number): void {
     super.update(deltaTime, totalTime);
     if (this.stageEngine) applyPicture(this.stageEngine, this.picture);
+  }
+
+  /** Après les gestes : la braise portée suit la main sans retard, même à la première image d’un plan. */
+  private lightEmbers(): void {
+    if (!this.stageEngine || !this.scenery || !this.scene) return;
+    const { world } = this.scene;
+    const carried = [...this.actors.values()].flatMap((actor) => carriedEmber(world, actor) ?? []);
+    const spots = [...carried, ...this.hotSpots];
+    this.scenery.glow(spots);
+    applyEmbers(this.stageEngine, spots, this.picture);
   }
 
   public followGizmo(listener: GizmoListener): void {
@@ -155,7 +171,7 @@ export class CinematicProject extends ValleyProject {
     void this.props?.sync(options.sets, frame.shot, options.hidden);
     this.scenery?.show(frame.shot.set);
     const placed = setProps(options.sets, frame.shot.set);
-    this.scenery?.glow(frame.shot.set, this.props?.boxes(frame.shot.set) ?? [], (id) => placed.find((prop) => prop.id === id)?.model);
+    this.hotSpots = this.scenery?.hotSpots(frame.shot.set, this.props?.boxes(frame.shot.set) ?? [], (id) => placed.find((prop) => prop.id === id)?.model) ?? [];
     if (options.outlined) this.outline(frame.shot.set, options.outlined, OUTLINE_COLOR);
     if (options.hovered && options.hovered !== options.outlined) this.outline(frame.shot.set, options.hovered, HOVER_COLOR);
     const handled = options.outlined && options.gizmo ? this.props?.entityOf(frame.shot.set, options.outlined) : null;
@@ -169,11 +185,13 @@ export class CinematicProject extends ValleyProject {
       this.playFace(frame, id, options.playingHeads);
     }
     const camera = frame.camera && { ...frame.camera, focus: this.focusOf(frame, frame.camera) };
+    const look = options.raw ? NEUTRAL_LOOK : lookOf(frame.shot);
     this.picture = {
-      look: options.raw ? NEUTRAL_LOOK : lookOf(frame.shot),
+      look,
       mode: options.mode,
       focus: camera?.focus ?? 1,
       time: frame.local,
+      front: colourFront(look, frame.local, frame.shot.duration),
     };
     if (options.mode === 'free') drawShotGuides(frame.shot.camera, frame.shot.duration, camera, options.aspect);
   }

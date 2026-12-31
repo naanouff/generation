@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { setFocus, setShotLook, shareLook } from '../../src/cinematic/edit';
 import { focusOnPoint, frameSubject } from '../../src/cinematic/framing';
-import { LOOK_PRESETS, lookOf, NEUTRAL_LOOK, presetLook, toneShift } from '../../src/cinematic/look';
+import { colourFront, LOOK_PRESETS, lookOf, NEUTRAL_LOOK, presetLook, toneShift } from '../../src/cinematic/look';
 import { parseSequence, serializeSequence } from '../../src/cinematic/sequence';
-import { gradeParams } from '../../src/cinematic/stage/picture';
+import { emberParams, gradeParams } from '../../src/cinematic/stage/picture';
 import { sequenceFixture } from './sequenceFixture';
 
 describe('look of a shot', () => {
@@ -48,6 +48,22 @@ describe('look of a shot', () => {
     const look = { ...NEUTRAL_LOOK, contrast: 0.3, vignette: 1, grain: 1, aberration: 1, bars: '2.39' as const };
     expect(gradeParams(look, 'shot', 1)).toEqual([0.3, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 2.39, 24]);
     expect(gradeParams(look, 'free', 1)).toEqual([0.3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24]);
+  });
+});
+
+describe('colour of the tison', () => {
+  const look = { ...NEUTRAL_LOOK, saturation: -1, ember: 1.2, spread: 6 };
+
+  it('stays around the ember until it spreads, then ends past the sky', () => {
+    expect(colourFront({ ...look, spread: 0 }, 8, 8)).toBe(0);
+    expect(colourFront(look, 1.9, 8)).toBe(0);
+    expect(colourFront(look, 4, 8)).toBeGreaterThan(colourFront(look, 3, 8));
+    // Le ciel est à 400 m au plus dans le shader, et le bord du front fait 30 % de son rayon.
+    expect(colourFront(look, 8, 8) * 0.7).toBeGreaterThan(400);
+  });
+
+  it('tells the shader which embers are there', () => {
+    expect(emberParams([{ at: [1, 2, 3], width: 0.4 }], look, 5)).toEqual([1, 2, 3, 0.4, 0, 0, 0, 0, 1.2, 5, 0, 0]);
   });
 });
 
