@@ -223,6 +223,33 @@ export function smoothstep(low: number, high: number, value: number): number {
   return t * t * (3 - 2 * t);
 }
 
+type Knot = readonly [x: number, value: number];
+
+/** Une courbe souple qui passe par des points rangés selon x, et file droit au-delà. */
+export function curve(knots: readonly Knot[]): (x: number) => number {
+  const slope = (index: number): number => {
+    const [before, after] = [knots[Math.max(0, index - 1)]!, knots[Math.min(knots.length - 1, index + 1)]!];
+    return (after[1] - before[1]) / (after[0] - before[0]);
+  };
+  return (x) => {
+    const last = knots.length - 1;
+    if (x <= knots[0]![0]) return knots[0]![1] + slope(0) * (x - knots[0]![0]);
+    if (x >= knots[last]![0]) return knots[last]![1] + slope(last) * (x - knots[last]![0]);
+    const index = knots.findIndex(([at]) => at > x) - 1;
+    const [[x0, y0], [x1, y1]] = [knots[index]!, knots[index + 1]!];
+    const span = x1 - x0;
+    const u = (x - x0) / span;
+    const [u2, u3] = [u * u, u * u * u];
+    return (2 * u3 - 3 * u2 + 1) * y0 + (u3 - 2 * u2 + u) * span * slope(index) + (3 * u2 - 2 * u3) * y1 + (u3 - u2) * span * slope(index + 1);
+  };
+}
+
+/** La distance à une courbe qui suit x, mesurée en travers et signée : positive vers les z croissants. */
+export function across(axis: (x: number) => number, x: number, z: number): number {
+  const slope = axis(x + 0.25) - axis(x - 0.25);
+  return (z - axis(x)) / Math.hypot(1, slope * 2);
+}
+
 /** Un bruit doux entre 0 et 1, de maille 1. */
 export function noise(x: number, z: number): number {
   const [ix, iz] = [Math.floor(x), Math.floor(z)];

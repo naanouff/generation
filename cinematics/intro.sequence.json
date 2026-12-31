@@ -1087,14 +1087,14 @@
     {
       "id": "intro-07",
       "duration": 10,
-      "set": "combe",
+      "set": "overlook",
       "ambiance": {
-        "hour": 17,
+        "hour": 16.5,
         "weather": "clear",
         "season": "summer"
       },
       "board": "/documentation/gdd/storyboard/intro-07.jpg",
-      "note": "La Combe. Grue qui découvre la vallée derrière eux.",
+      "note": "La Combe. Awa et Tor sortent sur une crête et s’arrêtent net : une grande plaine habitable s’ouvre en contrebas. La grue monte derrière eux.",
       "look": {
         "saturation": -1,
         "ember": 0.7
@@ -1103,33 +1103,49 @@
         {
           "t": 0,
           "eye": [
-            15.2,
-            5.1,
-            28.3
+            0.5,
+            19.9,
+            5.6
           ],
           "target": [
-            4,
-            3.6,
-            11
+            -0.4,
+            19.5,
+            -10
           ],
           "fov": 45,
-          "focus": 6,
+          "focus": 5,
           "ease": "smooth"
         },
         {
-          "t": 10,
+          "t": 2.4,
           "eye": [
-            17.5,
-            14,
-            33
+            0.5,
+            19.9,
+            5.6
           ],
           "target": [
-            0,
-            2,
-            -2
+            -0.4,
+            19.2,
+            -10
           ],
           "fov": 45,
-          "focus": 30,
+          "focus": 7,
+          "ease": "smooth"
+        },
+        {
+          "t": 8.5,
+          "eye": [
+            0.6,
+            22.7,
+            7.2
+          ],
+          "target": [
+            -1.6,
+            12.4,
+            -22
+          ],
+          "fov": 45,
+          "focus": 40,
           "ease": "linear"
         }
       ],
@@ -1137,18 +1153,45 @@
         "awa": [
           {
             "t": 0,
-            "x": 13.9,
-            "z": 26.4,
-            "yaw": -2.55,
+            "x": -0.85,
+            "z": 3.1,
+            "yaw": 3.14,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "basket",
             "ease": "linear"
           },
           {
-            "t": 3,
-            "x": 12,
-            "z": 23.5,
-            "yaw": -2.55,
+            "t": 2.7,
+            "x": -0.8,
+            "z": 0.1,
+            "yaw": 3.14,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 4.6,
+            "x": -0.8,
+            "z": 0.1,
+            "yaw": 3.14,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 5.4,
+            "x": -0.75,
+            "z": -0.45,
+            "yaw": 3.14,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 6.6,
+            "x": -0.74,
+            "z": -0.45,
+            "yaw": 2.45,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "basket",
             "ease": "linear"
@@ -1157,19 +1200,28 @@
         "tor": [
           {
             "t": 0,
-            "x": 14.7,
-            "z": 25.3,
-            "yaw": -2.55,
+            "x": 0.75,
+            "z": 2.7,
+            "yaw": 3.14,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "axe",
             "ease": "linear"
           },
           {
-            "t": 2.6,
-            "x": 13.1,
-            "z": 22.7,
-            "yaw": -2.55,
+            "t": 2.3,
+            "x": 0.8,
+            "z": 0.1,
+            "yaw": 3.14,
             "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe",
+            "ease": "linear"
+          },
+          {
+            "t": 5.6,
+            "x": 0.8,
+            "z": 0.1,
+            "yaw": 3.14,
+            "clip": "Pointing_Ahead",
             "carry": "axe",
             "ease": "linear"
           }
@@ -1185,40 +1237,35 @@
             "fade": 0.5
           },
           {
-            "t": 3.1,
+            "t": 2.6,
             "expression": "surprised",
-            "strength": 0.6,
+            "strength": 0.7,
             "gaze": "point",
             "point": [
-              0,
-              3,
-              0
+              -25,
+              1,
+              -66
             ],
             "fade": 0.6
           },
           {
-            "t": 5.6,
+            "t": 6.4,
             "expression": "attentive",
             "strength": 0.8,
             "gaze": "point",
             "point": [
-              12,
-              5,
-              -20
+              44,
+              8,
+              -106
             ],
-            "fade": 1.4
+            "fade": 1.2
           },
           {
-            "t": 8.4,
+            "t": 8.6,
             "expression": "relieved",
-            "strength": 0.6,
-            "gaze": "point",
-            "point": [
-              -18,
-              3,
-              6
-            ],
-            "fade": 1.4
+            "strength": 0.7,
+            "gaze": "partner",
+            "fade": 0.8
           }
         ],
         "tor": [
@@ -1230,40 +1277,40 @@
             "fade": 0.5
           },
           {
-            "t": 2.5,
+            "t": 2.2,
             "expression": "surprised",
             "strength": 0.6,
             "gaze": "point",
             "point": [
-              0,
-              3,
-              0
+              -25,
+              1,
+              -66
             ],
             "fade": 0.5
           },
           {
-            "t": 5,
+            "t": 4.2,
             "expression": "attentive",
             "strength": 0.8,
             "gaze": "point",
             "point": [
-              -18,
-              3,
-              6
+              44,
+              8,
+              -106
             ],
-            "fade": 1.4
+            "fade": 1.2
           },
           {
-            "t": 8,
+            "t": 5.6,
             "expression": "relieved",
             "strength": 0.4,
             "gaze": "point",
             "point": [
-              12,
-              5,
-              -20
+              -60,
+              8,
+              -110
             ],
-            "fade": 1.4
+            "fade": 1
           }
         ]
       }
@@ -1617,276 +1664,6 @@
   ],
   "sets": {
     "combe": [
-      {
-        "id": "arbre-7-1",
-        "model": "r8-v8-sapin",
-        "x": 15.4,
-        "z": 19.6,
-        "yaw": 0,
-        "height": 2.6,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-2",
-        "model": "r8-v8-sapin",
-        "x": 17,
-        "z": 20.6,
-        "yaw": 1.7,
-        "height": 3.6,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-3",
-        "model": "r8-r1-gros-bloc",
-        "x": 14.9,
-        "z": 20.9,
-        "yaw": 3.4,
-        "height": 0.6,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-4",
-        "model": "r8-v2-buisson",
-        "x": 16.2,
-        "z": 22.4,
-        "yaw": 5.1,
-        "height": 0.8,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-5",
-        "model": "r8-v8-sapin",
-        "x": 9.7,
-        "z": 24.7,
-        "yaw": 0.52,
-        "height": 1.7,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-6",
-        "model": "r8-v8-sapin",
-        "x": 8.4,
-        "z": 24,
-        "yaw": 2.22,
-        "height": 2.2,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-7",
-        "model": "r8-v2-buisson",
-        "x": 9.9,
-        "z": 25.8,
-        "yaw": 3.92,
-        "height": 0.7,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-8",
-        "model": "r8-r1-gros-bloc",
-        "x": 11.2,
-        "z": 24.3,
-        "yaw": 5.62,
-        "height": 0.45,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-9",
-        "model": "r8-v1-arbre",
-        "x": -17,
-        "z": 18,
-        "yaw": 1.04,
-        "height": 5.5,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-10",
-        "model": "r8-v1-arbre",
-        "x": -19,
-        "z": 12,
-        "yaw": 2.74,
-        "height": 6,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-11",
-        "model": "r8-v1-arbre",
-        "x": -16.5,
-        "z": 6,
-        "yaw": 4.44,
-        "height": 5.2,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-12",
-        "model": "r8-v1-arbre",
-        "x": -20,
-        "z": 3,
-        "yaw": 6.14,
-        "height": 6,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-13",
-        "model": "r8-v1-arbre",
-        "x": -17.5,
-        "z": -3,
-        "yaw": 1.56,
-        "height": 5.5,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-14",
-        "model": "r8-v1-arbre",
-        "x": -22,
-        "z": -8,
-        "yaw": 3.26,
-        "height": 6,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-15",
-        "model": "r8-v1-arbre",
-        "x": -18,
-        "z": -12,
-        "yaw": 4.96,
-        "height": 5.6,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-16",
-        "model": "r8-v1-arbre",
-        "x": -20,
-        "z": -18,
-        "yaw": 0.38,
-        "height": 6,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-17",
-        "model": "r8-v1-arbre",
-        "x": -17.5,
-        "z": -23,
-        "yaw": 2.08,
-        "height": 5.4,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-18",
-        "model": "r8-v1-arbre",
-        "x": -23,
-        "z": -27,
-        "yaw": 3.78,
-        "height": 6,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-19",
-        "model": "r8-v1-arbre",
-        "x": -18,
-        "z": -32,
-        "yaw": 5.48,
-        "height": 5.8,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-20",
-        "model": "r8-v1-arbre",
-        "x": -26,
-        "z": 10,
-        "yaw": 0.9,
-        "height": 6,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-21",
-        "model": "r8-v1-arbre",
-        "x": -25,
-        "z": 0,
-        "yaw": 2.6,
-        "height": 6,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-22",
-        "model": "r8-v1-arbre",
-        "x": -27,
-        "z": -14,
-        "yaw": 4.3,
-        "height": 6,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-23",
-        "model": "r8-v1-arbre",
-        "x": -4,
-        "z": -33,
-        "yaw": 6,
-        "height": 5.4,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-24",
-        "model": "r8-v1-arbre",
-        "x": 2,
-        "z": -35,
-        "yaw": 1.42,
-        "height": 5.6,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-25",
-        "model": "r8-v1-arbre",
-        "x": 9,
-        "z": -34,
-        "yaw": 3.12,
-        "height": 5.2,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-26",
-        "model": "r8-v1-arbre",
-        "x": -21,
-        "z": 22,
-        "yaw": 4.82,
-        "height": 5.6,
-        "lift": 0,
-        "shot": "intro-07"
-      },
-      {
-        "id": "arbre-7-27",
-        "model": "r8-v1-arbre",
-        "x": -15,
-        "z": 28,
-        "yaw": 0.24,
-        "height": 5.4,
-        "lift": 0,
-        "shot": "intro-07"
-      },
       {
         "id": "rive-8-1",
         "model": "r8-v1-arbre",

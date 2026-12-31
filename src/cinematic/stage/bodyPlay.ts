@@ -49,6 +49,8 @@ const AT_KNEES: Reach = { up: -0.25, ahead: 0.32, fingers: [0.15, 0.95] };
 const BREATH_SECONDS = 3;
 /** Une pierre glisse : le corps part de côté, puis se rattrape. En secondes, et en radians. */
 const SLIP = { sudden: 0.22, recover: 1.1, roll: 0.24, lean: 0.16 };
+/** Un bras montre le lointain, un peu sous l’horizon : la part du bras tendu, et vers où, dans le repère du corps. */
+const POINT = { rise: 0.8, reach: 0.97, toward: [0.72, -0.02, 0.7] as Point };
 /** Une main qui se tend, puis soutient. `far` et `near` : en longueurs de bras, où elle attend et où elle tient. */
 const HELP = { rise: 0.7, offered: 0.86, near: 1.02, far: 1.45, lean: 0.13 };
 
@@ -151,6 +153,20 @@ export function lendHand(world: World, entity: number, partner: number, side: Si
   const turn = quat.conjugate(quat.create(), rotationOf(world, entity));
   const [x, , z] = vec3.transformQuat(vec3.create(), toward, turn);
   holdHand(world, entity, side, { wrist, fingers: [x, 0.12, z], palm: [0, 1, 0] }, share);
+}
+
+/** Montre du doigt ce qu’il a devant lui. */
+export function pointAhead(world: World, entity: number, side: Side, time: number, weight: number): void {
+  const ik = world.getComponent(entity, InhabitantIkComponent);
+  const share = weight * smooth(time / POINT.rise);
+  if (!ik || share <= 0) return;
+  refreshLimb(world, entity);
+  const [arm, foreArm, hand] = armOf(ik, side).map((bone) => pointOf(world, bone)) as [Point, Point, Point];
+  const [x, y, z] = inBody(world, entity, arm);
+  const unit = vec3.distance(inBody(world, entity, arm), inBody(world, entity, foreArm)) + vec3.distance(inBody(world, entity, foreArm), inBody(world, entity, hand));
+  const [aside, up, ahead] = vec3.normalize(vec3.create(), [side * POINT.toward[0], POINT.toward[1], POINT.toward[2]]);
+  const far = unit * POINT.reach;
+  holdHand(world, entity, side, { wrist: [x + aside * far, y + up * far, z + ahead * far], fingers: [aside, up, ahead], palm: [0, -1, 0] }, share);
 }
 
 /** Les deux mains sous les flancs du panier. Rend où le poser : son fond, dans le monde. `rest` : où il repose déjà, dans le repère du corps. */

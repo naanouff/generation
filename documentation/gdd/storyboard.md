@@ -238,10 +238,10 @@ Herbes sèches au bord du chemin, poussière soulevée par les pas. Une flèche 
 
 ![intro-07](storyboard/intro-07.jpg)
 
-- **Cadrage :** plan d’ensemble très large, avec Awa et Tor de dos en amorce, petits au premier plan. La vallée remplit le cadre.
+- **Cadrage :** plan d’ensemble très large, depuis une crête. Awa et Tor sont de dos au premier plan, au bord du vide. En contrebas, une grande plaine habitable remplit le cadre : la rivière, le gué, la source, la forêt.
 - **Caméra :** grue montante. Elle part derrière eux, à hauteur de tête, puis s’élève au-dessus d’eux et révèle toute la vallée. C’est le plan le plus ample de l’intro.
 - **Déplacements :** ils sortent de la forêt et s’arrêtent net au bord de la crête.
-- **Jeu :** Tor s’arrête le premier et tend le bras devant Awa, par réflexe. Ils regardent longtemps. Awa fait un pas de plus que lui.
+- **Jeu :** Tor s’arrête le premier. Ils regardent longtemps. Awa fait un pas de plus que lui, puis Tor lui montre la plaine du bras.
 - **Son et parole :** la forêt se tait, vent doux. Première note de musique.
 - **Transition :** coupe vers la berge.
 - **Intention :** après la montagne, la vallée doit sembler accueillante. Ils la trouvent par hasard.

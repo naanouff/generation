@@ -3432,6 +3432,16 @@ L’auteur veut des plantes plus variées au bord de la route, et des cailloux e
 
 L’auteur valide la sonorité de la langue de la montagne. La suite est l’essai de voix : la [feuille d’enregistrement](essai-voix.md) est prête.
 
+## 2026-12-31 — Plan 7 : la plaine vue d’en haut
+
+L’auteur précise l’idée du plan : Awa et Tor découvrent une plaine habitable depuis un point de vue en hauteur.
+
+- **Avant.** Le plan était filmé dans la vallée du jeu, qui est plate. Awa et Tor étaient debout dans le pré, au niveau de la rivière, et sortaient du cadre à la fin.
+- **Décor.** Le plan a son propre décor, `overlook` : une crête, 18 m au-dessus d’une grande plaine. Il reprend le croquis : la rivière et le gué, la source qui tombe des rochers à droite, la forêt sur l’autre rive, une colline au fond. Le pré, de ce côté de l’eau, reste ouvert : c’est là qu’on peut vivre.
+- **Caméra.** Elle part derrière eux, à hauteur de tête. La crête cache encore le pied de la pente. Puis la grue monte et la plaine s’ouvre. Awa et Tor restent dans le cadre jusqu’au bout.
+- **Jeu.** Tor s’arrête le premier. Awa fait un pas de plus. Tor montre la plaine du bras gauche : c’est un nouveau geste du studio, `Pointing_Ahead`. Awa se tourne vers lui, et l’on voit le tison.
+- **Limite.** Ce décor ressemble à la vallée du jeu, mais ce n’est pas elle. Les plans 8 à 10 gardent la vraie vallée.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

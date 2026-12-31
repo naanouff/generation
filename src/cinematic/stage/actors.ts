@@ -15,7 +15,7 @@ import type { InhabitantBody } from '../../mocup/layout';
 import type { ActorGesture, ActorPose } from '../evaluate';
 import type { ActorId, Carry } from '../sequence';
 import { MODELS } from '../sets/kit';
-import { BASKET, carryBasket, closeHand, lendHand, loadOnBack, loseBalance, sitInTheCold } from './bodyPlay';
+import { BASKET, carryBasket, closeHand, lendHand, loadOnBack, loseBalance, pointAhead, sitInTheCold } from './bodyPlay';
 import { blowOnEmber, feedEmber } from './emberPlay';
 import type { StageContext } from './propStage';
 import type { EmberSpot } from './sceneryStage';
@@ -32,7 +32,7 @@ const FAGGOT_HEIGHT = 0.24;
 const TWIGS_HEIGHT = 0.19;
 const TWIG_SCALE = 0.2;
 /** Les gestes que le studio joue lui-même, par-dessus un geste filmé presque immobile. */
-const PLAYED = { Sitting_Cold: 'Sitting_Idle', Losing_Balance: MALE_IDLE_CLIP, Lending_Hand: MALE_IDLE_CLIP, Blowing_Ember: 'Kneeling', Feeding_Ember: 'Kneeling' } as const;
+const PLAYED = { Sitting_Cold: 'Sitting_Idle', Losing_Balance: MALE_IDLE_CLIP, Lending_Hand: MALE_IDLE_CLIP, Blowing_Ember: 'Kneeling', Feeding_Ember: 'Kneeling', Pointing_Ahead: MALE_IDLE_CLIP } as const;
 type Played = keyof typeof PLAYED;
 const WALK_CLIPS = ['Walking_Woman', 'Walking', 'Casual_Walk'];
 
@@ -156,6 +156,8 @@ export function playBody(world: World, actor: StageActor): void {
   for (const { play, time, weight } of actor.playing) {
     if (play === 'Sitting_Cold') sitInTheCold(world, actor.entity, time, weight);
     if (play === 'Losing_Balance') loseBalance(world, actor.entity, time, weight);
+    // La hache occupe la main droite.
+    if (play === 'Pointing_Ahead') pointAhead(world, actor.entity, 1, time, weight);
     if (play === 'Blowing_Ember') lap = blowOnEmber(world, actor.entity, time, weight);
   }
   if (holdsAxe(actor.carry)) closeHand(world, actor.entity, -1);

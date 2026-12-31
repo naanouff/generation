@@ -84,6 +84,7 @@ Le geste d’un acteur se choisit à l’inspecteur, clé par clé. Sept choses 
 - **`Sitting_Cold`** : assis dans le froid. L’acteur souffle dans ses mains, les frotte, les pose sur ses genoux, puis frissonne des épaules. La boucle dure neuf secondes. Dans `Sitting_Idle`, le même geste sans ce jeu, le corps est presque immobile.
 - **`Losing_Balance`** : le pied glisse. Le corps part, puis se rattrape. Avec le panier, les deux mains ne le lâchent pas.
 - **`Lending_Hand`** : l’acteur tend la main gauche vers l’autre. Dès que l’autre est à portée, il lui soutient l’avant-bras.
+- **`Pointing_Ahead`** : le bras gauche montre le lointain, devant et de côté. La main droite reste libre pour la hache.
 - **`Blowing_Ember`** : à genoux, penché sur le panier posé sur les cuisses. Trois souffles, puis un soupir. À jouer avec le panier.
 - **`Feeding_Ember`** : un genou à terre, un fagot de brindilles dans la main gauche. La droite les donne une à une à la braise que porte l’autre.
 
@@ -199,7 +200,8 @@ Un décor est un fichier de `src/cinematic/sets/` : relief, couleur du sol en ch
 | `torrent-slope` : la pente du torrent à la fonte des neiges | 4 |
 | `forest-dusk` : la halte en forêt, le soir | 5 |
 | `path` : le chemin | 6 |
-| `combe` : la vallée existante, entourée de bois et d’une colline | 7 à 10 |
+| `overlook` : la crête au-dessus de la Combe, et la plaine en contrebas | 7 |
+| `combe` : la vallée existante, entourée de bois et d’une colline | 8 à 10 |
 
 La forêt du soir a son propre soleil, bas et orangé, face à la caméra. Dans la Combe, un plan peut retirer l’herbe à un endroit et y mettre la terre à nu : la grève du plan 8. Le jeu ne voit rien de tout cela.
 
