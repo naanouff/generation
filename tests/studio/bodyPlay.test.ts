@@ -1,0 +1,95 @@
+import { SceneNode, TransformComponent, World } from '@naanouff/w3dts-core';
+import { mat4, quat, vec3 } from 'gl-matrix';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { BASKET, carryBasket, COLD_LOOP, coldPlay, sitInTheCold } from '../../src/cinematic/stage/bodyPlay';
+import { InhabitantIkComponent, refreshLimb } from '../../src/mocup/blockout/inhabitantIk';
+import type { ToolName } from '../../src/mocup/blockout/toolModels';
+
+type Point = [number, number, number];
+
+/** Un dos, deux épaules et deux bras de 60 cm le long du corps. */
+function person(yaw = 0) {
+  const world = new World();
+  const bone = (parent: SceneNode | null, position: Point, turn: Point = [0, 0, 0]) => {
+    const node = new SceneNode('bone', world);
+    parent?.add(node);
+    const transform = world.getComponent(node.entityId, TransformComponent)!;
+    vec3.copy(transform.position, position);
+    quat.fromEuler(transform.rotation, ...turn);
+    transform.updateLocalTransform();
+    return node;
+  };
+  const root = bone(null, [2, 0, -3], [0, (yaw * 180) / Math.PI, 0]);
+  const chest = bone(bone(root, [0, 1.1, 0]), [0, 0.15, 0]);
+  const arm = (side: number) => {
+    const upper = bone(bone(chest, [side * 0.05, 0.15, 0]), [side * 0.13, 0, 0], [170, 0, side * -8]);
+    const fore = bone(upper, [0, 0.3, 0], [15, 0, 0]);
+    return [upper, fore, bone(fore, [0, 0.3, 0])].map((node) => node.entityId) as Point;
+  };
+  const [left, right] = [arm(1), arm(-1)];
+  world.addComponent(root.entityId, new InhabitantIkComponent(...left, ...right, {} as Record<ToolName, number>, null));
+  refreshLimb(world, root.entityId);
+  const inBody = (point: vec3 | Point): Point => {
+    const back = mat4.invert(mat4.create(), world.getComponent(root.entityId, TransformComponent)!.worldTransform)!;
+    return [...vec3.transformMat4(vec3.create(), point, back)] as Point;
+  };
+  const at = (entity: number): Point => inBody(mat4.getTranslation(vec3.create(), world.getComponent(entity, TransformComponent)!.worldTransform));
+  return { world, body: root.entityId, left, right, at, inBody };
+}
+
+/** Où sont les deux poignets, assis dans le froid à cet instant. */
+function wrists(time: number, weight = 1): [Point, Point] {
+  const { world, body, left, right, at } = person();
+  sitInTheCold(world, body, time, weight);
+  return [at(left[2]), at(right[2])];
+}
+
+describe('what a body does on top of its gesture', () => {
+  beforeAll(() => {
+    vi.stubGlobal('GPUBufferUsage', { UNIFORM: 1, COPY_DST: 2 });
+  });
+
+  it('holds the ember basket with both hands, whatever the way the body faces', () => {
+    for (const yaw of [0, 1.3, -2.4]) {
+      const { world, body, left, right, at, inBody } = person(yaw);
+      const [x, y, z] = inBody(carryBasket(world, body)!);
+      expect(x).toBeCloseTo(0, 4);
+      expect(z).toBeGreaterThan(0.2);
+      const [one, other] = [at(left[2]), at(right[2])];
+      expect(one[0]).toBeCloseTo(-other[0], 3);
+      for (const wrist of [one, other]) {
+        expect(Math.abs(wrist[0])).toBeLessThan(BASKET.width / 2 + 0.02);
+        expect(Math.abs(wrist[1] - y)).toBeLessThan(0.1);
+        expect(Math.abs(wrist[2] - z)).toBeLessThan(0.1);
+      }
+    }
+  });
+
+  it('rubs the hands together in front of the chest, then lets them go back', () => {
+    const [left, right] = wrists(2);
+    expect(vec3.distance(left, right)).toBeLessThan(0.18);
+    expect(left[2]).toBeGreaterThan(0.2);
+    const played = person();
+    expect(vec3.distance(wrists(7)[0], played.at(played.left[2]))).toBeLessThan(0.05);
+  });
+
+  it('moves enough to be seen, without a jump, even where the loop starts again', () => {
+    let [previous] = wrists(0);
+    let farthest = 0;
+    const [start] = wrists(0);
+    for (let time = 1 / 60; time <= COLD_LOOP + 0.1; time += 1 / 60) {
+      const [wrist] = wrists(time);
+      expect(vec3.distance(wrist, previous), `${time}`).toBeLessThan(0.05);
+      farthest = Math.max(farthest, vec3.distance(wrist, start));
+      previous = wrist;
+    }
+    expect(farthest).toBeGreaterThan(0.2);
+  });
+
+  it('gives the same pose for the same instant, and none at zero weight', () => {
+    expect(wrists(2.3)).toEqual(wrists(2.3));
+    expect(coldPlay(1.2 + COLD_LOOP).rub).toBeCloseTo(coldPlay(1.2).rub, 6);
+    const still = person();
+    expect(wrists(2.3, 0)).toEqual([still.at(still.left[2]), still.at(still.right[2])]);
+  });
+});

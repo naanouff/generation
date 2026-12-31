@@ -3199,6 +3199,16 @@ L’auteur veut couvrir le sol de peaux et donner de la vie au fond : jarres, os
 - **Chaleur.** L’image tremble au-dessus des flammes. Un feu qui faiblit fait moins trembler.
 - **Réglages.** Deux curseurs dans le directeur photo, « Brume froide » et « Chaleur du feu », plan par plan.
 
+## 2026-12-31 — Plan 3 : Tor bouge, Awa tient le panier à deux mains
+
+L’auteur voit Tor figé, et Awa avec le mauvais panier dans une seule main.
+
+- **Tor.** Son geste assis ne bougeait presque pas. Il respire, se frotte les mains, se penche, puis frissonne. À la fin du plan, il lève les yeux vers Awa.
+- **Panier.** Awa porte le vrai panier du tison, contre elle, à deux mains. Les bras se plient par IK. Cela vaut pour tous les plans où elle le porte.
+- **Lumière.** La braise éclaire d’un peu plus loin devant : elle ne brûle plus la poitrine d’Awa et on voit son visage.
+- **Porte.** Awa traversait un montant de la hutte. Elle sort maintenant par le milieu, et ses traces la suivent.
+- **Reste.** Le storyboard veut que Tor se lève à la fin. Il manque l’animation : passer d’assis au sol à debout.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

@@ -42,7 +42,7 @@ Trois panneaux servent à composer : « Ressources » pour choisir un modèle, l
 
 Un décor sert à plusieurs plans : un changement se voit dans tous. Pour un seul plan, régler « Visible dans ». Dans la Combe, on ajoute des modèles, mais les arbres, les pierres et les bêtes de la vallée ne se modifient pas.
 
-**Ce qui ne se choisit pas dans la vue.** Le sol peint, l’herbe, le torrent, le sentier lointain, la fumée, les lueurs de braise et les arbres lointains font partie du décor et se règlent dans son fichier. Une braise suit son modèle : déplacer le panier du tison déplace sa lumière. Un panier porté en main a aussi sa braise. Dans la neige du camp, les empreintes naissent sous les pas de l’acteur qui marche : déplacer ses clés déplace ses traces.
+**Ce qui ne se choisit pas dans la vue.** Le sol peint, l’herbe, le torrent, le sentier lointain, la fumée, les lueurs de braise et les arbres lointains font partie du décor et se règlent dans son fichier. Une braise suit son modèle : déplacer le panier du tison déplace sa lumière. Le panier porté a aussi sa braise. Dans la neige du camp, les empreintes naissent sous les pas de l’acteur qui marche : déplacer ses clés déplace ses traces.
 
 **Ajouter ses propres modèles.** « Importer », ou déposer un `.glb` sur le panneau Ressources. Le studio le copie dans `public/models/`, avec un nom en minuscules, chiffres et tirets, et n’écrase jamais un fichier. Le modèle apparaît sous « Autres ». Il doit être fait comme les modèles `r8` : un seul maillage et une texture de couleur.
 
@@ -73,6 +73,13 @@ Le panneau est un onglet à côté du directeur photo. Il règle le plan courant
 - **Saison** : printemps, été, automne, hiver.
 
 La pluie et la neige tombent dans tous les décors, sauf à l’intérieur de la hutte. Les deux tempêtes n’existent que dans le studio : le jeu ne les tire pas.
+
+## Le corps des acteurs
+
+Le geste d’un acteur se choisit à l’inspecteur, clé par clé. Deux choses s’ajoutent au geste filmé :
+
+- **Panier** : l’acteur tient le panier du tison à deux mains, contre lui. Les bras se plient d’eux-mêmes jusqu’aux flancs du panier, debout ou en marche. Le panier de cueillette ne sert que dans le jeu.
+- **`Sitting_Cold`** : assis dans le froid. L’acteur respire, se frotte les mains, puis frissonne. La boucle dure neuf secondes. Dans `Sitting_Idle`, le même geste sans ce jeu, le corps est presque immobile.
 
 ## Faire jouer les acteurs : « Jeu »
 
@@ -166,7 +173,7 @@ Les clés vivent dans leur plan, et leurs temps sont relatifs au plan. Entre deu
 
 ### 5. Acteurs : Awa et Tor
 
-- Les corps viennent de `corps-f-adulte.glb` et `corps-h-adulte.glb`. Ils se placent par le même spawn que les habitants du camp. La marche et le clip passent par `PoseMixer`. Le panier et la hache s’affichent comme les outils des habitants.
+- Les corps viennent de `corps-f-adulte.glb` et `corps-h-adulte.glb`. Ils se placent par le même spawn que les habitants du camp. La marche et le clip passent par `PoseMixer`. La hache s’affiche comme les outils des habitants. `stage/bodyPlay.ts` ajoute le reste après le geste et avant le regard : le panier du tison tenu à deux mains, et le froid de `Sitting_Cold`.
 - On pose chaque clé d’acteur par un clic au sol. L’inspecteur règle la position, l’orientation, le clip et l’objet porté. Le gizmo attend `STU-7`.
 - Entre deux clés, l’acteur joue le clip de marche, calé sur la distance parcourue.
 

@@ -96,7 +96,7 @@ function turnHead(world: World, entity: number, facing: quat, { yaw, pitch }: Ga
 }
 
 /** Donne à un os cette orientation dans le monde. */
-function rotateTo(world: World, bone: number, rotation: quat): void {
+export function rotateTo(world: World, bone: number, rotation: quat): void {
   const transform = transformOf(world, bone)!;
   const above = transformOf(world, world.getComponent(bone, HierarchyComponent)?.parent);
   const parent = above ? rotationOf(above) : quat.create();

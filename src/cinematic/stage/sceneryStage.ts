@@ -37,7 +37,12 @@ type Ground = (setName: string, x: number, z: number) => number;
 type Dressing = { set: CinematicSet; show: (visible: boolean) => void };
 /** `heart` : le lit de braises, à plat, vu de dessus. `halo` : sa lueur, vue de côté. */
 /** Le dessus d’une braise, et la largeur de ce qui la porte. */
-export type EmberSpot = { at: Vec3; width: number };
+export type EmberSpot = {
+  at: Vec3;
+  width: number;
+  /** D’où sa lumière éclaire, si ce n’est pas juste au-dessus : trop près d’un corps, elle le brûle. */
+  lamp?: Vec3;
+};
 type Ember = { light: PointLightComponent; lamp: TransformComponent; heart: SceneNode; halo: SceneNode };
 
 const SURROUND_RESOLUTION = 151;
@@ -159,7 +164,7 @@ export class SceneryStage {
       for (const node of [heart, halo]) applyMeshVisibility(this.context.world, node, spot !== undefined && fire > 0, false);
       if (!spot) return;
       const { at: [x, top, z], width } = spot;
-      vec3.set(lamp.position, x, top + 0.25, z);
+      vec3.copy(lamp.position, spot.lamp ?? [x, top + 0.25, z]);
       lamp.updateLocalTransform();
       applyPose(this.context.world, heart, { x, y: top - width * 0.12, z, pitch: -Math.PI / 2, scale: [width * 0.95 * span, width * 0.95 * span, 1] });
       applyPose(this.context.world, halo, { x, y: top, z, scale: [width * 1.3 * span, width * 1.3 * span, 1] });

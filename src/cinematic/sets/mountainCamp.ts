@@ -27,7 +27,7 @@ function mound(x: number, z: number, [atX, atZ, top, spread]: readonly [number, 
 }
 
 /** La seule piste du camp : celle d’Awa, de sa porte à Tor. La tempête a recouvert les autres. */
-const TRACK: readonly (readonly [number, number])[] = [[4.4, 7.4], [3.7, 8.4], [2.1, 10.4]];
+const TRACK: readonly (readonly [number, number])[] = [[3.6, 7.3], [2.1, 10.4]];
 
 /** Le point le plus proche sur une piste : sa distance, et les mètres parcourus jusqu’à lui. */
 function onTrack(x: number, z: number, track: readonly (readonly [number, number])[]): { aside: number; along: number } {

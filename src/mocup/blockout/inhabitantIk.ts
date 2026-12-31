@@ -88,7 +88,8 @@ export function refreshLimb(world: World, bone: number): void {
   for (const child of hierarchy?.children ?? []) refreshLimb(world, child);
 }
 
-function rotateToward(
+/** Tourne un os pour que son bout passe d’un point à un autre. Ce qui en dépend reste à replacer. */
+export function rotateToward(
   world: World,
   bone: number,
   currentEnd: readonly [number, number, number],

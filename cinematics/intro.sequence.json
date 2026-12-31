@@ -219,9 +219,9 @@
         "awa": [
           {
             "t": 1.5,
-            "x": 404.4,
-            "z": 7.4,
-            "yaw": -0.67,
+            "x": 403.6,
+            "z": 7.3,
+            "yaw": -0.45,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "basket",
             "ease": "linear"
@@ -242,7 +242,7 @@
             "x": 400.35,
             "z": 11,
             "yaw": 2.5,
-            "clip": "Sitting_Idle",
+            "clip": "Sitting_Cold",
             "carry": "none",
             "ease": "linear"
           }
@@ -306,12 +306,7 @@
             "t": 5.4,
             "expression": "determined",
             "strength": 0.5,
-            "gaze": "point",
-            "point": [
-              409.6,
-              1,
-              -5.2
-            ],
+            "gaze": "partner",
             "fade": 1
           }
         ]

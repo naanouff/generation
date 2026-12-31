@@ -23,7 +23,7 @@ import { GazeComponent, installGaze, type GazeAim } from '../../avatar/stage/gaz
 import { loadStageCharacters } from '../../avatar/stage/stageCharacters';
 import { showFaceShapes } from '../../mocup/blockout/avatarFace';
 import { wearOutfit } from '../../mocup/blockout/inhabitantOutfit';
-import { ACTOR_BODIES, carriedEmber, createCastActor, driveStageActor, type StageActor } from './actors';
+import { ACTOR_BODIES, carriedEmber, createCastActor, driveStageActor, playBody, type StageActor } from './actors';
 import { wearCostume } from './costumes';
 import { MoveGizmo, type GizmoListener } from './moveGizmo';
 import { twinkle } from '../fireTrack';
@@ -108,8 +108,12 @@ export class CinematicProject extends ValleyProject {
       const entity = spawn(ACTOR_BODIES[id], { x: 0, z: 0, yaw: 0 });
       await wearCostume(context, entity, id);
       scene.world.addComponent(entity, new GazeComponent());
-      this.actors.set(id, createCastActor(scene.world, entity, id));
+      this.actors.set(id, await createCastActor(context, entity, id));
     }
+    this.stageEngine.scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
+      animation(world, deltaTime, totalTime);
+      for (const actor of this.actors.values()) playBody(world, actor);
+    });
     installGaze(this.stageEngine.scheduler);
     this.stageEngine.scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
       animation(world, deltaTime, totalTime);

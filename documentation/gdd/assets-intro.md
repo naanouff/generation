@@ -14,7 +14,7 @@ Ce qui manque pour tourner les dix plans de l’intro. L’inventaire compare le
 
 ## Modèles à créer
 
-Neuf modèles sont reçus et posés : `INT-01` et `INT-04` à `INT-09`. Restent les têtes qui jouent, `INT-02` et `INT-03`. En main, Awa porte encore le panier de cueillette : le panier du tison attend le geste `GES-01`. Prompts et limites de triangles : [prompts-intro.md](prompts-intro.md), et la [commande des deux têtes](bases-gros-plan.md). « Pièces » compte les modèles.
+Neuf modèles sont reçus et posés : `INT-01` et `INT-04` à `INT-09`. Restent les têtes qui jouent, `INT-02` et `INT-03`. Awa porte le panier du tison à deux mains. Prompts et limites de triangles : [prompts-intro.md](prompts-intro.md), et la [commande des deux têtes](bases-gros-plan.md). « Pièces » compte les modèles.
 
 | N° | Modèle | Pièces | Plans | Ce qui existe | Priorité |
 | -- | ------ | ------ | ----- | ------------- | -------- |
@@ -68,14 +68,14 @@ Rien à commander : ils se codent ici.
 
 | N° | Geste | Qui | Plans | Le plus proche | Priorité |
 | -- | ----- | --- | ----- | -------------- | -------- |
-| `GES-01` | Tenir le panier à deux mains contre soi, debout, en marche et à genoux | Awa | 2 à 5, 7, 8 | Le panier pend à une main | P0 |
+| `GES-01` | Tenir le panier à deux mains contre soi, debout, en marche et à genoux | Awa | 2 à 5, 7, 8 | Fait debout et en marche : les bras se plient jusqu’au panier. Aux plans 2 et 5, le panier est posé | P0 |
 | `GES-02` | À genoux, faire glisser la braise avec un bâton, puis rabattre la peau | Awa | 2 | À genoux, immobile | P0 |
 | `GES-03` | Souffler sur la braise, trois fois | Awa | 5 | À genoux, immobile | P0 |
 | `GES-04` | Accroupi, tendre une brindille | Tor | 5 | Accroupi, regarde autour | P0 |
 | `GES-05` | Se retourner et tendre la main | Tor | 4 | — | P0 |
 | `GES-06` | Accroupi, boire dans sa main, puis frapper deux pierres | Tor | 8 | Accroupi, regarde autour | P0 |
 | `GES-07` | Descendre prudemment, en testant les pierres | Awa et Tor | 4 | Marche normale | P1 |
-| `GES-08` | Assis, genoux relevés, puis se lever | Tor | 3 | Assis en tailleur ou au sol | P1 |
+| `GES-08` | Assis, genoux relevés, puis se lever | Tor | 3 | Assis, il se frotte les mains et frissonne. Il ne se lève pas encore : l’animation manque | P1 |
 | `GES-09` | Arrêter Awa du bras, montrer au loin | Tor | 7, 10 | — | P1 |
 | `GES-10` | Poser un objet au sol, mains seules à l’image | Awa et Tor | 9 | Ramasser un objet, joué à l’envers | P1 |
 
@@ -96,7 +96,7 @@ Le projet n’a aucun son. Rien n’est lu par le jeu ni par le studio.
 | ---- | ------- | ------ | ------ | ----------------- |
 | 1 | `INT-08`, `INT-09` | `EFF-03`, `EFF-04`, `EFF-05` | — | Oui |
 | 2 | `INT-01`, `INT-02`, `INT-07` | `EFF-01`, `EFF-03`, `EFF-08` | `GES-01`, `GES-02` | Oui |
-| 3 | `INT-01`, `INT-02`, `INT-03` | `EFF-01`, `EFF-05`, `EFF-06` | `GES-01`, `GES-08` | Presque : le panier à deux mains manque |
+| 3 | `INT-01`, `INT-02`, `INT-03` | `EFF-01`, `EFF-05`, `EFF-06` | `GES-01`, `GES-08` | Presque : Tor ne se lève pas à la fin |
 | 4 | `INT-01`, `INT-06`, `INT-09` | `EFF-01`, `EFF-02`, `EFF-05` | `GES-01`, `GES-05`, `GES-07` | Oui |
 | 5 | `INT-01` à `INT-04` | `EFF-01`, `EFF-05` | `GES-01`, `GES-03`, `GES-04` | Oui |
 | 6 | `INT-04` | `EFF-05`, `EFF-07` | — | Oui, la poussière à part |
