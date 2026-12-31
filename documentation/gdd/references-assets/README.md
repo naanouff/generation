@@ -1,9 +1,9 @@
 # Références 2D des assets
 
-**Statut :** reçues de l’auteur les 29 et 30 déc. 2026, remarques à relire  
+**Statut :** reçues de l’auteur du 29 au 31 déc. 2026, remarques à relire  
 **Annexe :** [../annexe-assets-systemes.md](../annexe-assets-systemes.md)
 
-Quatre-vingt-quinze images de l’auteur : quatre-vingt-dix sujets sur fond blanc et cinq sols. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
+Cent six images de l’auteur : cent un sujets sur fond blanc et cinq sols. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
 
 Les ères des animaux suivent le [GDD](../gdd.md), sauf le cheval, placé d’après sa silhouette. Celles des plantes suivent sa section [Potager et cultures](../gdd.md#potager-et-cultures). Les remarques et les noms « blé » et « orge » sont des **propositions**.
 
@@ -124,6 +124,24 @@ Les personnages sont de face, bras écartés, prêts pour un modèle 3D. Il ne m
 | `N-36` | [`ref-poutre`](ref-poutre.jpg) | Poutre grossière | — |
 | `N-36` | [`ref-planche`](ref-planche.jpg) | Planche grossière | — |
 | — | [`ref-nid`](ref-nid.jpg) | Nid vide | Brindilles et plumes fines : à peindre dans la texture |
+
+## Intro
+
+Onze images reçues le 31 déc. 2026 pour la cinématique d’ouverture. Prompts, retouches et triangles : [prompts-intro.md](../prompts-intro.md).
+
+| N° | Référence | Sujet | À reprendre |
+| -- | --------- | ----- | ----------- |
+| `INT-01` | [`ref-panier-tison`](ref-panier-tison.jpg) | Panier du tison | Prêt pour la 3D. Vérifier que le creux reste creux et que le rabat ne fond pas dans le bord |
+| `INT-04` | [`ref-tenue-usee-femme`](ref-tenue-usee-femme.jpg) | Tenue usée d’Awa | Tresse au lieu de la queue basse : sans effet, les cheveux viennent des [bases détaillées](../bases-gros-plan.md) |
+| `INT-04` | [`ref-tenue-usee-femme-dos`](ref-tenue-usee-femme-dos.jpg) | La même, de dos | À retoucher : l’accroc du dos montre une chair striée, comme une plaie |
+| `INT-04` | [`ref-tenue-usee-homme`](ref-tenue-usee-homme.jpg) | Tenue usée de Tor | Semelle décollée bien visible. À retoucher : peau nue à l’épaule, sous la tunique, au lieu de la sous-tunique |
+| `INT-04` | [`ref-tenue-usee-homme-dos`](ref-tenue-usee-homme-dos.jpg) | La même, de dos | Même retouche à l’épaule |
+| `INT-05` | [`ref-tunique-sol-femme`](ref-tunique-sol-femme.jpg) | Tunique d’Awa, au sol | Prête pour la 3D. Ombre au sol à ne pas modéliser |
+| `INT-05` | [`ref-tunique-sol-homme`](ref-tunique-sol-homme.jpg) | Tunique de Tor, au sol | À retoucher : de la peau se voit à l’épaule, alors que la tunique est vide. Ceinture encore nouée |
+| `INT-06` | [`ref-fagot`](ref-fagot.jpg) | Fagot | Prêt pour la 3D. Petits moignons de branches : à raccourcir s’ils percent le dos de Tor |
+| `INT-07` | [`ref-interieur-hutte`](ref-interieur-hutte.jpg) | Intérieur de hutte | Prêt pour la 3D. Vérifier que l’avant reste ouvert |
+| `INT-08` | [`ref-hutte-effondree`](ref-hutte-effondree.jpg) | Hutte effondrée | À refaire : elle tient encore debout, avec deux entrées et deux sommets. Bouts de perches séparés |
+| `INT-09` | [`ref-falaise`](ref-falaise.jpg) | Paroi de falaise | À refaire : les gradins font penser à un escalier de rochers, pas à une haute paroi |
 
 ## Sols
 
@@ -343,3 +361,25 @@ Tous les prompts sont dans [prompts-references-assets.md](../prompts-references-
 ![Pavage](ref-sol-pave.jpg)
 
 ![Sol lunaire](ref-sol-lune.jpg)
+
+![Panier du tison](ref-panier-tison.jpg)
+
+![Tenue usée d’Awa](ref-tenue-usee-femme.jpg)
+
+![Tenue usée d’Awa, de dos](ref-tenue-usee-femme-dos.jpg)
+
+![Tenue usée de Tor](ref-tenue-usee-homme.jpg)
+
+![Tenue usée de Tor, de dos](ref-tenue-usee-homme-dos.jpg)
+
+![Tunique d’Awa, au sol](ref-tunique-sol-femme.jpg)
+
+![Tunique de Tor, au sol](ref-tunique-sol-homme.jpg)
+
+![Fagot](ref-fagot.jpg)
+
+![Intérieur de hutte](ref-interieur-hutte.jpg)
+
+![Hutte effondrée](ref-hutte-effondree.jpg)
+
+![Paroi de falaise](ref-falaise.jpg)

@@ -3,7 +3,8 @@
 **Statut :** premier inventaire, à valider par l’auteur  
 **Date :** 31 déc. 2026  
 **Découpage :** [storyboard.md](storyboard.md#intro--la-descente)  
-**Montage :** [studio.md](../studio.md)
+**Montage :** [studio.md](../studio.md)  
+**Prompts et triangles :** [prompts-intro.md](prompts-intro.md)
 
 Ce qui manque pour tourner les dix plans de l’intro. L’inventaire compare les croquis et les notes du storyboard avec les modèles, les gestes et les décors déjà dans le jeu.
 
@@ -13,7 +14,7 @@ Ce qui manque pour tourner les dix plans de l’intro. L’inventaire compare le
 
 ## Modèles à créer
 
-Seules les deux têtes ont une image de départ. « Pièces » compte les modèles.
+Tous les modèles ont leur image de départ, sauf les deux têtes. Six images sont à corriger. Prompts, corrections et limites de triangles : [prompts-intro.md](prompts-intro.md), et la [commande des deux têtes](bases-gros-plan.md). « Pièces » compte les modèles.
 
 | N° | Modèle | Pièces | Plans | Ce qui existe | Priorité |
 | -- | ------ | ------ | ----- | ------------- | -------- |
@@ -122,5 +123,4 @@ Même avec tous les modèles, il manque dans l’outil :
 
 ## À trancher
 
-- **La coiffure d’Awa.** Le storyboard dit queue basse. L’image de tête reçue a les cheveux mi-longs, avec un bandeau. **Avis :** garder la queue basse, on la voit de dos au plan 7.
 - **La tenue au plan 10.** Au plan 9, les deux tuniques sont posées au sol. Au plan 10, les croquis les montrent habillés, de loin. **Avis :** en sous-vêtements au plan 10, comme au début de la partie, car on passe au jeu sans coupe. Il faut alors assouplir la consigne « restent vêtus à l’image ».

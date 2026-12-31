@@ -3062,6 +3062,14 @@ Chaque plan a son image : lumière, couleur, effets, flou, format. La mise au po
 
 L’auteur demande l’inventaire des assets qui manquent pour la première cinématique : [assets-intro.md](gdd/assets-intro.md). Il manque onze modèles, sept effets du moteur, dix gestes et tout le son. Le panier du tison passe en premier : il est dans huit plans sur dix. Deux points restent à trancher : la coiffure d’Awa et la tenue au plan 10. L’auteur garde pour plus tard les avatars détaillés, leurs expressions, leurs IK et la synchronisation des lèvres.
 
+## 2026-12-31 — Prompts des modèles de l’intro
+
+Pour les modèles de l’intro, l’auteur veut la même chose que pour le jeu : le prompt de l’illustration, puis le nombre de triangles à ne pas dépasser. C’est [prompts-intro.md](gdd/prompts-intro.md) : neuf modèles et onze images, de 3 000 triangles pour ce qui reste loin à 10 000 pour les tenues vues de près. Les têtes ont déjà leur commande, avec les bases détaillées, et la queue basse d’Awa y est retenue. On commence par le panier du tison.
+
+## 2026-12-31 — Images de l’intro reçues
+
+L’auteur a généré les onze images de l’intro. Elles sont rangées avec les autres [références](gdd/references-assets/README.md#intro). Le panier, le fagot, l’intérieur de hutte et la tunique d’Awa au sol peuvent passer en 3D. Quatre images de vêtements montrent de la peau là où il faut du cuir : une retouche suffit. La hutte effondrée tient trop debout et la falaise ressemble à des gradins : à refaire. Les textes à coller sont dans [prompts-intro.md](gdd/prompts-intro.md#images-reçues).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.
