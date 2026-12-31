@@ -9,7 +9,7 @@ Décision de l’auteur : la génération 2D s’arrête faute de crédits. On p
 
 ## À passer dans Meshy
 
-Quatre images du lot 19 sont prêtes, quatre restent à générer. Prompts, limites et gestes manquants : [prompts-neolithique.md](prompts-neolithique.md).
+Les huit images du lot 19 sont prêtes. Prompts, limites et gestes manquants : [prompts-neolithique.md](prompts-neolithique.md).
 
 | Lot | N° | Pièces | Triangles au plus | À livrer |
 | --- | -- | ------ | ----------------- | -------- |

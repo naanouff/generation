@@ -1,24 +1,24 @@
 # Prompts du néolithique à coller
 
-**Statut :** quatre têtes à générer, quatre prêtes pour la 3D ; sept gestes à trouver ou à décrire  
-**Date :** 30 déc. 2026  
+**Statut :** huit têtes prêtes pour la 3D ; sept gestes à trouver ou à décrire  
+**Date :** 31 déc. 2026  
 **Prompts des autres ères :** [prompts-references-assets.md](prompts-references-assets.md)  
 **Passage en 3D :** [modeles-3d-neolithique.md](modeles-3d-neolithique.md)
 
-Les autres images de l’ère sont dans les [références](references-assets/README.md#néolithique). Il manque quatre têtes d’enfants et d’adolescents : l’outil 3D veut **un sujet par image**, et les visages sont dessinés à quatre par planche, de trois quarts.
+Les autres images de l’ère sont dans les [références](references-assets/README.md#néolithique). Les huit têtes sont reçues, de face, une par image : l’outil 3D veut **un sujet par image**.
 
 ## Limites de triangles
 
 | Pièce | N° | Image | Fichier 3D | Triangles au plus | Taille en jeu | Priorité |
 | --- | --- | --- | --- | --- | --- | --- |
 | Quatre têtes d’adultes | `N-14` | [`ref-tete-femme-1`](references-assets/ref-tete-femme-1.jpg), [`ref-tete-homme-1`](references-assets/ref-tete-homme-1.jpg), [`ref-tete-femme-2`](references-assets/ref-tete-femme-2.jpg), [`ref-tete-homme-2`](references-assets/ref-tete-homme-2.jpg), reçues | `Tete-….glb` | 3 000 chacune, épaules comprises | Ajustée au cou du jeu | 2 |
-| Quatre têtes d’enfants et d’adolescents | `N-14` | `ref-tete-…`, à générer | `Tete-….glb` | 2 500 chacune | Ajustée au cou du jeu | 2 |
+| Quatre têtes d’enfants et d’adolescents | `N-14` | [`ref-tete-fille`](references-assets/ref-tete-fille.jpg), [`ref-tete-garcon`](references-assets/ref-tete-garcon.jpg), [`ref-tete-adolescente`](references-assets/ref-tete-adolescente.jpg), [`ref-tete-adolescent`](references-assets/ref-tete-adolescent.jpg), reçues | `Tete-….glb` | 3 000 chacune, épaules comprises | Ajustée au cou du jeu | 2 |
 
-Les têtes actuelles du jeu comptent de 1 600 à 3 100 triangles : 2 500 reste dans la même famille. Les adultes ont en plus des épaules, coupées ici ensuite. Texture 2048 à l’export, réduite ensuite pour le jeu.
+Les têtes actuelles du jeu comptent de 1 600 à 3 100 triangles : 3 000 reste dans la même famille, une fois les épaules coupées ici. Texture 2048 à l’export, réduite ensuite pour le jeu.
 
 ## Têtes
 
-Huit têtes, pour reconnaître une lignée. Les quatre adultes sont reçus. Pour les autres, joindre la planche [`ref-tetes-enfants`](references-assets/ref-tetes-enfants.jpg) et coller ce socle une fois :
+Huit têtes, pour reconnaître une lignée. Toutes sont reçues. Pour en refaire une, joindre sa planche et coller ce socle une fois :
 
 ```text
 L’image jointe est une planche de quatre têtes. Fais une seule tête à la fois, celle que je nomme, et attends la suivante.
@@ -31,7 +31,7 @@ Fond blanc uni, aucune ombre portée. Lumière douce et égale. Peinture lisse, 
 Aucun texte. Format carré.
 ```
 
-Déjà reçues, avec la planche [`ref-tetes-adultes`](references-assets/ref-tetes-adultes.jpg) :
+Avec la planche [`ref-tetes-adultes`](references-assets/ref-tetes-adultes.jpg) :
 
 ```text
 Fais ref-tete-femme-1 : la jeune femme en haut à gauche, mais avec une autre coiffure : cheveux bruns mi-longs ramenés derrière les oreilles, tenus par un bandeau de cuir. Pas de tresse.
@@ -49,7 +49,7 @@ Fais ref-tete-femme-2 : la femme mûre en bas à gauche. Cheveux bruns mêlés d
 Fais ref-tete-homme-2 : l’homme mûr en bas à droite. Cheveux bruns et gris tirés en arrière, courte queue basse, barbe pleine en une seule masse.
 ```
 
-À générer, avec la planche des enfants :
+Avec la planche [`ref-tetes-enfants`](references-assets/ref-tetes-enfants.jpg) :
 
 ```text
 Fais ref-tete-fille : la fille en haut à gauche. Une seule tresse épaisse, remontée et enroulée derrière la tête.

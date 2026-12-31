@@ -3,7 +3,7 @@
 **Statut :** reçues de l’auteur les 29 et 30 déc. 2026, remarques à relire  
 **Annexe :** [../annexe-assets-systemes.md](../annexe-assets-systemes.md)
 
-Quatre-vingt-onze images de l’auteur : quatre-vingt-six sujets sur fond blanc et cinq sols. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
+Quatre-vingt-quinze images de l’auteur : quatre-vingt-dix sujets sur fond blanc et cinq sols. Elles guident les modèles 3D. Ce ne sont pas des assets du jeu : une référence ne change pas l’état d’une ligne de l’annexe.
 
 Les ères des animaux suivent le [GDD](../gdd.md), sauf le cheval, placé d’après sa silhouette. Celles des plantes suivent sa section [Potager et cultures](../gdd.md#potager-et-cultures). Les remarques et les noms « blé » et « orge » sont des **propositions**.
 
@@ -49,7 +49,7 @@ Des puits à cuvelage de chêne existent chez les premiers fermiers d’Europe c
 
 ## Néolithique
 
-Cinquante-huit images reçues le 30 déc. 2026. Les numéros sont ceux de la [liste de production](../assets-par-ere.md#1-néolithique).
+Soixante-deux images reçues les 30 et 31 déc. 2026. Les numéros sont ceux de la [liste de production](../assets-par-ere.md#1-néolithique).
 
 Les personnages sont de face, bras écartés, prêts pour un modèle 3D. Il ne manque plus aucune image à cette ère.
 
@@ -72,10 +72,14 @@ Les personnages sont de face, bras écartés, prêts pour un modèle 3D. Il ne m
 | `N-13` | [`ref-ancienne`](ref-ancienne.jpg) | Ancienne | Tunique longue : à vérifier en marche |
 | `N-14` | [`ref-tetes-adultes`](ref-tetes-adultes.jpg) | Quatre têtes d’adultes | La jeune femme en haut à gauche revient presque à l’identique sur la planche des enfants |
 | `N-14` | [`ref-tetes-enfants`](ref-tetes-enfants.jpg) | Quatre têtes d’enfants et d’adolescents | — |
-| `N-14` | [`ref-tete-femme-1`](ref-tete-femme-1.jpg) | Jeune femme de face | La plus simple à passer en 3D. Épaules à couper, comme sur les trois suivantes |
+| `N-14` | [`ref-tete-femme-1`](ref-tete-femme-1.jpg) | Jeune femme de face | La plus simple à passer en 3D. Épaules à couper, comme sur les sept suivantes |
 | `N-14` | [`ref-tete-homme-1`](ref-tete-homme-1.jpg) | Jeune homme de face | Mèches fines et pointues : elles peuvent fondre en 3D ou percer le bonnet d’hiver |
 | `N-14` | [`ref-tete-femme-2`](ref-tete-femme-2.jpg) | Femme mûre de face | Épingle d’os large : vérifier qu’elle reste entière. Quelques cheveux isolés, sans gravité |
 | `N-14` | [`ref-tete-homme-2`](ref-tete-homme-2.jpg) | Homme mûr de face | Barbe longue et queue sur l’épaule : à vérifier contre les cols de fourrure |
+| `N-14` | [`ref-tete-fille`](ref-tete-fille.jpg) | Fille de face | Tresse remontée sur les côtés. Le nœud à l’arrière ne se voit pas : l’outil 3D devra l’inventer |
+| `N-14` | [`ref-tete-garcon`](ref-tete-garcon.jpg) | Garçon de face | Boucles en masse ronde. Fins cheveux isolés autour : ils peuvent laisser des éclats en 3D |
+| `N-14` | [`ref-tete-adolescente`](ref-tete-adolescente.jpg) | Adolescente de face | Couronne de tresses, nette. Large : à vérifier sous le bonnet d’hiver |
+| `N-14` | [`ref-tete-adolescent`](ref-tete-adolescent.jpg) | Adolescent de face | Même coiffure en bataille que l’homme 1 : le bandeau et l’absence de barbe les séparent. Mèches fines et pointues |
 | `N-15` | [`ref-hache-polie`](ref-hache-polie.jpg) | Hache polie | Manche court et lame large : allonger le manche en 3D |
 | `N-15` | [`ref-polissoir`](ref-polissoir.jpg) | Polissoir et sa lame | — |
 | `N-16` | [`ref-cadre-peaux`](ref-cadre-peaux.jpg) | Cadre et peau tendue | Quelques taches claires sur la peau : à unir |
@@ -253,6 +257,14 @@ Tous les prompts sont dans [prompts-references-assets.md](../prompts-references-
 ![Femme mûre de face](ref-tete-femme-2.jpg)
 
 ![Homme mûr de face](ref-tete-homme-2.jpg)
+
+![Fille de face](ref-tete-fille.jpg)
+
+![Garçon de face](ref-tete-garcon.jpg)
+
+![Adolescente de face](ref-tete-adolescente.jpg)
+
+![Adolescent de face](ref-tete-adolescent.jpg)
 
 ![Hache polie](ref-hache-polie.jpg)
 
