@@ -3109,6 +3109,19 @@ L’auteur demande des sapins à la place des feuillus au plan 1, des ombres de 
 - **Panneau « Heure et météo ».** Heure, météo et saison quittent l’inspecteur. Deux météos s’ajoutent : tempête de pluie et tempête de neige.
 - **Deux défauts corrigés.** La pluie et la neige ne tombaient que dans la vallée, donc jamais aux plans 1 à 6. Le temps glissait en 7 s après une coupe et la brume avait un changement de retard ; tout est posé dès la première image.
 
+## 2026-12-31 — Images des têtes détaillées reçues
+
+L’auteur a livré douze images : les corps d’Awa et de Tor, de face et de dos, leurs crânes nus, de face et de profil, la queue basse d’Awa, les cheveux et la barbe de Tor. Toutes sont retenues. Le crâne d’Awa passe seul en 3D, pour essayer la méthode avant de payer les autres pièces. Sur les corps, les mains sont vues par la tranche : une main se génère à part, pour tous les adultes : [bases-gros-plan.md](gdd/bases-gros-plan.md#images-reçues).
+
+## 2026-12-31 — Expressions et regards dans les cut scenes
+
+`AVA-2` est livré. Dans le studio, un panneau « Jeu » règle l’expression et le regard d’Awa et de Tor, plan par plan. Un acteur regarde droit devant, la caméra, l’autre ou un point du décor, et sa tête accompagne ses yeux : [studio.md](studio.md#faire-jouer-les-acteurs--jeu-).
+
+- **Le passage finit sur la clé.** Au premier essai il commençait à la clé : on réglait une expression sans la voir.
+- **Les costumes gardent leur visage peint.** Seule leur tête tourne. Des têtes d’essai, en tenue d’hiver, montrent les expressions en attendant les têtes détaillées.
+- **L’intro a un premier jeu.** Il suit les didascalies du storyboard, à tous les plans où l’on voit Awa et Tor, sauf le plan des pieds. À corriger par l’auteur.
+- **Point ouvert, `intro-08`.** Tor se retourne vers Awa pour sa réplique, mais la caméra a déjà tourné vers la forêt : Awa est hors cadre et Tor de dos.
+
 ## 2026-12-31 — Les décors de l’intro suivent les croquis
 
 L’auteur demande des environnements aussi proches que possible du storyboard. Les dix plans sont repris, décor et cadre ensemble.

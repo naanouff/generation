@@ -1,6 +1,7 @@
 import { evaluateActor } from './evaluate';
+import { faceKeyAt } from './faceTrack';
 import { trimLook, type Look } from './look';
-import { sortByTime, type ActorId, type ActorKey, type Ambiance, type CameraKey, type Sequence, type Shot } from './sequence';
+import { sortByTime, type ActorId, type ActorKey, type Ambiance, type CameraKey, type FaceKey, type Sequence, type Shot } from './sequence';
 
 /** Deux clés plus proches que ça sont la même clé. */
 const SAME_TIME = 1e-3;
@@ -59,6 +60,23 @@ export function actorKeyAt(
   };
 }
 
+/** Règle le visage à la tête de lecture : la clé qui s’y trouve change, sinon une clé s’y pose. */
+export function setFace(sequence: Sequence, shotIndex: number, actor: ActorId, local: number, patch: Partial<Omit<FaceKey, 't'>>): Sequence {
+  return editFace(sequence, shotIndex, actor, (keys, shot) => {
+    const here = keys.find((key) => Math.abs(key.t - local) <= SAME_TIME);
+    const { point, ...key } = { ...(here ?? faceKeyAt(keys, local)), ...patch };
+    return upsert(keys, key.gaze === 'point' && point ? { ...key, point } : key, shot.duration);
+  });
+}
+
+export function updateFaceKey(sequence: Sequence, shotIndex: number, actor: ActorId, keyIndex: number, patch: Partial<FaceKey>): Sequence {
+  return editFace(sequence, shotIndex, actor, (keys, shot) => update(keys, keyIndex, patch, shot.duration));
+}
+
+export function removeFaceKey(sequence: Sequence, shotIndex: number, actor: ActorId, keyIndex: number): Sequence {
+  return editFace(sequence, shotIndex, actor, (keys) => keys.filter((_, index) => index !== keyIndex));
+}
+
 export function updateShot(sequence: Sequence, shotIndex: number, patch: Partial<Omit<Shot, 'duration'>>): Sequence {
   return editShot(sequence, shotIndex, (shot) => ({ ...shot, ...patch }));
 }
@@ -96,9 +114,8 @@ export function setShotDuration(sequence: Sequence, shotIndex: number, duration:
     ...shot,
     duration: length,
     camera: shot.camera.map((key) => ({ ...key, t: clamp(key.t, length) })),
-    actors: Object.fromEntries(
-      Object.entries(shot.actors).map(([id, keys]) => [id, keys.map((key) => ({ ...key, t: clamp(key.t, length) }))])
-    ) as Shot['actors'],
+    actors: shorten(shot.actors, length),
+    faces: shorten(shot.faces, length),
   }));
 }
 
@@ -119,6 +136,16 @@ function editActor(
   change: (keys: ActorKey[], shot: Shot) => ActorKey[]
 ): Sequence {
   return editShot(sequence, shotIndex, (shot) => ({ ...shot, actors: { ...shot.actors, [actor]: change(shot.actors[actor], shot) } }));
+}
+
+function editFace(sequence: Sequence, shotIndex: number, actor: ActorId, change: (keys: FaceKey[], shot: Shot) => FaceKey[]): Sequence {
+  return editShot(sequence, shotIndex, (shot) => ({ ...shot, faces: { ...shot.faces, [actor]: change(shot.faces[actor], shot) } }));
+}
+
+function shorten<T extends { t: number }>(tracks: Record<ActorId, T[]>, length: number): Record<ActorId, T[]> {
+  return Object.fromEntries(
+    Object.entries(tracks).map(([id, keys]) => [id, keys.map((key) => ({ ...key, t: clamp(key.t, length) }))])
+  ) as Record<ActorId, T[]>;
 }
 
 function upsert<T extends { t: number }>(keys: readonly T[], key: T, duration: number): T[] {

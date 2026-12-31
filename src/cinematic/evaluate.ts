@@ -1,3 +1,4 @@
+import { evaluateFace, type FaceState } from './faceTrack';
 import {
   ACTOR_IDS,
   type ActorId,
@@ -44,6 +45,7 @@ export type SequenceFrame = {
   local: number;
   camera: CameraPose | null;
   actors: Record<ActorId, ActorPose | null>;
+  faces: Record<ActorId, FaceState>;
 };
 
 /** En dessous, l’acteur tourne sur place : ce n’est pas une marche. */
@@ -71,6 +73,7 @@ export function evaluateSequence(sequence: Sequence, time: number): SequenceFram
       ActorId,
       ActorPose | null
     >,
+    faces: Object.fromEntries(ACTOR_IDS.map((id, index) => [id, evaluateFace(shot.faces[id], local, index)])) as Record<ActorId, FaceState>,
   };
 }
 

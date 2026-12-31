@@ -117,6 +117,46 @@
         "contrast": 0.15,
         "temperature": 0.15,
         "vignette": 0.4
+      },
+      "faces": {
+        "awa": [
+          {
+            "t": 0,
+            "expression": "weary",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              400.42,
+              0.15,
+              300.42
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 2.6,
+            "expression": "sad",
+            "strength": 0.8,
+            "gaze": "point",
+            "point": [
+              398.55,
+              0.1,
+              299.3
+            ],
+            "fade": 0.9
+          },
+          {
+            "t": 4.4,
+            "expression": "weary",
+            "strength": 0.9,
+            "gaze": "point",
+            "point": [
+              400.42,
+              0.15,
+              300.42
+            ],
+            "fade": 0.8
+          }
+        ]
       }
     },
     {
@@ -194,6 +234,74 @@
             "clip": "Sit_Cross_Legged_on_Floor",
             "carry": "none",
             "ease": "linear"
+          }
+        ]
+      },
+      "faces": {
+        "awa": [
+          {
+            "t": 1.5,
+            "expression": "worried",
+            "strength": 0.5,
+            "gaze": "partner",
+            "fade": 0.5
+          },
+          {
+            "t": 5,
+            "expression": "sad",
+            "strength": 0.6,
+            "gaze": "partner",
+            "fade": 1
+          },
+          {
+            "t": 6.4,
+            "expression": "determined",
+            "strength": 0.4,
+            "gaze": "point",
+            "point": [
+              401.5,
+              0.4,
+              11.1
+            ],
+            "fade": 0.7
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "expression": "weary",
+            "strength": 0.8,
+            "gaze": "point",
+            "point": [
+              401.2,
+              1,
+              -8.5
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 3,
+            "expression": "sad",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              409.6,
+              1,
+              -5.2
+            ],
+            "fade": 1.6
+          },
+          {
+            "t": 5.4,
+            "expression": "determined",
+            "strength": 0.5,
+            "gaze": "point",
+            "point": [
+              409.6,
+              1,
+              -5.2
+            ],
+            "fade": 1
           }
         ]
       }
@@ -284,6 +392,98 @@
             "ease": "linear"
           }
         ]
+      },
+      "faces": {
+        "awa": [
+          {
+            "t": 0,
+            "expression": "worried",
+            "strength": 0.5,
+            "gaze": "partner",
+            "fade": 0.5
+          },
+          {
+            "t": 2.4,
+            "expression": "attentive",
+            "strength": 0.8,
+            "gaze": "point",
+            "point": [
+              703,
+              0.76,
+              8
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 4.4,
+            "expression": "determined",
+            "strength": 0.6,
+            "gaze": "partner",
+            "fade": 0.5
+          },
+          {
+            "t": 5.8,
+            "expression": "determined",
+            "strength": 0.4,
+            "gaze": "point",
+            "point": [
+              694.5,
+              -2.81,
+              7
+            ],
+            "fade": 0.5
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "expression": "determined",
+            "strength": 0.5,
+            "gaze": "point",
+            "point": [
+              704.5,
+              1.39,
+              8
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 1.6,
+            "expression": "attentive",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              701.5,
+              0.13,
+              8
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 4,
+            "expression": "worried",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              701.6,
+              2,
+              9
+            ],
+            "fade": 0.6
+          },
+          {
+            "t": 5.4,
+            "expression": "determined",
+            "strength": 0.5,
+            "gaze": "point",
+            "point": [
+              692,
+              -3.86,
+              6.6
+            ],
+            "fade": 0.6
+          }
+        ]
       }
     },
     {
@@ -361,6 +561,103 @@
         "highlights": "#96805f",
         "glow": 0.35,
         "vignette": 0.25
+      },
+      "faces": {
+        "awa": [
+          {
+            "t": 0,
+            "expression": "worried",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              1000.62,
+              0.15,
+              0.66
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 3.2,
+            "expression": "worried",
+            "strength": 1,
+            "gaze": "point",
+            "point": [
+              1000.62,
+              0.15,
+              0.66
+            ],
+            "fade": 1
+          },
+          {
+            "t": 5,
+            "expression": "determined",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              1000.62,
+              0.15,
+              0.66
+            ],
+            "fade": 0.4
+          },
+          {
+            "t": 6.6,
+            "expression": "relieved",
+            "strength": 0.5,
+            "gaze": "point",
+            "point": [
+              1000.62,
+              0.15,
+              0.66
+            ],
+            "fade": 0.7
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "expression": "worried",
+            "strength": 0.8,
+            "gaze": "point",
+            "point": [
+              1000.62,
+              0.15,
+              0.66
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 2.4,
+            "expression": "worried",
+            "strength": 1,
+            "gaze": "partner",
+            "fade": 0.4
+          },
+          {
+            "t": 3.8,
+            "expression": "worried",
+            "strength": 1,
+            "gaze": "point",
+            "point": [
+              1000.62,
+              0.15,
+              0.66
+            ],
+            "fade": 0.4
+          },
+          {
+            "t": 6.9,
+            "expression": "relieved",
+            "strength": 0.5,
+            "gaze": "point",
+            "point": [
+              1000.62,
+              0.15,
+              0.66
+            ],
+            "fade": 0.7
+          }
+        ]
       }
     },
     {
@@ -521,6 +818,98 @@
             "ease": "linear"
           }
         ]
+      },
+      "faces": {
+        "awa": [
+          {
+            "t": 0,
+            "expression": "weary",
+            "strength": 0.8,
+            "gaze": "ahead",
+            "fade": 0.5
+          },
+          {
+            "t": 3.1,
+            "expression": "surprised",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              0,
+              3,
+              0
+            ],
+            "fade": 0.6
+          },
+          {
+            "t": 5.6,
+            "expression": "attentive",
+            "strength": 0.8,
+            "gaze": "point",
+            "point": [
+              12,
+              5,
+              -20
+            ],
+            "fade": 1.4
+          },
+          {
+            "t": 8.4,
+            "expression": "relieved",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              -18,
+              3,
+              6
+            ],
+            "fade": 1.4
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "expression": "weary",
+            "strength": 0.8,
+            "gaze": "ahead",
+            "fade": 0.5
+          },
+          {
+            "t": 2.5,
+            "expression": "surprised",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              0,
+              3,
+              0
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 5,
+            "expression": "attentive",
+            "strength": 0.8,
+            "gaze": "point",
+            "point": [
+              -18,
+              3,
+              6
+            ],
+            "fade": 1.4
+          },
+          {
+            "t": 8,
+            "expression": "relieved",
+            "strength": 0.4,
+            "gaze": "point",
+            "point": [
+              12,
+              5,
+              -20
+            ],
+            "fade": 1.4
+          }
+        ]
       }
     },
     {
@@ -605,6 +994,81 @@
             "clip": "CrouchLookAroundBow",
             "carry": "none",
             "ease": "linear"
+          }
+        ]
+      },
+      "faces": {
+        "awa": [
+          {
+            "t": 0,
+            "expression": "weary",
+            "strength": 0.6,
+            "gaze": "partner",
+            "fade": 0.5
+          },
+          {
+            "t": 4.4,
+            "expression": "attentive",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              -30,
+              6,
+              8
+            ],
+            "fade": 0.8
+          },
+          {
+            "t": 6.6,
+            "expression": "relieved",
+            "strength": 0.6,
+            "gaze": "partner",
+            "fade": 0.6
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "expression": "attentive",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              -9.2,
+              2.9,
+              10.9
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 1.9,
+            "expression": "attentive",
+            "strength": 0.9,
+            "gaze": "point",
+            "point": [
+              -8.4,
+              3,
+              10
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 3.7,
+            "expression": "attentive",
+            "strength": 0.8,
+            "gaze": "point",
+            "point": [
+              -30,
+              6,
+              8
+            ],
+            "fade": 0.6
+          },
+          {
+            "t": 6,
+            "expression": "determined",
+            "strength": 0.6,
+            "gaze": "partner",
+            "fade": 0.6
           }
         ]
       }
@@ -711,6 +1175,74 @@
             "ease": "linear"
           }
         ]
+      },
+      "faces": {
+        "awa": [
+          {
+            "t": 0,
+            "expression": "weary",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              2.05,
+              3.1,
+              5.7
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 3,
+            "expression": "attentive",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              -5,
+              5,
+              -15
+            ],
+            "fade": 1.2
+          },
+          {
+            "t": 6.4,
+            "expression": "relieved",
+            "strength": 0.6,
+            "gaze": "partner",
+            "fade": 0.8
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "expression": "weary",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              2.05,
+              3.1,
+              5.7
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 2.4,
+            "expression": "attentive",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              -8,
+              3,
+              9
+            ],
+            "fade": 1.2
+          },
+          {
+            "t": 5.8,
+            "expression": "determined",
+            "strength": 0.5,
+            "gaze": "partner",
+            "fade": 0.8
+          }
+        ]
       }
     }
   ],
@@ -721,7 +1253,7 @@
         "model": "r8-v8-sapin",
         "x": 15.4,
         "z": 19.6,
-        "yaw": 0.0,
+        "yaw": 0,
         "height": 2.6,
         "lift": 0,
         "shot": "intro-07"
@@ -941,7 +1473,7 @@
         "model": "r8-v1-arbre",
         "x": -4,
         "z": -33,
-        "yaw": 6.0,
+        "yaw": 6,
         "height": 5.4,
         "lift": 0,
         "shot": "intro-07"
@@ -991,7 +1523,7 @@
         "model": "r8-v1-arbre",
         "x": -3.6,
         "z": 15.8,
-        "yaw": 0.0,
+        "yaw": 0,
         "height": 6,
         "lift": 0,
         "shot": "intro-08"
@@ -1241,7 +1773,7 @@
         "model": "r8-r2-cailloux",
         "x": -7.2,
         "z": 11.3,
-        "yaw": 0.0,
+        "yaw": 0,
         "height": 0.098,
         "lift": -0.02,
         "shot": "intro-08"
@@ -1321,7 +1853,7 @@
         "model": "r8-r2-cailloux",
         "x": -5.9,
         "z": 8.9,
-        "yaw": 0.0,
+        "yaw": 0,
         "height": 0.098,
         "lift": -0.02,
         "shot": "intro-08"

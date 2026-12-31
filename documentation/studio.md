@@ -70,6 +70,18 @@ Le panneau est un onglet à côté du directeur photo. Il règle le plan courant
 
 La pluie et la neige tombent dans tous les décors, sauf à l’intérieur de la hutte. Les deux tempêtes n’existent que dans le studio : le jeu ne les tire pas.
 
+## Faire jouer les acteurs : « Jeu »
+
+Le panneau est un onglet à côté de « Heure et météo ». Il règle le visage d’Awa ou de Tor à la tête de lecture. S’il n’y a pas encore de clé à cet endroit, un réglage en pose une.
+
+- **Expression** : dix expressions et une force.
+- **Passage** : le temps mis pour arriver à cette expression et à ce regard. Il finit sur la clé. À zéro, le changement est net.
+- **Regard** : droit devant, la caméra, l’autre acteur, ou un point choisi d’un clic dans la vue. La tête, le cou et les yeux se partagent le chemin. Personne ne regarde derrière soi : il faut d’abord tourner l’acteur.
+
+Chaque acteur a une piste « Visage » dans la timeline. Une clé s’y choisit, se déplace dans le temps depuis l’inspecteur et se supprime avec Suppr.
+
+Les tenues usées ont un visage peint : leur tête tourne, mais l’expression ne se voit pas. « Têtes d’essai » montre à la place les corps du jeu en tenue d’hiver, dont le visage bouge. Ce choix ne s’enregistre pas. Il servira jusqu’aux [têtes détaillées](gdd/bases-gros-plan.md).
+
 ## Ce qui est figé
 
 - **Local, hors du jeu publié.** Le studio vit dans une seconde page, `studio.html`, ouverte par `pnpm studio`. Cette page n’est pas une entrée de `vite build`, et le jeu n’importe jamais `src/studio/`.
@@ -111,6 +123,7 @@ Un fichier JSON par séquence, dans `cinematics/<id>.sequence.json`. Il porte un
 - `shots[].camera` : les clés de caméra du plan, avec le temps, l’œil, la cible, la focale, la mise au point et l’interpolation.
 - `shots[].look` : l’image du plan. Seuls les réglages qui changent quelque chose y sont ; un plan neutre n’en a pas.
 - `shots[].actors.awa` et `shots[].actors.tor` : les clés d’acteur du plan, avec le temps, la position au sol, l’orientation, le clip joué, l’objet porté (rien, panier ou hache) et l’interpolation.
+- `shots[].faces` : les clés de visage, avec le temps, l’expression, sa force, le regard, le point regardé et la durée du passage. Un plan sans clé de visage n’en a pas.
 - `sets` : les décors recomposés, par nom. Chacun donne la liste complète de ses modèles. Un décor absent garde ses modèles d’origine. `tilt`, facultatif, penche un modèle sur le côté, en radians : la hache couchée des plans 3, 5, 9 et 10. Le studio le garde, mais n’a pas encore de champ pour le régler.
 
 Les clés vivent dans leur plan, et leurs temps sont relatifs au plan. Entre deux plans, la coupe est franche : rien n’est interpolé d’un plan au suivant. Un acteur sans clé dans un plan n’y paraît pas.

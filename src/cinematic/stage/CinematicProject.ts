@@ -18,7 +18,11 @@ import { movedBy, type PropPatch } from '../compose';
 import { boxEdges, hitBox, pickBox } from '../pickBox';
 import { ACTOR_IDS, type ActorId, type Sequence, type SetProp, type Shot, type Vec3 } from '../sequence';
 import { cinematicSet, setGroundAt, setProps, type CinematicSet } from '../sets';
+import { faceWeights, GAZE_AHEAD } from '../../avatar/face';
+import { GazeComponent, installGaze, type GazeAim } from '../../avatar/stage/gaze';
 import { loadStageCharacters } from '../../avatar/stage/stageCharacters';
+import { showFaceShapes } from '../../mocup/blockout/avatarFace';
+import { wearOutfit } from '../../mocup/blockout/inhabitantOutfit';
 import { ACTOR_BODIES, createCastActor, driveStageActor, type StageActor } from './actors';
 import { wearCostume } from './costumes';
 import { MoveGizmo, type GizmoListener } from './moveGizmo';
@@ -43,6 +47,8 @@ export type FrameOptions = {
   gizmo: boolean;
   /** Montre l’image sans les réglages du plan, pour comparer. */
   raw: boolean;
+  /** Les corps du jeu en tenue d’hiver, dont le visage bouge, à la place des costumes au visage peint. */
+  playingHeads: boolean;
 };
 
 const OUTLINE_COLOR = vec4.fromValues(0.35, 0.8, 1, 1);
@@ -96,8 +102,10 @@ export class CinematicProject extends ValleyProject {
     for (const id of ACTOR_IDS) {
       const entity = spawn(ACTOR_BODIES[id], { x: 0, z: 0, yaw: 0 });
       await wearCostume(context, entity, id);
+      scene.world.addComponent(entity, new GazeComponent());
       this.actors.set(id, createCastActor(scene.world, entity, id));
     }
+    installGaze(this.stageEngine.scheduler);
   }
 
   /** Le trident se dessine par-dessus l’image finie. */
@@ -156,7 +164,9 @@ export class CinematicProject extends ValleyProject {
     const ground = this.groundOf(frame.shot.set);
     for (const id of ACTOR_IDS) {
       const actor = this.actors.get(id);
-      if (actor) driveStageActor(this.scene.world, actor, frame.actors[id], ground);
+      if (!actor) continue;
+      driveStageActor(this.scene.world, actor, frame.actors[id], ground);
+      this.playFace(frame, id, options.playingHeads);
     }
     const camera = frame.camera && { ...frame.camera, focus: this.focusOf(frame, frame.camera) };
     this.picture = {
@@ -166,6 +176,23 @@ export class CinematicProject extends ValleyProject {
       time: frame.local,
     };
     if (options.mode === 'free') drawShotGuides(frame.shot.camera, frame.shot.duration, camera, options.aspect);
+  }
+
+  /** L’expression se pose tout de suite ; le regard attend que le corps ait pris son geste. */
+  private playFace(frame: SequenceFrame, id: ActorId, playingHeads: boolean): void {
+    const { world } = this.scene!;
+    const { entity } = this.actors.get(id)!;
+    const face = frame.faces[id];
+    wearOutfit(world, entity, playingHeads ? 'winter' : 'everyday');
+    showFaceShapes(world, entity, faceWeights(face), GAZE_AHEAD);
+    const gaze = world.getComponent(entity, GazeComponent)!;
+    gaze.eyesPlay = playingHeads;
+    gaze.aims = frame.actors[id] ? face.looks.map(({ gaze: target, point, weight }): GazeAim => {
+      if (target === 'camera') return { at: frame.camera?.eye ?? null, weight };
+      if (target === 'point') return { at: point ?? null, weight };
+      const partner = target === 'partner' ? ACTOR_IDS.find((other) => other !== id && frame.actors[other]) : undefined;
+      return { at: partner ? { face: this.actors.get(partner)!.entity } : null, weight };
+    }) : [];
   }
 
   /** La distance nette du plan : celle des clés, ou celle de l’acteur suivi s’il est dans le plan. */

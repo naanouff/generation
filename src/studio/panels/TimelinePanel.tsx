@@ -2,11 +2,17 @@ import { Pause, Play, Redo2, Repeat, Save, SkipBack, SkipForward, Undo2 } from '
 import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { sequenceDuration, shotStart } from '../../cinematic/evaluate';
 import { ACTOR_IDS } from '../../cinematic/sequence';
-import { useStudio, type Track } from '../useStudioState';
+import { keysOf, useStudio, type Track } from '../useStudioState';
 
 const TRACKS: readonly { track: Track; label: string }[] = [
   { track: 'camera', label: 'Caméra' },
-  ...ACTOR_IDS.map((id) => ({ track: id, label: id === 'awa' ? 'Awa' : 'Tor' })),
+  ...ACTOR_IDS.flatMap((id): { track: Track; label: string }[] => {
+    const name = id === 'awa' ? 'Awa' : 'Tor';
+    return [
+      { track: id, label: name },
+      { track: `${id}-face`, label: `Visage ${name}` },
+    ];
+  }),
 ];
 
 export function TimelinePanel() {
@@ -85,8 +91,7 @@ export function TimelinePanel() {
           {TRACKS.map(({ track }) => (
             <div key={track} className="studio-row" data-scrub="1">
               {sequence.shots.flatMap((shot, shotIndex) => {
-                const keys = track === 'camera' ? shot.camera : shot.actors[track];
-                return keys.map((key, index) => {
+                return keysOf(shot, track).map((key, index) => {
                   const chosen = selection?.shotIndex === shotIndex && selection.track === track && selection.index === index;
                   return (
                     <button

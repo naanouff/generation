@@ -162,7 +162,7 @@ body,
 .studio-labels {
   display: flex;
   flex-direction: column;
-  width: 56px;
+  width: 76px;
 }
 
 .studio-labels span,

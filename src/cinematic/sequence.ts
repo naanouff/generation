@@ -1,3 +1,4 @@
+import { EXPRESSIONS, type Expression } from '../avatar/face';
 import { FOCUS_TARGETS, LOOK_BARS, LOOK_RANGES, trimLook, type Look, type LookAmount } from './look';
 import { WEATHER_MODES, type WeatherMode } from '../mocup/weather';
 
@@ -7,6 +8,8 @@ export const EASES = ['linear', 'smooth', 'spline'] as const;
 export const ACTOR_IDS = ['awa', 'tor'] as const;
 export const CARRIES = ['none', 'basket', 'axe'] as const;
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
+/** Ce que regarde un acteur : devant lui, la caméra du plan, l’autre acteur ou un point du décor. */
+export const GAZES = ['ahead', 'camera', 'partner', 'point'] as const;
 export const FORMATS = ['fullscreen', 'pip'] as const;
 
 export type Vec3 = readonly [number, number, number];
@@ -14,6 +17,7 @@ export type Ease = (typeof EASES)[number];
 export type ActorId = (typeof ACTOR_IDS)[number];
 export type Carry = (typeof CARRIES)[number];
 export type Season = (typeof SEASONS)[number];
+export type GazeTarget = (typeof GAZES)[number];
 export type SequenceFormat = (typeof FORMATS)[number];
 
 /** L’interpolation se lit sur la clé de départ du segment. */
@@ -38,6 +42,18 @@ export type ActorKey = {
   ease: Ease;
 };
 
+/** Le visage prend cette expression à la clé, au bout d’un passage de `fade` secondes, puis la garde. */
+export type FaceKey = {
+  t: number;
+  expression: Expression;
+  /** De 0 à 1. */
+  strength: number;
+  gaze: GazeTarget;
+  /** Le point regardé, dans le monde, quand `gaze` vaut `point`. */
+  point?: Vec3;
+  fade: number;
+};
+
 export type Ambiance = { hour: number; weather: WeatherMode; season: Season };
 
 /** Les temps des clés sont relatifs au plan : rien ne s’interpole d’un plan au suivant. */
@@ -52,6 +68,8 @@ export type Shot = {
   look?: Partial<Look>;
   camera: CameraKey[];
   actors: Record<ActorId, ActorKey[]>;
+  /** Le jeu des visages. Sans clé, un visage est neutre et regarde devant lui. */
+  faces: Record<ActorId, FaceKey[]>;
 };
 
 /** Un modèle posé dans un décor. `x` et `z` partent de l’origine du décor. */
@@ -98,8 +116,14 @@ export function parseSequence(value: unknown): ParseResult {
 }
 
 export function serializeSequence(sequence: Sequence): string {
-  const { sets, ...rest } = sequence;
+  const { sets, ...rest } = { ...sequence, shots: sequence.shots.map(compactShot) };
   return `${JSON.stringify(Object.keys(sets).length > 0 ? { ...rest, sets } : rest, null, 2)}\n`;
+}
+
+/** Un plan dont personne ne joue du visage n’en dit rien dans le fichier. */
+function compactShot({ faces, ...shot }: Shot): object {
+  const played = Object.entries(faces).filter(([, keys]) => keys.length > 0);
+  return played.length > 0 ? { ...shot, faces: Object.fromEntries(played) } : shot;
 }
 
 function readSequence(value: unknown): Sequence {
@@ -151,6 +175,7 @@ function readShot(value: unknown, where: string): Shot {
   if (duration <= 0) throw new Invalid(`${where} : la durée doit être positive`);
   const ambiance = record(raw.ambiance, `${where}, ambiance`);
   const actors = raw.actors === undefined ? {} : record(raw.actors, `${where}, acteurs`);
+  const faces = raw.faces === undefined ? {} : record(raw.faces, `${where}, visages`);
   const keysOf = <T extends { t: number }>(items: unknown, read: (item: unknown, at: string) => T, name: string): T[] =>
     sortByTime(
       (items === undefined ? [] : list(items, `${where}, ${name}`)).map((item, index) => {
@@ -176,6 +201,7 @@ function readShot(value: unknown, where: string): Shot {
       ActorId,
       ActorKey[]
     >,
+    faces: Object.fromEntries(ACTOR_IDS.map((id) => [id, keysOf(faces[id], readFaceKey, `visage ${id}`)])) as Record<ActorId, FaceKey[]>,
   };
 }
 
@@ -221,6 +247,23 @@ function readActorKey(value: unknown, where: string): ActorKey {
     clip: text(raw.clip, `${where}, clip`),
     carry: oneOf(raw.carry, CARRIES, `${where}, objet porté`),
     ease: oneOf(raw.ease, EASES, `${where}, interpolation`),
+  };
+}
+
+function readFaceKey(value: unknown, where: string): FaceKey {
+  const raw = record(value, where);
+  const strength = number(raw.strength, `${where}, force`);
+  if (strength < 0 || strength > 1) throw new Invalid(`${where} : la force va de 0 à 1`);
+  const fade = number(raw.fade, `${where}, passage`);
+  if (fade < 0) throw new Invalid(`${where} : le passage ne peut pas être négatif`);
+  const gaze = oneOf(raw.gaze, GAZES, `${where}, regard`);
+  return {
+    t: number(raw.t, `${where}, temps`),
+    expression: oneOf(raw.expression, Object.keys(EXPRESSIONS) as Expression[], `${where}, expression`),
+    strength,
+    gaze,
+    ...(gaze === 'point' ? { point: vec3(raw.point, `${where}, point regardé`) } : {}),
+    fade,
   };
 }
 

@@ -56,6 +56,12 @@ export function showFaceShapes(world: World, root: number, weights: readonly num
   const face = world.getComponent(root, AvatarFaceComponent);
   if (!face) return;
   world.getComponent(face.mesh, MorphWeightsComponent)?.weights.set(weights);
+  turnEyes(world, root, gaze);
+}
+
+export function turnEyes(world: World, root: number, gaze: Gaze): void {
+  const face = world.getComponent(root, AvatarFaceComponent);
+  if (!face) return;
   const { yaw, pitch } = eyeGaze(gaze);
   // Tourner autour de X fait descendre le regard : lever les yeux est un angle négatif.
   const turn = quat.fromEuler(quat.create(), (-pitch * 180) / Math.PI, (yaw * 180) / Math.PI, 0);

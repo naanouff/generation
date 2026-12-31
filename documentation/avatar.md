@@ -71,7 +71,7 @@ Une tête qui joue porte huit formes et deux os. Les noms sont exacts :
 - **Limite :** huit formes par maillage, c’est le plafond du moteur. Il ne déplace que les points, il ne corrige pas la lumière sur les plis.
 - **Géométrie :** yeux séparés du visage, paupières et bouche découpées pour s’ouvrir, avec dents et langue.
 
-Ce n’est pas de l’IK au sens strict. Le regard est une direction donnée aux deux os. Viser un point ou une personne sera à calculer dans la cut scene.
+Ce n’est pas de l’IK au sens strict. Le regard est une direction donnée aux deux os. Dans la cut scene, `gaze.ts` la calcule vers un point, la caméra ou une personne, et tourne aussi la tête et le cou.
 
 Un GLB qui porte ces formes et ces os remplace le visage d’essai sans changer le code.
 
@@ -82,14 +82,14 @@ En attendant, le studio calcule les huit formes et les deux os sur les têtes ad
 - La bouche est peinte : elle s’étire, elle ne s’ouvre pas.
 - Paupières fermées, la peau s’étire et l’ombre peinte se déforme.
 - Les enfants, les adolescents et les anciens n’ont pas de visage d’essai.
-- Le jeu ne porte pas ces visages. Le studio de cut scenes les charge, mais n’a pas encore de clés pour les faire jouer.
+- Le jeu ne porte pas ces visages. Le studio de cut scenes les fait jouer avec « Têtes d’essai » : [studio.md](studio.md#faire-jouer-les-acteurs--jeu-).
 
 ## Où est le code
 
 | Dossier | Rôle |
 | ------- | ---- |
 | `src/avatar/` | Réglages, distribution, expressions : pur et testé |
-| `src/avatar/stage/` | Scène du studio et visage d’essai |
+| `src/avatar/stage/` | Scène du studio, visage d’essai et regard vers une cible |
 | `src/avatarStudio/` | Interface et enregistrement |
 | `src/mocup/blockout/avatarBody.ts`, `avatarFace.ts`, `bodyShape.ts` | Teinte, taille, visage et morphologie sur un corps du jeu |
 | `avatars/cast.json` | Les personnages importants |
@@ -98,8 +98,8 @@ En attendant, le studio calcule les huit formes et les deux os sur les têtes ad
 
 | Ticket | Contenu | Priorité |
 | ------ | ------- | -------- |
-| `AVA-1` | Le crâne détaillé d’Awa, bouche, dents et langue comprises, pour essai. Puis ses cheveux, son corps, et Tor : [commande](gdd/bases-gros-plan.md) | P0 |
-| `AVA-2` | Clés d’expression et de regard dans les cut scenes, avec le regard vers un point ou une personne | P0 |
+| `AVA-1` | Images reçues, 3D attendue. Le crâne détaillé d’Awa, bouche, dents et langue comprises, pour essai. Puis ses cheveux, son corps, et Tor : [commande](gdd/bases-gros-plan.md) | P0 |
+| `AVA-2` | Livré : clés d’expression et de regard dans les [cut scenes](studio.md#faire-jouer-les-acteurs--jeu-). L’intro a un premier jeu, à corriger par l’auteur | P0 |
 | `AVA-3` | [Pièces à combiner](gdd/bases-gros-plan.md#des-pièces-à-combiner) : coupes, barbes, formes de visage, cicatrices, dans le studio et en jeu. Attend le premier crâne nu | P1 |
 | `AVA-5` | La morphologie des habitants du jeu, tirée de leur graine. À mesurer avant : chaque forme demande un maillage de plus | P1 |
 | `AVA-4` | Visages des autres âges, si une scène en a besoin | P2 |

@@ -104,6 +104,11 @@ export function ViewportPanel() {
       } else if ('focus' in s.placing) {
         const point = s.project.pointUnder(canvas, s.frame, click);
         if (point) s.focusAt(point);
+      } else if ('gaze' in s.placing) {
+        const point = s.project.pointUnder(canvas, s.frame, click);
+        if (!point) return;
+        s.commitFace(s.placing.gaze, { gaze: 'point', point: point.map((value) => Math.round(value * 100) / 100) as unknown as typeof point });
+        s.setPlacing(null);
       } else {
         const point = s.project.setPointUnder(canvas, setName, click);
         if (point) s.placeModel(s.placing.model, point);

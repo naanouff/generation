@@ -4,6 +4,8 @@ import {
   actorKeyAt,
   removeActorKey,
   removeCameraKey,
+  removeFaceKey,
+  setFace,
   setFocus,
   setShotLook,
   shareLook,
@@ -16,18 +18,31 @@ import { focusOnPoint, type Place, type ShotSize } from '../cinematic/framing';
 import { createHistory, markSaved, pushHistory, redoHistory, undoHistory, type History } from '../cinematic/history';
 import type { Look } from '../cinematic/look';
 import { MODEL_CATALOG, modelLabel, type CatalogModel } from '../cinematic/modelCatalog';
-import type { ActorId, Ambiance, Sequence, SetProp, Vec3 } from '../cinematic/sequence';
+import { ACTOR_IDS, type ActorId, type Ambiance, type FaceKey, type Sequence, type SetProp, type Shot, type Vec3 } from '../cinematic/sequence';
 import { setProps } from '../cinematic/sets';
 import type { CameraMode, CinematicProject } from '../cinematic/stage/CinematicProject';
 import type { Guide } from './guides';
 import { importModel as sendModel, loadCatalog, saveSequence } from './sequenceClient';
 
-export type Track = 'camera' | ActorId;
+export type FaceTrack = `${ActorId}-face`;
+export type Track = 'camera' | ActorId | FaceTrack;
+
+/** L’acteur dont cette piste porte le visage, s’il y en a un. */
+export function faceOf(track: Track): ActorId | null {
+  return ACTOR_IDS.find((id) => track === `${id}-face`) ?? null;
+}
+
+export function keysOf(shot: Shot, track: Track): readonly { t: number }[] {
+  const face = faceOf(track);
+  if (face) return shot.faces[face];
+  return track === 'camera' ? shot.camera : shot.actors[track as ActorId];
+}
+
 /** Une clé sélectionnée appartient à son plan : hors de ce plan, rien n’est sélectionné. */
 export type Selection = { shotIndex: number; track: Track; index: number } | null;
 
-/** Ce que fera le prochain clic dans la vue : poser un acteur, un modèle, ou choisir ce qui est net. */
-export type Placing = { actor: ActorId } | { model: CatalogModel } | { focus: true } | null;
+/** Ce que fera le prochain clic dans la vue : poser un acteur, un modèle, choisir ce qui est net ou ce que regarde un acteur. */
+export type Placing = { actor: ActorId } | { model: CatalogModel } | { focus: true } | { gaze: ActorId } | null;
 
 /** Le cadre des cinématiques. */
 export const FRAME_ASPECT = 16 / 9;
@@ -55,6 +70,8 @@ export function useStudioState(project: CinematicProject | null) {
   /** Les lignes de composition, et l’image sans réglages : des aides, jamais enregistrées. */
   const [guide, setGuide] = useState<Guide>('none');
   const [raw, setRaw] = useState(false);
+  /** Les corps au visage qui bouge, à la place des costumes : pour régler le jeu, jamais enregistré. */
+  const [playingHeads, setPlayingHeads] = useState(false);
   const [status, setStatus] = useState('Chargement de la vallée…');
 
   const sequence = history?.present ?? null;
@@ -229,6 +246,23 @@ export function useStudioState(project: CinematicProject | null) {
     },
     [shotIndex, edit]
   );
+  /** Le visage se règle à la tête de lecture : la clé qui s’y trouve change, sinon une clé s’y pose. */
+  const local = frame?.local ?? 0;
+  const previewFace = useCallback(
+    (actor: ActorId, patch: Partial<FaceKey>) => {
+      setPlaying(false);
+      if (sequence) setDraft(setFace(sequence, shotIndex, actor, local, patch));
+    },
+    [sequence, shotIndex, local]
+  );
+  const commitFace = useCallback(
+    (actor: ActorId, patch: Partial<FaceKey>) => {
+      setPlaying(false);
+      edit((current) => setFace(current, shotIndex, actor, local, patch));
+      setDraft(null);
+    },
+    [shotIndex, local, edit]
+  );
   const shareShotLook = useCallback(() => {
     if (!frame) return;
     edit((current) => shareLook(current, frame.shot.look ?? {}));
@@ -282,9 +316,11 @@ export function useStudioState(project: CinematicProject | null) {
     }
     if (!selection) return;
     const { shotIndex, track, index } = selection;
-    edit((current) =>
-      track === 'camera' ? removeCameraKey(current, shotIndex, index) : removeActorKey(current, shotIndex, track, index)
-    );
+    const face = faceOf(track);
+    edit((current) => {
+      if (face) return removeFaceKey(current, shotIndex, face, index);
+      return track === 'camera' ? removeCameraKey(current, shotIndex, index) : removeActorKey(current, shotIndex, track as ActorId, index);
+    });
     setSelection(null);
   }, [selection, prop, setName, edit, setSelection, selectProp]);
 
@@ -342,6 +378,10 @@ export function useStudioState(project: CinematicProject | null) {
     setGuide,
     raw,
     setRaw,
+    playingHeads,
+    setPlayingHeads,
+    previewFace,
+    commitFace,
     previewLook,
     commitLook,
     shareShotLook,

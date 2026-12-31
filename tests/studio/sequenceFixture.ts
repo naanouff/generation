@@ -14,6 +14,7 @@ export function shotFixture(id: string, overrides: Partial<Shot> = {}): Shot {
     note: '',
     camera: [cameraKey(0, 0), cameraKey(4, 8)],
     actors: { awa: [], tor: [] },
+    faces: { awa: [], tor: [] },
     ...overrides,
   };
 }

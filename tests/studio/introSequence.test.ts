@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { sequenceDuration } from '../../src/cinematic/evaluate';
-import { parseSequence, type Sequence } from '../../src/cinematic/sequence';
+import { ACTOR_IDS, parseSequence, serializeSequence, type Sequence } from '../../src/cinematic/sequence';
 import { cinematicSet, setGroundAt, setProps } from '../../src/cinematic/sets';
 import { bakeValley, sampleValleyHeight } from '../../src/mocup/blockout/valleyHeight';
 
@@ -37,6 +37,23 @@ describe('intro sequence', () => {
         expect(eye[1], id).toBeGreaterThan(ground);
       }
     }
+  });
+
+  it('plays the face of everyone on screen, except in the shot that only shows feet', () => {
+    for (const { id, actors, faces } of intro().shots) {
+      for (const actor of ACTOR_IDS) expect(faces[actor].length > 0, `${id}, ${actor}`).toBe(actors[actor].length > 0 && id !== 'intro-06');
+    }
+  });
+
+  it('never makes an actor look at someone who is not in the shot', () => {
+    for (const { id, actors, faces } of intro().shots) {
+      const looks = ACTOR_IDS.some((actor) => faces[actor].some(({ gaze }) => gaze === 'partner'));
+      if (looks) expect(ACTOR_IDS.every((actor) => actors[actor].length > 0), id).toBe(true);
+    }
+  });
+
+  it('reads the same once saved again by the studio', () => {
+    expect(parseSequence(JSON.parse(serializeSequence(intro())))).toEqual({ ok: true, sequence: intro() });
   });
 
   it('only places models that exist', () => {

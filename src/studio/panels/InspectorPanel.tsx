@@ -2,10 +2,10 @@ import { NumericStepper, ThemedSelect } from '@naanouff/w3dts-editor-ui';
 import { Copy, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { modelLabel } from '../../cinematic/modelCatalog';
-import { keyIndexAfter, setShotDuration, updateActorKey, updateCameraKey, updateShot } from '../../cinematic/edit';
-import { CARRIES, EASES, type ActorKey, type CameraKey, type SetProp, type Shot, type Vec3 } from '../../cinematic/sequence';
+import { keyIndexAfter, setShotDuration, updateActorKey, updateCameraKey, updateFaceKey, updateShot } from '../../cinematic/edit';
+import { CARRIES, EASES, type ActorId, type ActorKey, type CameraKey, type SetProp, type Shot, type Vec3 } from '../../cinematic/sequence';
 import { CINEMATIC_SETS } from '../../cinematic/sets';
-import { useStudio, type StudioState } from '../useStudioState';
+import { faceOf, keysOf, useStudio, type StudioState } from '../useStudioState';
 
 const SET_OPTIONS = Object.values(CINEMATIC_SETS).map((set) => ({ value: set.name, label: set.label }));
 const DEGREES = 180 / Math.PI;
@@ -136,11 +136,34 @@ function PropSection({ studio, shot, prop }: { studio: StudioState; shot: Shot; 
   );
 }
 
+/** Le visage se règle dans l’onglet « Jeu » : ici, seulement sa place dans le temps. */
+function FaceKeySection({ studio, shot, shotIndex, actor, index }: { studio: StudioState; shot: Shot; shotIndex: number; actor: ActorId; index: number }) {
+  const key = shot.faces[actor][index];
+  if (!key) return <p className="studio-hint">Cette clé n’existe plus.</p>;
+  const moveKey = (t: number): void => {
+    studio.edit((current) => updateFaceKey(current, shotIndex, actor, index, { t }));
+    studio.setSelection({ shotIndex, track: `${actor}-face`, index: keyIndexAfter(shot.faces[actor], index, t, shot.duration) });
+  };
+  return (
+    <section>
+      <h3>Visage {actor === 'awa' ? 'd’Awa' : 'de Tor'}</h3>
+      <NumberField label="Temps (s)" value={Number(key.t.toFixed(2))} min={0} max={shot.duration} onCommit={moveKey} />
+      <p className="studio-hint">L’expression et le regard se règlent dans l’onglet « Jeu ».</p>
+      <button type="button" className="studio-danger" onClick={studio.removeSelected} title="Supprimer la clé (Suppr)">
+        <Trash2 size={14} /> Supprimer la clé
+      </button>
+    </section>
+  );
+}
+
 function KeySection({ studio, shot, shotIndex }: { studio: StudioState; shot: Shot; shotIndex: number }) {
   const { selection, prop } = studio;
   if (prop) return <PropSection studio={studio} shot={shot} prop={prop} />;
   if (!selection) return <p className="studio-hint">Cliquer un losange de la timeline pour éditer une clé, ou un modèle dans la vue pour le déplacer.</p>;
-  const { track, index } = selection;
+  const { index } = selection;
+  const face = faceOf(selection.track);
+  if (face) return <FaceKeySection studio={studio} shot={shot} shotIndex={shotIndex} actor={face} index={index} />;
+  const track = selection.track as 'camera' | ActorId;
   const keyValue = track === 'camera' ? shot.camera[index] : shot.actors[track][index];
   if (!keyValue) return <p className="studio-hint">Cette clé n’existe plus.</p>;
 
@@ -150,9 +173,8 @@ function KeySection({ studio, shot, shotIndex }: { studio: StudioState; shot: Sh
   };
   const patch = track === 'camera' ? cameraPatch : actorPatch;
   const moveKey = (t: number): void => {
-    const keys = track === 'camera' ? shot.camera : shot.actors[track];
     patch({ t });
-    studio.setSelection({ shotIndex, track, index: keyIndexAfter(keys, index, t, shot.duration) });
+    studio.setSelection({ shotIndex, track, index: keyIndexAfter(keysOf(shot, track), index, t, shot.duration) });
   };
   return (
     <section>
