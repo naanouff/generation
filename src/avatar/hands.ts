@@ -1,7 +1,5 @@
 import type { Vec3 } from '../cinematic/sequence';
-
-export const HAND_SIDES = ['left', 'right'] as const;
-export type HandSide = (typeof HAND_SIDES)[number];
+import type { Side } from './sides';
 
 /** Ce qui tient une main. Hors `at` et `weight`, chaque réglage va de −1 à 1 ; à zéro, la main suit l’avant-bras. */
 export type HandHold = {
@@ -19,7 +17,7 @@ export type HandHold = {
   twist: number;
 };
 
-export type Hands = Readonly<Record<HandSide, HandHold | null>>;
+export type Hands = Readonly<Record<Side, HandHold | null>>;
 
 export const FREE_HANDS: Hands = { left: null, right: null };
 

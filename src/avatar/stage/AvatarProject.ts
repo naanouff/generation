@@ -18,10 +18,13 @@ import { INHABITANT_BODIES, type InhabitantBody } from '../../mocup/layout';
 import { ValleyProject } from '../../mocup/ValleyProject';
 import type { CastMember } from '../cast';
 import type { Gaze } from '../face';
-import type { Hands, HandSide } from '../hands';
+import type { Feet } from '../feet';
+import type { Hands } from '../hands';
 import { wornAs } from '../outfit';
 import { portraitLens } from '../portrait';
+import type { Side } from '../sides';
 import { bodyForms } from './bodyForms';
+import { ankleOf, FeetComponent, installFeet } from './feet';
 import { GazeComponent, installGaze } from './gaze';
 import { HandsComponent, installHands, wristOf } from './hands';
 import { HUT_SPOT, hutGround, raiseHut } from './hutStage';
@@ -33,7 +36,7 @@ const HEAD_HEIGHT = 1.57;
 
 export type AvatarView = 'face' | 'profile' | 'body';
 /** Ce que tire le trident. */
-export type Pulled = 'gaze' | HandSide;
+export type Pulled = 'gaze' | `${Side}Hand` | `${Side}Foot`;
 
 export type AvatarShown = {
   member: Pick<CastMember, 'body' | 'avatar' | 'shape' | 'outfit'>;
@@ -42,6 +45,7 @@ export type AvatarShown = {
   /** Le point regardé : la tête et le cou suivent. Sans lui, seuls les yeux tournent, selon `gaze`. */
   target: Vec3 | null;
   hands: Hands;
+  feet: Feet;
   /** La cible que tient le trident, s’il y en a une. */
   pulled: Pulled | null;
   /** L’attente qui respire, ou le corps immobile. */
@@ -76,6 +80,7 @@ export class AvatarProject extends ValleyProject {
       game: await loadCharacterSpawner(scene, world, params.resourceManager, device, field, INHABITANT_BODIES, { forms }),
     };
     this.openHut = await raiseHut({ scene, world, resourceManager: params.resourceManager, device });
+    installFeet(engine.scheduler);
     installHands(engine.scheduler);
     installGaze(engine.scheduler);
     installHairTails(engine.scheduler);
@@ -122,9 +127,10 @@ export class AvatarProject extends ValleyProject {
     return [HUT_SPOT.x + 0.22, this.headOf(body), HUT_SPOT.z + 0.4];
   }
 
-  /** Où est le poignet : une cible posée là ne change rien tant qu’on ne la tire pas. */
-  public handStart({ body, outfit }: Pick<CastMember, 'body' | 'outfit'>, close: boolean, side: HandSide): Vec3 | null {
-    return this.scene ? wristOf(this.scene.world, this.actorOf(wornAs(body, outfit).body, close).entity, side) : null;
+  /** Où est le poignet, ou la cheville : une cible posée là ne change rien tant qu’on ne la tire pas. */
+  public limbStart({ body, outfit }: Pick<CastMember, 'body' | 'outfit'>, close: boolean, limb: 'hands' | 'feet', side: Side): Vec3 | null {
+    const endOf = limb === 'hands' ? wristOf : ankleOf;
+    return this.scene ? endOf(this.scene.world, this.actorOf(wornAs(body, outfit).body, close).entity, side) : null;
   }
 
   /** Prévient quand la souris tire une cible. */
@@ -157,12 +163,20 @@ export class AvatarProject extends ValleyProject {
     this.aim(current, shown);
   }
 
-  private aim({ entity }: StageActor, { target, hands, pulled }: Omit<AvatarShown, 'member'>): void {
+  private aim({ entity }: StageActor, { target, hands, feet, pulled }: Omit<AvatarShown, 'member'>): void {
     const { world } = this.scene!;
     const looked = world.getComponent(entity, AvatarFaceComponent) ? target : null;
     world.getComponent(entity, GazeComponent)!.aims = looked ? [{ at: looked, weight: 1 }] : [];
     world.getComponent(entity, HandsComponent)!.holds = hands;
-    const held = pulled === 'gaze' ? looked : pulled && hands[pulled] ? hands[pulled].at : null;
+    world.getComponent(entity, FeetComponent)!.holds = feet;
+    const targets: Record<Pulled, Vec3 | null | undefined> = {
+      gaze: looked,
+      leftHand: hands.left?.at,
+      rightHand: hands.right?.at,
+      leftFoot: feet.left?.at,
+      rightFoot: feet.right?.at,
+    };
+    const held = pulled && targets[pulled];
     if (held) {
       const handle = world.getComponent(this.handle, TransformComponent)!;
       vec3.copy(handle.position, held as vec3);
@@ -212,6 +226,7 @@ export class AvatarProject extends ValleyProject {
     const actor = createStageActor(world, spawn(body, place), body);
     world.addComponent(actor.entity, new GazeComponent());
     world.addComponent(actor.entity, new HandsComponent());
+    world.addComponent(actor.entity, new FeetComponent(hutGround));
     this.actors.set(key, actor);
     return actor;
   }

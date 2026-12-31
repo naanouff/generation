@@ -13,6 +13,7 @@ import { BodyShapeComponent } from './bodyShape';
 import { checkSharedSkeleton, detailedBodyUrl } from './detailedBodies';
 import { InhabitantLookComponent } from './inhabitantLook';
 import { InhabitantIkComponent } from './inhabitantIk';
+import { LegBonesComponent, type LegBones } from './legBones';
 import { bareIndices, sleevelessIndices, InhabitantOutfitComponent, joinSkinned, wearOutfit, type Look } from './inhabitantOutfit';
 import { spawnInhabitantTools } from './inhabitantTools';
 import { loadToolModels, type ToolModels } from './toolModels';
@@ -345,6 +346,7 @@ function spawnSkinnedAdult(
   }
   world.addComponent(root.entityId, new InhabitantLookComponent(neck.entityId, head.entityId));
   const bones = armBones(nodes, loaded.parsed.nodes);
+  world.addComponent(root.entityId, legBones(nodes, loaded.parsed.nodes));
   const tools = spawnInhabitantTools(scene, world, toolModels, name, bones);
   world.addComponent(
     root.entityId,
@@ -362,6 +364,20 @@ function spawnSkinnedAdult(
   return { root: root.entityId, nodes };
 }
 
+function boneNamed(nodes: readonly SceneNode[], parsed: SkinnedGlbMesh['nodes'], bone: string): SceneNode {
+  const node = nodes.find((_, index) => parsed[index]?.name === bone);
+  if (!node) {
+    throw new Error(`Le squelette du personnage n’a pas d’os ${bone}.`);
+  }
+  return node;
+}
+
+function legBones(nodes: readonly SceneNode[], parsed: SkinnedGlbMesh['nodes']): LegBonesComponent {
+  const named = (bone: string): number => boneNamed(nodes, parsed, bone).entityId;
+  const leg = (side: string): LegBones => [named(`${side}UpLeg`), named(`${side}Leg`), named(`${side}Foot`), named(`${side}ToeBase`)];
+  return new LegBonesComponent(named('Hips'), leg('Left'), leg('Right'));
+}
+
 function armBones(
   nodes: readonly SceneNode[],
   parsed: SkinnedGlbMesh['nodes']
@@ -373,13 +389,7 @@ function armBones(
   rightForeArm: SceneNode;
   rightHand: SceneNode;
 } {
-  const named = (bone: string): SceneNode => {
-    const node = nodes.find((_, index) => parsed[index]?.name === bone);
-    if (!node) {
-      throw new Error(`Le squelette du personnage n’a pas d’os ${bone}.`);
-    }
-    return node;
-  };
+  const named = (bone: string): SceneNode => boneNamed(nodes, parsed, bone);
   return {
     leftArm: named('LeftArm'),
     leftForeArm: named('LeftForeArm'),

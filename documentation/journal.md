@@ -3314,6 +3314,17 @@ L’auteur a donné ses os au corps de Tor et le trouve moins musclé : `Tor-cor
 - **Os.** Le modèle a les 56 os du jeu, avec les mêmes noms. La peau suit les poids de l’auteur, sauf aux mains, qui sont un autre modèle. Le squelette du jeu reste : les gestes et les tenues en dépendent.
 - **Tunique d’été.** Sous la bretelle, la peau suit le tissu pour ne pas le percer. Près du bord, il se cache un peu moins de peau, pour tous les corps.
 
+## 2026-12-31 — Les jambes dans le studio d’avatar
+
+Troisième étape de `AVA-7`, après le regard et les mains.
+
+- **Une cible par pied**, dans l’onglet « Jambes ». Elle se tire dans la vue, comme celle des mains.
+- **Réglages.** La force, le genou, la pointe et le sens du pied. Pointe baissée au sol, la cheville monte : le personnage se met sur la pointe.
+- **Sol.** Le pied ne passe pas dessous et suit sa pente. Plus haut, il garde le sens que lui donne le geste.
+- **Bassin.** Il descend quand la jambe est trop courte. L’autre pied reste où le geste l’a posé.
+- **Limites.** Le bassin descend tout droit, il n’avance pas vers le pied. Les poses ne sont pas enregistrées.
+- **Suite.** Les clés des cut scenes.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

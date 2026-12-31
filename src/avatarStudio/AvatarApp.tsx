@@ -3,6 +3,7 @@ import type { DockviewApi } from 'dockview';
 import { useEffect, useState } from 'react';
 import { CastPanel } from './panels/CastPanel';
 import { ExpressionPanel } from './panels/ExpressionPanel';
+import { FeetPanel } from './panels/FeetPanel';
 import { GazePanel } from './panels/GazePanel';
 import { HandsPanel } from './panels/HandsPanel';
 import { ShapePanel } from './panels/ShapePanel';
@@ -16,6 +17,7 @@ const components = {
   expression: ExpressionPanel,
   gaze: GazePanel,
   hands: HandsPanel,
+  feet: FeetPanel,
 };
 
 function buildDefaultLayout(api: DockviewApi): void {
@@ -27,6 +29,7 @@ function buildDefaultLayout(api: DockviewApi): void {
   api.addPanel({ id: 'expression', component: 'expression', title: 'Expression', position: { referencePanel: 'viewport', direction: 'right' }, initialWidth: 300 });
   api.addPanel({ id: 'gaze', component: 'gaze', title: 'Regard et vie', position: { referencePanel: 'expression', direction: 'below' }, initialHeight: 330 });
   api.addPanel({ id: 'hands', component: 'hands', title: 'Mains', position: { referencePanel: 'gaze', direction: 'within' }, inactive: true });
+  api.addPanel({ id: 'feet', component: 'feet', title: 'Jambes', position: { referencePanel: 'gaze', direction: 'within' }, inactive: true });
 }
 
 export function AvatarApp() {

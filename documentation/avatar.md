@@ -20,6 +20,7 @@ Deux besoins :
 - **Au centre :** la personne dans une [hutte](#la-hutte-et-le-flou), vue de face, de profil ou en pied, avec l’heure. « Gros plan » et « Version du jeu » comparent les deux résolutions.
 - **La cible du regard :** « Cible dans la vue » montre un trident. On le tire, les yeux partent, la tête et le cou suivent.
 - **Les mains :** une cible par main, dans l’onglet « Mains ». Elle se pose sur le poignet, puis se tire dans la vue. La force va du geste à la cible. On règle aussi le coude et le poignet. Un seul trident à la fois : « Reprendre les flèches » le rend à une autre cible. Ces poses servent à essayer, elles ne sont pas enregistrées.
+- **Les jambes :** une cible par pied, dans l’onglet « Jambes ». Elle se pose sur la cheville et la vue passe en pied. On règle la force, le genou, la pointe et le sens du pied. Le pied ne passe pas sous le sol et suit sa pente. Si la jambe est trop courte, le bassin descend et l’autre pied reste posé.
 - **À droite :** dix expressions et leur force, le regard, huit formes du visage une par une, le clignement.
 
 Un personnage ajouté est enregistré, mais ni le jeu ni les cut scenes ne l’emploient encore. Seuls Awa et Tor servent aux cut scenes.
@@ -115,7 +116,7 @@ En attendant, le studio calcule les huit formes et les deux os sur les têtes ad
 Livré, `AVA-6` : le studio emploie les mêmes paquets que le studio de cut scenes.
 
 - **`w3dts-editor-ui` :** des panneaux à déplacer, à empiler ou à agrandir, les listes et les nombres. Le style est commun aux deux studios.
-- **`w3dts-editor` :** le trident de la cible du regard. Il sert aussi aux mains, et servira aux pieds.
+- **`w3dts-editor` :** le trident de la cible du regard. Il sert aussi aux mains et aux pieds.
 
 ## La hutte et le flou
 
@@ -126,13 +127,13 @@ Livré, `AVA-6` : le studio emploie les mêmes paquets que le studio de cut scen
 
 ## L’IK, prochaine étape
 
-Existent déjà : `solveTwoBoneIk` dans `w3dts-animation`, la main gauche sur le manche des outils en jeu (`inhabitantIk.ts`), le regard vers une cible (`gaze.ts`) et les mains vers la leur (`hands.ts`). Rien pour les jambes.
+Existent déjà : `solveTwoBoneIk` dans `w3dts-animation`, la main gauche sur le manche des outils en jeu (`inhabitantIk.ts`), le regard vers une cible (`gaze.ts`) les mains et les pieds vers la leur (`hands.ts`, `feet.ts`). Le calcul commun aux bras et aux jambes est dans `limb.ts`.
 
 Proposition `AVA-7`, dans cet ordre :
 
 1. **Regard.** Livré avec `AVA-6` : une cible à tirer dans la vue, avec le code des cut scenes.
 2. **Mains.** Livré dans le studio d’avatar, pour le gros plan et la version du jeu. Une cible par main, avec un poids de 0 à 1, l’orientation du poignet et le côté où part le coude.
-3. **Jambes.** Une cible par pied et le côté où part le genou. Les pieds se posent sur la pente et le bassin descend s’il le faut.
+3. **Jambes.** Livré dans le studio d’avatar, pour le gros plan et la version du jeu. Une cible par pied et le côté où part le genou. Les pieds se posent sur la pente et le bassin descend s’il le faut. Il descend tout droit : il n’avance pas vers le pied.
 4. **Cut scenes.** Les mêmes cibles deviennent des clés : tenir le panier à deux mains, prendre une main, s’appuyer.
 
 L’IK passe après le geste joué : à poids nul, le geste ne change pas. Les doigts gardent des poses toutes faites, sans IK.
@@ -142,7 +143,7 @@ L’IK passe après le geste joué : à poids nul, le geste ne change pas. Les d
 | Dossier | Rôle |
 | ------- | ---- |
 | `src/avatar/` | Réglages, distribution, expressions : pur et testé |
-| `src/avatar/stage/` | Scène du studio, visage d’essai, regard et mains vers une cible |
+| `src/avatar/stage/` | Scène du studio, visage d’essai, regard, mains et pieds vers une cible |
 | `src/avatarStudio/` | Interface et enregistrement |
 | `src/mocup/blockout/avatarBody.ts`, `avatarFace.ts`, `bodyShape.ts` | Teinte, taille, visage et morphologie sur un corps du jeu |
 | `avatars/cast.json` | Les personnages importants |
@@ -154,7 +155,7 @@ L’IK passe après le geste joué : à poids nul, le geste ne change pas. Les d
 | `AVA-1` | Awa et Tor livrés en gros plan et en jeu, à juger par l’auteur. Reste leur version âgée : [liste à cocher](gdd/todo-awa-tor-gros-plan.md), [commande](gdd/bases-gros-plan.md) | P0 |
 | `AVA-2` | Livré : clés d’expression et de regard dans les [cut scenes](studio.md#faire-jouer-les-acteurs--jeu-). L’intro a un premier jeu, à corriger par l’auteur | P0 |
 | `AVA-6` | Livré : le studio dans `w3dts-editor-ui`, la cible du regard, la hutte et le flou : [détail](#linterface-du-studio) | P0 |
-| `AVA-7` | L’IK des jambes, puis les clés des cut scenes ; le regard et les mains sont faits : [détail](#lik-prochaine-étape) | P0 |
+| `AVA-7` | Les clés des cut scenes ; le regard, les mains et les jambes sont faits : [détail](#lik-prochaine-étape) | P0 |
 | `AVA-3` | [Pièces à combiner](gdd/bases-gros-plan.md#des-pièces-à-combiner) : coupes, barbes, formes de visage, cicatrices, dans le studio et en jeu. Attend le premier crâne nu | P1 |
 | `AVA-5` | La morphologie des habitants du jeu, tirée de leur graine. À mesurer avant : chaque forme demande un maillage de plus | P1 |
 | `AVA-4` | Visages des autres âges, si une scène en a besoin | P2 |
