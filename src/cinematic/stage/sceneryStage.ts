@@ -26,7 +26,7 @@ import type { Vec3 } from '../sequence';
 import { CINEMATIC_SETS, type CinematicSet } from '../sets';
 import { linear, MODELS, SWAYING, type Crowded, type Placed, type Tuft } from '../sets/kit';
 import { createEarMesh } from './earMesh';
-import { islandGroundMesh, streamMesh, VERTEX_STRIDE } from './islandMesh';
+import { islandGroundMesh, roadMesh, streamMesh, VERTEX_STRIDE } from './islandMesh';
 import { lookGraph } from './lookGraph';
 import { fireSpan } from '../fireTrack';
 import { EMBERS, type AirPlaces } from './picture';
@@ -175,6 +175,7 @@ export class SceneryStage {
       const mesh = islandGroundMesh(name, { ...surround, resolution: SURROUND_RESOLUTION }, inValley);
       solid('surround', mesh, matteMaterial(resourceManager, 'SetGround', [1, 1, 1]));
     }
+    scenery?.roads?.forEach((road, index) => solid(`road-${index}`, roadMesh(`${name}-${index}`, road), this.lookedMaterial('SetMatter', groundGraph(graph))));
     scenery?.streams?.forEach((stream, index) => solid(`stream-${index}`, streamMesh(`${name}-${index}`, stream), this.lookedMaterial('SetStream', torrentGraph(graph), 0.35)));
     if (scenery?.tufts) {
       const tuft = createGrassTuftMesh();

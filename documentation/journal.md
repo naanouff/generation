@@ -3454,6 +3454,15 @@ L’auteur précise l’idée du plan : Awa et Tor découvrent une plaine habita
 
 L’auteur compare deux voix de femme et garde « Femme 1 », hauteur 1,05, vitesse 0,98, écho retiré au maximum. Awa parle donc plus vite que Tor. Au studio, chaque personnage a maintenant sa voix. Cette voix oblige à citer sa source au générique : [voix.md](voix.md).
 
+## 2026-12-31 — Plan 7 : le chemin de la plaine
+
+L’auteur trace le chemin sur l’image : il descend de la crête, passe la rivière et entre dans la forêt.
+
+- **Bord.** Peint sur le sol, le chemin faisait des dents : les mailles y font plus d’un mètre. Il a maintenant son propre ruban, aux mailles fines : `roads` dans un décor.
+- **Terre.** Comme au plan 6 : deux ornières, de l’herbe au milieu, un fossé, de l’herbe serrée et des pierres au bord. Le fossé s’efface par endroits, car un bord régulier faisait trottoir.
+- **Gué.** Des pierres de gué ne suivaient pas le croquis. C’est un remblai de cailloux, un peu au-dessus de l’eau, avec de gros rochers des deux côtés. L’auteur le trouve trop chargé : il y a deux tiers de petites pierres en moins, et moins de rochers.
+- **Autre rive.** Elle a de l’herbe, et l’ombre des sous-bois s’éteint en douceur.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

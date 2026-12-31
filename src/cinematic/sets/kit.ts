@@ -74,12 +74,25 @@ export type Stream = readonly { x: number; y: number; z: number; halfWidth: numb
 
 export type Crowded = Placed & { pale?: number; shadow?: boolean };
 
+/**
+ * Un chemin de loin : le sol y est trop peu serré pour un bord net, alors il a son propre ruban, aux mailles fines.
+ * `aside` : la distance au milieu, en mètres, négative à gauche du sens de la marche.
+ */
+export type Road = {
+  points: readonly { x: number; z: number }[];
+  asides: readonly number[];
+  height: (x: number, z: number, aside: number) => number;
+  paint: (x: number, z: number, aside: number) => Rgb;
+  matter: (x: number, z: number, aside: number) => Matter;
+};
+
 /** Ce qui habille un décor sans se choisir ni se déplacer dans le studio. */
 export type Scenery = {
   tufts?: readonly Tuft[];
   /** Des graminées montées en épi. */
   ears?: readonly Tuft[];
   streams?: readonly Stream[];
+  roads?: readonly Road[];
   /** Les pieds de cascade, en hauteur absolue : l’eau y rejaillit. */
   sprays?: readonly { x: number; y: number; z: number }[];
   /** La neige garde l’empreinte des pas, là où un acteur vient de marcher. */

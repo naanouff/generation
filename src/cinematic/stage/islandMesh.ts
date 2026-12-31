@@ -1,5 +1,5 @@
 import { Mesh } from '@naanouff/w3dts-core';
-import { linear, type Island, type Rgb, type Stream } from '../sets/kit';
+import { linear, type Island, type Rgb, type Road, type Stream } from '../sets/kit';
 
 /** La disposition des sommets du moteur : position, normale, tangente, coordonnées de texture, couleur. */
 export const VERTEX_STRIDE = 20;
@@ -45,6 +45,36 @@ export function islandGroundMesh(name: string, ground: Ground, skip: (x: number,
     }
   }
   return new Mesh(vertices, new Uint32Array(indices), `${name}-ground`);
+}
+
+/** Le ruban d’un chemin, posé sur le sol, avec son relief. */
+export function roadMesh(name: string, { points, asides, height, paint, matter }: Road): Mesh {
+  const wide = asides.length;
+  const places = points.flatMap((point, index): Triple[] => {
+    const [before, after] = [points[Math.max(0, index - 1)]!, points[Math.min(points.length - 1, index + 1)]!];
+    const flat = Math.hypot(after.x - before.x, after.z - before.z) || 1;
+    const [alongX, alongZ] = [(after.x - before.x) / flat, (after.z - before.z) / flat];
+    return asides.map((aside) => {
+      const [x, z] = [point.x - alongZ * aside, point.z + alongX * aside];
+      return [x, height(x, z, aside), z];
+    });
+  });
+  const vertices = new Float32Array(places.length * VERTEX_STRIDE);
+  const indices: number[] = [];
+  places.forEach(([x, y, z], index) => {
+    const [row, col] = [Math.floor(index / wide), index % wide];
+    const at = (line: number, rank: number): Triple => places[Math.min(points.length - 1, Math.max(0, line)) * wide + Math.min(wide - 1, Math.max(0, rank))]!;
+    const [back, front, left, right] = [at(row - 1, col), at(row + 1, col), at(row, col - 1), at(row, col + 1)];
+    const [ax, ay, az] = [front[0] - back[0], front[1] - back[1], front[2] - back[2]];
+    const [bx, by, bz] = [right[0] - left[0], right[1] - left[1], right[2] - left[2]];
+    const normal = unit([by * az - bz * ay, bz * ax - bx * az, bx * ay - by * ax]);
+    const { snow, stone, haze } = matter(x, z, asides[col]!);
+    writeVertex(vertices, index, [x, y, z], normal[1] < 0 ? [-normal[0], -normal[1], -normal[2]] : normal, [snow, haze > 0 ? -haze : stone], linear(paint(x, z, asides[col]!)));
+    if (row === points.length - 1 || col === wide - 1) return;
+    indices.push(index, index + 1, index + wide, index + 1, index + wide + 1, index + wide);
+  });
+  // Vus d’en haut, les triangles tournent dans le même sens que ceux du sol.
+  return new Mesh(vertices, new Uint32Array(indices), `${name}-road`);
 }
 
 /** Le ruban d’un cours d’eau. Ses coordonnées de texture : la largeur de −1 à 1, puis les mètres depuis la source. */
