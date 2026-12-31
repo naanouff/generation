@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseSequence } from '../../src/cinematic/sequence';
 import { setProps } from '../../src/cinematic/sets';
 import { fromLaid, LAID, COMBE } from '../../src/cinematic/sets/combe';
-import { MODELS, REACH } from '../../src/cinematic/sets/kit';
+import { closeShare, MODELS, REACH } from '../../src/cinematic/sets/kit';
 import { gripAt, LAYS, layAt, layShift } from '../../src/cinematic/stage/layPlay';
 
 const ALL = Object.values(LAYS).flat();
@@ -63,6 +63,13 @@ describe('laying things on the ground', () => {
     const bare = (shot: string) => propsOf(shot).map(({ id: _id, shot: _shot, ...prop }) => prop);
     expect(bare('intro-10')).toEqual(bare('intro-09'));
     for (const lay of ALL) expect(lay.away).toBeLessThan(ninth.duration);
+  });
+
+  it('keeps the short grass for the close shot only: from afar, it would draw a disc', () => {
+    const [x, z] = [COMBE.scenery!.closeUp!.x, COMBE.scenery!.closeUp!.z];
+    const share = ({ eye }: { eye: readonly number[] }): number => closeShare(Math.hypot(eye[0]! - x, eye[1]! - 3.02, eye[2]! - z));
+    expect(share(ninth.camera[0]!)).toBe(1);
+    expect(share(tenth.camera.at(-1)!)).toBe(0);
   });
 
   it('grows nothing through the things on the ground', () => {

@@ -24,7 +24,7 @@ import { VALLEY_WORLD_SIZE } from '../../mocup/blockout/valleyGraph';
 import type { PropBox } from '../pickBox';
 import type { Vec3 } from '../sequence';
 import { CINEMATIC_SETS, type CinematicSet } from '../sets';
-import { linear, MODELS, SWAYING, type Crowded, type Placed, type Tuft } from '../sets/kit';
+import { closeShare, linear, MODELS, SWAYING, type Crowded, type Placed, type Tuft } from '../sets/kit';
 import { createEarMesh } from './earMesh';
 import { islandGroundMesh, roadMesh, streamMesh, VERTEX_STRIDE } from './islandMesh';
 import { createPebbleMesh } from './pebbleMesh';
@@ -48,6 +48,7 @@ export type EmberSpot = {
 };
 type Ember = { light: PointLightComponent; lamp: TransformComponent; heart: SceneNode; halo: SceneNode };
 
+const CLOSE_UP: ReadonlySet<string> = new Set(['lawn', 'pressed', 'daisies', 'pebbles']);
 const SURROUND_RESOLUTION = 151;
 const EMBER_LIGHT = 4;
 const EMBER_REACH = 5;
@@ -105,6 +106,8 @@ export class SceneryStage {
   private footprints!: FootprintStage;
   private fish: FishStage | null = null;
   private quad!: Mesh;
+  /** Les petites plantes de chaque décor, et leur nombre vu de tout près. */
+  private readonly close: { set: CinematicSet; crowd: InstancedMeshComponent; count: number }[] = [];
 
   public constructor(
     private readonly context: StageContext,
@@ -127,6 +130,16 @@ export class SceneryStage {
   /** Les pas faits jusqu’ici, là où la neige les garde. */
   public tread(setName: string, prints: readonly Print[]): void {
     this.footprints?.show(CINEMATIC_SETS[setName]?.scenery?.prints ? prints : [], (x, z) => this.ground(setName, x, z));
+  }
+
+  /** Garde les petites plantes que cet œil voit d’assez près. */
+  public thin(setName: string, eye: Vec3): void {
+    for (const { set, crowd, count } of this.close) {
+      const spot = set.scenery?.closeUp;
+      if (set.name !== setName || !spot) continue;
+      const away = vec3.distance(eye, [spot.x, this.heightAt(set, spot.x, spot.z), spot.z]);
+      crowd.instanceCount = Math.round(count * closeShare(away));
+    }
   }
 
   /** Les poissons du décor, à cet instant du plan. */
@@ -275,6 +288,7 @@ export class SceneryStage {
     const crowd = new InstancedMeshComponent(mesh, material, buffer, poses.length, Number.POSITIVE_INFINITY, 0, undefined, undefined, shadow);
     crowd.castShadow = shadow;
     world.addComponent(node.entityId, crowd);
+    if (set.scenery?.closeUp && CLOSE_UP.has(label)) this.close.push({ set, crowd, count: poses.length });
   }
 
   private puffs(set: CinematicSet, look: 'camp_smoke_look' | 'camp_spark_look' | 'spray_look', graph: ParticleGraph, maxParticles: number, at: { x: number; y: number; z: number }): void {

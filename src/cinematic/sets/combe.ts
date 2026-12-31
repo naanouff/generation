@@ -1,4 +1,4 @@
-import { blend, growTufts, MODELS, REACH, roughNoise, scatter, smoothstep, type CinematicSet, type Rgb, type Tuft } from './kit';
+import { blend, growTufts, MODELS, REACH, roughNoise, scatter, seeded, smoothstep, type CinematicSet, type Rgb, type Tuft } from './kit';
 
 const MEADOW: Rgb = [0.36, 0.55, 0.27];
 const MEADOW_LIGHT: Rgb = [0.5, 0.66, 0.36];
@@ -52,6 +52,22 @@ const DANDELIONS = [[1.84, 5.6, 0.075], [2.27, 5.6, 0.07], [2.08, 5.22, 0.08], [
 const LAWN = growTufts(53, 25000, PLOT, [0.018, 0.034], [MEADOW, MEADOW_LIGHT], (x, z) => 1 - smoothstep(CAMP.radius * 0.95, CAMP.radius * 1.15, fromCamp(x, z)));
 const LAWN_BESIDE = growBeside(REACH.lawn, LAWN);
 const STANDING = new Set(LAWN_BESIDE);
+/** Autour, l’herbe rase se raréfie entre les hautes herbes, sans bord net : la caméra du plan 10 la voit en reculant. */
+const VERGE = { reach: 3.2, x: [CAMP.x - 3.8, CAMP.x + 3.8], z: [CAMP.z - 3.8, CAMP.z + 3.8] } as const;
+function inVerge(x: number, z: number): number {
+  const away = fromCamp(x, z);
+  const ragged = away + (roughNoise(x * 1.3 + 9, z * 1.3) - 0.5) * 2.2;
+  return smoothstep(CAMP.radius * 0.95, CAMP.radius * 1.15, away) * (1 - smoothstep(CAMP.radius * 0.8, VERGE.reach, ragged)) * (1 - smoothstep(VERGE.reach, 3.8, away));
+}
+const VERGE_LAWN = growTufts(62, 100000, VERGE, [0.018, 0.045], [MEADOW, MEADOW_LIGHT], inVerge);
+const VERGE_DAISIES = growTufts(63, 1500, VERGE, [0.05, 0.075], [SUNLIT, SUNLIT], (x, z) => inVerge(x, z) * smoothstep(0.42, 0.57, roughNoise(x * 2.6 + 3, z * 2.6)));
+
+/** Ce qui est au bord s’en va d’abord, sans ordre visible : le rond se défait au lieu de rétrécir. */
+const fromHeart = (plants: readonly Tuft[]): Tuft[] => {
+  const random = seeded(61);
+  const rank = new Map(plants.map((plant) => [plant, fromCamp(plant.x, plant.z) / VERGE.reach + random()]));
+  return [...plants].sort((a, b) => rank.get(a)! - rank.get(b)!);
+};
 const inBouquets = (x: number, z: number, from: number): number => (inHerWay(x, z) || fromCamp(x, z) > CAMP.radius ? 0 : smoothstep(from, from + 0.15, roughNoise(x * 2.6 + 3, z * 2.6)));
 
 export const COMBE: CinematicSet = {
@@ -72,11 +88,12 @@ export const COMBE: CinematicSet = {
   },
   scenery: {
     glowing: [MODELS.emberBasket],
-    lawn: LAWN_BESIDE,
+    closeUp: CAMP,
+    lawn: fromHeart([...LAWN_BESIDE, ...VERGE_LAWN]),
     // Sous leurs affaires, l’herbe est couchée : elle ne passe pas au travers.
-    pressed: LAWN.filter((tuft) => !STANDING.has(tuft)),
-    pebbles: growBeside(1, growTufts(59, 800, PLOT, [0.012, 0.036], [[0.5, 0.48, 0.44], [0.86, 0.84, 0.79]], (x, z) => (fromCamp(x, z) < CAMP.radius ? 1 : 0))),
-    daisies: growBeside(REACH.daisy, growTufts(54, 420, PLOT, [0.05, 0.075], [SUNLIT, SUNLIT], (x, z) => inBouquets(x, z, 0.42))),
+    pressed: fromHeart(LAWN.filter((tuft) => !STANDING.has(tuft))),
+    pebbles: fromHeart(growBeside(1, growTufts(59, 800, PLOT, [0.012, 0.036], [[0.5, 0.48, 0.44], [0.86, 0.84, 0.79]], (x, z) => (fromCamp(x, z) < CAMP.radius ? 1 : 0)))),
+    daisies: fromHeart([...growBeside(REACH.daisy, growTufts(54, 420, PLOT, [0.05, 0.075], [SUNLIT, SUNLIT], (x, z) => inBouquets(x, z, 0.42))), ...VERGE_DAISIES]),
     dandelions: growBeside(REACH.dandelion, DANDELIONS.map(([x, z, height], index) => ({ x, z, height, yaw: index * 2.3, color: SUNLIT }))),
     forest: [
       ...scatter(51, 280, 'tree', { x: [-112, 70], z: [-112, 70] }, [4.6, 7.4], wooded),

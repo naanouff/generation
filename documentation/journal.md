@@ -3493,6 +3493,13 @@ L’auteur demande une plongée 3/4 haute centrée sur le tison, de voir les bra
 - **Bras seuls.** À genoux, les mains s’arrêtaient 15 à 20 cm au-dessus des objets : le corps suit maintenant ses bras. Tor est à quatre pattes, pour que ses genoux et sa jupe restent hors cadre. La vue du plan cache les têtes.
 - **Herbe.** Rase partout, avec des pâquerettes, des pissenlits et des graviers. Une découpe sous les objets était laide : l’herbe y est couchée. Rien ne pousse à travers eux, un test le vérifie.
 
+## 2026-12-31 — Plan 10 : le rond d’herbe rase
+
+L’herbe rase du plan 9 dessinait un disque dans la prairie quand la caméra du plan 10 reculait.
+
+- **Bord.** L’herbe rase et ses pâquerettes se raréfient peu à peu entre les hautes herbes, sur deux mètres de plus.
+- **Distance.** Les petites plantes s’en vont quand la caméra s’éloigne (`closeUp` du décor). Tout est là jusqu’à 1,2 m, il n’en reste rien à 6 m. Celles du bord partent d’abord, un peu au hasard.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

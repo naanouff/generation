@@ -75,6 +75,11 @@ export type Tuft = { x: number; z: number; yaw: number; height: number; color: R
 /** Jusqu’où une petite plante haute de 1 s’étend sur le côté, vent compris. */
 export const REACH = { lawn: 1.3, daisy: 0.8, dandelion: 1.35 };
 
+/** En mètres : jusqu’où tout reste, et d’où il n’y a plus rien. */
+const CLOSE = { all: 1.2, none: 6 };
+/** La part des petites plantes à garder, vues de cette distance. */
+export const closeShare = (distance: number): number => 1 - smoothstep(CLOSE.all, CLOSE.none, distance);
+
 /** Un cours d’eau : son axe, sa surface et sa demi-largeur, point après point. */
 export type Stream = readonly { x: number; y: number; z: number; halfWidth: number }[];
 
@@ -98,6 +103,11 @@ export type ClearWater = Pick<Island, 'size' | 'resolution' | 'focus'> & { level
 /** Ce qui habille un décor sans se choisir ni se déplacer dans le studio. */
 export type Scenery = {
   tufts?: readonly Tuft[];
+  /**
+   * D’où l’on regarde de tout près l’herbe rase, les pâquerettes et les galets de ce décor. Quand la caméra s’éloigne, ils s’en vont, les derniers de leur liste d’abord.
+   * De loin, de si petits brins dessineraient une tache.
+   */
+  closeUp?: { x: number; z: number };
   /** De l’herbe rase et fine, pour un sol vu de tout près. */
   lawn?: readonly Tuft[];
   /** La même, couchée au ras du sol. */
