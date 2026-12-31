@@ -1018,7 +1018,7 @@
         "season": "summer"
       },
       "board": "/documentation/gdd/storyboard/intro-06.jpg",
-      "note": "Les tuniques usées. Gros plan au ras du sol, caméra posée au bord du chemin. Les pieds passent.",
+      "note": "Les tuniques usées. Gros plan au ras du sol, en légère contre-plongée, caméra posée au bord du chemin. Les pieds passent.",
       "look": {
         "saturation": -1,
         "ember": 0.7
@@ -1027,17 +1027,17 @@
         {
           "t": 0,
           "eye": [
-            0,
-            0.3,
-            2
+            -0.6,
+            0.14,
+            1.55
           ],
           "target": [
-            0,
-            0.3,
-            0
+            0.245,
+            0.333,
+            -0.263
           ],
-          "fov": 45,
-          "focus": 2,
+          "fov": 38,
+          "focus": 1.6,
           "ease": "linear"
         }
       ],
@@ -1045,19 +1045,19 @@
         "awa": [
           {
             "t": 0,
-            "x": 5.5,
-            "z": 0.2,
+            "x": 3,
+            "z": -0.35,
             "yaw": -1.57,
-            "clip": "Short_Breathe_and_Look_Around",
+            "clip": "Walking",
             "carry": "basket",
             "ease": "linear"
           },
           {
             "t": 5,
-            "x": -4,
-            "z": 0.2,
+            "x": -2,
+            "z": -0.35,
             "yaw": -1.57,
-            "clip": "Short_Breathe_and_Look_Around",
+            "clip": "Walking",
             "carry": "basket",
             "ease": "linear"
           }
@@ -1065,19 +1065,19 @@
         "tor": [
           {
             "t": 0,
-            "x": 3.5,
-            "z": -0.2,
+            "x": 1.7,
+            "z": 0.1,
             "yaw": -1.57,
-            "clip": "Short_Breathe_and_Look_Around",
+            "clip": "Walking",
             "carry": "axe",
             "ease": "linear"
           },
           {
             "t": 5,
-            "x": -6,
-            "z": -0.2,
+            "x": -3.3,
+            "z": 0.1,
             "yaw": -1.57,
-            "clip": "Short_Breathe_and_Look_Around",
+            "clip": "Walking",
             "carry": "axe",
             "ease": "linear"
           }

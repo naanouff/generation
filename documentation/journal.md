@@ -3391,6 +3391,16 @@ Au plan 5, l’auteur trouve la main de Tor mal attachée au bras, et ses doigts
 - **Manche.** Dans les cut scenes, la peau du poignet continue dans la manche. On n’y voit plus un trou.
 - **Brindilles.** Le fagot tient sous la paume.
 
+## 2026-12-31 — Plan 6 : le chemin
+
+L’auteur trouve que le chemin manque de détails, que la coupure avec les champs n’est pas nette, et que le point de vue n’est pas celui du croquis. Il veut une petite contre-plongée.
+
+- **Bord.** Un petit talus de terre sombre sépare le chemin du champ. Une herbe courte et serrée pousse jusqu’au bord. La terre du champ est plus foncée : en noir et blanc, elle se confondait avec la poussière.
+- **Sol.** Le chemin a un grain, des graviers et des pierres, plus serrés au pied du talus. Comme sur le croquis, il s’ouvre à gauche et l’herbe revient au premier plan à droite.
+- **Caméra.** Elle est à 14 cm du sol, plus près, et regarde un peu vers le haut et vers la droite. Tor passe devant, Awa derrière lui, plus loin. Ils marchent deux fois moins vite, et le chemin reste vide à la fin.
+- **Plan 5.** Le sol de la halte avait un mauvais réglage de maillage, corrigé au passage.
+- **Reste.** La poussière sous les pas et les tuniques usées du croquis (`EFF-07`, tenues usées).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

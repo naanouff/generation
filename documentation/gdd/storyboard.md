@@ -216,7 +216,7 @@ Pas de feu de camp : seulement une petite braise orange dans le panier. Une flè
 
 ![intro-06](storyboard/intro-06.jpg)
 
-- **Cadrage :** gros plan au ras du sol, caméra posée au bord du chemin.
+- **Cadrage :** gros plan au ras du sol, en légère contre-plongée, caméra posée au bord du chemin.
 - **Caméra :** fixe.
 - **Déplacements :** deux paires de pieds traversent le cadre de droite à gauche. Le cadre reste ensuite vide, avec la poussière qui retombe.
 - **Jeu :** démarche lourde. La semelle d’une botte est décollée et traîne.

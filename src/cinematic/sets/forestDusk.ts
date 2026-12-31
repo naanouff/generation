@@ -52,7 +52,7 @@ export const FOREST_DUSK: CinematicSet = {
     height,
     paint,
     matter: () => ({ snow: 0, stone: 0.25, haze: 0 }),
-    focus: { x: 0, z: 0, fine: 5 },
+    focus: { x: 0, z: 0, fine: 0.06 },
     props: dressed([
       // Le rocher de la halte, derrière Awa, et ses deux voisins.
       set('boulder', -0.6, 3, 1.95, 2, -0.2),
