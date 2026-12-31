@@ -24,8 +24,17 @@ export const MODELS = {
   stump: 'r8-v15-souche',
 } as const;
 
+/** Les modèles qui plient au vent. */
+export const SWAYING: Readonly<Record<string, 'evergreen' | 'tree' | 'bush'>> = {
+  [MODELS.fir]: 'evergreen',
+  [MODELS.tree]: 'tree',
+  [MODELS.bush]: 'bush',
+};
+
 /** Une couleur telle qu’on la voit à l’écran, de 0 à 1. */
 export type Rgb = readonly [number, number, number];
+/** Ce qu’est le sol en un point, de 0 à 1 : neige, pierraille, et l’air entre lui et la caméra. */
+export type Matter = { snow: number; stone: number; haze: number };
 export type Placed = { model: keyof typeof MODELS; x: number; z: number; yaw: number; height: number; lift?: number; tilt?: number; shot?: string };
 
 /** Un îlot : un sol en relief, peint point par point, et des modèles posés. */
@@ -36,7 +45,17 @@ export type Island = {
   /** `steep` : 0 à plat, 1 à la verticale. */
   paint: (x: number, z: number, steep: number) => Rgb;
   props: readonly SetProp[];
+  /** Donne au sol un grain et un relief de près : terre, graviers, neige. Sans elle, il est uni. */
+  matter?: (x: number, z: number, steep: number) => Matter;
+  /** Où la caméra s’approche : les mailles y sont `fine` fois plus serrées qu’en moyenne, et plus larges au loin. */
+  focus?: { x: number; z: number; fine: number };
 };
+
+/** Une peau de bête étendue au sol. `length` : du museau à la croupe, en mètres. */
+export type Pelt = { x: number; z: number; yaw: number; length: number; seed: number; back: Rgb; edge: Rgb };
+
+/** Une empreinte de pas. `yaw` : où pointe le pied. */
+export type Print = { x: number; z: number; yaw: number };
 
 /** Une touffe d’herbe haute. */
 export type Tuft = { x: number; z: number; yaw: number; height: number; color: Rgb };
@@ -48,9 +67,16 @@ export type Stream = readonly { x: number; y: number; z: number; halfWidth: numb
 export type Scenery = {
   tufts?: readonly Tuft[];
   stream?: Stream;
-  /** Arbres et rochers lointains, dessinés d’un seul coup par modèle. */
-  forest?: readonly Placed[];
-  smokes?: readonly { x: number; z: number; lift: number }[];
+  /** Un sentier au loin, là où les mailles du sol sont trop larges pour le peindre. */
+  trail?: Stream;
+  /** Les pieds de cascade, en hauteur absolue : l’eau y rejaillit. */
+  sprays?: readonly { x: number; y: number; z: number }[];
+  pelts?: readonly Pelt[];
+  prints?: readonly Print[];
+  /** Arbres lointains et cailloux, dessinés d’un seul coup par modèle. `pale` : l’air les éclaircit, de 0 à 1. */
+  forest?: readonly (Placed & { pale?: number })[];
+  /** `blown` : le vent couche la fumée. */
+  smokes?: readonly { x: number; z: number; lift: number; blown?: boolean }[];
   /** Les modèles qui portent une braise. */
   glowing?: readonly string[];
 };
@@ -140,6 +166,16 @@ export function growTufts(
 /** Des pans de falaise côte à côte, enfoncés dans la pente : leur pied ne doit pas flotter. */
 export function cliffs(places: ReadonlyArray<readonly [x: number, z: number, yaw: number, height: number]>): Placed[] {
   return places.map(([x, z, yaw, height]) => ({ model: 'cliff', x, z, yaw, height, lift: -height / 3 }));
+}
+
+/** Un pan de falaise s’enfonce assez pour que ses deux bouts, plus bas sur la pente, touchent aussi le sol. */
+export function rooted(wall: Placed, height: Island['height']): Placed {
+  const reach = wall.height * 0.78;
+  const [alongX, alongZ, outX, outZ] = [Math.cos(wall.yaw), -Math.sin(wall.yaw), Math.sin(wall.yaw), Math.cos(wall.yaw)];
+  const lowest = Math.min(
+    ...[-1, -0.5, 0, 0.5, 1].map((end) => height(wall.x + (alongX * end + outX * 0.36) * reach, wall.z + (alongZ * end + outZ * 0.36) * reach))
+  );
+  return { ...wall, lift: Math.min(wall.lift ?? 0, lowest - 0.5 - height(wall.x, wall.z)) };
 }
 
 export function mix(from: number, to: number, share: number): number {

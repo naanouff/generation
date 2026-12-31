@@ -6,6 +6,8 @@ import type { CameraKey, Vec3 } from '../sequence';
 
 /** Le studio filme de tout près comme de très loin : les bornes du jeu ne s’appliquent pas. */
 const STUDIO_DISTANCE = { min: 0.2, max: 2000 };
+/** Ce qu’elle voit au plus loin, en mètres : les cimes d’un décor sont à quatre cents mètres. */
+const STUDIO_SIGHT = 900;
 const PATH_COLOR = vec4.fromValues(1, 0.62, 0.2, 1);
 const FRUSTUM_COLOR = vec4.fromValues(1, 0.85, 0.35, 1);
 const KEY_COLOR = vec4.fromValues(1, 0.35, 0.2, 1);
@@ -25,6 +27,7 @@ export function freeStudioCamera(engine: Engine): void {
   if (!controller) return;
   controller.minDistance = STUDIO_DISTANCE.min;
   controller.maxDistance = STUDIO_DISTANCE.max;
+  controller.setFarFloor(STUDIO_SIGHT);
   controller.leftMouseMode = 'rotate';
 }
 

@@ -28,6 +28,8 @@ type MaterialStore = {
   constructionGhostGraph: ShaderGraph | null;
   unlitGraph: ShaderGraph | null;
   foliageWindEnabled: boolean;
+  /** Force de la tempête dans le feuillage, de 0 à 1. */
+  foliageGale: number;
 };
 
 const STORE_KEY = Symbol.for('tison.materialStore');
@@ -48,6 +50,7 @@ const state: MaterialStore = (globalStore[STORE_KEY] ??= {
   constructionGhostGraph: null,
   unlitGraph: null,
   foliageWindEnabled: true,
+  foliageGale: 0,
 });
 const { cache, foliageMaterials } = state;
 
@@ -120,6 +123,7 @@ export function createFoliageMaskGraph(source: ShaderGraph): ShaderGraph {
       alpha: { type: 'f32', defaultValue: 1, name: 'Alpha' },
       alphaCutoff: { type: 'f32', defaultValue: 0.5, name: 'Alpha Cutoff' },
       windStrength: { type: 'f32', defaultValue: 0.16, name: 'Wind Strength' },
+      gale: { type: 'f32', defaultValue: 0, name: 'Gale' },
       foliageMinY: { type: 'f32', defaultValue: -0.5, name: 'Foliage Min Y' },
       foliageHeight: { type: 'f32', defaultValue: 1, name: 'Foliage Height' },
     },
@@ -197,6 +201,7 @@ export function foliageMaskMaterial(
       alpha: 1,
       alphaCutoff: 0.5,
       windStrength: foliageWindStrength(kind, state.foliageWindEnabled),
+      gale: state.foliageGale,
       foliageMinY,
       foliageHeight,
       tag,
@@ -670,6 +675,7 @@ export function foliageMaterial(
     )
   );
   resourceManager.uploadMaterial(material);
+  material.properties.set('gale', state.foliageGale);
   material.properties.set('deciduous', DECIDUOUS[kind]);
   material.properties.set('snowCanopy', kind === 'bareTree' ? 1 : 0);
   cache.set(name, material);
@@ -684,6 +690,84 @@ export function setFoliageWind(resourceManager: ResourceManager, enabled: boolea
     entry.material.properties.set('windStrength', foliageWindStrength(entry.kind, enabled));
     resourceManager.updateMaterialUniforms(entry.material);
   }
+}
+
+/** La tempête secoue le feuillage plus fort et plus vite. */
+export function setFoliageGale(resourceManager: ResourceManager, gale: number): void {
+  if (gale === state.foliageGale) return;
+  state.foliageGale = gale;
+  for (const { material } of foliageMaterials) {
+    material.properties.set('gale', gale);
+    resourceManager.updateMaterialUniforms(material);
+  }
+}
+
+/** Le graphe standard, dont les sommets plient au vent : l’herbe haute d’un décor de cinématique. */
+export function createTuftGraph(source: ShaderGraph): ShaderGraph {
+  const position = { x: 0, y: 0 };
+  const inputs = [
+    { id: 'local', type: 'GetPosition', stage: 'vertex', dataType: 'vec3f' },
+    { id: 'inst', type: 'GetInstancePosition', stage: 'vertex', dataType: 'vec3f' },
+    { id: 'time', type: 'Time', stage: 'common', dataType: 'f32' },
+    { id: 'windStrength', type: 'Property', stage: 'common', dataType: 'f32' },
+    { id: 'gale', type: 'Property', stage: 'common', dataType: 'f32' },
+  ] as const;
+  return {
+    ...source,
+    id: `${source.id}Tuft`,
+    properties: {
+      ...source.properties,
+      windStrength: { type: 'f32', defaultValue: 0, name: 'Wind Strength' },
+      gale: { type: 'f32', defaultValue: 0, name: 'Gale' },
+    },
+    nodes: [
+      ...source.nodes,
+      ...inputs.map(({ id, type, stage, dataType }) => ({
+        id: `tuft_${id}`,
+        type,
+        position,
+        stage,
+        ...(type === 'Property' ? { data: { propertyName: id } } : {}),
+        inputs: [],
+        outputs: [{ id: 'out', name: 'Out', dataType }],
+      })),
+      {
+        id: 'tuft_fn',
+        type: 'CustomFunction',
+        position,
+        stage: 'vertex',
+        data: { functionName: 'wind_tuft' },
+        inputs: inputs.map(({ id, dataType }) => ({ id, name: id, dataType })),
+        outputs: [{ id: 'out', name: 'Out', dataType: 'vec3f' }],
+      },
+      {
+        id: 'v_master',
+        type: 'VertexMasterNode',
+        position,
+        stage: 'vertex',
+        inputs: [{ id: 'position', name: 'Position', dataType: 'vec3f' }],
+        outputs: [],
+      },
+    ],
+    connections: [
+      ...source.connections,
+      ...inputs.map(({ id }) => ({ fromNodeId: `tuft_${id}`, fromSocketId: 'out', toNodeId: 'tuft_fn', toSocketId: id })),
+      { fromNodeId: 'tuft_fn', fromSocketId: 'out', toNodeId: 'v_master', toSocketId: 'position' },
+    ],
+  };
+}
+
+export function tuftMaterial(resourceManager: ResourceManager): Material {
+  const cached = cache.get('SetGrass');
+  if (cached) return cached;
+  if (!state.pbrGraph) throw new Error('Le graphe PBR w3dts n’est pas chargé.');
+  const options = createMatteMaterialOptions('SetGrass', [1, 1, 1], createTuftGraph(state.pbrGraph), undefined, { doubleSided: true });
+  const windStrength = foliageWindStrength('rush', state.foliageWindEnabled);
+  const material = new Material({ ...options, properties: { ...options.properties, windStrength, gale: state.foliageGale } });
+  resourceManager.uploadMaterial(material);
+  cache.set('SetGrass', material);
+  foliageMaterials.push({ material, kind: 'rush' });
+  return material;
 }
 
 export function createLilyMaterialOptions(
@@ -872,4 +956,5 @@ export function resetMaterialCache(): void {
   foliageMaterials.length = 0;
   resetSeasonMaterials();
   state.foliageWindEnabled = true;
+  state.foliageGale = 0;
 }

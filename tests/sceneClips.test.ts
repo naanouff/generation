@@ -38,3 +38,20 @@ describe('gestures for the cut scenes', () => {
     for (const frame of [0, last]) expect(bonePosition(nodes, clip, 'Hips', frame)[1]).toBeGreaterThan(0.85);
   });
 });
+
+describe('Mixamo gestures for the cut scenes', () => {
+  const bank = readBank('anim-mixamo');
+
+  it.each(BODIES)('sits and kneels %s on the ground, head up', (body) => {
+    const { nodes } = readBody(body);
+    const clipOf = (name: string) => aboveGround(retargetClip(bank.nodes, bank.clips.find((entry) => entry.name === name)!, nodes), nodes);
+    const legs = nodes.find(({ name }) => name === 'Hips')!.translation[1];
+    for (const [name, hips] of [['Sitting_Idle', 0.35], ['Kneeling', 0.62]] as const) {
+      const clip = clipOf(name);
+      const low = bonePosition(nodes, clip, 'Hips', 0)[1]!;
+      expect(low / legs, name).toBeLessThan(hips);
+      expect(bonePosition(nodes, clip, 'Head', 0)[1]!, name).toBeGreaterThan(low + 0.2);
+      for (const [bone, height] of JOINT_CLEARANCE) expect(bonePosition(nodes, clip, bone, 0)[1], `${name} ${bone}`).toBeGreaterThan(height - 1e-3);
+    }
+  });
+});

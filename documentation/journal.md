@@ -3151,6 +3151,19 @@ En attendant les personnages détaillés, l’auteur fixe l’image de l’intro
 - **Le plan 10 rend la couleur.** Un bord de lumière dorée part du panier et avance de plus en plus vite. L’image finit aux couleurs du jeu, sans coupe.
 - **Deux réglages au directeur photo :** la portée du tison et la durée de la propagation.
 
+## 2026-12-31 — Plans 1 à 4 : sols, tempête, vent et vallée
+
+L’auteur relit les quatre premiers plans. Il manque des peaux et du grain au plan 2, du relief au plan 3. Au plan 4, la vue diffère du croquis, le chemin ne se lit pas, la cascade manque de vie et rien ne montre que les montagnes s’éloignent. Il demande ensuite une tempête de neige aux plans 1 et 3, une végétation animée, des empreintes de pas, et livre deux gestes Mixamo.
+
+- **Plan 2.** Trois peaux à poils, terre battue, graviers. Awa a un genou à terre. La caméra finit un peu plus haut, pour garder son visage.
+- **Plan 3.** Congères, pistes tassées, empreintes, herbe morte. Tor a la pose du croquis, un genou relevé.
+- **Plan 4.** La caméra regarde vers l’amont et vers la vallée. Un sentier clair y descend jusqu’à un col. Les crêtes pâlissent avec la distance. Des embruns montent au pied des chutes.
+- **Pourquoi l’horizon manquait.** La caméra coupait tout ce qui était à plus d’une centaine de mètres. Le studio voit maintenant jusqu’à 900 m.
+- **Tempête.** Plus de flocons, couchés et rapides, et des voiles de neige au ras du sol. Au plan 1, la neige s’arrêtait plus bas que la caméra : on en voyait la limite. Elle commence maintenant au-dessus.
+- **Vent.** Les arbres et l’herbe des décors bougent, et la tempête les secoue.
+
+Restent au plan 2, sur le croquis : le panier tenu contre soi et le bâton dans le foyer. Ils attendent le geste à deux mains, `GES-01`.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

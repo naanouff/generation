@@ -23,9 +23,13 @@ import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 export const WEATHER_RAIN_COUNT = 9000;
 export const WEATHER_SNOW_COUNT = 9000;
 /** Une tempête en porte davantage. */
-export const WEATHER_STORM_COUNT = 20000;
+export const WEATHER_STORM_COUNT = 36000;
+/** La neige que le vent arrache au sol pendant une tempête. */
+export const WEATHER_DRIFT_COUNT = 2600;
 export const WEATHER_PRECIP_SPREAD = VALLEY_WORLD_SIZE / 2;
 const AIR_HEIGHT = 16;
+/** La neige d’une tempête vient de plus haut : une caméra en hauteur ne voit pas où elle commence. */
+const STORM_AIR_HEIGHT = 34;
 /** Le bas de la colonne passe sous le point le plus creux de la vallée. */
 const AIR_FLOOR = -3;
 
@@ -45,7 +49,20 @@ export type WeatherPrecipHandle = {
   followSurfaces: RainSplashHandle['follow'];
 };
 
-type FallKind = 'rain' | 'snow' | 'rainstorm' | 'snowstorm';
+type FallKind = 'rain' | 'snow' | 'rainstorm' | 'snowstorm' | 'snowdrift';
+
+const FALL_COUNT: Record<FallKind, number> = {
+  rain: WEATHER_RAIN_COUNT,
+  snow: WEATHER_SNOW_COUNT,
+  rainstorm: WEATHER_STORM_COUNT,
+  snowstorm: WEATHER_STORM_COUNT,
+  snowdrift: WEATHER_DRIFT_COUNT,
+};
+
+/** Le bas de chaque chute, depuis le sol du lieu. */
+function fallFloor(kind: FallKind): number {
+  return kind === 'snowdrift' ? -0.2 : AIR_FLOOR;
+}
 
 export function weatherPrecipGraphs(): Record<FallKind, ParticleGraph> {
   return {
@@ -53,12 +70,13 @@ export function weatherPrecipGraphs(): Record<FallKind, ParticleGraph> {
     snow: snowGraph(),
     rainstorm: rainstormGraph(),
     snowstorm: snowstormGraph(),
+    snowdrift: snowdriftGraph(),
   };
 }
 
 /** Ce que chaque chute reçoit : la tempête prend la part que l’averse calme perd. */
 export function fallShares(rain: number, snow: number, gale: number): Record<FallKind, number> {
-  return { rain: rain * (1 - gale), snow: snow * (1 - gale), rainstorm: rain * gale, snowstorm: snow * gale };
+  return { rain: rain * (1 - gale), snow: snow * (1 - gale), rainstorm: rain * gale, snowstorm: snow * gale, snowdrift: snow * gale };
 }
 
 export function spawnWeatherPrecip(
@@ -84,15 +102,14 @@ export function spawnWeatherPrecip(
     const known = falls.get(kind);
     if (known) return known;
     const material = fallMaterial(resourceManager, kind);
-    const maxParticles = kind === 'rain' ? WEATHER_RAIN_COUNT : kind === 'snow' ? WEATHER_SNOW_COUNT : WEATHER_STORM_COUNT;
     const spawned = spawnEmitter(scene, world, `Weather-${kind}`, mesh, material, graphs[kind], {
       ...place,
-      y: place.y + AIR_FLOOR,
-      maxParticles,
+      y: place.y + fallFloor(kind),
+      maxParticles: FALL_COUNT[kind],
     });
     const fall = { ...spawned, material, amount: 0 };
     falls.set(kind, fall);
-    if (kind === 'rainstorm' || kind === 'snowstorm') prepare();
+    if (kind !== 'rain' && kind !== 'snow') prepare();
     return fall;
   };
   fallOf('rain');
@@ -117,10 +134,10 @@ export function spawnWeatherPrecip(
     },
     moveTo(next) {
       place = next;
-      for (const { node: fallNode } of falls.values()) {
+      for (const [kind, { node: fallNode }] of falls) {
         const transform = world.getComponent(fallNode.entityId, TransformComponent);
         if (!transform) continue;
-        vec3.set(transform.position, place.x, place.y + AIR_FLOOR, place.z);
+        vec3.set(transform.position, place.x, place.y + fallFloor(kind), place.z);
         transform.updateLocalTransform();
       }
     },
@@ -197,17 +214,34 @@ function rainstormGraph(): ParticleGraph {
 /** Des flocons étirés, presque à l’horizontale. */
 function snowstormGraph(): ParticleGraph {
   return precipGraph('weather-snowstorm', {
-    height: AIR_HEIGHT,
+    height: STORM_AIR_HEIGHT,
     spread: WEATHER_PRECIP_SPREAD,
     speed: 4.5,
-    wind: 26,
+    wind: 95,
     sway: 0.5,
-    width: 0.24,
-    length: 0.13,
-    closest: 34,
-    slant: 0.35,
-    slim: 0.7,
+    width: 0.44,
+    length: 0.16,
+    closest: 60,
+    slant: 0.6,
+    slim: 0.8,
     opacity: 0.95,
+  });
+}
+
+/** Des voiles de neige qui filent au ras du sol. */
+function snowdriftGraph(): ParticleGraph {
+  return precipGraph('weather-snowdrift', {
+    height: 1.5,
+    spread: WEATHER_PRECIP_SPREAD,
+    speed: 0.4,
+    wind: 38,
+    sway: 0.3,
+    width: 3.6,
+    length: 0.5,
+    closest: 1600,
+    slant: 0.4,
+    slim: 0.9,
+    opacity: 0.4,
   });
 }
 

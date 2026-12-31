@@ -6,6 +6,7 @@ import { quat } from 'gl-matrix';
 import type { PropBox } from '../pickBox';
 import type { Sequence, SetProp, Vec3 } from '../sequence';
 import { CINEMATIC_SETS, setProps, type CinematicSet } from '../sets';
+import { SWAYING } from '../sets/kit';
 
 export type StageContext = { scene: Scene; world: World; resourceManager: ResourceManager; device: GPUDevice };
 
@@ -86,7 +87,7 @@ export class PropStage {
     const surface = entry.set.sheltered ? 'sheltered' : undefined;
     try {
       const ref = { id: `studio-${surface ?? 'outdoor'}-${model}`, url: `/models/${model}.glb` };
-      const { parsed, mesh, material } = await loadUploadedProp(resourceManager, device, ref, undefined, surface);
+      const { parsed, mesh, material } = await loadUploadedProp(resourceManager, device, ref, surface ? undefined : SWAYING[model], surface);
       entry.bounds = { min: parsed.min, max: parsed.max };
       entry.node = spawnMesh(scene, world, resourceManager, `set-${key}`, mesh, material, { x: 0, y: 0, z: 0 });
       this.pose(entry);

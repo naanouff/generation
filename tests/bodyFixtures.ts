@@ -12,7 +12,7 @@ export const BODIES = [
   'corps-f-ancienne',
 ];
 
-export function readBank(name: 'anim-banque' | 'anim-metiers' | 'anim-scenes') {
+export function readBank(name: 'anim-banque' | 'anim-metiers' | 'anim-scenes' | 'anim-mixamo') {
   return parseAnimBanque(readModel(name));
 }
 

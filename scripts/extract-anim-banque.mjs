@@ -37,6 +37,8 @@ const FINGER = /Hand(Thumb|Index|Middle|Ring|Pinky)/;
 extractBank('friendly-3d-character-animate.glb', PLAYED_CLIPS, 'anim-banque.glb');
 extractBank('caveman_adult_male.glb', WORK_CLIPS, 'anim-metiers.glb');
 extractBank('anim-scenes-source.glb', SCENE_CLIPS, 'anim-scenes.glb', bodyOnly);
+// Gestes Mixamo, déjà posés sur le même squelette par `retarget-mixamo.py`.
+extractBank('anim-mixamo-source.glb', ['Sitting_Idle', 'Kneeling'], 'anim-mixamo.glb');
 
 /** Un clip réduit aux rotations du corps et au déplacement du bassin. */
 function bodyOnly(clip, nodes) {

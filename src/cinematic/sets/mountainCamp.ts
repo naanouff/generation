@@ -1,4 +1,4 @@
-import { blend, cliffs, dressed, mix, roughNoise, scatter, smoothstep, type CinematicSet, type Placed, type Rgb } from './kit';
+import { blend, cliffs, dressed, growTufts, mix, noise, rooted, roughNoise, scatter, smoothstep, type CinematicSet, type Placed, type Print, type Rgb } from './kit';
 
 const SNOW: Rgb = [0.93, 0.94, 0.96];
 const SNOW_HOLLOW: Rgb = [0.8, 0.85, 0.92];
@@ -26,6 +26,78 @@ function mound(x: number, z: number, [atX, atZ, top, spread]: readonly [number, 
   return top * Math.exp(-((x - atX) ** 2 + (z - atZ) ** 2) / spread);
 }
 
+/** Les pistes battues entre les huttes. La première est celle d’Awa, de sa porte à Tor, puis vers la sortie du camp. */
+const TRACKS: ReadonlyArray<readonly (readonly [number, number])[]> = [
+  [[4.4, 7.4], [3.7, 8.4], [2.1, 10.4], [0.4, 12.6], [-1.5, 17]],
+  [[4.2, 7.6], [0.5, 5.2], [-2.6, 1.6], [-8, -1]],
+  [[-0.5, 4.4], [0.6, -1.5], [1.2, -6.6]],
+];
+
+/** Le point le plus proche sur une piste : sa distance, et les mètres parcourus jusqu’à lui. */
+function onTrack(x: number, z: number, track: readonly (readonly [number, number])[]): { aside: number; along: number } {
+  let best = { aside: Infinity, along: 0 };
+  let run = 0;
+  for (let index = 1; index < track.length; index += 1) {
+    const [[ax, az], [bx, bz]] = [track[index - 1]!, track[index]!];
+    const [dx, dz] = [bx - ax, bz - az];
+    const length = Math.hypot(dx, dz);
+    const share = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / length ** 2));
+    const [ox, oz] = [x - ax - dx * share, z - az - dz * share];
+    const aside = Math.hypot(ox, oz) * Math.sign(ox * dz - oz * dx || 1);
+    if (Math.abs(aside) < Math.abs(best.aside)) best = { aside, along: run + share * length };
+    run += length;
+  }
+  return best;
+}
+
+/** Des pas isolés, hors des pistes : quelqu’un est allé voir les huttes tombées, et Tor est venu s’asseoir là. */
+const WALKS: ReadonlyArray<readonly (readonly [number, number])[]> = [
+  [[-4.6, 5.9], [-3.4, 8.2], [-1.4, 9.9], [0.1, 10.7]],
+  [[2.6, 9.6], [2.9, 11.2], [2.3, 13.2], [2.9, 16]],
+  [[-3.2, 7.9], [-1.6, 5.4], [0.9, 2.2]],
+];
+const STRIDE = 0.62;
+
+/** Un pas tous les 62 cm, une fois à gauche, une fois à droite, un peu de travers. */
+function stepsAlong(path: readonly (readonly [number, number])[], seed: number): Print[] {
+  const prints: Print[] = [];
+  let left = 0;
+  for (let index = 1; index < path.length; index += 1) {
+    const [[ax, az], [bx, bz]] = [path[index - 1]!, path[index]!];
+    const length = Math.hypot(bx - ax, bz - az);
+    const [dx, dz] = [(bx - ax) / length, (bz - az) / length];
+    for (; left < length; left += STRIDE) {
+      const count = prints.length;
+      const side = (count % 2 === 0 ? 0.13 : -0.13) + 0.06 * (noise(count * 1.7, seed) - 0.5);
+      prints.push({ x: ax + dx * left + dz * side, z: az + dz * left - dx * side, yaw: Math.atan2(dx, dz) + 0.35 * (noise(count * 2.3, seed + 5) - 0.5) + Math.sign(side) * 0.1 });
+    }
+    left -= length;
+  }
+  return prints;
+}
+
+/** La neige du camp de près : des congères et des pistes tassées. En mètres. */
+function campSnow(x: number, z: number): number {
+  const near = 1 - smoothstep(16, 26, Math.hypot(x, z - 4));
+  if (near === 0) return 0;
+  const drifts = 0.34 * (roughNoise(x * 0.55 + 3, z * 0.55) - 0.5) + 0.1 * (noise(x * 2.1, z * 2.1) - 0.5);
+  let ground = drifts;
+  for (const track of TRACKS) {
+    const { aside, along } = onTrack(x, z, track);
+    const away = Math.abs(aside + 0.25 * (noise(along * 0.8, 3) - 0.5));
+    // La neige foulée se creuse, et déborde en bourrelets de chaque côté.
+    ground = mix(ground, -0.13, 1 - smoothstep(0.25, 0.62, away));
+    ground += 0.09 * Math.exp(-(((away - 0.72) / 0.2) ** 2));
+  }
+  // Le vent entasse la neige contre les huttes.
+  for (const hut of HUTS) {
+    const around = Math.hypot(x - hut.x, z - hut.z) - hut.height * 0.62;
+    const door = smoothstep(0.7, 1.5, Math.hypot(x - 4.4, z - 7.4));
+    ground += 0.28 * Math.exp(-((around / 0.55) ** 2)) * door * (0.5 + noise(x * 1.3, z * 1.3));
+  }
+  return ground * near;
+}
+
 /** Une vallée étroite de haute montagne : deux flancs raides, un fond qui monte, des cimes au bout. */
 function height(x: number, z: number): number {
   const side = flank(x, z);
@@ -33,7 +105,7 @@ function height(x: number, z: number): number {
   const bottom = 0.06 * Math.max(0, -z - 14) + 0.5 * (roughNoise(x * 0.12, z * 0.12) - 0.5);
   const peaks = smoothstep(88, 150, -z) * (6 + 40 * roughNoise(x * 0.022 + 3, z * 0.022));
   // Deux buttes portent les sapins du premier plan, de chaque côté du camp.
-  const ground = slopes + bottom + peaks + mound(x, z, [-16, 20, 7, 60]) + mound(x, z, [13, 23, 7, 60]);
+  const ground = slopes + bottom + peaks + campSnow(x, z) + mound(x, z, [-16, 20, 7, 60]) + mound(x, z, [13, 23, 7, 60]);
   return mix(ground, LEDGE_TOP + 0.6 * (roughNoise(x * 0.25, z * 0.25) - 0.5), onLedge(x, z));
 }
 
@@ -67,16 +139,6 @@ const WALLS: ReadonlyArray<readonly [number, number, number, number]> = [
   [-20, -84, 1.1, 18],
   [22, -88, -1, 20],
 ];
-
-/** Un pan de falaise s’enfonce assez pour que ses deux bouts, plus bas sur la pente, touchent aussi la neige. */
-function rooted(wall: Placed): Placed {
-  const reach = wall.height * 0.78;
-  const [alongX, alongZ, outX, outZ] = [Math.cos(wall.yaw), -Math.sin(wall.yaw), Math.sin(wall.yaw), Math.cos(wall.yaw)];
-  const lowest = Math.min(
-    ...[-1, -0.5, 0, 0.5, 1].map((end) => height(wall.x + (alongX * end + outX * 0.36) * reach, wall.z + (alongZ * end + outZ * 0.36) * reach))
-  );
-  return { ...wall, lift: Math.min(wall.lift ?? 0, lowest - 0.5 - height(wall.x, wall.z)) };
-}
 
 /** Le bord rocheux de la plateforme, tourné vers la caméra : deux gradins posés sur un pan plus haut. */
 const LEDGE_ROCKS: readonly Placed[] = (
@@ -113,22 +175,37 @@ export const MOUNTAIN_CAMP: CinematicSet = {
   origin: { x: 400, z: 0 },
   island: {
     size: 320,
-    resolution: 321,
+    resolution: 441,
+    // Le plan 3 se joue autour de Tor, à ras de neige.
+    focus: { x: 1.5, z: 9, fine: 0.075 },
     height,
     paint,
+    matter: () => ({ snow: 1, stone: 0, haze: 0 }),
     props: dressed([
       ...HUTS,
       ...FOREGROUND,
       ...scatter(11, 46, 'fir', { x: [-46, 46], z: [-70, 0] }, [5, 10], (x, z) => flank(x, z) > 1.5 && flank(x, z) < 26),
       ...scatter(12, 14, 'boulder', { x: [-26, 26], z: [-50, 26] }, [0.7, 2], (x, z) => Math.hypot(x, z) > 13 && z < 12),
+      // Des pierres percent la neige autour de Tor et de la porte.
+      { model: 'boulder', x: -3.4, z: 9.2, yaw: 0.7, height: 0.7, lift: -0.25 },
+      { model: 'boulder', x: -4.4, z: 8.3, yaw: 2.4, height: 0.45, lift: -0.14 },
+      { model: 'bankRock', x: 4.9, z: 9.6, yaw: 1.4, height: 0.32, lift: -0.08 },
+      { model: 'bankRock', x: 2.2, z: 6.4, yaw: 0.3, height: 0.26, lift: -0.06 },
       // La hache de Tor, couchée près de lui.
       { model: 'axe', x: 1.5, z: 11.7, yaw: 0.35, height: 0.85, tilt: Math.PI / 2, shot: 'intro-03' },
-      ...cliffs(WALLS).map(rooted),
+      ...cliffs(WALLS).map((wall) => rooted(wall, height)),
       ...LEDGE_ROCKS,
     ]),
   },
   scenery: {
-    smokes: [{ ...AWA_HUT, lift: 3.4 }],
+    // L’herbe morte dépasse où la neige est mince.
+    tufts: growTufts(14, 1500, { x: [-12, 12], z: [-8, 14] }, [0.07, 0.17], [[0.5, 0.42, 0.28], [0.68, 0.6, 0.44]], (x, z) => {
+      const trodden = Math.min(...TRACKS.map((track) => Math.abs(onTrack(x, z, track).aside)));
+      if (trodden < 0.8 || Math.hypot(x - 0.35, z - 11) < 0.9 || HUTS.some((hut) => Math.hypot(x - hut.x, z - hut.z) < hut.height * 0.8)) return 0;
+      return smoothstep(0.55, 0.68, roughNoise(x * 0.7 + 5, z * 0.7));
+    }),
+    smokes: [{ ...AWA_HUT, lift: 3.4, blown: true }],
+    prints: [...TRACKS, ...WALKS].flatMap((path, index) => stepsAlong(path, index * 11)),
     forest: scatter(13, 150, 'fir', { x: [-85, 85], z: [-125, -20] }, [6, 11], (x, z) => flank(x, z) > (z < -55 ? 3 : 12) && roughNoise(x * 0.05, z * 0.05) > 0.45),
   },
 };

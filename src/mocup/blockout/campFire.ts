@@ -37,7 +37,7 @@ export type CampFireEmitterPose = {
 
 export type CampFireLook = 'camp_flame_look' | 'camp_spark_look' | 'camp_smoke_look';
 
-export type ParticleLook = CampFireLook | 'weather_fall_look' | 'weather_splash_look' | 'ember_look';
+export type ParticleLook = CampFireLook | 'weather_fall_look' | 'weather_splash_look' | 'ember_look' | 'spray_look';
 
 export function campFireGraphs(): { sparks: ParticleGraph; smoke: ParticleGraph } {
   return {

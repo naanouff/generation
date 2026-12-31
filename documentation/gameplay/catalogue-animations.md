@@ -105,13 +105,15 @@ flowchart LR
 
 ## Clips des cut scenes
 
-Trois gestes de l’auteur, reçus le 31 déc. 2026 dans [`anim-scenes-source.glb`](../mocup/models/anim-scenes-source.glb). La source compte sept clips ; les quatre autres (`Running`, `Walking`, `Collect_Object`, `Pull_Radish`) étaient déjà là. La banque runtime [`anim-scenes.glb`](../../public/models/anim-scenes.glb) pèse 208 Ko, sans les doigts. Tous les corps les connaissent, et le [studio](../studio.md) les propose dans la liste des clips. Le jeu ne les joue pas encore.
+Trois gestes de l’auteur, reçus le 31 déc. 2026 dans [`anim-scenes-source.glb`](../mocup/models/anim-scenes-source.glb). La source compte sept clips ; les quatre autres (`Running`, `Walking`, `Collect_Object`, `Pull_Radish`) étaient déjà là. La banque runtime [`anim-scenes.glb`](../../public/models/anim-scenes.glb) pèse 208 Ko, sans les doigts. Tous les corps les connaissent, et le [studio](../studio.md) les propose dans la liste des clips. Le jeu ne les joue pas encore. Les deux derniers du tableau viennent de Mixamo, dans [`anim-mixamo.glb`](../../public/models/anim-mixamo.glb).
 
 | Clip | Durée | Ce qu’on voit | Plans de l’[intro](../gdd/storyboard.md#intro--la-descente) proposés |
 | ---- | ----- | ------------- | ---------------- |
-| `Sit_Cross_Legged_on_Floor` | 2,5 s | Assis en tailleur, mains sur les genoux, presque immobile | `intro-05`, Awa et la braise ; `intro-03`, Tor assis dans la neige |
+| `Sit_Cross_Legged_on_Floor` | 2,5 s | Assis en tailleur, mains sur les genoux, presque immobile | `intro-05`, Awa et la braise |
 | `CrouchLookAroundBow` | 5,8 s | Accroupi, une main en avant, regarde autour de lui | `intro-05`, Tor tend les brindilles ; `intro-08`, Tor au bord de l’eau |
 | `Female_Crouch_Pick_Fruit_Basket_Stand` | 7,1 s | Debout, pose un genou, ramasse de la main droite, se relève | `intro-09`, poser les affaires ; scène de découverte des graines |
+| `Sitting_Idle` | 9 s | Assis au sol, un genou relevé, l’avant-bras posé dessus | `intro-03`, Tor dans la neige |
+| `Kneeling` | 4,7 s | Un genou à terre, les bras croisés sur l’autre | `intro-02`, Awa devant le foyer |
 
 - Aucun des trois ne montre le passage de debout à assis ou accroupi, sauf la cueillette : couper sur le plan, ou laisser le fondu court.
 - Dans la cueillette, la main droite ramasse. Le panier du studio se tient aussi à droite : il suit la main jusqu’au sol.

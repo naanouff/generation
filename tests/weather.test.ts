@@ -102,8 +102,8 @@ describe('valley weather tests', () => {
   });
 
   it('hands the fall over from the calm shower to the storm', () => {
-    expect(fallShares(1, 0, 0)).toEqual({ rain: 1, snow: 0, rainstorm: 0, snowstorm: 0 });
-    expect(fallShares(0, 1, 1)).toEqual({ rain: 0, snow: 0, rainstorm: 0, snowstorm: 1 });
+    expect(fallShares(1, 0, 0)).toEqual({ rain: 1, snow: 0, rainstorm: 0, snowstorm: 0, snowdrift: 0 });
+    expect(fallShares(0, 1, 1)).toEqual({ rain: 0, snow: 0, rainstorm: 0, snowstorm: 1, snowdrift: 1 });
   });
 
   it('stops rain and snow while the colony is paused', () => {

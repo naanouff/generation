@@ -1,16 +1,14 @@
-import { blend, dressed, MODELS, roughNoise, smoothstep, type CinematicSet, type Rgb } from './kit';
+import { blend, dressed, MODELS, roughNoise, scatter, type CinematicSet, type Pelt, type Rgb } from './kit';
 
-const EARTH: Rgb = [0.44, 0.33, 0.23];
-const HIDE: Rgb = [0.42, 0.27, 0.16];
-const HIDE_EDGE: Rgb = [0.72, 0.6, 0.45];
-const WORN: Rgb = [0.3, 0.21, 0.14];
+const EARTH: Rgb = [0.5, 0.39, 0.28];
+const WORN: Rgb = [0.36, 0.26, 0.18];
 
-/** Les fourrures vides, étendues à plat : 1 au milieu, 0 au bord. */
-function hide(x: number, z: number): number {
-  const ragged = (roughNoise(x * 3 + 5, z * 3) - 0.5) * 0.5;
-  const spread = (cx: number, cz: number, wide: number, deep: number): number => 1 - Math.hypot((x - cx) / wide, (z - cz) / deep) + ragged;
-  return Math.max(0, spread(-1.45, -0.75, 1.15, 0.6), spread(-1.35, 0.85, 1, 0.5));
-}
+/** Les couches vides, comme sur le croquis : une peau entière au fond, une autre qui entre par le bas à gauche. */
+const PELTS: readonly Pelt[] = [
+  { x: -1.15, z: -0.85, yaw: 0.12, length: 1.75, seed: 71, back: [0.42, 0.3, 0.2], edge: [0.86, 0.77, 0.63] },
+  { x: -1.5, z: 0.75, yaw: 0.55, length: 1.7, seed: 72, back: [0.56, 0.47, 0.38], edge: [0.9, 0.85, 0.76] },
+  { x: 0.75, z: -1.75, yaw: -0.5, length: 1.5, seed: 73, back: [0.34, 0.24, 0.17], edge: [0.74, 0.62, 0.48] },
+];
 
 export const HUT_INTERIOR: CinematicSet = {
   name: 'hut-interior',
@@ -20,12 +18,9 @@ export const HUT_INTERIOR: CinematicSet = {
   island: {
     size: 9,
     resolution: 226,
-    height: (x, z) => 0.05 * (roughNoise(x * 1.2, z * 1.2) - 0.5) + 0.05 * smoothstep(0, 0.12, hide(x, z)) * (0.7 + 0.6 * roughNoise(x * 7, z * 7)),
-    paint: (x, z) => {
-      const fur = hide(x, z);
-      const earth = blend(EARTH, WORN, roughNoise(x * 1.7, z * 1.7));
-      return fur > 0.02 ? blend(HIDE_EDGE, HIDE, smoothstep(0.05, 0.3, fur) * (0.6 + 0.6 * roughNoise(x * 9, z * 9))) : earth;
-    },
+    height: (x, z) => 0.07 * (roughNoise(x * 1.2, z * 1.2) - 0.5),
+    paint: (x, z) => blend(EARTH, WORN, roughNoise(x * 1.7, z * 1.7)),
+    matter: () => ({ snow: 0, stone: 0.75, haze: 0 }),
     props: dressed([
       { model: 'hearth', x: 0, z: 0, yaw: 0, height: 0.24 },
       { model: 'hutInside', x: -0.7, z: -0.7, yaw: Math.PI / 4, height: 4.8 },
@@ -36,5 +31,10 @@ export const HUT_INTERIOR: CinematicSet = {
       { model: 'emberBasket', x: 0.42, z: 0.42, yaw: 0.8, height: 0.2 },
     ]),
   },
-  scenery: { glowing: [MODELS.hearth, MODELS.emberBasket] },
+  scenery: {
+    glowing: [MODELS.hearth, MODELS.emberBasket],
+    pelts: PELTS,
+    // Quelques cailloux plus gros que ceux du sol, hors du foyer et d’Awa.
+    forest: scatter(74, 46, 'boulder', { x: [-1.8, 1.8], z: [-1.6, 2] }, [0.018, 0.05], (x, z) => Math.hypot(x, z) > 0.62 && Math.hypot(x - 0.95, z) > 0.45).map((stone) => ({ ...stone, lift: 0.03 })),
+  },
 };

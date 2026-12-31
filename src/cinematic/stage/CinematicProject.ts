@@ -10,7 +10,7 @@ import { applyValleyWeather, settleValleyWeather, syncOptionalPasses } from '../
 import { cameraViewProjection, cameraWorldRay, projectWorldToScreen, raycastGroundHeight, type ScreenPoint } from '../../mocup/scene/valleyPick';
 import { ValleyProject } from '../../mocup/ValleyProject';
 import { openColony } from '../../game/step';
-import { ambianceColony } from '../ambiance';
+import { ambianceColony, fallPlace, fogLift } from '../ambiance';
 import type { CameraPose, SequenceFrame } from '../evaluate';
 import { focusOnPoint, frameSubject, type Place, type ShotSize, type Subject } from '../framing';
 import { colourFront, lookOf, NEUTRAL_LOOK } from '../look';
@@ -353,7 +353,7 @@ export class CinematicProject extends ValleyProject {
   }
 
   /** Le ciel, la météo et la saison ne changent qu’à l’entrée d’un plan qui en demande d’autres. */
-  private applyAmbiance({ id, ambiance, set: setName }: Shot): void {
+  private applyAmbiance({ id, ambiance, set: setName, camera }: Shot): void {
     const key = `${ambiance.hour}|${ambiance.weather}|${ambiance.season}|${setName}|${id}`;
     if (key === this.ambianceKey) return;
     this.ambianceKey = key;
@@ -363,12 +363,13 @@ export class CinematicProject extends ValleyProject {
     settleValleyWeather(this.env);
     this.setSkyHour(ambiance.hour);
     this.setCyclePaused(true);
-    applyValleyWeather(this.env);
-    syncOptionalPasses(this.env, false);
-    // La pluie et la neige tombent là où la scène se joue, même si la colonie du studio est en pause.
     const set = cinematicSet(setName);
     const { x, z } = set?.origin ?? { x: 0, z: 0 };
-    this.env.weatherPrecip?.moveTo({ x, y: set?.sheltered ? OUT_OF_SIGHT : this.groundOf(setName)(x, z), z });
+    const ground = { x, y: this.groundOf(setName)(x, z), z };
+    applyValleyWeather(this.env, fogLift(camera, ground.y));
+    syncOptionalPasses(this.env, false);
+    // La pluie et la neige tombent là où la scène se joue, même si la colonie du studio est en pause.
+    this.env.weatherPrecip?.moveTo(set?.sheltered ? { x, y: OUT_OF_SIGHT, z } : fallPlace(camera, ground));
     this.env.weatherPrecip?.setPaused(false);
     if (set?.sun) this.aimSun(set.sun);
     this.clearGrass(set?.clearings?.filter((spot) => spot.shot === id) ?? []);

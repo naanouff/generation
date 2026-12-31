@@ -9,7 +9,7 @@
       "set": "mountain-camp",
       "ambiance": {
         "hour": 9,
-        "weather": "snow",
+        "weather": "snowstorm",
         "season": "winter"
       },
       "board": "/documentation/gdd/storyboard/intro-01.jpg",
@@ -89,16 +89,16 @@
           "t": 8,
           "eye": [
             400.45,
-            0.75,
-            301.35
+            0.95,
+            301.95
           ],
           "target": [
-            400.4,
-            0.3,
+            400.5,
+            0.6,
             300.1
           ],
           "fov": 40,
-          "focus": 1.3,
+          "focus": 1.8,
           "ease": "linear"
         }
       ],
@@ -109,7 +109,7 @@
             "x": 400.95,
             "z": 300.05,
             "yaw": -1.4,
-            "clip": "Sit_Cross_Legged_on_Floor",
+            "clip": "Kneeling",
             "carry": "none",
             "ease": "linear"
           }
@@ -170,7 +170,7 @@
       "set": "mountain-camp",
       "ambiance": {
         "hour": 10,
-        "weather": "clear",
+        "weather": "snowstorm",
         "season": "winter"
       },
       "board": "/documentation/gdd/storyboard/intro-03.jpg",
@@ -240,7 +240,7 @@
             "x": 400.35,
             "z": 11,
             "yaw": 2.5,
-            "clip": "Sit_Cross_Legged_on_Floor",
+            "clip": "Sitting_Idle",
             "carry": "none",
             "ease": "linear"
           }
@@ -334,33 +334,33 @@
         {
           "t": 0,
           "eye": [
-            708,
-            7.9,
-            18.6
+            705.6,
+            8.9,
+            -980.8
           ],
           "target": [
-            707.2,
-            5.1,
-            7
+            709.9,
+            6.3,
+            -990.9
           ],
           "fov": 45,
-          "focus": 15,
+          "focus": 11.5,
           "ease": "smooth"
         },
         {
           "t": 5,
           "eye": [
-            698,
-            3.9,
-            17.6
+            695.6,
+            4.7,
+            -982.2
           ],
           "target": [
-            697.4,
-            1.1,
-            6
+            699.9,
+            2.1,
+            -992.3
           ],
           "fov": 45,
-          "focus": 14,
+          "focus": 11.5,
           "ease": "linear"
         }
       ],
@@ -369,7 +369,7 @@
           {
             "t": 0,
             "x": 711,
-            "z": 9.1,
+            "z": -990.9,
             "yaw": -1.45,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "basket",
@@ -378,7 +378,7 @@
           {
             "t": 7,
             "x": 697,
-            "z": 7.1,
+            "z": -992.9,
             "yaw": -1.45,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "basket",
@@ -389,7 +389,7 @@
           {
             "t": 0,
             "x": 709.2,
-            "z": 8.8,
+            "z": -991.2,
             "yaw": -1.45,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "axe",
@@ -398,7 +398,7 @@
           {
             "t": 7,
             "x": 695.2,
-            "z": 6.8,
+            "z": -993.2,
             "yaw": -1.45,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "axe",
@@ -423,7 +423,7 @@
             "point": [
               703,
               0.76,
-              8
+              -992
             ],
             "fade": 0.5
           },
@@ -442,7 +442,7 @@
             "point": [
               694.5,
               -2.81,
-              7
+              -993
             ],
             "fade": 0.5
           }
@@ -456,7 +456,7 @@
             "point": [
               704.5,
               1.39,
-              8
+              -992
             ],
             "fade": 0.5
           },
@@ -468,7 +468,7 @@
             "point": [
               701.5,
               0.13,
-              8
+              -992
             ],
             "fade": 0.5
           },
@@ -480,7 +480,7 @@
             "point": [
               701.6,
               2,
-              9
+              -991
             ],
             "fade": 0.6
           },
@@ -492,7 +492,7 @@
             "point": [
               692,
               -3.86,
-              6.6
+              -993.4
             ],
             "fade": 0.6
           }

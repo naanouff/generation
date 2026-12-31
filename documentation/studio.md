@@ -42,7 +42,7 @@ Trois panneaux servent à composer : « Ressources » pour choisir un modèle, l
 
 Un décor sert à plusieurs plans : un changement se voit dans tous. Pour un seul plan, régler « Visible dans ». Dans la Combe, on ajoute des modèles, mais les arbres, les pierres et les bêtes de la vallée ne se modifient pas.
 
-**Ce qui ne se choisit pas dans la vue.** Le sol peint, l’herbe, le torrent, la fumée, les lueurs de braise et les arbres lointains font partie du décor et se règlent dans son fichier. Une braise suit son modèle : déplacer le panier du tison déplace sa lumière. Un panier porté en main a aussi sa braise.
+**Ce qui ne se choisit pas dans la vue.** Le sol peint, l’herbe, les peaux étendues, les empreintes de pas, le torrent, le sentier lointain, la fumée, les lueurs de braise et les arbres lointains font partie du décor et se règlent dans son fichier. Une braise suit son modèle : déplacer le panier du tison déplace sa lumière. Un panier porté en main a aussi sa braise.
 
 **Ajouter ses propres modèles.** « Importer », ou déposer un `.glb` sur le panneau Ressources. Le studio le copie dans `public/models/`, avec un nom en minuscules, chiffres et tirets, et n’écrase jamais un fichier. Le modèle apparaît sous « Autres ». Il doit être fait comme les modèles `r8` : un seul maillage et une texture de couleur.
 
@@ -66,7 +66,7 @@ En vue libre, on ne voit que la lumière, la couleur et le halo : le flou, les b
 Le panneau est un onglet à côté du directeur photo. Il règle le plan courant, et la coupe reste franche.
 
 - **Heure** : un curseur, vu en direct, et six repères, de l’aube à la nuit. Elle donne le soleil, les ombres et le ciel.
-- **Météo** : clair, brume, pluie, tempête de pluie, neige, tempête de neige. Dans une tempête, le vent couche la pluie ou les flocons, le ciel est plus sombre et la brume plus épaisse.
+- **Météo** : clair, brume, pluie, tempête de pluie, neige, tempête de neige. Dans une tempête, le vent couche la pluie ou les flocons et secoue les arbres, le ciel est plus sombre et la brume plus épaisse. La tempête de neige soulève aussi des voiles au ras du sol. Quand la caméra filme de haut, la neige et la brume montent avec elle.
 - **Saison** : printemps, été, automne, hiver.
 
 La pluie et la neige tombent dans tous les décors, sauf à l’intérieur de la hutte. Les deux tempêtes n’existent que dans le studio : le jeu ne les tire pas.
@@ -182,6 +182,14 @@ Un décor est un fichier de `src/cinematic/sets/` : relief, couleur du sol en ch
 La forêt du soir a son propre soleil, bas et orangé, face à la caméra. Dans la Combe, un plan peut retirer l’herbe à un endroit et y mettre la terre à nu : la grève du plan 8. Le jeu ne voit rien de tout cela.
 
 Les décors sont faits de modèles existants. L’heure du ciel, la météo et la saison changent à chaque coupe. Les précipitations suivent le décor du plan. Les assets finaux viendront à l’étape 5.
+
+**De près et de loin.** Trois réglages facultatifs d’un îlot servent aux plans qui montrent le sol :
+
+- `matter` dit, en chaque point, la part de neige, de pierraille et d’air. Le shader en tire le grain, les graviers et les crêtes pâles au loin ;
+- `focus` resserre la grille du sol là où la caméra s’approche ;
+- `scenery` accepte des peaux (`pelts`), des empreintes (`prints`), un sentier lointain (`trail`) et des embruns (`sprays`).
+
+Les sapins, arbres, buissons et touffes d’herbe plient au vent, comme dans le jeu. Le moteur ne donne pas l’orientation de chaque arbre : une tempête les secoue, elle ne les penche pas tous du même côté. La caméra du studio voit jusqu’à 900 m.
 
 ## Limites
 

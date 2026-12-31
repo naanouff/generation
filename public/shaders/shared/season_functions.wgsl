@@ -74,5 +74,6 @@ fn season_foliage_look(
 
     color = mix(color, vec3<f32>(0.76, 0.81, 0.86), puff * 0.6);
     let cover = season_snow_cover(pos, normal, season.y) * (1.0 - puff);
-    return vec4<f32>(mix(color, vec3<f32>(0.80, 0.85, 0.90), cover), texel.a);
+    // Beyond 1, vigour is the pale air in front of a distant tree.
+    return vec4<f32>(mix(color, vec3<f32>(0.80, 0.85, 0.90), cover) * max(1.0, life.r), texel.a);
 }

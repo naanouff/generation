@@ -75,6 +75,8 @@ La source Meshy est [friendly-3d-character-animate.glb](friendly-3d-character-an
 
 Les gestes des cut scenes viennent de [anim-scenes-source.glb](anim-scenes-source.glb), de l’auteur. Runtime : [`public/models/anim-scenes.glb`](../../../public/models/anim-scenes.glb), extrait par `scripts/extract-anim-banque.mjs`.
 
+Deux autres viennent de Mixamo : [anim-mixamo-source.glb](anim-mixamo-source.glb), runtime [`public/models/anim-mixamo.glb`](../../../public/models/anim-mixamo.glb). `scripts/retarget-mixamo.py` les pose sur notre squelette, dans Blender, puis `extract-anim-banque.mjs` les range. La commande est en tête du script.
+
 Cible peinte : [../illustrations/README.md](../illustrations/README.md).  
 Budget runtime : [../illustrations/runtime/README.md](../illustrations/runtime/README.md).  
 Maquette : [../README.md](../README.md).

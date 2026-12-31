@@ -64,6 +64,7 @@ const CAMP_MODEL_URLS = [
   '/models/anim-banque.glb',
   '/models/anim-metiers.glb',
   '/models/anim-scenes.glb',
+  '/models/anim-mixamo.glb',
   '/models/r8-o2-hache-polie.glb',
   '/models/r8-o3-grattoir.glb',
   '/models/r8-o4-canne-peche.glb',
