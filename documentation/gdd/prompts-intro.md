@@ -1,6 +1,6 @@
 # Prompts de l’intro à coller
 
-**Statut :** onze images reçues, quatre à retoucher et deux à refaire ; têtes d’Awa et de Tor commandées à part  
+**Statut :** onze images reçues et retenues, prêtes pour la 3D ; têtes d’Awa et de Tor commandées à part  
 **Date :** 31 déc. 2026  
 **Inventaire :** [assets-intro.md](assets-intro.md)  
 **Passage en 3D :** [modeles-3d-neolithique.md](modeles-3d-neolithique.md#réglages)
@@ -11,43 +11,7 @@ Ranger l’image reçue dans [references-assets/](references-assets/README.md), 
 
 ## Images reçues
 
-Les onze images sont arrivées le 31 déc. 2026. Remarques une par une : [références, section Intro](references-assets/README.md#intro).
-
-- **Prêts pour la 3D :** panier du tison, fagot, intérieur de hutte, tunique d’Awa au sol.
-- **À retoucher :** tenue de Tor, de face et de dos ; dos de la tenue d’Awa ; tunique de Tor au sol.
-- **À refaire :** hutte effondrée, falaise.
-
-Pour chaque correction, joindre l’image reçue et coller le texte. Garder le même nom de fichier.
-
-`ref-tenue-usee-homme`, puis `ref-tenue-usee-homme-dos` :
-
-```text
-Garde exactement cette image : même personnage, même pose, même cadrage, mêmes couleurs. Change une seule chose : dans la déchirure de l’épaule, on voit la sous-tunique de peau claire, et non la peau nue. Aucune blessure.
-```
-
-`ref-tenue-usee-femme-dos` :
-
-```text
-Garde exactement cette image : même personnage, même pose, même cadrage, mêmes couleurs. Change une seule chose : l’accroc au milieu du dos laisse voir la sous-tunique de peau claire, lisse et unie. Aucune chair, aucune strie, aucune blessure.
-```
-
-`ref-tunique-sol-homme` :
-
-```text
-Garde exactement cette image : même tunique, même position, même cadrage, mêmes couleurs. Change trois choses. La tunique est vide : dans la déchirure de l’épaule, on voit l’intérieur sombre du cuir, sans peau rose. La corde de la ceinture est dénouée et simplement posée dessus. Aucune ombre au sol.
-```
-
-`ref-hutte-effondree` :
-
-```text
-Garde le style, les couleurs et les matières de cette image, mais la hutte s’est vraiment écroulée. Un seul tas bas et large, trois fois plus large que haut. Un seul croisement de perches, penché sur le côté. Tout un côté est couché au sol, les peaux affaissées dessus en gros plis. Une seule entrée, à moitié écrasée. Les perches cassées touchent le tas : aucun morceau séparé. Aucun sol, aucune ombre au sol. Même vue, fond blanc uni, format 4:3.
-```
-
-`ref-falaise` :
-
-```text
-Garde le style, les couleurs et la matière de cette image, mais dessine une haute paroi de montagne et non des gradins. De grands pans verticaux montent d’un seul trait du bas jusqu’en haut. Seulement deux corniches étroites, courtes, à des hauteurs différentes. Aucune marche, aucun bloc posé devant. Bas droit et plat. Elle doit paraître haute comme six hommes. Même vue, fond blanc uni, format 4:3.
-```
+Les onze images sont arrivées le 31 déc. 2026. Six ont été corrigées le même jour : la hutte, la falaise et quatre vêtements. Toutes sont retenues. Remarques une par une : [références, section Intro](references-assets/README.md#intro).
 
 ## Limites de triangles
 
@@ -62,7 +26,7 @@ Une cinématique montre les objets de près : les limites montent donc par rappo
 | 5 | `INT-05` | Tunique de Tor au sol | `ref-tunique-sol-homme` | `Tunique-sol-homme.glb` | 4 000 | 0,80 m | Près, plan 9 |
 | 6 | `INT-06` | Fagot | `ref-fagot` | `Fagot.glb` | 4 000 | 0,60 m de long | Près, plan 9 |
 | 7 | `INT-07` | Intérieur de hutte | `ref-interieur-hutte` | `Interieur-hutte.glb` | 10 000 | 6 m de large, 3 m de haut | Fond du plan 2 |
-| 8 | `INT-08` | Hutte effondrée | `ref-hutte-effondree` | `Hutte-effondree.glb` | 3 000 | 4 m de large, 1,50 m de haut | Loin, posée trois ou quatre fois |
+| 8 | `INT-08` | Hutte effondrée | `ref-hutte-effondree` | `Hutte-effondree.glb` | 3 000 | 4 m de large, 2,60 m de haut | Loin, posée trois ou quatre fois |
 | 9 | `INT-09` | Paroi de falaise | `ref-falaise` | `Falaise.glb` | 3 000 | 15 m de large, 12 m de haut | Loin, posée dix à vingt fois |
 
 Pour comparer, en jeu : le panier de cueillette fait 2 578 triangles, une tenue d’été 4 775, une hutte de 993 à 3 720, le gros bloc 508. Ces limites sont une proposition, à corriger après le panier.
@@ -272,48 +236,61 @@ Une seule image, format 4:3, sujet entier et centré, avec une marge autour.
 
 ### Hutte effondrée
 
-`INT-08` · à enregistrer sous `ref-hutte-effondree` · joindre [`ref-grande-hutte`](references-assets/ref-grande-hutte.jpg) · plan 1
+`INT-08` · à enregistrer sous `ref-hutte-effondree` · joindre [`ref-interieur-hutte`](references-assets/ref-interieur-hutte.jpg) · plan 1
 
 ```text
-Dessine un seul objet, qui servira à créer un modèle 3D. L’image jointe donne seulement le style, les perches et les peaux : change la forme et l’état.
+Dessine un seul objet, qui servira à créer un modèle 3D. L’image jointe donne seulement les matières : grosses perches de bois brut, peaux brunes et rousses cousues, cordes. Ne reprends ni sa forme ni son point de vue.
 
-Sujet : une petite hutte conique abandonnée, effondrée pendant l’hiver.
-Cinq ou six grosses perches de bois brut : trois tiennent encore, penchées et croisées, deux sont cassées et couchées.
-De grandes peaux brunes déchirées pendent entre les perches et retombent au sol en gros plis. On devine l’ancienne entrée.
-L’ensemble est bas et large, environ trois fois plus large que haut. Silhouette nette, lisible de très loin.
+Sujet : les ruines d’une petite hutte de peaux, écroulée sous le poids de l’hiver. Ce n’est plus un abri : personne ne pourrait y entrer.
+
+Forme, de gauche à droite :
+- à gauche, trois grosses perches encore liées ensemble en haut, très penchées, prêtes à tomber. C’est le seul point haut ;
+- au milieu, une grande peau déchirée pend de ces perches et descend en pente jusqu’au sol ;
+- à droite, tout est tombé : les peaux sont couchées à plat, en gros plis épais, sur deux perches cassées qui dépassent un peu.
+
+La silhouette est un triangle bas et penché, haut à gauche, presque plat à droite. Elle est trois fois plus large que haute.
+Tout se touche et forme un seul tas. Les peaux sont ternes, brun gris, avec deux ou trois grands trous.
 Vue de trois quarts, légèrement de dessus.
 
-À éviter : hutte debout, neige, feu, traces de brûlé, objets, personnage, os, perches fines, petits débris.
+À éviter : hutte debout, tente, dôme, toit entier, porte, entrée, intérieur visible, deuxième sommet, morceaux de bois séparés du tas, perches fines, cordes qui pendent, feu, traces de brûlé, objets, personnage, os.
 
-Rendu : illustration peinte pour jeu vidéo, formes rondes et simples, volumes pleins, peinture lisse, couleurs chaudes et naturelles. Pas de rendu photographique, pas de trait de contour noir.
+Rendu : illustration peinte pour jeu vidéo, formes simples, volumes pleins, peinture lisse, couleurs naturelles. Pas de rendu photographique, pas de trait de contour noir.
 Lumière douce et égale, sans reflet fort ni zone noire.
 Fond blanc uni. Aucun décor, aucun sol, aucune herbe, aucune neige, aucune ombre portée. Aucun texte.
 Une seule image, format 4:3, sujet entier et centré, avec une marge autour.
 ```
 
-À vérifier : aucune neige : le jeu la pose selon la saison. Les perches sont épaisses.
+À vérifier : un seul sommet, aucune entrée, un côté à plat, aucun morceau isolé.
 
 ### Paroi de falaise
 
-`INT-09` · à enregistrer sous `ref-falaise` · joindre [l’illustration d’Awa et de Tor](illustrations/01-awa-et-tor.jpg) · plans 1 et 4
+`INT-09` · à enregistrer sous `ref-falaise` · ne joindre aucune image · plans 1 et 4
 
 ```text
-Dessine un seul objet, qui servira à créer un modèle 3D. L’image jointe donne seulement le style et la matière des rochers gris, en haut à droite : change la forme et l’échelle.
+Dessine un seul objet, qui servira à créer un modèle 3D.
 
-Sujet : un pan de falaise de haute montagne, d’un seul bloc, plus large que haut.
-Roche grise, taillée en quatre ou cinq grands pans verticaux, avec des arêtes nettes et de larges fissures simples. Deux corniches plates et étroites, où la neige pourra se poser.
-Le haut est irrégulier. Les deux côtés sont abrupts, pour poser plusieurs pans côte à côte. Le bas est droit et plat.
-Vue de trois quarts, à hauteur du milieu de la falaise.
+Sujet : un pan de haute falaise de montagne, d’un seul bloc de roche grise. C’est un mur de pierre presque vertical, haut comme six hommes, impossible à escalader.
 
-À éviter : neige, herbe, arbres, mousse, cascade, eau, montagne pointue entière, tas de rochers séparés, petits cailloux.
+Forme :
+- la face avant est un grand mur dressé, un peu plus large que haut, qui monte d’un seul trait du bas jusqu’en haut ;
+- cinq ou six grands pans verticaux côte à côte, de largeurs différentes. Certains avancent un peu, d’autres reculent un peu ;
+- entre eux, de longues fissures verticales, larges et simples, qui courent presque sur toute la hauteur ;
+- une seule corniche, étroite et courte, aux deux tiers de la hauteur, à droite ;
+- le sommet est une ligne irrégulière, un peu plus haute à gauche ;
+- le bas est droit et plat. Les deux côtés sont coupés net, pour poser plusieurs pans côte à côte.
 
-Rendu : illustration peinte pour jeu vidéo, formes rondes et simples, volumes pleins, peinture lisse, couleurs chaudes et naturelles. Pas de rendu photographique, pas de trait de contour noir.
+Roche gris froid, à peine plus claire sur les arêtes. Grandes surfaces calmes, peu de détails.
+Vue de trois quarts légère, prise d’en bas, à hauteur d’homme : on ne voit pas le dessus de la falaise.
+
+À éviter : marches, gradins, terrasses, blocs empilés, blocs posés devant, colonnes de même hauteur, tas de rochers, petits cailloux, rocher isolé, montagne pointue, mousse, arbres, cascade, eau.
+
+Rendu : illustration peinte pour jeu vidéo, formes simples, volumes pleins, peinture lisse, couleurs naturelles. Pas de rendu photographique, pas de trait de contour noir.
 Lumière douce et égale, sans reflet fort ni zone noire.
 Fond blanc uni. Aucun décor, aucun sol, aucune herbe, aucune neige, aucune ombre portée. Aucun texte.
 Une seule image, format 4:3, sujet entier et centré, avec une marge autour.
 ```
 
-À vérifier : un seul bloc, sans neige ni plante. Tourné et changé de taille, le même pan doit pouvoir servir plusieurs fois.
+À vérifier : l’œil monte du bas au sommet sans s’arrêter sur une marche, et on ne voit pas le dessus.
 
 ## Passer ces images en 3D
 

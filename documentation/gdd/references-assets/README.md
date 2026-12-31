@@ -133,15 +133,15 @@ Onze images reçues le 31 déc. 2026 pour la cinématique d’ouverture. Prompts
 | -- | --------- | ----- | ----------- |
 | `INT-01` | [`ref-panier-tison`](ref-panier-tison.jpg) | Panier du tison | Prêt pour la 3D. Vérifier que le creux reste creux et que le rabat ne fond pas dans le bord |
 | `INT-04` | [`ref-tenue-usee-femme`](ref-tenue-usee-femme.jpg) | Tenue usée d’Awa | Tresse au lieu de la queue basse : sans effet, les cheveux viennent des [bases détaillées](../bases-gros-plan.md) |
-| `INT-04` | [`ref-tenue-usee-femme-dos`](ref-tenue-usee-femme-dos.jpg) | La même, de dos | À retoucher : l’accroc du dos montre une chair striée, comme une plaie |
-| `INT-04` | [`ref-tenue-usee-homme`](ref-tenue-usee-homme.jpg) | Tenue usée de Tor | Semelle décollée bien visible. À retoucher : peau nue à l’épaule, sous la tunique, au lieu de la sous-tunique |
-| `INT-04` | [`ref-tenue-usee-homme-dos`](ref-tenue-usee-homme-dos.jpg) | La même, de dos | Même retouche à l’épaule |
+| `INT-04` | [`ref-tenue-usee-femme-dos`](ref-tenue-usee-femme-dos.jpg) | La même, de dos | Prête pour la 3D |
+| `INT-04` | [`ref-tenue-usee-homme`](ref-tenue-usee-homme.jpg) | Tenue usée de Tor | Prête pour la 3D. Semelle décollée bien visible, à garder |
+| `INT-04` | [`ref-tenue-usee-homme-dos`](ref-tenue-usee-homme-dos.jpg) | La même, de dos | Prête pour la 3D |
 | `INT-05` | [`ref-tunique-sol-femme`](ref-tunique-sol-femme.jpg) | Tunique d’Awa, au sol | Prête pour la 3D. Ombre au sol à ne pas modéliser |
-| `INT-05` | [`ref-tunique-sol-homme`](ref-tunique-sol-homme.jpg) | Tunique de Tor, au sol | À retoucher : de la peau se voit à l’épaule, alors que la tunique est vide. Ceinture encore nouée |
+| `INT-05` | [`ref-tunique-sol-homme`](ref-tunique-sol-homme.jpg) | Tunique de Tor, au sol | Prête pour la 3D. Corde de ceinture : vérifier qu’elle reste collée à la tunique |
 | `INT-06` | [`ref-fagot`](ref-fagot.jpg) | Fagot | Prêt pour la 3D. Petits moignons de branches : à raccourcir s’ils percent le dos de Tor |
 | `INT-07` | [`ref-interieur-hutte`](ref-interieur-hutte.jpg) | Intérieur de hutte | Prêt pour la 3D. Vérifier que l’avant reste ouvert |
-| `INT-08` | [`ref-hutte-effondree`](ref-hutte-effondree.jpg) | Hutte effondrée | À refaire : elle tient encore debout, avec deux entrées et deux sommets. Bouts de perches séparés |
-| `INT-09` | [`ref-falaise`](ref-falaise.jpg) | Paroi de falaise | À refaire : les gradins font penser à un escalier de rochers, pas à une haute paroi |
+| `INT-08` | [`ref-hutte-effondree`](ref-hutte-effondree.jpg) | Hutte effondrée | Prête pour la 3D. Plus haute que demandé, et ouverte à gauche : tourner ce côté vers le fond au plan 1 |
+| `INT-09` | [`ref-falaise`](ref-falaise.jpg) | Paroi de falaise | Prête pour la 3D. Vérifier que le dos est fermé et le bas plat |
 
 ## Sols
 

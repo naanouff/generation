@@ -14,7 +14,7 @@ Ce qui manque pour tourner les dix plans de l’intro. L’inventaire compare le
 
 ## Modèles à créer
 
-Tous les modèles ont leur image de départ, sauf les deux têtes. Six images sont à corriger. Prompts, corrections et limites de triangles : [prompts-intro.md](prompts-intro.md), et la [commande des deux têtes](bases-gros-plan.md). « Pièces » compte les modèles.
+Tous les modèles ont leur image de départ, sauf les deux têtes. Prompts et limites de triangles : [prompts-intro.md](prompts-intro.md), et la [commande des deux têtes](bases-gros-plan.md). « Pièces » compte les modèles.
 
 | N° | Modèle | Pièces | Plans | Ce qui existe | Priorité |
 | -- | ------ | ------ | ----- | ------------- | -------- |
