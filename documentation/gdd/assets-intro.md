@@ -27,7 +27,7 @@ Neuf modèles sont reçus et posés : `INT-01` et `INT-04` à `INT-09`. Restent 
 | `INT-07` | Intérieur de hutte : perches liées et peaux tendues | 1 | 2 | Un cône uni | Reçu |
 | `INT-08` | Hutte effondrée | 1 | 1 | Trois huttes debout | Reçu |
 | `INT-09` | Paroi de falaise, à répéter | 1 | 1, 4 | Gros bloc et rocher de rive | Reçu |
-| `INT-10` à `INT-12` | Peaux étendues au sol : aurochs, cerf, mouton | 3 | 2 | Huit peaux faites par script | [Prompts prêts](prompts-intro.md#peaux-du-sol-de-la-hutte), P1 |
+| `INT-10` à `INT-12` | Peaux étendues au sol : aurochs, cerf, mouton | 3 | 2 | La peau brute des réserves : petite, pliée | Reçu |
 
 La neige des modèles ne se peint pas : le jeu la pose selon la saison.
 
@@ -39,7 +39,7 @@ Les deux têtes suivent le [contrat du visage](../avatar.md#le-contrat-du-visage
 
 | Besoin | Plans | À essayer |
 | ------ | ----- | --------- |
-| Fourrures étendues dans l’ombre | 2 | Fait par script : huit peaux à poils. Trois modèles les remplaceront, `INT-10` à `INT-12` |
+| Fourrures étendues dans l’ombre | 2 | Fait : huit peaux, `INT-10` à `INT-12` |
 | Sapins enneigés | 1, 3 | Le sapin du jeu en hiver, à la place des arbres d’hiver posés aujourd’hui |
 | Foyer du plan 2 | 2 | Fait : le foyer du jeu, avec des flammes basses, de la fumée et la braise `EFF-01` |
 | Bâton pour pousser la braise, brindilles | 2, 5 | Faits par script, comme les autres petites pièces de bois |

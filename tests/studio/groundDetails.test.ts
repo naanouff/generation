@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { HUT_INTERIOR } from '../../src/cinematic/sets/hutInterior';
+import { HIDES } from '../../src/cinematic/sets/hutInterior';
+import type { Placed } from '../../src/cinematic/sets/kit';
 import { MOUNTAIN_CAMP } from '../../src/cinematic/sets/mountainCamp';
 import { TORRENT_SLOPE, torrentLevel } from '../../src/cinematic/sets/torrentSlope';
 import { gridLine, VERTEX_STRIDE } from '../../src/cinematic/stage/islandMesh';
-import { peltDepth, peltMesh } from '../../src/cinematic/stage/peltMesh';
 import { printMesh } from '../../src/cinematic/stage/printMesh';
 
 const flat = (): number => 0;
@@ -19,21 +19,17 @@ describe('ground details of the close shots', () => {
     expect([line[1], line[481]]).toEqual([-500, 500]);
   });
 
-  it('lays furry hides on the floor of the hut', () => {
-    expect(HUT_INTERIOR.scenery!.pelts!.length).toBeGreaterThanOrEqual(8);
-    // Aucune peau ne touche le foyer.
-    for (const { x, z, yaw, length } of HUT_INTERIOR.scenery!.pelts!) {
+  it('covers the floor of the hut with hides, but not the hearth', () => {
+    expect(HIDES.length).toBeGreaterThanOrEqual(8);
+    // L’emprise au sol de chaque modèle, pour un mètre de hauteur.
+    const spread: Partial<Record<Placed['model'], readonly [number, number]>> = { aurochsHide: [12.5, 15.7], deerHide: [14, 17.9], sheepHide: [12.6, 11.2] };
+    for (const { model, x, z, yaw, height } of HIDES) {
       const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
-      for (let turn = 0; turn < 6.28; turn += 0.2) {
-        const [dx, dz] = [Math.cos(turn) * 0.4 - x, Math.sin(turn) * 0.4 - z];
-        expect(peltDepth((dx * cos - dz * sin) / length, (dx * sin + dz * cos) / length)).toBeLessThan(0);
-      }
+      const away = [Math.abs(-x * cos + z * sin), Math.abs(-x * sin - z * cos)] as const;
+      const half = spread[model]!.map((side) => (side * height) / 2) as [number, number];
+      const gap = Math.hypot(Math.max(0, away[0] - half[0]), Math.max(0, away[1] - half[1]));
+      expect(gap, `${model} ${x} ${z}`).toBeGreaterThan(0.3);
     }
-    expect(peltDepth(0, 0)).toBeGreaterThan(0.1);
-    expect(peltDepth(0, 0.6)).toBeLessThan(0);
-    const tops = heights(peltMesh('hide', HUT_INTERIOR.scenery!.pelts![0]!, flat).vertices);
-    expect(Math.min(...tops)).toBeGreaterThanOrEqual(0);
-    expect(Math.max(...tops)).toBeLessThan(0.15);
   });
 
   it('leaves footprints an adult could make, one foot after the other', () => {

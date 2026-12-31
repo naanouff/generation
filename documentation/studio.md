@@ -42,7 +42,7 @@ Trois panneaux servent à composer : « Ressources » pour choisir un modèle, l
 
 Un décor sert à plusieurs plans : un changement se voit dans tous. Pour un seul plan, régler « Visible dans ». Dans la Combe, on ajoute des modèles, mais les arbres, les pierres et les bêtes de la vallée ne se modifient pas.
 
-**Ce qui ne se choisit pas dans la vue.** Le sol peint, l’herbe, les peaux étendues, les empreintes de pas, le torrent, le sentier lointain, la fumée, les lueurs de braise et les arbres lointains font partie du décor et se règlent dans son fichier. Une braise suit son modèle : déplacer le panier du tison déplace sa lumière. Un panier porté en main a aussi sa braise.
+**Ce qui ne se choisit pas dans la vue.** Le sol peint, l’herbe, les empreintes de pas, le torrent, le sentier lointain, la fumée, les lueurs de braise et les arbres lointains font partie du décor et se règlent dans son fichier. Une braise suit son modèle : déplacer le panier du tison déplace sa lumière. Un panier porté en main a aussi sa braise.
 
 **Ajouter ses propres modèles.** « Importer », ou déposer un `.glb` sur le panneau Ressources. Le studio le copie dans `public/models/`, avec un nom en minuscules, chiffres et tirets, et n’écrase jamais un fichier. Le modèle apparaît sous « Autres ». Il doit être fait comme les modèles `r8` : un seul maillage et une texture de couleur.
 
@@ -190,7 +190,7 @@ Les décors sont faits de modèles existants. L’heure du ciel, la météo et l
 
 - `matter` dit, en chaque point, la part de neige, de pierraille et d’air. Le shader en tire le grain, les graviers et les crêtes pâles au loin ;
 - `focus` resserre la grille du sol là où la caméra s’approche ;
-- `scenery` accepte des peaux (`pelts`), des empreintes (`prints`), un sentier lointain (`trail`) et des embruns (`sprays`).
+- `scenery` accepte des feux (`fires`), des empreintes (`prints`), un sentier lointain (`trail`) et des embruns (`sprays`).
 
 Les sapins, arbres, buissons et touffes d’herbe plient au vent, comme dans le jeu. Le moteur ne donne pas l’orientation de chaque arbre : une tempête les secoue, elle ne les penche pas tous du même côté. La caméra du studio voit jusqu’à 900 m.
 

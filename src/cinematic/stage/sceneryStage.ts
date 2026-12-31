@@ -27,7 +27,6 @@ import { CINEMATIC_SETS, type CinematicSet } from '../sets';
 import { linear, MODELS, SWAYING, type Placed, type Rgb } from '../sets/kit';
 import { islandGroundMesh, streamMesh, VERTEX_STRIDE } from './islandMesh';
 import { lookGraph } from './lookGraph';
-import { peltMesh } from './peltMesh';
 import { fireSpan } from '../fireTrack';
 import { EMBERS } from './picture';
 import { printMesh } from './printMesh';
@@ -48,8 +47,6 @@ const TUFT_SPREAD = 3;
 /** De combien l’air éclaircit l’arbre le plus lointain. */
 const PALEST = 5;
 const TRAIL_COLOR: Rgb = [0.86, 0.82, 0.74];
-/** De combien une peau se pose plus haut que la précédente : leurs poils ne se mêlent pas. */
-const PELT_STEP = 0.014;
 const SPRAY_COUNT = 160;
 /** La fumée d’une hutte dans la tempête : elle file avec la neige, sans monter. */
 const BLOWN_SMOKE = particleFlowGraph('blown-smoke', 'smoke', [
@@ -161,10 +158,6 @@ export class SceneryStage {
     }
     if (scenery?.stream) solid('stream', streamMesh(name, scenery.stream, origin), this.lookedMaterial('SetStream', torrentGraph(graph), 0.35));
     if (scenery?.trail) solid('trail', streamMesh(`${name}-trail`, scenery.trail, origin, linear(TRAIL_COLOR)), matteMaterial(resourceManager, 'SetTrail', [1, 1, 1]));
-    scenery?.pelts?.forEach((pelt, index) => {
-      const mesh = peltMesh(`${name}-pelt-${index}`, { ...pelt, x: origin.x + pelt.x, z: origin.z + pelt.z }, (x, z) => this.ground(name, x, z) + index * PELT_STEP);
-      solid(`pelt-${index}`, mesh, matteMaterial(resourceManager, 'SetPelt', [1, 1, 1], undefined, { doubleSided: true }));
-    });
     if (scenery?.prints) {
       const prints = scenery.prints.map((print) => ({ ...print, x: origin.x + print.x, z: origin.z + print.z }));
       solid('prints', printMesh(`${name}-prints`, prints, (x, z) => this.ground(name, x, z)), matteMaterial(resourceManager, 'SetPrints', [1, 1, 1], undefined, { doubleSided: true }));

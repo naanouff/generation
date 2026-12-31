@@ -1,6 +1,6 @@
 # Prompts de l’intro à coller
 
-**Statut :** onze images retenues, les neuf modèles reçus et posés dans l’intro ; **trois peaux de sol à faire**, [prompts](#peaux-du-sol-de-la-hutte) ; têtes d’Awa et de Tor commandées à part  
+**Statut :** onze images retenues, les neuf modèles reçus et posés dans l’intro ; trois peaux de sol reçues et posées ; têtes d’Awa et de Tor commandées à part  
 **Date :** 31 déc. 2026  
 **Inventaire :** [assets-intro.md](assets-intro.md)  
 **Passage en 3D :** [modeles-3d-neolithique.md](modeles-3d-neolithique.md#réglages)
@@ -28,9 +28,9 @@ Une cinématique montre les objets de près : les limites montent donc par rappo
 | 7 | `INT-07` | Intérieur de hutte | [`ref-interieur-hutte`](references-assets/ref-interieur-hutte.jpg) | [`r8-h6`](../mocup/models/r8-h6-interieur-hutte.glb), 8 990 | 10 000 | 5,50 m de large, 4,80 m de haut | Fond du plan 2 |
 | 8 | `INT-08` | Hutte effondrée | [`ref-hutte-effondree`](references-assets/ref-hutte-effondree.jpg) | [`r8-h5`](../mocup/models/r8-h5-hutte-effondree.glb), 2 881 | 3 000 | 4 m de large, 2,60 m de haut | Loin, posée trois ou quatre fois |
 | 9 | `INT-09` | Paroi de falaise | [`ref-falaise`](references-assets/ref-falaise.jpg) | [`r8-r3`](../mocup/models/r8-r3-falaise.glb), 3 125 | 3 000 | 23 à 33 m de large, 15 à 21 m de haut | Loin, posée dix à vingt fois |
-| 10 | `INT-10` | Grande peau d’aurochs | À faire | — | 5 000 | 2,20 m de long | Près, plan 2 |
-| 11 | `INT-11` | Peau de cerf | À faire | — | 4 000 | 1,70 m de long | Près, plan 2 |
-| 12 | `INT-12` | Peau de mouton | À faire | — | 4 000 | 1,10 m de long | Près, sous Awa, plan 2 |
+| 10 | `INT-10` | Grande peau d’aurochs | [`ref-peau-sol-aurochs`](references-assets/ref-peau-sol-aurochs.jpg) | [`r8-o19`](../mocup/models/r8-o19-peau-aurochs.glb), 4 516 | 5 000 | 2,20 m de long | Près, plan 2 |
+| 11 | `INT-11` | Peau de cerf | [`ref-peau-sol-cerf`](references-assets/ref-peau-sol-cerf.jpg) | [`r8-o20`](../mocup/models/r8-o20-peau-cerf.glb), 4 320 | 4 000 | 1,70 m de long | Près, plan 2 |
+| 12 | `INT-12` | Peau de mouton | [`ref-peau-sol-mouton`](references-assets/ref-peau-sol-mouton.jpg) | [`r8-o21`](../mocup/models/r8-o21-peau-mouton.glb), 4 279 | 4 000 | 1,10 m de long | Près, sous Awa, plan 2 |
 
 Pour comparer, en jeu : le panier de cueillette fait 2 578 triangles, une tenue d’été 4 775, une hutte de 993 à 3 720, le gros bloc 508. Ces limites sont une proposition, à corriger après le panier.
 
@@ -297,11 +297,19 @@ Une seule image, format 4:3, sujet entier et centré, avec une marge autour.
 
 ## Peaux du sol de la hutte
 
-Trois bêtes différentes, posées plusieurs fois chacune, tournées et réduites : elles couvrent le sol du plan 2. En attendant, le studio étend huit peaux faites par script.
+Trois bêtes différentes, posées plusieurs fois chacune, tournées et réduites : elles couvrent le sol du plan 2. Huit sont posées. Elles se déplacent dans le studio, comme tout modèle.
+
+**Images reçues le 31 déc. 2026, toutes les trois retenues.** Elles sont plates, entières et sans tête. À surveiller sur la forme 3D, avant de payer la texture :
+
+- **Aurochs et mouton :** le départ du cou est bombé. Il doit rester bas, sinon on croira voir une tête.
+- **Les trois :** le bout des pattes est rond, comme chez un ours. Au sol et en noir et blanc, cela passe.
+- **Aurochs :** la bande claire du dos est courte et discrète. Elle doit rester dans la texture.
+
+**Modèles reçus le 31 déc. 2026.** Le cerf et le mouton dépassent un peu leur limite, sans conséquence. Trop épaisses à leur taille réelle, les trois sont aplaties par `scripts/prepare-author-models.py` : 9 à 14 cm au plus haut. Le cou du mouton ressemble à une petite tête : le tourner vers l’ombre.
 
 ### Grande peau d’aurochs
 
-`INT-10` · à enregistrer sous `ref-peau-sol-aurochs.jpg` · joindre [`ref-peau-brute`](references-assets/ref-peau-brute.jpg) · plan 2
+`INT-10` · à enregistrer sous [`ref-peau-sol-aurochs`](references-assets/ref-peau-sol-aurochs.jpg) · joindre [`ref-peau-brute`](references-assets/ref-peau-brute.jpg) · plan 2
 
 ```text
 Dessine un seul objet, qui servira à créer un modèle 3D. L’image jointe donne seulement le style : change la bête, la forme et la pose.
@@ -325,7 +333,7 @@ Une seule image, format 4:3, sujet entier et centré, avec une marge autour.
 
 ### Peau de cerf
 
-`INT-11` · à enregistrer sous `ref-peau-sol-cerf.jpg` · joindre [`ref-peau-brute`](references-assets/ref-peau-brute.jpg) · plan 2
+`INT-11` · à enregistrer sous [`ref-peau-sol-cerf`](references-assets/ref-peau-sol-cerf.jpg) · joindre [`ref-peau-brute`](references-assets/ref-peau-brute.jpg) · plan 2
 
 ```text
 Dessine un seul objet, qui servira à créer un modèle 3D. L’image jointe donne seulement le style : change la bête, la forme et la pose.
@@ -349,7 +357,7 @@ Une seule image, format 4:3, sujet entier et centré, avec une marge autour.
 
 ### Peau de mouton
 
-`INT-12` · à enregistrer sous `ref-peau-sol-mouton.jpg` · joindre [`ref-peau-brute`](references-assets/ref-peau-brute.jpg) · plan 2
+`INT-12` · à enregistrer sous [`ref-peau-sol-mouton`](references-assets/ref-peau-sol-mouton.jpg) · joindre [`ref-peau-brute`](references-assets/ref-peau-brute.jpg) · plan 2
 
 ```text
 Dessine un seul objet, qui servira à créer un modèle 3D. L’image jointe donne seulement le style : change la bête, la forme et la pose.

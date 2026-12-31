@@ -3178,7 +3178,7 @@ L’auteur veut couvrir le sol de peaux et donner de la vie au fond : jarres, os
 
 - **Déjà posés, avec les modèles du jeu :** trois jarres, un tas d’os, trois fagots près du foyer, une hotte, une pile de peaux.
 - **Sol.** Huit peaux faites par script au lieu de trois. La terre battue ne reste nue qu’autour du feu.
-- **À générer :** trois peaux de sol, aurochs, cerf et mouton. [Prompts et triangles](gdd/prompts-intro.md#peaux-du-sol-de-la-hutte).
+- **À générer :** trois peaux de sol, aurochs, cerf et mouton. Images et modèles sont arrivés le même jour : les huit peaux du sol sont maintenant ces modèles, aplatis, et le code des peaux par script est retiré. [Prompts et triangles](gdd/prompts-intro.md#peaux-du-sol-de-la-hutte).
 
 ## 2026-12-31 — Le feu brûle, le tison scintille
 

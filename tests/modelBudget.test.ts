@@ -57,6 +57,9 @@ const TIER_1024 = [
   'r8-o16-fagot.glb',
   'r8-o17-tunique-sol-femme.glb',
   'r8-o18-tunique-sol-homme.glb',
+  'r8-o19-peau-aurochs.glb',
+  'r8-o20-peau-cerf.glb',
+  'r8-o21-peau-mouton.glb',
 ] as const;
 
 const TIER_512 = [

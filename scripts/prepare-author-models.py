@@ -19,14 +19,14 @@ suit le bassin ou la queue, une pointe sort du jarret plié. `rebind_hindquarter
 
 Chaque outil est tourné et mis à l’échelle de la main : poing à l’origine, manche selon +Y, tranchant vers +Z.
 
-Quatorze modèles reçoivent une retouche : le dessus troué du polissoir est refermé, des
+Dix-sept modèles reçoivent une retouche : le dessus troué du polissoir est refermé, des
 facettes brunes du jeune arbre reprennent la couleur des feuilles, la hache est redressée et son manche allongé,
 le grattoir est redressé et mis à sa taille,
 la canne est affinée et sa ligne descend jusqu’à la rivière, des cordes parasites quittent le cadre vide,
 la jarre d’eau reçoit une corde pour la porter, la grappe de baies perd un bout de feuille détaché,
 le nid ses éclats de brindilles, le puits du camp, livré sans fond, montre de l’eau,
 l’aiguille est redressée, la nasse retrouve le pan de paroi qui lui manquait, la pousse perd ses racines étalées,
-et la tunique d’homme posée au sol est aplatie.
+et ce qui s’étend au sol est aplati : la tunique d’homme et les trois peaux.
 """
 
 import io
@@ -111,6 +111,9 @@ RECEIVED = {
     'Fagot.glb': ('r8-o16-fagot.glb', 1024),
     'Tunique-sol-femme.glb': ('r8-o17-tunique-sol-femme.glb', 1024),
     'Tunique-sol-homme.glb': ('r8-o18-tunique-sol-homme.glb', 1024),
+    'Peau-brune-etalee.glb': ('r8-o19-peau-aurochs.glb', 1024),
+    'Peau-fauve-cousue.glb': ('r8-o20-peau-cerf.glb', 1024),
+    'Peau-creme-etalee.glb': ('r8-o21-peau-mouton.glb', 1024),
     'Hutte-effondree.glb': ('r8-h5-hutte-effondree.glb', 1024),
     'Interieur-de-hutte.glb': ('r8-h6-interieur-hutte.glb', 1024),
     'Falaise.glb': ('r8-r3-falaise.glb', 1024),
@@ -131,6 +134,7 @@ CREASED = {'Grenier-sur-poteaux.glb': 50, 'Sac-de-graines.glb': 75, 'Jarre-de-gr
            'Canne-a-peche.glb': 60, 'Cadre-de-sechage-des-peaux.glb': 50, 'Cadre-de-sechage-vide.glb': 50,
            'Aiguille-en-os.glb': 50, 'Nasse-en-osier.glb': 60, 'Bobine-de-fil.glb': 60, 'Pousse.glb': 60,
            'Panier-a-tisons.glb': 60, 'Fagot.glb': 50, 'Tunique-sol-femme.glb': 60, 'Tunique-sol-homme.glb': 60,
+           'Peau-brune-etalee.glb': 60, 'Peau-fauve-cousue.glb': 60, 'Peau-creme-etalee.glb': 60,
            'Hutte-effondree.glb': 60, 'Interieur-de-hutte.glb': 50, 'Falaise.glb': 40}
 FACING_SIDE = {'Poisson-anime.glb', 'Poule-anime.glb', 'Biche-adulte-anime.glb', 'Truite-anime.glb'}
 # Mesures prises sur le modèle : milieu du corps en x, demi-écart entre les pattes, zone arrière en z et en y,
@@ -153,8 +157,10 @@ HELD = {
 }
 # Angle de la canne au repos, en radians : la ligne tombe droit. Le même que `ROD_LIFT_DEGREES` de `fishClip.ts`.
 ROD_LIFT = np.radians(32)
-# La tunique d’homme arrive gonflée comme sur un corps : aplatie, elle a l’épaisseur de celle d’Awa.
-LAID_TUNIC = 0.42
+# Ce qui se pose à plat arrive trop épais : la part de sa hauteur que chacun garde.
+# La tunique d’homme prend l’épaisseur de celle d’Awa ; une peau ne dépasse pas une main.
+LAID = {'Tunique-sol-homme.glb': 0.42, 'Peau-brune-etalee.glb': 0.45, 'Peau-fauve-cousue.glb': 0.65,
+        'Peau-creme-etalee.glb': 0.6}
 WELL_WATER = (44, 74, 88)
 QUARTER_TURN = [0, 0.5 ** 0.5, 0, 0.5 ** 0.5]
 WIDTHS = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
@@ -662,8 +668,8 @@ def lighten(path, size):
             received, faces = bury_roots(received, faces)
         elif path.name == 'Falaise.glb':
             received, faces = close_back(received, faces)
-        elif path.name == 'Tunique-sol-homme.glb':
-            received = received | {'POSITION': received['POSITION'] * np.array([1, LAID_TUNIC, 1], '<f4')}
+        elif path.name in LAID:
+            received = received | {'POSITION': received['POSITION'] * np.array([1, LAID[path.name], 1], '<f4')}
         elif path.name == 'Cadre-de-sechage-vide.glb':
             received, faces = drop_stray_ropes(received, faces)
         smoothed, order = (smooth_creased(received, faces, CREASED[path.name]) if path.name in CREASED

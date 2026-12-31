@@ -21,6 +21,9 @@ export const MODELS = {
   pebbles: 'r8-r2-cailloux',
   hearth: 'r8-f1-foyer',
   hides: 'r8-s17-tas-peaux',
+  aurochsHide: 'r8-o19-peau-aurochs',
+  deerHide: 'r8-o20-peau-cerf',
+  sheepHide: 'r8-o21-peau-mouton',
   stump: 'r8-v15-souche',
   waterJar: 'r8-o10-jarre-eau',
   seedJar: 'r8-s15-jarre-graines',
@@ -56,9 +59,6 @@ export type Island = {
   focus?: { x: number; z: number; fine: number };
 };
 
-/** Une peau de bête étendue au sol. `length` : du museau à la croupe, en mètres. */
-export type Pelt = { x: number; z: number; yaw: number; length: number; seed: number; back: Rgb; edge: Rgb };
-
 /** Une empreinte de pas. `yaw` : où pointe le pied. */
 export type Print = { x: number; z: number; yaw: number };
 
@@ -76,8 +76,6 @@ export type Scenery = {
   trail?: Stream;
   /** Les pieds de cascade, en hauteur absolue : l’eau y rejaillit. */
   sprays?: readonly { x: number; y: number; z: number }[];
-  /** Dans l’ordre où on les étend : chacune recouvre les précédentes. */
-  pelts?: readonly Pelt[];
   prints?: readonly Print[];
   /** Arbres lointains et cailloux, dessinés d’un seul coup par modèle. `pale` : l’air les éclaircit, de 0 à 1. */
   forest?: readonly (Placed & { pale?: number })[];
