@@ -92,11 +92,10 @@ export type Surround = {
   paint: Island['paint'];
 };
 
-/** Sans îlot, le décor est la vallée elle-même. */
+/** Chaque décor a son centre à l’origine du monde. Sans îlot, le décor est la vallée elle-même. */
 export type CinematicSet = {
   name: string;
   label: string;
-  origin: { x: number; z: number };
   island: Island | null;
   /** Où se posent les pieds, là où ce n’est pas le sol : le dessus des pierres d’un gué. */
   footing?: Island['height'];

@@ -26,7 +26,6 @@ function inFrame(x: number, z: number): boolean {
 export const FOREST_DUSK: CinematicSet = {
   name: 'forest-dusk',
   label: 'La halte en forêt',
-  origin: { x: 1000, z: 0 },
   // Rasant, face à la caméra : Awa et Tor sont à contre-jour.
   sun: { pitchDeg: -17, yawDeg: -79, color: [1, 0.55, 0.26], intensity: 3 },
   island: {

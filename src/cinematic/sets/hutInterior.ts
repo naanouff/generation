@@ -18,7 +18,6 @@ export const HIDES: readonly Placed[] = [
 export const HUT_INTERIOR: CinematicSet = {
   name: 'hut-interior',
   label: 'L’intérieur de la hutte',
-  origin: { x: 400, z: 300 },
   sheltered: true,
   island: {
     size: 9,

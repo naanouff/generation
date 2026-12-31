@@ -3325,6 +3325,36 @@ Troisième étape de `AVA-7`, après le regard et les mains.
 - **Limites.** Le bassin descend tout droit, il n’avance pas vers le pied. Les poses ne sont pas enregistrées.
 - **Suite.** Les clés des cut scenes.
 
+## 2026-12-31 — Awa et Tor en gros plan dans les cut scenes
+
+L’auteur veut les versions gros plan par défaut.
+
+- **Par défaut.** Les dix plans montrent Awa et Tor détaillés, avec leurs expressions et leurs yeux. Le teint, la morphologie et la tenue viennent du studio d’avatar.
+- **Tenue.** Leur fiche n’en a pas encore : ils portent celle d’hiver.
+- **Tenues usées.** Leur visage est peint. Elles restent dans le panneau « Jeu », pour comparer. L’usure est à refaire sur les nouvelles tenues.
+- **Taches sur les visages.** Les décors sont loin du centre du monde, et la carte graphique y arrondit trop. Le shader calcule maintenant depuis la caméra. Le jeu en profite aussi.
+
+## 2026-12-31 — Plan 4 : passer le ruisseau à deux
+
+L’auteur trouve le décor trop loin du croquis. Il manque aussi le moment où Tor aide Awa à passer de pierre en pierre.
+
+- **Décor.** Le sentier descend en S. Le torrent tombe par paliers entre des rochers. La neige est épaisse, avec un bord net. Au fond, chaque crête est plus pâle que la précédente et la dernière se perd dans la brume.
+- **Traversée.** Tor passe le premier et tend la main. Awa glisse sur la dernière pierre : il la soutient par l’avant-bras. Elle garde les deux mains sur le panier.
+- **Durée.** Le plan passe de 7 à 12 s, l’intro de 73 à 78 s.
+- **Rochers.** Beaucoup flottaient au bord des chutes. Une pierre s’enfonce maintenant dans le sol, ou d’autres s’empilent dessous. Un test le vérifie.
+- **Barbe et capuche.** La joue de Tor perçait sa barbe, et la queue de cheval d’Awa entrait dans sa capuche. La peau rentre sous la barbe ; les cheveux passent par-dessus le manteau.
+- **Mains.** La main gauche d’Awa tenait le panier à l’envers. Celle de Tor se ferme maintenant sur la hache, et il porte le fagot sur le dos, comme sur le croquis.
+- **Tête de Tor.** Il fixait une pierre et marchait dessus : sa tête basculait d’un coup. Une cible qui passe sous les pieds ou dans le dos est maintenant lâchée en douceur, dans tous les plans.
+- **Reste.** Les sangles du fagot, visibles sur le croquis, n’ont pas de modèle.
+
+## 2026-12-31 — Tous les décors en 0, 0, 0
+
+L’auteur préfère une racine par décor, affichée ou cachée, à des îlots posés à des centaines de mètres.
+
+- **Racines.** Chaque décor des cut scenes a son nœud, au centre du monde. Seul celui du plan se montre. La vallée du jeu a le sien : elle ne se voit que dans la combe.
+- **Clés.** La caméra, les acteurs et les points regardés de l’intro sont décalés une fois. Les dix plans donnent la même image qu’avant.
+- **Studio d’avatar.** Sa hutte est aussi au centre, et la vallée y est cachée.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

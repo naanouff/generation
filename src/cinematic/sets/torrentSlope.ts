@@ -42,7 +42,7 @@ export const torrentAxis = curve([[-60, 7], [-35, 3], [-20, 0.6], [-10, 1], [-3,
 export const trailAxis = curve([[-40, 9], [-20, 7], [-10, 7.6], [-5, 7.8], [-2, 7.5], [0.2, 7.6], [2.4, 7.8], [6, 8.5], [10.5, 7], [15, 3.9], [20, 3.7], [26, -1.2], [34, -4], [60, -14]]);
 
 /** Le sol de la rive du sentier : la pente, avec un replat au passage du ruisseau. */
-const bankLevel = curve([[-60, -19], [-35, -9.5], [-21, -5], [-12, -2.6], [-6, -1], [-2, 0.42], [2.4, 0.56], [6, 1.35], [10, 2.9], [15, 4.1], [20, 5.9], [30, 9.3], [41, 13], [100, 37]]);
+const bankLevel = curve([[-60, -19], [-35, -9.5], [-21, -4.4], [-12, -2.6], [-6, -1], [-2, 0.42], [2.4, 0.56], [6, 1.35], [10, 2.9], [15, 4.1], [20, 5.9], [30, 9.3], [41, 13], [100, 37]]);
 
 /** Les chutes, de l’aval vers l’amont : la lèvre, la hauteur de l’eau en bas, puis en haut. */
 export const FALLS = [
@@ -117,15 +117,15 @@ function nearBank(x: number, side: number): number {
 
 /** Un ruisseau de fonte descend de la neige, coupe le sentier et rejoint le torrent au-dessus de la chute. */
 const BROOK: Stream = (() => {
-  const along = [[12, 16.5, 0.45], [9.4, 14.6, 0.5], [6.2, 12.4, 0.6], [3.4, 10.9, 0.8], [1.5, 9.4, 1.2], [0.3, 7.7, 1.6], [0.9, 5.9, 1.3], [1.9, 4.6, 1.1], [2.3, 3.6, 0.9]] as const;
+  const along = [[12, 16.5, 0.45], [9.4, 14.6, 0.5], [6.2, 12.4, 0.6], [3.4, 10.9, 0.8], [1.5, 9.4, 1.2], [0.3, 7.7, 1.6], [1.5, 5.9, 1.2], [2.8, 4.6, 0.9], [3.6, 3.8, 0.7]] as const;
   const [alongX, alongZ, alongHalf] = [0, 1, 2].map((axis) => curve(along.map((point, index) => [index, point[axis]!]))) as [ReturnType<typeof curve>, ReturnType<typeof curve>, ReturnType<typeof curve>];
   const points: Stream[number][] = [];
   let level = Number.POSITIVE_INFINITY;
   for (let at = 0; at <= along.length - 1; at += 1 / 12) {
     const [x, z] = [alongX(at), alongZ(at)];
     const side = across(torrentAxis, x, z);
-    // L’eau reste sous l’herbe, puis se pose sur celle du torrent.
-    level = Math.min(level, mix(torrentLevel(x) + 0.04, nearBank(x, side) - 0.36, smoothstep(1.8, 3.8, side)));
+    // L’eau reste sous l’herbe, puis passe sous celle du torrent : on ne voit pas où le ruban s’arrête.
+    level = Math.min(level, mix(torrentLevel(x) - 0.12, nearBank(x, side) - 0.36, smoothstep(1.8, 3.8, side)));
     points.push({ x, y: level, z, halfWidth: alongHalf(at) });
   }
   return points;
@@ -240,7 +240,33 @@ const STREAM: Stream = Array.from({ length: 1301 }, (_, index) => {
   return { x, y: torrentLevel(x), z: torrentAxis(x), halfWidth: halfWidth(x) };
 });
 
-/** De gros blocs serrent l’eau à chaque chute, et deux autres la fendent. */
+/** Là où une pierre trouve son appui : le sol, ou l’eau, qui cache son pied. */
+function seat(x: number, z: number): number {
+  return Math.abs(across(torrentAxis, x, z)) < halfWidth(x) ? Math.max(height(x, z), torrentLevel(x) - 0.25) : height(x, z);
+}
+
+/** L’appui le plus bas sous une pierre, et de quel côté il se trouve. */
+export function lowestSeat(x: number, z: number, tall: number): { x: number; z: number; y: number } {
+  const around = Array.from({ length: 12 }, (_, index) => {
+    const [atX, atZ] = [x + 0.45 * tall * Math.cos((index * Math.PI) / 6), z + 0.45 * tall * Math.sin((index * Math.PI) / 6)];
+    return { x: atX, z: atZ, y: seat(atX, atZ) };
+  });
+  return around.reduce((low, point) => (point.y < low.y ? point : low));
+}
+
+/** Aucune pierre ne flotte : elle s’enfonce s’il manque peu, sinon d’autres pierres s’empilent sous elle jusqu’au sol. */
+function settled(rock: Placed): Placed[] {
+  const { x, z, height: tall, yaw } = rock;
+  const base = height(x, z) + (rock.lift ?? 0);
+  const low = lowestSeat(x, z, tall);
+  const gap = base - low.y;
+  if (gap <= 0) return [rock];
+  if (gap < 0.3 * tall) return [{ ...rock, lift: (rock.lift ?? 0) - gap - 0.03 }];
+  const under = { x: mix(x, low.x, 0.5), z: mix(z, low.z, 0.5), height: Math.max(0.6, tall * 0.95) };
+  return [rock, ...settled({ ...under, model: 'boulder', yaw: yaw + 2.1, lift: base + 0.5 * tall - under.height - height(under.x, under.z) })];
+}
+
+/** De gros blocs serrent l’eau à chaque chute, et un autre la fend, juste avant la lèvre. */
 const FALL_ROCKS: readonly Placed[] = FALLS.filter(({ lip }) => lip > -12 && lip < 45).flatMap(({ lip, top }, step): Placed[] => {
   const [z, half] = [torrentAxis(lip), halfWidth(lip - 0.4)];
   /** Un bloc planté dans l’eau : `up` est la hauteur de son sommet au-dessus de la lèvre. */
@@ -249,13 +275,13 @@ const FALL_ROCKS: readonly Placed[] = FALLS.filter(({ lip }) => lip > -12 && lip
     return { model, ...at, yaw, height: tall, lift: top + up - tall - height(at.x, at.z) };
   };
   return [
-    planted('boulder', -0.4, -half - 0.9, 2.5, 0.8, 1.35 + step * 1.3),
-    planted('boulder', -0.5, half + 0.85, 2.2, 0.5, 1.8 - step * 1.35),
+    planted('boulder', -0.2, -half - 1.1, 2.4, 0.7, 1.35 + step * 1.3),
+    planted('boulder', 0.2, half + 1.1, 1.9, lip < 2 ? 0.1 : 0.5, 1.8 - step * 1.35),
     planted('boulder', 0.9, -half - 0.5, 1.6, 0.6, step * 1.7),
-    planted('boulder', 1, half + 0.45, 1.4, 0.4, step * 1.1 + 2),
+    planted('boulder', 1.2, half + 0.6, 1.3, 0.25, step * 1.1 + 2),
     planted('boulder', -1.9, -half - 0.6, 1.7, -0.5, step * 2.3 + 1),
-    planted('boulder', -0.35, half * 0.28, 1.3, 0.14, step * 1.9),
-    planted('boulder', -1.5, -half * 0.55, 1, -1.15, step * 2.7),
+    planted('boulder', 1.7, half * 0.35, 1.2, 0.2, step * 1.9),
+    planted('boulder', -1.7, -half * 0.6, 0.7, -1.3, step * 2.7),
   ];
 });
 
@@ -280,7 +306,7 @@ const BANK_ROCKS: readonly Placed[] = (() => {
 
 const FORD: readonly Placed[] = [...STONES, LANDING].map(({ x, z }, index) => {
   const ashore = index === 3;
-  const tall = ashore ? 0.42 : 0.6;
+  const tall = ashore ? 0.42 : 0.72;
   return { model: ashore ? 'bankRock' : 'boulder', x, z, yaw: [0.3, 2.2, 4.4, 1.2][index]!, height: tall, lift: STONE_TOP + 0.03 - tall - height(x, z) };
 });
 
@@ -290,7 +316,6 @@ export const TORRENT_SLOPE: CinematicSet = {
   name: 'torrent-slope',
   label: 'La pente du torrent',
   // Loin des autres îlots : celui-ci porte toute une vallée.
-  origin: { x: 700, z: -1000 },
   footing,
   island: {
     size: 1000,
@@ -301,8 +326,15 @@ export const TORRENT_SLOPE: CinematicSet = {
     matter,
     props: dressed([
       ...FORD,
-      ...FALL_ROCKS,
-      ...BANK_ROCKS,
+      ...[
+        ...FALL_ROCKS,
+        ...BANK_ROCKS,
+        // La langue de terre entre le ruisseau et la chute est tenue par des pierres.
+        { model: 'boulder', x: -1.1, z: 5.9, yaw: 0.7, height: 0.8, lift: -0.4 },
+        { model: 'bankRock', x: -0.5, z: 5.3, yaw: 2.2, height: 0.42, lift: -0.15 },
+        { model: 'boulder', x: -1.9, z: 6.1, yaw: 3.9, height: 0.6, lift: -0.3 },
+        ...scatter(23, 9, 'boulder', { x: [-14, 40], z: [-20, 20] }, [0.7, 1.5], (x, z) => clear(x, z, 6) && Math.abs(across(trailAxis, x, z)) > 2.5 && atBrook(x, z).away > 2.5 && Math.hypot(x - EYE.x, z - EYE.z) > 6),
+      ].flatMap((rock) => settled(rock as Placed)),
       // Des pierres le long du ruisseau et du sentier.
       ...scatter(27, 16, 'bankRock', { x: [-2, 9], z: [5, 14] }, [0.12, 0.3], (x, z) => {
         const { away, half } = atBrook(x, z);
@@ -320,7 +352,6 @@ export const TORRENT_SLOPE: CinematicSet = {
       { model: 'fir', x: 11.6, z: -9.4, yaw: 3.3, height: 4.2 },
       { model: 'fir', x: 13.6, z: -10.6, yaw: 1.7, height: 3.4 },
       ...scatter(22, 16, 'fir', { x: [16, 62], z: [-44, -12] }, [4, 7], (x, z) => clear(x, z, 8) && offRock(x, z, WALLS)),
-      ...scatter(23, 9, 'boulder', { x: [-14, 40], z: [-20, 20] }, [0.7, 1.5], (x, z) => clear(x, z, 6) && Math.abs(across(trailAxis, x, z)) > 2.5 && atBrook(x, z).away > 2.5 && Math.hypot(x - EYE.x, z - EYE.z) > 6),
       ...cliffs(WALLS).map((wall) => rooted(wall, height)),
     ]),
   },

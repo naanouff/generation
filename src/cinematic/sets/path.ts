@@ -26,7 +26,6 @@ const STRAW: readonly [Rgb, Rgb] = [[0.78, 0.68, 0.38], [0.56, 0.58, 0.27]];
 export const PATH: CinematicSet = {
   name: 'path',
   label: 'Le chemin',
-  origin: { x: 1300, z: 0 },
   island: {
     size: 160,
     resolution: 257,

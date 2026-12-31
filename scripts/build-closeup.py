@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import binary_dilation, distance_transform_edt
 from scipy.spatial import cKDTree
 
+import closeup_beard
 import closeup_face as face
 import closeup_game
 import closeup_hair
@@ -516,6 +517,10 @@ def main(name, models):
         points[torso] = under(points[torso], who["tunic"], points[ring])
     uv = np.concatenate([chunk[1] for chunk in chunks])
     tris = np.concatenate([chunk[2] + start for chunk, start in zip(chunks, starts)])
+    if "beard_points" in cut_:
+        # The skin is the first chunk, the beard the last of the parts.
+        of = lambda chunk: (chunks[chunk][2] + starts[chunk]).reshape(-1, 3)
+        points = closeup_beard.tucked(points, of(0), of(len(parts)))
     lip = np.concatenate([chunk[3] for chunk in chunks])
     turn = lambda move: np.stack([move[:, 0], move[:, 2], -move[:, 1]], 1) * fit["size"]
     moves = {key: turn(np.concatenate([chunk[5][key] for chunk in chunks])) for key in face.SHAPES}

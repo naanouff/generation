@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { sequenceDuration } from '../../src/cinematic/evaluate';
+import { evaluateActor, sequenceDuration } from '../../src/cinematic/evaluate';
 import { ACTOR_IDS, parseSequence, serializeSequence, type Sequence } from '../../src/cinematic/sequence';
 import { cinematicSet, setGroundAt, setProps } from '../../src/cinematic/sets';
 import { bakeValley, sampleValleyHeight } from '../../src/mocup/blockout/valleyHeight';
@@ -18,7 +18,7 @@ describe('intro sequence', () => {
     expect(sequence.shots.map((shot) => shot.id)).toEqual(
       Array.from({ length: 10 }, (_, index) => `intro-${String(index + 1).padStart(2, '0')}`)
     );
-    expect(sequenceDuration(sequence)).toBe(73);
+    expect(sequenceDuration(sequence)).toBe(78);
   });
 
   it('only names sets the stage knows', () => {
@@ -63,6 +63,16 @@ describe('intro sequence', () => {
 
   it('reads the same once saved again by the studio', () => {
     expect(parseSequence(JSON.parse(serializeSequence(intro())))).toEqual({ ok: true, sequence: intro() });
+  });
+
+  it('lets Tor steady Awa at the ford, while she keeps both hands on the basket', () => {
+    const { actors: { awa, tor }, duration } = intro().shots[3]!;
+    const helping = Array.from({ length: duration * 10 }, (_, tenth) => tenth / 10).filter((time) => {
+      const [her, him] = [evaluateActor(awa, time)!, evaluateActor(tor, time)!];
+      return him.gestures.some(({ clip, weight }) => clip === 'Lending_Hand' && weight === 1) && Math.hypot(her.x - him.x, her.z - him.z) < 1.1;
+    });
+    expect(helping.length).toBeGreaterThan(12);
+    expect(awa.every(({ carry }) => carry === 'basket')).toBe(true);
   });
 
   it('only places models that exist', () => {

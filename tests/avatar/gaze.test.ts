@@ -40,7 +40,27 @@ function miss(world: World, { root, eyes }: ReturnType<typeof person>, target: v
   return vec3.angle(forward, vec3.subtract(vec3.create(), target, mat4.getTranslation(vec3.create(), eye)));
 }
 
+/** De combien la tête tourne d’une image à l’autre, au plus, quand on marche vers un point du sol puis au-delà. */
+function sharpest(target: vec3): number {
+  let [most, before] = [0, null as quat | null];
+  for (let z = 0; z < 3; z += 1.6 / 60) {
+    const world = new World();
+    const one = person(world, 0, z, 0);
+    one.gaze.aims = [{ at: [target[0], target[1], target[2]], weight: 1 }];
+    aimGazes(world);
+    const head = world.getComponent(one.root, InhabitantLookComponent)!.headEntity;
+    const now = mat4.getRotation(quat.create(), world.getComponent(head, TransformComponent)!.worldTransform);
+    if (before) most = Math.max(most, 2 * Math.acos(Math.min(1, Math.abs(quat.dot(before, now)))));
+    before = now;
+  }
+  return most;
+}
+
 describe('the gaze of an actor', () => {
+  it('lets go of a point one walks over, without a jerk of the head', () => {
+    for (const x of [0, 0.03, 0.15]) expect(sharpest([x, 0.4, 1.5]), `${x}`).toBeLessThan(0.09);
+  });
+
   beforeAll(() => {
     vi.stubGlobal('GPUBufferUsage', { UNIFORM: 1, COPY_DST: 2 });
   });

@@ -9,6 +9,7 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt
 from scipy.spatial import cKDTree
 
+import closeup_beard
 import closeup_face as face
 import outfitglb
 from modelkit import TARGETS
@@ -48,7 +49,11 @@ def write(name, who, pieces, picture, work, blender, target, blob, bones, touch)
     picture.save(work / "high.png")
     (work / "game.json").write_text(json.dumps({"triangles": who["game"], "face": FACE, "pixels": PIXELS}), encoding="utf8")
     blender("closeup_game_blender.py", work)
-    low = np.load(work / "low.npz")
+    low = dict(np.load(work / "low.npz"))
+    if "beard" in pieces:
+        skin, count = low["skin_points"], len(low["skin_points"])
+        both = np.concatenate([skin, low["beard_points"]])
+        low["skin_points"] = closeup_beard.tucked(both, low["skin_tris"].reshape(-1, 3), low["beard_tris"].reshape(-1, 3) + count)[:count].astype(skin.dtype)
     points, uv, tris, weights, wet, normals, start = [], [], [], [], [], [], 0
     for key, piece in pieces.items():
         spots = low[f"{key}_points"]

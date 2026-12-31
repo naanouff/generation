@@ -42,7 +42,7 @@ Repris de l’éditeur d’avatar w3dts de l’auteur : des formes nommées qui 
 - **Vêtements :** chaque point du vêtement prend ce que la peau voisine a bougé. La coupe ne change pas.
 - **Tenue :** sans vêtement, hiver, été, voyage. Le studio ne propose que les tenues taillées pour le corps. Changer de corps retire une tenue qui ne va plus.
 - **Limites :** ces formes sont calculées, pas sculptées. Une vraie forme ronde ou carrée attend les [bases détaillées](gdd/bases-gros-plan.md). La lumière sur la peau ne suit pas la déformation.
-- **Studio seulement :** la fiche garde ces réglages, mais ni le jeu ni les cut scenes ne les lisent encore. Dans l’intro, Awa et Tor portent leur tenue usée, d’un seul bloc.
+- **Cut scenes :** Awa et Tor y portent la morphologie et la tenue de leur fiche. Sans tenue, ils prennent celle d’hiver. Le jeu ne lit pas encore ces réglages.
 
 ## Deux résolutions
 
@@ -69,13 +69,13 @@ Chaque commande sort les deux versions, le gros plan et celle du jeu. Elles ne p
 - Il faut, pour la tête, le corps, les cheveux et la main droite, le FBX en quads et le GLB du même nom, qui porte la texture. Pour un homme, la barbe en plus. Si le FBX manque, les quads sont refaits depuis le GLB.
 - `closeup_game.py` et `closeup_game_blender.py` tirent la version du jeu du gros plan : moins de triangles, pas de dents ni de langue, et les couleurs du gros plan repeintes sur une texture de 1024. La ligne des lèvres, qui était un pli, est peinte.
 - `closeup_blender.py` coupe les yeux, la bouche, le cou et les poignets, pose les cheveux et réunit les textures. `closeup_face.py` ajoute yeux, dents et langue, et calcule les huit formes. `closeup_hair.py` noue la lanière de cuir et place les os de la queue de cheval, ou ajoute les mèches de la nuque. `build-closeup.py` pose le squelette du jeu et porte les réglages de chaque personnage. Un corps riggé par l’auteur (`rigged`) garde ses propres poids.
-- La barbe suit la peau qu’elle couvre : chaque expression la déplace avec la mâchoire et les joues. Les lèvres restent libres.
+- La barbe suit la peau qu’elle couvre : chaque expression la déplace avec la mâchoire et les joues. Les lèvres restent libres. Dessous, la peau rentre de quelques millimètres là où elle percerait les poils : c’est le travail de `closeup_beard.py`, pour les deux versions.
 - Une coupe ouverte à l’arrière se ferme toute seule : six rangs de mèches, de la même couleur, descendent du sommet à la nuque. Dessous, le crâne est peint de la couleur des cheveux.
 - La main gauche est la droite en miroir. Les deux partagent la même texture.
 - Seuls les yeux brillent. Chaque point du modèle porte sa brillance, `_SHINE` dans le GLB, et le moteur la reçoit dans le rouge de la couleur du point. Peau, cheveux, dents et tenues restent mats.
 - Le point de lumière dans l’œil n’est pas peint. `avatar_glint` le calcule sur la forme de l’œil, depuis le soleil ou la lune ramenés du côté de la caméra : il existe donc même à contre-jour, et suit le regard, la caméra et l’heure.
 - Les cheveux gardent leur moitié gauche, copiée en miroir. Leurs côtés reculent de `earShift` pour que l’oreille passe dans l’arche prévue.
-- La queue de cheval a ses os, `Tail1` à `Tail4`, sous la tête et après les yeux. `hairTail.ts` les anime : retard sur la tête, pesanteur, brise légère, et jamais dans le cou ni le dos. Tout corps qui porte ces os est animé, sans réglage.
+- La queue de cheval a ses os, `Tail1` à `Tail4`, sous la tête et après les yeux. `hairTail.ts` les anime : retard sur la tête, pesanteur, brise légère, et jamais dans le cou ni le dos. Avec le manteau d’hiver, elle passe par-dessus la capuche. Tout corps qui porte ces os est animé, sans réglage.
 - Une queue de cheval reste visible sur toutes les tenues.
 - Blender 5.2 est attendu à sa place habituelle. Sinon, donner son chemin dans la variable `BLENDER`.
 
@@ -121,7 +121,7 @@ Livré, `AVA-6` : le studio emploie les mêmes paquets que le studio de cut scen
 ## La hutte et le flou
 
 - **Hutte.** C’est l’intérieur de hutte des cut scenes, avec son feu. Le changer là-bas le change ici. Le studio lui ajoute un pan devant, et cache celui qui passerait entre la caméra et la personne.
-- **Place.** La hutte des cut scenes est à 400 m du centre du monde. De si loin, un visage en gros plan se couvre de points sombres. Le studio pose la sienne au bord de la vallée.
+- **Place.** C’est la hutte des cut scenes, au centre du monde. La vallée du jeu est cachée.
 - **Lumière.** Une lampe douce éclaire le visage, en plus du feu et de l’heure.
 - **Flou.** La personne reste nette. Le fond est très flou de près, et deux fois moins en pied. Le réglage suit aussi le zoom : `src/avatar/portrait.ts`.
 

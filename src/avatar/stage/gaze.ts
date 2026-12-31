@@ -26,6 +26,18 @@ const HEAD_SHARE = 0.55;
 const PAINTED_HEAD_SHARE = 0.9;
 const NECK_SHARE = 0.4;
 
+/** Une cible se perd entre ces deux angles, en radians, et entre ces deux distances au sol, en mètres. */
+const LOST = { from: 1.7, to: 2.6, near: 0.15, far: 0.7 };
+
+/** La part gardée d’une cible : passée dans le dos ou sous les pieds, elle ferait sauter la tête d’une épaule à l’autre. */
+export function inSight(yaw: number, away: number): number {
+  const eased = (from: number, to: number, value: number): number => {
+    const share = Math.min(1, Math.max(0, (value - from) / (to - from)));
+    return share * share * (3 - 2 * share);
+  };
+  return eased(LOST.near, LOST.far, away) * (1 - eased(LOST.from, LOST.to, Math.abs(yaw)));
+}
+
 /** La tête fait une partie du chemin, les yeux le reste, dans la limite de chacun. */
 export function splitGaze({ yaw, pitch }: Gaze, eyesPlay: boolean): { head: Gaze; eyes: Gaze } {
   const share = eyesPlay ? HEAD_SHARE : PAINTED_HEAD_SHARE;
@@ -61,8 +73,11 @@ export function aimGazes(world: World): void {
       if (!target) continue;
       const toward = vec3.subtract(vec3.create(), target as vec3, from.middle);
       vec3.transformQuat(toward, toward, quat.conjugate(quat.create(), from.facing));
-      yaw += weight * Math.atan2(toward[0], toward[2]);
-      pitch += weight * Math.atan2(toward[1], Math.hypot(toward[0], toward[2]));
+      const aside = Math.atan2(toward[0], toward[2]);
+      const away = Math.hypot(toward[0], toward[2]);
+      const kept = weight * inSight(aside, away);
+      yaw += kept * aside;
+      pitch += kept * Math.atan2(toward[1], away);
     }
     const { head, eyes: left } = splitGaze({ yaw, pitch }, gaze.eyesPlay);
     turnHead(world, entity, from.facing, head);

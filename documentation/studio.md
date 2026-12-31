@@ -42,7 +42,7 @@ Trois panneaux servent à composer : « Ressources » pour choisir un modèle, l
 
 Un décor sert à plusieurs plans : un changement se voit dans tous. Pour un seul plan, régler « Visible dans ». Dans la Combe, on ajoute des modèles, mais les arbres, les pierres et les bêtes de la vallée ne se modifient pas.
 
-**Ce qui ne se choisit pas dans la vue.** Le sol peint, l’herbe, le torrent, le sentier lointain, la fumée, les lueurs de braise et les arbres lointains font partie du décor et se règlent dans son fichier. Une braise suit son modèle : déplacer le panier du tison déplace sa lumière. Le panier porté a aussi sa braise. Dans la neige du camp, les empreintes naissent sous les pas de l’acteur qui marche : déplacer ses clés déplace ses traces.
+**Ce qui ne se choisit pas dans la vue.** Le sol peint, l’herbe, le torrent, la fumée, les lueurs de braise et les arbres lointains font partie du décor et se règlent dans son fichier. Une braise suit son modèle : déplacer le panier du tison déplace sa lumière. Le panier porté a aussi sa braise. Dans la neige du camp, les empreintes naissent sous les pas de l’acteur qui marche : déplacer ses clés déplace ses traces.
 
 **Ajouter ses propres modèles.** « Importer », ou déposer un `.glb` sur le panneau Ressources. Le studio le copie dans `public/models/`, avec un nom en minuscules, chiffres et tirets, et n’écrase jamais un fichier. Le modèle apparaît sous « Autres ». Il doit être fait comme les modèles `r8` : un seul maillage et une texture de couleur.
 
@@ -76,10 +76,13 @@ La pluie et la neige tombent dans tous les décors, sauf à l’intérieur de la
 
 ## Le corps des acteurs
 
-Le geste d’un acteur se choisit à l’inspecteur, clé par clé. Deux choses s’ajoutent au geste filmé :
+Le geste d’un acteur se choisit à l’inspecteur, clé par clé. Cinq choses s’ajoutent au geste filmé :
 
 - **Panier** : l’acteur tient le panier du tison à deux mains, contre lui. Les bras se plient d’eux-mêmes jusqu’aux flancs du panier, debout ou en marche. Le panier de cueillette ne sert que dans le jeu.
+- **Hache, et hache avec fagot** (`axe`, `axe-faggot`) : la main droite se ferme sur le manche. Le fagot tient en travers du dos et suit le buste.
 - **`Sitting_Cold`** : assis dans le froid. L’acteur respire, se frotte les mains, puis frissonne. La boucle dure neuf secondes. Dans `Sitting_Idle`, le même geste sans ce jeu, le corps est presque immobile.
+- **`Losing_Balance`** : le pied glisse. Le corps part, puis se rattrape. Avec le panier, les deux mains ne le lâchent pas.
+- **`Lending_Hand`** : l’acteur tend la main gauche vers l’autre. Dès que l’autre est à portée, il lui soutient l’avant-bras.
 
 ## Faire jouer les acteurs : « Jeu »
 
@@ -91,7 +94,9 @@ Le panneau est un onglet à côté de « Heure et météo ». Il règle le visag
 
 Chaque acteur a une piste « Visage » dans la timeline. Une clé s’y choisit, se déplace dans le temps depuis l’inspecteur et se supprime avec Suppr.
 
-Les tenues usées ont un visage peint : leur tête tourne, mais l’expression ne se voit pas. « Têtes d’essai » montre à la place les corps du jeu en tenue d’hiver, dont le visage bouge. Ce choix ne s’enregistre pas. Il servira jusqu’aux [têtes détaillées](gdd/bases-gros-plan.md).
+Awa et Tor jouent en version gros plan : le visage et les yeux bougent. Leur teint, leur morphologie et leur tenue viennent de leur fiche du [studio d’avatar](avatar.md). Une fiche sans tenue donne la tenue d’hiver.
+
+« Anciennes tenues usées » remet les costumes d’avant, au visage peint, pour comparer. Ce choix ne s’enregistre pas.
 
 ## Ce qui est figé
 
@@ -99,7 +104,7 @@ Les tenues usées ont un visage peint : leur tête tourne, mais l’expression n
 - **Commité.** Le code du studio et les séquences sont dans le dépôt. Le studio écrit les fichiers, et l’auteur committe.
 - **Moteur w3dts.** [`@naanouff/w3dts-editor`](https://www.npmjs.com/package/@naanouff/w3dts-editor) fournit la sélection, le picking, les gizmos et les lignes du frustum caméra. [`@naanouff/w3dts-editor-ui`](https://www.npmjs.com/package/@naanouff/w3dts-editor-ui) fournit le cadre d’éditeur : panneaux `EditorDock` (Dockview), menus, `NumericStepper`, `ThemedSelect`, thème.
 - **React seulement dans le studio.** `w3dts-editor-ui` demande React, Dockview et lucide-react. Ils entrent en dépendances de développement. Le jeu reste en TypeScript sans React.
-- **Première validation.** L’intro entière se joue en temps réel : dix plans, environ 73 s, avec la caméra, Awa et Tor. La montagne n’existe pas dans la vallée. Le studio apporte donc ses décors en blocking : cinq îlots posés loin d’elle, dans le même monde. Les clés de l’intro sont un premier jet, à reprendre contre les croquis.
+- **Première validation.** L’intro entière se joue en temps réel : dix plans, environ 78 s, avec la caméra, Awa et Tor. La montagne n’existe pas dans la vallée. Le studio apporte donc ses décors en blocking : cinq îlots. Chaque décor a son centre en 0, 0, 0 et sa propre racine ; seul celui du plan se montre. Les clés de l’intro sont un premier jet, à reprendre contre les croquis.
 
 ## Pourquoi un studio
 
@@ -159,6 +164,7 @@ Les clés vivent dans leur plan, et leurs temps sont relatifs au plan. Entre deu
 
 ### 3. Lecture en temps réel
 
+- `src/cinematic/stage/setRoots.ts` : un nœud racine par décor, et un pour la vallée du jeu, tous en 0, 0, 0. On montre celui du plan, avec la vallée pour la combe. Le moteur ne cache avec un nœud que les modèles simples : ce fichier retire aussi les foules d’instances et éteint les fumées.
 - `src/cinematic/stage/CinematicProject.ts` étend `ValleyProject`. La caméra de la vallée n’est plus guidée. À chaque image, il applique l’ambiance, la caméra et les poses données par l’évaluateur.
 - La Timeline montre les plans en blocs et une tête de lecture. On y lit, met en pause, déplace la tête, et boucle sur le plan courant.
 - Un cadre `fullscreen` ou `pip` dans la Vue, pour juger le plan à sa taille réelle.

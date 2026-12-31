@@ -10,11 +10,12 @@ import { loadUploadedProp } from '../../mocup/blockout/propModels';
 import { applyPose, spawnMesh } from '../../mocup/blockout/spawn';
 import { CAST } from '../../avatar/avatar';
 import { wearAvatar } from '../../mocup/blockout/avatarBody';
+import { wearShape } from '../../mocup/blockout/bodyShape';
 import type { InhabitantBody } from '../../mocup/layout';
 import type { ActorGesture, ActorPose } from '../evaluate';
 import type { ActorId, Carry } from '../sequence';
 import { MODELS } from '../sets/kit';
-import { BASKET, carryBasket, lendHand, loseBalance, sitInTheCold } from './bodyPlay';
+import { BASKET, carryBasket, closeHand, lendHand, loadOnBack, loseBalance, sitInTheCold } from './bodyPlay';
 import type { StageContext } from './propStage';
 import type { EmberSpot } from './sceneryStage';
 
@@ -24,6 +25,8 @@ export const ACTOR_BODIES: Record<ActorId, InhabitantBody> = { awa: CAST.get('aw
 const BASKET_EMBER = { up: 0.13, width: 0.22 };
 /** Sa lumière part d’un peu plus loin devant, sinon elle brûle la poitrine et laisse le visage dans l’ombre. */
 const BASKET_LAMP = { ahead: 0.32, up: 0.3 };
+/** Son modèle fait 1 de haut : ainsi, le fagot mesure un peu plus de 60 cm de long. */
+const FAGGOT_HEIGHT = 0.24;
 /** Les gestes que le studio joue lui-même, par-dessus un geste filmé presque immobile. */
 const PLAYED = { Sitting_Cold: 'Sitting_Idle', Losing_Balance: MALE_IDLE_CLIP, Lending_Hand: MALE_IDLE_CLIP } as const;
 type Played = keyof typeof PLAYED;
@@ -42,18 +45,25 @@ export type StageActor = {
   /** Le panier du tison, tenu à deux mains. */
   basket: SceneNode | null;
   basketAt: readonly [number, number, number] | null;
+  /** Le fagot, sur le dos. */
+  faggot: SceneNode | null;
 };
 
 /** Un personnage de la distribution, tel que le studio d’avatar l’a réglé. */
 export async function createCastActor(context: StageContext, entity: number, id: ActorId): Promise<StageActor> {
   const { world, scene, resourceManager, device } = context;
   wearAvatar(world, entity, CAST.get(id)!.avatar);
+  wearShape(world, entity, CAST.get(id)!.shape);
   const actor = createStageActor(world, entity, ACTOR_BODIES[id]);
   actor.clips = [...actor.clips, ...Object.entries(PLAYED).flatMap(([play, under]) => (actor.clips.includes(under) ? [play] : []))];
-  const file = MODELS.emberBasket;
-  const { mesh, material } = await loadUploadedProp(resourceManager, device, { id: `studio-outdoor-${file}`, url: `/models/${file}.glb` });
-  actor.basket = spawnMesh(scene, world, resourceManager, `${id}-panier-tison`, mesh, material, { x: 0, y: 0, z: 0 });
-  applyMeshVisibility(world, actor.basket, false);
+  const held = async (file: string, name: string): Promise<SceneNode> => {
+    const { mesh, material } = await loadUploadedProp(resourceManager, device, { id: `studio-outdoor-${file}`, url: `/models/${file}.glb` });
+    const node = spawnMesh(scene, world, resourceManager, `${id}-${name}`, mesh, material, { x: 0, y: 0, z: 0 });
+    applyMeshVisibility(world, node, false);
+    return node;
+  };
+  actor.basket = await held(MODELS.emberBasket, 'panier-tison');
+  actor.faggot = await held(MODELS.faggot, 'fagot');
   return actor;
 }
 
@@ -70,6 +80,7 @@ export function createStageActor(world: World, entity: number, body: InhabitantB
     playing: [],
     basket: null,
     basketAt: null,
+    faggot: null,
   };
 }
 
@@ -134,12 +145,26 @@ export function playBody(world: World, actor: StageActor): void {
     if (play === 'Sitting_Cold') sitInTheCold(world, actor.entity, time, weight);
     if (play === 'Losing_Balance') loseBalance(world, actor.entity, time, weight);
   }
+  if (holdsAxe(actor.carry)) closeHand(world, actor.entity, -1);
+  carryFaggot(world, actor);
   actor.basketAt = actor.basket && actor.carry === 'basket' ? carryBasket(world, actor.entity) : null;
   if (!actor.basket || !actor.basketAt) return;
   const [x, y, z] = actor.basketAt;
   const [, turnY, , turnW] = world.getComponent(actor.entity, TransformComponent)!.rotation;
   applyPose(world, actor.basket, { x, y, z, yaw: 2 * Math.atan2(turnY, turnW) + Math.PI / 2, scale: [BASKET.width, BASKET.width, BASKET.width] });
 }
+
+function carryFaggot(world: World, { entity, carry, faggot }: StageActor): void {
+  const load = faggot && carry === 'axe-faggot' ? loadOnBack(world, entity) : null;
+  if (!faggot || !load) return;
+  const transform = world.getComponent(faggot.entityId, TransformComponent)!;
+  vec3.copy(transform.position, load.at);
+  quat.copy(transform.rotation, load.turn);
+  vec3.set(transform.scale, FAGGOT_HEIGHT, FAGGOT_HEIGHT, FAGGOT_HEIGHT);
+  transform.updateLocalTransform();
+}
+
+const holdsAxe = (carry: Carry | null): boolean => carry === 'axe' || carry === 'axe-faggot';
 
 /** Un acteur aide l’autre, quand les deux corps ont pris leur pose. La hache occupe la main droite. */
 export function playHelp(world: World, actor: StageActor, partner: StageActor): void {
@@ -152,6 +177,7 @@ function showCarry(world: World, actor: StageActor, carry: Carry): void {
   actor.carry = carry;
   const ik = world.getComponent(actor.entity, InhabitantIkComponent);
   // Le panier du jeu pend à une main : dans l’intro, c’est celui du tison, tenu à deux mains.
-  if (ik) showInhabitantTool(world, ik, carry === 'axe' ? 'axe' : null);
+  if (ik) showInhabitantTool(world, ik, holdsAxe(carry) ? 'axe' : null);
   if (actor.basket) applyMeshVisibility(world, actor.basket, carry === 'basket');
+  if (actor.faggot) applyMeshVisibility(world, actor.faggot, carry === 'axe-faggot');
 }

@@ -6,7 +6,7 @@ export const SEQUENCE_VERSION = 1;
 
 export const EASES = ['linear', 'smooth', 'spline'] as const;
 export const ACTOR_IDS = ['awa', 'tor'] as const;
-export const CARRIES = ['none', 'basket', 'axe'] as const;
+export const CARRIES = ['none', 'basket', 'axe', 'axe-faggot'] as const;
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 /** Ce que regarde un acteur : devant lui, la caméra du plan, l’autre acteur ou un point du décor. */
 export const GAZES = ['ahead', 'camera', 'partner', 'point'] as const;
@@ -77,7 +77,7 @@ export type Shot = {
   fire: FireKey[];
 };
 
-/** Un modèle posé dans un décor. `x` et `z` partent de l’origine du décor. */
+/** Un modèle posé dans un décor. */
 export type SetProp = {
   id: string;
   /** Le nom de son fichier dans `public/models/`, sans l’extension. */

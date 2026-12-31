@@ -12,7 +12,7 @@ const GAZE_LABELS: Readonly<Record<Exclude<GazeTarget, 'point'>, string>> = { ah
 
 /** L’expression et le regard d’un acteur, à la tête de lecture. */
 export function ActingPanel() {
-  const { frame, selection, placing, setPlacing, previewFace, commitFace, playingHeads, setPlayingHeads } = useStudio();
+  const { frame, selection, placing, setPlacing, previewFace, commitFace, paintedCostumes, setPaintedCostumes } = useStudio();
   const [chosen, setChosen] = useState<ActorId>('awa');
   if (!frame) return <div className="studio-panel">Chargement de la séquence…</div>;
   const { shot, local } = frame;
@@ -53,11 +53,11 @@ export function ActingPanel() {
         </div>
         <p>La tête et les yeux se partagent le chemin. Pour regarder derrière, tourner d’abord l’acteur.</p>
       </Section>
-      <Section title="Voir le visage bouger">
+      <Section title="Comparer">
         <label>
-          <input type="checkbox" checked={playingHeads} onChange={(event) => setPlayingHeads(event.target.checked)} /> Têtes d’essai, en tenue d’hiver
+          <input type="checkbox" checked={paintedCostumes} onChange={(event) => setPaintedCostumes(event.target.checked)} /> Anciennes tenues usées, au visage peint
         </label>
-        <p>Les tenues usées ont un visage peint : seule leur tête tourne. Ce choix ne s’enregistre pas.</p>
+        <p>Le visage peint ne joue pas : seule la tête tourne. Ce choix ne s’enregistre pas.</p>
       </Section>
     </div>
   );

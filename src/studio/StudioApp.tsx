@@ -97,7 +97,7 @@ export function StudioApp() {
           hidden: current.hidden,
           hovered: current.playing ? null : current.hovered,
           raw: current.raw,
-          playingHeads: current.playingHeads,
+          paintedCostumes: current.paintedCostumes,
           gizmo: current.placing === null,
           outlined: current.playing ? null : (current.prop?.id ?? null),
         });

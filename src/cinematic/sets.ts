@@ -17,14 +17,14 @@ export function cinematicSet(name: string): CinematicSet | null {
   return CINEMATIC_SETS[name] ?? null;
 }
 
-/** La hauteur du sol d’un îlot, en coordonnées du monde ; la vallée a la sienne. */
+/** La hauteur du sol d’un îlot ; la vallée a la sienne. */
 export function setGroundAt(set: CinematicSet, x: number, z: number): number | null {
-  return set.island ? set.island.height(x - set.origin.x, z - set.origin.z) : null;
+  return set.island ? set.island.height(x, z) : null;
 }
 
 /** Où un acteur pose les pieds : le sol, ou ce qui passe au-dessus. */
 export function setFootingAt(set: CinematicSet, x: number, z: number): number | null {
-  return set.footing ? set.footing(x - set.origin.x, z - set.origin.z) : setGroundAt(set, x, z);
+  return set.footing ? set.footing(x, z) : setGroundAt(set, x, z);
 }
 
 /** Les modèles d’un décor : ceux que la séquence a recomposés, sinon ceux d’origine. */

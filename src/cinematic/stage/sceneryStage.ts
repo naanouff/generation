@@ -8,7 +8,7 @@ import {
   type Mesh,
   type ShaderGraph,
 } from '@naanouff/w3dts-core';
-import type { ParticleEmitterComponent, ParticleGraph } from '@naanouff/w3dts-particles';
+import type { ParticleGraph } from '@naanouff/w3dts-particles';
 import { vec3 } from 'gl-matrix';
 import { CAMP_FIRE_SMOKE_COUNT, CAMP_FIRE_SPARK_COUNT, campFireGraphs, createCampFireParticleMaterialOptions, particleLookGraph, type ParticleLook } from '../../mocup/blockout/campFire';
 import { createGrassTuftMesh } from '../../mocup/blockout/grassMesh';
@@ -34,7 +34,6 @@ import type { Print } from '../footprints';
 import type { StageContext } from './propStage';
 
 type Ground = (setName: string, x: number, z: number) => number;
-type Dressing = { set: CinematicSet; show: (visible: boolean) => void };
 /** `heart` : le lit de braises, à plat, vu de dessus. `halo` : sa lueur, vue de côté. */
 /** Le dessus d’une braise, et la largeur de ce qui la porte. */
 export type EmberSpot = {
@@ -96,13 +95,11 @@ const SPRAY = particleFlowGraph('cascade-spray', 'spray', [
   particleNode('out', 'ParticleOutput'),
 ]);
 
-/** Ce qui habille les décors sans se choisir : sols, eau, herbe, lointains, fumées et braises. Un seul décor se montre à la fois. */
+/** Ce qui habille les décors sans se choisir : sols, eau, herbe, lointains, fumées et braises. Chaque chose pend à la racine de son décor, qui la montre ou la cache. */
 export class SceneryStage {
-  private readonly dressings: Dressing[] = [];
   private embers: Ember[] = [];
   private footprints!: FootprintStage;
   private quad!: Mesh;
-  private shown: string | null = null;
 
   public constructor(
     private readonly context: StageContext,
@@ -117,12 +114,6 @@ export class SceneryStage {
     for (const set of sets) await this.dress(set, graph);
     this.footprints = new FootprintStage(this.context);
     this.embers = Array.from({ length: EMBERS }, (_, index) => this.ember(index));
-  }
-
-  public show(setName: string): void {
-    if (setName === this.shown) return;
-    this.shown = setName;
-    for (const { set, show } of this.dressings) show(set.name === setName);
   }
 
   /** Les pas faits jusqu’ici, là où la neige les garde. */
@@ -143,14 +134,13 @@ export class SceneryStage {
     const set = CINEMATIC_SETS[setName];
     const floor = set ? this.heightAt(set, eyeX, eyeZ) : 0;
     if (!set?.scenery) return { floor };
-    const { origin, scenery: { fires, beam } } = set;
-    const placed = ([x, y, z]: Vec3): Vec3 => [origin.x + x, y, origin.z + z];
+    const { fires, beam } = set.scenery;
     const fire = fires?.[0];
-    const at: Vec3 | null = fire ? [origin.x + fire.x, this.heightAt(set, origin.x + fire.x, origin.z + fire.z), origin.z + fire.z] : null;
+    const at: Vec3 | null = fire ? [fire.x, this.heightAt(set, fire.x, fire.z), fire.z] : null;
     return {
       floor,
       ...(fire && at && { fire: { at, size: fire.size } }),
-      ...(beam && { beam: { ...beam, from: placed(beam.from), to: placed(beam.to) } }),
+      ...(beam && { beam }),
     };
   }
 
@@ -171,20 +161,20 @@ export class SceneryStage {
   }
 
   private async dress(set: CinematicSet, graph: ShaderGraph): Promise<void> {
-    const { scene, world, resourceManager } = this.context;
-    const { name, origin, island, surround, scenery } = set;
+    const { roots, world, resourceManager } = this.context;
+    const root = roots.of(set.name);
+    const { name, island, surround, scenery } = set;
     const solid = (label: string, mesh: Mesh, material: Material): void => {
-      const node = spawnMesh(scene, world, resourceManager, `set-${name}-${label}`, mesh, material, { x: 0, y: 0, z: 0 });
-      this.dressings.push({ set, show: (visible) => applyMeshVisibility(world, node, visible) });
+      spawnMesh(root, world, resourceManager, `set-${name}-${label}`, mesh, material, { x: 0, y: 0, z: 0 });
     };
-    if (island) solid('ground', islandGroundMesh(name, island, origin), island.matter ? this.lookedMaterial('SetMatter', groundGraph(graph)) : matteMaterial(resourceManager, 'SetGround', [1, 1, 1]));
+    if (island) solid('ground', islandGroundMesh(name, island), island.matter ? this.lookedMaterial('SetMatter', groundGraph(graph)) : matteMaterial(resourceManager, 'SetGround', [1, 1, 1]));
     if (surround) {
       const hole = VALLEY_WORLD_SIZE / 2 - 1;
       const inValley = (x: number, z: number): boolean => Math.max(Math.abs(x), Math.abs(z)) < hole;
-      const mesh = islandGroundMesh(name, { ...surround, resolution: SURROUND_RESOLUTION }, origin, inValley);
+      const mesh = islandGroundMesh(name, { ...surround, resolution: SURROUND_RESOLUTION }, inValley);
       solid('surround', mesh, matteMaterial(resourceManager, 'SetGround', [1, 1, 1]));
     }
-    scenery?.streams?.forEach((stream, index) => solid(`stream-${index}`, streamMesh(`${name}-${index}`, stream, origin), this.lookedMaterial('SetStream', torrentGraph(graph), 0.35)));
+    scenery?.streams?.forEach((stream, index) => solid(`stream-${index}`, streamMesh(`${name}-${index}`, stream), this.lookedMaterial('SetStream', torrentGraph(graph), 0.35)));
     if (scenery?.tufts) {
       const tuft = createGrassTuftMesh();
       for (let at = 0; at < tuft.vertices.length; at += VERTEX_STRIDE) {
@@ -193,28 +183,25 @@ export class SceneryStage {
       }
       resourceManager.uploadMesh(tuft);
       this.crowd(set, 'tufts', tuft, tuftMaterial(resourceManager), scenery.tufts.map(({ height, x, z, yaw, color }) => {
-        const [wx, wz] = [origin.x + x, origin.z + z];
-        return { x: wx, y: this.heightAt(set, wx, wz), z: wz, yaw, scale: height, color: linear(color) };
+        return { x, y: this.heightAt(set, x, z), z, yaw, scale: height, color: linear(color) };
       }));
     }
     for (const model of new Set(scenery?.forest?.map((tree) => tree.model))) {
       await this.forest(set, model, scenery!.forest!.filter((tree) => tree.model === model));
     }
     for (const { x, z, lift, blown } of scenery?.smokes ?? []) {
-      const [wx, wz] = [origin.x + x, origin.z + z];
-      this.puffs(set, 'camp_smoke_look', blown ? BLOWN_SMOKE : campFireGraphs().smoke, CAMP_FIRE_SMOKE_COUNT, { x: wx, y: this.heightAt(set, wx, wz) + lift, z: wz });
+      this.puffs(set, 'camp_smoke_look', blown ? BLOWN_SMOKE : campFireGraphs().smoke, CAMP_FIRE_SMOKE_COUNT, { x, y: this.heightAt(set, x, z) + lift, z });
     }
     for (const { x, z, size } of scenery?.fires ?? []) {
-      const at = { x: origin.x + x, y: this.heightAt(set, origin.x + x, origin.z + z), z: origin.z + z };
-      const flame = spawnMesh(scene, world, resourceManager, `set-${name}-flame`, this.quad, this.lookMaterial('camp_flame_look'), {
+      const at = { x, y: this.heightAt(set, x, z), z };
+      const flame = spawnMesh(root, world, resourceManager, `set-${name}-flame`, this.quad, this.lookMaterial('camp_flame_look'), {
         ...at, y: at.y + size * 0.56, scale: [size, size, 1],
       });
-      applyMeshVisibility(world, flame, false);
-      this.dressings.push({ set, show: (visible) => applyMeshVisibility(world, flame, visible, false) });
+      applyMeshVisibility(world, flame, true, false);
       this.puffs(set, 'camp_smoke_look', HEARTH_SMOKE, CAMP_FIRE_SMOKE_COUNT, { ...at, y: at.y + size * 0.9 });
       this.puffs(set, 'camp_spark_look', HEARTH_SPARKS, CAMP_FIRE_SPARK_COUNT, { ...at, y: at.y + size * 0.5 });
     }
-    for (const { x, y, z } of scenery?.sprays ?? []) this.puffs(set, 'spray_look', SPRAY, SPRAY_COUNT, { x: origin.x + x, y, z: origin.z + z });
+    for (const at of scenery?.sprays ?? []) this.puffs(set, 'spray_look', SPRAY, SPRAY_COUNT, at);
   }
 
   private heightAt({ name, surround }: CinematicSet, x: number, z: number): number {
@@ -227,7 +214,7 @@ export class SceneryStage {
     const file = MODELS[model];
     const { parsed, mesh, material } = await loadUploadedProp(resourceManager, device, { id: `studio-outdoor-${file}`, url: `/models/${file}.glb` }, SWAYING[file]);
     this.crowd(set, model, mesh, material, trees.map((tree) => {
-      const [x, z] = [set.origin.x + tree.x, set.origin.z + tree.z];
+      const { x, z } = tree;
       const groundY = this.heightAt(set, x, z) + (tree.lift ?? 0);
       const light = 1 + PALEST * (tree.pale ?? 0);
       return { ...propPlacement({ groundY, minY: parsed.min[1], maxY: parsed.max[1], targetHeight: tree.height, x, z, yaw: tree.yaw }), color: [light, light, light] as const };
@@ -236,7 +223,7 @@ export class SceneryStage {
 
   /** Beaucoup de copies d’un même modèle, dessinées d’un coup, sans ombre portée. */
   private crowd(set: CinematicSet, label: string, mesh: Mesh, material: Material, poses: readonly PackedInstancePose[]): void {
-    const { scene, world, device } = this.context;
+    const { roots, world, device } = this.context;
     if (poses.length === 0) return;
     const packed = packMeadowScatterInstances(poses);
     const buffer = device.createBuffer({
@@ -246,20 +233,15 @@ export class SceneryStage {
     });
     device.queue.writeBuffer(buffer, 0, packed.buffer as ArrayBuffer, packed.byteOffset, packed.byteLength);
     const node = new SceneNode(`set-${set.name}-${label}`, world);
-    scene.add(node);
-    const crowd = new InstancedMeshComponent(mesh, material, buffer, 0, Number.POSITIVE_INFINITY, 0, undefined, undefined, false);
+    roots.of(set.name).add(node);
+    const crowd = new InstancedMeshComponent(mesh, material, buffer, poses.length, Number.POSITIVE_INFINITY, 0, undefined, undefined, false);
     crowd.castShadow = false;
     world.addComponent(node.entityId, crowd);
-    this.dressings.push({ set, show: (visible) => (crowd.instanceCount = visible ? poses.length : 0) });
   }
 
   private puffs(set: CinematicSet, look: 'camp_smoke_look' | 'camp_spark_look' | 'spray_look', graph: ParticleGraph, maxParticles: number, at: { x: number; y: number; z: number }): void {
-    const { scene, world } = this.context;
-    const { emitter }: { emitter: ParticleEmitterComponent } = spawnParticleEmitter(
-      scene, world, `set-${set.name}-${look}`, this.quad, this.lookMaterial(look), graph, { ...at, maxParticles }
-    );
-    emitter.enabled = false;
-    this.dressings.push({ set, show: (visible) => (emitter.enabled = visible) });
+    const { roots, world } = this.context;
+    spawnParticleEmitter(roots.of(set.name), world, `set-${set.name}-${look}`, this.quad, this.lookMaterial(look), graph, { ...at, maxParticles });
   }
 
   private ember(index: number): Ember {

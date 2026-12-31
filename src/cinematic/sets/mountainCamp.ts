@@ -140,7 +140,6 @@ const FOREGROUND: readonly Placed[] = [
 export const MOUNTAIN_CAMP: CinematicSet = {
   name: 'mountain-camp',
   label: 'Le camp de la montagne',
-  origin: { x: 400, z: 0 },
   island: {
     size: 320,
     resolution: 441,

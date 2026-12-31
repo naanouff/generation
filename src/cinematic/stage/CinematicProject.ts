@@ -1,4 +1,4 @@
-import { Debug, ENGINE_SYSTEMS, TransformComponent, type Engine, type ProjectLoadParams, type RenderGraph } from '@naanouff/w3dts-core';
+import { Debug, ENGINE_SYSTEMS, TransformComponent, type Engine, type ProjectLoadParams, type RenderGraph, type Scene } from '@naanouff/w3dts-core';
 import { GizmoOverlayPass } from '@naanouff/w3dts-editor';
 import { quat, vec3, vec4 } from 'gl-matrix';
 import { setBareSoil, setGrassFreeSpots, takeDirtyGrassChunks } from '../../mocup/blockout/groundWear';
@@ -18,19 +18,22 @@ import { movedBy, type PropPatch } from '../compose';
 import { boxEdges, hitBox, pickBox } from '../pickBox';
 import { ACTOR_IDS, type ActorId, type Sequence, type SetProp, type Shot, type Vec3 } from '../sequence';
 import { cinematicSet, setFootingAt, setGroundAt, setProps, type CinematicSet } from '../sets';
+import { CAST } from '../../avatar/avatar';
 import { faceWeights, GAZE_AHEAD } from '../../avatar/face';
 import { installHairTails } from '../../mocup/blockout/hairTail';
+import { bodyForms } from '../../avatar/stage/bodyForms';
 import { GazeComponent, installGaze, type GazeAim } from '../../avatar/stage/gaze';
 import { loadStageCharacters } from '../../avatar/stage/stageCharacters';
 import { showFaceShapes } from '../../mocup/blockout/avatarFace';
 import { wearOutfit } from '../../mocup/blockout/inhabitantOutfit';
 import { ACTOR_BODIES, carriedEmber, createCastActor, driveStageActor, playBody, playHelp, type StageActor } from './actors';
-import { wearCostume } from './costumes';
+import { dressOf, wearCostume } from './costumes';
 import { MoveGizmo, type GizmoListener } from './moveGizmo';
 import { twinkle } from '../fireTrack';
 import { stepsBehind } from '../footprints';
 import { addPicturePasses, applyAir, applyEmbers, applyPicture, type AirPlaces, type Picture } from './picture';
 import { PropStage } from './propStage';
+import { SetRoots, VALLEY_ROOT } from './setRoots';
 import { SceneryStage, type EmberSpot } from './sceneryStage';
 import { applyShotCamera, drawShotGuides, freeStudioCamera, readFreeCamera } from './shotCamera';
 
@@ -50,8 +53,8 @@ export type FrameOptions = {
   gizmo: boolean;
   /** Montre l’image sans les réglages du plan, pour comparer. */
   raw: boolean;
-  /** Les corps du jeu en tenue d’hiver, dont le visage bouge, à la place des costumes au visage peint. */
-  playingHeads: boolean;
+  /** Les tenues usées au visage peint, à la place des gros plans : pour comparer. */
+  paintedCostumes: boolean;
 };
 
 const OUTLINE_COLOR = vec4.fromValues(0.35, 0.8, 1, 1);
@@ -69,9 +72,10 @@ function reachOf(set: CinematicSet): number {
   return (set.island?.size ?? VALLEY_WORLD_SIZE) / 2;
 }
 
-/** La vallée sans partie, les îlots des autres décors et deux acteurs : la scène que filme une séquence. */
+/** La vallée sans partie, les autres décors et deux acteurs : la scène que filme une séquence. */
 export class CinematicProject extends ValleyProject {
   private stageEngine: Engine | null = null;
+  private roots!: SetRoots;
   private props: PropStage | null = null;
   private scenery: SceneryStage | null = null;
   private gizmo: MoveGizmo | null = null;
@@ -83,16 +87,22 @@ export class CinematicProject extends ValleyProject {
   private hotSpots: readonly EmberSpot[] = [];
   private air: AirPlaces = { floor: 0 };
 
+  protected override valleyRoot({ scene, world }: ProjectLoadParams): Scene {
+    this.roots = new SetRoots(scene, world);
+    return this.roots.of(VALLEY_ROOT);
+  }
+
   protected override async initializeScene(params: ProjectLoadParams): Promise<void> {
     await super.initializeScene(params);
     this.stageEngine = params.engine as Engine;
     this.setCameraGuided(false);
     Object.assign(this.stageEngine.renderer, STAGE_CSM);
     freeStudioCamera(this.stageEngine);
-    const scene = this.scene!;
+    const { world, field } = this.scene!;
     const context = {
-      scene: scene.scene,
-      world: scene.world,
+      scene: params.scene,
+      roots: this.roots,
+      world,
       resourceManager: params.resourceManager,
       device: this.stageEngine.webGPUContext.device,
     };
@@ -102,13 +112,13 @@ export class CinematicProject extends ValleyProject {
     await prepareParticleEmitters(params);
     this.scenery = scenery;
     this.props = new PropStage(context, ground);
-    await this.props.sync({}, { set: '', id: '' }, new Set());
+    await this.props.sync({}, '', new Set());
     this.gizmo = new MoveGizmo(this.stageEngine, this.stageEngine.webGPUContext.canvas as HTMLCanvasElement);
-    const spawn = await loadStageCharacters(scene, context.resourceManager, context.device, Object.values(ACTOR_BODIES));
+    const spawn = await loadStageCharacters(context, field, context.resourceManager, context.device, Object.values(ACTOR_BODIES), { forms: bodyForms });
     for (const id of ACTOR_IDS) {
       const entity = spawn(ACTOR_BODIES[id], { x: 0, z: 0, yaw: 0 });
       await wearCostume(context, entity, id);
-      scene.world.addComponent(entity, new GazeComponent());
+      world.addComponent(entity, new GazeComponent());
       this.actors.set(id, await createCastActor(context, entity, id));
     }
     this.stageEngine.scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
@@ -139,6 +149,7 @@ export class CinematicProject extends ValleyProject {
 
   public override update(deltaTime: number, totalTime: number): void {
     super.update(deltaTime, totalTime);
+    this.roots?.settle();
     if (this.stageEngine) applyPicture(this.stageEngine, this.picture);
   }
 
@@ -181,8 +192,7 @@ export class CinematicProject extends ValleyProject {
     if (!this.stageEngine || !this.scene) return;
     this.applyAmbiance(frame.shot);
     if (options.mode === 'shot' && frame.camera) applyShotCamera(this.stageEngine, frame.camera);
-    void this.props?.sync(options.sets, frame.shot, options.hidden);
-    this.scenery?.show(frame.shot.set);
+    void this.props?.sync(options.sets, frame.shot.id, options.hidden);
     this.scenery?.tread(frame.shot.set, ACTOR_IDS.flatMap((id, seed) => stepsBehind(frame.shot.actors[id], frame.actors[id]?.distance ?? 0, seed)));
     const placed = setProps(options.sets, frame.shot.set);
     this.hotSpots = this.scenery?.hotSpots(frame.shot.set, this.props?.boxes(frame.shot.set) ?? [], (id) => placed.find((prop) => prop.id === id)?.model) ?? [];
@@ -197,7 +207,7 @@ export class CinematicProject extends ValleyProject {
       const actor = this.actors.get(id);
       if (!actor) continue;
       driveStageActor(this.scene.world, actor, frame.actors[id], footing);
-      this.playFace(frame, id, options.playingHeads);
+      this.playFace(frame, id, options.paintedCostumes);
     }
     const camera = frame.camera && { ...frame.camera, focus: this.focusOf(frame, frame.camera) };
     const look = options.raw ? NEUTRAL_LOOK : lookOf(frame.shot);
@@ -213,14 +223,14 @@ export class CinematicProject extends ValleyProject {
   }
 
   /** L’expression se pose tout de suite ; le regard attend que le corps ait pris son geste. */
-  private playFace(frame: SequenceFrame, id: ActorId, playingHeads: boolean): void {
+  private playFace(frame: SequenceFrame, id: ActorId, painted: boolean): void {
     const { world } = this.scene!;
     const { entity } = this.actors.get(id)!;
     const face = frame.faces[id];
-    wearOutfit(world, entity, playingHeads ? 'winter' : 'everyday');
+    wearOutfit(world, entity, dressOf(CAST.get(id)!, painted));
     showFaceShapes(world, entity, faceWeights(face), GAZE_AHEAD);
     const gaze = world.getComponent(entity, GazeComponent)!;
-    gaze.eyesPlay = playingHeads;
+    gaze.eyesPlay = !painted;
     gaze.aims = frame.actors[id] ? face.looks.map(({ gaze: target, point, weight }): GazeAim => {
       if (target === 'camera') return { at: frame.camera?.eye ?? null, weight };
       if (target === 'point') return { at: point ?? null, weight };
@@ -282,14 +292,13 @@ export class CinematicProject extends ValleyProject {
     return this.stageEngine ? readFreeCamera(this.stageEngine) : null;
   }
 
-  /** Recentre la vue libre sur l’origine d’un décor. */
+  /** Recentre la vue libre sur un décor. */
   public frameSet(name: string): void {
-    const set = cinematicSet(name);
-    if (!this.stageEngine || !set) return;
-    const y = this.groundOf(name)(set.origin.x, set.origin.z);
+    if (!this.stageEngine || !cinematicSet(name)) return;
+    const y = this.groundOf(name)(0, 0);
     applyShotCamera(this.stageEngine, {
-      eye: [set.origin.x + 12, y + 8, set.origin.z + 12],
-      target: [set.origin.x, y + 1, set.origin.z],
+      eye: [12, y + 8, 12],
+      target: [0, y + 1, 0],
       fov: 45,
       focus: 15,
     });
@@ -331,25 +340,18 @@ export class CinematicProject extends ValleyProject {
     return projectWorldToScreen(viewProjection, [x, this.groundOf(setName)(x, z), z], canvas.clientWidth, canvas.clientHeight);
   }
 
-  /** Le point du sol sous le clic, depuis l’origine du décor ; rien si le clic sort du décor. */
+  /** Le point du sol sous le clic ; rien si le clic sort du décor. */
   public setPointUnder(canvas: HTMLCanvasElement, setName: string, click: ScreenPoint): { x: number; z: number } | null {
     const set = cinematicSet(setName);
     const point = this.groundUnder(canvas, setName, click);
     if (!set || !point) return null;
-    const local = { x: point.x - set.origin.x, z: point.z - set.origin.z };
-    const reach = reachOf(set);
-    return Math.max(Math.abs(local.x), Math.abs(local.z)) <= reach ? local : null;
+    return Math.max(Math.abs(point.x), Math.abs(point.z)) <= reachOf(set) ? point : null;
   }
 
   /** Où va un modèle qu’on tire de `delta` mètres depuis sa place `prop`. */
   public movedProp(setName: string, prop: SetProp, delta: Vec3, follow: boolean): PropPatch {
     const set = cinematicSet(setName)!;
-    const ground = this.groundOf(setName);
-    return movedBy(prop, delta, {
-      ground: (x, z) => ground(set.origin.x + x, set.origin.z + z),
-      reach: reachOf(set),
-      follow,
-    });
+    return movedBy(prop, delta, { ground: this.groundOf(setName), reach: reachOf(set), follow });
   }
 
   private boxOf(setName: string, id: string) {
@@ -379,6 +381,8 @@ export class CinematicProject extends ValleyProject {
     const key = `${ambiance.hour}|${ambiance.weather}|${ambiance.season}|${setName}|${id}`;
     if (key === this.ambianceKey) return;
     this.ambianceKey = key;
+    // La saison et la météo changent la vallée : elle se cache après.
+    this.roots.show([VALLEY_ROOT]);
     this.followColony(ambianceColony(this.baseColony, ambiance));
     this.setWeather(ambiance.weather);
     // Un plan coupe : son temps est là dès la première image, sans fondu.
@@ -386,15 +390,15 @@ export class CinematicProject extends ValleyProject {
     this.setSkyHour(ambiance.hour);
     this.setCyclePaused(true);
     const set = cinematicSet(setName);
-    const { x, z } = set?.origin ?? { x: 0, z: 0 };
-    const ground = { x, y: this.groundOf(setName)(x, z), z };
+    const ground = { x: 0, y: this.groundOf(setName)(0, 0), z: 0 };
     applyValleyWeather(this.env, fogLift(camera, ground.y));
     syncOptionalPasses(this.env, false);
     // La pluie et la neige tombent là où la scène se joue, même si la colonie du studio est en pause.
-    this.env.weatherPrecip?.moveTo(set?.sheltered ? { x, y: OUT_OF_SIGHT, z } : fallPlace(camera, ground));
+    this.env.weatherPrecip?.moveTo(set?.sheltered ? { ...ground, y: OUT_OF_SIGHT } : fallPlace(camera, ground));
     this.env.weatherPrecip?.setPaused(false);
     if (set?.sun) this.aimSun(set.sun);
     this.clearGrass(set?.clearings?.filter((spot) => spot.shot === id) ?? []);
+    this.roots.show(set?.island ? [setName] : [setName, VALLEY_ROOT]);
   }
 
   /** En pause, le jeu ne repeint plus son sol et ne replante plus son herbe : le studio le fait à l’entrée du plan. */

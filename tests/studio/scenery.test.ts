@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseSequence } from '../../src/cinematic/sequence';
 import { CINEMATIC_SETS, cinematicSet } from '../../src/cinematic/sets';
-import { torrentAxis, torrentLevel, TRAIL_SIDE } from '../../src/cinematic/sets/torrentSlope';
+import { torrentAxis, torrentLevel, trailAxis } from '../../src/cinematic/sets/torrentSlope';
 import { islandGroundMesh, streamMesh, VERTEX_STRIDE } from '../../src/cinematic/stage/islandMesh';
 import { tiltedBounds } from '../../src/cinematic/stage/propStage';
 
@@ -34,7 +34,7 @@ describe('scenery', () => {
       expect(torrentLevel(x)).toBeLessThan(torrentLevel(x + 0.5));
       expect(height(x, torrentAxis(x))).toBeLessThan(torrentLevel(x));
     }
-    for (const x of [-20, -8, 4, 16]) expect(height(x, torrentAxis(x) + TRAIL_SIDE)).toBeGreaterThan(torrentLevel(x) - 0.6);
+    for (const x of [-20, -8, 4, 16]) expect(height(x, trailAxis(x))).toBeGreaterThan(torrentLevel(x));
   });
 
   it('buries the foot of every mountain cliff in the snow', () => {
@@ -49,14 +49,14 @@ describe('scenery', () => {
   });
 
   it('leaves a hole in a ground where the valley already is', () => {
-    const whole = islandGroundMesh('test', FLAT, { x: 0, z: 0 });
-    const holed = islandGroundMesh('test', FLAT, { x: 0, z: 0 }, (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 1);
+    const whole = islandGroundMesh('test', FLAT);
+    const holed = islandGroundMesh('test', FLAT, (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 1);
     expect(whole.indices.length).toBe(16 * 6);
     expect(holed.indices.length).toBe(12 * 6);
   });
 
   it('marks the steep parts of a stream', () => {
-    const { vertices } = streamMesh('test', [{ x: 0, y: 2, z: 0, halfWidth: 1 }, { x: 1, y: 2, z: 0, halfWidth: 1 }, { x: 2, y: 0, z: 0, halfWidth: 1 }], { x: 10, z: 0 });
+    const { vertices } = streamMesh('test', [{ x: 0, y: 2, z: 0, halfWidth: 1 }, { x: 1, y: 2, z: 0, halfWidth: 1 }, { x: 2, y: 0, z: 0, halfWidth: 1 }]);
     const slope = (point: number): number => vertices[point * 2 * VERTEX_STRIDE + 16]!;
     expect(slope(0)).toBe(0);
     expect(slope(2)).toBe(1);

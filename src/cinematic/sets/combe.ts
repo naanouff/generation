@@ -18,7 +18,6 @@ function wooded(x: number, z: number): boolean {
 export const COMBE: CinematicSet = {
   name: 'combe',
   label: 'La Combe',
-  origin: { x: 0, z: 0 },
   island: null,
   clearings: [
     // La grève où Tor s’accroupit.

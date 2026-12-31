@@ -5,6 +5,7 @@ import {
   type DecalSystemOutput,
   type Engine,
   type ProjectLoadParams,
+  type Scene,
   type System,
 } from '@naanouff/w3dts-core';
 import { prepareParticleEmitters } from './blockout/particleEmitters';
@@ -499,7 +500,7 @@ export class ValleyProject extends LitAbstractProject {
     this.env.engine = params.engine as Engine;
     this.env.resourceManager = params.resourceManager;
     const particleGraph = await loadValleyShaderGraphs(this.env.engine);
-    this.scene = await buildValleyWorld(params, particleGraph);
+    this.scene = await buildValleyWorld(params, particleGraph, this.valleyRoot(params));
     this.grassLod = this.scene.grassLod;
     this.navRuntime = this.scene.navRuntime;
     this.env.weatherPrecip = this.scene.weatherPrecip;
@@ -511,6 +512,11 @@ export class ValleyProject extends LitAbstractProject {
     configureValleyCamera(this.cameraParams, 'management');
     syncValleyGrassLod(this.env.engine, this.grassLod, this.cameraGuide);
     this.applyMockupSettings(this.settings);
+  }
+
+  /** À quoi la vallée est accrochée : un studio lui donne une racine à part, pour la cacher. */
+  protected valleyRoot(params: ProjectLoadParams): Scene {
+    return params.scene;
   }
 
   public async postLoadGpuInit(params: ProjectLoadParams): Promise<void> {

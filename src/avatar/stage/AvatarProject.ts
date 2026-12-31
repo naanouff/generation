@@ -1,4 +1,4 @@
-import type { Engine, ProjectLoadParams, RenderGraph } from '@naanouff/w3dts-core';
+import type { Engine, ProjectLoadParams, RenderGraph, Scene } from '@naanouff/w3dts-core';
 import { HierarchyComponent, TransformComponent } from '@naanouff/w3dts-core';
 import { GizmoOverlayPass } from '@naanouff/w3dts-editor';
 import type { Vec3 } from '../../cinematic/sequence';
@@ -6,6 +6,7 @@ import { vec3 } from 'gl-matrix';
 import { createStageActor, driveStageActor, type StageActor } from '../../cinematic/stage/actors';
 import { MoveGizmo } from '../../cinematic/stage/moveGizmo';
 import { applyBlur } from '../../cinematic/stage/picture';
+import { SetRoots, VALLEY_ROOT } from '../../cinematic/stage/setRoots';
 import { applyShotCamera, freeStudioCamera, readFreeCamera } from '../../cinematic/stage/shotCamera';
 import { openColony } from '../../game/step';
 import { AvatarFaceComponent, showFaceShapes } from '../../mocup/blockout/avatarFace';
@@ -57,6 +58,7 @@ export type AvatarShown = {
 /** Une seule personne dans une hutte, éclairée comme dans le jeu, le fond flou comme sur un portrait. */
 export class AvatarProject extends ValleyProject {
   private stageEngine: Engine | null = null;
+  private roots!: SetRoots;
   /** Les corps du studio, à part de ceux du jeu : leur maillage change avec la morphologie. */
   private spawns: Record<'close' | 'game', Awaited<ReturnType<typeof loadCharacterSpawner>>> | null = null;
   private readonly actors = new Map<string, StageActor>();
@@ -67,19 +69,26 @@ export class AvatarProject extends ValleyProject {
   /** Le corps montré : la mise au point se fait sur sa tête. */
   private shownBody: InhabitantBody | null = null;
 
+  /** La vallée reste cachée : on ne voit que la hutte. */
+  protected override valleyRoot({ scene, world }: ProjectLoadParams): Scene {
+    this.roots = new SetRoots(scene, world);
+    return this.roots.of(VALLEY_ROOT);
+  }
+
   protected override async initializeScene(params: ProjectLoadParams): Promise<void> {
     await super.initializeScene(params);
     const engine = params.engine as Engine;
     this.setCameraGuided(false);
     freeStudioCamera(engine);
     const { device } = engine.webGPUContext;
-    const { scene, world, field } = this.scene!;
+    const { world, field } = this.scene!;
+    const { scene } = params;
     const forms = bodyForms;
     this.spawns = {
-      close: await loadStageCharacters(this.scene!, params.resourceManager, device, INHABITANT_BODIES, { forms }),
+      close: await loadStageCharacters({ scene, world }, field, params.resourceManager, device, INHABITANT_BODIES, { forms }),
       game: await loadCharacterSpawner(scene, world, params.resourceManager, device, field, INHABITANT_BODIES, { forms }),
     };
-    this.openHut = await raiseHut({ scene, world, resourceManager: params.resourceManager, device });
+    this.openHut = await raiseHut({ scene, roots: this.roots, world, resourceManager: params.resourceManager, device });
     installFeet(engine.scheduler);
     installHands(engine.scheduler);
     installGaze(engine.scheduler);
@@ -104,6 +113,7 @@ export class AvatarProject extends ValleyProject {
 
   public override update(deltaTime: number, totalTime: number): void {
     super.update(deltaTime, totalTime);
+    this.roots?.settle();
     const camera = this.stageEngine && readFreeCamera(this.stageEngine);
     if (!camera || !this.shownBody) return;
     this.openHut(camera.eye);

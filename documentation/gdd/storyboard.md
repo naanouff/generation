@@ -72,7 +72,7 @@ Tor, jeune homme adulte, cheveux bruns en bataille, courte barbe, tunique et bot
 
 **Format :** plein écran.
 
-**Durée visée :** environ 73 secondes, en dix plans.
+**Durée visée :** environ 78 secondes, en dix plans.
 
 **Ce que l’intro doit faire comprendre :** pourquoi Awa et Tor arrivent seuls dans la Combe, pourquoi le tison compte, et pourquoi ils s’arrêtent ici. Le joueur prend la main au premier matin, sans hutte ni feu.
 
@@ -89,7 +89,7 @@ Tor, jeune homme adulte, cheveux bruns en bataille, courte barbe, tunique et bot
 | `intro-01` | 6 s | Plan d’ensemble, plongée, grue descendante | Le camp de la montagne sous la neige, une seule fumée |
 | `intro-02` | 8 s | Plan rapproché, travelling avant lent | Awa prend la dernière braise du groupe |
 | `intro-03` | 7 s | Plan moyen, caméra basse, panoramique | Tor : « Un autre hiver ici, et on meurt aussi. » |
-| `intro-04` | 7 s | Plan d’ensemble, travelling latéral | La descente le long du torrent |
+| `intro-04` | 12 s | Plan d’ensemble, travelling latéral | La descente le long du torrent |
 | `intro-05` | 8 s | Plan moyen puis rapproché, contre-jour | La braise manque de mourir à une halte |
 | `intro-06` | 5 s | Gros plan au ras du sol, fixe | Les bottes et les tuniques usées par l’été |
 | `intro-07` | 10 s | Plan d’ensemble, grue montante | La Combe apparaît, trouvée par hasard |
@@ -166,24 +166,24 @@ Lumière grise d’hiver. Le camp est vide. Une flèche montre qu’Awa avance v
 
 À vérifier : Tor regarde le camp, pas le spectateur ; Awa est derrière lui.
 
-### `intro-04` — La descente · 7 s
+### `intro-04` — La descente · 12 s
 
 ![intro-04](storyboard/intro-04.jpg)
 
 - **Cadrage :** plan d’ensemble, légère plongée, focale large.
 - **Caméra :** travelling latéral qui suit leur descente, puis s’approche d’Awa et finit en plan moyen sur le panier.
 - **Déplacements :** ils entrent en haut à droite et descendent en diagonale vers le bas à gauche. Tor ouvre le chemin, Awa suit.
-- **Jeu :** Tor teste chaque pierre avant d’y mettre le pied. À un passage glissant, il tend la main à Awa. Elle ne lâche pas le panier pour la prendre et passe seule. Pendant la descente, le tison perd sa lumière. Awa s’arrête et le regarde, inquiète ; Tor se retourne.
+- **Jeu :** Tor teste chaque pierre avant d’y mettre le pied. Un ruisseau coupe le sentier : on le passe de pierre en pierre. Tor traverse, se retourne et tend la main à Awa. Sur la dernière pierre, elle glisse. Elle ne lâche pas le panier : Tor la soutient par l’avant-bras et l’amène sur la rive. Ils se regardent, soulagés. Puis le tison perd sa lumière. Awa le regarde, inquiète.
 - **Son et parole :** le torrent, très fort.
 - **Transition :** coupe.
-- **Intention :** le panier passe avant tout, même avant la sécurité d’Awa. Et le tison s’éteint : c’est la raison de la halte du plan 5.
+- **Intention :** Awa et Tor se rapprochent. Le panier passe avant tout, même avant la sécurité d’Awa : c’est Tor qui veille sur elle. Et le tison s’éteint : c’est la raison de la halte du plan 5.
 
 Avec les personnages.
 
 ```text
 Plan d’ensemble en légère plongée sur une pente de montagne à la fonte des neiges. Plaques de neige, herbe qui réapparaît, torrent gonflé qui descend en cascades.
 Un sentier étroit descend le long du torrent, du haut à droite vers le bas à gauche.
-Tor marche devant et tend la main vers Awa à un passage de rochers mouillés. Awa garde les deux mains sur le panier contre sa poitrine et passe seule. Tor porte la hache et un petit fagot sur le dos.
+Un ruisseau coupe le sentier. Tor est déjà passé et soutient l’avant-bras d’Awa, qui traverse de pierre en pierre. Awa garde les deux mains sur le panier contre sa poitrine. Tor porte la hache et un petit fagot sur le dos.
 Une flèche montre qu’ils descendent vers le bas à gauche.
 ```
 

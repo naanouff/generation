@@ -5,7 +5,6 @@ import { linear, type Island, type Rgb, type Stream } from '../sets/kit';
 export const VERTEX_STRIDE = 20;
 
 type Ground = Pick<Island, 'size' | 'resolution' | 'height' | 'paint' | 'matter' | 'focus'>;
-type Origin = { x: number; z: number };
 export type Triple = readonly [number, number, number];
 
 /** La place des sommets sur un côté, une rangée de plus à chaque bout. Autour de `focus`, ils se serrent. */
@@ -18,7 +17,7 @@ export function gridLine(size: number, resolution: number, focus?: { at: number;
 }
 
 /** Un sol en relief, peint à ses sommets. `skip` laisse un trou : une maille dont le centre y tombe n’est pas dessinée. */
-export function islandGroundMesh(name: string, ground: Ground, origin: Origin, skip: (x: number, z: number) => boolean = () => false): Mesh {
+export function islandGroundMesh(name: string, ground: Ground, skip: (x: number, z: number) => boolean = () => false): Mesh {
   const { resolution, size, height, paint, matter, focus } = ground;
   const xs = gridLine(size, resolution, focus && { at: focus.x, fine: focus.fine });
   const zs = gridLine(size, resolution, focus && { at: focus.z, fine: focus.fine });
@@ -39,7 +38,7 @@ export function islandGroundMesh(name: string, ground: Ground, origin: Origin, s
       const steep = 1 - normal[1];
       const { snow, stone, haze } = matter?.(x, z, steep) ?? { snow: 0, stone: 0, haze: 0 };
       const index = row * resolution + col;
-      writeVertex(vertices, index, [origin.x + x, read(row, col), origin.z + z], normal, [snow, haze > 0 ? -haze : stone], linear(paint(x, z, steep)));
+      writeVertex(vertices, index, [x, read(row, col), z], normal, [snow, haze > 0 ? -haze : stone], linear(paint(x, z, steep)));
       if (row === resolution - 1 || col === resolution - 1 || skip((x + xs[col + 2]!) / 2, (z + zs[row + 2]!) / 2)) continue;
       const below = index + resolution;
       indices.push(index, below, index + 1, index + 1, below, below + 1);
@@ -50,7 +49,7 @@ export function islandGroundMesh(name: string, ground: Ground, origin: Origin, s
 
 /** Le ruban d’un cours d’eau. Ses coordonnées de texture : la largeur de −1 à 1, puis les mètres depuis la source. */
 /** La couleur porte la pente et les remous de l’eau. */
-export function streamMesh(name: string, stream: Stream, origin: Origin): Mesh {
+export function streamMesh(name: string, stream: Stream): Mesh {
   const vertices = new Float32Array(stream.length * 2 * VERTEX_STRIDE);
   const indices: number[] = [];
   let along = 0;
@@ -67,8 +66,8 @@ export function streamMesh(name: string, stream: Stream, origin: Origin): Mesh {
     churn = Math.max(Math.min(1, fall), churn * Math.exp(-run / 1.8));
     const normal = unit([flow[0] * fall, 1, flow[1] * fall]);
     for (const side of [-1, 1]) {
-      const x = origin.x + point.x - flow[1] * side * point.halfWidth;
-      const z = origin.z + point.z + flow[0] * side * point.halfWidth;
+      const x = point.x - flow[1] * side * point.halfWidth;
+      const z = point.z + flow[0] * side * point.halfWidth;
       // Le rouge dit la pente, le vert les remous : l’eau blanchit où elle tombe et où elle vient de tomber.
       writeVertex(vertices, index * 2 + (side + 1) / 2, [x, point.y, z], normal, [side, along], [Math.min(1, fall), churn, 0]);
     }

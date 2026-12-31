@@ -1,14 +1,25 @@
 import { GltfAnimationPlayerComponent, SceneNode, type ResourceManager, type Scene, type World } from '@naanouff/w3dts-core';
-import { InhabitantOutfitComponent, wearOutfit } from '../../mocup/blockout/inhabitantOutfit';
+import { InhabitantOutfitComponent } from '../../mocup/blockout/inhabitantOutfit';
 import { loadSkinnedModel, skinnedMesh, spawnWornModel } from '../../mocup/blockout/skinnedModel';
+import type { InhabitantDress } from '../../mocup/layout';
+import type { CastMember } from '../../avatar/cast';
+import { wornAs } from '../../avatar/outfit';
 import type { ActorId } from '../sequence';
 
-/** Les personnages de l’intro dans leur tenue usée, tête et mains comprises, sur les os du jeu. */
+/** Les tenues usées de l’intro, d’un seul bloc : la tête est peinte, elle ne joue pas. Gardées pour comparer. */
 export const COSTUMES: Readonly<Record<ActorId, string>> = { awa: 'tenue-usee-f-adulte', tor: 'tenue-usee-h-adulte' };
 
 type Target = { scene: Scene; world: World; resourceManager: ResourceManager; device: GPUDevice };
 
-/** Montre le costume à la place du corps posé, et garde ses gestes et ses objets. */
+/** L’habit d’un acteur : la tenue de sa fiche, ou le costume peint, rangé à la place du corps nu. */
+export function dressOf({ body, outfit }: Pick<CastMember, 'body' | 'outfit'>, painted: boolean): InhabitantDress {
+  if (painted) return 'everyday';
+  const { dress } = wornAs(body, outfit);
+  // L’intro se passe en hiver : une fiche sans tenue s’habille quand même.
+  return dress === 'everyday' ? 'winter' : dress;
+}
+
+/** Prépare le costume peint à la place du corps nu, avec ses gestes et ses objets. */
 export async function wearCostume(target: Target, entity: number, id: ActorId): Promise<void> {
   const { world, resourceManager, device } = target;
   const file = COSTUMES[id];
@@ -27,5 +38,4 @@ export async function wearCostume(target: Target, entity: number, id: ActorId): 
   const hidden = skinnedMesh(resourceManager, `${id}-cache`, { ...model.parsed, indices: new Uint32Array(3) });
   const look = { cloth: cloth.entityId, body: hidden, silhouette: model.mesh };
   world.addComponent(entity, new InhabitantOutfitComponent(outfit.body, { ...outfit.looks, everyday: look }));
-  wearOutfit(world, entity, 'everyday');
 }

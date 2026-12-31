@@ -6,7 +6,7 @@ import { stepsBehind } from '../../src/cinematic/footprints';
 import { parseSequence } from '../../src/cinematic/sequence';
 import { insideCliff, MODELS, type Placed } from '../../src/cinematic/sets/kit';
 import { MOUNTAIN_CAMP } from '../../src/cinematic/sets/mountainCamp';
-import { TORRENT_SLOPE, torrentLevel } from '../../src/cinematic/sets/torrentSlope';
+import { FALLS, LANDING, lowestSeat, STONES, TORRENT_SLOPE, torrentLevel, trailAxis } from '../../src/cinematic/sets/torrentSlope';
 import { gridLine, VERTEX_STRIDE } from '../../src/cinematic/stage/islandMesh';
 import { printMesh } from '../../src/cinematic/stage/printMesh';
 
@@ -64,16 +64,43 @@ describe('ground details of the close shots', () => {
     for (const { x, z, height } of firs) expect(walls.some((wall) => insideCliff(x, z, [wall.x, wall.z, wall.yaw, wall.height], height * 0.34)), `${x} ${z}`).toBe(false);
   });
 
-  it('shows a path that runs down the valley, above the ground', () => {
-    const { trail } = TORRENT_SLOPE.scenery!;
-    expect(Math.hypot(trail!.at(-1)!.x, trail!.at(-1)!.z)).toBeGreaterThan(300);
-    for (const { x, y, z } of trail!) expect(y).toBeGreaterThan(TORRENT_SLOPE.island!.height(x, z));
+  it('winds the trail in an S up to the ford', () => {
+    const bends = Array.from({ length: 28 }, (_, x) => Math.sign(trailAxis(x + 1) - trailAxis(x)));
+    expect(bends.filter((side, index) => index > 0 && side !== bends[index - 1]).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('lets the actors ford the brook from stone to stone, dry, without a step in the air', () => {
+    const { footing, island, scenery } = TORRENT_SLOPE;
+    const [, brook] = scenery!.streams!;
+    for (const { x, z } of [...STONES, LANDING]) {
+      const water = Math.max(...brook!.filter((point) => Math.hypot(point.x - x, point.z - z) < 1).map(({ y }) => y), -9);
+      expect(footing!(x, z)).toBeGreaterThan(Math.max(water, island!.height(x, z)));
+    }
+    for (let x = -4; x < 8; x += 0.05) expect(Math.abs(footing!(x + 0.05, trailAxis(x + 0.05)) - footing!(x, trailAxis(x))), `${x}`).toBeLessThan(0.08);
+  });
+
+  it('leaves no rock of the torrent hanging in the air', () => {
+    const { height, props } = TORRENT_SLOPE.island!;
+    for (const rock of props.filter(({ model, height: tall }) => model === 'r8-r1-gros-bloc' && tall > 0.55)) {
+      const base = height(rock.x, rock.z) + rock.lift;
+      const { y } = lowestSeat(rock.x, rock.z, rock.height);
+      const held = props.some((other) => other !== rock && height(other.x, other.z) + other.lift < base && height(other.x, other.z) + other.lift + other.height > base && Math.hypot(other.x - rock.x, other.z - rock.z) < 0.6 * rock.height);
+      expect(held || base <= y + 0.05, `${rock.x} ${rock.z}`).toBe(true);
+    }
+  });
+
+  it('piles thick snow with a sharp edge near the camera', () => {
+    const { height, matter } = TORRENT_SLOPE.island!;
+    expect(matter!(2.6, -3.4, 0).snow).toBe(1);
+    const steps = Array.from({ length: 60 }, (_, index) => height(2.6, -3.4 + index * 0.05) - height(2.6, -3.35 + index * 0.05));
+    expect(Math.max(...steps)).toBeGreaterThan(0.04);
   });
 
   it('throws spray at the foot of the falls, on the water', () => {
     for (const { x, y } of TORRENT_SLOPE.scenery!.sprays!) {
       expect(Math.abs(y - torrentLevel(x))).toBeLessThan(0.3);
-      expect(torrentLevel(x + 2) - torrentLevel(x)).toBeGreaterThan(2);
+      const fall = FALLS.find(({ lip }) => lip > x)!;
+      expect(torrentLevel(fall.lip) - torrentLevel(x)).toBeGreaterThan(1.5);
     }
   });
 });

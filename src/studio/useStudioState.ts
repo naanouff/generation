@@ -73,8 +73,8 @@ export function useStudioState(project: CinematicProject | null) {
   /** Les lignes de composition, et l’image sans réglages : des aides, jamais enregistrées. */
   const [guide, setGuide] = useState<Guide>('none');
   const [raw, setRaw] = useState(false);
-  /** Les corps au visage qui bouge, à la place des costumes : pour régler le jeu, jamais enregistré. */
-  const [playingHeads, setPlayingHeads] = useState(false);
+  /** Les tenues usées au visage peint, à la place des gros plans : pour comparer, jamais enregistré. */
+  const [paintedCostumes, setPaintedCostumes] = useState(false);
   const [status, setStatus] = useState('Chargement de la vallée…');
 
   const sequence = history?.present ?? null;
@@ -398,8 +398,8 @@ export function useStudioState(project: CinematicProject | null) {
     setGuide,
     raw,
     setRaw,
-    playingHeads,
-    setPlayingHeads,
+    paintedCostumes,
+    setPaintedCostumes,
     previewFace,
     commitFace,
     previewFire,

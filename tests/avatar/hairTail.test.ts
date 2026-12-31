@@ -3,6 +3,7 @@ import { mat4, quat, vec3 } from 'gl-matrix';
 import { describe, expect, it } from 'vitest';
 import { attachHairTail, HairTailComponent, swingHairTails } from '../../src/mocup/blockout/hairTail';
 import { refreshLimb } from '../../src/mocup/blockout/inhabitantIk';
+import { InhabitantOutfitComponent } from '../../src/mocup/blockout/inhabitantOutfit';
 import type { SkinnedGlbMesh } from '../../src/mocup/blockout/skinnedGlb';
 
 const FRAME = 1 / 60;
@@ -93,6 +94,18 @@ describe('a ponytail', () => {
     awa.turnHead([-50, 0, 0]);
     awa.run(3);
     expect(awa.tip()[2]!).toBeLessThan(-0.1);
+  });
+
+  it('lies over the hood of a winter coat', () => {
+    const [bare, dressed] = ['everyday', 'winter'].map((worn) => {
+      const awa = person();
+      const outfit = new InhabitantOutfitComponent(awa.root, {} as InhabitantOutfitComponent['looks']);
+      outfit.worn = worn as 'everyday' | 'winter';
+      awa.world.addComponent(awa.root, outfit);
+      awa.run(3);
+      return awa.tip();
+    });
+    expect(dressed![2]!).toBeLessThan(bare![2]! - 0.015);
   });
 
   it('does not sweep the scene when the actor changes place', () => {

@@ -58,100 +58,103 @@ export type ValleySceneHandles = {
 
 export async function buildValleyWorld(
   params: ProjectLoadParams,
-  particleGraph: ShaderGraph
+  particleGraph: ShaderGraph,
+  /** À quoi la vallée est accrochée. La météo, elle, reste à la scène. */
+  valley: Scene = params.scene
 ): Promise<ValleySceneHandles> {
   const modelsReady = prefetchCampModels();
-  const valley = buildValley(
-    params.scene,
+  const land = buildValley(
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device
   );
   await bakeGroundFields(params.resourceManager, params.engine.webGPUContext.device);
-  const field = valley.field;
+  const field = land.field;
   bindValleyPlacementTerrain(field);
   await modelsReady;
   const navRuntime = createValleyNavRuntime(field);
   spawnCampNavSurface(params.world, field, navRuntime);
   const resourceNodes = await spawnResourceNodes(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
     field
   );
   const meadowScatter = await spawnMeadowScatter(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
     field
   );
   await spawnRiverStones(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
     field
   );
   const lilies = await spawnRiverLilies(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
     field
   );
   await spawnRiverBankPlants(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
     field
   );
   const riverEnds = await spawnRiverEnds(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
     field,
     particleGraph
   );
-  const campFire = spawnCampFire(params.scene, params.world, params.resourceManager, field);
+  const campFire = spawnCampFire(valley, params.world, params.resourceManager, field);
   const weatherPrecip = spawnWeatherPrecip(
     params.scene,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
     field,
-    () => void prepareParticleEmitters(params)
+    () => void prepareParticleEmitters(params),
+    valley
   );
-  const rainPuddles = spawnRainPuddles(params.scene, params.world, params.resourceManager, field);
+  const rainPuddles = spawnRainPuddles(valley, params.world, params.resourceManager, field);
   const stockPiles = await spawnStockPiles(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device
   );
-  const sownField = await spawnSownField(params.scene, params.world, params.resourceManager, params.engine.webGPUContext.device, field);
-  const campGhost = await spawnCampGhosts(params.scene, params.world, params.resourceManager, field);
-  const draftHelper = spawnDraftHelper(params.scene, params.world, params.resourceManager, field);
+  const sownField = await spawnSownField(valley, params.world, params.resourceManager, params.engine.webGPUContext.device, field);
+  const campGhost = await spawnCampGhosts(valley, params.world, params.resourceManager, field);
+  const draftHelper = spawnDraftHelper(valley, params.world, params.resourceManager, field);
   const inhabitantBodies = await buildInhabitants(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
     field
   );
   const wildlife = await spawnWildlife(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device
   );
-  const riverFish = await spawnRiverFish(params.scene, params.world, params.resourceManager, params.engine.webGPUContext.device);
+  const riverFish = await spawnRiverFish(valley, params.world, params.resourceManager, params.engine.webGPUContext.device);
   const dynamicStructures = createDynamicStructures();
   const selectionOutlines = spawnSelectionOutlines({
-    scene: params.scene,
+    scene: valley,
     world: params.world,
     resourceManager: params.resourceManager,
     device: params.engine.webGPUContext.device,
@@ -162,10 +165,10 @@ export async function buildValleyWorld(
     resourceNodes,
   });
   return {
-    scene: params.scene,
+    scene: valley,
     world: params.world,
     field,
-    grassLod: valley.grass,
+    grassLod: land.grass,
     meadowScatter,
     navRuntime,
     weatherPrecip,
@@ -187,6 +190,6 @@ export async function buildValleyWorld(
     dynamicStructures,
     wildlife,
     riverFish,
-    landStakes: spawnLandStakes(params.scene, params.world, params.resourceManager),
+    landStakes: spawnLandStakes(valley, params.world, params.resourceManager),
   };
 }

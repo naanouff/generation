@@ -85,13 +85,15 @@ export function spawnWeatherPrecip(
   resourceManager: ResourceManager,
   device: GPUDevice,
   field: ValleyHeightfield,
-  prepare: () => void
+  prepare: () => void,
+  /** Où sont les éclaboussures : elles restent sur le sol de la vallée, la pluie suit la caméra des scènes. */
+  valley: Scene = scene
 ): WeatherPrecipHandle {
   const ground = sampleValleyHeight(field, CAMP.fire.x, CAMP.fire.z);
   const mesh = PrimitiveFactory.createQuad();
   resourceManager.uploadMesh(mesh);
   const graphs = weatherPrecipGraphs();
-  const splashes = spawnRainSplashes(scene, world, resourceManager, device, field);
+  const splashes = spawnRainSplashes(valley, world, resourceManager, device, field);
   const falls = new Map<FallKind, Fall>();
   let place = { x: CAMP.fire.x, y: ground, z: CAMP.fire.z };
   let amounts: Record<FallKind, number> = fallShares(0, 0, 0);

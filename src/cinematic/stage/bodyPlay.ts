@@ -12,7 +12,11 @@ type Hold = { wrist: Point; fingers: Point; palm: Point };
 
 const SIDES = [1, -1] as const;
 /** Dans l’os d’une main, les doigts suivent +Y ; la paume regarde ce côté, en miroir d’une main à l’autre. */
-const palmOf = (side: Side): Point => [-0.78, 0, -0.62 * side];
+export const palmOf = (side: Side): Point => [0.7 * side, 0, 0.72];
+/** Une main fermée sur un manche : de combien plie chaque phalange, en radians. Sous cette distance du poignet, c’est le pouce. */
+const FIST_FOLD = { fingers: [1.15, 1.5, 0.9], thumb: [0.15, 0.55, 0.5], thumbUnder: 0.08 };
+/** Le fagot en travers du haut du dos : derrière l’épaule, un peu plus bas, et penché. En mètres et en radians. */
+const BACK = { behind: 0.2, down: 0.15, tilt: 0.32 };
 /** Un coude tombe, un peu en dehors et en arrière. */
 const ELBOW: Point = [0.55, -1, -0.35];
 /** Un bras tout à fait droit ne sait plus de quel côté plier. */
@@ -127,6 +131,42 @@ export function carryBasket(world: World, entity: number): Point | null {
   return fromBody(world, entity, [middle, bottom, front]);
 }
 
+/** Referme les doigts sur ce que la main tient. */
+export function closeHand(world: World, entity: number, side: Side): void {
+  const [, , hand] = armOf(world.getComponent(entity, InhabitantIkComponent)!, side);
+  refreshLimb(world, hand);
+  const [turn, wrist] = [rotationOf(world, hand), pointOf(world, hand)];
+  const size = mat4.getScaling(vec3.create(), transformOf(world, hand).worldTransform)[0]!;
+  // Plier, c’est amener les doigts vers la paume.
+  const hinge = vec3.cross(vec3.create(), [0, 1, 0], palmOf(side));
+  vec3.transformQuat(hinge, vec3.normalize(hinge, hinge), turn);
+  for (const first of childrenOf(world, hand)) {
+    const chain = [first];
+    for (let next = childrenOf(world, first)[0]; next !== undefined; next = childrenOf(world, next)[0]) chain.push(next);
+    // Un outil est accroché à la main lui aussi, mais il n’a pas de phalanges.
+    if (chain.length < 3) continue;
+    const folds = vec3.distance(pointOf(world, first), wrist) / size < FIST_FOLD.thumbUnder ? FIST_FOLD.thumb : FIST_FOLD.fingers;
+    folds.forEach((fold, index) => {
+      const bone = chain[index]!;
+      rotateTo(world, bone, quat.multiply(quat.create(), quat.setAxisAngle(quat.create(), hinge, fold), rotationOf(world, bone)));
+    });
+  }
+}
+
+/** Où pend un fagot porté sur le dos, et comment il est tourné. Il suit le buste quand il se penche. */
+export function loadOnBack(world: World, entity: number): { at: Point; turn: quat } | null {
+  const ik = world.getComponent(entity, InhabitantIkComponent);
+  if (!ik) return null;
+  refreshLimb(world, entity);
+  const chest = pointOf(world, chestOf(world, ik));
+  const shoulders = vec3.lerp(vec3.create(), pointOf(world, ik.leftArm), pointOf(world, ik.rightArm), 0.5);
+  const up = vec3.subtract(vec3.create(), shoulders, chest);
+  const ahead = vec3.transformQuat(vec3.create(), [0, 0, 1], rotationOf(world, entity));
+  const turn = basis([...up] as Point, [...ahead] as Point);
+  const at = vec3.add(vec3.create(), shoulders, vec3.transformQuat(vec3.create(), [0, -BACK.down, -BACK.behind], turn));
+  return { at: [...at] as Point, turn: quat.rotateZ(quat.create(), turn, BACK.tilt) };
+}
+
 /** Plie le bras jusqu’à la main voulue. `weight` : de 0, le geste joué, à 1. */
 export function holdHand(world: World, entity: number, side: Side, hold: Hold, weight: number): void {
   const bones = armOf(world.getComponent(entity, InhabitantIkComponent)!, side);
@@ -204,6 +244,10 @@ function armOf(ik: InhabitantIkComponent, side: Side): Point {
 /** Bras, épaule, haut du dos. */
 function chestOf(world: World, ik: InhabitantIkComponent): number {
   return parentOf(world, parentOf(world, ik.leftArm));
+}
+
+function childrenOf(world: World, bone: number): readonly number[] {
+  return world.getComponent(bone, HierarchyComponent)?.children ?? [];
 }
 
 function parentOf(world: World, bone: number): number {

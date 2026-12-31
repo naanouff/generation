@@ -1,6 +1,7 @@
 import { ENGINE_SYSTEMS, HierarchyComponent, TransformComponent, type Scheduler, type World } from '@naanouff/w3dts-core';
 import { mat4, quat, vec3 } from 'gl-matrix';
 import { refreshLimb, rotateToward } from './inhabitantIk';
+import { InhabitantOutfitComponent } from './inhabitantOutfit';
 import type { SkinnedGlbMesh } from './skinnedGlb';
 
 /** Les os d’une queue de cheval, du nœud à la pointe. Le dernier ne marque que le bout. */
@@ -17,6 +18,8 @@ const STEP = 1 / 120;
 const JUMP = 0.5;
 /** Les cheveux ne s’approchent pas du cou et du dos plus que cette part de leur distance au repos. */
 const CLEARANCE = 0.85;
+/** La capuche du manteau d’hiver est épaisse : la queue passe par-dessus, plus loin du dos de tant de mètres. */
+const HOOD = 0.05;
 
 type Bone = { entity: number; rest: quat };
 type Strand = { at: vec3; before: vec3 };
@@ -76,11 +79,12 @@ export function swingHairTails(world: World, deltaTime: number, totalTime: numbe
   for (const [entity, [tail]] of world.query<[HairTailComponent]>([HairTailComponent]).iter()) tails.push([entity, tail]);
   for (const [entity, tail] of tails) {
     refreshLimb(world, entity);
-    swing(world, tail, Math.min(deltaTime, 0.05), totalTime);
+    const hood = world.getComponent(entity, InhabitantOutfitComponent)?.worn === 'winter' ? HOOD : 0;
+    swing(world, tail, Math.min(deltaTime, 0.05), totalTime, hood);
   }
 }
 
-function swing(world: World, tail: HairTailComponent, seconds: number, now: number): void {
+function swing(world: World, tail: HairTailComponent, seconds: number, now: number, hood: number): void {
   for (const { entity, rest } of tail.bones) {
     const transform = world.getComponent(entity, TransformComponent)!;
     quat.copy(transform.rotation, rest);
@@ -115,7 +119,7 @@ function swing(world: World, tail: HairTailComponent, seconds: number, now: numb
       }
       keepLength(next, above, lengths[index]!);
       if (tail.spine) {
-        keepOff(next, onSpine(world, tail.spine, next), tail.clearances[index]! * size);
+        keepOff(next, onSpine(world, tail.spine, next), (tail.clearances[index]! + hood) * size);
         keepLength(next, above, lengths[index]!);
       }
       vec3.copy(before, at);

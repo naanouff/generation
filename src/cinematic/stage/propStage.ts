@@ -7,8 +7,9 @@ import type { PropBox } from '../pickBox';
 import type { Sequence, SetProp, Vec3 } from '../sequence';
 import { CINEMATIC_SETS, setProps, type CinematicSet } from '../sets';
 import { SWAYING } from '../sets/kit';
+import type { SetRoots } from './setRoots';
 
-export type StageContext = { scene: Scene; world: World; resourceManager: ResourceManager; device: GPUDevice };
+export type StageContext = { scene: Scene; roots: SetRoots; world: World; resourceManager: ResourceManager; device: GPUDevice };
 
 type Placed = {
   set: CinematicSet;
@@ -26,7 +27,6 @@ export class PropStage {
   private readonly placed = new Map<string, Placed>();
   private shownSets: Sequence['sets'] | null = null;
   private shownShot = '';
-  private shownSet = '';
   private shownHidden: ReadonlySet<string> | null = null;
 
   public constructor(
@@ -36,11 +36,10 @@ export class PropStage {
   ) {}
 
   /** `hidden` : les modèles masqués pour travailler, en `décor/identifiant`. Rend la promesse des modèles à charger : le studio attend ceux d’origine avant de s’ouvrir. */
-  public async sync(sets: Sequence['sets'], { set: shownSet, id: shot }: { set: string; id: string }, hidden: ReadonlySet<string>): Promise<void> {
-    if (sets === this.shownSets && shot === this.shownShot && shownSet === this.shownSet && hidden === this.shownHidden) return;
+  public async sync(sets: Sequence['sets'], shot: string, hidden: ReadonlySet<string>): Promise<void> {
+    if (sets === this.shownSets && shot === this.shownShot && hidden === this.shownHidden) return;
     this.shownSets = sets;
     this.shownShot = shot;
-    this.shownSet = shownSet;
     this.shownHidden = hidden;
     const loading: Promise<void>[] = [];
     const wanted = new Set<string>();
@@ -48,7 +47,7 @@ export class PropStage {
       for (const prop of setProps(sets, set.name)) {
         const key = keyOf(set.name, prop);
         wanted.add(key);
-        const visible = set.name === shownSet && (prop.shot === undefined || prop.shot === shot) && !hidden.has(`${set.name}/${prop.id}`);
+        const visible = (prop.shot === undefined || prop.shot === shot) && !hidden.has(`${set.name}/${prop.id}`);
         const known = this.placed.get(key);
         if (!known) {
           const added: Placed = { set, prop, visible };
@@ -83,14 +82,14 @@ export class PropStage {
   }
 
   private async load(key: string, entry: Placed): Promise<void> {
-    const { scene, world, resourceManager, device } = this.context;
+    const { roots, world, resourceManager, device } = this.context;
     const { model } = entry.prop;
     const surface = entry.set.sheltered ? 'sheltered' : undefined;
     try {
       const ref = { id: `studio-${surface ?? 'outdoor'}-${model}`, url: `/models/${model}.glb` };
       const { parsed, mesh, material } = await loadUploadedProp(resourceManager, device, ref, surface ? undefined : SWAYING[model], surface);
       entry.bounds = { min: parsed.min, max: parsed.max };
-      entry.node = spawnMesh(scene, world, resourceManager, `set-${key}`, mesh, material, { x: 0, y: 0, z: 0 });
+      entry.node = spawnMesh(roots.of(entry.set.name), world, resourceManager, `set-${key}`, mesh, material, { x: 0, y: 0, z: 0 });
       this.pose(entry);
       applyMeshVisibility(world, entry.node, entry.visible);
     } catch (error) {
@@ -108,8 +107,7 @@ export class PropStage {
     const { node, bounds, set, prop } = entry;
     if (!node || !bounds) return;
     const lying = tiltedBounds(bounds, prop.tilt ?? 0);
-    const x = set.origin.x + prop.x;
-    const z = set.origin.z + prop.z;
+    const { x, z } = prop;
     const place = propPlacement({
       groundY: this.ground(set.name, x, z) + prop.lift,
       minY: lying.min[1],
