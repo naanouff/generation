@@ -58,6 +58,12 @@ export const EXPRESSION_LABELS: Record<Expression, string> = {
   happy: 'Joie',
 };
 
+/** Les voix d’essai. Une autre voix installée se montre sous son nom de fichier. */
+export const VOICE_LABELS: Readonly<Record<string, string>> = {
+  'es_ES-davefx-medium': 'Homme 1',
+  'es_MX-ald-medium': 'Homme 2',
+};
+
 export const SHAPE_LABELS: Record<FaceControl, string> = {
   blink: 'Paupières',
   squint: 'Yeux plissés',

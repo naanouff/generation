@@ -3432,6 +3432,14 @@ L’auteur veut des plantes plus variées au bord de la route, et des cailloux e
 
 L’auteur valide la sonorité de la langue de la montagne. La suite est l’essai de voix : la [feuille d’enregistrement](essai-voix.md) est prête.
 
+## 2026-12-31 — Une voix de synthèse à l’essai
+
+L’auteur accepte d’essayer Piper avant d’enregistrer.
+
+- **Studio d’avatar.** Le panneau « Parole » a une voix, sa hauteur et sa vitesse. Deux voix d’homme sont installées sur le poste, hors du dépôt.
+- **Bouche.** Piper donne le moment de chaque son : les lèvres suivent la vraie voix.
+- **Voix de Tor.** L’auteur garde « Homme 1 », hauteur 0,93, vitesse 0,80. Il y entend des toilettes : l’écho est retiré. Sur trois versions, il garde la plus sèche. Détail : [voix.md](voix.md).
+
 ## 2026-12-31 — Plan 7 : la plaine vue d’en haut
 
 L’auteur précise l’idée du plan : Awa et Tor découvrent une plaine habitable depuis un point de vue en hauteur.

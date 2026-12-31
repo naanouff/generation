@@ -145,6 +145,10 @@
   align-content: start;
 }
 
+.avatar-speech select {
+  margin-left: 8px;
+}
+
 .avatar-speech textarea {
   box-sizing: border-box;
   display: block;

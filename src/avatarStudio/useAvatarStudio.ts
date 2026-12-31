@@ -79,7 +79,7 @@ export function useAvatarStudioState() {
     breathing: false,
   });
   const cast = useCast(setStatus);
-  const speaking = useSpeech();
+  const speaking = useSpeech(setStatus);
   const { mouthNow, strength: voice } = speaking;
   const { member } = cast;
   const body = member?.body;

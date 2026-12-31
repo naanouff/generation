@@ -31,7 +31,7 @@ Si un mot change, la bouche, la voix et le sous-titre changent ensemble.
 
 ## Ce qui est livré
 
-Dans le studio d’avatar, panneau « Parole » : on écrit en français, on appuie sur « Faire parler », et Awa ou Tor le dit, sans voix. On voit la phrase dans la langue, mot à mot, puis ses syllabes. Celle qui se dit s’allume. On règle l’articulation et la vitesse, et on peut jouer en boucle.
+Dans le studio d’avatar, panneau « Parole » : on écrit en français, on appuie sur « Faire parler », et Awa ou Tor le dit, avec une voix d’essai ou en silence. On voit la phrase dans la langue, mot à mot, puis ses syllabes. Celle qui se dit s’allume. On règle l’articulation et la vitesse, et on peut jouer en boucle.
 
 | Étape | Fichier |
 | ----- | ------- |
@@ -40,6 +40,7 @@ Dans le studio d’avatar, panneau « Parole » : on écrit en français, on app
 | Français vers la langue | `src/language/translate.ts` |
 | Texte de la langue vers les sons et leur durée | `src/language/speech.ts` |
 | Sons vers la bouche | `src/avatar/mouth.ts` |
+| Voix de synthèse, à l’essai | `scripts/speak.py`, expliqué dans [la voix](voix.md) |
 | Panneau | `src/avatarStudio/panels/SpeechPanel.tsx` |
 
 **Limites du traducteur.** Il lit mot à mot, avec des règles simples. Il est fait pour des phrases courtes. Une tournure compliquée ou un mot français à double sens peut donner un résultat faux : la ligne mot à mot sert à le voir.
@@ -152,6 +153,8 @@ Comme pour le visage, la bouche se calcule depuis l’instant de la scène. En p
 
 ## 3. La voix
 
+**Choix pour Tor, 31 déc. 2026.** Après écoute, l’auteur garde une voix de synthèse, solution D : [la voix de synthèse](voix.md). La banque de syllabes ci-dessous reste une solution de secours si la langue doit changer en direct.
+
 **Choix de l’auteur, 31 déc. 2026 :** la banque de syllabes, solution B, à confirmer par l’essai `PAR-4`. Elle laisse la langue évoluer librement.
 
 | Solution | Suit la langue ? | Son | Travail pour l’auteur |
@@ -193,7 +196,7 @@ Une étape ne commence que si la précédente est validée.
 | `PAR-1` | **Validé.** **Les sons et un mini-lexique.** Les deux phrases de Tor, écrites dans la langue, avec une dizaine de mots | L’auteur les lit à voix haute et les aime |
 | `PAR-2` | **Livré, à relire.** **La bouche de Tor,** dans Blender : os `Jaw` et `Tongue`, forme `mouthRound`, barbe qui suit | Les sept bouches se distinguent sans étiquette, sans trou ni dent qui perce, et les dix expressions sont intactes |
 | `PAR-3` | **Livré, à relire.** **Le calcul des sons et de la bouche, sans voix.** Onglet « Parole » du studio d’avatar | Tor dit ses deux phrases en silence et on y croit |
-| `PAR-4` | **Prêt à enregistrer :** [feuille d’enregistrement](essai-voix.md). **L’essai de la banque.** Les seules syllabes des deux phrases de Tor, dites par une vraie personne et assemblées. À côté, une prise entière pour comparer | L’auteur l’entend sur l’intro et confirme la banque, ou revient sur son choix |
+| `PAR-4` | **Livré pour Tor, en synthèse :** [voix.md](voix.md). Reste la voix d’Awa. L’essai prévu au départ, si besoin : [feuille d’enregistrement](essai-voix.md). **L’essai de la banque.** Les seules syllabes des deux phrases de Tor, dites par une vraie personne et assemblées. À côté, une prise entière pour comparer | L’auteur l’entend sur l’intro et confirme la banque, ou revient sur son choix |
 | `PAR-5` | **Livré, à relire.** **La bouche d’Awa,** même méthode | Comme pour Tor |
 | `PAR-6` | **Les cut scenes :** piste de parole, sous-titres, son | L’intro se joue avec ses deux phrases |
 | `PAR-7` | **La langue qui change :** règles de son, mots liés aux événements, choix de l’ère | La même scène se joue dans deux ères, sans être touchée |

@@ -60,6 +60,28 @@ export function speechOf(text: string, speed = 1): Speech {
   return { words, sounds, duration: now };
 }
 
+/** Un silence plus court que cela n’est qu’un passage d’un mot à l’autre. */
+const HUSH = 0.12;
+
+/** La même phrase, aux moments d’une vraie voix. `moments` : le début et la fin de chaque lettre, dans l’ordre. */
+export function retimed({ words, sounds }: Speech, moments: readonly (readonly [number, number])[], duration: number): Speech {
+  const letters = sounds.filter(({ letter }) => letter !== null);
+  if (letters.length !== moments.length) throw new Error(`La voix a dit ${moments.length} sons au lieu de ${letters.length}.`);
+  const heard = letters.flatMap(({ letter }, at): Sound[] => {
+    const [start, end] = moments[at]!;
+    const before = moments[at - 1]?.[1] ?? start;
+    return [...(start - before > HUSH ? [{ letter: null, start: before, end: start }] : []), { letter, start, end }];
+  });
+  let next = 0;
+  const syllables = (held: readonly SpokenSyllable[]): SpokenSyllable[] =>
+    held.map((syllable) => {
+      const first = next;
+      next += syllable.text.length;
+      return { ...syllable, start: moments[first]![0], end: moments[next - 1]![1] };
+    });
+  return { words: words.map((word) => ({ ...word, syllables: syllables(word.syllables) })), sounds: heard, duration };
+}
+
 /** L’écriture des sons, comme dans un dictionnaire : /ˈtu.ka.li/. Chaque lettre est déjà son signe. */
 export function phoneticsOf({ words }: Speech): string {
   const written = words.map(({ syllables }) => syllables.map(({ text, stressed }) => (stressed ? 'ˈ' : '') + text).join('.'));

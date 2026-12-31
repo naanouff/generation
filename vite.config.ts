@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
 import { version } from './package.json';
 import { avatarCast } from './src/avatarStudio/castPlugin';
+import { avatarVoice } from './src/avatarStudio/voicePlugin';
 import {
   handleModelRequest,
   handleSequenceRequest,
@@ -99,7 +100,7 @@ function currentBuild(): string {
 }
 
 export default defineConfig({
-  plugins: [tailwindcss(), studioSequences(), avatarCast()],
+  plugins: [tailwindcss(), studioSequences(), avatarCast(), avatarVoice()],
   build: {
     // Le studio (`studio.html`) reste un outil local : seule la page du jeu est publiée.
     rollupOptions: { input: { main: fileURLToPath(new URL('./index.html', import.meta.url)) } },

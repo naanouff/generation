@@ -84,6 +84,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [À faire : Awa et Tor en gros plan](gdd/todo-awa-tor-gros-plan.md) — la liste des modèles à produire et des étapes à cocher, dans l’ordre.
 - [Bases détaillées et pièces d’avatar](gdd/bases-gros-plan.md) — deux résolutions par personnage, coupes, barbes, visages et cicatrices à combiner : budgets, prompts et réglages 3D.
 - [Faire parler les personnages](lipsync.md) — le lipsync : langue inventée qui évolue, bouche, voix à venir, tickets `PAR`.
+- [La voix de synthèse](voix.md) — Piper dans le studio d’avatar : installation, licences, limites.
 - [Essai de voix](essai-voix.md) — feuille d’enregistrement des syllabes de Tor.
 - [La langue de la montagne](gdd/langue.md) — alphabet, grammaire et vocabulaire du néolithique.
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LiveInput } from '../../studio/panels/fields';
 import { Slider } from '../fields';
+import { VOICE_LABELS } from '../labels';
 import { useAvatarStudio } from '../useAvatarStudio';
 
 /** La syllabe dite à cet instant : le rang de son mot, puis le sien. */
@@ -30,7 +31,7 @@ function useSyllable(): string {
 /** On écrit en français, le personnage le dit dans la langue de la montagne. */
 export function SpeechPanel() {
   const { speaking, canSpeak } = useAvatarStudio();
-  const { french, setFrench, said, speech, phonetics, playing, play, stop, loop, setLoop, speed, setSpeed, strength, setStrength } = speaking;
+  const { french, setFrench, said, speech, phonetics, playing, play, stop, loop, setLoop, speed, setSpeed, strength, setStrength, voices, voice, setVoice, pitch, setPitch, dry, setDry, preparing } = speaking;
   const current = useSyllable();
   return (
     <div className="studio-panel avatar-panel avatar-speech">
@@ -41,14 +42,36 @@ export function SpeechPanel() {
           <textarea rows={3} value={french} onChange={(event) => setFrench(event.target.value)} />
         </label>
         <div className="studio-row-buttons">
-          <button type="button" className={playing ? 'is-on' : ''} disabled={!canSpeak || speech.words.length === 0} onClick={playing ? stop : play}>
-            {playing ? '■ Arrêter' : '▶ Faire parler'}
+          <button type="button" className={playing ? 'is-on' : ''} disabled={!canSpeak || preparing || speech.words.length === 0} onClick={playing ? stop : play}>
+            {playing ? '■ Arrêter' : preparing ? 'La voix se prépare…' : '▶ Faire parler'}
           </button>
           <label className="avatar-check">
             <input type="checkbox" checked={loop} onChange={(event) => setLoop(event.target.checked)} />
             En boucle
           </label>
         </div>
+        <label>
+          Voix
+          <select value={voice} onChange={(event) => setVoice(event.target.value)}>
+            <option value="">Sans voix</option>
+            {voices.map((name) => (
+              <option key={name} value={name}>
+                {VOICE_LABELS[name] ?? name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {voices.length === 0 && <p>Aucune voix sur ce poste. L’installation est dans documentation/voix.md.</p>}
+        <div className="avatar-slider">
+          <span>Hauteur</span>
+          <LiveInput type="range" value={String(pitch)} min={0.7} max={1.2} label="Hauteur de la voix" onPreview={(next) => setPitch(Number(next))} onCommit={(next) => setPitch(Number(next))} />
+          <span>× {pitch.toFixed(2)}</span>
+          <small>
+            <span>grave</span>
+            <span>aiguë</span>
+          </small>
+        </div>
+        <Slider label={{ name: 'Écho retiré', low: 'aucun', high: 'voix sèche' }} min={0} value={dry} preview={setDry} commit={setDry} />
         <Slider label={{ name: 'Articulation', low: 'voix basse', high: 'voix forte' }} min={0.3} value={strength} preview={setStrength} commit={setStrength} />
         <div className="avatar-slider">
           <span>Vitesse</span>

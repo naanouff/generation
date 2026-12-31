@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AFTER, mouthAt, mouthTrack, speakOver } from '../../src/avatar/mouth';
 import { FACE_CONTROLS, faceWeights } from '../../src/avatar/face';
-import { phoneticsOf, speechOf } from '../../src/language/speech';
+import { phoneticsOf, retimed, speechOf } from '../../src/language/speech';
 import { translate } from '../../src/language/translate';
 
 describe('from the text of the language to its sounds', () => {
@@ -19,6 +19,23 @@ describe('from the text of the language to its sounds', () => {
 
   it('says it twice as fast in half the time', () => {
     expect(speechOf('Karu e kora.', 2).duration).toBeCloseTo(speechOf('Karu e kora.').duration / 2);
+  });
+});
+
+describe('a sentence said by a real voice', () => {
+  const plain = speechOf('Karu, e.');
+  const moments = [[0.2, 0.3], [0.3, 0.5], [0.5, 0.55], [0.55, 0.7], [1.2, 1.4]] as const;
+
+  it('takes the moments of the voice, with its silences', () => {
+    const { sounds, words, duration } = retimed(plain, moments, 1.6);
+    expect(sounds.map(({ letter }) => letter ?? '_').join('')).toBe('karu_e');
+    expect(sounds[4]).toEqual({ letter: null, start: 0.7, end: 1.2 });
+    expect(words[0]!.syllables.map(({ text, start, end }) => [text, start, end])).toEqual([['ka', 0.2, 0.5], ['ru', 0.5, 0.7]]);
+    expect(duration).toBe(1.6);
+  });
+
+  it('refuses a voice that said something else', () => {
+    expect(() => retimed(plain, moments.slice(1), 1.6)).toThrow('4');
   });
 });
 
