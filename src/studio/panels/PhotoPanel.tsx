@@ -1,11 +1,12 @@
 import { ThemedSelect } from '@naanouff/w3dts-editor-ui';
 import { Copy, Eye, Focus, RotateCcw } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { PLACES, SHOT_SIZES, type Place } from '../../cinematic/framing';
 import { LOOK_PRESETS, LOOK_RANGES, lookOf, NEUTRAL_LOOK, presetLook, trimLook, type Look, type LookAmount, type LookTone } from '../../cinematic/look';
 import type { ActorId } from '../../cinematic/sequence';
 import { GUIDES, type Guide } from '../guides';
 import { useStudio } from '../useStudioState';
+import { LiveInput, Section } from './fields';
 
 const LIGHT: readonly [LookAmount, string][] = [
   ['exposure', 'Exposition'],
@@ -40,38 +41,6 @@ const ACTORS: readonly [ActorId, string][] = [
   ['awa', 'Awa'],
   ['tor', 'Tor'],
 ];
-
-/** Un curseur ou une couleur : montré pendant le geste, écrit au relâcher, en une seule étape d’annulation. */
-function LiveInput({ type, value, min, max, label, onPreview, onCommit }: {
-  type: 'range' | 'color';
-  value: string;
-  min?: number;
-  max?: number;
-  label: string;
-  onPreview: (value: string) => void;
-  onCommit: (value: string) => void;
-}) {
-  const input = useRef<HTMLInputElement>(null);
-  const commit = useRef(onCommit);
-  commit.current = onCommit;
-  // L’événement `change` du navigateur attend la fin du geste ; celui de React, non.
-  useEffect(() => {
-    const element = input.current!;
-    const onChange = (): void => commit.current(element.value);
-    element.addEventListener('change', onChange);
-    return () => element.removeEventListener('change', onChange);
-  }, []);
-  return <input ref={input} type={type} value={value} min={min} max={max} step={0.01} aria-label={label} onChange={(event) => onPreview(event.target.value)} />;
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section>
-      <h3>{title}</h3>
-      {children}
-    </section>
-  );
-}
 
 /** Le directeur photo : la lumière, la couleur, la profondeur et le cadre du plan courant. */
 export function PhotoPanel() {

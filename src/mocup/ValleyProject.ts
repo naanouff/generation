@@ -7,7 +7,7 @@ import {
   type ProjectLoadParams,
   type System,
 } from '@naanouff/w3dts-core';
-import { initializeParticleEmitters } from '@naanouff/w3dts-particles';
+import { prepareParticleEmitters } from './blockout/particleEmitters';
 import { clearGroundWear, groundWearText, resetGroundWear, restoreGroundWear } from './blockout/groundWear';
 import { resetValleyPathMask } from './blockout/groundWearGpu';
 import { resetMaterialCache } from './blockout/materials';
@@ -514,12 +514,7 @@ export class ValleyProject extends LitAbstractProject {
   }
 
   public async postLoadGpuInit(params: ProjectLoadParams): Promise<void> {
-    await initializeParticleEmitters(
-      params.world,
-      params.engine.webGPUContext,
-      params.resourceManager,
-      params.logger
-    );
+    await prepareParticleEmitters(params);
     this.ensureDecalSystem(params);
   }
 

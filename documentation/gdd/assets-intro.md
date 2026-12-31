@@ -14,14 +14,14 @@ Ce qui manque pour tourner les dix plans de l’intro. L’inventaire compare le
 
 ## Modèles à créer
 
-Sept modèles sont reçus et posés : `INT-01` et `INT-05` à `INT-09`. Restent les têtes, `INT-02` et `INT-03`, et les tenues usées, `INT-04`. En main, Awa porte encore le panier de cueillette : le panier du tison attend le geste `GES-01`. Prompts et limites de triangles : [prompts-intro.md](prompts-intro.md), et la [commande des deux têtes](bases-gros-plan.md). « Pièces » compte les modèles.
+Neuf modèles sont reçus et posés : `INT-01` et `INT-04` à `INT-09`. Restent les têtes qui jouent, `INT-02` et `INT-03`. En main, Awa porte encore le panier de cueillette : le panier du tison attend le geste `GES-01`. Prompts et limites de triangles : [prompts-intro.md](prompts-intro.md), et la [commande des deux têtes](bases-gros-plan.md). « Pièces » compte les modèles.
 
 | N° | Modèle | Pièces | Plans | Ce qui existe | Priorité |
 | -- | ------ | ------ | ----- | ------------- | -------- |
 | `INT-01` | Panier du tison : petit, garni d’argile, rabat de peau, sans anse | 1 | 2, 3, 4, 5, 7, 8, 9, 10 | Le panier de cueillette : trop grand, anse haute, ni argile ni rabat | Reçu |
 | `INT-02` | Tête d’Awa qui joue | 1 | 2, 3, 5, 8 | Tête du jeu, bouche peinte. Images à faire : [commande](bases-gros-plan.md). Ticket `AVA-1` | P0 |
 | `INT-03` | Tête de Tor qui joue, barbe courte | 1 | 3, 5, 8 | Tête du jeu, sans barbe. Images à faire : [commande](bases-gros-plan.md) | P0 |
-| `INT-04` | Tenues usées : tunique en lambeaux, bottes trouées, une semelle décollée | 2 | 5, 6, 7, 8 | Tenues d’hiver, d’été et de voyage, toutes en bon état | P0 |
+| `INT-04` | Tenues usées : tunique en lambeaux, bottes trouées, une semelle décollée | 2 | 5, 6, 7, 8 | Tenues d’hiver, d’été et de voyage, toutes en bon état | Reçu |
 | `INT-05` | Tuniques déchirées, posées au sol | 2 | 9 | La tenue pliée des réserves : neuve | Reçu |
 | `INT-06` | Fagot lié par une corde de fibres | 1 | 4, 9, 10 | Bûche et bois de chauffage, à l’unité | Reçu |
 | `INT-07` | Intérieur de hutte : perches liées et peaux tendues | 1 | 2 | Un cône uni | Reçu |
@@ -57,7 +57,7 @@ Rien à commander : ils se codent ici.
 | `EFF-01` | Braise : lueur orange, plus ou moins vive, qui éclaire le visage | 2 à 5, 7 à 10 | Flamme et étincelles du feu de camp, trop grandes | P0 |
 | `EFF-02` | Torrent et cascades | 4 | L’eau de la rivière, dans la vallée seulement | P0 |
 | `EFF-03` | Mince filet de fumée | 1, 2 | La fumée du feu de camp, à affiner | P1 |
-| `EFF-04` | Neige qui tombe sur les décors de montagne | 1 | La neige du jeu, dans la vallée seulement | P1 |
+| `EFF-04` | Neige qui tombe sur les décors de montagne | 1 | Fait : la neige tombe sur tous les décors | P1 |
 | `EFF-05` | Sols des décors : neige, plaques qui fondent, terre sèche, herbe | 1, 3 à 6 | Une couleur unie | P1 |
 | `EFF-06` | Buée du souffle | 3 | — | P2 |
 | `EFF-07` | Poussière soulevée par les pas | 6 | — | P2 |
@@ -92,9 +92,9 @@ Le projet n’a aucun son. Rien n’est lu par le jeu ni par le studio.
 
 | Plan | Modèles | Effets | Gestes | Le décor suffit ? |
 | ---- | ------- | ------ | ------ | ----------------- |
-| 1 | `INT-08`, `INT-09` | `EFF-03`, `EFF-04`, `EFF-05` | — | Non : ni falaises, ni ruines, ni sapins |
+| 1 | `INT-08`, `INT-09` | `EFF-03`, `EFF-04`, `EFF-05` | — | Presque : la fumée manque |
 | 2 | `INT-01`, `INT-02`, `INT-07` | `EFF-01`, `EFF-03` | `GES-01`, `GES-02` | Non : un cône uni |
-| 3 | `INT-01`, `INT-02`, `INT-03` | `EFF-01`, `EFF-05`, `EFF-06` | `GES-01`, `GES-08` | Presque : mettre des sapins |
+| 3 | `INT-01`, `INT-02`, `INT-03` | `EFF-01`, `EFF-05`, `EFF-06` | `GES-01`, `GES-08` | Presque : le panier à deux mains manque |
 | 4 | `INT-01`, `INT-06`, `INT-09` | `EFF-01`, `EFF-02`, `EFF-05` | `GES-01`, `GES-05`, `GES-07` | Non : pas d’eau |
 | 5 | `INT-01` à `INT-04` | `EFF-01`, `EFF-05` | `GES-01`, `GES-03`, `GES-04` | Oui, le sol à part |
 | 6 | `INT-04` | `EFF-05`, `EFF-07` | — | Presque : herbes sèches au premier plan |

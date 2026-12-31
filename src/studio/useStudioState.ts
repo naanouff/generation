@@ -7,6 +7,7 @@ import {
   setFocus,
   setShotLook,
   shareLook,
+  setShotAmbiance,
   upsertActorKey,
   upsertCameraKey,
 } from '../cinematic/edit';
@@ -15,7 +16,7 @@ import { focusOnPoint, type Place, type ShotSize } from '../cinematic/framing';
 import { createHistory, markSaved, pushHistory, redoHistory, undoHistory, type History } from '../cinematic/history';
 import type { Look } from '../cinematic/look';
 import { MODEL_CATALOG, modelLabel, type CatalogModel } from '../cinematic/modelCatalog';
-import type { ActorId, Sequence, SetProp, Vec3 } from '../cinematic/sequence';
+import type { ActorId, Ambiance, Sequence, SetProp, Vec3 } from '../cinematic/sequence';
 import { setProps } from '../cinematic/sets';
 import type { CameraMode, CinematicProject } from '../cinematic/stage/CinematicProject';
 import type { Guide } from './guides';
@@ -215,6 +216,19 @@ export function useStudioState(project: CinematicProject | null) {
     },
     [shotIndex, edit]
   );
+  const previewAmbiance = useCallback(
+    (ambiance: Partial<Ambiance>) => {
+      if (sequence) setDraft(setShotAmbiance(sequence, shotIndex, ambiance));
+    },
+    [sequence, shotIndex]
+  );
+  const commitAmbiance = useCallback(
+    (ambiance: Partial<Ambiance>) => {
+      edit((current) => setShotAmbiance(current, shotIndex, ambiance));
+      setDraft(null);
+    },
+    [shotIndex, edit]
+  );
   const shareShotLook = useCallback(() => {
     if (!frame) return;
     edit((current) => shareLook(current, frame.shot.look ?? {}));
@@ -331,6 +345,8 @@ export function useStudioState(project: CinematicProject | null) {
     previewLook,
     commitLook,
     shareShotLook,
+    previewAmbiance,
+    commitAmbiance,
     focusAt,
     frameActor,
     duplicateProp,

@@ -3088,11 +3088,26 @@ L’auteur a livré sept modèles : panier du tison, fagot, deux tuniques au sol
 
 Trois défauts de tournage sont corrigés au passage : la caméra du plan 2 démarrait hors de la hutte, celles des plans 8, 9 et 10 étaient sous le sol, et Awa était prise dans le rocher au plan 5. Un test garde maintenant les caméras au-dessus du sol. Il manque encore la hache au plan 9, qui doit être couchée : le studio ne sait que tourner un modèle sur lui-même.
 
+## 2026-12-31 — Awa et Tor en tenue usée
+
+L’auteur a livré Awa et Tor habillés, en un seul bloc et sans squelette : 8 766 et 8 236 triangles, sous la limite de 10 000. Ils sont posés sur les os du jeu et jouent toute l’intro, à la place des corps en sous-vêtements. Tête et mains sont gardées, car elles ressemblent à l’illustration. Leurs visages ne bougent pas encore. Le jeu ne charge pas ces modèles.
+
+Les plans 2 à 4, dans la neige, montrent aussi la tenue usée : la tenue d’hiver par plan reste à faire.
+
 ## 2026-12-31 — Morphologie et tenue dans le studio d’avatar
 
 L’auteur propose de s’inspirer de son éditeur d’avatar w3dts, encore inachevé, pour les corps et les vêtements. Trois idées sont reprises maintenant : des formes nommées de −1 à 1, des vêtements qui suivent la morphologie, et des tenues proposées selon le corps. Le studio règle quatre formes du corps à tous les âges, quatre formes du visage pour les adultes, et la tenue de chacun. Rien n’est repris de ses modèles, qui viennent d’Adobe Fuse.
 
 Deux idées attendent les nouvelles bases et sont ajoutées à leur commande : un emplacement par sorte de pièce, et un masque peint pour la peau cachée. Les bases devront donc partager le même dépliage. Le jeu et les cut scenes ne lisent pas encore ces réglages : [avatar.md](avatar.md#morphologie-et-tenue).
+
+## 2026-12-31 — Heure et météo dans le studio
+
+L’auteur demande des sapins à la place des feuillus au plan 1, des ombres de falaise correctes, et un panneau pour l’heure et la météo, avec des tempêtes.
+
+- **Sapins.** Le camp de la montagne n’a plus que des sapins. Le plan 3 partage ce décor.
+- **Ombres.** Le dos ouvert des falaises laissait passer le soleil : il est fermé. Dans les cut scenes, les ombres vont à 220 m au lieu de 104. Le jeu ne change pas.
+- **Panneau « Heure et météo ».** Heure, météo et saison quittent l’inspecteur. Deux météos s’ajoutent : tempête de pluie et tempête de neige.
+- **Deux défauts corrigés.** La pluie et la neige ne tombaient que dans la vallée, donc jamais aux plans 1 à 6. Le temps glissait en 7 s après une coupe et la brume avait un changement de retard ; tout est posé dès la première image.
 
 ## État après ces échanges
 

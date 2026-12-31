@@ -1,6 +1,6 @@
 # Prompts de l’intro à coller
 
-**Statut :** onze images retenues, sept modèles reçus et posés dans l’intro, les deux tenues attendent ; têtes d’Awa et de Tor commandées à part  
+**Statut :** onze images retenues, les neuf modèles reçus et posés dans l’intro ; têtes d’Awa et de Tor commandées à part  
 **Date :** 31 déc. 2026  
 **Inventaire :** [assets-intro.md](assets-intro.md)  
 **Passage en 3D :** [modeles-3d-neolithique.md](modeles-3d-neolithique.md#réglages)
@@ -20,22 +20,22 @@ Une cinématique montre les objets de près : les limites montent donc par rappo
 | Ordre | N° | Pièce | Image | Fichier 3D, triangles reçus | Triangles au plus | Taille réelle | Vu de |
 | ----- | -- | ----- | ----- | ---------- | ----------------- | ------------- | ----- |
 | 1 | `INT-01` | Panier du tison | [`ref-panier-tison`](references-assets/ref-panier-tison.jpg) | [`r8-o15`](../mocup/models/r8-o15-panier-tison.glb), 5 975 | 6 000 | 0,28 m de large | Très près, plans 2 et 9 |
-| 2 | `INT-04` | Tenue usée d’Awa | [`ref-tenue-usee-femme`](references-assets/ref-tenue-usee-femme.jpg), et [son dos](references-assets/ref-tenue-usee-femme-dos.jpg) | `Tenue-usee-femme.glb` | 10 000 | Sur le corps | Très près aux bottes, plan 6 |
-| 3 | `INT-04` | Tenue usée de Tor | [`ref-tenue-usee-homme`](references-assets/ref-tenue-usee-homme.jpg), et [son dos](references-assets/ref-tenue-usee-homme-dos.jpg) | `Tenue-usee-homme.glb` | 10 000 | Sur le corps | Très près aux bottes, plan 6 |
+| 2 | `INT-04` | Tenue usée d’Awa | [`ref-tenue-usee-femme`](references-assets/ref-tenue-usee-femme.jpg), et [son dos](references-assets/ref-tenue-usee-femme-dos.jpg) | [`tenue-usee-f-adulte`](../mocup/models/tenue-usee-f-adulte.glb), 8 766 | 10 000 | Sur le corps | Très près aux bottes, plan 6 |
+| 3 | `INT-04` | Tenue usée de Tor | [`ref-tenue-usee-homme`](references-assets/ref-tenue-usee-homme.jpg), et [son dos](references-assets/ref-tenue-usee-homme-dos.jpg) | [`tenue-usee-h-adulte`](../mocup/models/tenue-usee-h-adulte.glb), 8 236 | 10 000 | Sur le corps | Très près aux bottes, plan 6 |
 | 4 | `INT-05` | Tunique d’Awa au sol | [`ref-tunique-sol-femme`](references-assets/ref-tunique-sol-femme.jpg) | [`r8-o17`](../mocup/models/r8-o17-tunique-sol-femme.glb), 3 994 | 4 000 | 0,70 m | Près, plan 9 |
 | 5 | `INT-05` | Tunique de Tor au sol | [`ref-tunique-sol-homme`](references-assets/ref-tunique-sol-homme.jpg) | [`r8-o18`](../mocup/models/r8-o18-tunique-sol-homme.glb), 3 994 | 4 000 | 0,80 m | Près, plan 9 |
 | 6 | `INT-06` | Fagot | [`ref-fagot`](references-assets/ref-fagot.jpg) | [`r8-o16`](../mocup/models/r8-o16-fagot.glb), 3 965 | 4 000 | 0,60 m de long | Près, plan 9 |
 | 7 | `INT-07` | Intérieur de hutte | [`ref-interieur-hutte`](references-assets/ref-interieur-hutte.jpg) | [`r8-h6`](../mocup/models/r8-h6-interieur-hutte.glb), 8 990 | 10 000 | 5,50 m de large, 4,80 m de haut | Fond du plan 2 |
 | 8 | `INT-08` | Hutte effondrée | [`ref-hutte-effondree`](references-assets/ref-hutte-effondree.jpg) | [`r8-h5`](../mocup/models/r8-h5-hutte-effondree.glb), 2 881 | 3 000 | 4 m de large, 2,60 m de haut | Loin, posée trois ou quatre fois |
-| 9 | `INT-09` | Paroi de falaise | [`ref-falaise`](references-assets/ref-falaise.jpg) | [`r8-r3`](../mocup/models/r8-r3-falaise.glb), 2 993 | 3 000 | 23 à 33 m de large, 15 à 21 m de haut | Loin, posée dix à vingt fois |
+| 9 | `INT-09` | Paroi de falaise | [`ref-falaise`](references-assets/ref-falaise.jpg) | [`r8-r3`](../mocup/models/r8-r3-falaise.glb), 3 125 | 3 000 | 23 à 33 m de large, 15 à 21 m de haut | Loin, posée dix à vingt fois |
 
 Pour comparer, en jeu : le panier de cueillette fait 2 578 triangles, une tenue d’été 4 775, une hutte de 993 à 3 720, le gros bloc 508. Ces limites sont une proposition, à corriger après le panier.
 
 **Têtes et corps, `INT-02` et `INT-03`.** Rien ici : leurs images, leurs prompts et leurs limites sont dans les [bases détaillées d’Awa et de Tor](bases-gros-plan.md).
 
-**Modèles reçus, 31 déc. 2026.** Les sept respectent leur limite. Une seule retouche : la tunique de Tor, gonflée comme sur un corps, est aplatie par `scripts/prepare-author-models.py`. L’arrière de la falaise est ouvert : ne pas le montrer.
+**Modèles reçus, 31 déc. 2026.** Six respectent leur limite. La falaise livrée la respectait aussi (2 993) ; son dos, ouvert, laissait passer le soleil et trouait les ombres. `scripts/prepare-author-models.py` le ferme : 3 125 triangles pour 3 000. Autre retouche : la tunique de Tor, gonflée comme sur un corps, est aplatie par `scripts/prepare-author-models.py`. Le dos de la falaise reste uni : ne pas le montrer de près.
 
-**Les tenues : l’image maintenant, la 3D plus tard.** Attendre le corps détaillé, pour les ajuster dessus une seule fois.
+**Les tenues sont reçues, 31 déc. 2026.** Elles arrivent d’un seul bloc, tête et mains comprises, sans squelette. Elles sont gardées entières : Awa et Tor ressemblent ainsi à leur illustration. `scripts/rig-author-character.py` les pose sur le squelette du jeu. Leurs visages ne bougent pas : les têtes qui jouent les remplaceront.
 
 ## Objets
 

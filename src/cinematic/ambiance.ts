@@ -10,6 +10,12 @@ const GAME_SEASON: Record<Season, GameSeason> = {
   winter: 'winter',
 };
 
+/** Une heure décimale, écrite comme sur une horloge : 17.5 donne « 17 h 30 ». */
+export function clockLabel(hour: number): string {
+  const minutes = Math.round(hour * 60);
+  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`;
+}
+
 /** Un jour au milieu de la saison, la deuxième année : la première n’a pas de printemps. */
 export function dayInSeason(season: Season): number {
   return seasonStart(2, GAME_SEASON[season])! + Math.floor(BALANCE.seasonDays / 2);

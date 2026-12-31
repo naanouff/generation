@@ -3,10 +3,12 @@ import {
   type PrimitiveFactory,
   SceneNode,
   TransformComponent,
+  type ProjectLoadParams,
   type Scene,
   type World,
 } from '@naanouff/w3dts-core';
 import {
+  initializeParticleEmitters,
   ParticleEmitterComponent,
   type ParticleGraph,
   type ParticleGraphLink,
@@ -60,6 +62,16 @@ export function spawnParticleEmitter(
   emitter.castShadow = false;
   world.addComponent(sceneNode.entityId, emitter);
   return { emitter, node: sceneNode };
+}
+
+let preparing: Promise<void> = Promise.resolve();
+
+/** Prépare sur le GPU les émetteurs qui ne le sont pas encore. Un appel attend le précédent : deux à la fois doubleraient un émetteur. */
+export function prepareParticleEmitters(params: ProjectLoadParams): Promise<void> {
+  const prepare = (): Promise<void> =>
+    initializeParticleEmitters(params.world, params.engine.webGPUContext, params.resourceManager, params.logger);
+  preparing = preparing.then(prepare, prepare);
+  return preparing;
 }
 
 function flowLinks(nodes: ParticleGraphNode[]): ParticleGraphLink[] {

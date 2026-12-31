@@ -1,0 +1,31 @@
+import { GltfAnimationPlayerComponent, SceneNode, type ResourceManager, type Scene, type World } from '@naanouff/w3dts-core';
+import { InhabitantOutfitComponent, wearOutfit } from '../../mocup/blockout/inhabitantOutfit';
+import { loadSkinnedModel, skinnedMesh, spawnWornModel } from '../../mocup/blockout/skinnedModel';
+import type { ActorId } from '../sequence';
+
+/** Les personnages de l’intro dans leur tenue usée, tête et mains comprises, sur les os du jeu. */
+export const COSTUMES: Readonly<Record<ActorId, string>> = { awa: 'tenue-usee-f-adulte', tor: 'tenue-usee-h-adulte' };
+
+type Target = { scene: Scene; world: World; resourceManager: ResourceManager; device: GPUDevice };
+
+/** Montre le costume à la place du corps posé, et garde ses gestes et ses objets. */
+export async function wearCostume(target: Target, entity: number, id: ActorId): Promise<void> {
+  const { world, resourceManager, device } = target;
+  const file = COSTUMES[id];
+  const model = await loadSkinnedModel(resourceManager, device, { id: file, url: `/models/${file}.glb` });
+  const outfit = world.getComponent(entity, InhabitantOutfitComponent);
+  const player = world.getComponent(entity, GltfAnimationPlayerComponent);
+  if (!outfit || !player) throw new Error(`Le corps de ${id} ne peut pas porter de costume.`);
+  const held = (of: number): SceneNode => new SceneNode(undefined, world, undefined, undefined, undefined, of);
+  const cloth = spawnWornModel(target, `${id}-costume`, model, {
+    root: held(entity),
+    meshNode: held(outfit.body),
+    nodes: model.parsed.nodes.map((_, index) => held(player.nodeEntityByGltfIndex.get(index)!)),
+    player,
+  });
+  // Le costume a sa propre tête : rien du corps ne reste visible dessous.
+  const hidden = skinnedMesh(resourceManager, `${id}-cache`, { ...model.parsed, indices: new Uint32Array(3) });
+  const look = { cloth: cloth.entityId, body: hidden, silhouette: model.mesh };
+  world.addComponent(entity, new InhabitantOutfitComponent(outfit.body, { ...outfit.looks, everyday: look }));
+  wearOutfit(world, entity, 'everyday');
+}

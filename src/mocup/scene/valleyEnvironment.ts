@@ -217,7 +217,7 @@ export function applyValleySkyHour(env: ValleyEnvironment, hour: number): void {
 
 export function applyValleyWeather(env: ValleyEnvironment): void {
   const look = env.weather.shown;
-  env.weatherPrecip?.setAmounts(look.rain, look.snowfall);
+  env.weatherPrecip?.setAmounts(look.rain, look.snowfall, look.gale);
   env.rainPuddles?.setWeather(look.precip);
   if (env.resourceManager) {
     setValleyWeather(env.resourceManager, look.wetness);

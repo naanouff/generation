@@ -15,6 +15,7 @@ import { spawnRiverLilies } from '../blockout/riverLilies';
 import { spawnRiverStones } from '../blockout/riverStones';
 import { buildValley } from '../blockout/valley';
 import type { ValleyHeightfield } from '../blockout/valleyHeight';
+import { prepareParticleEmitters } from '../blockout/particleEmitters';
 import { spawnWeatherPrecip, type WeatherPrecipHandle } from '../blockout/weatherPrecip';
 import { spawnSelectionOutlines, type SelectionOutlineHandle } from './selectionOutline';
 import { spawnResourceNodes, type ResourceNodeSceneHandle } from './resourceNodeScene';
@@ -121,7 +122,8 @@ export async function buildValleyWorld(
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
-    field
+    field,
+    () => void prepareParticleEmitters(params)
   );
   const rainPuddles = spawnRainPuddles(params.scene, params.world, params.resourceManager, field);
   const stockPiles = await spawnStockPiles(

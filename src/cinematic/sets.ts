@@ -132,7 +132,7 @@ export const CINEMATIC_SETS: Readonly<Record<string, CinematicSet>> = {
       height: mountainHeight,
       props: dressed([
         ...HUTS,
-        ...scatter(11, 70, 'winterTree', 75, [5, 9], (x, z) => Math.abs(x) > 16 || z < -30),
+        ...scatter(11, 70, 'fir', 75, [6, 11], (x, z) => Math.abs(x) > 16 || z < -30),
         ...scatter(12, 18, 'boulder', 60, [0.8, 2.2], (x, z) => Math.hypot(x, z) > 12),
         ...cliffs([
           [-22, -44, 0.2, 17],

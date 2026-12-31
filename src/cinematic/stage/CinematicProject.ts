@@ -3,6 +3,7 @@ import { GizmoOverlayPass } from '@naanouff/w3dts-editor';
 import { vec4 } from 'gl-matrix';
 import { VALLEY_WORLD_SIZE } from '../../mocup/blockout/valleyGraph';
 import { sampleValleyHeight } from '../../mocup/blockout/valleyHeight';
+import { applyValleyWeather, settleValleyWeather, syncOptionalPasses } from '../../mocup/scene/valleyEnvironment';
 import { cameraViewProjection, cameraWorldRay, projectWorldToScreen, raycastGroundHeight, type ScreenPoint } from '../../mocup/scene/valleyPick';
 import { ValleyProject } from '../../mocup/ValleyProject';
 import { openColony } from '../../game/step';
@@ -12,10 +13,11 @@ import { focusOnPoint, frameSubject, type Place, type ShotSize, type Subject } f
 import { lookOf, NEUTRAL_LOOK } from '../look';
 import { movedBy, type PropPatch } from '../compose';
 import { boxEdges, hitBox, pickBox } from '../pickBox';
-import { ACTOR_IDS, type ActorId, type Ambiance, type Sequence, type SetProp, type Vec3 } from '../sequence';
+import { ACTOR_IDS, type ActorId, type Sequence, type SetProp, type Shot, type Vec3 } from '../sequence';
 import { cinematicSet, setGroundAt, type CinematicSet } from '../sets';
 import { loadStageCharacters } from '../../avatar/stage/stageCharacters';
 import { ACTOR_BODIES, createCastActor, driveStageActor, type StageActor } from './actors';
+import { wearCostume } from './costumes';
 import { buildIslands } from './islandScene';
 import { MoveGizmo, type GizmoListener } from './moveGizmo';
 import { addPicturePasses, applyPicture, type Picture } from './picture';
@@ -45,6 +47,10 @@ const OUTLINE_COLOR = vec4.fromValues(0.35, 0.8, 1, 1);
 const ADULT_HEIGHT = 1.9;
 /** À quelle distance de son axe un clic touche encore un acteur, en mètres. */
 const ACTOR_REACH = 0.25;
+/** Quatre tranches d’ombres, jusqu’à 220 m : les falaises d’un décor sont plus loin que tout ce que montre le jeu. */
+const STAGE_CSM = { csmCascadeCount: 4, csmCascadeSplits: [22, 60, 120, 220] };
+/** Sous un toit, rien ne tombe : la pluie et la neige attendent loin sous le sol. */
+const OUT_OF_SIGHT = -1000;
 const HOVER_COLOR = vec4.fromValues(1, 0.65, 0.2, 1);
 
 function reachOf(set: CinematicSet): number {
@@ -65,6 +71,7 @@ export class CinematicProject extends ValleyProject {
     await super.initializeScene(params);
     this.stageEngine = params.engine as Engine;
     this.setCameraGuided(false);
+    Object.assign(this.stageEngine.renderer, STAGE_CSM);
     freeStudioCamera(this.stageEngine);
     const scene = this.scene!;
     const context = {
@@ -80,6 +87,7 @@ export class CinematicProject extends ValleyProject {
     const spawn = await loadStageCharacters(scene, context.resourceManager, context.device, Object.values(ACTOR_BODIES));
     for (const id of ACTOR_IDS) {
       const entity = spawn(ACTOR_BODIES[id], { x: 0, z: 0, yaw: 0 });
+      await wearCostume(context, entity, id);
       this.actors.set(id, createCastActor(scene.world, entity, id));
     }
   }
@@ -126,7 +134,7 @@ export class CinematicProject extends ValleyProject {
 
   public showFrame(frame: SequenceFrame, options: FrameOptions): void {
     if (!this.stageEngine || !this.scene) return;
-    this.applyAmbiance(frame.shot.ambiance);
+    this.applyAmbiance(frame.shot);
     if (options.mode === 'shot' && frame.camera) applyShotCamera(this.stageEngine, frame.camera);
     void this.props?.sync(options.sets, frame.shot.id, options.hidden);
     if (options.outlined) this.outline(frame.shot.set, options.outlined, OUTLINE_COLOR);
@@ -289,13 +297,22 @@ export class CinematicProject extends ValleyProject {
   }
 
   /** Le ciel, la météo et la saison ne changent qu’à l’entrée d’un plan qui en demande d’autres. */
-  private applyAmbiance(ambiance: Ambiance): void {
-    const key = `${ambiance.hour}|${ambiance.weather}|${ambiance.season}`;
+  private applyAmbiance({ ambiance, set: setName }: Shot): void {
+    const key = `${ambiance.hour}|${ambiance.weather}|${ambiance.season}|${setName}`;
     if (key === this.ambianceKey) return;
     this.ambianceKey = key;
     this.followColony(ambianceColony(this.baseColony, ambiance));
     this.setWeather(ambiance.weather);
+    // Un plan coupe : son temps est là dès la première image, sans fondu.
+    settleValleyWeather(this.env);
     this.setSkyHour(ambiance.hour);
     this.setCyclePaused(true);
+    applyValleyWeather(this.env);
+    syncOptionalPasses(this.env, false);
+    // La pluie et la neige tombent là où la scène se joue, même si la colonie du studio est en pause.
+    const set = cinematicSet(setName);
+    const { x, z } = set?.origin ?? { x: 0, z: 0 };
+    this.env.weatherPrecip?.moveTo({ x, y: set?.sheltered ? OUT_OF_SIGHT : this.groundOf(setName)(x, z), z });
+    this.env.weatherPrecip?.setPaused(false);
   }
 }

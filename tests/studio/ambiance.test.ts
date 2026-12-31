@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seasonForDay } from '../../src/game/clock';
-import { ambianceColony, dayInSeason } from '../../src/cinematic/ambiance';
+import { ambianceColony, clockLabel, dayInSeason } from '../../src/cinematic/ambiance';
 import { openColony } from '../../src/game/step';
 
 describe('shot ambiance', () => {
@@ -13,6 +13,15 @@ describe('shot ambiance', () => {
     expect(seasonForDay(dayInSeason(season))).toBe(gameSeason);
     expect(seasonForDay(dayInSeason(season) - 2)).toBe(gameSeason);
     expect(seasonForDay(dayInSeason(season) + 2)).toBe(gameSeason);
+  });
+
+  it.each([
+    [0, '0 h 00'],
+    [9, '9 h 00'],
+    [17.5, '17 h 30'],
+    [23.75, '23 h 45'],
+  ])('reads %s on the clock as %s', (hour, label) => {
+    expect(clockLabel(hour)).toBe(label);
   });
 
   it('shows an empty, still valley at the shot hour and season', () => {

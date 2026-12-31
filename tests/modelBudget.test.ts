@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { campModelUrls } from '../src/mocup/blockout/modelPrefetch';
 import { parseHutGlb } from '../src/mocup/blockout/hutGlb';
 import { parseSkinnedGlb } from '../src/mocup/blockout/skinnedGlb';
 
@@ -117,7 +118,10 @@ const TIER_512 = [
   'r8-s21-couche-chien.glb',
 ] as const;
 
-const RUNTIME_MODELS = [...TIER_1024, ...TIER_512];
+/** Réservés aux cut scenes, qui les filment de très près. Le jeu ne les charge jamais. */
+const CLOSE_UP_2048 = ['tenue-usee-f-adulte.glb', 'tenue-usee-h-adulte.glb'] as const;
+
+const RUNTIME_MODELS = [...CLOSE_UP_2048, ...TIER_1024, ...TIER_512];
 const SKINNED_MODELS = RUNTIME_MODELS.filter((name) => name.startsWith('corps-'));
 const ADULT_MALE = 'corps-h-adulte.glb';
 
@@ -137,6 +141,12 @@ describe('runtime model budget', () => {
   });
 
   it('keeps each runtime texture within its tier, as WebP', () => {
+    for (const name of CLOSE_UP_2048) {
+      const texture = readAlbedo(join(RUNTIME_DIR, name));
+      expect(texture.mimeType, name).toBe('image/webp');
+      expect(Math.max(texture.width, texture.height), name).toBeLessThanOrEqual(2048);
+      expect(campModelUrls(), name).not.toContain(`/models/${name}`);
+    }
     for (const name of TIER_1024) {
       const texture = readAlbedo(join(RUNTIME_DIR, name));
       expect(texture.mimeType, name).toBe('image/webp');

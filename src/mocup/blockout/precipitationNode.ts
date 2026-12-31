@@ -21,6 +21,10 @@ export type PrecipitationFall = {
   length: number;
   /** Taille maximale à l’écran, en pixels : plus près de la caméra, la goutte s’efface. */
   closest: number;
+  /** Penché par le vent, en part de la largeur : 0, bien droit. */
+  slant: number;
+  /** Part de la largeur que la trace occupe : 1, toute. */
+  slim: number;
   opacity: number;
 };
 
@@ -58,7 +62,7 @@ export function registerPrecipitationNode(): void {
       * scaling(vec3<f32>(${value('width')} * grown + 0.0001, ${value('length')} * grown + 0.0001, 1.0));
     output_data[${i}].modelMatrix = modelMatrix;
     output_data[${i}].normalMatrix = transpose(matrix_inverse(modelMatrix));
-    output_data[${i}].color = vec4<f32>(${value('closest')}, 0.0, 0.0, ${value('opacity')});
+    output_data[${i}].color = vec4<f32>(${value('closest')}, ${value('slant')}, ${value('slim')}, ${value('opacity')});
   }`;
     },
   });

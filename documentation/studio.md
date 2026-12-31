@@ -58,6 +58,16 @@ Le panneau est un onglet à côté de l’inspecteur. Il règle l’image du pla
 
 En vue libre, on ne voit que la lumière, la couleur et le halo : le flou, les bandes et le reste gêneraient le travail. Un cadre vert y montre le plan net de la caméra.
 
+## Régler l’heure et la météo : « Heure et météo »
+
+Le panneau est un onglet à côté du directeur photo. Il règle le plan courant, et la coupe reste franche.
+
+- **Heure** : un curseur, vu en direct, et six repères, de l’aube à la nuit. Elle donne le soleil, les ombres et le ciel.
+- **Météo** : clair, brume, pluie, tempête de pluie, neige, tempête de neige. Dans une tempête, le vent couche la pluie ou les flocons, le ciel est plus sombre et la brume plus épaisse.
+- **Saison** : printemps, été, automne, hiver.
+
+La pluie et la neige tombent dans tous les décors, sauf à l’intérieur de la hutte. Les deux tempêtes n’existent que dans le studio : le jeu ne les tire pas.
+
 ## Ce qui est figé
 
 - **Local, hors du jeu publié.** Le studio vit dans une seconde page, `studio.html`, ouverte par `pnpm studio`. Cette page n’est pas une entrée de `vite build`, et le jeu n’importe jamais `src/studio/`.
@@ -154,11 +164,11 @@ Un registre de données, `src/cinematic/sets.ts`, relie le nom du décor à son 
 | `path` : le chemin | 6 |
 | `combe` : la vallée existante | 7 à 10 |
 
-Les décors sont faits de primitives et de modèles existants. L’heure du ciel, la météo et la saison changent à chaque coupe. Les précipitations restent celles de la vallée : les îlots n’ont pas de flocons. Les assets finaux viendront à l’étape 5.
+Les décors sont faits de primitives et de modèles existants. L’heure du ciel, la météo et la saison changent à chaque coupe. Les précipitations suivent le décor du plan. Les assets finaux viendront à l’étape 5.
 
 ## Limites
 
-Le détail est dans le [bilan du sprint](sprint-studio.md#bilan-du-2026-12-30). En bref : pas de trident sur les clés de caméra et d’acteur, pas de neige sur les îlots, le torrent n’a pas d’eau. L’image d’un plan ne varie pas pendant le plan. Viser un modèle touche sa boîte, pas sa forme exacte.
+Le détail est dans le [bilan du sprint](sprint-studio.md#bilan-du-2026-12-30). En bref : pas de trident sur les clés de caméra et d’acteur, les gouttes n’éclaboussent le sol que dans la Combe, le torrent n’a pas d’eau. L’image d’un plan ne varie pas pendant le plan. Viser un modèle touche sa boîte, pas sa forme exacte.
 
 ### 7. Documentation
 

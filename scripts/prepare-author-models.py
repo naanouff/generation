@@ -570,6 +570,25 @@ def close_trap(attributes, indices):
     return join([(attributes, triangles[~torn]), (twins, triangles[whole][:, ::-1])])
 
 
+def close_back(attributes, indices, middle=(0.0, 0.25, -0.182)):
+    """La falaise arrive ouverte derrière : le soleil la traverserait. Un éventail ferme son bord."""
+    triangles = indices.reshape(-1, 3)
+    _, spots = np.unique(attributes['POSITION'].round(4), axis=0, return_inverse=True)
+    corners = [(triangle[k], triangle[(k + 1) % 3]) for triangle in triangles for k in range(3)]
+    spots = spots.reshape(-1)
+    held = {(spots[a], spots[b]) for a, b in corners}
+    rim = [(b, a) for a, b in corners if spots[a] != spots[b] and (spots[b], spots[a]) not in held]
+    points = np.array([(attributes['POSITION'][a], attributes['POSITION'][b], middle) for a, b in rim])
+    normals = np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0])
+    normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-9)
+    # Une seule teinte, prise sur le plus grand pan de roche : ce dos ne se filme pas de près.
+    sides = attributes['POSITION'][triangles]
+    widest = np.linalg.norm(np.cross(sides[:, 1] - sides[:, 0], sides[:, 2] - sides[:, 0]), axis=1).argmax()
+    back = {'POSITION': points.reshape(-1, 3), 'NORMAL': np.repeat(normals, 3, axis=0),
+            'TEXCOORD_0': np.tile(attributes['TEXCOORD_0'][triangles[widest]].mean(axis=0), (len(rim) * 3, 1))}
+    return join([(attributes, triangles), (back, np.arange(len(rim) * 3).reshape(-1, 3))])
+
+
 def bury_roots(attributes, indices, soil=-0.44):
     """Les racines, étalées sous la tige, resteraient posées sur l’herbe."""
     triangles = indices.reshape(-1, 3)
@@ -641,6 +660,8 @@ def lighten(path, size):
             received, faces = stand(received, faces, length=0.2, upright=True)
         elif path.name == 'Pousse.glb':
             received, faces = bury_roots(received, faces)
+        elif path.name == 'Falaise.glb':
+            received, faces = close_back(received, faces)
         elif path.name == 'Tunique-sol-homme.glb':
             received = received | {'POSITION': received['POSITION'] * np.array([1, LAID_TUNIC, 1], '<f4')}
         elif path.name == 'Cadre-de-sechage-vide.glb':

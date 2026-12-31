@@ -3,9 +3,8 @@ import { Copy, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { modelLabel } from '../../cinematic/modelCatalog';
 import { keyIndexAfter, setShotDuration, updateActorKey, updateCameraKey, updateShot } from '../../cinematic/edit';
-import { CARRIES, EASES, SEASONS, type ActorKey, type CameraKey, type SetProp, type Shot, type Vec3 } from '../../cinematic/sequence';
+import { CARRIES, EASES, type ActorKey, type CameraKey, type SetProp, type Shot, type Vec3 } from '../../cinematic/sequence';
 import { CINEMATIC_SETS } from '../../cinematic/sets';
-import { WEATHER_MODES } from '../../mocup/weather';
 import { useStudio, type StudioState } from '../useStudioState';
 
 const SET_OPTIONS = Object.values(CINEMATIC_SETS).map((set) => ({ value: set.name, label: set.label }));
@@ -50,20 +49,12 @@ function VectorField({ label, value, onCommit }: { label: string; value: Vec3; o
 
 function ShotSection({ studio, shot, shotIndex }: { studio: StudioState; shot: Shot; shotIndex: number }) {
   const patch = (change: Partial<Omit<Shot, 'duration'>>): void => studio.edit((current) => updateShot(current, shotIndex, change));
-  const ambiance = (change: Partial<Shot['ambiance']>): void => patch({ ambiance: { ...shot.ambiance, ...change } });
   return (
     <section>
       <h3>Plan {shot.id}</h3>
       <NumberField label="Durée (s)" value={shot.duration} min={0.1} onCommit={(duration) => studio.edit((current) => setShotDuration(current, shotIndex, duration))} />
       <Field label="Décor">
         <ThemedSelect value={shot.set} options={SET_OPTIONS} onChange={(set) => patch({ set })} />
-      </Field>
-      <NumberField label="Heure" value={shot.ambiance.hour} step={0.25} min={0} max={24} onCommit={(hour) => ambiance({ hour })} />
-      <Field label="Météo">
-        <ThemedSelect value={shot.ambiance.weather} options={WEATHER_MODES} onChange={(weather) => ambiance({ weather: weather as Shot['ambiance']['weather'] })} />
-      </Field>
-      <Field label="Saison">
-        <ThemedSelect value={shot.ambiance.season} options={SEASONS} onChange={(season) => ambiance({ season: season as Shot['ambiance']['season'] })} />
       </Field>
       <Field label="Note">
         <textarea

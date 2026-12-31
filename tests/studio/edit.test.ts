@@ -4,6 +4,7 @@ import {
   keyIndexAfter,
   removeActorKey,
   removeCameraKey,
+  setShotAmbiance,
   setShotDuration,
   updateCameraKey,
   upsertActorKey,
@@ -68,6 +69,13 @@ describe('edit sequence', () => {
       carry: 'none',
       ease: 'linear',
     });
+  });
+
+  it('changes only the weather of one shot, keeping its hour and season', () => {
+    const before = sequenceFixture();
+    const next = setShotAmbiance(before, 0, { weather: 'snowstorm' });
+    expect(next.shots[0]!.ambiance).toEqual({ ...before.shots[0]!.ambiance, weather: 'snowstorm' });
+    expect(next.shots[1]).toBe(before.shots[1]);
   });
 
   it('pulls keys back inside a shortened shot', () => {
