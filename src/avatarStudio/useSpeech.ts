@@ -2,32 +2,29 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AFTER, mouthAt, mouthTrack, type Mouth } from '../avatar/mouth';
 import { phoneticsOf, retimed, speechOf, type Speech } from '../language/speech';
 import { translate } from '../language/translate';
+import { voiceOf, type VoiceSettings } from './castVoices';
 import { askVoice, decodeVoice, loadVoices, openSound } from './voiceClient';
 
 /** Une première phrase à essayer : celle que dit Tor au plan 8 de l’intro. */
 const FIRST = 'Il y a de l’eau, du bois et de la pierre. On s’arrête ici.';
 /** Le silence entre deux tours, en boucle. */
 const BREATH = 0.6;
-/** La voix de Tor, réglée par l’auteur à l’oreille, avec « Homme 1 ». */
-const PITCH = 0.93;
-const SPEED = 0.8;
-/** Cette voix a été enregistrée dans une petite pièce : on en retire tout l’écho qu’on peut. */
-const DRY = 1;
 
 type Voiced = { readonly speech: Speech; readonly sound: AudioBuffer };
 const lengthOf = ({ duration }: Speech): number => duration + AFTER + BREATH;
 
 /** Une phrase en français, sa traduction, ses sons, sa voix, et la lecture qui fait bouger la bouche. */
-export function useSpeech(tell: (status: string) => void) {
+export function useSpeech(tell: (status: string) => void, speaker: { readonly id: string; readonly body: string } | null | undefined) {
   const [french, setFrench] = useState(FIRST);
-  const [speed, setSpeed] = useState(SPEED);
   const [strength, setStrength] = useState(1);
   const [loop, setLoop] = useState(false);
   const [voices, setVoices] = useState<readonly string[]>([]);
-  /** La voix choisie, ou `''` : la bouche bouge en silence. */
-  const [voice, setVoice] = useState('');
-  const [pitch, setPitch] = useState(PITCH);
-  const [dry, setDry] = useState(DRY);
+  /** Les réglages touchés depuis l’ouverture, par personnage : chacun garde sa voix. */
+  const [tuned, setTuned] = useState<Readonly<Record<string, VoiceSettings>>>({});
+  const who = speaker?.id ?? '';
+  const settings = tuned[who] ?? voiceOf(speaker?.body, voices);
+  const { voice, pitch, speed, dry } = settings;
+  const tune = (patch: Partial<VoiceSettings>): void => setTuned((held) => ({ ...held, [who]: { ...settings, ...patch } }));
   const [preparing, setPreparing] = useState(false);
   /** Les phrases déjà dites, par texte et réglages. */
   const spoken = useRef(new Map<string, Voiced>());
@@ -42,13 +39,7 @@ export function useSpeech(tell: (status: string) => void) {
   latest.current = key;
 
   useEffect(() => {
-    loadVoices().then(
-      (found) => {
-        setVoices(found);
-        setVoice(found[0] ?? '');
-      },
-      () => setVoices([])
-    );
+    loadVoices().then(setVoices, () => setVoices([]));
   }, []);
 
   const stop = useCallback(() => {
@@ -56,8 +47,8 @@ export function useSpeech(tell: (status: string) => void) {
     playing.current = null;
     setRun(null);
   }, []);
-  // Un autre texte, une autre voix : ce qui se jouait n’est plus ce qui est écrit.
-  useEffect(() => stop, [key, loop, stop]);
+  // Un autre texte, une autre voix, un autre personnage : ce qui se jouait n’est plus ce qui est écrit.
+  useEffect(() => stop, [key, who, loop, stop]);
 
   const play = async (): Promise<void> => {
     stop();
@@ -117,19 +108,13 @@ export function useSpeech(tell: (status: string) => void) {
   return {
     french,
     setFrench,
-    speed,
-    setSpeed,
+    settings,
+    tune,
     strength,
     setStrength,
     loop,
     setLoop,
     voices,
-    voice,
-    setVoice,
-    pitch,
-    setPitch,
-    dry,
-    setDry,
     preparing,
     said,
     speech,

@@ -79,9 +79,9 @@ export function useAvatarStudioState() {
     breathing: false,
   });
   const cast = useCast(setStatus);
-  const speaking = useSpeech(setStatus);
-  const { mouthNow, strength: voice } = speaking;
   const { member } = cast;
+  const speaking = useSpeech(setStatus, member);
+  const { mouthNow, strength: voice } = speaking;
   const body = member?.body;
   /** Le visage montré à la dernière image, et le départ du passage en cours. */
   const face = useRef({ shown: faceWeights({ mood: {}, blink: 0 }), from: faceWeights({ mood: {}, blink: 0 }), since: 0 });

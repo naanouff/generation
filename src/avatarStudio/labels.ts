@@ -62,6 +62,9 @@ export const EXPRESSION_LABELS: Record<Expression, string> = {
 export const VOICE_LABELS: Readonly<Record<string, string>> = {
   'es_ES-davefx-medium': 'Homme 1',
   'es_MX-ald-medium': 'Homme 2',
+  'es_ES-sharvard-medium#M': 'Homme 3',
+  'es_ES-sharvard-medium#F': 'Femme 1',
+  'es_MX-claude-high': 'Femme 2',
 };
 
 export const SHAPE_LABELS: Record<FaceControl, string> = {

@@ -10,6 +10,12 @@ export type VoiceMaker = { voices(): Promise<string[]>; say(request: string): Pr
 
 const LONGEST = 600;
 
+/** Les voix d’un fichier. S’il en tient plusieurs, chacune s’écrit `fichier#nom`, avec le nom que lui donne son `.onnx.json`. */
+export function voicesOf(file: string, config: string): string[] {
+  const speakers = Object.keys((JSON.parse(config) as { speaker_id_map?: Record<string, number> }).speaker_id_map ?? {});
+  return speakers.length > 1 ? speakers.map((speaker) => `${file}#${speaker}`) : [file];
+}
+
 /** `GET` rend les voix installées. `POST` rend une phrase dite. */
 export async function handleVoiceRequest(maker: VoiceMaker, method: string, body: string): Promise<{ status: number; body: string }> {
   const voices = await maker.voices();

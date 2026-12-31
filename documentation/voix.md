@@ -1,6 +1,6 @@
 # La voix de synthèse
 
-**Statut :** essai du 31 déc. 2026, ticket `PAR-4` de [faire parler les personnages](lipsync.md). L’auteur choisit « Homme 1 » pour Tor : hauteur 0,93, articulation 1, vitesse 0,80, écho retiré 1.
+**Statut :** essai du 31 déc. 2026, ticket `PAR-4` de [faire parler les personnages](lipsync.md). L’auteur choisit « Homme 1 » pour Tor : hauteur 0,93, articulation 1, vitesse 0,80, écho retiré 1. Pour Awa, il choisit « Femme 1 » : hauteur 1,05, articulation 1, vitesse 0,98, écho retiré 1.
 
 **But :** donner une voix à toute phrase écrite dans le studio d’avatar, sans rien enregistrer.
 
@@ -20,10 +20,17 @@ La première lecture d’une phrase prend quelques secondes. Ensuite, elle est g
 | --------- | ------- | ----------------- |
 | Homme 1 | `es_ES-davefx-medium` | CC0 |
 | Homme 2 | `es_MX-ald-medium` | Unlicense |
+| Homme 3 | `es_ES-sharvard-medium`, voix `M` | CC BY 3.0 : citer la source |
+| Femme 1 | `es_ES-sharvard-medium`, voix `F` | CC BY 3.0 : citer la source |
+| Femme 2 | `es_MX-claude-high` | Apache 2.0 annoncée, mais l’origine de la voix n’est pas expliquée |
 
 Ces licences sont celles des enregistrements, lues sur la fiche de chaque voix. Avant de publier un son dans le jeu, relire les fiches et la licence des modèles. Piper est sous GPL-3.0 : il reste un outil de studio, il n’est pas livré avec le jeu. Steam demande de déclarer les contenus générés par IA : à vérifier pour ces voix.
 
-Il n’y a pas encore de voix de femme pour Awa.
+Une voix argentine, `es_AR-daniela-high`, a été écartée : sa licence CC BY-SA impose de partager à l’identique.
+
+## La voix d’Awa
+
+L’auteur a comparé « Femme 1 » et « Femme 2 », et garde « Femme 1 ». Sa licence est claire, mais elle demande de citer la source : le corpus Sharvard espagnol, de l’université d’Édimbourg, <https://datashare.ed.ac.uk/handle/10283/574>. À mettre au générique si cette voix entre dans le jeu. Au studio, chaque personnage garde ses propres réglages tant que la page reste ouverte. Les réglages de départ sont dans `src/avatarStudio/castVoices.ts`.
 
 ## L’écho
 

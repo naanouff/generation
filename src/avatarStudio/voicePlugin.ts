@@ -1,10 +1,10 @@
 import { spawn } from 'node:child_process';
-import { readdir } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
-import { handleVoiceRequest, VOICE_ROUTE, type VoiceMaker } from './voiceStore';
+import { handleVoiceRequest, VOICE_ROUTE, voicesOf, type VoiceMaker } from './voiceStore';
 
 /** Où Piper est installé sur ce poste. Voir `documentation/voix.md`. */
 const PIPER = process.env.PIPER ?? join(homedir(), 'piper');
@@ -14,8 +14,9 @@ const SCRIPT = fileURLToPath(new URL('../../scripts/speak.py', import.meta.url))
 
 const piper: VoiceMaker = {
   voices: async () => {
-    const files = await readdir(VOICES).catch(() => []);
-    return files.filter((file) => file.endsWith('.onnx')).map((file) => file.slice(0, -'.onnx'.length));
+    const files = await readdir(VOICES).catch((): string[] => []);
+    const names = files.filter((file) => file.endsWith('.onnx') && files.includes(`${file}.json`)).map((file) => file.slice(0, -'.onnx'.length));
+    return (await Promise.all(names.map(async (name) => voicesOf(name, await readFile(join(VOICES, `${name}.onnx.json`), 'utf8'))))).flat();
   },
   say: (request) =>
     new Promise((resolve, reject) => {

@@ -1,7 +1,8 @@
 """Say a sentence of the language with a Piper voice, on this machine, and tell when each letter is heard.
 
 Reads one JSON object: {"text", "voice", "pitch", "speed", "dry"}. Writes another: {"wav" (base64), "duration", "letters": [[letter, start, end], ...]}.
-The voices are Spanish ones: the letters of the language are almost those of Spanish. See documentation/voix.md.
+The voices are Spanish ones: the letters of the language are almost those of Spanish.
+A file may hold several speakers: "file#F" is the one it calls F. See documentation/voix.md.
 
 Usage: <piper>/Scripts/python scripts/speak.py <folder of the voices> [out.wav] < request.json
 """
@@ -100,9 +101,10 @@ def said(voice, sentence, config):
 def main(folder, out=None):
     request = json.loads(sys.stdin.buffer.read().decode("utf8"))
     pitch, speed = float(request.get("pitch", 1)), float(request.get("speed", 1))
-    voice = PiperVoice.load(f"{folder}/{request['voice']}.onnx", include_alignments=True)
+    file_name, _, speaker = request["voice"].partition("#")
+    voice = PiperVoice.load(f"{folder}/{file_name}.onnx", include_alignments=True)
     # A lower voice is the same sound played slower: it is said faster first, so that it lasts as long.
-    config = SynthesisConfig(length_scale=pitch / speed)
+    config = SynthesisConfig(length_scale=pitch / speed, speaker_id=voice.config.speaker_id_map[speaker] if speaker else None)
     rate = round(voice.config.sample_rate * pitch)
     parts, letters, now = [], [], 0
     for sentence in re.findall(r"[^.!?…]*[A-Za-z][^.!?…]*[.!?…]?", request["text"]):

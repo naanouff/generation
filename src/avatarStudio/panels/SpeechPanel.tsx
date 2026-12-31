@@ -31,7 +31,8 @@ function useSyllable(): string {
 /** On écrit en français, le personnage le dit dans la langue de la montagne. */
 export function SpeechPanel() {
   const { speaking, canSpeak } = useAvatarStudio();
-  const { french, setFrench, said, speech, phonetics, playing, play, stop, loop, setLoop, speed, setSpeed, strength, setStrength, voices, voice, setVoice, pitch, setPitch, dry, setDry, preparing } = speaking;
+  const { french, setFrench, said, speech, phonetics, playing, play, stop, loop, setLoop, strength, setStrength, voices, settings, tune, preparing } = speaking;
+  const { voice, pitch, speed, dry } = settings;
   const current = useSyllable();
   return (
     <div className="studio-panel avatar-panel avatar-speech">
@@ -52,7 +53,7 @@ export function SpeechPanel() {
         </div>
         <label>
           Voix
-          <select value={voice} onChange={(event) => setVoice(event.target.value)}>
+          <select value={voice} onChange={(event) => tune({ voice: event.target.value })}>
             <option value="">Sans voix</option>
             {voices.map((name) => (
               <option key={name} value={name}>
@@ -64,18 +65,18 @@ export function SpeechPanel() {
         {voices.length === 0 && <p>Aucune voix sur ce poste. L’installation est dans documentation/voix.md.</p>}
         <div className="avatar-slider">
           <span>Hauteur</span>
-          <LiveInput type="range" value={String(pitch)} min={0.7} max={1.2} label="Hauteur de la voix" onPreview={(next) => setPitch(Number(next))} onCommit={(next) => setPitch(Number(next))} />
+          <LiveInput type="range" value={String(pitch)} min={0.7} max={1.2} label="Hauteur de la voix" onPreview={(next) => tune({ pitch: Number(next) })} onCommit={(next) => tune({ pitch: Number(next) })} />
           <span>× {pitch.toFixed(2)}</span>
           <small>
             <span>grave</span>
             <span>aiguë</span>
           </small>
         </div>
-        <Slider label={{ name: 'Écho retiré', low: 'aucun', high: 'voix sèche' }} min={0} value={dry} preview={setDry} commit={setDry} />
+        <Slider label={{ name: 'Écho retiré', low: 'aucun', high: 'voix sèche' }} min={0} value={dry} preview={(next) => tune({ dry: next })} commit={(next) => tune({ dry: next })} />
         <Slider label={{ name: 'Articulation', low: 'voix basse', high: 'voix forte' }} min={0.3} value={strength} preview={setStrength} commit={setStrength} />
         <div className="avatar-slider">
           <span>Vitesse</span>
-          <LiveInput type="range" value={String(speed)} min={0.5} max={1.8} label="Vitesse" onPreview={(next) => setSpeed(Number(next))} onCommit={(next) => setSpeed(Number(next))} />
+          <LiveInput type="range" value={String(speed)} min={0.5} max={1.8} label="Vitesse" onPreview={(next) => tune({ speed: Number(next) })} onCommit={(next) => tune({ speed: Number(next) })} />
           <span>× {speed.toFixed(2)}</span>
         </div>
       </section>

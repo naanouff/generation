@@ -3450,6 +3450,10 @@ L’auteur précise l’idée du plan : Awa et Tor découvrent une plaine habita
 - **Jeu.** Tor s’arrête le premier. Awa fait un pas de plus. Tor montre la plaine du bras gauche : c’est un nouveau geste du studio, `Pointing_Ahead`. Awa se tourne vers lui, et l’on voit le tison.
 - **Limite.** Ce décor ressemble à la vallée du jeu, mais ce n’est pas elle. Les plans 8 à 10 gardent la vraie vallée.
 
+## 2026-12-31 — La voix d’Awa
+
+L’auteur compare deux voix de femme et garde « Femme 1 », hauteur 1,05, vitesse 0,98, écho retiré au maximum. Awa parle donc plus vite que Tor. Au studio, chaque personnage a maintenant sa voix. Cette voix oblige à citer sa source au générique : [voix.md](voix.md).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.
