@@ -24,6 +24,8 @@ const FEED: readonly (readonly [time: number, reach: number])[] = [
 const DROPPED = [{ from: 2.45, to: 3.12 }, { from: 4.2, to: 4.75 }] as const;
 /** En mètres : la brindille devant la main, et le recul de la main qui attend. */
 const TWIG = { ahead: 0.24, back: 0.05, waits: 0.16 };
+/** Le creux d’une main fermée, depuis le poignet, en mètres. Le fagot est plus épais qu’une brindille : il tient plus bas sous la paume. */
+const GRIP = { ahead: 0.1, twig: 0.03, twigs: 0.062 };
 /** Le panier sur les cuisses, dans le repère du corps : le bas du panier, au-dessus des genoux et en deçà. */
 const LAP = { up: 0.29, back: 0.04 };
 
@@ -75,7 +77,7 @@ export function feedEmber(
 
   const [hip, knee] = legs.left.map((bone) => inBody(world, entity, pointOf(world, bone)));
   const thigh = vec3.lerp(vec3.create(), hip!, knee!, 0.6);
-  holdHand(world, entity, 1, { wrist: [thigh[0] + 0.05, thigh[1] + 0.21, thigh[2] - 0.02], fingers: [-0.35, -0.35, 1], palm: [0, -1, -0.3] }, weight);
+  holdHand(world, entity, 1, { wrist: [thigh[0] + 0.05, thigh[1] + 0.225, thigh[2] - 0.02], fingers: [-0.35, -0.35, 1], palm: [0, -1, -0.3] }, weight);
   closeHand(world, entity, 1);
 
   const target = inBody(world, entity, ember as Point);
@@ -93,7 +95,7 @@ export function feedEmber(
   holdHand(world, entity, -1, { wrist: [...wrist] as Point, fingers: [...fingers] as Point, palm: [0.75, -0.65, 0] }, weight);
   closeHand(world, entity, -1);
 
-  const [hand, bundle] = [gripOf(world, ik, -1), gripOf(world, ik, 1)];
+  const [hand, bundle] = [gripOf(world, ik, -1, GRIP.twig), gripOf(world, ik, 1, GRIP.twigs)];
   const aim = vec3.normalize(vec3.create(), vec3.subtract(vec3.create(), ember as vec3, hand.at));
   return {
     twig: holds ? { at: [...vec3.scaleAndAdd(vec3.create(), hand.at, aim, -TWIG.back)] as Point, turn: quat.rotationTo(quat.create(), [0, 1, 0], aim) } : null,
@@ -102,14 +104,14 @@ export function feedEmber(
 }
 
 /** Le creux d’une main fermée, et l’axe de ce qu’elle tient. */
-function gripOf(world: World, ik: InhabitantIkComponent, side: Side): { at: Point; across: vec3 } {
+function gripOf(world: World, ik: InhabitantIkComponent, side: Side, under: number): { at: Point; across: vec3 } {
   const hand = armOf(ik, side)[2];
   const turn = rotationOf(world, hand);
   const fingers = vec3.transformQuat(vec3.create(), [0, 1, 0], turn);
   const palm = vec3.transformQuat(vec3.create(), palmOf(side), turn);
   vec3.normalize(palm, palm);
-  const at = vec3.scaleAndAdd(vec3.create(), pointOf(world, hand), fingers, 0.075);
-  vec3.scaleAndAdd(at, at, palm, 0.03);
+  const at = vec3.scaleAndAdd(vec3.create(), pointOf(world, hand), fingers, GRIP.ahead);
+  vec3.scaleAndAdd(at, at, palm, under);
   return { at: [...at] as Point, across: vec3.normalize(vec3.create(), vec3.cross(vec3.create(), fingers, palm)) };
 }
 

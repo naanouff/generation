@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { faceMarks, rehearsalFace } from '../../src/avatar/stage/rehearsalFace';
 import { checkSharedSkeleton, DETAILED_BODIES, detailedBodyUrl } from '../../src/mocup/blockout/detailedBodies';
-import { bareIndices, sleevelessIndices } from '../../src/mocup/blockout/inhabitantOutfit';
+import { bareIndices, SLEEVE_DEPTH, sleevelessIndices } from '../../src/mocup/blockout/inhabitantOutfit';
 import { campModelUrls } from '../../src/mocup/blockout/modelPrefetch';
 import { EYE_BONES, FACE_SHAPES } from '../../src/avatar/face';
 import { BODIES, readBody } from '../bodyFixtures';
@@ -93,6 +93,43 @@ describe.each([...DETAILED_BODIES])('the close version of %s', (file) => {
       const [x, y, z] = [0, 1, 2].map((axis) => close.vertices[vertex * 20 + axis]!);
       if (z! < -0.05 && y! < 1.43 && Math.abs(x!) < 0.3) expect(Math.abs(x!)).toBeLessThan(0.1);
     }
+  });
+
+  /** Où est un os au repos. */
+  const rest = (name: string) => {
+    const joint = close.jointIndices.findIndex((node) => close.nodes[node]!.name === name);
+    const bind = close.inverseBindMatrices.subarray(joint * 16, joint * 16 + 16);
+    return [0, 1, 2].map((axis) => -[0, 1, 2].reduce((sum, row) => sum + bind[axis * 4 + row]! * bind[12 + row]!, 0) / Math.hypot(...bind.subarray(0, 3)) ** 2);
+  };
+
+  it('folds each finger with its own bones', () => {
+    const skin = new DataView(close.skinVertexData);
+    for (const finger of ['Index', 'Middle', 'Ring', 'Pinky']) {
+      const [x, , z] = rest(`LeftHand${finger}2`);
+      let held = 0;
+      let across = 0;
+      for (let vertex = 0; vertex < close.vertexCount; vertex += 1) {
+        for (let slot = 0; slot < 4; slot += 1) {
+          const at = vertex * 32 + slot * 4;
+          if (close.nodes[close.jointIndices[skin.getUint32(at, true)]!]!.name !== `LeftHand${finger}2`) continue;
+          held += skin.getFloat32(at + 16, true);
+          across += skin.getFloat32(at + 16, true) * close.vertices[vertex * 20 + 2]!;
+        }
+      }
+      expect(held, finger).toBeGreaterThan(5);
+      expect(Math.abs(across / held - z!), `${finger} ${x}`).toBeLessThan(0.02);
+    }
+  });
+
+  it('goes on with the skin of the wrist inside a wide sleeve', () => {
+    const farthestIn = (indices: Uint32Array) =>
+      indices.reduce((least, vertex) => {
+        const [x, y] = [Math.abs(close.vertices[vertex * 20]!), close.vertices[vertex * 20 + 1]!];
+        return y < 1.46 && x > 0.35 ? Math.min(least, x) : least;
+      }, Infinity);
+    const wrist = rest('LeftHand')[0]!;
+    expect(farthestIn(bareIndices(close, SLEEVE_DEPTH))).toBeLessThan(wrist - 0.12);
+    expect(farthestIn(bareIndices(close, SLEEVE_DEPTH))).toBeLessThan(farthestIn(bareIndices(close)));
   });
 
   it('plays the eight shapes of a face', () => {

@@ -23,6 +23,7 @@ import closeup_beard
 import closeup_face as face
 import closeup_game
 import closeup_hair
+import closeup_hands
 import outfitglb
 from modelkit import ROOT
 
@@ -90,6 +91,8 @@ CHARACTERS = {
             "size": 0.94, "heights": ([0, 2], [0, 2]), "widths": ([0, 0.12, 0.17, 0.4, 0.6, 0.82], [0, 0.125, 0.19, 0.45, 0.69, 0.91]), "back": -0.018,
             "depths": ([0, 0.3, 0.6, 0.85, 1.15, 1.35, 1.45, 1.6], [-0.06, -0.06, -0.04, -0.018, -0.01, -0.024, -0.018, 0]),
             "shoulders": 0.016, "arms": 0.022,
+            # The author's arms go straight out, those of the game come forward: without this, each finger would lie on the bones of the next one.
+            "wrists": 0.036,
         },
         "looks": {
             "white": (238, 224, 208), "iris": 0.45, "irisOut": 0.12, "irisDark": (62, 34, 20), "irisLight": (146, 90, 46),
@@ -505,7 +508,8 @@ def main(name, models):
         top = face.smooth(abs(x), 0.07, 0.12) * (1 - face.smooth(abs(x), 0.33, 0.5)) * face.smooth(z, 1.4, 1.47) * (1 - face.smooth(z, 1.53, 1.56))
         drop = top * fit["shoulders"] + fit.get("arms", 0) * face.smooth(abs(x), 0.12, 0.24) * face.smooth(z, 1.2, 1.35) * (1 - face.smooth(z, 1.52, 1.55))
         deep = np.interp(z, *fit["depths"]) if "depths" in fit else 0
-        placed = np.stack([x, np.interp(z, *fit["heights"]) - drop, deep - y - fit["back"]], 1)
+        ahead = fit.get("wrists", 0) * face.smooth(abs(x), 0.4, 0.66) * face.smooth(z, 1.2, 1.3)
+        placed = np.stack([x, np.interp(z, *fit["heights"]) - drop, deep - y - fit["back"] + ahead], 1)
         return placed
 
     starts = np.cumsum([0] + [len(chunk[0]) for chunk in chunks])
@@ -531,6 +535,8 @@ def main(name, models):
     held = skinned(points, tris, target, blob, read, names, author_weights(drawn, models / f"{who['body']}.glb", names) if who.get("rigged") else None)
     if "tunic" in who:
         held[torso] = with_cloth(held[torso], points[torso], who["tunic"], names)
+    if "wrists" in fit:
+        held = closeup_hands.held(points, held, names, {name: np.linalg.inv(stand.reshape(4, 4).T)[:3, 3] for name, stand in zip(names, inverse)})
     weights = np.c_[held, np.zeros((len(points), 2))]
     centres = {bone: fitted((eye["centre"] * size + place)[None])[0] for bone, eye in zip(("LeftEye", "RightEye"), eyes)}
     doc, inverse = with_eyes(target, inverse, centres, fitted(joints * size + place))

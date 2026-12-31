@@ -3381,6 +3381,16 @@ L’auteur voit la main d’Awa traverser le panier du tison au plan 4.
 - **Cause.** Le rabat de peau du panier pendait sur un flanc, là où la main se pose.
 - **Panier.** Il est tourné d’un quart de tour, dans tous les plans où Awa le porte. Le rabat pend contre son ventre, et les mains tiennent l’osier.
 
+## 2026-12-31 — Les mains de Tor
+
+Au plan 5, l’auteur trouve la main de Tor mal attachée au bras, et ses doigts en saucisses.
+
+- **Cause.** L’avant-bras de Tor était 3,5 cm trop en arrière de ses os. La main sortait de travers de la manche, et chaque doigt pliait avec l’os du voisin.
+- **Modèle.** Le bras est recalé et chaque doigt suit ses propres os (`closeup_hands.py`). La prochaine fabrication du corps le refera.
+- **Poing.** Les doigts se resserrent et le pouce se rabat. Tous les plans où une main se ferme en profitent.
+- **Manche.** Dans les cut scenes, la peau du poignet continue dans la manche. On n’y voit plus un trou.
+- **Brindilles.** Le fagot tient sous la paume.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

@@ -14,7 +14,7 @@ import { checkSharedSkeleton, detailedBodyUrl } from './detailedBodies';
 import { InhabitantLookComponent } from './inhabitantLook';
 import { InhabitantIkComponent } from './inhabitantIk';
 import { LegBonesComponent, type LegBones } from './legBones';
-import { bareIndices, sleevelessIndices, InhabitantOutfitComponent, joinSkinned, wearOutfit, type Look } from './inhabitantOutfit';
+import { bareIndices, SLEEVE_DEPTH, sleevelessIndices, InhabitantOutfitComponent, joinSkinned, wearOutfit, type Look } from './inhabitantOutfit';
 import { spawnInhabitantTools } from './inhabitantTools';
 import { loadToolModels, type ToolModels } from './toolModels';
 import { loadTravelLoads, spawnTravelLoad } from './travelLoads';
@@ -247,7 +247,7 @@ export async function loadCharacterSpawner(
       const shape = { ...loaded.parsed, indices };
       return { shape, mesh: skinnedMesh(resourceManager, `${body}-${label}`, shape) };
     };
-    const covered = under('tete-mains', bareIndices(loaded.parsed));
+    const covered = under('tete-mains', bareIndices(loaded.parsed, detailed ? SLEEVE_DEPTH : 0));
     const garment = async (id: string, { shape, mesh } = covered): Promise<Garment> => {
       const model = await load(id);
       const silhouette = skinnedMesh(resourceManager, `${body}-${id}`, joinSkinned(shape, model.parsed));

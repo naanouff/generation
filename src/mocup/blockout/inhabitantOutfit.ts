@@ -74,12 +74,17 @@ function inNeckline(vertices: Float32Array, face: readonly number[], tip: number
   return root || (middle(2) > 0 && middle(1) > tip + NECKLINE_SLOPE * Math.abs(middle(0)));
 }
 
-/** Hauteur d’un os au repos : la translation de sa matrice de liaison, remise dans le repère du corps. */
 function boneHeight(body: Pick<SkinnedGlbMesh, 'inverseBindMatrices' | 'jointIndices' | 'nodes'>, name: string): number {
+  return restOf(body, name, 1);
+}
+
+/** Où est un os au repos, sur un axe : la translation de sa matrice de liaison, remise dans le repère du corps. */
+function restOf(body: Pick<SkinnedGlbMesh, 'inverseBindMatrices' | 'jointIndices' | 'nodes'>, name: string, axis: 0 | 1): number {
   const joint = body.jointIndices.findIndex((node) => body.nodes[node]?.name === name);
   if (joint < 0) throw new Error(`Le squelette du personnage n’a pas d’os ${name}.`);
   const bind = body.inverseBindMatrices.subarray(joint * 16, joint * 16 + 16);
-  return -(bind[4]! * bind[12]! + bind[5]! * bind[13]! + bind[6]! * bind[14]!);
+  const [x, y, z] = bind.subarray(axis * 4);
+  return -(x! * bind[12]! + y! * bind[13]! + z! * bind[14]!);
 }
 
 type BoundBody = Pick<SkinnedGlbMesh, 'vertices' | 'indices' | 'skinVertexData' | 'inverseBindMatrices' | 'jointIndices' | 'nodes'>;
@@ -162,11 +167,16 @@ export function sleevelessIndices(body: BoundBody, cloth: Cloth): Uint32Array {
   });
 }
 
-/** Les faces tenues par la tête, le cou ou les mains, et celles de l’encolure : le reste se cache sous la tenue. */
-export function bareIndices(body: BoundBody): Uint32Array {
+/** De près, on voit dans une manche large : la peau y continue sur cette longueur avant le poignet, en mètres. */
+export const SLEEVE_DEPTH = 0.16;
+
+/** Les faces tenues par la tête, le cou ou les mains, et celles de l’encolure : le reste se cache sous la tenue. `sleeve` : ce qui reste de l’avant-bras. */
+export function bareIndices(body: BoundBody, sleeve = 0): Uint32Array {
+  const from = restOf(body, 'LeftHand', 0) - sleeve;
   const tip = boneHeight(body, 'neck') - NECKLINE_DROP;
   const bare = heldBy(body, BARE_BONES);
-  return keptFaces(body, (face) => face.some(bare) || inNeckline(body.vertices, face, tip));
+  const inSleeve = (vertex: number): boolean => sleeve > 0 && Math.abs(body.vertices[vertex * VERTEX_FLOATS]!) > from;
+  return keptFaces(body, (face) => face.some(bare) || face.every(inSleeve) || inNeckline(body.vertices, face, tip));
 }
 
 /** Deux formes sur les mêmes os, réunies en une. */

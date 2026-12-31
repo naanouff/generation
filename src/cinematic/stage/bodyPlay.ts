@@ -16,8 +16,11 @@ type Reach = { up: number; ahead: number; fingers: readonly [up: number, ahead: 
 export const SIDES = [1, -1] as const;
 /** Dans l’os d’une main, les doigts suivent +Y ; la paume regarde ce côté, en miroir d’une main à l’autre. */
 export const palmOf = (side: Side): Point => [0.7 * side, 0, 0.72];
-/** Une main fermée sur un manche : de combien plie chaque phalange, en radians. Sous cette distance du poignet, c’est le pouce. */
-const FIST_FOLD = { fingers: [1.15, 1.5, 0.9], thumb: [0.15, 0.55, 0.5], thumbUnder: 0.08 };
+/**
+ * Une main fermée sur un manche : de combien plie chaque phalange, en radians. Sous cette distance du poignet, c’est le pouce.
+ * `gather` : les doigts, écartés sur le modèle, se resserrent, en radians par mètre entre eux. `across` : le pouce passe devant la paume.
+ */
+const FIST_FOLD = { fingers: [1.35, 1.35, 0.8], thumb: [0.6, 0.6, 0.5], thumbUnder: 0.08, gather: 5, across: 0.75 };
 /** Le fagot en travers du haut du dos : derrière l’épaule, un peu plus bas, et penché. En mètres et en radians. */
 const BACK = { behind: 0.2, down: 0.15, tilt: 0.32 };
 /** Un coude tombe, un peu en dehors et en arrière. */
@@ -173,12 +176,20 @@ export function closeHand(world: World, entity: number, side: Side): void {
   // Plier, c’est amener les doigts vers la paume.
   const hinge = vec3.cross(vec3.create(), [0, 1, 0], palmOf(side));
   vec3.transformQuat(hinge, vec3.normalize(hinge, hinge), turn);
+  const palm = vec3.transformQuat(vec3.create(), palmOf(side), turn);
+  vec3.normalize(palm, palm);
   for (const first of childrenOf(world, hand)) {
     const chain = [first];
     for (let next = childrenOf(world, first)[0]; next !== undefined; next = childrenOf(world, next)[0]) chain.push(next);
     // Un outil est accroché à la main lui aussi, mais il n’a pas de phalanges.
     if (chain.length < 3) continue;
-    const folds = vec3.distance(pointOf(world, first), wrist) / size < FIST_FOLD.thumbUnder ? FIST_FOLD.thumb : FIST_FOLD.fingers;
+    const isThumb = vec3.distance(pointOf(world, first), wrist) / size < FIST_FOLD.thumbUnder;
+    const folds = isThumb ? FIST_FOLD.thumb : FIST_FOLD.fingers;
+    // `hinge` suit la main d’un bord à l’autre : on y lit de combien un doigt est loin du milieu.
+    const aside = vec3.dot(vec3.subtract(vec3.create(), pointOf(world, first), wrist), hinge) / size;
+    const gathered = quat.setAxisAngle(quat.create(), palm, isThumb ? -side * FIST_FOLD.across : aside * FIST_FOLD.gather);
+    rotateTo(world, first, quat.multiply(gathered, gathered, rotationOf(world, first)));
+    refreshLimb(world, first);
     folds.forEach((fold, index) => {
       const bone = chain[index]!;
       rotateTo(world, bone, quat.multiply(quat.create(), quat.setAxisAngle(quat.create(), hinge, fold), rotationOf(world, bone)));
