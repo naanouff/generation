@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   actorKeyAt,
+  keyIndexAfter,
   removeActorKey,
   removeCameraKey,
   setShotDuration,
@@ -73,5 +74,12 @@ describe('edit sequence', () => {
     const next = setShotDuration(sequenceFixture(), 0, 2);
     expect(next.shots[0]!.duration).toBe(2);
     expect(next.shots[0]!.camera.map((key) => key.t)).toEqual([0, 2]);
+  });
+
+  it('follows a key whose new time moves it past its neighbours', () => {
+    const keys = [{ t: 0 }, { t: 4 }, { t: 5 }];
+    expect(keyIndexAfter(keys, 0, 4.5, 6)).toBe(1);
+    expect(keyIndexAfter(keys, 0, 99, 6)).toBe(2);
+    expect(keyIndexAfter(keys, 1, 4.2, 6)).toBe(1);
   });
 });

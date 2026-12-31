@@ -260,3 +260,59 @@ body,
   width: 100%;
   border: 1px solid var(--theme-border-color, #333);
 }
+
+/* Décor */
+
+.studio-decor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.studio-decor h3,
+.studio-decor h4,
+.studio-decor p {
+  margin: 0;
+}
+
+.studio-decor input {
+  padding: 4px 6px;
+  color: inherit;
+  background: var(--theme-bg-color, #222);
+  border: 1px solid var(--theme-border-color, #444);
+  border-radius: 4px;
+}
+
+.studio-catalog,
+.studio-placed {
+  flex: 1 1 0;
+  min-height: 90px;
+  overflow: auto;
+}
+
+.studio-catalog {
+  flex-grow: 2;
+}
+
+.studio-catalog section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.studio-catalog h4 {
+  width: 100%;
+  opacity: 0.7;
+}
+
+.studio-placed {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.studio-panel .studio-placed button {
+  flex: none;
+  justify-content: space-between;
+}

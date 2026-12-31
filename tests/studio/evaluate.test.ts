@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateSequence, sequenceDuration, shotStart } from '../../src/cinematic/evaluate';
+import { evaluateActor, evaluateSequence, sequenceDuration, shotStart } from '../../src/cinematic/evaluate';
 import { cameraKey, sequenceFixture, shotFixture } from './sequenceFixture';
 
 describe('evaluate sequence', () => {
@@ -89,5 +89,28 @@ describe('evaluate sequence', () => {
 
   it('leaves out an actor without keys in the shot', () => {
     expect(evaluateSequence(sequenceFixture(), 1).actors.awa).toBeNull();
+  });
+
+  it('keeps an actor still until its first key', () => {
+    const key = { x: 0, z: 0, yaw: 0, clip: 'Idle', carry: 'none', ease: 'linear' } as const;
+    const awa = evaluateActor([{ ...key, t: 2 }, { ...key, t: 4, x: 4 }], 1)!;
+    expect(awa).toMatchObject({ x: 0, walking: false, distance: 0 });
+    expect(awa.gestures).toEqual([{ clip: 'Idle', walking: false, time: 1, weight: 1 }]);
+  });
+
+  it('reads a gesture from the shot time alone, fading from the one before', () => {
+    const key = { x: 0, z: 0, yaw: 0, carry: 'none', ease: 'linear' } as const;
+    const keys = [{ ...key, t: 0, clip: 'Idle' }, { ...key, t: 2, clip: 'Kneel' }];
+    const [before, now] = evaluateActor(keys, 2.15)!.gestures;
+    expect(before).toMatchObject({ clip: 'Idle' });
+    expect(before!.weight).toBeCloseTo(0.5);
+    expect(now!.time).toBeCloseTo(0.15);
+    expect(evaluateActor(keys, 3)!.gestures).toEqual([{ clip: 'Kneel', walking: false, time: 1, weight: 1 }]);
+  });
+
+  it('counts the metres walked so feet follow the ground', () => {
+    const keys = sequenceFixture().shots[1]!.actors.awa;
+    expect(evaluateActor(keys, 1)!.distance).toBeCloseTo(2);
+    expect(evaluateActor(keys, 5)!.distance).toBeCloseTo(4);
   });
 });

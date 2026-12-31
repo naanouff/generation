@@ -1,6 +1,7 @@
 import { parseSequence, serializeSequence, SLUG } from '../cinematic/sequence';
 
 export const SEQUENCE_ROUTE = '/__studio/sequences';
+export const MODELS_ROUTE = '/__studio/models';
 const SUFFIX = '.sequence.json';
 
 /** Les fichiers d’un dossier de séquences : le plugin Vite y branche le disque, les tests une mémoire. */

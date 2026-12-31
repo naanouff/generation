@@ -1,6 +1,6 @@
 # Studio de cut scenes
 
-**Statut :** lots 1 à 6 livrés le 30 déc. 2026, les gizmos restent à faire. Suivi : [sprint-studio.md](sprint-studio.md).
+**Statut :** lots 1 à 6 livrés le 30 déc. 2026, composition du décor livrée le 31. Les gizmos restent à faire. Suivi : [sprint-studio.md](sprint-studio.md).
 
 Un outil local pour monter et rejouer en temps réel les cut scenes du jeu. Il est commité dans le dépôt, mais n’est jamais publié avec le jeu. Il sert d’abord à l’intro du [storyboard](gdd/storyboard.md), puis aux scènes de découverte du [scénario](gdd/scenario.md#scènes-à-montrer).
 
@@ -13,13 +13,28 @@ Un outil local pour monter et rejouer en temps réel les cut scenes du jeu. Il e
 | Espace | Lire ou arrêter |
 | V | Passer de la vue du plan à la vue libre, et retour |
 | K | La vue libre devient une clé de caméra, à la tête de lecture |
-| Suppr | Supprimer la clé sélectionnée |
-| Échap | Quitter la pose d’acteur, désélectionner |
+| Suppr | Supprimer la clé ou le modèle sélectionné |
+| R, Maj+R | Tourner le modèle sélectionné de 15°, dans un sens ou dans l’autre |
+| Ctrl+D | Dupliquer le modèle sélectionné |
+| Échap | Arrêter la pose en cours, puis désélectionner |
 | Page précédente, Page suivante | Plan précédent, plan suivant |
 | Ctrl+Z, Ctrl+Y | Annuler, rétablir |
 | Ctrl+S | Enregistrer dans `cinematics/` |
 
 « Poser Awa » ou « Poser Tor », puis un clic au sol, place une clé de l’acteur. Un glisser fait tourner la vue sans poser de clé.
+
+## Composer le décor
+
+Le panneau « Décor » liste les modèles à poser et ceux du décor courant.
+
+- **Ajouter** : choisir un modèle, puis cliquer sur le sol. Chaque clic en pose un autre, Échap arrête.
+- **Déplacer** : cliquer un modèle pour le choisir, puis le glisser. Il reste au sol. Maj + glisser le fait tourner.
+- **Régler** : l’inspecteur donne la position, la hauteur au-dessus du sol, la rotation, la taille et les plans où on le voit.
+- **Supprimer** : Suppr. « Revenir au décor d’origine » rend tous les modèles de départ. Tout s’annule avec Ctrl+Z.
+
+Un décor sert à plusieurs plans : un changement se voit dans tous. Pour un seul plan, régler « Visible dans ». Dans la Combe, on ajoute des modèles, mais les arbres, les pierres et les bêtes de la vallée ne se modifient pas.
+
+**Ajouter ses propres modèles.** Déposer un `.glb` dans `public/models/`, avec un nom en minuscules, chiffres et tirets, puis recharger le studio. Il apparaît sous « Autres ». Il doit être fait comme les modèles `r8` : un seul maillage et une texture de couleur.
 
 ## Ce qui est figé
 
@@ -62,6 +77,8 @@ Un fichier JSON par séquence, dans `cinematics/<id>.sequence.json`. Il porte un
 - `shots[].camera` : les clés de caméra du plan, avec le temps, l’œil, la cible, la focale, la mise au point et l’interpolation.
 - `shots[].actors.awa` et `shots[].actors.tor` : les clés d’acteur du plan, avec le temps, la position au sol, l’orientation, le clip joué, l’objet porté (rien, panier ou hache) et l’interpolation.
 
+- `sets` : les décors recomposés, par nom. Chacun donne la liste complète de ses modèles. Un décor absent garde ses modèles d’origine.
+
 Les clés vivent dans leur plan, et leurs temps sont relatifs au plan. Entre deux plans, la coupe est franche : rien n’est interpolé d’un plan au suivant. Un acteur sans clé dans un plan n’y paraît pas.
 
 ## Lots
@@ -103,7 +120,7 @@ Les clés vivent dans leur plan, et leurs temps sont relatifs au plan. Entre deu
 
 ### 6. Décors de l’intro, en blocking
 
-Un registre de données, `src/cinematic/sets.ts`, relie le nom du décor à son îlot : origine, sol, couleur, modèles posés. `stage/islandScene.ts` construit tous les îlots au démarrage. Ajouter un décor, c’est ajouter une entrée, sans switch central :
+Un registre de données, `src/cinematic/sets.ts`, relie le nom du décor à son îlot : origine, sol, couleur, modèles posés. `stage/islandScene.ts` construit le sol de tous les îlots au démarrage, `stage/propStage.ts` pose leurs modèles et suit les changements de la séquence. Ajouter un décor, c’est ajouter une entrée, sans switch central :
 
 | Décor | Plans |
 | ----- | ----- |

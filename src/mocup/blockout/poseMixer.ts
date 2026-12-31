@@ -28,6 +28,9 @@ export type MixerPose = {
   strideRate: number;
 };
 
+/** Un clip à un instant précis : le montage d’une cut scene ne dépend pas de ce qui a été joué avant. */
+export type HeldLayer = { clip: string; weight: number; time: number; strides: number };
+
 /**
  * Lit les clips d’un habitant. Les clips de marche et de course avancent sur une foulée commune, donc
  * se mélangent sans croiser les jambes. À chaque nouvelle pose, l’écart avec la dernière image
@@ -43,6 +46,7 @@ export class PoseMixer implements AnimationSource {
   private offset: PoseSample | null = null;
   private offsetPending = false;
   private transitionTime = 0;
+  private held: readonly HeldLayer[] | null = null;
   /** Première image de l’attente : la pose des os qu’un clip n’anime pas (doigts, bassin des pivots). */
   private readonly rest: PoseSample;
   private readonly clips: ReadonlyMap<string, { clip: GltfAnimationClip; duration: number }>;
@@ -77,8 +81,13 @@ export class PoseMixer implements AnimationSource {
     this.pose = pose;
   }
 
+  /** Montre exactement ces clips à ces instants, sans fondu ni horloge propre. */
+  public hold(layers: readonly HeldLayer[]): void {
+    this.held = layers;
+  }
+
   public advance(deltaSeconds: number): void {
-    if (!this.pose) return;
+    if (this.held || !this.pose) return;
     const dt = deltaSeconds * this.speed;
     this.transitionTime += dt;
     this.strides += dt * this.pose.strideRate;
@@ -91,6 +100,10 @@ export class PoseMixer implements AnimationSource {
   }
 
   public apply(params: AnimationPoseTarget): void {
+    if (this.held) {
+      this.show(params, this.sampleLayers(this.held));
+      return;
+    }
     if (!this.pose) return;
     const target = this.sampleLayers(this.pose.layers);
     if (this.offsetPending && this.shown) this.offset = poseOffset(this.shown, target);
@@ -100,16 +113,20 @@ export class PoseMixer implements AnimationSource {
     if (this.offset && left > 0) addOffset(target, this.offset, left);
     else this.offset = null;
 
+    this.show(params, target);
+  }
+
+  private show(params: AnimationPoseTarget, target: PoseSample): void {
     this.shown = target;
     for (const [node, value] of target.translation) params.setTranslation(node, value);
     for (const [node, value] of target.rotation) params.setRotation(node, value);
   }
 
-  private sampleLayers(layers: readonly PoseLayer[]): PoseSample {
+  private sampleLayers(layers: readonly (PoseLayer & Partial<HeldLayer>)[]): PoseSample {
     let mixed: PoseSample | null = null;
     let total = 0;
     for (const layer of layers) {
-      const sample = this.sampleClip(layer.clip);
+      const sample = this.sampleClip(layer.clip, layer.time ?? this.time, layer.strides ?? this.strides);
       total += layer.weight;
       if (mixed) blendInto(mixed, sample, layer.weight / total);
       else mixed = sample;
@@ -117,12 +134,12 @@ export class PoseMixer implements AnimationSource {
     return mixed ?? { translation: new Map(), rotation: new Map() };
   }
 
-  private sampleClip(name: string): PoseSample {
+  private sampleClip(name: string, time: number, strides: number): PoseSample {
     const entry = this.clips.get(name);
     if (!entry) throw new Error(`Le clip ${name} est absent du personnage.`);
     const { clip, duration } = entry;
-    const share = this.strideShare(name, this.strides);
-    const sample = sampleTracks(clip, share === null ? this.time % Math.max(duration, 1e-4) : share * duration);
+    const share = this.strideShare(name, strides);
+    const sample = sampleTracks(clip, share === null ? time % Math.max(duration, 1e-4) : share * duration);
     for (const [node, value] of this.rest.translation) {
       if (!sample.translation.has(node)) sample.translation.set(node, vec3.clone(value));
     }

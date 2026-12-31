@@ -308,7 +308,7 @@ export function raycastGroundHeight(
   return best ? { x: best.x, z: best.z } : null;
 }
 
-function cameraWorldRay(
+export function cameraWorldRay(
   engine: Engine,
   canvas: HTMLCanvasElement,
   click: ScreenPoint

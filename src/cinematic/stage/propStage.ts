@@ -1,0 +1,114 @@
+import type { ResourceManager, Scene, SceneNode, World } from '@naanouff/w3dts-core';
+import { applyMeshVisibility } from '../../mocup/blockout/meshVisibility';
+import { loadUploadedProp, propPlacement } from '../../mocup/blockout/propModels';
+import { applyPose, spawnMesh } from '../../mocup/blockout/spawn';
+import type { PropBox } from '../pickBox';
+import type { Sequence, SetProp, Vec3 } from '../sequence';
+import { CINEMATIC_SETS, setProps, type CinematicSet } from '../sets';
+
+export type StageContext = { scene: Scene; world: World; resourceManager: ResourceManager; device: GPUDevice };
+
+type Placed = {
+  set: CinematicSet;
+  prop: SetProp;
+  visible: boolean;
+  /** Absents tant que le modèle charge. */
+  node?: SceneNode;
+  bounds?: { min: Vec3; max: Vec3 };
+  box?: PropBox;
+};
+
+/** Les modèles des décors à l’écran. Ils suivent la séquence : ajoutés, déplacés ou cachés dès qu’elle change. */
+export class PropStage {
+  public onFailure: (message: string) => void = (message) => console.error(message);
+  private readonly placed = new Map<string, Placed>();
+  private shownSets: Sequence['sets'] | null = null;
+  private shownShot = '';
+
+  public constructor(
+    private readonly context: StageContext,
+    private readonly ground: (setName: string, x: number, z: number) => number
+  ) {}
+
+  /** Rend la promesse des modèles à charger : le studio attend ceux d’origine avant de s’ouvrir. */
+  public async sync(sets: Sequence['sets'], shot: string): Promise<void> {
+    if (sets === this.shownSets && shot === this.shownShot) return;
+    this.shownSets = sets;
+    this.shownShot = shot;
+    const loading: Promise<void>[] = [];
+    const wanted = new Set<string>();
+    for (const set of Object.values(CINEMATIC_SETS)) {
+      for (const prop of setProps(sets, set.name)) {
+        const key = keyOf(set.name, prop);
+        wanted.add(key);
+        const visible = prop.shot === undefined || prop.shot === shot;
+        const known = this.placed.get(key);
+        if (!known) {
+          const added: Placed = { set, prop, visible };
+          this.placed.set(key, added);
+          loading.push(this.load(key, added));
+          continue;
+        }
+        if (known.prop !== prop) {
+          known.prop = prop;
+          this.pose(known);
+        }
+        this.show(known, visible);
+      }
+    }
+    // Un modèle retiré reste chargé, caché : l’annuler le rend aussitôt.
+    for (const [key, entry] of this.placed) if (!wanted.has(key)) this.show(entry, false);
+    await Promise.all(loading);
+  }
+
+  /** Les boîtes des modèles visibles d’un décor, par identifiant. */
+  public *boxes(setName: string): Generator<readonly [string, PropBox]> {
+    for (const { set, prop, visible, box } of this.placed.values()) {
+      if (visible && box && set.name === setName) yield [prop.id, box];
+    }
+  }
+
+  private async load(key: string, entry: Placed): Promise<void> {
+    const { scene, world, resourceManager, device } = this.context;
+    const { model } = entry.prop;
+    const surface = entry.set.sheltered ? 'sheltered' : undefined;
+    try {
+      const ref = { id: `studio-${surface ?? 'outdoor'}-${model}`, url: `/models/${model}.glb` };
+      const { parsed, mesh, material } = await loadUploadedProp(resourceManager, device, ref, undefined, surface);
+      entry.bounds = { min: parsed.min, max: parsed.max };
+      entry.node = spawnMesh(scene, world, resourceManager, `set-${key}`, mesh, material, { x: 0, y: 0, z: 0 });
+      this.pose(entry);
+      applyMeshVisibility(world, entry.node, entry.visible);
+    } catch (error) {
+      this.onFailure(`Modèle « ${model} » illisible : ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  private show(entry: Placed, visible: boolean): void {
+    if (entry.visible === visible) return;
+    entry.visible = visible;
+    if (entry.node) applyMeshVisibility(this.context.world, entry.node, visible);
+  }
+
+  private pose(entry: Placed): void {
+    const { node, bounds, set, prop } = entry;
+    if (!node || !bounds) return;
+    const x = set.origin.x + prop.x;
+    const z = set.origin.z + prop.z;
+    const place = propPlacement({
+      groundY: this.ground(set.name, x, z) + prop.lift,
+      minY: bounds.min[1],
+      maxY: bounds.max[1],
+      targetHeight: prop.height,
+      x,
+      z,
+      yaw: prop.yaw,
+    });
+    applyPose(this.context.world, node, { ...place, scale: [place.scale, place.scale, place.scale] });
+    entry.box = { position: [place.x, place.y, place.z], yaw: prop.yaw, scale: place.scale, ...bounds };
+  }
+}
+
+function keyOf(setName: string, prop: SetProp): string {
+  return `${setName}/${prop.id}/${prop.model}`;
+}

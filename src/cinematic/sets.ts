@@ -1,25 +1,30 @@
-/** Les modèles `r8` qu’un décor peut poser ; la scène les relie à leurs fichiers. */
-export const PROP_MODELS = [
-  'hut1',
-  'hut2',
-  'hut3',
-  'fir',
-  'winterTree',
-  'tree',
-  'bush',
-  'boulder',
-  'bankRock',
-  'pebbles',
-  'hearth',
-  'hides',
-  'stump',
-] as const;
+import type { SetProp } from './sequence';
 
-export type PropModel = (typeof PROP_MODELS)[number];
+/** Les modèles des décors d’origine, par leur nom de fichier. */
+const MODELS = {
+  hut1: 'r8-h1-hutte-gauche',
+  hut2: 'r8-h2-hutte-fond',
+  hut3: 'r8-h3-hutte-droite',
+  fir: 'r8-v8-sapin',
+  winterTree: 'r8-v12-arbre-hiver',
+  tree: 'r8-v1-arbre',
+  bush: 'r8-v2-buisson',
+  boulder: 'r8-r1-gros-bloc',
+  bankRock: 'r8-l3-rocher-rive',
+  pebbles: 'r8-r2-cailloux',
+  hearth: 'r8-f1-foyer',
+  hides: 'r8-s17-tas-peaux',
+  stump: 'r8-v15-souche',
+} as const;
+
 export type Rgb = readonly [number, number, number];
 
-/** En coordonnées du décor, autour de son origine. `height` : la hauteur du modèle posé, en mètres. */
-export type SetProp = { model: PropModel; x: number; z: number; yaw: number; height: number };
+type Placed = { model: keyof typeof MODELS; x: number; z: number; yaw: number; height: number };
+
+/** Un modèle d’origine garde le même identifiant d’une ouverture à l’autre : sa place dans la liste. */
+function dressed(props: readonly Placed[]): SetProp[] {
+  return props.map((prop, index) => ({ ...prop, id: `base-${index + 1}`, model: MODELS[prop.model], lift: 0 }));
+}
 
 /** Un îlot de blocking : un sol carré en relief, des modèles posés, et parfois une paroi de hutte. */
 export type Island = {
@@ -32,7 +37,14 @@ export type Island = {
 };
 
 /** Sans îlot, le décor est la vallée elle-même. */
-export type CinematicSet = { name: string; label: string; origin: { x: number; z: number }; island: Island | null };
+export type CinematicSet = {
+  name: string;
+  label: string;
+  origin: { x: number; z: number };
+  island: Island | null;
+  /** Un intérieur : la neige de la saison ne se pose pas sur ce qu’il contient. */
+  sheltered?: boolean;
+};
 
 function seeded(seed: number): () => number {
   let state = seed >>> 0;
@@ -49,13 +61,13 @@ function seeded(seed: number): () => number {
 function scatter(
   seed: number,
   count: number,
-  model: PropModel,
+  model: Placed['model'],
   reach: number,
   height: readonly [number, number],
   keep: (x: number, z: number) => boolean
-): SetProp[] {
+): Placed[] {
   const random = seeded(seed);
-  const props: SetProp[] = [];
+  const props: Placed[] = [];
   for (let tries = 0; props.length < count && tries < count * 40; tries += 1) {
     const x = (random() * 2 - 1) * reach;
     const z = (random() * 2 - 1) * reach;
@@ -73,7 +85,7 @@ function mountainHeight(x: number, z: number): number {
   return 0.18 * side ** 1.5 + 0.12 * back ** 1.4 + 0.6 * Math.sin(x * 0.21) * Math.cos(z * 0.17);
 }
 
-const HUTS: readonly SetProp[] = [0, 1, 2, 3, 4, 5].map((index) => {
+const HUTS: readonly Placed[] = [0, 1, 2, 3, 4, 5].map((index) => {
   const angle = (index / 6) * Math.PI * 2 + 0.3;
   const radius = 7 + (index % 2) * 1.5;
   return {
@@ -107,27 +119,28 @@ export const CINEMATIC_SETS: Readonly<Record<string, CinematicSet>> = {
       resolution: 129,
       color: [0.9, 0.92, 0.96],
       height: mountainHeight,
-      props: [
+      props: dressed([
         ...HUTS,
         ...scatter(11, 70, 'winterTree', 75, [5, 9], (x, z) => Math.abs(x) > 16 || z < -30),
         ...scatter(12, 18, 'boulder', 60, [0.8, 2.2], (x, z) => Math.hypot(x, z) > 12),
-      ],
+      ]),
     },
   },
   'hut-interior': {
     name: 'hut-interior',
     label: 'L’intérieur de la hutte',
     origin: { x: 400, z: 300 },
+    sheltered: true,
     island: {
       size: 14,
       resolution: 9,
       color: [0.2, 0.15, 0.11],
       height: () => 0,
-      props: [
+      props: dressed([
         { model: 'hearth', x: 0, z: 0, yaw: 0, height: 0.35 },
         { model: 'hides', x: -1.7, z: 0.4, yaw: 0.4, height: 0.45 },
         { model: 'hides', x: -1.5, z: -0.9, yaw: 2.1, height: 0.4 },
-      ],
+      ]),
       walls: { radius: 3.4, height: 3.6, color: [0.34, 0.25, 0.17] },
     },
   },
@@ -140,11 +153,11 @@ export const CINEMATIC_SETS: Readonly<Record<string, CinematicSet>> = {
       resolution: 97,
       color: [0.56, 0.6, 0.44],
       height: slopeHeight,
-      props: [
+      props: dressed([
         ...scatter(21, 26, 'bankRock', 50, [0.6, 1.6], (_x, z) => Math.abs(z - TORRENT_Z) < 2.5),
         ...scatter(22, 40, 'fir', 55, [5, 8], (_x, z) => Math.abs(z - TORRENT_Z) > 8),
         ...scatter(23, 14, 'boulder', 45, [1, 2.4], (_x, z) => Math.abs(z - TORRENT_Z) > 4),
-      ],
+      ]),
     },
   },
   'forest-dusk': {
@@ -156,12 +169,12 @@ export const CINEMATIC_SETS: Readonly<Record<string, CinematicSet>> = {
       resolution: 65,
       color: [0.34, 0.4, 0.23],
       height: gentleHeight,
-      props: [
+      props: dressed([
         { model: 'boulder', x: 0, z: -1.6, yaw: 0.6, height: 2.6 },
         ...scatter(31, 60, 'tree', 45, [5, 8], (x, z) => Math.hypot(x, z) > 6),
         ...scatter(32, 30, 'bush', 40, [0.6, 1.2], (x, z) => Math.hypot(x, z) > 3),
         ...scatter(33, 6, 'stump', 20, [0.4, 0.6], (x, z) => Math.hypot(x, z) > 4),
-      ],
+      ]),
     },
   },
   path: {
@@ -173,11 +186,11 @@ export const CINEMATIC_SETS: Readonly<Record<string, CinematicSet>> = {
       resolution: 65,
       color: [0.5, 0.54, 0.34],
       height: gentleHeight,
-      props: [
+      props: dressed([
         ...scatter(41, 40, 'pebbles', 30, [0.15, 0.3], (_x, z) => Math.abs(z) < 1.2),
         ...scatter(42, 30, 'bush', 35, [0.6, 1.2], (_x, z) => Math.abs(z) > 3),
         ...scatter(43, 24, 'tree', 38, [5, 8], (_x, z) => Math.abs(z) > 9),
-      ],
+      ]),
     },
   },
 };
@@ -189,4 +202,9 @@ export function cinematicSet(name: string): CinematicSet | null {
 /** La hauteur du sol d’un îlot, en coordonnées du monde ; la vallée a la sienne. */
 export function setGroundAt(set: CinematicSet, x: number, z: number): number | null {
   return set.island ? set.island.height(x - set.origin.x, z - set.origin.z) : null;
+}
+
+/** Les modèles d’un décor : ceux que la séquence a recomposés, sinon ceux d’origine. */
+export function setProps(sets: Readonly<Record<string, readonly SetProp[]>>, name: string): readonly SetProp[] {
+  return sets[name] ?? cinematicSet(name)?.island?.props ?? [];
 }

@@ -1,8 +1,9 @@
 import { NumericStepper, ThemedSelect } from '@naanouff/w3dts-editor-ui';
-import { Trash2 } from 'lucide-react';
+import { Copy, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { setShotDuration, updateActorKey, updateCameraKey, updateShot } from '../../cinematic/edit';
-import { CARRIES, EASES, SEASONS, type ActorKey, type CameraKey, type Shot, type Vec3 } from '../../cinematic/sequence';
+import { modelLabel } from '../../cinematic/modelCatalog';
+import { keyIndexAfter, setShotDuration, updateActorKey, updateCameraKey, updateShot } from '../../cinematic/edit';
+import { CARRIES, EASES, SEASONS, type ActorKey, type CameraKey, type SetProp, type Shot, type Vec3 } from '../../cinematic/sequence';
 import { CINEMATIC_SETS } from '../../cinematic/sets';
 import { WEATHER_MODES } from '../../mocup/weather';
 import { useStudio, type StudioState } from '../useStudioState';
@@ -112,9 +113,42 @@ function ActorKeySection({ studio, actor, keyValue, onPatch }: { studio: StudioS
   );
 }
 
+function PropSection({ studio, shot, prop }: { studio: StudioState; shot: Shot; prop: SetProp }) {
+  const { patchProp } = studio;
+  return (
+    <section>
+      <h3>{modelLabel(prop.model)}</h3>
+      <NumberField label="X" value={Number(prop.x.toFixed(2))} onCommit={(x) => patchProp({ x })} />
+      <NumberField label="Z" value={Number(prop.z.toFixed(2))} onCommit={(z) => patchProp({ z })} />
+      <NumberField label="Au-dessus du sol (m)" value={prop.lift} step={0.05} onCommit={(lift) => patchProp({ lift })} />
+      <NumberField label="Rotation (°)" value={Math.round(prop.yaw * DEGREES)} step={5} onCommit={(yaw) => patchProp({ yaw: yaw / DEGREES })} />
+      <NumberField label="Taille (m)" value={prop.height} min={0.02} onCommit={(height) => patchProp({ height })} />
+      <Field label="Visible dans">
+        <ThemedSelect
+          value={prop.shot ?? ''}
+          options={[
+            { value: '', label: 'Tous les plans du décor' },
+            { value: shot.id, label: `Seulement ${shot.id}` },
+            ...(prop.shot && prop.shot !== shot.id ? [{ value: prop.shot, label: `Seulement ${prop.shot}` }] : []),
+          ]}
+          onChange={(only) => patchProp({ shot: only || undefined })}
+        />
+      </Field>
+      <p className="studio-hint">Glisser pour déplacer, Maj + glisser ou R pour tourner.</p>
+      <button type="button" onClick={studio.duplicateProp} title="Dupliquer (Ctrl+D)">
+        <Copy size={14} /> Dupliquer
+      </button>
+      <button type="button" className="studio-danger" onClick={studio.removeSelected} title="Supprimer le modèle (Suppr)">
+        <Trash2 size={14} /> Supprimer le modèle
+      </button>
+    </section>
+  );
+}
+
 function KeySection({ studio, shot, shotIndex }: { studio: StudioState; shot: Shot; shotIndex: number }) {
-  const { selection } = studio;
-  if (!selection) return <p className="studio-hint">Cliquer un losange de la timeline pour éditer une clé.</p>;
+  const { selection, prop } = studio;
+  if (prop) return <PropSection studio={studio} shot={shot} prop={prop} />;
+  if (!selection) return <p className="studio-hint">Cliquer un losange de la timeline pour éditer une clé, ou un modèle dans la vue pour le déplacer.</p>;
   const { track, index } = selection;
   const keyValue = track === 'camera' ? shot.camera[index] : shot.actors[track][index];
   if (!keyValue) return <p className="studio-hint">Cette clé n’existe plus.</p>;
@@ -124,10 +158,15 @@ function KeySection({ studio, shot, shotIndex }: { studio: StudioState; shot: Sh
     if (track !== 'camera') studio.edit((current) => updateActorKey(current, shotIndex, track, index, patch));
   };
   const patch = track === 'camera' ? cameraPatch : actorPatch;
+  const moveKey = (t: number): void => {
+    const keys = track === 'camera' ? shot.camera : shot.actors[track];
+    patch({ t });
+    studio.setSelection({ shotIndex, track, index: keyIndexAfter(keys, index, t, shot.duration) });
+  };
   return (
     <section>
       <h3>Clé {track === 'camera' ? 'caméra' : track === 'awa' ? 'Awa' : 'Tor'}</h3>
-      <NumberField label="Temps (s)" value={Number(keyValue.t.toFixed(2))} min={0} max={shot.duration} onCommit={(t) => patch({ t })} />
+      <NumberField label="Temps (s)" value={Number(keyValue.t.toFixed(2))} min={0} max={shot.duration} onCommit={moveKey} />
       <Field label="Transition">
         <ThemedSelect value={keyValue.ease} options={EASES} onChange={(ease) => patch({ ease: ease as CameraKey['ease'] })} />
       </Field>
@@ -149,8 +188,8 @@ export function InspectorPanel() {
   if (!frame) return <div className="studio-panel">Chargement de la séquence…</div>;
   return (
     <div className="studio-panel studio-inspector">
-      <ShotSection studio={studio} shot={frame.shot} shotIndex={frame.shotIndex} />
       <KeySection studio={studio} shot={frame.shot} shotIndex={frame.shotIndex} />
+      <ShotSection studio={studio} shot={frame.shot} shotIndex={frame.shotIndex} />
     </div>
   );
 }

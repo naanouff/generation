@@ -12,6 +12,15 @@ import {
 
 export type CameraPose = { eye: Vec3; target: Vec3; fov: number; focus: number };
 
+/** Un geste à un instant : ce qu’il faut pour montrer la même pose en lecture, en pause ou en reculant. */
+export type ActorGesture = {
+  clip: string;
+  walking: boolean;
+  /** Secondes depuis le début du geste. */
+  time: number;
+  weight: number;
+};
+
 export type ActorPose = {
   x: number;
   z: number;
@@ -22,6 +31,10 @@ export type ActorPose = {
   walking: boolean;
   /** Mètres par seconde, sur le segment en cours. */
   speed: number;
+  /** Mètres parcourus depuis le début du plan. */
+  distance: number;
+  /** Le geste en cours, précédé de celui qu’il remplace tant que le fondu dure. */
+  gestures: readonly ActorGesture[];
 };
 
 export type SequenceFrame = {
@@ -35,6 +48,8 @@ export type SequenceFrame = {
 
 /** En dessous, l’acteur tourne sur place : ce n’est pas une marche. */
 const WALK_MIN_SPEED = 0.05;
+/** Durée du passage d’un geste au suivant, en secondes. */
+const GESTURE_FADE = 0.3;
 
 export function sequenceDuration(sequence: Sequence): number {
   return sequence.shots.reduce((sum, shot) => sum + shot.duration, 0);
@@ -101,10 +116,11 @@ export function evaluateActor(keys: readonly ActorKey[], local: number): ActorPo
   if (!segment) return null;
   const from = keys[segment.index]!;
   const to = keys[segment.index + 1];
-  if (!to) return { ...still(from), walking: false, speed: 0 };
+  const motion = { distance: distanceAt(keys, local), gestures: gesturesAt(keys, local) };
+  // Avant sa première clé, l’acteur attend sur place : il ne marche pas encore.
+  if (!to || local < from.t) return { ...still(from), walking: false, speed: 0, ...motion };
   const eased = ease(from.ease, segment.u);
-  const span = Math.max(to.t - from.t, 1e-6);
-  const speed = Math.hypot(to.x - from.x, to.z - from.z) / span;
+  const speed = segmentSpeed(from, to);
   return {
     x: lerp(from.x, to.x, eased),
     z: lerp(from.z, to.z, eased),
@@ -113,7 +129,57 @@ export function evaluateActor(keys: readonly ActorKey[], local: number): ActorPo
     carry: from.carry,
     walking: speed > WALK_MIN_SPEED,
     speed,
+    ...motion,
   };
+}
+
+function segmentSpeed(from: ActorKey, to: ActorKey): number {
+  return Math.hypot(to.x - from.x, to.z - from.z) / Math.max(to.t - from.t, 1e-6);
+}
+
+function distanceAt(keys: readonly ActorKey[], local: number): number {
+  let distance = 0;
+  for (let index = 0; index < keys.length - 1; index += 1) {
+    const from = keys[index]!;
+    const to = keys[index + 1]!;
+    if (local <= from.t) break;
+    const u = local >= to.t ? 1 : (local - from.t) / (to.t - from.t);
+    distance += Math.hypot(to.x - from.x, to.z - from.z) * ease(from.ease, u);
+  }
+  return distance;
+}
+
+type GestureRun = { start: number; clip: string; walking: boolean };
+
+/** Deux segments de suite avec le même geste n’en font qu’un : il ne repart pas de zéro à chaque clé. */
+function gestureRuns(keys: readonly ActorKey[]): GestureRun[] {
+  const runs: GestureRun[] = [];
+  const add = (start: number, clip: string, walking: boolean): void => {
+    const last = runs.at(-1);
+    if (!last || last.clip !== clip || last.walking !== walking) runs.push({ start, clip, walking });
+  };
+  if (keys[0]!.t > 0) add(0, keys[0]!.clip, false);
+  keys.forEach((key, index) => {
+    const next = keys[index + 1];
+    add(key.t, key.clip, next !== undefined && segmentSpeed(key, next) > WALK_MIN_SPEED);
+  });
+  return runs;
+}
+
+function gesturesAt(keys: readonly ActorKey[], local: number): ActorGesture[] {
+  const runs = gestureRuns(keys);
+  let index = 0;
+  while (index + 1 < runs.length && runs[index + 1]!.start <= local) index += 1;
+  const gesture = (run: GestureRun, weight: number): ActorGesture => ({
+    clip: run.clip,
+    walking: run.walking,
+    time: Math.max(0, local - run.start),
+    weight,
+  });
+  const run = runs[index]!;
+  const before = runs[index - 1];
+  const share = ease('smooth', Math.min(1, Math.max(0, local - run.start) / GESTURE_FADE));
+  return before && share < 1 ? [gesture(before, 1 - share), gesture(run, share)] : [gesture(run, 1)];
 }
 
 /** Le segment sous le temps donné ; avant la première clé et après la dernière, la plus proche tient. */
@@ -132,7 +198,7 @@ function poseOf(key: CameraKey): CameraPose {
   return { eye: key.eye, target: key.target, fov: key.fov, focus: key.focus };
 }
 
-function still(key: ActorKey): Omit<ActorPose, 'walking' | 'speed'> {
+function still(key: ActorKey): Pick<ActorPose, 'x' | 'z' | 'yaw' | 'clip' | 'carry'> {
   return { x: key.x, z: key.z, yaw: key.yaw, clip: key.clip, carry: key.carry };
 }
 

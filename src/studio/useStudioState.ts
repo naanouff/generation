@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { addProp, removeProp, updateProp, type PropPatch } from '../cinematic/compose';
 import {
   actorKeyAt,
   removeActorKey,
@@ -8,13 +9,18 @@ import {
 } from '../cinematic/edit';
 import { evaluateSequence, sequenceDuration, shotStart, type SequenceFrame } from '../cinematic/evaluate';
 import { createHistory, markSaved, pushHistory, redoHistory, undoHistory, type History } from '../cinematic/history';
-import type { ActorId, Sequence } from '../cinematic/sequence';
+import { MODEL_CATALOG, modelLabel, type CatalogModel } from '../cinematic/modelCatalog';
+import type { ActorId, Sequence, SetProp } from '../cinematic/sequence';
+import { setProps } from '../cinematic/sets';
 import type { CameraMode, CinematicProject } from '../cinematic/stage/CinematicProject';
 import { saveSequence } from './sequenceClient';
 
 export type Track = 'camera' | ActorId;
 /** Une clé sélectionnée appartient à son plan : hors de ce plan, rien n’est sélectionné. */
 export type Selection = { shotIndex: number; track: Track; index: number } | null;
+
+/** Ce que le prochain clic au sol va poser. */
+export type Placing = { actor: ActorId } | { model: CatalogModel } | null;
 
 /** La vue libre n’a pas de mise au point : une clé posée sans clé voisine prend celle-ci, en mètres. */
 const DEFAULT_FOCUS = 10;
@@ -25,20 +31,38 @@ export function useStudioState(project: CinematicProject | null) {
   const [playing, setPlaying] = useState(false);
   const [loopShot, setLoopShot] = useState(false);
   const [mode, setMode] = useState<CameraMode>('shot');
-  const [placing, setPlacing] = useState<ActorId | null>(null);
-  const [picked, setSelection] = useState<Selection>(null);
+  const [placing, setPlacing] = useState<Placing>(null);
+  const [picked, setPicked] = useState<Selection>(null);
+  const [pickedProp, setPickedProp] = useState<string | null>(null);
+  /** Un geste en cours sur un modèle : montré tout de suite, une seule étape d’annulation au relâcher. */
+  const [draft, setDraft] = useState<Sequence | null>(null);
+  const [catalog, setCatalog] = useState<readonly CatalogModel[]>(MODEL_CATALOG);
   const [status, setStatus] = useState('Chargement de la vallée…');
 
   const sequence = history?.present ?? null;
   const frame: SequenceFrame | null = useMemo(() => (sequence ? evaluateSequence(sequence, time) : null), [sequence, time]);
   const dirty = history !== null && history.present !== history.saved;
   const selection = picked && picked.shotIndex === frame?.shotIndex ? picked : null;
+  const setName = frame?.shot.set ?? '';
+  const shown = draft ?? sequence;
+  const props: readonly SetProp[] = shown ? setProps(shown.sets, setName) : [];
+  const prop = props.find(({ id }) => id === pickedProp) ?? null;
+
+  /** Une clé ou un modèle, jamais les deux : Suppr n’a qu’une cible. */
+  const setSelection = useCallback((next: Selection) => {
+    setPicked(next);
+    setPickedProp(null);
+  }, []);
+  const selectProp = useCallback((id: string | null) => {
+    setPicked(null);
+    setPickedProp(id);
+  }, []);
 
   const open = useCallback((loaded: Sequence) => {
     setHistory(createHistory(loaded));
     setTime(0);
     setSelection(null);
-  }, []);
+  }, [setSelection]);
 
   const edit = useCallback((change: (current: Sequence) => Sequence) => {
     setHistory((current) => (current ? pushHistory(current, change(current.present)) : current));
@@ -74,7 +98,7 @@ export function useStudioState(project: CinematicProject | null) {
       setTime(shotStart(sequence, index));
       setSelection(null);
     },
-    [sequence, frame]
+    [sequence, frame, setSelection]
   );
 
   /** La vue libre devient une clé du plan courant, au temps de la tête de lecture. */
@@ -97,14 +121,60 @@ export function useStudioState(project: CinematicProject | null) {
     [frame, project, edit]
   );
 
+  const placeModel = useCallback(
+    ({ model, height }: CatalogModel, point: { x: number; z: number }) => {
+      if (!sequence) return;
+      const added = addProp(sequence, setName, { model, height, ...point, yaw: 0, lift: 0 });
+      edit(() => added.sequence);
+      selectProp(added.id);
+      setStatus(`Ajouté : ${modelLabel(model)}`);
+    },
+    [sequence, setName, edit, selectProp]
+  );
+
+  const patchProp = useCallback(
+    (patch: PropPatch) => {
+      if (prop) edit((current) => updateProp(current, setName, prop.id, patch));
+    },
+    [prop, setName, edit]
+  );
+
+  /** Montre un geste sans l’écrire ; `commitDraft` l’écrit. */
+  const previewProp = useCallback(
+    (inSet: string, id: string, patch: PropPatch) => {
+      if (sequence) setDraft(updateProp(sequence, inSet, id, patch));
+    },
+    [sequence]
+  );
+  const dropDraft = useCallback(() => setDraft(null), []);
+  const commitDraft = useCallback(() => {
+    if (draft) edit(() => draft);
+    setDraft(null);
+  }, [draft, edit]);
+
+  const duplicateProp = useCallback(() => {
+    if (!sequence || !prop) return;
+    const { id: _source, ...copy } = prop;
+    const added = addProp(sequence, setName, { ...copy, x: copy.x + 1 });
+    edit(() => added.sequence);
+    selectProp(added.id);
+    setStatus(`Copié : ${modelLabel(prop.model)}`);
+  }, [sequence, prop, setName, edit, selectProp]);
+
   const removeSelected = useCallback(() => {
+    if (prop) {
+      edit((current) => removeProp(current, setName, prop.id));
+      selectProp(null);
+      setStatus(`Supprimé : ${modelLabel(prop.model)}`);
+      return;
+    }
     if (!selection) return;
     const { shotIndex, track, index } = selection;
     edit((current) =>
       track === 'camera' ? removeCameraKey(current, shotIndex, index) : removeActorKey(current, shotIndex, track, index)
     );
     setSelection(null);
-  }, [selection, edit]);
+  }, [selection, prop, setName, edit, setSelection, selectProp]);
 
   return {
     project,
@@ -119,6 +189,11 @@ export function useStudioState(project: CinematicProject | null) {
     mode,
     placing,
     selection,
+    props,
+    catalog,
+    setCatalog,
+    prop,
+    shownSets: shown?.sets ?? null,
     status,
     open,
     edit,
@@ -136,6 +211,13 @@ export function useStudioState(project: CinematicProject | null) {
     setStatus,
     keyCameraHere,
     placeActor,
+    placeModel,
+    selectProp,
+    patchProp,
+    previewProp,
+    dropDraft,
+    commitDraft,
+    duplicateProp,
     removeSelected,
   };
 }

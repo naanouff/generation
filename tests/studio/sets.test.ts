@@ -23,7 +23,7 @@ describe('cinematic sets', () => {
   });
 
   it('puts six huts in the mountain camp', () => {
-    const huts = cinematicSet('mountain-camp')!.island!.props.filter((prop) => prop.model.startsWith('hut'));
+    const huts = cinematicSet('mountain-camp')!.island!.props.filter((prop) => prop.model.includes('-hutte-'));
     expect(huts).toHaveLength(6);
   });
 

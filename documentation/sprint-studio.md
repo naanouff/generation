@@ -25,6 +25,7 @@ L’intro a ses dix croquis, avec le cadrage, la caméra, les déplacements et l
 | `STU-4` Caméra | Vue libre, « Poser une clé ici », inspecteur, trajectoire et frustum, enregistrement | Moyen | Livré |
 | `STU-5` Acteurs | Awa et Tor, clés posées au sol, clip, objet porté, marche entre deux clés | Moyen | Livré |
 | `STU-6` Décors | Registre des décors, la Combe, cinq décors de montagne en blocking, ambiance par plan | Moyen | Livré |
+| `STU-8` Décor à composer | Ajouter, déplacer, tourner, supprimer des modèles 3D ; pose en pause juste, sélection stable, avertissement avant de quitter | Moyen | Livré |
 | `STU-7` Gizmos | Déplacer une clé au gizmo `w3dts-editor` dans la vue | Petit | À faire |
 
 ```mermaid
@@ -93,6 +94,22 @@ flowchart LR
 
 **Proposition.** Une clé sélectionnée se déplace au `TranslationGizmo` de `w3dts-editor`. Il faut ajouter `GizmoOverlayPass` au graphe de rendu du studio.
 
+## `STU-8` Décor à composer
+
+**Figé.** L’auteur compose la scène dans le studio : il ajoute, déplace et supprime des modèles 3D. Demandé le 2026-12-31, et passé avant `STU-7`.
+
+**Proposition.**
+
+| Règle | Choix |
+| ----- | ----- |
+| Où vivent les modèles | Dans la séquence, par décor. Au premier changement, le décor d’origine y est copié en entier |
+| Portée | Tous les plans du décor, ou un seul |
+| Geste | On glisse le modèle au sol, sans gizmo |
+| Annuler | Un glisser compte pour une seule étape |
+| Modèle retiré | Il reste chargé, caché, jusqu’à la fermeture : l’annuler le rend aussitôt |
+
+**Pose des acteurs.** Elle se calcule depuis le temps du plan : même image en lecture, en pause ou en reculant. Un acteur qui se déplace garde l’allure de sa clé si c’en est une, comme la course, sinon il marche.
+
 ## Bilan du 2026-12-30
 
 `STU-1` à `STU-6` sont livrés. L’intro se joue en entier, ses 73 secondes et ses dix plans, avec un premier jet de caméra et d’acteurs. Il reste à la tourner pour de bon dans l’outil, plan par plan, contre les croquis.
@@ -111,7 +128,7 @@ Ce que le studio ne fait pas encore :
 - **Mise au point.** La distance de mise au point s’enregistre avec chaque clé, mais aucune profondeur de champ ne s’applique encore.
 - **Eau du torrent.** La pente du torrent n’a pas d’eau : des rochers, des sapins et la pente.
 - **Gizmos.** Une clé se règle à l’inspecteur ou se repose à la souris, pas encore au gizmo (`STU-7`).
-- **Index de la sélection.** Changer le temps d’une clé retrie la piste, et la sélection peut alors désigner sa voisine.
+- **Index de la sélection.** Changer le temps d’une clé pouvait sélectionner sa voisine. Corrigé avec `STU-8`.
 
 ## Hors du sprint
 

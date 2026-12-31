@@ -3028,6 +3028,16 @@ Ce qui manque est consigné dans le sprint : les gizmos (`STU-7`), la neige sur 
 
 L’auteur demande de committer le studio et de mettre la documentation à jour. Le plan dans [studio.md](studio.md) décrit maintenant ce qui est livré : le lancement, les raccourcis, le format des séquences, les limites. Les gizmos restent `STU-7`. L’index, le README racine, le scénario et le storyboard pointent vers le studio.
 
+## 2026-12-31 — Analyse du studio
+
+L’auteur demande un rapport des forces et faiblesses du studio : [studio-analyse.md](studio-analyse.md). La base est solide. Trois manques bloquent le tournage : la pose en pause peut être fausse, on ne peut pas ajouter de plan, et les clés ne se glissent pas dans la timeline. Quatre plans de l’intro sont à refaire. Les priorités proposées restent à trancher.
+
+## 2026-12-31 — Composer la scène dans le studio
+
+L’auteur veut composer la scène : déplacer, supprimer et ajouter des modèles 3D. C’est `STU-8`, passé avant les gizmos. Un panneau « Décor » propose les modèles du jeu et ceux déposés dans `public/models/`. On pose d’un clic, on déplace en glissant, on supprime avec Suppr. Les modèles s’enregistrent dans la séquence, par décor, et un modèle peut n’apparaître que dans un plan.
+
+Trois défauts du rapport sont corrigés au passage : la pose en pause ne dépend plus de ce qui a été joué avant, changer le temps d’une clé garde la bonne sélection, et quitter sans enregistrer demande confirmation. L’intro elle-même n’est pas retouchée.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`.

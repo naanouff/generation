@@ -5,10 +5,12 @@ import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
 import { version } from './package.json';
-import { handleSequenceRequest, SEQUENCE_ROUTE, type SequenceFiles } from './src/studio/sequenceStore';
+import { handleSequenceRequest, MODELS_ROUTE, SEQUENCE_ROUTE, type SequenceFiles } from './src/studio/sequenceStore';
 import { formatBuild } from './src/version';
 
 const SEQUENCES_DIR = fileURLToPath(new URL('./cinematics/', import.meta.url));
+
+const MODELS_DIR = fileURLToPath(new URL('./public/models/', import.meta.url));
 
 const sequenceFiles: SequenceFiles = {
   async read(name) {
@@ -37,6 +39,12 @@ function studioSequences(): Plugin {
     name: 'tison-studio-sequences',
     apply: 'serve',
     configureServer(server) {
+      server.middlewares.use(MODELS_ROUTE, (_request, response, next) => {
+        readdir(MODELS_DIR).then((files) => {
+          response.setHeader('Content-Type', 'application/json; charset=utf-8');
+          response.end(JSON.stringify(files.sort()));
+        }, next);
+      });
       server.middlewares.use(SEQUENCE_ROUTE, (request, response) => {
         const chunks: Buffer[] = [];
         request.on('data', (chunk: Buffer) => chunks.push(chunk));

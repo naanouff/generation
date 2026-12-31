@@ -51,11 +51,29 @@ export type Shot = {
   actors: Record<ActorId, ActorKey[]>;
 };
 
+/** Un modèle posé dans un décor. `x` et `z` partent de l’origine du décor. */
+export type SetProp = {
+  id: string;
+  /** Le nom de son fichier dans `public/models/`, sans l’extension. */
+  model: string;
+  x: number;
+  z: number;
+  yaw: number;
+  /** Hauteur du modèle, en mètres : elle fixe sa taille. */
+  height: number;
+  /** Mètres au-dessus du sol. */
+  lift: number;
+  /** Le seul plan où on le voit ; sans lui, tous les plans du décor. */
+  shot?: string;
+};
+
 export type Sequence = {
   version: typeof SEQUENCE_VERSION;
   id: string;
   format: SequenceFormat;
   shots: Shot[];
+  /** Les décors recomposés, par nom : chacun remplace les modèles d’origine de ce décor. */
+  sets: Record<string, SetProp[]>;
 };
 
 export type ParseResult = { ok: true; sequence: Sequence } | { ok: false; error: string };
@@ -75,7 +93,8 @@ export function parseSequence(value: unknown): ParseResult {
 }
 
 export function serializeSequence(sequence: Sequence): string {
-  return `${JSON.stringify(sequence, null, 2)}\n`;
+  const { sets, ...rest } = sequence;
+  return `${JSON.stringify(Object.keys(sets).length > 0 ? { ...rest, sets } : rest, null, 2)}\n`;
 }
 
 function readSequence(value: unknown): Sequence {
@@ -88,6 +107,35 @@ function readSequence(value: unknown): Sequence {
     id: slug(raw.id, 'identifiant'),
     format: oneOf(raw.format, FORMATS, 'format'),
     shots,
+    sets: readSets(raw.sets),
+  };
+}
+
+function readSets(value: unknown): Record<string, SetProp[]> {
+  if (value === undefined) return {};
+  return Object.fromEntries(
+    Object.entries(record(value, 'décors')).map(([name, items]) => {
+      const where = `décor ${slug(name, 'décor')}`;
+      const props = list(items, where).map((item, index) => readProp(item, `${where}, modèle ${index + 1}`));
+      if (new Set(props.map((prop) => prop.id)).size < props.length) throw new Invalid(`${where} : deux modèles ont le même identifiant`);
+      return [name, props];
+    })
+  );
+}
+
+function readProp(value: unknown, where: string): SetProp {
+  const raw = record(value, where);
+  const height = number(raw.height, `${where}, taille`);
+  if (height <= 0) throw new Invalid(`${where} : la taille doit être positive`);
+  return {
+    id: slug(raw.id, `${where}, identifiant`),
+    model: slug(raw.model, `${where}, fichier`),
+    x: number(raw.x, `${where}, x`),
+    z: number(raw.z, `${where}, z`),
+    yaw: number(raw.yaw, `${where}, orientation`),
+    height,
+    lift: number(raw.lift, `${where}, hauteur du sol`),
+    ...(raw.shot === undefined ? {} : { shot: text(raw.shot, `${where}, plan`) }),
   };
 }
 

@@ -4,16 +4,17 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { advancePlayhead } from '../cinematic/playback';
 import type { CinematicProject } from '../cinematic/stage/CinematicProject';
 import { bootStage } from './bootStage';
+import { DecorPanel } from './panels/DecorPanel';
 import { BoardPanel } from './panels/BoardPanel';
 import { InspectorPanel } from './panels/InspectorPanel';
 import { TimelinePanel } from './panels/TimelinePanel';
 import { ViewportPanel } from './panels/ViewportPanel';
-import { loadSequence } from './sequenceClient';
+import { loadCatalog, loadSequence } from './sequenceClient';
 import { StudioContext, useStudioState, type StudioState } from './useStudioState';
 import { useStudioKeys } from './useStudioKeys';
 
 const SEQUENCE_ID = new URLSearchParams(location.search).get('sequence') ?? 'intro';
-const PANELS = ['viewport', 'timeline', 'inspector', 'board'] as const;
+const PANELS = ['viewport', 'timeline', 'inspector', 'board', 'decor'] as const;
 /** Le cadre des cinématiques : l’aspect de la trajectoire dessinée en vue libre. */
 const FRAME_ASPECT = 16 / 9;
 
@@ -22,10 +23,12 @@ const components = {
   timeline: TimelinePanel,
   inspector: InspectorPanel,
   board: BoardPanel,
+  decor: DecorPanel,
 };
 
 function buildDefaultLayout(api: DockviewApi): void {
   api.addPanel({ id: 'viewport', component: 'viewport', title: 'Vue' });
+  api.addPanel({ id: 'decor', component: 'decor', title: 'Décor', position: { referencePanel: 'viewport', direction: 'left' }, initialWidth: 230 });
   api.addPanel({ id: 'inspector', component: 'inspector', title: 'Inspecteur', position: { referencePanel: 'viewport', direction: 'right' }, initialWidth: 340 });
   api.addPanel({ id: 'board', component: 'board', title: 'Croquis', position: { referencePanel: 'inspector', direction: 'below' } });
   api.addPanel({ id: 'timeline', component: 'timeline', title: 'Timeline', position: { referencePanel: 'viewport', direction: 'below' }, initialHeight: 220 });
@@ -44,13 +47,17 @@ export function StudioApp() {
 
   useEffect(() => {
     let cancelled = false;
-    const { open, setStatus } = latest.current;
+    const { open, setCatalog, setStatus } = latest.current;
     loadSequence(SEQUENCE_ID)
       .then((sequence) => !cancelled && open(sequence))
       .catch((error: unknown) => setStatus(String(error instanceof Error ? error.message : error)));
+    loadCatalog()
+      .then((catalog) => !cancelled && setCatalog(catalog))
+      .catch((error: unknown) => console.error(error));
     bootStage(canvas, (share) => setStatus(`Chargement des modèles… ${Math.round(share * 100)} %`))
       .then((booted) => {
         if (cancelled) return;
+        booted.onPropFailure((message) => latest.current.setStatus(message));
         setProject(booted);
         setStatus('Prêt');
       })
@@ -73,7 +80,12 @@ export function StudioApp() {
         if (!next.playing) current.setPlaying(false);
       }
       if (current.frame && current.project?.isReady()) {
-        current.project.showFrame(current.frame, { mode: current.mode, playing: current.playing, aspect: FRAME_ASPECT });
+        current.project.showFrame(current.frame, {
+          mode: current.mode,
+          aspect: FRAME_ASPECT,
+          sets: current.shownSets ?? {},
+          outlined: current.playing ? null : (current.prop?.id ?? null),
+        });
       }
       handle = requestAnimationFrame(tick);
     };
@@ -83,13 +95,20 @@ export function StudioApp() {
 
   useStudioKeys(studio);
 
+  useEffect(() => {
+    if (!studio.dirty) return;
+    const warn = (event: BeforeUnloadEvent): void => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [studio.dirty]);
+
   const title = studio.sequence ? `${studio.sequence.id}${studio.dirty ? ' •' : ''}` : '…';
   return (
     <StudioContext.Provider value={studio}>
       <EditorDock
         resolvedTheme={theme}
         components={components}
-        storageKey="tison.studio.layout.v1"
+        storageKey="tison.studio.layout.v3"
         requiredPanelIds={PANELS}
         buildDefaultLayout={buildDefaultLayout}
         header={

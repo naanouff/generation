@@ -21,6 +21,9 @@ export function useStudioKeys(studio: StudioState): void {
       } else if (command && (key === 'y' || (key === 'z' && event.shiftKey))) {
         event.preventDefault();
         s.redo();
+      } else if (command && key === 'd') {
+        event.preventDefault();
+        s.duplicateProp();
       } else if (command) {
         return;
       } else if (event.code === 'Space') {
@@ -30,11 +33,15 @@ export function useStudioKeys(studio: StudioState): void {
         s.keyCameraHere();
       } else if (key === 'v') {
         s.setMode(s.mode === 'shot' ? 'free' : 'shot');
+      } else if (key === 'r' && s.prop) {
+        s.patchProp({ yaw: s.prop.yaw + ((event.shiftKey ? -15 : 15) * Math.PI) / 180 });
       } else if (key === 'delete' || key === 'backspace') {
         s.removeSelected();
       } else if (key === 'escape') {
-        s.setPlacing(null);
-        s.setSelection(null);
+        // D’abord ce qui est en cours, ensuite la sélection.
+        if (s.placing) s.setPlacing(null);
+        else s.setSelection(null);
+        s.dropDraft();
       } else if (event.key === 'PageDown') {
         s.seekShot(1);
       } else if (event.key === 'PageUp') {

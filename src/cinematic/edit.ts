@@ -75,6 +75,12 @@ export function setShotDuration(sequence: Sequence, shotIndex: number, duration:
   }));
 }
 
+/** Où se trouve une clé une fois son temps changé : la piste se retrie, la sélection doit suivre. */
+export function keyIndexAfter(keys: readonly { t: number }[], keyIndex: number, t: number, duration: number): number {
+  const times = keys.map((key, index) => ({ t: index === keyIndex ? clamp(t, duration) : key.t, index }));
+  return sortByTime(times).findIndex(({ index }) => index === keyIndex);
+}
+
 function editShot(sequence: Sequence, shotIndex: number, change: (shot: Shot) => Shot): Sequence {
   return { ...sequence, shots: sequence.shots.map((shot, index) => (index === shotIndex ? change(shot) : shot)) };
 }

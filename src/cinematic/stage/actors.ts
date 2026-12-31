@@ -3,10 +3,10 @@ import { quat, vec3 } from 'gl-matrix';
 import { InhabitantIkComponent } from '../../mocup/blockout/inhabitantIk';
 import { ADULT_GROUND_SINK, MALE_IDLE_CLIP } from '../../mocup/blockout/inhabitantModels';
 import { showInhabitantTool } from '../../mocup/blockout/inhabitantTools';
-import { strideRate } from '../../mocup/blockout/locomotionPlayback';
+import { isStrideClip, stridesOver } from '../../mocup/blockout/locomotionPlayback';
 import { PoseMixer } from '../../mocup/blockout/poseMixer';
 import type { InhabitantBody } from '../../mocup/layout';
-import type { ActorPose } from '../evaluate';
+import type { ActorGesture, ActorPose } from '../evaluate';
 import type { ActorId, Carry } from '../sequence';
 
 export const ACTOR_BODIES: Record<ActorId, InhabitantBody> = {
@@ -15,7 +15,6 @@ export const ACTOR_BODIES: Record<ActorId, InhabitantBody> = {
 };
 
 const WALK_CLIPS = ['Walking_Woman', 'Walking', 'Casual_Walk'];
-const BLEND_SECONDS = 0.3;
 
 export type StageActor = {
   entity: number;
@@ -43,8 +42,7 @@ export function driveStageActor(
   world: World,
   actor: StageActor,
   pose: ActorPose | null,
-  ground: (x: number, z: number) => number,
-  playing: boolean
+  ground: (x: number, z: number) => number
 ): void {
   const transform = world.getComponent(actor.entity, TransformComponent);
   const player = world.getComponent(actor.entity, GltfAnimationPlayerComponent);
@@ -64,17 +62,21 @@ export function driveStageActor(
     actor.mixer = new PoseMixer(player.clips);
     player.source = actor.mixer;
   }
-  const clip = pose.walking ? actor.walkClip : actor.clips.includes(pose.clip) ? pose.clip : actor.idleClip;
-  const layers = [{ clip, weight: 1 }];
-  actor.mixer.speed = playing ? 1 : 0;
-  actor.mixer.setPose({
-    poseId: actor.clips.indexOf(clip) + (pose.walking ? 1000 : 0),
-    transition: BLEND_SECONDS,
-    layers,
-    rate: 1,
-    strideRate: pose.walking ? strideRate({ groundSpeed: pose.speed, layers, bodyScale: 1, pace: 1 }) : 0,
-  });
+  // La pose se lit dans le plan, jamais dans ce qui a été joué avant : en pause, l’image reste juste.
+  actor.mixer.hold(
+    pose.gestures.map((gesture) => {
+      const clip = clipOf(actor, gesture);
+      return { clip, weight: gesture.weight, time: gesture.time, strides: stridesOver(clip, pose.distance) };
+    })
+  );
   showCarry(world, actor, pose.carry);
+}
+
+/** Un acteur qui se déplace garde l’allure choisie si c’en est une, sinon il marche. */
+function clipOf(actor: StageActor, { clip, walking }: ActorGesture): string {
+  const known = actor.clips.includes(clip);
+  if (walking) return known && isStrideClip(clip) ? clip : actor.walkClip;
+  return known ? clip : actor.idleClip;
 }
 
 function showCarry(world: World, actor: StageActor, carry: Carry): void {

@@ -37,5 +37,6 @@ export function sequenceFixture(): Sequence {
         },
       }),
     ],
+    sets: {},
   };
 }
