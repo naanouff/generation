@@ -170,18 +170,18 @@ Lumière grise d’hiver. Le camp est vide. Une flèche montre qu’Awa avance v
 
 ![intro-04](storyboard/intro-04.jpg)
 
-- **Cadrage :** plan d’ensemble, légère plongée, focale large.
+- **Cadrage :** plan d’ensemble, légère plongée, focale large. Il pleut.
 - **Caméra :** travelling latéral qui suit leur descente, puis s’approche d’Awa et finit en plan moyen sur le panier.
 - **Déplacements :** ils entrent en haut à droite et descendent en diagonale vers le bas à gauche. Tor ouvre le chemin, Awa suit.
-- **Jeu :** Tor teste chaque pierre avant d’y mettre le pied. Un ruisseau coupe le sentier : on le passe de pierre en pierre. Tor traverse, se retourne et tend la main à Awa. Sur la dernière pierre, elle glisse. Elle ne lâche pas le panier : Tor la soutient par l’avant-bras et l’amène sur la rive. Ils se regardent, soulagés. Puis le tison perd sa lumière. Awa le regarde, inquiète.
-- **Son et parole :** le torrent, très fort.
+- **Jeu :** Tor teste chaque pierre avant d’y mettre le pied. Un ruisseau coupe le sentier : on le passe de pierre en pierre. Tor traverse, se retourne et tend la main à Awa. Sur la dernière pierre, elle glisse. Elle ne lâche pas le panier : Tor la soutient par l’avant-bras et l’amène sur la rive. Ils se regardent, soulagés. Puis, sous la pluie, le tison perd sa lumière. Awa le regarde, inquiète.
+- **Son et parole :** le torrent, très fort, et la pluie.
 - **Transition :** coupe.
-- **Intention :** Awa et Tor se rapprochent. Le panier passe avant tout, même avant la sécurité d’Awa : c’est Tor qui veille sur elle. Et le tison s’éteint : c’est la raison de la halte du plan 5.
+- **Intention :** Awa et Tor se rapprochent. Le panier passe avant tout, même avant la sécurité d’Awa : c’est Tor qui veille sur elle. Et la pluie étouffe le tison : c’est la raison de la halte du plan 5.
 
 Avec les personnages.
 
 ```text
-Plan d’ensemble en légère plongée sur une pente de montagne à la fonte des neiges. Plaques de neige, herbe qui réapparaît, torrent gonflé qui descend en cascades.
+Plan d’ensemble en légère plongée sur une pente de montagne à la fonte des neiges. Il pleut. Plaques de neige, herbe qui réapparaît, torrent gonflé qui descend en cascades.
 Un sentier étroit descend le long du torrent, du haut à droite vers le bas à gauche.
 Un ruisseau coupe le sentier. Tor est déjà passé et soutient l’avant-bras d’Awa, qui traverse de pierre en pierre. Awa garde les deux mains sur le panier contre sa poitrine. Tor porte la hache et un petit fagot sur le dos.
 Une flèche montre qu’ils descendent vers le bas à gauche.
@@ -195,7 +195,7 @@ Une flèche montre qu’ils descendent vers le bas à gauche.
 
 - **Cadrage :** plan moyen à deux, au ras du sol, en contre-jour du couchant. Il finit en plan rapproché sur le panier.
 - **Caméra :** travelling avant lent pendant toute la scène.
-- **Déplacements :** ils sont assis au pied d’un rocher. Awa au centre, le panier sur les genoux. Tor accroupi à droite.
+- **Déplacements :** ils sont à genoux au pied d’un rocher. Awa au centre, le panier sur les cuisses. Tor à droite, un genou à terre.
 - **Jeu :** la braise est presque grise. Awa souffle une fois, deux fois, sans résultat. Tor lui tend des brindilles une à une, vite. Au troisième souffle, la braise rougit. Ils relâchent tous les deux leur respiration. Pas de sourire.
 - **Son et parole :** souffle, petit crépitement, insectes du soir.
 - **Transition :** coupe sur le plan des pieds, raccordée sur le moment où ils se relèvent pour repartir.

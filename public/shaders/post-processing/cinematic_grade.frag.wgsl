@@ -20,6 +20,8 @@ struct GradeParams {
     // Width over height of the picture between the black bars; 0 for none.
     bars: f32,
     grain_frame: f32,
+    // Toward the sun; w is how much colour it keeps in a world without any.
+    sun: vec4<f32>,
 };
 
 // Values come from emberParams() in the same file.
@@ -114,6 +116,17 @@ fn ember_tone(light: f32) -> vec3<f32> {
     return mix(vec3<f32>(1.45, 0.62, 0.16) * light, vec3<f32>(1.0, 0.84, 0.48), smoothstep(0.55, 1.0, light));
 }
 
+/** 0 to 1: how much of the sun is seen here. Around it, and on what it lights: the shadows stay grey. */
+fn sun_light(ray: vec3<f32>, light: f32) -> f32 {
+    let near = smoothstep(0.88, 1.0, dot(ray, grade.sun.xyz));
+    return grade.sun.w * near * smoothstep(0.3, 0.75, light);
+}
+
+/** Pale gold where it dazzles, a soft orange around. */
+fn sun_tone(light: f32) -> vec3<f32> {
+    return mix(vec3<f32>(1.22, 0.84, 0.48) * light, vec3<f32>(1.0, 0.9, 0.66), smoothstep(0.7, 1.0, light));
+}
+
 @fragment
 fn fs_main(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
     let dim = vec2<f32>(textureDimensions(imageTex));
@@ -153,6 +166,7 @@ fn fs_main(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
     // A flame already has the colour of fire: grey, then tinted, its red rim would turn brown.
     let flame = ember.air * smoothstep(0.72, 0.9, color.r - color.b);
     color = mix(vec3<f32>(light), color, 1.0 + mix(grade.saturation, 0.0, ember.awake));
+    color = mix(color, sun_tone(light), sun_light(seen.ray, light) * (1.0 - ember.awake));
     color = mix(color, ember_tone(light), max(ember.air, ember.ground * (1.0 - ember.awake)));
     color = mix(color, own, flame);
     // Light passes with the edge: it adds to the image, it does not paint over it.

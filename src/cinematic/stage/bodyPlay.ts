@@ -4,16 +4,16 @@ import { mat3, mat4, quat, vec3 } from 'gl-matrix';
 import { rotateTo } from '../../avatar/stage/gaze';
 import { InhabitantIkComponent, refreshLimb, rotateToward } from '../../mocup/blockout/inhabitantIk';
 
-type Point = [number, number, number];
+export type Point = [number, number, number];
 /** À gauche du corps : 1. À droite : −1. */
-type Side = 1 | -1;
+export type Side = 1 | -1;
 /** Où va une main, dans le repère du corps : le poignet, les doigts, et le côté de la paume. */
 type Hold = { wrist: Point; fingers: Point; palm: Point };
 
 /** Une étape des mains jointes. `fingers` : leur part vers le haut, puis vers l’avant. */
 type Reach = { up: number; ahead: number; fingers: readonly [up: number, ahead: number] };
 
-const SIDES = [1, -1] as const;
+export const SIDES = [1, -1] as const;
 /** Dans l’os d’une main, les doigts suivent +Y ; la paume regarde ce côté, en miroir d’une main à l’autre. */
 export const palmOf = (side: Side): Point => [0.7 * side, 0, 0.72];
 /** Une main fermée sur un manche : de combien plie chaque phalange, en radians. Sous cette distance du poignet, c’est le pouce. */
@@ -150,13 +150,13 @@ export function lendHand(world: World, entity: number, partner: number, side: Si
   holdHand(world, entity, side, { wrist, fingers: [x, 0.12, z], palm: [0, 1, 0] }, share);
 }
 
-/** Les deux mains sous les flancs du panier. Rend où le poser : son fond, dans le monde. */
-export function carryBasket(world: World, entity: number): Point | null {
+/** Les deux mains sous les flancs du panier. Rend où le poser : son fond, dans le monde. `rest` : où il repose déjà, dans le repère du corps. */
+export function carryBasket(world: World, entity: number, rest?: Point): Point | null {
   const ik = world.getComponent(entity, InhabitantIkComponent);
   if (!ik) return null;
   refreshLimb(world, entity);
   const [x, y, z] = inBody(world, entity, pointOf(world, chestOf(world, ik)));
-  const [middle, bottom, front] = [x, y - BASKET.down, z + BASKET.forward];
+  const [middle, bottom, front] = rest ?? [x, y - BASKET.down, z + BASKET.forward];
   for (const side of SIDES) {
     const wrist: Point = [middle + side * FLANK.out, bottom + FLANK.up, front - FLANK.back];
     holdHand(world, entity, side, { wrist, fingers: [-side * 0.3, 0.05, 1], palm: [-side, 0.45, 0] }, 1);
@@ -253,29 +253,29 @@ function basis(along: Point, toward: Point): quat {
 }
 
 /** Monte puis redescend entre deux instants, en douceur. */
-function pulse(t: number, { from, to, fade }: { from: number; to: number; fade: number }): number {
+export function pulse(t: number, { from, to, fade }: { from: number; to: number; fade: number }): number {
   return smooth(Math.min(t - from, to - t) / fade);
 }
 
-function smooth(share: number): number {
+export function smooth(share: number): number {
   const held = Math.min(1, Math.max(0, share));
   return held * held * (3 - 2 * held);
 }
 
 /** Tourne un os autour des axes du corps, quelle que soit son orientation au repos. */
-function turnInBody(world: World, entity: number, bone: number, [pitch, yaw, roll]: Point): void {
+export function turnInBody(world: World, entity: number, bone: number, [pitch, yaw, roll]: Point): void {
   const body = rotationOf(world, entity);
   const turn = quat.fromEuler(quat.create(), ...([pitch, yaw, roll].map((angle) => (angle * 180) / Math.PI) as Point));
   const inWorld = quat.multiply(quat.create(), quat.multiply(quat.create(), body, turn), quat.conjugate(quat.create(), body));
   rotateTo(world, bone, quat.multiply(inWorld, inWorld, rotationOf(world, bone)));
 }
 
-function armOf(ik: InhabitantIkComponent, side: Side): Point {
+export function armOf(ik: InhabitantIkComponent, side: Side): Point {
   return side === 1 ? [ik.leftArm, ik.leftForeArm, ik.leftHand] : [ik.rightArm, ik.rightForeArm, ik.rightHand];
 }
 
 /** Bras, épaule, haut du dos. */
-function chestOf(world: World, ik: InhabitantIkComponent): number {
+export function chestOf(world: World, ik: InhabitantIkComponent): number {
   return parentOf(world, parentOf(world, ik.leftArm));
 }
 
@@ -283,7 +283,7 @@ function childrenOf(world: World, bone: number): readonly number[] {
   return world.getComponent(bone, HierarchyComponent)?.children ?? [];
 }
 
-function parentOf(world: World, bone: number): number {
+export function parentOf(world: World, bone: number): number {
   return world.getComponent(bone, HierarchyComponent)!.parent!;
 }
 
@@ -291,16 +291,16 @@ function transformOf(world: World, entity: number): TransformComponent {
   return world.getComponent(entity, TransformComponent)!;
 }
 
-function pointOf(world: World, entity: number): Point {
+export function pointOf(world: World, entity: number): Point {
   return [...mat4.getTranslation(vec3.create(), transformOf(world, entity).worldTransform)] as Point;
 }
 
-function rotationOf(world: World, entity: number): quat {
+export function rotationOf(world: World, entity: number): quat {
   const rotation = mat4.getRotation(quat.create(), transformOf(world, entity).worldTransform);
   return quat.normalize(rotation, rotation);
 }
 
-function inBody(world: World, entity: number, point: Point): Point {
+export function inBody(world: World, entity: number, point: Point): Point {
   return [...vec3.transformMat4(vec3.create(), point, mat4.invert(mat4.create(), transformOf(world, entity).worldTransform)!)] as Point;
 }
 

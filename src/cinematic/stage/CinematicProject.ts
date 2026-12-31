@@ -10,7 +10,7 @@ import { applyValleyWeather, settleValleyWeather, syncOptionalPasses } from '../
 import { cameraViewProjection, cameraWorldRay, projectWorldToScreen, raycastGroundHeight, type ScreenPoint } from '../../mocup/scene/valleyPick';
 import { ValleyProject } from '../../mocup/ValleyProject';
 import { openColony } from '../../game/step';
-import { ambianceColony, fallPlace, fogLift } from '../ambiance';
+import { ambianceColony, fallPlace, fogLift, sunDirection } from '../ambiance';
 import type { CameraPose, SequenceFrame } from '../evaluate';
 import { focusOnPoint, frameSubject, type Place, type ShotSize, type Subject } from '../framing';
 import { colourFront, lookOf, NEUTRAL_LOOK } from '../look';
@@ -82,7 +82,7 @@ export class CinematicProject extends ValleyProject {
   private readonly actors = new Map<ActorId, StageActor>();
   private readonly baseColony = openColony(1);
   private ambianceKey = '';
-  private picture: Picture = { look: NEUTRAL_LOOK, mode: 'free', focus: 1, time: 0, front: 0, fire: 1 };
+  private picture: Picture = { look: NEUTRAL_LOOK, mode: 'free', focus: 1, time: 0, front: 0, fire: 1, sun: [0, 1, 0] };
   /** Les braises des modèles posés dans le décor du plan. */
   private hotSpots: readonly EmberSpot[] = [];
   private air: AirPlaces = { floor: 0 };
@@ -218,6 +218,7 @@ export class CinematicProject extends ValleyProject {
       time: frame.local,
       front: colourFront(look, frame.local, frame.shot.duration),
       fire: frame.fire,
+      sun: sunDirection(frame.shot.ambiance.hour),
     };
     if (options.mode === 'free') drawShotGuides(frame.shot.camera, frame.shot.duration, camera, options.aspect);
   }
@@ -227,7 +228,7 @@ export class CinematicProject extends ValleyProject {
     const { world } = this.scene!;
     const { entity } = this.actors.get(id)!;
     const face = frame.faces[id];
-    wearOutfit(world, entity, dressOf(CAST.get(id)!, painted));
+    wearOutfit(world, entity, dressOf(CAST.get(id)!, painted, frame.shot.ambiance.season));
     showFaceShapes(world, entity, faceWeights(face), GAZE_AHEAD);
     const gaze = world.getComponent(entity, GazeComponent)!;
     gaze.eyesPlay = !painted;

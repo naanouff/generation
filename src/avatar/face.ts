@@ -28,6 +28,7 @@ export const EXPRESSIONS = {
   surprised: { browsUp: 0.9, mouthOpen: 0.5 },
   determined: { squint: 0.4, browsDown: 0.6 },
   angry: { squint: 0.6, browsDown: 1, frown: 0.5 },
+  blowing: { squint: 0.35, browsSad: 0.4, mouthOpen: 0.3 },
   relieved: { blink: 0.25, browsSad: 0.25, smile: 0.4 },
   happy: { squint: 0.4, browsUp: 0.2, smile: 0.9 },
 } as const satisfies Record<string, Shapes>;

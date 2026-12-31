@@ -24,6 +24,8 @@ export const LOOK_RANGES = {
   blur: [0, 1],
   /** Jusqu’où le tison colore de sa lumière un monde sans couleur, en mètres. */
   ember: [0, 3],
+  /** La couleur que le soleil garde, autour de lui, dans un monde sans couleur. */
+  sunset: [0, 1],
   /** Secondes que met la couleur, partie du tison, à gagner toute l’image. Elle arrive au bout à la fin du plan. */
   spread: [0, 20],
 } as const satisfies Record<string, readonly [number, number]>;
@@ -61,6 +63,7 @@ export const NEUTRAL_LOOK: Look = {
   heat: 0,
   blur: 0,
   ember: 0,
+  sunset: 0,
   spread: 0,
   focusOn: 'keys',
   bars: 'none',
@@ -90,6 +93,7 @@ const COLOUR_KEYS = [
   'grain',
   'aberration',
   'ember',
+  'sunset',
   'spread',
 ] as const satisfies readonly (keyof Look)[];
 

@@ -13,12 +13,13 @@ describe('the costumes of the intro', () => {
   });
 
   it('shows the outfit chosen in the avatar studio, never the painted face, unless asked', () => {
-    const dressed = (['winter', 'summer', 'travel'] as const).map((outfit) => dressOf({ body: 'corps-tor', outfit }, false));
+    const dressed = (['winter', 'summer', 'travel'] as const).map((outfit) => dressOf({ body: 'corps-tor', outfit }, false, 'winter'));
     expect(dressed).toEqual(['winter', 'summer', 'travel']);
-    expect(dressOf({ body: 'corps-awa', outfit: 'summer' }, true)).toBe('everyday');
+    expect(dressOf({ body: 'corps-awa', outfit: 'summer' }, true, 'winter')).toBe('everyday');
   });
 
-  it('dresses for winter whoever has no outfit yet', () => {
-    expect(dressOf({ body: 'corps-awa', outfit: 'bare' }, false)).toBe('winter');
+  it('dresses for the season whoever has no outfit yet', () => {
+    expect(dressOf({ body: 'corps-awa', outfit: 'bare' }, false, 'winter')).toBe('winter');
+    expect(dressOf({ body: 'corps-awa', outfit: 'bare' }, false, 'summer')).toBe('travel');
   });
 });

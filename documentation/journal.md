@@ -3362,6 +3362,18 @@ L’auteur voit la tête de Tor trembler vers 5,5 s, et trouve le frottement des
 - **Tête.** Le frisson secouait tout le dos, et la tête au bout. Il ne reste que dans les épaules, plus lent.
 - **Mains.** Elles se séparaient sans avoir fini de frotter. Tor souffle maintenant dans ses mains, les frotte, les descend jointes, puis les sépare.
 
+## 2026-12-31 — Plan 5 : nourrir la braise, et la pluie du plan 4
+
+L’auteur trouve le plan 5 encore différent du croquis, avec de mauvais gestes. Il veut un peu de la couleur du soleil, et de la pluie au plan 4 pour expliquer que le tison faiblit.
+
+- **Awa.** À genoux, le panier sur les cuisses. Elle souffle trois fois ; le dernier souffle ranime la braise.
+- **Tor.** Un genou à terre, un fagot de brindilles dans une main. Il les donne une à une de l’autre.
+- **Décor.** Le rocher est derrière Awa, le grand arbre à gauche, le couchant derrière Tor, la hache au premier plan. La caméra est plus près.
+- **Soleil.** Un nouveau réglage, « Couleur du soleil », garde un peu d’or autour de lui.
+- **Tenue.** Dans les plans d’été, 5 à 10, les manteaux et le bonnet font place aux tenues de voyage.
+- **Pluie.** Le plan 4 est sous la pluie, un peu plus sombre.
+- **Reste.** Les joues d’Awa ne se gonflent pas : le visage n’a pas cette forme.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

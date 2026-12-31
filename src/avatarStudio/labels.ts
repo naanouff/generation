@@ -47,6 +47,7 @@ export const OUTFIT_LABELS: Record<Outfit, string> = {
 export const EXPRESSION_LABELS: Record<Expression, string> = {
   neutral: 'Neutre',
   weary: 'Fatigue',
+  blowing: 'Souffle',
   sad: 'Tristesse',
   worried: 'Inquiétude',
   attentive: 'Attention',

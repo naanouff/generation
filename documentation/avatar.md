@@ -21,7 +21,7 @@ Deux besoins :
 - **La cible du regard :** « Cible dans la vue » montre un trident. On le tire, les yeux partent, la tête et le cou suivent.
 - **Les mains :** une cible par main, dans l’onglet « Mains ». Elle se pose sur le poignet, puis se tire dans la vue. La force va du geste à la cible. On règle aussi le coude et le poignet. Un seul trident à la fois : « Reprendre les flèches » le rend à une autre cible. Ces poses servent à essayer, elles ne sont pas enregistrées.
 - **Les jambes :** une cible par pied, dans l’onglet « Jambes ». Elle se pose sur la cheville et la vue passe en pied. On règle la force, le genou, la pointe et le sens du pied. Le pied ne passe pas sous le sol et suit sa pente. Si la jambe est trop courte, le bassin descend et l’autre pied reste posé.
-- **À droite :** dix expressions et leur force, le regard, huit formes du visage une par une, le clignement.
+- **À droite :** onze expressions et leur force, le regard, huit formes du visage une par une, le clignement.
 
 Un personnage ajouté est enregistré, mais ni le jeu ni les cut scenes ne l’emploient encore. Seuls Awa et Tor servent aux cut scenes.
 

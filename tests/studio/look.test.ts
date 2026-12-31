@@ -46,8 +46,8 @@ describe('look of a shot', () => {
 
   it('keeps lens effects out of the free view', () => {
     const look = { ...NEUTRAL_LOOK, contrast: 0.3, vignette: 1, grain: 1, aberration: 1, bars: '2.39' as const };
-    expect(gradeParams(look, 'shot', 1)).toEqual([0.3, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 2.39, 24]);
-    expect(gradeParams(look, 'free', 1)).toEqual([0.3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24]);
+    expect(gradeParams(look, 'shot', 1, [0, 1, 0])).toEqual([0.3, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 2.39, 24, 0, 1, 0, 0]);
+    expect(gradeParams(look, 'free', 1, [0, 1, 0])).toEqual([0.3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 0, 1, 0, 0]);
   });
 });
 

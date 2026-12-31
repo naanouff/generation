@@ -13,6 +13,7 @@ export const MODELS = {
   emberBasket: 'r8-o15-panier-tison',
   axe: 'r8-o5-hache-pierre',
   faggot: 'r8-o16-fagot',
+  stick: 'r8-o13-baton',
   fir: 'r8-v8-sapin',
   tree: 'r8-v1-arbre',
   bush: 'r8-v2-buisson',

@@ -57,6 +57,7 @@ Le panneau est un onglet à côté de l’inspecteur. Il règle l’image du pla
 - **Air** : la brume froide traîne au sol, dérive et s’écarte du feu. Si le décor a une ouverture, le jour y dessine un rayon. La chaleur fait trembler l’image au-dessus d’un feu qui brûle : elle ne se voit que dans un décor qui a des flammes.
 - **Tison** : la portée, en mètres, de sa lumière orange. Avec une saturation à -1, c’est la seule couleur de l’image : l’ambiance « Tison » règle les deux. La propagation, en secondes, rend la couleur à tout le plan : elle part de la braise et arrive au ciel à la fin du plan.
 - **Scintillement** : le tison scintille tout seul, sur tous les plans. L’éclat dépend de l’instant du plan : on le retrouve à chaque lecture. En pause, il se fige.
+- **Couleur du soleil** : dans une image sans couleur, le ciel et ce que le soleil éclaire gardent un peu d’or autour de lui. Les ombres restent grises.
 - **Force du tison** : elle se règle à la tête de lecture, comme un visage. Changer la force pose une clé sur la piste « Tison » de la timeline. À 1, il brûle bien ; près de 0, il reste un point rouge qui n’éclaire plus rien ; à 0, il est mort. Sans clé, il brûle bien pendant tout le plan.
 - **Effets** : halo, vignettage, grain, aberration.
 
@@ -76,25 +77,29 @@ La pluie et la neige tombent dans tous les décors, sauf à l’intérieur de la
 
 ## Le corps des acteurs
 
-Le geste d’un acteur se choisit à l’inspecteur, clé par clé. Cinq choses s’ajoutent au geste filmé :
+Le geste d’un acteur se choisit à l’inspecteur, clé par clé. Sept choses s’ajoutent au geste filmé :
 
 - **Panier** : l’acteur tient le panier du tison à deux mains, contre lui. Les bras se plient d’eux-mêmes jusqu’aux flancs du panier, debout ou en marche. Le panier de cueillette ne sert que dans le jeu.
 - **Hache, et hache avec fagot** (`axe`, `axe-faggot`) : la main droite se ferme sur le manche. Le fagot tient en travers du dos et suit le buste.
 - **`Sitting_Cold`** : assis dans le froid. L’acteur souffle dans ses mains, les frotte, les pose sur ses genoux, puis frissonne des épaules. La boucle dure neuf secondes. Dans `Sitting_Idle`, le même geste sans ce jeu, le corps est presque immobile.
 - **`Losing_Balance`** : le pied glisse. Le corps part, puis se rattrape. Avec le panier, les deux mains ne le lâchent pas.
 - **`Lending_Hand`** : l’acteur tend la main gauche vers l’autre. Dès que l’autre est à portée, il lui soutient l’avant-bras.
+- **`Blowing_Ember`** : à genoux, penché sur le panier posé sur les cuisses. Trois souffles, puis un soupir. À jouer avec le panier.
+- **`Feeding_Ember`** : un genou à terre, un fagot de brindilles dans la main gauche. La droite les donne une à une à la braise que porte l’autre.
+
+Ces deux derniers suivent le minutage du plan 5, depuis le début du geste.
 
 ## Faire jouer les acteurs : « Jeu »
 
 Le panneau est un onglet à côté de « Heure et météo ». Il règle le visage d’Awa ou de Tor à la tête de lecture. S’il n’y a pas encore de clé à cet endroit, un réglage en pose une.
 
-- **Expression** : dix expressions et une force.
+- **Expression** : onze expressions et une force.
 - **Passage** : le temps mis pour arriver à cette expression et à ce regard. Il finit sur la clé. À zéro, le changement est net.
 - **Regard** : droit devant, la caméra, l’autre acteur, ou un point choisi d’un clic dans la vue. La tête, le cou et les yeux se partagent le chemin. Personne ne regarde derrière soi : il faut d’abord tourner l’acteur.
 
 Chaque acteur a une piste « Visage » dans la timeline. Une clé s’y choisit, se déplace dans le temps depuis l’inspecteur et se supprime avec Suppr.
 
-Awa et Tor jouent en version gros plan : le visage et les yeux bougent. Leur teint, leur morphologie et leur tenue viennent de leur fiche du [studio d’avatar](avatar.md). Une fiche sans tenue donne la tenue d’hiver.
+Awa et Tor jouent en version gros plan : le visage et les yeux bougent. Leur teint, leur morphologie et leur tenue viennent de leur fiche du [studio d’avatar](avatar.md). Une fiche sans tenue donne le manteau d’hiver, et la tenue de voyage dans les plans d’été.
 
 « Anciennes tenues usées » remet les costumes d’avant, au visage peint, pour comparer. Ce choix ne s’enregistre pas.
 

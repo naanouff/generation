@@ -24,6 +24,7 @@ const TONES: readonly [LookTone, string][] = [
 const TISON: readonly [LookAmount, string][] = [
   ['ember', 'Portée (m)'],
   ['spread', 'Propagation (s)'],
+  ['sunset', 'Couleur du soleil'],
 ];
 const AIR: readonly [LookAmount, string][] = [
   ['mist', 'Brume froide'],

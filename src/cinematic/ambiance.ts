@@ -1,7 +1,7 @@
 import { seasonStart, type Season as GameSeason } from '../game/clock';
 import { BALANCE } from '../game/balance';
 import type { Colony } from '../game/colony';
-import type { Ambiance, CameraKey, Season } from './sequence';
+import type { Ambiance, CameraKey, Season, Vec3 } from './sequence';
 
 const GAME_SEASON: Record<Season, GameSeason> = {
   spring: 'spring',
@@ -14,6 +14,14 @@ const GAME_SEASON: Record<Season, GameSeason> = {
 export function clockLabel(hour: number): string {
   const minutes = Math.round(hour * 60);
   return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`;
+}
+
+/** Vers où est le disque du soleil. Le même calcul que `procedural_skybox_realtime.wgsl`. */
+export function sunDirection(hour: number): Vec3 {
+  const angle = ((hour - 6) / 24) * Math.PI * 2;
+  const [x, y, z] = [Math.cos(angle), Math.sin(angle), 0.2];
+  const length = Math.hypot(x, y, z);
+  return [x / length, y / length, z / length];
 }
 
 /** Un jour au milieu de la saison, la deuxième année : la première n’a pas de printemps. */

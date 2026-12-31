@@ -16,6 +16,7 @@ import type { ActorGesture, ActorPose } from '../evaluate';
 import type { ActorId, Carry } from '../sequence';
 import { MODELS } from '../sets/kit';
 import { BASKET, carryBasket, closeHand, lendHand, loadOnBack, loseBalance, sitInTheCold } from './bodyPlay';
+import { blowOnEmber, feedEmber } from './emberPlay';
 import type { StageContext } from './propStage';
 import type { EmberSpot } from './sceneryStage';
 
@@ -27,8 +28,11 @@ const BASKET_EMBER = { up: 0.13, width: 0.22 };
 const BASKET_LAMP = { ahead: 0.32, up: 0.3 };
 /** Son modèle fait 1 de haut : ainsi, le fagot mesure un peu plus de 60 cm de long. */
 const FAGGOT_HEIGHT = 0.24;
+/** La poignée de brindilles, et celle qu’on tend : la même échelle que le fagot, et la part d’un bâton d’1,5 m. */
+const TWIGS_HEIGHT = 0.19;
+const TWIG_SCALE = 0.2;
 /** Les gestes que le studio joue lui-même, par-dessus un geste filmé presque immobile. */
-const PLAYED = { Sitting_Cold: 'Sitting_Idle', Losing_Balance: MALE_IDLE_CLIP, Lending_Hand: MALE_IDLE_CLIP } as const;
+const PLAYED = { Sitting_Cold: 'Sitting_Idle', Losing_Balance: MALE_IDLE_CLIP, Lending_Hand: MALE_IDLE_CLIP, Blowing_Ember: 'Kneeling', Feeding_Ember: 'Kneeling' } as const;
 type Played = keyof typeof PLAYED;
 const WALK_CLIPS = ['Walking_Woman', 'Walking', 'Casual_Walk'];
 
@@ -47,6 +51,9 @@ export type StageActor = {
   basketAt: readonly [number, number, number] | null;
   /** Le fagot, sur le dos. */
   faggot: SceneNode | null;
+  /** De quoi nourrir la braise : la brindille tendue, et les autres dans l’autre main. */
+  twig: SceneNode | null;
+  twigs: SceneNode | null;
 };
 
 /** Un personnage de la distribution, tel que le studio d’avatar l’a réglé. */
@@ -64,6 +71,8 @@ export async function createCastActor(context: StageContext, entity: number, id:
   };
   actor.basket = await held(MODELS.emberBasket, 'panier-tison');
   actor.faggot = await held(MODELS.faggot, 'fagot');
+  actor.twig = await held(MODELS.stick, 'brindille');
+  actor.twigs = await held(MODELS.faggot, 'brindilles');
   return actor;
 }
 
@@ -81,6 +90,8 @@ export function createStageActor(world: World, entity: number, body: InhabitantB
     basket: null,
     basketAt: null,
     faggot: null,
+    twig: null,
+    twigs: null,
   };
 }
 
@@ -141,13 +152,15 @@ export function carriedEmber(world: World, actor: StageActor): EmberSpot | null 
 
 /** Ce que le corps fait par-dessus son geste. Avant le regard, qui rattrape le buste, et avant la braise, qui suit le panier. */
 export function playBody(world: World, actor: StageActor): void {
+  let lap: ReturnType<typeof blowOnEmber> = null;
   for (const { play, time, weight } of actor.playing) {
     if (play === 'Sitting_Cold') sitInTheCold(world, actor.entity, time, weight);
     if (play === 'Losing_Balance') loseBalance(world, actor.entity, time, weight);
+    if (play === 'Blowing_Ember') lap = blowOnEmber(world, actor.entity, time, weight);
   }
   if (holdsAxe(actor.carry)) closeHand(world, actor.entity, -1);
   carryFaggot(world, actor);
-  actor.basketAt = actor.basket && actor.carry === 'basket' ? carryBasket(world, actor.entity) : null;
+  actor.basketAt = actor.basket && actor.carry === 'basket' ? carryBasket(world, actor.entity, lap ?? undefined) : null;
   if (!actor.basket || !actor.basketAt) return;
   const [x, y, z] = actor.basketAt;
   const [, turnY, , turnW] = world.getComponent(actor.entity, TransformComponent)!.rotation;
@@ -157,10 +170,14 @@ export function playBody(world: World, actor: StageActor): void {
 function carryFaggot(world: World, { entity, carry, faggot }: StageActor): void {
   const load = faggot && carry === 'axe-faggot' ? loadOnBack(world, entity) : null;
   if (!faggot || !load) return;
-  const transform = world.getComponent(faggot.entityId, TransformComponent)!;
-  vec3.copy(transform.position, load.at);
-  quat.copy(transform.rotation, load.turn);
-  vec3.set(transform.scale, FAGGOT_HEIGHT, FAGGOT_HEIGHT, FAGGOT_HEIGHT);
+  placeHeld(world, faggot, load, FAGGOT_HEIGHT);
+}
+
+function placeHeld(world: World, node: SceneNode, { at, turn }: { at: readonly [number, number, number]; turn: quat }, size: number): void {
+  const transform = world.getComponent(node.entityId, TransformComponent)!;
+  vec3.copy(transform.position, at);
+  quat.copy(transform.rotation, turn);
+  vec3.set(transform.scale, size, size, size);
   transform.updateLocalTransform();
 }
 
@@ -170,6 +187,14 @@ const holdsAxe = (carry: Carry | null): boolean => carry === 'axe' || carry === 
 export function playHelp(world: World, actor: StageActor, partner: StageActor): void {
   const help = actor.playing.find(({ play }) => play === 'Lending_Hand');
   if (help) lendHand(world, actor.entity, partner.entity, 1, help.time, help.weight);
+  const feed = actor.playing.find(({ play }) => play === 'Feeding_Ember');
+  const [x, y, z] = partner.basketAt ?? [0, 0, 0];
+  const given = feed && partner.basketAt ? feedEmber(world, actor.entity, [x, y + BASKET_EMBER.up, z], feed.time, feed.weight) : null;
+  for (const [node, place, size] of [[actor.twig, given?.twig, TWIG_SCALE], [actor.twigs, given?.twigs, TWIGS_HEIGHT]] as const) {
+    if (!node) continue;
+    applyMeshVisibility(world, node, Boolean(place));
+    if (place) placeHeld(world, node, place, size);
+  }
 }
 
 function showCarry(world: World, actor: StageActor, carry: Carry): void {

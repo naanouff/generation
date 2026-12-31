@@ -8,7 +8,7 @@ import type { EmberSpot } from './sceneryStage';
 export type AirPlaces = { floor: number; fire?: { at: Vec3; size: number }; beam?: { from: Vec3; to: Vec3; radius: number } };
 
 /** L’image à rendre. En vue libre, seules la lumière et les couleurs s’appliquent : le reste gênerait le travail. */
-export type Picture = { look: Look; mode: 'shot' | 'free'; focus: number; /** Secondes : le grain bouge avec le plan. */ time: number; /** Rayon de la couleur retrouvée, en mètres. */ front: number; /** La force du tison, de 0 à 1. */ fire: number };
+export type Picture = { look: Look; mode: 'shot' | 'free'; focus: number; /** Secondes : le grain bouge avec le plan. */ time: number; /** Rayon de la couleur retrouvée, en mètres. */ front: number; /** La force du tison, de 0 à 1. */ fire: number; /** Vers où est le soleil. */ sun: Vec3 };
 
 /** Deux braises au plus dans un décor : le foyer et le panier. */
 export const EMBERS = 2;
@@ -50,14 +50,14 @@ export function addPicturePasses(graph: RenderGraph): void {
     inputs: ['smoothLdr', 'sceneDepth', 'glowColor'],
     outputs: ['FINAL_OUTPUT'],
     shaderPath: '/shaders/post-processing/cinematic_grade.frag.wgsl',
-    uniforms: { grade: { type: 'struct', value: gradeParams(NEUTRAL_LOOK, 'free', 0) }, embers: { type: 'struct', value: emberParams([], NEUTRAL_LOOK, 0, 1) }, air: { type: 'struct', value: airParams({ floor: 0 }, NEUTRAL_LOOK, 0) } },
+    uniforms: { grade: { type: 'struct', value: gradeParams(NEUTRAL_LOOK, 'free', 0, [0, 1, 0]) }, embers: { type: 'struct', value: emberParams([], NEUTRAL_LOOK, 0, 1) }, air: { type: 'struct', value: airParams({ floor: 0 }, NEUTRAL_LOOK, 0) } },
   });
 }
 
 /** Règle les passes sur l’image voulue. À appeler après que la vallée a réglé son propre flou. */
-export function applyPicture(engine: Engine, { look, mode, focus, time }: Picture): void {
+export function applyPicture(engine: Engine, { look, mode, focus, time, sun }: Picture): void {
   engine.setPassUniform('05_ToneMapping', 'exposure', 2 ** look.exposure);
-  engine.setPassUniform(GRADE, 'grade', gradeParams(look, mode, time));
+  engine.setPassUniform(GRADE, 'grade', gradeParams(look, mode, time, sun));
   applyBlur(engine, { focus, blur: mode === 'shot' ? look.blur : 0 });
 }
 
@@ -107,8 +107,8 @@ export function emberParams(spots: readonly EmberSpot[], look: Look, front: numb
   return [...places.flat(), look.ember * span, front, fire, 0];
 }
 
-/** Quatre `vec4`, dans l’ordre de `GradeParams`. */
-export function gradeParams(look: Look, mode: Picture['mode'], time: number): number[] {
+/** Cinq `vec4`, dans l’ordre de `GradeParams`. */
+export function gradeParams(look: Look, mode: Picture['mode'], time: number, sun: Vec3): number[] {
   const lens = mode === 'shot' ? 1 : 0;
   return [
     look.contrast,
@@ -123,5 +123,7 @@ export function gradeParams(look: Look, mode: Picture['mode'], time: number): nu
     look.glow,
     look.bars === 'none' ? 0 : Number(look.bars) * lens,
     Math.floor(time * GRAIN_RATE),
+    ...sun,
+    look.sunset,
   ];
 }

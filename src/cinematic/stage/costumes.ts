@@ -4,7 +4,7 @@ import { loadSkinnedModel, skinnedMesh, spawnWornModel } from '../../mocup/block
 import type { InhabitantDress } from '../../mocup/layout';
 import type { CastMember } from '../../avatar/cast';
 import { wornAs } from '../../avatar/outfit';
-import type { ActorId } from '../sequence';
+import type { ActorId, Season } from '../sequence';
 
 /** Les tenues usées de l’intro, d’un seul bloc : la tête est peinte, elle ne joue pas. Gardées pour comparer. */
 export const COSTUMES: Readonly<Record<ActorId, string>> = { awa: 'tenue-usee-f-adulte', tor: 'tenue-usee-h-adulte' };
@@ -12,11 +12,12 @@ export const COSTUMES: Readonly<Record<ActorId, string>> = { awa: 'tenue-usee-f-
 type Target = { scene: Scene; world: World; resourceManager: ResourceManager; device: GPUDevice };
 
 /** L’habit d’un acteur : la tenue de sa fiche, ou le costume peint, rangé à la place du corps nu. */
-export function dressOf({ body, outfit }: Pick<CastMember, 'body' | 'outfit'>, painted: boolean): InhabitantDress {
+export function dressOf({ body, outfit }: Pick<CastMember, 'body' | 'outfit'>, painted: boolean, season: Season): InhabitantDress {
   if (painted) return 'everyday';
   const { dress } = wornAs(body, outfit);
-  // L’intro se passe en hiver : une fiche sans tenue s’habille quand même.
-  return dress === 'everyday' ? 'winter' : dress;
+  // Une fiche sans tenue s’habille quand même : le manteau tant qu’il y a de la neige, la tunique de voyage ensuite.
+  if (dress === 'everyday') return season === 'summer' ? 'travel' : 'winter';
+  return dress;
 }
 
 /** Prépare le costume peint à la place du corps nu, avec ses gestes et ses objets. */

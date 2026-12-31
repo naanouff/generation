@@ -68,13 +68,13 @@ Rien à commander : ils se codent ici.
 
 | N° | Geste | Qui | Plans | Le plus proche | Priorité |
 | -- | ----- | --- | ----- | -------------- | -------- |
-| `GES-01` | Tenir le panier à deux mains contre soi, debout, en marche et à genoux | Awa | 2 à 5, 7, 8 | Fait debout et en marche : les bras se plient jusqu’au panier. Aux plans 2 et 5, le panier est posé | P0 |
+| `GES-01` | Tenir le panier à deux mains contre soi, debout, en marche et à genoux | Awa | 2 à 5, 7, 8 | Fait debout, en marche, et à genoux au plan 5. Au plan 2, le panier est posé | P0 |
 | `GES-02` | À genoux, faire glisser la braise avec un bâton, puis rabattre la peau | Awa | 2 | À genoux, immobile | P0 |
-| `GES-03` | Souffler sur la braise, trois fois | Awa | 5 | À genoux, immobile | P0 |
-| `GES-04` | Accroupi, tendre une brindille | Tor | 5 | Accroupi, regarde autour | P0 |
-| `GES-05` | Se retourner et tendre la main | Tor | 4 | — | P0 |
+| `GES-03` | Souffler sur la braise, trois fois | Awa | 5 | Fait : trois souffles, le dernier ranime la braise. Les joues ne se gonflent pas : la forme manque | P0 |
+| `GES-04` | Accroupi, tendre une brindille | Tor | 5 | Fait : un genou à terre, il donne les brindilles une à une | P0 |
+| `GES-05` | Se retourner et tendre la main | Tor | 4 | Fait | P0 |
 | `GES-06` | Accroupi, boire dans sa main, puis frapper deux pierres | Tor | 8 | Accroupi, regarde autour | P0 |
-| `GES-07` | Descendre prudemment, en testant les pierres | Awa et Tor | 4 | Marche normale | P1 |
+| `GES-07` | Descendre prudemment, en testant les pierres | Awa et Tor | 4 | Marche normale. Awa glisse et se rattrape | P1 |
 | `GES-08` | Assis, genoux relevés, puis se lever | Tor | 3 | Assis, il se frotte les mains et frissonne. Il ne se lève pas encore : l’animation manque | P1 |
 | `GES-09` | Arrêter Awa du bras, montrer au loin | Tor | 7, 10 | — | P1 |
 | `GES-10` | Poser un objet au sol, mains seules à l’image | Awa et Tor | 9 | Ramasser un objet, joué à l’envers | P1 |
