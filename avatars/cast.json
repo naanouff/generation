@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "people": [
+    {
+      "id": "awa",
+      "name": "Awa",
+      "body": "corps-f-adulte",
+      "avatar": {
+        "skin": 0,
+        "hair": 0,
+        "red": 0,
+        "stature": 0
+      }
+    },
+    {
+      "id": "tor",
+      "name": "Tor",
+      "body": "corps-h-adulte",
+      "avatar": {
+        "skin": 0,
+        "hair": 0,
+        "red": 0,
+        "stature": 0
+      }
+    }
+  ]
+}

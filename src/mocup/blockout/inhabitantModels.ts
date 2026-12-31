@@ -1,4 +1,4 @@
-import type { Mesh, ResourceManager, Scene, SceneNode, World } from '@naanouff/w3dts-core';
+import { RenderableComponent, type Mesh, type ResourceManager, type Scene, type SceneNode, type World } from '@naanouff/w3dts-core';
 import type { InhabitantBody, InhabitantLayout } from '../layout';
 import { SLEEP_CLIP } from '../../gameView/inhabitantClip';
 import { isStrideClip } from './locomotionPlayback';
@@ -7,6 +7,7 @@ import { aboveGround } from './aboveGround';
 import { groundSleepClip, kneelClip, sitClip } from './sleepClip';
 import { retargetClip, retargetIdleClip } from './retargetIdleClip';
 import { parseAnimBanque, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
+import { AvatarComponent, statureOf } from './avatarBody';
 import { InhabitantLookComponent } from './inhabitantLook';
 import { InhabitantIkComponent } from './inhabitantIk';
 import { bareIndices, sleevelessIndices, InhabitantOutfitComponent, joinSkinned, wearOutfit, type Look } from './inhabitantOutfit';
@@ -16,7 +17,7 @@ import { loadTravelLoads, spawnTravelLoad } from './travelLoads';
 import { closeLoop, loopWorkClip } from './workClips';
 import { applyPose } from './spawn';
 import { fetchModelBuffer } from './modelPrefetch';
-import { loadSkinnedModel, skinnedMesh, spawnSkinnedModel, spawnWornModel, type SkinnedModel } from './skinnedModel';
+import { loadSkinnedModel, skinnedMesh, spawnSkinnedModel, spawnWornModel, type Reshape, type SkinnedModel } from './skinnedModel';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 export const ADULT_GROUND_SINK = 0.02;
@@ -115,6 +116,11 @@ export function characterScaleForModel(id: InhabitantBody): number {
   return 1;
 }
 
+/** La taille d’une personne : celle de son âge d’abord, puis sa stature. Un enfant reste plus petit qu’un adolescent. */
+export function characterSize(world: World, entity: number, body: InhabitantBody): number {
+  return characterScaleForModel(body) * statureOf(world, entity);
+}
+
 export function characterPlacement(input: {
   groundY: number;
   minY: number;
@@ -140,11 +146,12 @@ export async function loadCharacterSpawner(
   resourceManager: ResourceManager,
   device: GPUDevice,
   field: ValleyHeightfield,
-  bodies: readonly InhabitantBody[]
+  bodies: readonly InhabitantBody[],
+  reshape?: Reshape
 ): Promise<(body: InhabitantBody, place: { x: number; z: number; yaw: number }) => number> {
   const files = new Map<string, Promise<SkinnedModel>>();
   const load = (id: string): Promise<SkinnedModel> => {
-    const file = files.get(id) ?? loadSkinnedModel(resourceManager, device, { id, url: `/models/${id}.glb` });
+    const file = files.get(id) ?? loadSkinnedModel(resourceManager, device, { id, url: `/models/${id}.glb` }, reshape);
     files.set(id, file);
     return file;
   };
@@ -249,7 +256,7 @@ function spawnSkinnedAdult(
   toolModels: ToolModels
 ): { root: number; nodes: readonly SceneNode[] } {
   const target = { scene, world, resourceManager, device };
-  const spawned = spawnSkinnedModel(target, name, loaded, clipsStartingWith(clips, idleClip));
+  const spawned = spawnSkinnedModel(target, name, loaded, clipsStartingWith(clips, idleClip), true);
   const { root, nodes } = spawned;
   const dressed = ({ model, body, silhouette }: Garment, label: string): Look => ({
     cloth: spawnWornModel(target, `${name}-${label}`, model, spawned).entityId,
@@ -267,6 +274,8 @@ function spawnSkinnedAdult(
     })
   );
   wearOutfit(world, root.entityId, 'everyday');
+  const { material } = world.getComponent(spawned.meshNode.entityId, RenderableComponent)!;
+  if (material) world.addComponent(root.entityId, new AvatarComponent(material, resourceManager));
   applyPose(world, root, {
     x: pose.x,
     y: pose.y,

@@ -5,11 +5,13 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import { quat, vec3 } from 'gl-matrix';
+import { avatarOf } from '../../avatar/avatar';
 import type { Person } from '../../game/colony';
 import { sleepSpot } from '../../gameView/hutStay';
 import { bodyOf } from '../../gameView/inhabitantBody';
 import { CAMP, INHABITANT_BODIES, type InhabitantBody } from '../layout';
 import { attachInhabitantAgents } from '../navRuntime';
+import { wearAvatar } from './avatarBody';
 import { InhabitantIkComponent } from './inhabitantIk';
 import { loadCharacterSpawner } from './inhabitantModels';
 import { showInhabitantTool } from './inhabitantTools';
@@ -25,6 +27,8 @@ export type InhabitantBodies = {
   readonly held: Map<string, Held>;
   readonly resting: Held[];
   readonly spawn: SpawnBody;
+  /** La partie dont viennent les avatars portés : une autre partie en tire d’autres. */
+  seed: number | null;
 };
 
 export async function buildInhabitants(
@@ -44,11 +48,13 @@ export async function buildInhabitants(
 }
 
 export function createInhabitantBodies(spawn: SpawnBody): InhabitantBodies {
-  return { entities: [], held: new Map(), resting: [], spawn };
+  return { entities: [], held: new Map(), resting: [], spawn, seed: null };
 }
 
 /** Chacun porte le corps de son âge. Qui grandit en change sur place, qui meurt rend le sien. */
-export function syncInhabitantBodies(world: World, bodies: InhabitantBodies, people: readonly Person[]): void {
+export function syncInhabitantBodies(world: World, bodies: InhabitantBodies, people: readonly Person[], seed: number): void {
+  const renewed = bodies.seed !== seed;
+  bodies.seed = seed;
   const living = new Set(people.filter((person) => person.alive).map((person) => person.id));
   for (const [id, held] of bodies.held) {
     if (living.has(id)) continue;
@@ -57,7 +63,10 @@ export function syncInhabitantBodies(world: World, bodies: InhabitantBodies, peo
   }
   bodies.entities.length = people.length;
   people.forEach((person, index) => {
-    bodies.entities[index] = person.alive ? bodyFor(world, bodies, person, index) : undefined;
+    const before = bodies.held.get(person.id)?.entity;
+    const entity = person.alive ? bodyFor(world, bodies, person, index) : undefined;
+    bodies.entities[index] = entity;
+    if (entity !== undefined && (renewed || entity !== before)) wearAvatar(world, entity, avatarOf(person, people, seed));
   });
 }
 

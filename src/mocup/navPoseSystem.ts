@@ -5,7 +5,7 @@ import {
   type System,
 } from '@naanouff/w3dts-core';
 import { NavAgentComponent } from '@naanouff/w3dts-ai-agents';
-import { ADULT_GROUND_SINK, characterScaleForModel } from './blockout/inhabitantModels';
+import { ADULT_GROUND_SINK, characterSize } from './blockout/inhabitantModels';
 import type { InhabitantBody } from './layout';
 import { InhabitantIkComponent, armIkForTool } from './blockout/inhabitantIk';
 import { PoseMixer } from './blockout/poseMixer';
@@ -60,9 +60,7 @@ export function createInhabitantPoseSystem(runtime: ValleyNavRuntime): System {
         drive: runtime.drives.get(entity),
         deltaTime: animDelta,
         pace: runtime.pace,
-        bodyScale: characterScaleForModel(
-          (runtime.drives.get(entity)?.body ?? 'corps-h-adulte') as InhabitantBody
-        ),
+        bodyScale: characterSize(world, entity, (runtime.drives.get(entity)?.body ?? 'corps-h-adulte') as InhabitantBody),
       });
       const ik = world.getComponent(entity, InhabitantIkComponent);
       if (ik) {

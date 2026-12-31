@@ -29,6 +29,9 @@ export type AnimBanqueGlb = {
   clips: SkinnedGlbClip[];
 };
 
+/** Le déplacement de chaque sommet, x y z, par nom de forme. */
+export type SkinnedGlbMorphs = ReadonlyMap<string, Float32Array>;
+
 export type SkinnedGlbMesh = {
   vertices: Float32Array;
   indices: Uint32Array;
@@ -44,6 +47,7 @@ export type SkinnedGlbMesh = {
   nodes: SkinnedGlbNode[];
   sceneRoots: number[];
   meshNodeIndex: number;
+  morphs: SkinnedGlbMorphs;
   clips: SkinnedGlbClip[];
 };
 
@@ -70,10 +74,12 @@ type GltfJson = {
     pbrMetallicRoughness?: { baseColorTexture?: { index: number } };
   }>;
   meshes?: Array<{
+    extras?: { targetNames?: string[] };
     primitives: Array<{
       attributes: Record<string, number>;
       indices?: number;
       material?: number;
+      targets?: Array<Record<string, number>>;
     }>;
   }>;
   skins?: Array<{
@@ -201,8 +207,20 @@ export function parseSkinnedGlb(buffer: ArrayBuffer): SkinnedGlbMesh {
     nodes: readNodes(json),
     sceneRoots: [...(json.scenes?.[json.scene ?? 0]?.nodes ?? [])],
     meshNodeIndex,
+    morphs: readMorphs(json, bin),
     clips: readClips(json, bin),
   };
+}
+
+/** Blender écrit le nom des formes dans les `extras` du mesh. */
+function readMorphs(json: GltfJson, bin: Uint8Array): SkinnedGlbMorphs {
+  const mesh = json.meshes?.[0];
+  return new Map(
+    (mesh?.primitives[0]?.targets ?? []).map((target, index) => [
+      mesh?.extras?.targetNames?.[index] ?? `target-${index}`,
+      readFloatAccessor(json, bin, target.POSITION, 3).values,
+    ])
+  );
 }
 
 function readNodes(json: GltfJson): SkinnedGlbNode[] {

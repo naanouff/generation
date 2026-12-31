@@ -4,6 +4,8 @@ import type { PropPatch } from '../../cinematic/compose';
 import type { SetProp } from '../../cinematic/sequence';
 import { canvasClickPoint, type ScreenPoint } from '../../mocup/scene/valleyPick';
 import { MODEL_DRAG_TYPE } from '../modelDrag';
+import { lookOf } from '../../cinematic/look';
+import { GuideOverlay } from '../guides';
 import { useStudio } from '../useStudioState';
 
 /** Au-delà, le geste est une rotation de la vue, pas un clic de pose. */
@@ -99,6 +101,9 @@ export function ViewportPanel() {
       } else if ('actor' in s.placing) {
         const point = s.project.groundUnder(canvas, setName, click);
         if (point) s.placeActor(s.placing.actor, point);
+      } else if ('focus' in s.placing) {
+        const point = s.project.pointUnder(canvas, s.frame, click);
+        if (point) s.focusAt(point);
       } else {
         const point = s.project.setPointUnder(canvas, setName, click);
         if (point) s.placeModel(s.placing.model, point);
@@ -166,7 +171,9 @@ export function ViewportPanel() {
   const format = sequence?.format ?? 'fullscreen';
   return (
     <div className="studio-viewport">
-      <div ref={host} className={`studio-frame studio-frame-${format}`} data-mode={mode} />
+      <div ref={host} className={`studio-frame studio-frame-${format}`} data-mode={mode}>
+        {frame && <GuideOverlay guide={studio.guide} bars={lookOf(frame.shot).bars} />}
+      </div>
       <div className="studio-overlay">
         <button type="button" className={mode === 'shot' ? 'is-on' : ''} onClick={() => studio.setMode('shot')} title="Vue du plan (V)">
           <Video size={14} /> Plan

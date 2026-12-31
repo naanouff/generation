@@ -4,23 +4,32 @@ import {
   actorKeyAt,
   removeActorKey,
   removeCameraKey,
+  setFocus,
+  setShotLook,
+  shareLook,
   upsertActorKey,
   upsertCameraKey,
 } from '../cinematic/edit';
 import { evaluateSequence, sequenceDuration, shotStart, type SequenceFrame } from '../cinematic/evaluate';
+import { focusOnPoint, type Place, type ShotSize } from '../cinematic/framing';
 import { createHistory, markSaved, pushHistory, redoHistory, undoHistory, type History } from '../cinematic/history';
+import type { Look } from '../cinematic/look';
 import { MODEL_CATALOG, modelLabel, type CatalogModel } from '../cinematic/modelCatalog';
-import type { ActorId, Sequence, SetProp } from '../cinematic/sequence';
+import type { ActorId, Sequence, SetProp, Vec3 } from '../cinematic/sequence';
 import { setProps } from '../cinematic/sets';
 import type { CameraMode, CinematicProject } from '../cinematic/stage/CinematicProject';
+import type { Guide } from './guides';
 import { importModel as sendModel, loadCatalog, saveSequence } from './sequenceClient';
 
 export type Track = 'camera' | ActorId;
 /** Une clé sélectionnée appartient à son plan : hors de ce plan, rien n’est sélectionné. */
 export type Selection = { shotIndex: number; track: Track; index: number } | null;
 
-/** Ce que le prochain clic au sol va poser. */
-export type Placing = { actor: ActorId } | { model: CatalogModel } | null;
+/** Ce que fera le prochain clic dans la vue : poser un acteur, un modèle, ou choisir ce qui est net. */
+export type Placing = { actor: ActorId } | { model: CatalogModel } | { focus: true } | null;
+
+/** Le cadre des cinématiques. */
+export const FRAME_ASPECT = 16 / 9;
 
 /** La vue libre n’a pas de mise au point : une clé posée sans clé voisine prend celle-ci, en mètres. */
 const DEFAULT_FOCUS = 10;
@@ -34,7 +43,7 @@ export function useStudioState(project: CinematicProject | null) {
   const [placing, setPlacing] = useState<Placing>(null);
   const [picked, setPicked] = useState<Selection>(null);
   const [pickedProp, setPickedProp] = useState<string | null>(null);
-  /** Un geste en cours sur un modèle : montré tout de suite, une seule étape d’annulation au relâcher. */
+  /** Un geste en cours sur un modèle ou un réglage d’image : montré tout de suite, une seule étape d’annulation au relâcher. */
   const [draft, setDraft] = useState<Sequence | null>(null);
   const [catalog, setCatalog] = useState<readonly CatalogModel[]>(MODEL_CATALOG);
   /** Un modèle tiré garde sa hauteur au-dessus du sol, au lieu de son altitude. */
@@ -42,14 +51,17 @@ export function useStudioState(project: CinematicProject | null) {
   /** Masqués pour y voir clair, en `décor/identifiant` : la séquence n’en sait rien. */
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
   const [hovered, hoverProp] = useState<string | null>(null);
+  /** Les lignes de composition, et l’image sans réglages : des aides, jamais enregistrées. */
+  const [guide, setGuide] = useState<Guide>('none');
+  const [raw, setRaw] = useState(false);
   const [status, setStatus] = useState('Chargement de la vallée…');
 
   const sequence = history?.present ?? null;
-  const frame: SequenceFrame | null = useMemo(() => (sequence ? evaluateSequence(sequence, time) : null), [sequence, time]);
+  const shown = draft ?? sequence;
+  const frame: SequenceFrame | null = useMemo(() => (shown ? evaluateSequence(shown, time) : null), [shown, time]);
   const dirty = history !== null && history.present !== history.saved;
   const selection = picked && picked.shotIndex === frame?.shotIndex ? picked : null;
   const setName = frame?.shot.set ?? '';
-  const shown = draft ?? sequence;
   const props: readonly SetProp[] = shown ? setProps(shown.sets, setName) : [];
   const prop = props.find(({ id }) => id === pickedProp) ?? null;
 
@@ -189,6 +201,55 @@ export function useStudioState(project: CinematicProject | null) {
     [edit]
   );
 
+  const shotIndex = frame?.shotIndex ?? 0;
+  const previewLook = useCallback(
+    (look: Partial<Look>) => {
+      if (sequence) setDraft(setShotLook(sequence, shotIndex, look));
+    },
+    [sequence, shotIndex]
+  );
+  const commitLook = useCallback(
+    (look: Partial<Look>) => {
+      edit((current) => setShotLook(current, shotIndex, look));
+      setDraft(null);
+    },
+    [shotIndex, edit]
+  );
+  const shareShotLook = useCallback(() => {
+    if (!frame) return;
+    edit((current) => shareLook(current, frame.shot.look ?? {}));
+    setStatus(`Image de ${frame.shot.id} donnée à tous les plans`);
+  }, [frame, edit]);
+
+  /** Met au point sur un point du décor. Le plan ne suit alors plus d’acteur. */
+  const focusAt = useCallback(
+    (point: Vec3) => {
+      if (!frame?.camera) return;
+      const focus = Math.round(focusOnPoint(frame.camera, point) * 100) / 100;
+      edit((current) => setShotLook(setFocus(current, frame.shotIndex, frame.local, focus), frame.shotIndex, { ...frame.shot.look, focusOn: 'keys' }));
+      setPlacing(null);
+      setStatus(`Net à ${focus.toFixed(1)} m${frame.shot.look?.blur ? '' : ' : monter l’ouverture pour voir le flou'}`);
+    },
+    [frame, edit]
+  );
+
+  /** Cadre un acteur, par une clé de caméra à la tête de lecture. */
+  const frameActor = useCallback(
+    (actor: ActorId, size: ShotSize, place: Place) => {
+      const view = project?.freeCamera();
+      if (!project || !frame || !view) return;
+      const from = frame.camera ?? { ...view, focus: DEFAULT_FOCUS };
+      const framed = project.frameActor(frame, from, actor, { size, place, aspect: FRAME_ASPECT });
+      if (!framed) return;
+      const ease = frame.shot.camera.filter((key) => key.t <= frame.local).at(-1)?.ease ?? 'smooth';
+      edit((current) => upsertCameraKey(current, frame.shotIndex, { t: frame.local, ...framed, ease }));
+      setPlaying(false);
+      setMode('shot');
+      setStatus('Clé de caméra posée');
+    },
+    [project, frame, edit]
+  );
+
   const duplicateProp = useCallback(() => {
     if (!sequence || !prop) return;
     const { id: _source, ...copy } = prop;
@@ -263,6 +324,15 @@ export function useStudioState(project: CinematicProject | null) {
     commitProp,
     followGround,
     setFollowGround,
+    guide,
+    setGuide,
+    raw,
+    setRaw,
+    previewLook,
+    commitLook,
+    shareShotLook,
+    focusAt,
+    frameActor,
     duplicateProp,
     removeSelected,
   };

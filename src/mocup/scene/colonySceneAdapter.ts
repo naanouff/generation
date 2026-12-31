@@ -66,7 +66,7 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
     handles.field,
     colony
   );
-  syncInhabitantBodies(handles.world, handles.inhabitantBodies, colony.people);
+  syncInhabitantBodies(handles.world, handles.inhabitantBodies, colony.people, colony.seed);
   const presented = applyValleyPresentation(
     {
       world: handles.world,

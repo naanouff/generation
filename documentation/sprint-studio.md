@@ -27,6 +27,7 @@ L’intro a ses dix croquis, avec le cadrage, la caméra, les déplacements et l
 | `STU-6` Décors | Registre des décors, la Combe, cinq décors de montagne en blocking, ambiance par plan | Moyen | Livré |
 | `STU-8` Décor à composer | Ajouter, déplacer, tourner, supprimer des modèles 3D ; pose en pause juste, sélection stable, avertissement avant de quitter | Moyen | Livré |
 | `STU-9` Trident et bibliothèque | Trident sur les modèles, suivi du terrain, panneaux Ressources et Décor repris de w3dts studio | Moyen | Livré |
+| `STU-10` Directeur photo | Étalonnage, effets, profondeur de champ, cadrage et guides de composition, par plan | Moyen | Livré |
 | `STU-7` Gizmos | Déplacer une clé de caméra ou d’acteur au trident, déjà en place pour les modèles | Petit | À faire |
 
 ```mermaid
@@ -125,6 +126,22 @@ flowchart LR
 | Import | Copie dans `public/models/`, en dev seulement, sans jamais écraser |
 | Masquer | Pour travailler seulement, rien n’est enregistré |
 
+## `STU-10` Directeur photo
+
+**Figé.** L’auteur demande un panneau pour contrôler les effets, la colorimétrie de l’image finale, la composition des plans et la profondeur.
+
+**Proposition.**
+
+| Règle | Choix |
+| ----- | ----- |
+| Portée | Une image par plan, fixe pendant le plan |
+| Rendu | Deux passes ajoutées au graphe du studio seulement : le jeu garde son image |
+| Profondeur | Le flou du jeu, piloté par la mise au point des clés ou par un acteur suivi |
+| Cadrage | Pose une clé de caméra ordinaire, que l’inspecteur règle ensuite |
+| Guides et image brute | Pour travailler seulement, rien n’est enregistré |
+
+Reste à trancher : faire varier l’image pendant un plan, par des clés.
+
 ## Bilan du 2026-12-30
 
 `STU-1` à `STU-6` sont livrés. L’intro se joue en entier, ses 73 secondes et ses dix plans, avec un premier jet de caméra et d’acteurs. Il reste à la tourner pour de bon dans l’outil, plan par plan, contre les croquis.
@@ -140,7 +157,7 @@ Le code est rangé ainsi :
 Ce que le studio ne fait pas encore :
 
 - **Neige sur les îlots.** Les précipitations ne couvrent que la vallée. Les îlots de montagne n’ont ni flocons ni pluie, seulement le ciel et la lumière du temps choisi.
-- **Mise au point.** La distance de mise au point s’enregistre avec chaque clé, mais aucune profondeur de champ ne s’applique encore.
+- **Mise au point.** Elle n’avait pas d’effet à l’image. Corrigé avec `STU-10`.
 - **Eau du torrent.** La pente du torrent n’a pas d’eau : des rochers, des sapins et la pente.
 - **Gizmos.** Une clé se règle à l’inspecteur ou se repose à la souris, pas encore au gizmo (`STU-7`).
 - **Index de la sélection.** Changer le temps d’une clé pouvait sélectionner sa voisine. Corrigé avec `STU-8`.

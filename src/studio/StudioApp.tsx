@@ -8,16 +8,15 @@ import { DecorPanel } from './panels/DecorPanel';
 import { BoardPanel } from './panels/BoardPanel';
 import { LibraryPanel } from './panels/LibraryPanel';
 import { InspectorPanel } from './panels/InspectorPanel';
+import { PhotoPanel } from './panels/PhotoPanel';
 import { TimelinePanel } from './panels/TimelinePanel';
 import { ViewportPanel } from './panels/ViewportPanel';
 import { loadCatalog, loadSequence } from './sequenceClient';
-import { StudioContext, useStudioState, type StudioState } from './useStudioState';
+import { FRAME_ASPECT, StudioContext, useStudioState, type StudioState } from './useStudioState';
 import { useStudioKeys } from './useStudioKeys';
 
 const SEQUENCE_ID = new URLSearchParams(location.search).get('sequence') ?? 'intro';
-const PANELS = ['viewport', 'timeline', 'inspector', 'board', 'decor', 'library'] as const;
-/** Le cadre des cinématiques : l’aspect de la trajectoire dessinée en vue libre. */
-const FRAME_ASPECT = 16 / 9;
+const PANELS = ['viewport', 'timeline', 'inspector', 'board', 'decor', 'library', 'photo'] as const;
 
 const components = {
   viewport: ViewportPanel,
@@ -26,12 +25,14 @@ const components = {
   board: BoardPanel,
   decor: DecorPanel,
   library: LibraryPanel,
+  photo: PhotoPanel,
 };
 
 function buildDefaultLayout(api: DockviewApi): void {
   api.addPanel({ id: 'viewport', component: 'viewport', title: 'Vue' });
   api.addPanel({ id: 'decor', component: 'decor', title: 'Décor', position: { referencePanel: 'viewport', direction: 'left' }, initialWidth: 200 });
   api.addPanel({ id: 'inspector', component: 'inspector', title: 'Inspecteur', position: { referencePanel: 'viewport', direction: 'right' }, initialWidth: 340 });
+  api.addPanel({ id: 'photo', component: 'photo', title: 'Directeur photo', inactive: true, position: { referencePanel: 'inspector', direction: 'within' } });
   api.addPanel({ id: 'board', component: 'board', title: 'Croquis', position: { referencePanel: 'inspector', direction: 'below' } });
   api.addPanel({ id: 'timeline', component: 'timeline', title: 'Timeline', position: { referencePanel: 'viewport', direction: 'below' }, initialHeight: 300 });
   api.addPanel({ id: 'library', component: 'library', title: 'Ressources', inactive: true, position: { referencePanel: 'timeline', direction: 'within' } });
@@ -89,6 +90,7 @@ export function StudioApp() {
           sets: current.shownSets ?? {},
           hidden: current.hidden,
           hovered: current.playing ? null : current.hovered,
+          raw: current.raw,
           gizmo: current.placing === null,
           outlined: current.playing ? null : (current.prop?.id ?? null),
         });
@@ -114,7 +116,7 @@ export function StudioApp() {
       <EditorDock
         resolvedTheme={theme}
         components={components}
-        storageKey="tison.studio.layout.v4"
+        storageKey="tison.studio.layout.v5"
         requiredPanelIds={PANELS}
         buildDefaultLayout={buildDefaultLayout}
         header={

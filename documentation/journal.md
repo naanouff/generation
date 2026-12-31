@@ -3044,6 +3044,20 @@ L’auteur demande le trident pour déplacer un modèle dans la vue, avec un mod
 
 « Suivre le terrain » est allumé au départ : le modèle garde sa hauteur au-dessus du sol. Éteint, il garde son altitude. La bibliothèque montre des vignettes, se cherche, et ses modèles se glissent dans la vue. Un `.glb` s’importe depuis le panneau. Le panneau Décor devient un arbre par catégorie, où l’on cadre et masque les modèles. L’auteur signale aussi que la barre de défilement n’est pas celle du design system : corrigé dans tout le studio. Le trident ne sert pas encore aux clés de caméra et d’acteur (`STU-7`).
 
+## 2026-12-31 — Studio d’avatar
+
+L’auteur sort de la boîte à idées le compositeur d’avatar, pour deux besoins : ne plus avoir de clones dans le jeu, et montrer des émotions dans les cut scenes. Il demande un studio d’avatar, comme celui des cut scenes, pour composer les personnages importants et tester leur visage. Il rappelle que les enfants ne peuvent pas avoir la taille des adolescents ni des adultes.
+
+Terrain préparé : [avatar.md](avatar.md). En jeu, chaque habitant a sa peau, ses cheveux et sa taille, calculés depuis la colonie, sans toucher à la sauvegarde. L’écart de taille est de 5 % au plus, donc les âges ne se croisent jamais. `pnpm avatar` ouvre le studio.
+
+Choix de mise en œuvre : le visage joue avec huit formes et deux os d’yeux, pas avec une IK stricte. Les têtes actuelles ont la bouche peinte. Un visage d’essai calculé permet de régler les expressions, mais une tête détaillée d’Awa reste à faire avant de tourner. La demande des têtes `N-14` le précise maintenant. Les cut scenes n’ont pas encore de clés d’expression.
+
+## 2026-12-31 — Directeur photo du studio
+
+L’auteur demande un panneau « Directeur photo » pour contrôler les effets, la colorimétrie de l’image finale, la composition des plans et la profondeur. C’est `STU-10`, livré : [studio.md](studio.md).
+
+Chaque plan a son image : lumière, couleur, effets, flou, format. La mise au point des clés sert enfin : ce qui est loin d’elle est flou. Un acteur se cadre en deux clics, du gros plan à l’ensemble, au centre ou sur un tiers. L’image du jeu ne change pas. L’intro n’est pas étalonnée : ses plans restent neutres. Au passage, on a vu que le plan 2 démarre avec la caméra hors de la hutte, à reprendre avec le reste du plan.
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

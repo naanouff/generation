@@ -1,0 +1,77 @@
+import type { Engine, FullscreenPassConfig, GraphPassConfig, RenderGraph } from '@naanouff/w3dts-core';
+import { NEUTRAL_LOOK, toneShift, type Look } from '../look';
+
+/** L’image à rendre. En vue libre, seules la lumière et les couleurs s’appliquent : le reste gênerait le travail. */
+export type Picture = { look: Look; mode: 'shot' | 'free'; focus: number; /** Secondes : le grain bouge avec le plan. */ time: number };
+
+const FXAA = '07_FXAA';
+const GRADE = '08_CinematicGrade';
+/** Rayon du plus grand flou, en part de la hauteur de l’image. */
+const WIDEST_BLUR = 0.022;
+/** Part de la distance qui reste nette, de l’ouverture la plus petite à la plus grande. */
+const SHARP_SHARE = { small: 0.3, wide: 0.13 };
+/** Le grain change au rythme du cinéma, pas à celui de l’écran. */
+const GRAIN_RATE = 24;
+
+/** Ajoute au graphe de la vallée le halo et l’étalonnage. À appeler avant que le graphe soit compilé. */
+export function addPicturePasses(graph: RenderGraph): void {
+  const usage = GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING;
+  const image = (name: string, format: GPUTextureFormat, size: number) =>
+    graph.registerResource({ type: 'texture', name, format, sizeType: 'relative', width: size, height: size, usage });
+  image('glowColor', 'rgba16float', 0.25);
+  image('smoothLdr', 'rgba8unorm', 1);
+  const fxaa = graph.getPass<FullscreenPassConfig>(FXAA)!;
+  fxaa.outputs = ['smoothLdr'];
+  fxaa.outputFormat = 'rgba8unorm';
+  const add = (pass: FullscreenPassConfig): void => graph.addPassConfig(pass as GraphPassConfig);
+  add({
+    name: '08_CinematicGlow',
+    type: 'fullscreen',
+    inputs: ['lensColor'],
+    outputs: ['glowColor'],
+    outputFormat: 'rgba16float',
+    shaderPath: '/shaders/post-processing/cinematic_glow.frag.wgsl',
+  });
+  add({
+    name: GRADE,
+    type: 'fullscreen',
+    inputs: ['smoothLdr', 'glowColor'],
+    outputs: ['FINAL_OUTPUT'],
+    shaderPath: '/shaders/post-processing/cinematic_grade.frag.wgsl',
+    uniforms: { grade: { type: 'struct', value: gradeParams(NEUTRAL_LOOK, 'free', 0) } },
+  });
+}
+
+/** Règle les passes sur l’image voulue. À appeler après que la vallée a réglé son propre flou. */
+export function applyPicture(engine: Engine, { look, mode, focus, time }: Picture): void {
+  engine.setPassUniform('05_ToneMapping', 'exposure', 2 ** look.exposure);
+  engine.setPassUniform(GRADE, 'grade', gradeParams(look, mode, time));
+  const blurred = mode === 'shot' && look.blur > 0;
+  if (blurred) {
+    const sharp = SHARP_SHARE.small + (SHARP_SHARE.wide - SHARP_SHARE.small) * look.blur;
+    const lens = [focus, sharp, WIDEST_BLUR * look.blur, 0];
+    engine.setPassUniform('04g_DepthBlur', 'lens', lens);
+    engine.setPassUniform('04h_DepthBlurApply', 'lens', lens);
+  }
+  engine.togglePass('04g_DepthBlur', blurred);
+  engine.togglePass('04h_DepthBlurApply', blurred);
+}
+
+/** Quatre `vec4`, dans l’ordre de `GradeParams`. */
+export function gradeParams(look: Look, mode: Picture['mode'], time: number): number[] {
+  const lens = mode === 'shot' ? 1 : 0;
+  return [
+    look.contrast,
+    look.saturation,
+    look.temperature,
+    look.tint,
+    ...toneShift(look.shadows),
+    look.vignette * lens,
+    ...toneShift(look.highlights),
+    look.grain * lens,
+    look.aberration * lens,
+    look.glow,
+    look.bars === 'none' ? 0 : Number(look.bars) * lens,
+    Math.floor(time * GRAIN_RATE),
+  ];
+}

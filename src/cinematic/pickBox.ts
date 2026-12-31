@@ -7,12 +7,17 @@ export type PropBox = { position: Vec3; yaw: number; scale: number; min: Vec3; m
 
 /** Le modèle le plus proche sous le rayon. */
 export function pickBox(ray: Ray, boxes: Iterable<readonly [string, PropBox]>): string | null {
+  return hitBox(ray, boxes)?.id ?? null;
+}
+
+/** Le même, avec sa distance le long du rayon. */
+export function hitBox(ray: Ray, boxes: Iterable<readonly [string, PropBox]>): { id: string; distance: number } | null {
   let best: { id: string; distance: number } | null = null;
   for (const [id, box] of boxes) {
     const distance = hitDistance(ray, box);
     if (distance !== null && (!best || distance < best.distance)) best = { id, distance };
   }
-  return best?.id ?? null;
+  return best;
 }
 
 function hitDistance({ origin, dir }: Ray, box: PropBox): number | null {

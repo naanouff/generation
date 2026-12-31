@@ -9,6 +9,7 @@ const STUDIO_DISTANCE = { min: 0.2, max: 2000 };
 const PATH_COLOR = vec4.fromValues(1, 0.62, 0.2, 1);
 const FRUSTUM_COLOR = vec4.fromValues(1, 0.85, 0.35, 1);
 const KEY_COLOR = vec4.fromValues(1, 0.35, 0.2, 1);
+const FOCUS_COLOR = vec4.fromValues(0.4, 1, 0.55, 1);
 const PATH_SAMPLES = 48;
 const FRUSTUM_DEPTH = 2.5;
 
@@ -74,6 +75,17 @@ export function drawShotGuides(keys: readonly CameraKey[], duration: number, pos
     orthographicHalfHeight: 1,
   });
   Debug.drawLineList(frustumSegmentsToLineList(segments), FRUSTUM_COLOR);
+  drawFocusPlane(world, pose, aspect);
+}
+
+/** Le plan net de l’objectif : ce qu’il coupe est au point. */
+function drawFocusPlane(world: mat4, { fov, focus }: CameraPose, aspect: number): void {
+  const y = Math.tan((fov * Math.PI) / 360) * focus;
+  const corner = (sx: number, sy: number): number[] => [
+    ...vec3.transformMat4(vec3.create(), [sx * y * aspect, sy * y, -focus], world),
+  ];
+  const corners = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+  Debug.drawLineList(corners.flatMap((from, index) => [...from, ...corners[(index + 1) % 4]!]), FOCUS_COLOR);
 }
 
 function cross([x, y, z]: Vec3, size: number): number[] {

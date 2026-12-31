@@ -8,6 +8,7 @@ import {
 import { vec3 } from 'gl-matrix';
 import { draftGhostColor } from '../../gameView/buildPlacement';
 import type { Rgb } from '../palette';
+import { createAvatarGraph } from './avatarBody';
 import { emptyGrassTramplers, type GrassTrampler } from './grassTrample';
 import { createSnowGraph, followSeason, resetSeasonMaterials } from './seasonMaterials';
 
@@ -16,6 +17,7 @@ type MaterialStore = {
   foliageMaterials: Array<{ material: Material; kind: FoliageKind }>;
   pbrGraph: ShaderGraph | null;
   snowGraph: ShaderGraph | null;
+  avatarGraph: ShaderGraph | null;
   valleyGroundGraph: ShaderGraph | null;
   valleyGrassGraph: ShaderGraph | null;
   valleyFoliageGraph: ShaderGraph | null;
@@ -35,6 +37,7 @@ const state: MaterialStore = (globalStore[STORE_KEY] ??= {
   foliageMaterials: [],
   pbrGraph: null,
   snowGraph: null,
+  avatarGraph: null,
   valleyGroundGraph: null,
   valleyGrassGraph: null,
   valleyFoliageGraph: null,
@@ -78,6 +81,7 @@ export type MatteMaterialOptions = {
 export function setPbrGraph(graph: ShaderGraph): void {
   state.pbrGraph = graph;
   state.snowGraph = createSnowGraph(graph);
+  state.avatarGraph = createAvatarGraph(graph);
 }
 
 export function setValleyGroundGraph(graph: ShaderGraph): void {
@@ -750,18 +754,23 @@ export function propMaterial(
   return hutMaterial(resourceManager, name, texture, doubleSided);
 }
 
+/** `tinted` : une personne, dont la peau et les cheveux se reteintent. `morphs` : un visage qui joue. */
+export type SkinnedLook = { tinted?: boolean; morphs?: { deltas: GPUBuffer; weights: GPUBuffer } };
+
 export function skinnedPropMaterial(
   resourceManager: ResourceManager,
   name: string,
   texture: GPUTexture,
   doubleSided: boolean,
-  jointPaletteGpuBuffer: GPUBuffer
+  jointPaletteGpuBuffer: GPUBuffer,
+  { tinted = false, morphs }: SkinnedLook = {}
 ): Material {
-  if (!state.pbrGraph) {
+  const graph = tinted ? state.avatarGraph : state.pbrGraph;
+  if (!graph) {
     throw new Error('Le graphe PBR w3dts n’est pas chargé.');
   }
 
-  const options = createMatteMaterialOptions(name, [1, 1, 1], state.pbrGraph, [0, 0, 0], { doubleSided });
+  const options = createMatteMaterialOptions(name, [1, 1, 1], graph, [0, 0, 0], { doubleSided });
   const material = new Material({
     ...options,
     diffuseTexture: texture,
@@ -770,6 +779,8 @@ export function skinnedPropMaterial(
       baseColorTexture: texture,
       gpuSkinned: true,
       jointPaletteGpuBuffer,
+      ...(tinted ? { skinTint: [1, 1, 1, 1], hairTint: [1, 1, 1, 1] } : {}),
+      ...(morphs ? { gpuMorph: true, morphDeltaGpuBuffer: morphs.deltas, morphUniformGpuBuffer: morphs.weights } : {}),
     },
   });
   resourceManager.uploadMaterial(material);

@@ -32,7 +32,7 @@ describe('valley shader functions', () => {
     const known = new Set(Object.values(VALLEY_SHADER_FUNCTIONS).flat());
     const called = readdirSync(join(PUBLIC, 'shader-graphs'))
       .filter((file) => file.endsWith('.json'))
-      .flatMap((file) => [...read(`shader-graphs/${file}`).matchAll(/"functionName":\s*"((?:valley|camp|season|weather)_\w+)"/g)])
+      .flatMap((file) => [...read(`shader-graphs/${file}`).matchAll(/"functionName":\s*"((?:valley|camp|season|weather|avatar)_\w+)"/g)])
       .map((match) => match[1]!);
     expect(called.length).toBeGreaterThan(0);
     expect(called.filter((name) => !known.has(name))).toEqual([]);

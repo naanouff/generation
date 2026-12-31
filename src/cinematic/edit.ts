@@ -1,4 +1,5 @@
 import { evaluateActor } from './evaluate';
+import { trimLook, type Look } from './look';
 import { sortByTime, type ActorId, type ActorKey, type CameraKey, type Sequence, type Shot } from './sequence';
 
 /** Deux clés plus proches que ça sont la même clé. */
@@ -60,6 +61,28 @@ export function actorKeyAt(
 
 export function updateShot(sequence: Sequence, shotIndex: number, patch: Partial<Omit<Shot, 'duration'>>): Sequence {
   return editShot(sequence, shotIndex, (shot) => ({ ...shot, ...patch }));
+}
+
+export function setShotLook(sequence: Sequence, shotIndex: number, look: Partial<Look>): Sequence {
+  return editShot(sequence, shotIndex, (shot) => withLook(shot, look));
+}
+
+/** Donne la même image à tous les plans. */
+export function shareLook(sequence: Sequence, look: Partial<Look>): Sequence {
+  return { ...sequence, shots: sequence.shots.map((shot) => withLook(shot, look)) };
+}
+
+/** Règle la mise au point de la clé sous la tête de lecture. Entre deux clés, elle vaut pour tout le plan. */
+export function setFocus(sequence: Sequence, shotIndex: number, local: number, focus: number): Sequence {
+  return editShot(sequence, shotIndex, (shot) => {
+    const here = shot.camera.some((key) => Math.abs(key.t - local) <= SAME_TIME);
+    return { ...shot, camera: shot.camera.map((key) => (!here || Math.abs(key.t - local) <= SAME_TIME ? { ...key, focus } : key)) };
+  });
+}
+
+function withLook({ look: _before, ...shot }: Shot, look: Partial<Look>): Shot {
+  const kept = trimLook(look);
+  return kept ? { ...shot, look: kept } : shot;
 }
 
 /** Un plan raccourci ramène ses clés en dedans : aucune ne reste hors du plan. */

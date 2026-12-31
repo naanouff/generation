@@ -1,4 +1,4 @@
-import { Debug, type Engine, type ProjectLoadParams, type RenderGraph } from '@naanouff/w3dts-core';
+import { Debug, TransformComponent, type Engine, type ProjectLoadParams, type RenderGraph } from '@naanouff/w3dts-core';
 import { GizmoOverlayPass } from '@naanouff/w3dts-editor';
 import { vec4 } from 'gl-matrix';
 import { VALLEY_WORLD_SIZE } from '../../mocup/blockout/valleyGraph';
@@ -7,14 +7,17 @@ import { cameraViewProjection, cameraWorldRay, projectWorldToScreen, raycastGrou
 import { ValleyProject } from '../../mocup/ValleyProject';
 import { openColony } from '../../game/step';
 import { ambianceColony } from '../ambiance';
-import type { SequenceFrame } from '../evaluate';
+import type { CameraPose, SequenceFrame } from '../evaluate';
+import { focusOnPoint, frameSubject, type Place, type ShotSize, type Subject } from '../framing';
+import { lookOf, NEUTRAL_LOOK } from '../look';
 import { movedBy, type PropPatch } from '../compose';
-import { boxEdges, pickBox } from '../pickBox';
+import { boxEdges, hitBox, pickBox } from '../pickBox';
 import { ACTOR_IDS, type ActorId, type Ambiance, type Sequence, type SetProp, type Vec3 } from '../sequence';
 import { cinematicSet, setGroundAt, type CinematicSet } from '../sets';
-import { ACTOR_BODIES, createStageActor, driveStageActor, type StageActor } from './actors';
+import { ACTOR_BODIES, createCastActor, driveStageActor, type StageActor } from './actors';
 import { buildIslands } from './islandScene';
 import { MoveGizmo, type GizmoListener } from './moveGizmo';
+import { addPicturePasses, applyPicture, type Picture } from './picture';
 import { PropStage } from './propStage';
 import { applyShotCamera, drawShotGuides, freeStudioCamera, readFreeCamera } from './shotCamera';
 
@@ -32,9 +35,15 @@ export type FrameOptions = {
   outlined: string | null;
   /** Le trident sur le modèle entouré. */
   gizmo: boolean;
+  /** Montre l’image sans les réglages du plan, pour comparer. */
+  raw: boolean;
 };
 
 const OUTLINE_COLOR = vec4.fromValues(0.35, 0.8, 1, 1);
+/** Hauteur du fichier d’un corps adulte, cheveux compris, avant l’échelle de son personnage. */
+const ADULT_HEIGHT = 1.9;
+/** À quelle distance de son axe un clic touche encore un acteur, en mètres. */
+const ACTOR_REACH = 0.25;
 const HOVER_COLOR = vec4.fromValues(1, 0.65, 0.2, 1);
 
 function reachOf(set: CinematicSet): number {
@@ -49,6 +58,7 @@ export class CinematicProject extends ValleyProject {
   private readonly actors = new Map<ActorId, StageActor>();
   private readonly baseColony = openColony(1);
   private ambianceKey = '';
+  private picture: Picture = { look: NEUTRAL_LOOK, mode: 'free', focus: 1, time: 0 };
 
   protected override async initializeScene(params: ProjectLoadParams): Promise<void> {
     await super.initializeScene(params);
@@ -68,7 +78,7 @@ export class CinematicProject extends ValleyProject {
     this.gizmo = new MoveGizmo(this.stageEngine, this.stageEngine.webGPUContext.canvas as HTMLCanvasElement);
     for (const id of ACTOR_IDS) {
       const entity = scene.inhabitantBodies.spawn(ACTOR_BODIES[id], { x: 0, z: 0, yaw: 0 });
-      this.actors.set(id, createStageActor(scene.world, entity));
+      this.actors.set(id, createCastActor(scene.world, entity, id));
     }
   }
 
@@ -79,7 +89,14 @@ export class CinematicProject extends ValleyProject {
     view: 'scene' | 'game'
   ): Promise<void> {
     await super.configureRenderGraph(graph, engine, view);
-    if (view === 'scene') graph.addPass(GizmoOverlayPass.create(engine as Engine));
+    if (view !== 'scene') return;
+    addPicturePasses(graph);
+    graph.addPass(GizmoOverlayPass.create(engine as Engine));
+  }
+
+  public override update(deltaTime: number, totalTime: number): void {
+    super.update(deltaTime, totalTime);
+    if (this.stageEngine) applyPicture(this.stageEngine, this.picture);
   }
 
   public followGizmo(listener: GizmoListener): void {
@@ -109,7 +126,6 @@ export class CinematicProject extends ValleyProject {
     if (!this.stageEngine || !this.scene) return;
     this.applyAmbiance(frame.shot.ambiance);
     if (options.mode === 'shot' && frame.camera) applyShotCamera(this.stageEngine, frame.camera);
-    if (options.mode === 'free') drawShotGuides(frame.shot.camera, frame.shot.duration, frame.camera, options.aspect);
     void this.props?.sync(options.sets, frame.shot.id, options.hidden);
     if (options.outlined) this.outline(frame.shot.set, options.outlined, OUTLINE_COLOR);
     if (options.hovered && options.hovered !== options.outlined) this.outline(frame.shot.set, options.hovered, HOVER_COLOR);
@@ -121,6 +137,63 @@ export class CinematicProject extends ValleyProject {
       const actor = this.actors.get(id);
       if (actor) driveStageActor(this.scene.world, actor, frame.actors[id], ground);
     }
+    const camera = frame.camera && { ...frame.camera, focus: this.focusOf(frame, frame.camera) };
+    this.picture = {
+      look: options.raw ? NEUTRAL_LOOK : lookOf(frame.shot),
+      mode: options.mode,
+      focus: camera?.focus ?? 1,
+      time: frame.local,
+    };
+    if (options.mode === 'free') drawShotGuides(frame.shot.camera, frame.shot.duration, camera, options.aspect);
+  }
+
+  /** La distance nette du plan : celle des clés, ou celle de l’acteur suivi s’il est dans le plan. */
+  public focusOf(frame: SequenceFrame, camera: CameraPose): number {
+    const { focusOn } = lookOf(frame.shot);
+    const subject = focusOn === 'keys' ? null : this.subject(frame, focusOn);
+    return subject ? this.focusOnSubject(camera, subject) : camera.focus;
+  }
+
+  /** Un acteur du plan, là où la séquence le veut : l’image à l’écran peut avoir un temps de retard. */
+  private subject(frame: SequenceFrame, id: ActorId): Subject | null {
+    const pose = frame.actors[id];
+    const actor = this.actors.get(id);
+    if (!pose || !actor) return null;
+    const scale = this.scene?.world.getComponent(actor.entity, TransformComponent)?.scale[1] || 1;
+    return { feet: [pose.x, this.groundOf(frame.shot.set)(pose.x, pose.z), pose.z], height: ADULT_HEIGHT * scale };
+  }
+
+  /** Sur le visage : c’est lui qu’on regarde. */
+  private focusOnSubject(camera: CameraPose, { feet, height }: Subject): number {
+    return focusOnPoint(camera, [feet[0], feet[1] + height * 0.9, feet[2]]);
+  }
+
+  public frameActor(frame: SequenceFrame, camera: CameraPose, id: ActorId, options: { size: ShotSize; place: Place; aspect: number }): CameraPose | null {
+    const subject = this.subject(frame, id);
+    return subject && frameSubject(camera, subject, { ...options, ground: this.groundOf(frame.shot.set) });
+  }
+
+  /** Ce qui est sous le clic, acteur, modèle ou sol : le point sur lequel faire la mise au point. */
+  public pointUnder(canvas: HTMLCanvasElement, frame: SequenceFrame, click: ScreenPoint): Vec3 | null {
+    const ray = this.stageEngine && cameraWorldRay(this.stageEngine, canvas, click);
+    if (!ray) return null;
+    const at = (distance: number): Vec3 => [0, 1, 2].map((axis) => ray.origin[axis]! + ray.dir[axis]! * distance) as unknown as Vec3;
+    const hits: number[] = [];
+    for (const id of ACTOR_IDS) {
+      const subject = this.subject(frame, id);
+      if (!subject) continue;
+      const [x, y, z] = subject.feet;
+      const flat = ray.dir[0] ** 2 + ray.dir[2] ** 2;
+      const along = flat > 0 ? ((x - ray.origin[0]) * ray.dir[0] + (z - ray.origin[2]) * ray.dir[2]) / flat : -1;
+      const near = at(along);
+      if (along > 0 && Math.hypot(near[0] - x, near[2] - z) < ACTOR_REACH && near[1] > y && near[1] < y + subject.height) hits.push(along);
+    }
+    const setName = frame.shot.set;
+    const prop = this.props && hitBox(ray, this.props.boxes(setName));
+    if (prop) hits.push(prop.distance);
+    const ground = this.groundUnder(canvas, setName, click);
+    if (ground) hits.push(Math.hypot(ground.x - ray.origin[0], ground.z - ray.origin[2]) / Math.max(1e-3, Math.hypot(ray.dir[0], ray.dir[2])));
+    return hits.length > 0 ? at(Math.min(...hits)) : null;
   }
 
   public freeCamera(): ReturnType<typeof readFreeCamera> {

@@ -4,7 +4,7 @@ import type { GroundPoint } from './jobPosts';
 import { nightStay, sleepSpot } from './hutStay';
 import { campWorkSpot } from '../mocup/blockout/valleyNavMesh';
 import type { InhabitantDrive } from '../mocup/navRuntime';
-import { characterScaleForModel } from '../mocup/blockout/inhabitantModels';
+import { characterSize } from '../mocup/blockout/inhabitantModels';
 import { sampleValleyHeight, type ValleyHeightfield } from '../mocup/blockout/valleyHeight';
 import { fisherSpot, waterFacing } from './fisherStance';
 import { archerFacing, hunterSpot } from './hunterStance';
@@ -48,7 +48,7 @@ export function applyValleyPresentation(
       visible.push(false);
       return;
     }
-    const scale = characterScaleForModel(person.body);
+    const scale = characterSize(handles.world, entity, person.body);
     if (!person.visible) {
       handles.indoor.delete(person.id);
       setEntityVisible(handles.world, entity, false, scale);

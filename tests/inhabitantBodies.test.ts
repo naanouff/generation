@@ -19,7 +19,7 @@ function camp() {
     return entity;
   });
   const place = (entity: number | undefined) => world.getComponent(entity!, TransformComponent)!.position;
-  return { world, bodies, spawned, place, sync: (colony: Colony) => syncInhabitantBodies(world, bodies, colony.people) };
+  return { world, bodies, spawned, place, sync: (colony: Colony) => syncInhabitantBodies(world, bodies, colony.people, colony.seed) };
 }
 
 const withPeople = (colony: Colony, people: Person[]): Colony => ({ ...colony, people });

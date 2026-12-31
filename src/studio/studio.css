@@ -84,6 +84,7 @@ body,
 .studio-frame {
   position: relative;
   flex: 1;
+  overflow: hidden;
 }
 
 /* En vue du plan, le canvas prend le cadre de la cinématique : ce qu’on voit est ce que le joueur verra. */
@@ -258,6 +259,73 @@ body,
 .studio-panel .studio-danger {
   align-self: flex-start;
   color: #e06c5a;
+}
+
+/* Directeur photo */
+
+.studio-row-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.studio-photo p {
+  margin: 0;
+}
+
+.studio-dial {
+  display: grid;
+  grid-template-columns: 80px 1fr 40px 22px;
+  gap: 6px;
+  align-items: center;
+}
+
+.studio-dial input {
+  width: 100%;
+  accent-color: var(--theme-accent-color, #e8a33d);
+}
+
+.studio-dial input[type='color'] {
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--theme-border-color, #444);
+  background: none;
+}
+
+.studio-dial output {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  opacity: 0.8;
+}
+
+.studio-panel .studio-dial button {
+  padding: 3px;
+}
+
+/* En vue libre, la vue montre la hauteur du plan : son cadre 16:9 est centré dedans. */
+.studio-guides {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: grid;
+  align-items: center;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.studio-guides svg {
+  width: 100%;
+  outline: 1px solid rgb(255 255 255 / 35%);
+}
+
+.studio-guides path {
+  fill: none;
+  stroke: rgb(255 255 255 / 65%);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
 }
 
 /* Croquis */

@@ -1,3 +1,4 @@
+import { FOCUS_TARGETS, LOOK_BARS, LOOK_RANGES, trimLook, type Look, type LookAmount } from './look';
 import { WEATHER_MODES, type WeatherMode } from '../mocup/weather';
 
 export const SEQUENCE_VERSION = 1;
@@ -47,6 +48,8 @@ export type Shot = {
   ambiance: Ambiance;
   board: string;
   note: string;
+  /** L’image du plan ; ce qui n’y est pas reste neutre. */
+  look?: Partial<Look>;
   camera: CameraKey[];
   actors: Record<ActorId, ActorKey[]>;
 };
@@ -164,12 +167,33 @@ function readShot(value: unknown, where: string): Shot {
     },
     board: raw.board === undefined ? '' : text(raw.board, `${where}, croquis`),
     note: raw.note === undefined ? '' : text(raw.note, `${where}, note`),
+    ...(raw.look === undefined ? {} : { look: readLook(raw.look, `${where}, image`) }),
     camera: keysOf(raw.camera, readCameraKey, 'caméra'),
     actors: Object.fromEntries(ACTOR_IDS.map((id) => [id, keysOf(actors[id], readActorKey, id)])) as Record<
       ActorId,
       ActorKey[]
     >,
   };
+}
+
+function readLook(value: unknown, where: string): Partial<Look> | undefined {
+  const raw = record(value, where);
+  const look: Partial<Look> = {};
+  for (const [key, [min, max]] of Object.entries(LOOK_RANGES) as [LookAmount, readonly [number, number]][]) {
+    if (raw[key] === undefined) continue;
+    const amount = number(raw[key], `${where}, ${key}`);
+    if (amount < min || amount > max) throw new Invalid(`${where}, ${key} : de ${min} à ${max}`);
+    look[key] = amount;
+  }
+  for (const key of ['shadows', 'highlights'] as const) {
+    if (raw[key] === undefined) continue;
+    const colour = text(raw[key], `${where}, ${key}`);
+    if (!/^#[0-9a-f]{6}$/i.test(colour)) throw new Invalid(`${where}, ${key} : couleur #rrggbb attendue`);
+    look[key] = colour;
+  }
+  if (raw.focusOn !== undefined) look.focusOn = oneOf(raw.focusOn, FOCUS_TARGETS, `${where}, mise au point`);
+  if (raw.bars !== undefined) look.bars = oneOf(raw.bars, LOOK_BARS, `${where}, bandes`);
+  return trimLook(look);
 }
 
 function readCameraKey(value: unknown, where: string): CameraKey {

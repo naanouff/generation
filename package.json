@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "studio": "vite --open /studio.html",
+    "avatar": "vite --open /avatar.html",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "check": "tsc --noEmit && w3dts-shaders check public/shaders",

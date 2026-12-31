@@ -76,7 +76,8 @@ Trois écarts voulus avec les planches :
 ## Passer ces images en 3D
 
 - **Réglages :** ceux du [passage en 3D](modeles-3d-neolithique.md#réglages), avec le nombre de triangles du tableau.
-- **Têtes :** ni squelette ni animation. Bouche et yeux peints dans la texture, pas creusés. Symétrie désactivée.
+- **Têtes :** ni squelette ni animation. Bouche et yeux peints dans la texture, pas creusés. Symétrie désactivée. Cela vaut pour les têtes du jeu seulement.
+- **Têtes d’Awa et de Tor pour les cut scenes :** elles doivent jouer. Yeux séparés du visage, paupières et bouche découpées, huit formes et deux os nommés. Voir le [contrat du visage](../avatar.md#le-contrat-du-visage). Une tête aux yeux peints ne pourra pas servir : ne pas la payer pour cet usage.
 - **À vérifier avant la texture :** le cou est fermé et coupé droit, les oreilles sont détachées des cheveux, le crâne n’a pas de trou à l’arrière.
 - **À livrer :** un GLB par pièce. La pose sur le cou, l’échelle et le raccord de peau se font ici.
 

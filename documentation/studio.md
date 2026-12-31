@@ -16,6 +16,7 @@ Un outil local pour monter et rejouer en temps réel les cut scenes du jeu. Il e
 | Suppr | Supprimer la clé ou le modèle sélectionné |
 | R, Maj+R | Tourner le modèle sélectionné de 15°, dans un sens ou dans l’autre |
 | G | Suivre le terrain, ou garder l’altitude, quand on déplace un modèle |
+| B | Montrer l’image brute, sans les réglages du directeur photo, ou y revenir |
 | Ctrl+D | Dupliquer le modèle sélectionné |
 | Échap | Arrêter la pose en cours, puis désélectionner |
 | Page précédente, Page suivante | Plan précédent, plan suivant |
@@ -42,6 +43,20 @@ Trois panneaux servent à composer : « Ressources » pour choisir un modèle, l
 Un décor sert à plusieurs plans : un changement se voit dans tous. Pour un seul plan, régler « Visible dans ». Dans la Combe, on ajoute des modèles, mais les arbres, les pierres et les bêtes de la vallée ne se modifient pas.
 
 **Ajouter ses propres modèles.** « Importer », ou déposer un `.glb` sur le panneau Ressources. Le studio le copie dans `public/models/`, avec un nom en minuscules, chiffres et tirets, et n’écrase jamais un fichier. Le modèle apparaît sous « Autres ». Il doit être fait comme les modèles `r8` : un seul maillage et une texture de couleur.
+
+## Régler l’image : « Directeur photo »
+
+Le panneau est un onglet à côté de l’inspecteur. Il règle l’image du plan courant. Chaque plan a la sienne, et la coupe reste franche.
+
+- **Composition** : un guide sur la vue (tiers, nombre d’or, diagonales, centre, marges), le format avec ses bandes noires (16:9, 1,85, 2,39), et le cadrage d’un acteur.
+- **Cadrer un acteur** : choisir Awa ou Tor, sa place dans l’image, puis la valeur de plan, du gros plan à l’ensemble. Le studio pose une clé de caméra à la tête de lecture. L’axe et la focale ne changent pas : la caméra avance, recule ou glisse de côté.
+- **Profondeur** : l’ouverture dose le flou. Le point net vient des clés de caméra, ou suit Awa ou Tor. « Viser dans la vue » le règle d’un clic. Sur une clé, il ne change qu’elle ; entre deux clés, il change tout le plan.
+- **Lumière et couleur** : exposition, contraste, température, teinte, saturation, couleur des ombres et des lumières. Six ambiances servent de point de départ. Elles ne touchent ni à la profondeur, ni au format.
+- **Effets** : halo, vignettage, grain, aberration.
+
+« Brut » compare avec l’image sans réglages. « À tous les plans » donne l’image du plan à toute la séquence. Un geste sur un curseur s’annule en une fois.
+
+En vue libre, on ne voit que la lumière, la couleur et le halo : le flou, les bandes et le reste gêneraient le travail. Un cadre vert y montre le plan net de la caméra.
 
 ## Ce qui est figé
 
@@ -82,6 +97,7 @@ Un fichier JSON par séquence, dans `cinematics/<id>.sequence.json`. Il porte un
 - `format` : `fullscreen` pour l’intro, `pip` pour les scènes en petite fenêtre.
 - `shots[]` : l’identifiant du plan (`intro-01`…), sa durée, son décor, son ambiance (heure, météo, saison), son croquis et sa note.
 - `shots[].camera` : les clés de caméra du plan, avec le temps, l’œil, la cible, la focale, la mise au point et l’interpolation.
+- `shots[].look` : l’image du plan. Seuls les réglages qui changent quelque chose y sont ; un plan neutre n’en a pas.
 - `shots[].actors.awa` et `shots[].actors.tor` : les clés d’acteur du plan, avec le temps, la position au sol, l’orientation, le clip joué, l’objet porté (rien, panier ou hache) et l’interpolation.
 
 - `sets` : les décors recomposés, par nom. Chacun donne la liste complète de ses modèles. Un décor absent garde ses modèles d’origine.
@@ -142,7 +158,7 @@ Les décors sont faits de primitives et de modèles existants. L’heure du ciel
 
 ## Limites
 
-Le détail est dans le [bilan du sprint](sprint-studio.md#bilan-du-2026-12-30). En bref : pas de trident sur les clés de caméra et d’acteur, pas de neige sur les îlots, la mise au point s’enregistre sans profondeur de champ, le torrent n’a pas d’eau.
+Le détail est dans le [bilan du sprint](sprint-studio.md#bilan-du-2026-12-30). En bref : pas de trident sur les clés de caméra et d’acteur, pas de neige sur les îlots, le torrent n’a pas d’eau. L’image d’un plan ne varie pas pendant le plan. Viser un modèle touche sa boîte, pas sa forme exacte.
 
 ### 7. Documentation
 

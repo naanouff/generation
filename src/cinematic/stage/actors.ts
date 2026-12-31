@@ -1,23 +1,23 @@
 import { GltfAnimationPlayerComponent, TransformComponent, type World } from '@naanouff/w3dts-core';
 import { quat, vec3 } from 'gl-matrix';
 import { InhabitantIkComponent } from '../../mocup/blockout/inhabitantIk';
-import { ADULT_GROUND_SINK, MALE_IDLE_CLIP } from '../../mocup/blockout/inhabitantModels';
+import { ADULT_GROUND_SINK, characterSize, MALE_IDLE_CLIP } from '../../mocup/blockout/inhabitantModels';
 import { showInhabitantTool } from '../../mocup/blockout/inhabitantTools';
 import { isStrideClip, stridesOver } from '../../mocup/blockout/locomotionPlayback';
 import { PoseMixer } from '../../mocup/blockout/poseMixer';
+import { CAST } from '../../avatar/avatar';
+import { wearAvatar } from '../../mocup/blockout/avatarBody';
 import type { InhabitantBody } from '../../mocup/layout';
 import type { ActorGesture, ActorPose } from '../evaluate';
 import type { ActorId, Carry } from '../sequence';
 
-export const ACTOR_BODIES: Record<ActorId, InhabitantBody> = {
-  awa: 'corps-f-adulte',
-  tor: 'corps-h-adulte',
-};
+export const ACTOR_BODIES: Record<ActorId, InhabitantBody> = { awa: CAST.get('awa')!.body, tor: CAST.get('tor')!.body };
 
 const WALK_CLIPS = ['Walking_Woman', 'Walking', 'Casual_Walk'];
 
 export type StageActor = {
   entity: number;
+  body: InhabitantBody;
   mixer: PoseMixer | null;
   clips: readonly string[];
   walkClip: string;
@@ -25,10 +25,17 @@ export type StageActor = {
   carry: Carry | null;
 };
 
-export function createStageActor(world: World, entity: number): StageActor {
+/** Un personnage de la distribution, tel que le studio d’avatar l’a réglé. */
+export function createCastActor(world: World, entity: number, id: ActorId): StageActor {
+  wearAvatar(world, entity, CAST.get(id)!.avatar);
+  return createStageActor(world, entity, ACTOR_BODIES[id]);
+}
+
+export function createStageActor(world: World, entity: number, body: InhabitantBody): StageActor {
   const clips = world.getComponent(entity, GltfAnimationPlayerComponent)?.clips.map((clip) => clip.name) ?? [];
   return {
     entity,
+    body,
     mixer: null,
     clips,
     walkClip: WALK_CLIPS.find((clip) => clips.includes(clip)) ?? clips[0] ?? '',
@@ -41,7 +48,7 @@ export function createStageActor(world: World, entity: number): StageActor {
 export function driveStageActor(
   world: World,
   actor: StageActor,
-  pose: ActorPose | null,
+  pose: Pick<ActorPose, 'x' | 'z' | 'yaw' | 'distance' | 'gestures' | 'carry'> | null,
   ground: (x: number, z: number) => number
 ): void {
   const transform = world.getComponent(actor.entity, TransformComponent);
@@ -53,7 +60,8 @@ export function driveStageActor(
     showCarry(world, actor, 'none');
     return;
   }
-  vec3.set(transform.scale, 1, 1, 1);
+  const size = characterSize(world, actor.entity, actor.body);
+  vec3.set(transform.scale, size, size, size);
   vec3.set(transform.position, pose.x, ground(pose.x, pose.z) - ADULT_GROUND_SINK, pose.z);
   quat.setAxisAngle(transform.rotation, [0, 1, 0], pose.yaw);
   transform.updateLocalTransform();
