@@ -71,6 +71,8 @@ Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et gard
 
 La source Meshy est [friendly-3d-character-animate.glb](friendly-3d-character-animate.glb). Le runtime [`public/models/anim-banque.glb`](../../../public/models/anim-banque.glb) ne garde ni mesh ni texture Friendly, seulement les clips de la banque. Les corps types restent les meshes. Plan : [../../gameplay/banque-animation.md](../../gameplay/banque-animation.md). Catalogue : [../../gameplay/catalogue-animations.md](../../gameplay/catalogue-animations.md). Sprint : [`BAN`](../../gameplay/sprint-banque-animation.md).
 
+Les gestes des cut scenes viennent de [anim-scenes-source.glb](anim-scenes-source.glb), de l’auteur. Runtime : [`public/models/anim-scenes.glb`](../../../public/models/anim-scenes.glb), extrait par `scripts/extract-anim-banque.mjs`.
+
 Cible peinte : [../illustrations/README.md](../illustrations/README.md).  
 Budget runtime : [../illustrations/runtime/README.md](../illustrations/runtime/README.md).  
 Maquette : [../README.md](../README.md).

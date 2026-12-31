@@ -3,6 +3,7 @@ import type { InhabitantBody, InhabitantLayout } from '../layout';
 import { SLEEP_CLIP } from '../../gameView/inhabitantClip';
 import { isStrideClip } from './locomotionPlayback';
 import { fishClip } from './fishClip';
+import { aboveGround } from './aboveGround';
 import { groundSleepClip, kneelClip, sitClip } from './sleepClip';
 import { retargetClip, retargetIdleClip } from './retargetIdleClip';
 import { parseAnimBanque, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
@@ -23,6 +24,7 @@ export const MALE_IDLE_CLIP = 'Short_Breathe_and_Look_Around';
 export const WALK_CLIP = 'Walking';
 export const ANIM_BANQUE_URL = '/models/anim-banque.glb';
 export const WORK_BANK_URL = '/models/anim-metiers.glb';
+export const SCENE_BANK_URL = '/models/anim-scenes.glb';
 const TURN_CLIPS = new Set(['Idle_Turn_Left', 'Idle_Turn_Right']);
 export const ADOLESCENT_SCALE = 0.9;
 export const CHILD_SCALE = 0.72;
@@ -150,6 +152,7 @@ export async function loadCharacterSpawner(
   const maleIdle = idleClipFrom(maleSource.parsed.clips, MALE_IDLE_CLIP);
   const bank = parseAnimBanque(await fetchModelBuffer(ANIM_BANQUE_URL));
   const workBank = parseAnimBanque(await fetchModelBuffer(WORK_BANK_URL));
+  const sceneBank = parseAnimBanque(await fetchModelBuffer(SCENE_BANK_URL));
   const tools = await loadToolModels(resourceManager, device);
   const travelLoads = await loadTravelLoads(resourceManager, device);
   const models = new Map<InhabitantBody, CharacterModel>();
@@ -177,6 +180,7 @@ export async function loadCharacterSpawner(
       sitClip(clipNamed(tradeClips, SLEEP_CLIP), nodes),
       kneelClip(clipNamed(bankClips, 'Pull_Radish')),
       fishClip(idleClip, nodes),
+      ...sceneBank.clips.map((clip) => aboveGround(retargetClip(sceneBank.nodes, clip, nodes), nodes)),
     ]);
     clipsByFile.set(file, clips);
     return clips;

@@ -30,15 +30,33 @@ const PLAYED_CLIPS = [
 
 const WORK_CLIPS = ['coupe_arbre_hache', 'Heavy_Hammer_Swing', 'Sleep_Normally'];
 
+/** Gestes des cut scenes. Sans doigts ni échelles : trois fois plus léger, et rien n’y change. */
+const SCENE_CLIPS = ['CrouchLookAroundBow', 'Female_Crouch_Pick_Fruit_Basket_Stand', 'Sit_Cross_Legged_on_Floor'];
+const FINGER = /Hand(Thumb|Index|Middle|Ring|Pinky)/;
+
 extractBank('friendly-3d-character-animate.glb', PLAYED_CLIPS, 'anim-banque.glb');
 extractBank('caveman_adult_male.glb', WORK_CLIPS, 'anim-metiers.glb');
+extractBank('anim-scenes-source.glb', SCENE_CLIPS, 'anim-scenes.glb', bodyOnly);
 
-function extractBank(sourceName, clipNames, runtimeName) {
+/** Un clip réduit aux rotations du corps et au déplacement du bassin. */
+function bodyOnly(clip, nodes) {
+  const kept = clip.channels.filter(({ target }) => {
+    const { name } = nodes[target.node];
+    return !FINGER.test(name) && (target.path === 'rotation' || (target.path === 'translation' && name === 'Hips'));
+  });
+  return {
+    name: clip.name,
+    samplers: kept.map(({ sampler }) => clip.samplers[sampler]),
+    channels: kept.map(({ target }, sampler) => ({ sampler, target })),
+  };
+}
+
+function extractBank(sourceName, clipNames, runtimeName, trim = (clip) => clip) {
   const source = splitGlb(readFileSync(join(SOURCES, sourceName)));
   const animations = clipNames.map((name) => {
     const clip = (source.json.animations ?? []).find((entry) => entry.name === name);
     if (!clip) throw new Error(`Missing clip ${name}`);
-    return clip;
+    return trim(clip, source.json.nodes);
   });
 
   const accessorIds = new Set();

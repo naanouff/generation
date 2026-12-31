@@ -103,6 +103,20 @@ flowchart LR
   end
 ```
 
+## Clips des cut scenes
+
+Trois gestes de l’auteur, reçus le 31 déc. 2026 dans [`anim-scenes-source.glb`](../mocup/models/anim-scenes-source.glb). La source compte sept clips ; les quatre autres (`Running`, `Walking`, `Collect_Object`, `Pull_Radish`) étaient déjà là. La banque runtime [`anim-scenes.glb`](../../public/models/anim-scenes.glb) pèse 208 Ko, sans les doigts. Tous les corps les connaissent, et le [studio](../studio.md) les propose dans la liste des clips. Le jeu ne les joue pas encore.
+
+| Clip | Durée | Ce qu’on voit | Plans de l’[intro](../gdd/storyboard.md#intro--la-descente) proposés |
+| ---- | ----- | ------------- | ---------------- |
+| `Sit_Cross_Legged_on_Floor` | 2,5 s | Assis en tailleur, mains sur les genoux, presque immobile | `intro-05`, Awa et la braise ; `intro-03`, Tor assis dans la neige |
+| `CrouchLookAroundBow` | 5,8 s | Accroupi, une main en avant, regarde autour de lui | `intro-05`, Tor tend les brindilles ; `intro-08`, Tor au bord de l’eau |
+| `Female_Crouch_Pick_Fruit_Basket_Stand` | 7,1 s | Debout, pose un genou, ramasse de la main droite, se relève | `intro-09`, poser les affaires ; scène de découverte des graines |
+
+- Aucun des trois ne montre le passage de debout à assis ou accroupi, sauf la cueillette : couper sur le plan, ou laisser le fondu court.
+- Dans la cueillette, la main droite ramasse. Le panier du studio se tient aussi à droite : il suit la main jusqu’au sol.
+- Ces gestes viennent d’un corps plus petit. [`aboveGround.ts`](../../src/mocup/blockout/aboveGround.ts) relève le bassin image par image pour que ni pied ni genou ne passe sous le sol.
+
 ## Clips hors lecture
 
 Présents dans la source, absents de la banque runtime. `Walking` source cède la place au `Walking` natif de chaque corps. Les autres restent hors lecture. `Confident_Strut`, `Proud_Strut` et `run_fast_5_inplace` en sont sortis : bras pliés ou buste raide.

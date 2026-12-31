@@ -63,6 +63,7 @@ const CAMP_MODEL_URLS = [
   '/models/tenue-voyage-f-adulte.glb',
   '/models/anim-banque.glb',
   '/models/anim-metiers.glb',
+  '/models/anim-scenes.glb',
   '/models/r8-o2-hache-polie.glb',
   '/models/r8-o3-grattoir.glb',
   '/models/r8-o4-canne-peche.glb',

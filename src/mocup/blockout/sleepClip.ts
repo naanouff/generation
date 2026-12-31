@@ -90,23 +90,24 @@ function lowestTorsoBone(clip: SkinnedGlbClip, nodes: readonly SkinnedGlbNode[])
   return Math.min(...bones.map((bone) => bonePosition(nodes, clip, bone)[1]!));
 }
 
-/** Position d’un os sur la première image du clip, dans le repère du corps. */
+/** Position d’un os sur une image du clip, la première par défaut, dans le repère du corps. */
 export function bonePosition(
   nodes: readonly SkinnedGlbNode[],
   clip: SkinnedGlbClip,
-  bone: string
+  bone: string,
+  frame = 0
 ): vec3 {
-  const first = (index: number, path: 'rotation' | 'translation'): ArrayLike<number> => {
+  const posed = (index: number, path: 'rotation' | 'translation'): ArrayLike<number> => {
     const channel = clip.channels.find((entry) => entry.targetNodeIndex === index && entry.path === path);
     const size = path === 'rotation' ? 4 : 3;
-    return channel ? clip.samplers[channel.samplerIndex]!.output.subarray(0, size) : nodes[index]![path];
+    return channel ? clip.samplers[channel.samplerIndex]!.output.subarray(frame * size, (frame + 1) * size) : nodes[index]![path];
   };
   const point = vec3.create();
   let index = nodes.findIndex((node) => node.name === bone);
   while (index >= 0) {
     vec3.multiply(point, point, nodes[index]!.scale as unknown as vec3);
-    vec3.transformQuat(point, point, first(index, 'rotation') as unknown as quat);
-    vec3.add(point, point, first(index, 'translation') as unknown as vec3);
+    vec3.transformQuat(point, point, posed(index, 'rotation') as unknown as quat);
+    vec3.add(point, point, posed(index, 'translation') as unknown as vec3);
     const child = index;
     index = nodes.findIndex((entry) => entry.children.includes(child));
   }
