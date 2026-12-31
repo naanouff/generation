@@ -1,11 +1,14 @@
-import { Camera, Crosshair, MapPin, Video } from 'lucide-react';
+import { Camera, Crosshair, MapPin, Mountain, Video } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import type { PropPatch } from '../../cinematic/compose';
 import type { SetProp } from '../../cinematic/sequence';
 import { canvasClickPoint, type ScreenPoint } from '../../mocup/scene/valleyPick';
+import { MODEL_DRAG_TYPE } from '../modelDrag';
 import { useStudio } from '../useStudioState';
 
 /** Au-delà, le geste est une rotation de la vue, pas un clic de pose. */
 const CLICK_SLOP = 5;
+const NO_GROUND = 'Rien à cet endroit : viser le sol du décor';
 /** Maj + glisser : un demi-tour en trois cents pixels. */
 const TURN_PER_PIXEL = Math.PI / 300;
 
@@ -16,7 +19,8 @@ type Grab = {
   click: ScreenPoint;
   /** De la souris à la base du modèle, à l’écran. */
   offset: ScreenPoint;
-  moved: boolean;
+  /** Où va le modèle, dès que la souris a bougé. */
+  patch?: PropPatch;
 };
 
 export function ViewportPanel() {
@@ -42,6 +46,7 @@ export function ViewportPanel() {
 
     const down = (event: PointerEvent): void => {
       const s = latest.current;
+      if (s.project?.gizmoBusy()) return;
       start = { x: event.clientX, y: event.clientY };
       if (event.button !== 0 || !s.project || !s.frame || !s.prop || s.placing) return;
       const setName = s.frame.shot.set;
@@ -53,7 +58,7 @@ export function ViewportPanel() {
       canvas.setPointerCapture(event.pointerId);
       s.setPlaying(false);
       const base = s.project.propOnScreen(canvas, setName, s.prop.id) ?? click;
-      grab = { setName, prop: s.prop, click, offset: { x: base.x - click.x, y: base.y - click.y }, moved: false };
+      grab = { setName, prop: s.prop, click, offset: { x: base.x - click.x, y: base.y - click.y } };
     };
 
     const move = (event: PointerEvent): void => {
@@ -61,22 +66,24 @@ export function ViewportPanel() {
       if (!grab || !s.project) return;
       event.stopImmediatePropagation();
       const click = canvasClickPoint(canvas, event);
-      if (!grab.moved && Math.hypot(click.x - grab.click.x, click.y - grab.click.y) <= CLICK_SLOP) return;
-      grab.moved = true;
+      if (!grab.patch && Math.hypot(click.x - grab.click.x, click.y - grab.click.y) <= CLICK_SLOP) return;
       const { setName, prop, offset } = grab;
       if (event.shiftKey) {
-        s.previewProp(setName, prop.id, { yaw: prop.yaw + (click.x - grab.click.x) * TURN_PER_PIXEL });
+        grab.patch = { yaw: prop.yaw + (click.x - grab.click.x) * TURN_PER_PIXEL };
+        s.previewProp(setName, prop.id, grab.patch);
         return;
       }
       const point = s.project.setPointUnder(canvas, setName, { x: click.x + offset.x, y: click.y + offset.y });
-      if (point) s.previewProp(setName, prop.id, point);
+      if (!point) return;
+      grab.patch = s.project.movedProp(setName, prop, [point.x - prop.x, 0, point.z - prop.z], s.followGround);
+      s.previewProp(setName, prop.id, grab.patch);
     };
 
     const up = (event: PointerEvent): void => {
       const s = latest.current;
       if (grab) {
         event.stopImmediatePropagation();
-        s.commitDraft();
+        if (grab.patch) s.commitProp(grab.setName, grab.prop.id, grab.patch);
         grab = null;
         start = null;
         return;
@@ -95,7 +102,7 @@ export function ViewportPanel() {
       } else {
         const point = s.project.setPointUnder(canvas, setName, click);
         if (point) s.placeModel(s.placing.model, point);
-        else s.setStatus('Rien à cet endroit : cliquer sur le sol du décor');
+        else s.setStatus(NO_GROUND);
       }
     };
 
@@ -105,19 +112,55 @@ export function ViewportPanel() {
       start = null;
     };
 
+    const dragOver = (event: DragEvent): void => {
+      if (event.dataTransfer?.types.includes(MODEL_DRAG_TYPE)) event.preventDefault();
+    };
+    const drop = (event: DragEvent): void => {
+      const s = latest.current;
+      const model = s.catalog.find((known) => known.model === event.dataTransfer?.getData(MODEL_DRAG_TYPE));
+      if (!model || !s.project || !s.frame) return;
+      event.preventDefault();
+      s.setPlaying(false);
+      const point = s.project.setPointUnder(canvas, s.frame.shot.set, canvasClickPoint(canvas, event));
+      if (point) s.placeModel(model, point);
+      else s.setStatus(NO_GROUND);
+    };
+
     // Avant les écouteurs du moteur, posés sur le même canvas.
     const capture = { capture: true };
     canvas.addEventListener('pointerdown', down, capture);
     canvas.addEventListener('pointermove', move, capture);
     canvas.addEventListener('pointerup', up, capture);
     canvas.addEventListener('pointercancel', cancel, capture);
+    canvas.addEventListener('dragover', dragOver);
+    canvas.addEventListener('drop', drop);
     return () => {
       canvas.removeEventListener('pointerdown', down, capture);
       canvas.removeEventListener('pointermove', move, capture);
       canvas.removeEventListener('pointerup', up, capture);
       canvas.removeEventListener('pointercancel', cancel, capture);
+      canvas.removeEventListener('dragover', dragOver);
+      canvas.removeEventListener('drop', drop);
     };
   }, [canvas]);
+
+  useEffect(() => {
+    let pulled: { setName: string; prop: SetProp; patch: PropPatch } | null = null;
+    project?.followGizmo({
+      onMove: (delta) => {
+        const s = latest.current;
+        if (!pulled && s.prop && s.frame) pulled = { setName: s.frame.shot.set, prop: s.prop, patch: {} };
+        if (!pulled) return;
+        s.setPlaying(false);
+        pulled.patch = project.movedProp(pulled.setName, pulled.prop, delta, s.followGround);
+        s.previewProp(pulled.setName, pulled.prop.id, pulled.patch);
+      },
+      onEnd: () => {
+        if (pulled) latest.current.commitProp(pulled.setName, pulled.prop.id, pulled.patch);
+        pulled = null;
+      },
+    });
+  }, [project]);
 
   const placedActor = placing && 'actor' in placing ? placing.actor : null;
   const format = sequence?.format ?? 'fullscreen';
@@ -145,6 +188,15 @@ export function ViewportPanel() {
             <MapPin size={14} /> {actor === 'awa' ? 'Poser Awa' : 'Poser Tor'}
           </button>
         ))}
+        <button
+          type="button"
+          className={studio.followGround ? 'is-on' : ''}
+          aria-pressed={studio.followGround}
+          onClick={() => studio.setFollowGround(!studio.followGround)}
+          title="Un modèle déplacé suit le relief. Désactivé, il garde son altitude (G)"
+        >
+          <Mountain size={14} /> Suivre le terrain
+        </button>
         <button
           type="button"
           disabled={!frame || !project}

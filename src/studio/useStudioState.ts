@@ -13,7 +13,7 @@ import { MODEL_CATALOG, modelLabel, type CatalogModel } from '../cinematic/model
 import type { ActorId, Sequence, SetProp } from '../cinematic/sequence';
 import { setProps } from '../cinematic/sets';
 import type { CameraMode, CinematicProject } from '../cinematic/stage/CinematicProject';
-import { saveSequence } from './sequenceClient';
+import { importModel as sendModel, loadCatalog, saveSequence } from './sequenceClient';
 
 export type Track = 'camera' | ActorId;
 /** Une clé sélectionnée appartient à son plan : hors de ce plan, rien n’est sélectionné. */
@@ -37,6 +37,11 @@ export function useStudioState(project: CinematicProject | null) {
   /** Un geste en cours sur un modèle : montré tout de suite, une seule étape d’annulation au relâcher. */
   const [draft, setDraft] = useState<Sequence | null>(null);
   const [catalog, setCatalog] = useState<readonly CatalogModel[]>(MODEL_CATALOG);
+  /** Un modèle tiré garde sa hauteur au-dessus du sol, au lieu de son altitude. */
+  const [followGround, setFollowGround] = useState(true);
+  /** Masqués pour y voir clair, en `décor/identifiant` : la séquence n’en sait rien. */
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
+  const [hovered, hoverProp] = useState<string | null>(null);
   const [status, setStatus] = useState('Chargement de la vallée…');
 
   const sequence = history?.present ?? null;
@@ -57,6 +62,25 @@ export function useStudioState(project: CinematicProject | null) {
     setPicked(null);
     setPickedProp(id);
   }, []);
+
+  const hideProps = useCallback(
+    (ids: readonly string[], hide: boolean) =>
+      setHidden((current) => {
+        const next = new Set(current);
+        for (const id of ids) next[hide ? 'add' : 'delete'](`${setName}/${id}`);
+        return next;
+      }),
+    [setName]
+  );
+  const showAllProps = useCallback(() => setHidden(new Set()), []);
+  const frameProp = useCallback(
+    (id: string) => {
+      setPlaying(false);
+      setMode('free');
+      project?.frameProp(setName, id);
+    },
+    [project, setName]
+  );
 
   const open = useCallback((loaded: Sequence) => {
     setHistory(createHistory(loaded));
@@ -132,6 +156,16 @@ export function useStudioState(project: CinematicProject | null) {
     [sequence, setName, edit, selectProp]
   );
 
+  const importModel = useCallback(async (file: File) => {
+    try {
+      const model = await sendModel(file);
+      setCatalog(await loadCatalog());
+      setStatus(`Importé : public/models/${model}.glb`);
+    } catch (error) {
+      setStatus(`« ${file.name} » refusé : ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }, []);
+
   const patchProp = useCallback(
     (patch: PropPatch) => {
       if (prop) edit((current) => updateProp(current, setName, prop.id, patch));
@@ -139,7 +173,7 @@ export function useStudioState(project: CinematicProject | null) {
     [prop, setName, edit]
   );
 
-  /** Montre un geste sans l’écrire ; `commitDraft` l’écrit. */
+  /** Montre un geste sans l’écrire ; `commitProp` l’écrit. */
   const previewProp = useCallback(
     (inSet: string, id: string, patch: PropPatch) => {
       if (sequence) setDraft(updateProp(sequence, inSet, id, patch));
@@ -147,10 +181,13 @@ export function useStudioState(project: CinematicProject | null) {
     [sequence]
   );
   const dropDraft = useCallback(() => setDraft(null), []);
-  const commitDraft = useCallback(() => {
-    if (draft) edit(() => draft);
-    setDraft(null);
-  }, [draft, edit]);
+  const commitProp = useCallback(
+    (inSet: string, id: string, patch: PropPatch) => {
+      edit((current) => updateProp(current, inSet, id, patch));
+      setDraft(null);
+    },
+    [edit]
+  );
 
   const duplicateProp = useCallback(() => {
     if (!sequence || !prop) return;
@@ -212,11 +249,20 @@ export function useStudioState(project: CinematicProject | null) {
     keyCameraHere,
     placeActor,
     placeModel,
+    importModel,
     selectProp,
+    hidden,
+    hideProps,
+    showAllProps,
+    hovered,
+    hoverProp,
+    frameProp,
     patchProp,
     previewProp,
     dropDraft,
-    commitDraft,
+    commitProp,
+    followGround,
+    setFollowGround,
     duplicateProp,
     removeSelected,
   };

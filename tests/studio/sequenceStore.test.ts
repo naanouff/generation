@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { serializeSequence } from '../../src/cinematic/sequence';
-import { handleSequenceRequest, type SequenceFiles } from '../../src/studio/sequenceStore';
+import { handleModelRequest, handleSequenceRequest, type SequenceFiles } from '../../src/studio/sequenceStore';
 import { sequenceFixture } from './sequenceFixture';
 
 function memoryFiles(initial: Record<string, string> = {}): SequenceFiles & { files: Map<string, string> } {
@@ -54,5 +54,27 @@ describe('sequence store', () => {
   it('refuses an id that could leave the folder', async () => {
     const response = await handleSequenceRequest(memoryFiles(), 'GET', '/__studio/sequences/..%2Fsecret');
     expect(response.status).toBe(400);
+  });
+});
+
+describe('model store', () => {
+  const glb = new TextEncoder().encode('glTF....');
+  const folder = (names: string[]) => ({
+    list: async () => [...names],
+    add: async (name: string) => !names.includes(name) && names.push(name) > 0,
+  });
+
+  it('adds a model once and never overwrites it', async () => {
+    const files = folder(['a.glb']);
+    expect((await handleModelRequest(files, 'PUT', '/__studio/models/menhir', glb)).status).toBe(200);
+    expect((await handleModelRequest(files, 'PUT', '/__studio/models/menhir', glb)).status).toBe(409);
+    expect(JSON.parse((await handleModelRequest(files, 'GET', '/__studio/models', glb)).body)).toEqual(['a.glb', 'menhir.glb']);
+  });
+
+  it('refuses other files and paths outside the folder', async () => {
+    const files = folder([]);
+    expect((await handleModelRequest(files, 'PUT', '/__studio/models/menhir', new Uint8Array(8))).status).toBe(422);
+    expect((await handleModelRequest(files, 'PUT', '/__studio/models/../menhir', glb)).status).toBe(400);
+    expect((await handleModelRequest(files, 'PUT', '/__studio/models/corps-f-geant', glb)).status).toBe(400);
   });
 });

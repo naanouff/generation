@@ -24,24 +24,26 @@ export class PropStage {
   private readonly placed = new Map<string, Placed>();
   private shownSets: Sequence['sets'] | null = null;
   private shownShot = '';
+  private shownHidden: ReadonlySet<string> | null = null;
 
   public constructor(
     private readonly context: StageContext,
     private readonly ground: (setName: string, x: number, z: number) => number
   ) {}
 
-  /** Rend la promesse des modèles à charger : le studio attend ceux d’origine avant de s’ouvrir. */
-  public async sync(sets: Sequence['sets'], shot: string): Promise<void> {
-    if (sets === this.shownSets && shot === this.shownShot) return;
+  /** `hidden` : les modèles masqués pour travailler, en `décor/identifiant`. Rend la promesse des modèles à charger : le studio attend ceux d’origine avant de s’ouvrir. */
+  public async sync(sets: Sequence['sets'], shot: string, hidden: ReadonlySet<string>): Promise<void> {
+    if (sets === this.shownSets && shot === this.shownShot && hidden === this.shownHidden) return;
     this.shownSets = sets;
     this.shownShot = shot;
+    this.shownHidden = hidden;
     const loading: Promise<void>[] = [];
     const wanted = new Set<string>();
     for (const set of Object.values(CINEMATIC_SETS)) {
       for (const prop of setProps(sets, set.name)) {
         const key = keyOf(set.name, prop);
         wanted.add(key);
-        const visible = prop.shot === undefined || prop.shot === shot;
+        const visible = (prop.shot === undefined || prop.shot === shot) && !hidden.has(`${set.name}/${prop.id}`);
         const known = this.placed.get(key);
         if (!known) {
           const added: Placed = { set, prop, visible };
@@ -66,6 +68,13 @@ export class PropStage {
     for (const { set, prop, visible, box } of this.placed.values()) {
       if (visible && box && set.name === setName) yield [prop.id, box];
     }
+  }
+
+  public entityOf(setName: string, id: string): number | null {
+    for (const { set, prop, visible, node } of this.placed.values()) {
+      if (visible && node && set.name === setName && prop.id === id) return node.entityId;
+    }
+    return null;
   }
 
   private async load(key: string, entry: Placed): Promise<void> {

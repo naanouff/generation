@@ -400,7 +400,7 @@ function groundPoint(
   return [x, sampleValleyHeight(field, x, z) + lift, z];
 }
 
-export function canvasClickPoint(canvas: HTMLCanvasElement, event: PointerEvent): ScreenPoint {
+export function canvasClickPoint(canvas: HTMLCanvasElement, event: MouseEvent): ScreenPoint {
   const bounds = canvas.getBoundingClientRect();
   return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
 }

@@ -1,6 +1,6 @@
 # Studio de cut scenes
 
-**Statut :** lots 1 à 6 livrés le 30 déc. 2026, composition du décor livrée le 31. Les gizmos restent à faire. Suivi : [sprint-studio.md](sprint-studio.md).
+**Statut :** lots 1 à 6 livrés le 30 déc. 2026, composition du décor et trident livrés le 31. Les clés de caméra et d’acteur n’ont pas encore de trident. Suivi : [sprint-studio.md](sprint-studio.md).
 
 Un outil local pour monter et rejouer en temps réel les cut scenes du jeu. Il est commité dans le dépôt, mais n’est jamais publié avec le jeu. Il sert d’abord à l’intro du [storyboard](gdd/storyboard.md), puis aux scènes de découverte du [scénario](gdd/scenario.md#scènes-à-montrer).
 
@@ -15,6 +15,7 @@ Un outil local pour monter et rejouer en temps réel les cut scenes du jeu. Il e
 | K | La vue libre devient une clé de caméra, à la tête de lecture |
 | Suppr | Supprimer la clé ou le modèle sélectionné |
 | R, Maj+R | Tourner le modèle sélectionné de 15°, dans un sens ou dans l’autre |
+| G | Suivre le terrain, ou garder l’altitude, quand on déplace un modèle |
 | Ctrl+D | Dupliquer le modèle sélectionné |
 | Échap | Arrêter la pose en cours, puis désélectionner |
 | Page précédente, Page suivante | Plan précédent, plan suivant |
@@ -25,16 +26,22 @@ Un outil local pour monter et rejouer en temps réel les cut scenes du jeu. Il e
 
 ## Composer le décor
 
-Le panneau « Décor » liste les modèles à poser et ceux du décor courant.
+Trois panneaux servent à composer : « Ressources » pour choisir un modèle, la vue pour le placer, « Décor » pour retrouver ceux qui sont posés.
 
-- **Ajouter** : choisir un modèle, puis cliquer sur le sol. Chaque clic en pose un autre, Échap arrête.
-- **Déplacer** : cliquer un modèle pour le choisir, puis le glisser. Il reste au sol. Maj + glisser le fait tourner.
+- **Ajouter** : glisser un modèle des Ressources dans la vue. Ou le choisir, puis cliquer sur le sol : chaque clic en pose un autre, Échap arrête.
+- **Déplacer** : cliquer un modèle, puis tirer une flèche ou un carré du trident. On peut aussi glisser le modèle lui-même. Maj + glisser le fait tourner.
 - **Régler** : l’inspecteur donne la position, la hauteur au-dessus du sol, la rotation, la taille et les plans où on le voit.
 - **Supprimer** : Suppr. « Revenir au décor d’origine » rend tous les modèles de départ. Tout s’annule avec Ctrl+Z.
 
+**Suivre le terrain.** Le bouton est allumé au départ. Un modèle déplacé garde alors sa hauteur au-dessus du sol, et suit la pente. La flèche verte règle cette hauteur. Bouton éteint, le modèle garde son altitude : il peut sortir du sol ou s’y enfoncer.
+
+**Le panneau « Ressources »** range les modèles par catégorie, avec une vignette. Il a une recherche, une vue en liste et trois tailles de vignettes. Il reprend le panneau du même nom de w3dts studio.
+
+**Le panneau « Décor »** est l’arbre des modèles posés, comme « Hierarchy » dans w3dts studio. Survoler une ligne entoure le modèle dans la vue. Un double-clic le cadre. L’œil masque un modèle ou une catégorie pour travailler : ce choix ne s’enregistre pas.
+
 Un décor sert à plusieurs plans : un changement se voit dans tous. Pour un seul plan, régler « Visible dans ». Dans la Combe, on ajoute des modèles, mais les arbres, les pierres et les bêtes de la vallée ne se modifient pas.
 
-**Ajouter ses propres modèles.** Déposer un `.glb` dans `public/models/`, avec un nom en minuscules, chiffres et tirets, puis recharger le studio. Il apparaît sous « Autres ». Il doit être fait comme les modèles `r8` : un seul maillage et une texture de couleur.
+**Ajouter ses propres modèles.** « Importer », ou déposer un `.glb` sur le panneau Ressources. Le studio le copie dans `public/models/`, avec un nom en minuscules, chiffres et tirets, et n’écrase jamais un fichier. Le modèle apparaît sous « Autres ». Il doit être fait comme les modèles `r8` : un seul maillage et une texture de couleur.
 
 ## Ce qui est figé
 
@@ -135,7 +142,7 @@ Les décors sont faits de primitives et de modèles existants. L’heure du ciel
 
 ## Limites
 
-Le détail est dans le [bilan du sprint](sprint-studio.md#bilan-du-2026-12-30). En bref : pas de gizmos encore, pas de neige sur les îlots, la mise au point s’enregistre sans profondeur de champ, le torrent n’a pas d’eau.
+Le détail est dans le [bilan du sprint](sprint-studio.md#bilan-du-2026-12-30). En bref : pas de trident sur les clés de caméra et d’acteur, pas de neige sur les îlots, la mise au point s’enregistre sans profondeur de champ, le torrent n’a pas d’eau.
 
 ### 7. Documentation
 

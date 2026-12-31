@@ -33,6 +33,8 @@ export function useStudioKeys(studio: StudioState): void {
         s.keyCameraHere();
       } else if (key === 'v') {
         s.setMode(s.mode === 'shot' ? 'free' : 'shot');
+      } else if (key === 'g') {
+        s.setFollowGround(!s.followGround);
       } else if (key === 'r' && s.prop) {
         s.patchProp({ yaw: s.prop.yaw + ((event.shiftKey ? -15 : 15) * Math.PI) / 180 });
       } else if (key === 'delete' || key === 'backspace') {

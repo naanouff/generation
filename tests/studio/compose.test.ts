@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { addProp, removeProp, resetSet, updateProp } from '../../src/cinematic/compose';
+import { addProp, movedBy, removeProp, resetSet, updateProp } from '../../src/cinematic/compose';
 import { boxEdges, pickBox, type PropBox } from '../../src/cinematic/pickBox';
 import { parseSequence, serializeSequence } from '../../src/cinematic/sequence';
-import { catalogWith, MODEL_CATALOG } from '../../src/cinematic/modelCatalog';
+import { catalogWith, MODEL_CATALOG, modelNameOf } from '../../src/cinematic/modelCatalog';
 import { CINEMATIC_SETS, cinematicSet, setProps } from '../../src/cinematic/sets';
 import { sequenceFixture } from './sequenceFixture';
 
@@ -61,6 +61,24 @@ describe('compose a set', () => {
   });
 });
 
+describe('pull a model', () => {
+  const prop = { ...HUT, id: 'p-1', lift: 0.5 };
+  const slope = { ground: (x: number) => x * 0.5, reach: 10 };
+
+  it('keeps its height above the ground when it follows the terrain', () => {
+    expect(movedBy(prop, [4, 0, 1], { ...slope, follow: true })).toEqual({ x: 5, z: 3, lift: 0.5 });
+  });
+
+  it('keeps its altitude otherwise', () => {
+    expect(movedBy(prop, [4, 0, 0], { ...slope, follow: false })).toEqual({ x: 5, z: 2, lift: -1.5 });
+  });
+
+  it('rises off the ground in both modes, and stays inside the set', () => {
+    for (const follow of [true, false]) expect(movedBy(prop, [0, 2, 0], { ...slope, follow }).lift).toBe(2.5);
+    expect(movedBy(prop, [50, 0, -50], { ...slope, follow: true })).toMatchObject({ x: 10, z: -10 });
+  });
+});
+
 describe('pick a model', () => {
   const box = (x: number, yaw = 0): PropBox => ({ position: [x, 0, 0], yaw, scale: 2, min: [-1, 0, -0.1], max: [1, 1, 0.1] });
   const ahead = { origin: [0, 1, 10], dir: [0, 0, -1] } as const;
@@ -86,6 +104,10 @@ describe('pick a model', () => {
 });
 
 describe('model catalog', () => {
+  it('turns a file name into a model name', () => {
+    expect(modelNameOf('Menhir gravé (2).GLB')).toBe('menhir-grave-2');
+  });
+
   it('only offers files that exist, as do the original sets', () => {
     const original = Object.values(CINEMATIC_SETS).flatMap((set) => set.island?.props ?? []);
     for (const { model } of [...MODEL_CATALOG, ...original]) {

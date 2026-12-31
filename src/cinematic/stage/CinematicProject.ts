@@ -1,4 +1,5 @@
-import { Debug, type Engine, type ProjectLoadParams } from '@naanouff/w3dts-core';
+import { Debug, type Engine, type ProjectLoadParams, type RenderGraph } from '@naanouff/w3dts-core';
+import { GizmoOverlayPass } from '@naanouff/w3dts-editor';
 import { vec4 } from 'gl-matrix';
 import { VALLEY_WORLD_SIZE } from '../../mocup/blockout/valleyGraph';
 import { sampleValleyHeight } from '../../mocup/blockout/valleyHeight';
@@ -7,11 +8,13 @@ import { ValleyProject } from '../../mocup/ValleyProject';
 import { openColony } from '../../game/step';
 import { ambianceColony } from '../ambiance';
 import type { SequenceFrame } from '../evaluate';
+import { movedBy, type PropPatch } from '../compose';
 import { boxEdges, pickBox } from '../pickBox';
-import { ACTOR_IDS, type ActorId, type Ambiance, type Sequence } from '../sequence';
-import { cinematicSet, setGroundAt } from '../sets';
+import { ACTOR_IDS, type ActorId, type Ambiance, type Sequence, type SetProp, type Vec3 } from '../sequence';
+import { cinematicSet, setGroundAt, type CinematicSet } from '../sets';
 import { ACTOR_BODIES, createStageActor, driveStageActor, type StageActor } from './actors';
 import { buildIslands } from './islandScene';
+import { MoveGizmo, type GizmoListener } from './moveGizmo';
 import { PropStage } from './propStage';
 import { applyShotCamera, drawShotGuides, freeStudioCamera, readFreeCamera } from './shotCamera';
 
@@ -21,16 +24,28 @@ export type FrameOptions = {
   mode: CameraMode;
   aspect: number;
   sets: Sequence['sets'];
+  /** Les modèles masqués pour travailler, en `décor/identifiant`. */
+  hidden: ReadonlySet<string>;
+  /** Le modèle survolé dans l’arbre du décor. */
+  hovered: string | null;
   /** Le modèle à entourer. */
   outlined: string | null;
+  /** Le trident sur le modèle entouré. */
+  gizmo: boolean;
 };
 
 const OUTLINE_COLOR = vec4.fromValues(0.35, 0.8, 1, 1);
+const HOVER_COLOR = vec4.fromValues(1, 0.65, 0.2, 1);
+
+function reachOf(set: CinematicSet): number {
+  return (set.island?.size ?? VALLEY_WORLD_SIZE) / 2;
+}
 
 /** La vallée sans partie, les îlots des autres décors et deux acteurs : la scène que filme une séquence. */
 export class CinematicProject extends ValleyProject {
   private stageEngine: Engine | null = null;
   private props: PropStage | null = null;
+  private gizmo: MoveGizmo | null = null;
   private readonly actors = new Map<ActorId, StageActor>();
   private readonly baseColony = openColony(1);
   private ambianceKey = '';
@@ -49,11 +64,31 @@ export class CinematicProject extends ValleyProject {
     };
     buildIslands(context);
     this.props = new PropStage(context, (setName, x, z) => this.groundOf(setName)(x, z));
-    await this.props.sync({}, '');
+    await this.props.sync({}, '', new Set());
+    this.gizmo = new MoveGizmo(this.stageEngine, this.stageEngine.webGPUContext.canvas as HTMLCanvasElement);
     for (const id of ACTOR_IDS) {
       const entity = scene.inhabitantBodies.spawn(ACTOR_BODIES[id], { x: 0, z: 0, yaw: 0 });
       this.actors.set(id, createStageActor(scene.world, entity));
     }
+  }
+
+  /** Le trident se dessine par-dessus l’image finie. */
+  public override async configureRenderGraph(
+    graph: RenderGraph,
+    engine: Parameters<ValleyProject['configureRenderGraph']>[1],
+    view: 'scene' | 'game'
+  ): Promise<void> {
+    await super.configureRenderGraph(graph, engine, view);
+    if (view === 'scene') graph.addPass(GizmoOverlayPass.create(engine as Engine));
+  }
+
+  public followGizmo(listener: GizmoListener): void {
+    if (this.gizmo) this.gizmo.listener = listener;
+  }
+
+  /** La souris est sur le trident : ni la vue ni le choix d’un modèle ne doivent répondre. */
+  public gizmoBusy(): boolean {
+    return this.gizmo?.isBusy() ?? false;
   }
 
   public isReady(): boolean {
@@ -75,8 +110,12 @@ export class CinematicProject extends ValleyProject {
     this.applyAmbiance(frame.shot.ambiance);
     if (options.mode === 'shot' && frame.camera) applyShotCamera(this.stageEngine, frame.camera);
     if (options.mode === 'free') drawShotGuides(frame.shot.camera, frame.shot.duration, frame.camera, options.aspect);
-    void this.props?.sync(options.sets, frame.shot.id);
-    if (options.outlined) this.outline(frame.shot.set, options.outlined);
+    void this.props?.sync(options.sets, frame.shot.id, options.hidden);
+    if (options.outlined) this.outline(frame.shot.set, options.outlined, OUTLINE_COLOR);
+    if (options.hovered && options.hovered !== options.outlined) this.outline(frame.shot.set, options.hovered, HOVER_COLOR);
+    const handled = options.outlined && options.gizmo ? this.props?.entityOf(frame.shot.set, options.outlined) : null;
+    this.gizmo?.attach(handled ?? null);
+    this.setCameraOrbitLocked(this.gizmoBusy());
     const ground = this.groundOf(frame.shot.set);
     for (const id of ACTOR_IDS) {
       const actor = this.actors.get(id);
@@ -98,6 +137,22 @@ export class CinematicProject extends ValleyProject {
       target: [set.origin.x, y + 1, set.origin.z],
       fov: 45,
       focus: 15,
+    });
+  }
+
+  /** Rapproche la vue libre d’un modèle, à une distance qui suit sa taille. */
+  public frameProp(setName: string, id: string): void {
+    const box = this.boxOf(setName, id);
+    if (!this.stageEngine || !box) return;
+    const [x, y, z] = box.position;
+    const size = Math.hypot(...box.max.map((high, axis) => high - box.min[axis]!)) * box.scale;
+    const middle = y + ((box.min[1] + box.max[1]) / 2) * box.scale;
+    const away = Math.max(1, size);
+    applyShotCamera(this.stageEngine, {
+      eye: [x + away, middle + away * 0.7, z + away],
+      target: [x, middle, z],
+      fov: 45,
+      focus: away * 1.6,
     });
   }
 
@@ -127,8 +182,19 @@ export class CinematicProject extends ValleyProject {
     const point = this.groundUnder(canvas, setName, click);
     if (!set || !point) return null;
     const local = { x: point.x - set.origin.x, z: point.z - set.origin.z };
-    const reach = (set.island?.size ?? VALLEY_WORLD_SIZE) / 2;
+    const reach = reachOf(set);
     return Math.max(Math.abs(local.x), Math.abs(local.z)) <= reach ? local : null;
+  }
+
+  /** Où va un modèle qu’on tire de `delta` mètres depuis sa place `prop`. */
+  public movedProp(setName: string, prop: SetProp, delta: Vec3, follow: boolean): PropPatch {
+    const set = cinematicSet(setName)!;
+    const ground = this.groundOf(setName);
+    return movedBy(prop, delta, {
+      ground: (x, z) => ground(set.origin.x + x, set.origin.z + z),
+      reach: reachOf(set),
+      follow,
+    });
   }
 
   private boxOf(setName: string, id: string) {
@@ -136,9 +202,9 @@ export class CinematicProject extends ValleyProject {
     return null;
   }
 
-  private outline(setName: string, id: string): void {
+  private outline(setName: string, id: string, color: vec4): void {
     const box = this.boxOf(setName, id);
-    if (box) Debug.drawLineList(boxEdges(box), OUTLINE_COLOR);
+    if (box) Debug.drawLineList(boxEdges(box), color);
   }
 
   private groundOf(setName: string): (x: number, z: number) => number {

@@ -19,6 +19,13 @@ body,
   flex-direction: column;
 }
 
+/* Le design system donne les couleurs, l’hôte les applique : la barre `ui-scrollbar` de w3dts studio, partout. */
+#studio-root,
+#studio-root * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+}
+
 .studio-header {
   display: flex;
   gap: 12px;
@@ -271,11 +278,23 @@ body,
 
 .studio-decor h3,
 .studio-decor h4,
-.studio-decor p {
+.studio-decor p,
+.studio-library p {
   margin: 0;
 }
 
-.studio-decor input {
+.studio-tree-bar {
+  display: flex;
+  gap: 4px;
+}
+
+.studio-tree-bar input {
+  flex: 1;
+  min-width: 0;
+}
+
+.studio-tree-bar input,
+.studio-library-bar input[type='search'] {
   padding: 4px 6px;
   color: inherit;
   background: var(--theme-bg-color, #222);
@@ -283,36 +302,181 @@ body,
   border-radius: 4px;
 }
 
-.studio-catalog,
-.studio-placed {
-  flex: 1 1 0;
-  min-height: 90px;
+.studio-tree {
+  flex: 1;
+  min-height: 0;
   overflow: auto;
 }
 
-.studio-catalog {
-  flex-grow: 2;
-}
-
-.studio-catalog section {
+.studio-tree-row {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+.studio-tree-row:hover {
+  background: var(--color-surface-hover, #2a2a2a);
+}
+
+.studio-tree-row.is-on {
+  border-color: var(--theme-accent-color, #e8a33d);
+}
+
+.studio-tree-row.is-item {
+  padding-left: 28px;
+}
+
+.studio-tree-row.is-away .studio-tree-name {
+  opacity: 0.45;
+}
+
+.studio-panel .studio-tree-row button {
+  padding: 2px 4px;
+  background: none;
+  border: none;
+}
+
+.studio-panel .studio-tree-row button:disabled {
+  opacity: 1;
+}
+
+.studio-panel .studio-tree-row .studio-tree-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.studio-tree-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-tree-name small,
+.studio-decor h3 small {
+  opacity: 0.6;
+}
+
+/* Ressources */
+
+.studio-library {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.studio-library.is-dropping {
+  outline: 2px dashed var(--theme-accent-color, #e8a33d);
+  outline-offset: -4px;
+}
+
+.studio-library-bar {
+  display: flex;
   gap: 4px;
-  margin-bottom: 10px;
+  align-items: center;
 }
 
-.studio-catalog h4 {
+.studio-library-bar input[type='search'] {
+  width: 220px;
+}
+
+.studio-library-bar input[type='range'] {
+  width: 70px;
+}
+
+.studio-library-body {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-height: 0;
+}
+
+.studio-library-groups {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  width: 130px;
+  overflow: auto;
+}
+
+.studio-panel .studio-library-groups button {
+  justify-content: space-between;
+  border-color: transparent;
+}
+
+.studio-panel .studio-library-groups button.is-on {
+  border-color: var(--theme-accent-color, #e8a33d);
+}
+
+.studio-library-items {
+  flex: 1;
+  overflow: auto;
+}
+
+.studio-library-items.is-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr));
+  gap: 4px;
+  align-content: start;
+}
+
+.studio-library-items.is-size-1 {
+  --tile: 64px;
+}
+
+.studio-library-items.is-size-2 {
+  --tile: 92px;
+}
+
+.studio-library-items.is-size-3 {
+  --tile: 140px;
+}
+
+.studio-panel .studio-library-items button {
+  cursor: grab;
+}
+
+.studio-library-items.is-tiles button {
+  flex-direction: column;
+  min-width: 0;
+  padding: 4px;
+}
+
+.studio-thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  aspect-ratio: 1;
+}
+
+.is-tiles .studio-thumb {
   width: 100%;
-  opacity: 0.7;
 }
 
-.studio-placed {
+.studio-thumb img {
+  width: 100%;
+}
+
+.studio-library-name {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-library-items.is-list {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.studio-panel .studio-placed button {
+.studio-library-items.is-list button {
+  display: grid;
   flex: none;
-  justify-content: space-between;
+  grid-template-columns: 28px 1fr 110px 50px;
+  text-align: left;
 }

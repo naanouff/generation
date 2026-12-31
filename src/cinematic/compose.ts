@@ -1,4 +1,4 @@
-import type { Sequence, SetProp } from './sequence';
+import type { Sequence, SetProp, Vec3 } from './sequence';
 import { setProps } from './sets';
 
 export type PropPatch = Partial<Omit<SetProp, 'id'>>;
@@ -22,6 +22,22 @@ export function updateProp(sequence: Sequence, setName: string, id: string, patc
 
 export function removeProp(sequence: Sequence, setName: string, id: string): Sequence {
   return withProps(sequence, setName, setProps(sequence.sets, setName).filter((prop) => prop.id !== id));
+}
+
+/**
+ * Un modèle déplacé depuis le début du geste. S’il suit le terrain, il garde sa hauteur au-dessus du sol,
+ * qu’il monte ou descende la pente. Sinon il garde son altitude, comme sur un plan horizontal.
+ */
+export function movedBy(
+  prop: SetProp,
+  [dx, dy, dz]: Vec3,
+  options: { ground: (x: number, z: number) => number; reach: number; follow: boolean }
+): PropPatch {
+  const within = (value: number): number => Math.min(options.reach, Math.max(-options.reach, value));
+  const x = within(prop.x + dx);
+  const z = within(prop.z + dz);
+  const slope = options.follow ? 0 : options.ground(prop.x, prop.z) - options.ground(x, z);
+  return { x, z, lift: prop.lift + dy + slope };
 }
 
 /** Rend au décor ses modèles d’origine. */

@@ -26,7 +26,8 @@ L’intro a ses dix croquis, avec le cadrage, la caméra, les déplacements et l
 | `STU-5` Acteurs | Awa et Tor, clés posées au sol, clip, objet porté, marche entre deux clés | Moyen | Livré |
 | `STU-6` Décors | Registre des décors, la Combe, cinq décors de montagne en blocking, ambiance par plan | Moyen | Livré |
 | `STU-8` Décor à composer | Ajouter, déplacer, tourner, supprimer des modèles 3D ; pose en pause juste, sélection stable, avertissement avant de quitter | Moyen | Livré |
-| `STU-7` Gizmos | Déplacer une clé au gizmo `w3dts-editor` dans la vue | Petit | À faire |
+| `STU-9` Trident et bibliothèque | Trident sur les modèles, suivi du terrain, panneaux Ressources et Décor repris de w3dts studio | Moyen | Livré |
+| `STU-7` Gizmos | Déplacer une clé de caméra ou d’acteur au trident, déjà en place pour les modèles | Petit | À faire |
 
 ```mermaid
 flowchart LR
@@ -92,7 +93,7 @@ flowchart LR
 
 ## `STU-7` Gizmos
 
-**Proposition.** Une clé sélectionnée se déplace au `TranslationGizmo` de `w3dts-editor`. Il faut ajouter `GizmoOverlayPass` au graphe de rendu du studio.
+**Proposition.** Une clé sélectionnée se déplace au `TranslationGizmo` de `w3dts-editor`. `GizmoOverlayPass` est dans le graphe de rendu du studio depuis `STU-9`.
 
 ## `STU-8` Décor à composer
 
@@ -109,6 +110,20 @@ flowchart LR
 | Modèle retiré | Il reste chargé, caché, jusqu’à la fermeture : l’annuler le rend aussitôt |
 
 **Pose des acteurs.** Elle se calcule depuis le temps du plan : même image en lecture, en pause ou en reculant. Un acteur qui se déplace garde l’allure de sa clé si c’en est une, comme la course, sinon il marche.
+
+## `STU-9` Trident et bibliothèque
+
+**Figé.** L’auteur demande le trident dans la vue, un mode qui déplace à la surface du terrain, une bibliothèque inspirée du panneau Ressources de w3dts studio, et un panneau Décor inspiré de Hierarchy.
+
+**Proposition.**
+
+| Règle | Choix |
+| ----- | ----- |
+| Suivre le terrain | Allumé au départ. La hauteur au-dessus du sol est gardée ; éteint, c’est l’altitude |
+| Trident | Celui du moteur. Il dit de combien on tire, et la séquence place le modèle |
+| Vignettes | Dessinées à l’ouverture par un petit WebGL à part, sans fichier à maintenir |
+| Import | Copie dans `public/models/`, en dev seulement, sans jamais écraser |
+| Masquer | Pour travailler seulement, rien n’est enregistré |
 
 ## Bilan du 2026-12-30
 

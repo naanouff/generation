@@ -5,7 +5,15 @@ import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
 import { version } from './package.json';
-import { handleSequenceRequest, MODELS_ROUTE, SEQUENCE_ROUTE, type SequenceFiles } from './src/studio/sequenceStore';
+import {
+  handleModelRequest,
+  handleSequenceRequest,
+  MODELS_ROUTE,
+  SEQUENCE_ROUTE,
+  type ModelFiles,
+  type SequenceFiles,
+  type StoreResponse,
+} from './src/studio/sequenceStore';
 import { formatBuild } from './src/version';
 
 const SEQUENCES_DIR = fileURLToPath(new URL('./cinematics/', import.meta.url));
@@ -33,32 +41,41 @@ const sequenceFiles: SequenceFiles = {
   },
 };
 
-/** Le studio lit et écrit les séquences du dépôt. Le serveur de dev seul s’en sert : le jeu publié n’a pas cette route. */
+const modelFiles: ModelFiles = {
+  list: () => readdir(MODELS_DIR),
+  async add(name, bytes) {
+    try {
+      await writeFile(MODELS_DIR + name, bytes, { flag: 'wx' });
+      return true;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'EEXIST') return false;
+      throw error;
+    }
+  },
+};
+
+/** Le studio lit et écrit les séquences du dépôt, et y ajoute des modèles. Le serveur de dev seul s’en sert : le jeu publié n’a pas ces routes. */
 function studioSequences(): Plugin {
   return {
     name: 'tison-studio-sequences',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use(MODELS_ROUTE, (_request, response, next) => {
-        readdir(MODELS_DIR).then((files) => {
-          response.setHeader('Content-Type', 'application/json; charset=utf-8');
-          response.end(JSON.stringify(files.sort()));
-        }, next);
-      });
-      server.middlewares.use(SEQUENCE_ROUTE, (request, response) => {
-        const chunks: Buffer[] = [];
-        request.on('data', (chunk: Buffer) => chunks.push(chunk));
-        request.on('end', () => {
-          const url = SEQUENCE_ROUTE + (request.url === '/' ? '' : (request.url ?? ''));
-          void handleSequenceRequest(sequenceFiles, request.method ?? 'GET', url, Buffer.concat(chunks).toString('utf8')).then(
-            ({ status, body }) => {
+      const serve = (route: string, handle: (method: string, url: string, body: Buffer) => Promise<StoreResponse>): void => {
+        server.middlewares.use(route, (request, response) => {
+          const chunks: Buffer[] = [];
+          request.on('data', (chunk: Buffer) => chunks.push(chunk));
+          request.on('end', () => {
+            const url = route + (request.url === '/' ? '' : (request.url ?? ''));
+            void handle(request.method ?? 'GET', url, Buffer.concat(chunks)).then(({ status, body }) => {
               response.statusCode = status;
               response.setHeader('Content-Type', status === 200 ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8');
               response.end(body);
-            }
-          );
+            });
+          });
         });
-      });
+      };
+      serve(SEQUENCE_ROUTE, (method, url, body) => handleSequenceRequest(sequenceFiles, method, url, body.toString('utf8')));
+      serve(MODELS_ROUTE, (method, url, body) => handleModelRequest(modelFiles, method, url, body));
     },
   };
 }

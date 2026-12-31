@@ -1,3 +1,4 @@
+import { isPropName } from '../cinematic/modelCatalog';
 import { parseSequence, serializeSequence, SLUG } from '../cinematic/sequence';
 
 export const SEQUENCE_ROUTE = '/__studio/sequences';
@@ -10,6 +11,25 @@ export type SequenceFiles = {
   write(name: string, text: string): Promise<void>;
   list(): Promise<string[]>;
 };
+
+/** Le dossier des modèles. `add` refuse d’écraser un fichier et répond alors faux. */
+export type ModelFiles = {
+  list(): Promise<string[]>;
+  add(name: string, bytes: Uint8Array): Promise<boolean>;
+};
+
+const GLB_MAGIC = 'glTF';
+
+export async function handleModelRequest(files: ModelFiles, method: string, url: string, body: Uint8Array): Promise<StoreResponse> {
+  const path = url.split('?')[0]!;
+  if (path === MODELS_ROUTE && method === 'GET') return { status: 200, body: JSON.stringify((await files.list()).sort()) };
+  const model = path.slice(MODELS_ROUTE.length + 1);
+  if (!path.startsWith(`${MODELS_ROUTE}/`) || !isPropName(model)) return { status: 400, body: 'Nom de modèle invalide' };
+  if (method !== 'PUT') return { status: 405, body: 'Méthode refusée' };
+  if (String.fromCharCode(...body.subarray(0, 4)) !== GLB_MAGIC) return { status: 422, body: 'Ce fichier n’est pas un GLB' };
+  if (!(await files.add(`${model}.glb`, body))) return { status: 409, body: `Un modèle « ${model} » existe déjà` };
+  return { status: 200, body: 'Importé' };
+}
 
 export type StoreResponse = { status: number; body: string };
 

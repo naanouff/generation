@@ -3038,6 +3038,12 @@ L’auteur veut composer la scène : déplacer, supprimer et ajouter des modèle
 
 Trois défauts du rapport sont corrigés au passage : la pose en pause ne dépend plus de ce qui a été joué avant, changer le temps d’une clé garde la bonne sélection, et quitter sans enregistrer demande confirmation. L’intro elle-même n’est pas retouchée.
 
+## 2026-12-31 — Trident et bibliothèque du studio
+
+L’auteur demande le trident pour déplacer un modèle dans la vue, avec un mode qui suit la surface du terrain. Il renvoie à w3dts studio pour deux panneaux : Ressources pour la bibliothèque, Hierarchy pour le décor. C’est `STU-9`, livré.
+
+« Suivre le terrain » est allumé au départ : le modèle garde sa hauteur au-dessus du sol. Éteint, il garde son altitude. La bibliothèque montre des vignettes, se cherche, et ses modèles se glissent dans la vue. Un `.glb` s’importe depuis le panneau. Le panneau Décor devient un arbre par catégorie, où l’on cadre et masque les modèles. L’auteur signale aussi que la barre de défilement n’est pas celle du design system : corrigé dans tout le studio. Le trident ne sert pas encore aux clés de caméra et d’acteur (`STU-7`).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`.

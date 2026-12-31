@@ -76,8 +76,24 @@ export function catalogWith(files: readonly string[]): CatalogModel[] {
   const others = files
     .filter((file) => file.endsWith('.glb'))
     .map((file) => file.slice(0, -'.glb'.length))
-    .filter((model) => /^[a-z0-9-]+$/.test(model) && !known.has(model) && !NOT_A_PROP.test(model));
+    .filter((model) => isPropName(model) && !known.has(model));
   return [...MODEL_CATALOG, ...others.map((model) => entry('Autres')(model, model, OTHER_HEIGHT))];
+}
+
+/** Le nom de fichier d’un modèle importé : minuscules, chiffres et tirets. */
+export function modelNameOf(fileName: string): string {
+  return fileName
+    .replace(/\.glb$/i, '')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** Un nom que la bibliothèque montrera : ni vide, ni réservé aux corps et aux animations. */
+export function isPropName(model: string): boolean {
+  return /^[a-z0-9-]+$/.test(model) && !NOT_A_PROP.test(model);
 }
 
 export function modelLabel(model: string): string {
