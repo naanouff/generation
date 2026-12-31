@@ -1,6 +1,6 @@
 # Bases détaillées d’Awa et de Tor
 
-**Statut :** commande prête, aucun modèle reçu  
+**Statut :** images des têtes, des corps, des coupes et de la barbe reçues ; le crâne d’Awa peut passer en 3D  
 **Date :** 31 déc. 2026  
 **Contrat du visage :** [avatar.md](../avatar.md#le-contrat-du-visage)
 
@@ -87,6 +87,16 @@ Même avec ce premier lot, un homme a 4 coupes, 4 choix de barbe et 5 visages, s
 | 6 | Corps de Tor | `ref-tor-corps-face`, `ref-tor-corps-dos` | `Tor-corps.glb` |
 | 7 | Les autres coupes et barbes | Une image par pièce | Un fichier par pièce |
 
+### Images reçues
+
+**31 déc. 2026.** Douze images, toutes retenues : [références](references-assets/README.md#têtes-détaillées).
+
+- **Passer en 3D maintenant :** le crâne d’Awa, avec sa face et son profil. Rien d’autre avant l’essai.
+- **Attendre pour le reste.** Si le crâne d’Awa oblige à changer la méthode, les autres pièces n’auront pas été payées pour rien.
+- **Le mannequin gris n’a pas la forme exacte des crânes.** Cheveux et barbe seront ajustés ici, dans Blender.
+- **Les mains à part.** Sur les corps, elles sont vues par la tranche : l’outil 3D collerait les doigts. Une seule main se génère donc à part, avec le [prompt de la main](#main). Elle est retournée pour l’autre côté et sert à tous les adultes.
+- **Corrigé ici, sans refaire d’image :** cou et épaules coupés, yeux remplacés par de vrais globes, reflets des yeux retirés, ligne claire en haut du front de Tor effacée.
+
 ## Prompts des images
 
 Joindre l’[illustration d’Awa et de Tor](illustrations/01-awa-et-tor.jpg) et la [face du corps actuel](../mocup/illustrations/corps-types/corps-f-adulte-face.png), pour la matière. Coller le socle, puis une pièce.
@@ -168,6 +178,17 @@ Fais ref-awa-corps-dos : exactement le même personnage, même taille, vue stric
 ```
 
 Pour Tor, joindre sa tête et remplacer Awa par Tor.
+
+### Main
+
+```text
+Une seule main d’adulte, la main gauche, pour en faire un modèle 3D de film d’animation. Même style et même peau que l’image jointe : volumes doux, surfaces lisses, stylisé, jamais réaliste.
+Main ouverte et détendue, vue du dessus, dos de la main vers nous, doigts pointés vers le haut. Les cinq doigts sont bien écartés : on voit le fond blanc entre chacun. Ongles simples.
+Poignet compris, coupé net par une ligne horizontale. Aucun bijou, aucune manche.
+Fond blanc uni, aucune ombre portée. Lumière douce et égale. Aucun trait de contour, aucun texte. Format carré.
+```
+
+Nom de l’image : `ref-main`. Fichier 3D : `Main-adulte.glb`, 15 000 triangles.
 
 ## Réglages 3D
 

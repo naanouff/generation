@@ -143,6 +143,25 @@ Onze images reçues le 31 déc. 2026 pour la cinématique d’ouverture. Prompts
 | `INT-08` | [`ref-hutte-effondree`](ref-hutte-effondree.jpg) | Hutte effondrée | Prête pour la 3D. Plus haute que demandé, et ouverte à gauche : tourner ce côté vers le fond au plan 1 |
 | `INT-09` | [`ref-falaise`](ref-falaise.jpg) | Paroi de falaise | Prête pour la 3D. Vérifier que le dos est fermé et le bas plat |
 
+## Têtes détaillées
+
+Douze images reçues le 31 déc. 2026 pour les [bases détaillées](../bases-gros-plan.md) d’Awa et de Tor.
+
+| Référence | Sujet | À savoir |
+| --------- | ----- | -------- |
+| [`ref-awa-tete-face`](ref-awa-tete-face.jpg) | Crâne nu d’Awa, face | Prêt pour la 3D, à passer en premier |
+| [`ref-awa-tete-profil`](ref-awa-tete-profil.jpg) | Le même, de profil | Bien aligné sur la face. L’épaule est mal dessinée : elle sera coupée |
+| [`ref-awa-cheveux-face`](ref-awa-cheveux-face.jpg) | Queue basse d’Awa, face | Prête. Front et sourcils dégagés |
+| [`ref-awa-cheveux-dos`](ref-awa-cheveux-dos.jpg) | La même, de dos | Prête. Même largeur que la face |
+| [`ref-tor-tete-face`](ref-tor-tete-face.jpg) | Crâne nu de Tor, face | Prêt. Ligne claire en haut du front, à effacer dans la texture |
+| [`ref-tor-tete-profil`](ref-tor-tete-profil.jpg) | Le même, de profil | Prêt. Bien aligné sur la face |
+| [`ref-tor-cheveux`](ref-tor-cheveux.jpg) | Cheveux en bataille de Tor | Prêts. L’arrière sera inventé par l’outil 3D : à vérifier |
+| [`ref-tor-barbe`](ref-tor-barbe.jpg) | Barbe courte de Tor | Prête. Lèvres libres |
+| [`ref-awa-corps-face`](ref-awa-corps-face.jpg) | Corps d’Awa, face | Bonnes proportions. Mains par la tranche : elles viendront à part |
+| [`ref-awa-corps-dos`](ref-awa-corps-dos.jpg) | Le même, de dos | Même taille que la face |
+| [`ref-tor-corps-face`](ref-tor-corps-face.jpg) | Corps de Tor, face | Bonnes proportions. Mêmes mains à remplacer |
+| [`ref-tor-corps-dos`](ref-tor-corps-dos.jpg) | Le même, de dos | Même taille que la face |
+
 ## Sols
 
 Cinq textures carrées reçues le 30 déc. 2026, vues de dessus. Mises côte à côte, elles ne montrent pas de couture visible. Reste le goudron (`PE-05`).
