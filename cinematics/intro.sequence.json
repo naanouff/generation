@@ -172,7 +172,7 @@
       "set": "mountain-camp",
       "ambiance": {
         "hour": 10,
-        "weather": "snowstorm",
+        "weather": "fog",
         "season": "winter"
       },
       "board": "/documentation/gdd/storyboard/intro-03.jpg",

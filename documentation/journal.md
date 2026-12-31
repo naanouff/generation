@@ -3209,6 +3209,10 @@ L’auteur voit Tor figé, et Awa avec le mauvais panier dans une seule main.
 - **Porte.** Awa traversait un montant de la hutte. Elle sort maintenant par le milieu, et ses traces la suivent.
 - **Reste.** Le storyboard veut que Tor se lève à la fin. Il manque l’animation : passer d’assis au sol à debout.
 
+## 2026-12-31 — Plan 3 : la brume à la place de la tempête
+
+L’auteur revient sur sa demande : pas de tempête au plan 3. Il choisit la brume. Plus aucun flocon ne tombe, comme sur le croquis. Le plan 1 garde sa tempête.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

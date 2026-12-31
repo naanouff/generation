@@ -58,7 +58,7 @@ Rien à commander : ils se codent ici.
 | `EFF-01` | Braise : lueur orange, plus ou moins vive, qui éclaire le visage | 2 à 5, 7 à 10 | Fait : panier posé au sol, panier porté en main et foyer. Seule couleur de l’image jusqu’au plan 10. Elle scintille partout, faiblit au plan 4 et se ranime au plan 5 | P0 |
 | `EFF-02` | Torrent et cascades | 4 | Fait : bassins, chutes et embruns | P0 |
 | `EFF-03` | Mince filet de fumée | 1, 2 | Fait au plan 1. Au plan 2, le foyer a aussi des flammes basses et quelques étincelles | P1 |
-| `EFF-04` | Neige qui tombe sur les décors de montagne | 1, 3 | Fait : tempête de neige, avec des voiles au ras du sol | P1 |
+| `EFF-04` | Neige qui tombe sur les décors de montagne | 1 | Fait : tempête de neige, avec des voiles au ras du sol. Le plan 3 est dans la brume, sans neige qui tombe | P1 |
 | `EFF-05` | Sols des décors : neige, empreintes, plaques qui fondent, terre battue, graviers, herbe | 1 à 6 | Fait | P1 |
 | `EFF-06` | Buée du souffle | 3 | — | P2 |
 | `EFF-07` | Poussière soulevée par les pas | 6 | — | P2 |
