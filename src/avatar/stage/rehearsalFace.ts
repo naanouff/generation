@@ -195,14 +195,7 @@ function drawShapes(body: SkinnedGlbMesh, eyes: readonly Eye[], mouth: Mouth): M
     ['browsSad', brows(0.014, -0.006, 0.003)],
     ['smile', corners(0.009, 0.014)],
     ['frown', corners(0.002, -0.013)],
-    [
-      'mouthOpen',
-      draw((point) => {
-        const below = mouth.y - point[1];
-        if (below <= 0.002) return [0, 0, 0];
-        return [0, -0.018 * fade(below, 0.05, 0.09) * bump(point[0], mouth.half * 1.6), 0];
-      }),
-    ],
+    ['mouthRound', corners(-0.012, 0)],
   ]);
 }
 

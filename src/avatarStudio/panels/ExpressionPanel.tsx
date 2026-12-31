@@ -1,4 +1,4 @@
-import { EXPRESSIONS, FACE_SHAPES, type Expression } from '../../avatar/face';
+import { EXPRESSIONS, FACE_CONTROLS, type Expression } from '../../avatar/face';
 import { Section } from '../../studio/panels/fields';
 import { Slider } from '../fields';
 import { EXPRESSION_LABELS, SHAPE_LABELS } from '../labels';
@@ -27,7 +27,7 @@ export function ExpressionPanel() {
           <Slider label={{ name: 'Force' }} min={0} value={acting.strength} preview={setStrength} commit={setStrength} disabled={!canAct} />
         </Section>
         <Section title="Formes, une par une">
-          {FACE_SHAPES.map((shape, index) => {
+          {FACE_CONTROLS.map((shape, index) => {
             const setShape = (value: number): void => change({ manual: weights.map((weight, at) => (at === index ? value : weight)) });
             return (
               <Slider key={shape} label={{ name: SHAPE_LABELS[shape] }} min={0} value={weights[index]!} preview={setShape} commit={setShape} disabled={!canAct} />

@@ -19,9 +19,10 @@ Deux besoins :
 - **À gauche :** les personnages importants, leur corps, leur tenue, leur teint, leur taille et leur [morphologie](#morphologie-et-tenue). Awa et Tor ne se retirent pas.
 - **Au centre :** la personne dans une [hutte](#la-hutte-et-le-flou), vue de face, de profil ou en pied, avec l’heure. « Gros plan » et « Version du jeu » comparent les deux résolutions.
 - **La cible du regard :** « Cible dans la vue » montre un trident. On le tire, les yeux partent, la tête et le cou suivent.
+- **En bas, « Parole » :** on écrit en français, Awa ou Tor le dit dans la langue du jeu, sans voix pour l’instant. Détail : [lipsync.md](lipsync.md).
 - **Les mains :** une cible par main, dans l’onglet « Mains ». Elle se pose sur le poignet, puis se tire dans la vue. La force va du geste à la cible. On règle aussi le coude et le poignet. Un seul trident à la fois : « Reprendre les flèches » le rend à une autre cible. Ces poses servent à essayer, elles ne sont pas enregistrées.
 - **Les jambes :** une cible par pied, dans l’onglet « Jambes ». Elle se pose sur la cheville et la vue passe en pied. On règle la force, le genou, la pointe et le sens du pied. Le pied ne passe pas sous le sol et suit sa pente. Si la jambe est trop courte, le bassin descend et l’autre pied reste posé.
-- **À droite :** onze expressions et leur force, le regard, huit formes du visage une par une, le clignement.
+- **À droite :** onze expressions et leur force, le regard, huit formes du visage, la mâchoire et la langue une par une, le clignement.
 
 Un personnage ajouté est enregistré, mais ni le jeu ni les cut scenes ne l’emploient encore. Seuls Awa et Tor servent aux cut scenes.
 
@@ -68,7 +69,7 @@ Chaque commande sort les deux versions, le gros plan et celle du jeu. Elles ne p
 
 - Il faut, pour la tête, le corps, les cheveux et la main droite, le FBX en quads et le GLB du même nom, qui porte la texture. Pour un homme, la barbe en plus. Si le FBX manque, les quads sont refaits depuis le GLB.
 - `closeup_game.py` et `closeup_game_blender.py` tirent la version du jeu du gros plan : moins de triangles, pas de dents ni de langue, et les couleurs du gros plan repeintes sur une texture de 1024. La ligne des lèvres, qui était un pli, est peinte.
-- `closeup_blender.py` coupe les yeux, la bouche, le cou et les poignets, pose les cheveux et réunit les textures. `closeup_face.py` ajoute yeux, dents et langue, et calcule les huit formes. `closeup_hair.py` noue la lanière de cuir et place les os de la queue de cheval, ou ajoute les mèches de la nuque. `build-closeup.py` pose le squelette du jeu et porte les réglages de chaque personnage. Un corps riggé par l’auteur (`rigged`) garde ses propres poids.
+- `closeup_blender.py` coupe les yeux, la bouche, le cou et les poignets, pose les cheveux et réunit les textures. `closeup_face.py` ajoute yeux, dents et langue, et calcule les huit formes et la part de la mâchoire. `closeup_hair.py` noue la lanière de cuir et place les os de la queue de cheval, ou ajoute les mèches de la nuque. `build-closeup.py` pose le squelette du jeu et porte les réglages de chaque personnage. Un corps riggé par l’auteur (`rigged`) garde ses propres poids.
 - La barbe suit la peau qu’elle couvre : chaque expression la déplace avec la mâchoire et les joues. Les lèvres restent libres. Dessous, la peau rentre de quelques millimètres là où elle percerait les poils : c’est le travail de `closeup_beard.py`, pour les deux versions.
 - Une coupe ouverte à l’arrière se ferme toute seule : six rangs de mèches, de la même couleur, descendent du sommet à la nuque. Dessous, le crâne est peint de la couleur des cheveux.
 - La main gauche est la droite en miroir. Les deux partagent la même texture.
@@ -81,7 +82,7 @@ Chaque commande sort les deux versions, le gros plan et celle du jeu. Elles ne p
 
 ## Le contrat du visage
 
-Une tête qui joue porte huit formes et deux os. Les noms sont exacts :
+Une tête qui joue porte huit formes et quatre os. Les noms sont exacts :
 
 | Forme | Effet |
 | ----- | ----- |
@@ -92,9 +93,10 @@ Une tête qui joue porte huit formes et deux os. Les noms sont exacts :
 | `browsSad` | Sourcils tristes, hauts près du nez |
 | `smile` | Coins de la bouche levés |
 | `frown` | Coins de la bouche baissés |
-| `mouthOpen` | Bouche ouverte |
+| `mouthRound` | Bouche ronde |
 
 - **Os :** `LeftEye` et `RightEye`, enfants de `Head`, au centre de chaque œil.
+- **La bouche s’ouvre par un os :** `Jaw`, sous `Head`, porte la lèvre du bas, les dents du bas, la langue et la barbe. `Tongue`, sous `Jaw`, lève la pointe de la langue.
 - **Limite :** huit formes par maillage, c’est le plafond du moteur. Il ne déplace que les points, il ne corrige pas la lumière sur les plis.
 - **Géométrie :** yeux séparés du visage, paupières et bouche découpées pour s’ouvrir, avec dents et langue.
 

@@ -65,7 +65,8 @@ describe.each([...DETAILED_BODIES])('the close version of %s', (file) => {
     expect(() => checkSharedSkeleton(file, game, close)).not.toThrow();
     const added = close.jointIndices.slice(game.jointIndices.length).map((node) => close.nodes[node]!.name);
     expect(added.slice(0, 2)).toEqual([...EYE_BONES]);
-    expect(added.slice(2).every((name) => /^Tail\d$/.test(name))).toBe(true);
+    expect(added.slice(-2)).toEqual(['Jaw', 'Tongue']);
+    expect(added.slice(2, -2).every((name) => /^Tail\d$/.test(name))).toBe(true);
   });
 
   it('shows its two eyes to the studio, whatever stands near them', () => {
@@ -142,11 +143,15 @@ describe.each([...DETAILED_BODIES])('the close version of %s', (file) => {
   });
 
   it('opens the mouth without moving the body', () => {
-    const moves = close.morphs.get('mouthOpen')!;
-    const wrong = Array.from({ length: close.vertexCount }, (_, vertex) => vertex).filter(
-      (vertex) => close.vertices[vertex * 20 + 1]! < 1.45 && moves[vertex * 3 + 1] !== 0
+    const jaw = close.jointIndices.findIndex((node) => close.nodes[node]!.name === 'Jaw');
+    const skin = new DataView(close.skinVertexData);
+    const held = Array.from({ length: close.vertexCount }, (_, vertex) => vertex).filter((vertex) =>
+      [0, 4, 8, 12].some((slot) => skin.getUint32(vertex * 32 + slot, true) === jaw && skin.getFloat32(vertex * 32 + 16 + slot, true) > 0.01)
     );
-    expect(wrong).toEqual([]);
+    expect(held.length).toBeGreaterThan(1000);
+    const heights = held.map((vertex) => close.vertices[vertex * 20 + 1]!);
+    expect(Math.min(...heights)).toBeGreaterThan(1.45);
+    expect(Math.max(...heights)).toBeLessThan(1.68);
   });
 
   it.runIf(close.nodes.some(({ name }) => name === 'Tail1'))('keeps the whole ponytail in sight over every outfit', () => {

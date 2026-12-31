@@ -16,7 +16,7 @@ Les idées neuves arrivent ici, dans les mots de l’auteur, sans priorité ni �
 
 | Reçue le | Idée | À préciser |
 | -------- | ---- | ---------- |
-| 2026-12-31 | Avatars HQ dans les cinématiques : gestion des expressions, des IK, du lipsync… | Plus tard, une fois les têtes détaillées faites — [avatar.md](avatar.md) |
+| 2026-12-31 | Avatars HQ dans les cinématiques : gestion des expressions, des IK, du lipsync… | Expressions faites, IK en cours — [avatar.md](avatar.md) ; lipsync livré sans voix, à relire — [lipsync.md](lipsync.md) |
 
 ## Étape 1 — maquette DA validée
 

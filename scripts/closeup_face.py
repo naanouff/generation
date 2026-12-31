@@ -8,8 +8,9 @@ down to almost nothing at the back of the mouth, which stays halfway. 2 and -2: 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-SHAPES = ["blink", "squint", "browsUp", "browsDown", "browsSad", "smile", "frown", "mouthOpen"]
-JAW_HINGE, JAW_TURN = np.array([0.0, 0.0, -0.08]), np.radians(13)
+SHAPES = ["blink", "squint", "browsUp", "browsDown", "browsSad", "smile", "frown", "mouthRound"]
+# The jaw is a bone: it opens the mouth and carries the lower teeth, the tongue and the beard.
+JAW_HINGE = np.array([0.0, 0.0, -0.08])
 BALL = 0.985  # the eye is a little smaller than the hole, so the lids slide over it
 
 
@@ -246,6 +247,13 @@ def tongue(mouth, atlas):
     return np.stack([u * wide, y, z], -1).reshape(-1, 3), uv, sheet(rows, cols)
 
 
+def tongue_hold(points):
+    """Where the tongue turns, and how far each of its points goes: the tip whole, the root not at all."""
+    front, back = points[:, 1].min(), points[:, 1].max()
+    root = points[points[:, 1] > back - 0.04].mean(0)
+    return root, 1 - smooth(points[:, 1], front + 0.05, back)
+
+
 # --- The shapes -----------------------------------------------------------------------
 
 
@@ -300,13 +308,20 @@ def jaw(points, lip, mouth, chin):
     return held * np.where(lip != 0, 1, 1 - smooth(points[:, 1], -0.42, -0.12) * (1 - under)) * np.where(lip != 0, 1, 1 - smooth(points[:, 1], -0.2, 0.05))
 
 
-def opened(points, share):
-    way = points - JAW_HINGE
-    c, s = np.cos(JAW_TURN), np.sin(JAW_TURN)
-    y = way[:, 1] * c - way[:, 2] * s
-    z = way[:, 1] * s + way[:, 2] * c
-    move = np.stack([np.zeros(len(way)), y - way[:, 1], z - way[:, 2]], -1)
-    return move * share[:, None]
+def jaw_hold(points, lip, mouth, chin):
+    """The share of the jaw bone. The teeth and the tongue follow it whole or not at all, unlike the skin."""
+    return np.where(abs(lip) < 2, jaw(points, lip, mouth, chin), lip < 0)
+
+
+def rounded(points, lip, mouth):
+    """The lips draw together and forward, as for "o" and "u". The upper one comes down over the teeth."""
+    half = abs(mouth[[0, -1], 0]).max()
+    x, z = points[:, 0], points[:, 2] - mouth[:, 2].mean()
+    front = 1 - smooth(points[:, 1], -0.3, -0.1)
+    around = np.exp(-((z / 0.12) ** 2)) * (1 - smooth(abs(x), half * 0.9, half * 2.2)) * front
+    lips = np.exp(-((x / (half * 0.85)) ** 2)) * np.exp(-((z / 0.085) ** 2)) * front
+    upper = np.where(lip != 0, lip > 0, points[:, 2] > curve_of(mouth, x)[1])
+    return -0.42 * x * around, -0.06 * lips, -0.024 * lips * upper * np.minimum(np.where(lip != 0, abs(lip), 1), 1)
 
 
 def mouth_corners(points, mouth):
@@ -331,7 +346,7 @@ def brow(points, foot):
 
 
 def shapes_of(points, lip, eyes, mouth, traits):
-    """The move of each point for each shape. `lip` may be 2 or -2 for the teeth: they follow the bone, not the skin."""
+    """The move of each point for each shape. The teeth and the tongue, where `lip` is 2 or -2, only follow the bones."""
     skin = abs(lip) < 2
     vector = lambda x, y, z: np.stack(np.broadcast_arrays(x, y, z), -1) * skin[:, None]
     corner, side = mouth_corners(points, mouth)
@@ -341,10 +356,7 @@ def shapes_of(points, lip, eyes, mouth, traits):
     on_brow, inner = brow(points, traits["brow"])
     lid = lambda close, raise_: sum(lids(points, eye, close, raise_, traits["brow"]) for eye in eyes) * skin[:, None]
     side_of_brow = np.sign(points[:, 0]) * smooth(abs(points[:, 0]), 0, 0.12)
-    blown = opened(points, np.where(skin, jaw(points, lip, mouth, traits["chin"]), lip < 0))
-    narrow = corner * -0.03 * side
-    # The upper lip rises a little and shows the teeth.
-    raised = 0.02 * middle * np.where(lip != 0, lip > 0, points[:, 2] > curve_of(mouth, points[:, 0])[1]) * np.minimum(np.where(lip != 0, abs(lip), 1), 1)
+    narrow, forward, lowered = rounded(points, lip, mouth)
     return {
         "blink": lid(0.9, 0.12),
         "squint": lid(0.3, 0.3) + vector(0, -0.01 * cheek, 0.022 * cheek),
@@ -353,5 +365,5 @@ def shapes_of(points, lip, eyes, mouth, traits):
         "browsSad": vector(-0.012 * side_of_brow * on_brow * inner, 0, (0.055 * inner - 0.02 * (1 - inner)) * on_brow),
         "smile": vector(0.045 * side * corner, 0.028 * corner - 0.014 * cheek, 0.058 * corner + 0.024 * cheek - 0.008 * middle),
         "frown": vector(-0.008 * side * corner, 0, -0.05 * corner + 0.014 * middle),
-        "mouthOpen": blown + vector(narrow, 0, raised),
+        "mouthRound": vector(narrow, forward, lowered),
     }

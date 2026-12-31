@@ -2,19 +2,21 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { blinkAt, weightsBetween } from '../avatar/acting';
 import { FACE_SHAPES, faceWeights, GAZE_AHEAD, type Expression, type Gaze } from '../avatar/face';
 import { FREE_FEET, standAt, type Feet, type FootHold } from '../avatar/feet';
+import { speakOver } from '../avatar/mouth';
 import { FREE_HANDS, holdAt, type HandHold, type Hands } from '../avatar/hands';
 import { SIDES, type Side } from '../avatar/sides';
 import { AvatarProject, type AvatarView, type Pulled } from '../avatar/stage/AvatarProject';
 import type { Vec3 } from '../cinematic/sequence';
 import { bootProject } from '../studio/bootProject';
 import { useCast } from './useCast';
+import { useSpeech } from './useSpeech';
 
 const BLINK = FACE_SHAPES.indexOf('blink');
 
 export type Acting = {
   expression: Expression;
   strength: number;
-  /** Les huit formes réglées à la main, ou null quand l’expression commande. */
+  /** Les formes, la mâchoire et la langue réglées à la main, ou null quand l’expression commande. */
   manual: number[] | null;
   gaze: Gaze;
   /** Le point à regarder dans la vue, ou null quand les yeux suivent `gaze`. */
@@ -77,6 +79,8 @@ export function useAvatarStudioState() {
     breathing: false,
   });
   const cast = useCast(setStatus);
+  const speaking = useSpeech();
+  const { mouthNow, strength: voice } = speaking;
   const { member } = cast;
   const body = member?.body;
   /** Le visage montré à la dernière image, et le départ du passage en cours. */
@@ -122,7 +126,9 @@ export function useAvatarStudioState() {
       const held = acting.manual ?? weightsBetween(face.current.from, acting, seconds - face.current.since);
       face.current.shown = held;
       const lid = acting.blinking ? blinkAt(seconds) : 0;
-      const weights = held.map((weight, index) => (index === BLINK ? weight + (1 - weight) * lid : weight));
+      const felt = held.map((weight, index) => (index === BLINK ? weight + (1 - weight) * lid : weight));
+      const mouth = mouthNow(seconds);
+      const weights = mouth ? speakOver(felt, mouth, voice) : felt;
       const { gaze, target, hands, feet, pulled, breathing } = acting;
       stage.show({ member, weights, gaze, target, hands, feet, pulled, breathing, close }, seconds);
       frame = requestAnimationFrame(draw);
@@ -130,7 +136,7 @@ export function useAvatarStudioState() {
     draw();
     setHeight(stage.heightOf(member, close));
     return () => cancelAnimationFrame(frame);
-  }, [stage, member, acting, close]);
+  }, [stage, member, acting, close, mouthNow, voice]);
 
   const look = (next: AvatarView): void => {
     setView(next);
@@ -158,6 +164,9 @@ export function useAvatarStudioState() {
     change,
     weights: acting.manual ?? faceWeights({ mood: { [acting.expression]: acting.strength }, blink: 0 }),
     canAct: !stage || !body || stage.canAct(body, close),
+    /** La phrase à dire, et sa lecture. */
+    speaking,
+    canSpeak: !stage || !body || stage.canSpeak(body, close),
     hasFace: !stage || !body || stage.hasFaceForms(body),
     toggleTarget: (): void => {
       if (!stage || !body) return;

@@ -1,6 +1,6 @@
 /**
  * Le contrat d’un visage qui joue. Huit formes, dans cet ordre : le moteur n’en mélange pas davantage par maillage.
- * Un modèle les porte sous ces noms, avec les os `LeftEye` et `RightEye` sous l’os `Head`.
+ * Un modèle les porte sous ces noms, avec les os `LeftEye`, `RightEye`, `Jaw` et `Tongue` sous l’os `Head`.
  */
 export const FACE_SHAPES = [
   'blink',
@@ -10,25 +10,34 @@ export const FACE_SHAPES = [
   'browsSad',
   'smile',
   'frown',
-  'mouthOpen',
+  'mouthRound',
 ] as const;
 export type FaceShape = (typeof FACE_SHAPES)[number];
 
-export const EYE_BONES = ['LeftEye', 'RightEye'] as const;
+/** Ce qui se règle sur un visage : les formes, puis la mâchoire et la langue, qui sont des os. */
+export const FACE_CONTROLS = [...FACE_SHAPES, 'jawOpen', 'tongueUp'] as const;
+export type FaceControl = (typeof FACE_CONTROLS)[number];
 
-type Shapes = Readonly<Partial<Record<FaceShape, number>>>;
+export const EYE_BONES = ['LeftEye', 'RightEye'] as const;
+/** Les os de la bouche, et de combien chacun tourne autour de X quand son réglage vaut 1, en radians. */
+export const MOUTH_BONES = [
+  { bone: 'Jaw', control: 'jawOpen', turn: 0.227 },
+  { bone: 'Tongue', control: 'tongueUp', turn: -0.3 },
+] as const satisfies readonly { bone: string; control: FaceControl; turn: number }[];
+
+type Shapes = Readonly<Partial<Record<FaceControl, number>>>;
 
 /** Le ton du storyboard : personne ne pleure ni ne crie. */
 export const EXPRESSIONS = {
   neutral: {},
   weary: { blink: 0.35, browsSad: 0.3, frown: 0.25 },
   sad: { blink: 0.2, browsSad: 0.8, frown: 0.6 },
-  worried: { browsUp: 0.4, browsSad: 0.7, frown: 0.3, mouthOpen: 0.1 },
+  worried: { browsUp: 0.4, browsSad: 0.7, frown: 0.3, jawOpen: 0.1 },
   attentive: { browsUp: 0.35 },
-  surprised: { browsUp: 0.9, mouthOpen: 0.5 },
+  surprised: { browsUp: 0.9, jawOpen: 0.5 },
   determined: { squint: 0.4, browsDown: 0.6 },
   angry: { squint: 0.6, browsDown: 1, frown: 0.5 },
-  blowing: { squint: 0.35, browsSad: 0.4, mouthOpen: 0.3 },
+  blowing: { squint: 0.35, browsSad: 0.4, mouthRound: 0.6, jawOpen: 0.2 },
   relieved: { blink: 0.25, browsSad: 0.25, smile: 0.4 },
   happy: { squint: 0.4, browsUp: 0.2, smile: 0.9 },
 } as const satisfies Record<string, Shapes>;
@@ -48,9 +57,9 @@ export type FacePose = {
   readonly blink: number;
 };
 
-/** Le poids de chaque forme, dans l’ordre de `FACE_SHAPES`. */
+/** Le poids de chaque réglage, dans l’ordre de `FACE_CONTROLS`. */
 export function faceWeights({ mood, blink }: Pick<FacePose, 'mood' | 'blink'>): number[] {
-  return FACE_SHAPES.map((shape) => {
+  return FACE_CONTROLS.map((shape) => {
     let weight = 0;
     for (const [name, share] of Object.entries(mood)) {
       weight += ((EXPRESSIONS[name as Expression] as Shapes)[shape] ?? 0) * share;

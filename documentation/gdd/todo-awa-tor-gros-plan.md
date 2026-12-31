@@ -71,7 +71,7 @@ Les images sont dans [references-assets/](references-assets/README.md#têtes-dé
 - [x] Découper les paupières, poser deux vrais yeux ronds avec leurs os
 - [x] Découper la bouche, poser les dents et la langue, 1 500 triangles
 - [x] Dessiner les huit formes du [contrat du visage](../avatar.md#le-contrat-du-visage)
-- [ ] Essayer un os de mâchoire, pour préparer la parole
+- [x] Essayer un os de mâchoire, pour préparer la parole
 - [x] Montrer Awa dans le studio d’avatar, sur son nouveau corps, reçu en même temps
 
 ### Validation, par l’auteur

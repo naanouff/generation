@@ -404,8 +404,8 @@ def bent_softly(weights, spots):
     return weights * (1 - share) + spread * share
 
 
-def with_eyes(doc, inverse, centres, tail):
-    """The two bones of the eyes, after all those of the game, then those of the ponytail, one under the other."""
+def with_face(doc, inverse, centres, tail, hinge, root):
+    """The two bones of the eyes, after all those of the game, those of the ponytail, one under the other, then the jaw (`hinge`) and its tongue (`root`)."""
     doc = json.loads(json.dumps(doc))
     joints = doc["skins"][0]["joints"]
     head = next(i for i, node in enumerate(doc["nodes"]) if node.get("name") == "Head")
@@ -427,6 +427,14 @@ def with_eyes(doc, inverse, centres, tail):
         above = {"translation": (stand @ [*spot, 1])[:3].tolist(), "rotation": back, "scale": (1 / size).tolist()}
         doc["nodes"].append({"name": f"Tail{i + 1}", **(above if i == 0 else {"translation": (spot - tail[i - 1]).tolist()})})
         doc["nodes"][head if i == 0 else -2].setdefault("children", []).append(len(doc["nodes"]) - 1)
+        joints.append(len(doc["nodes"]) - 1)
+        place = np.eye(4)
+        place[:3, 3] = -spot
+        added.append(place.T.ravel())
+    for name, spot, above in (("Jaw", hinge, None), ("Tongue", root, hinge)):
+        whole = {"translation": (stand @ [*spot, 1])[:3].tolist(), "rotation": back, "scale": (1 / size).tolist()}
+        doc["nodes"].append({"name": name, **(whole if above is None else {"translation": (spot - above).tolist()})})
+        doc["nodes"][head if above is None else -2].setdefault("children", []).append(len(doc["nodes"]) - 1)
         joints.append(len(doc["nodes"]) - 1)
         place = np.eye(4)
         place[:3, 3] = -spot
@@ -477,15 +485,18 @@ def main(name, models):
     hand_points, hand_uv, hand_tris, _ = recoloured(hand, pixels, lambda tones: (tones.sum(2) < 200).any(1))
 
     chunks = []  # points on the body of the author, uv, triangles, lip, bone, shapes
+    jaws = []  # the share of the jaw, for the first chunks: the skin and the parts of the face
     for points, uv, tris, lip, bone in [(*skin, None), *parts]:
         lip = np.broadcast_to(lip, len(points))
         moves = face.shapes_of(points, lip, eyes, mouth, who["face"])
+        jaws.append(face.jaw_hold(points, lip, mouth, who["face"]["chin"]))
         chunks.append((points * size + place, uv, tris, lip, bone, {key: move * size for key, move in moves.items()}))
     still = lambda points: {key: np.zeros((len(points), 3)) for key in face.SHAPES}
     if "beard_points" in cut_:
         hairs = recoloured((cut_["beard_points"], down(cut_["beard_uv"]), cut_["beard_tris"], np.zeros(len(cut_["beard_points"]))), pixels, hole)
         parts.append((*hairs, "Head"))
         chunks.append((hairs[0] * size + place, *hairs[1:], "Head", followed(hairs[0], skin[0], skin[3], chunks[0][5])))
+        jaws.append(followed(hairs[0], skin[0], skin[3], {"jaw": jaws[0][:, None]})["jaw"][:, 0])
     head_points, body_points = close_necks(chunks[0][0], cut_["body_points"])
     chunks[0] = (head_points, *chunks[0][1:])
     body_points, hands = with_hands(body_points, down(cut_["body_uv"]), hand_points, hand_uv)
@@ -539,9 +550,11 @@ def main(name, models):
         held = closeup_hands.held(points, held, names, {name: np.linalg.inv(stand.reshape(4, 4).T)[:3, 3] for name, stand in zip(names, inverse)})
     weights = np.c_[held, np.zeros((len(points), 2))]
     centres = {bone: fitted((eye["centre"] * size + place)[None])[0] for bone, eye in zip(("LeftEye", "RightEye"), eyes)}
-    doc, inverse = with_eyes(target, inverse, centres, fitted(joints * size + place))
-    names = names + list(centres) + [f"Tail{i + 1}" for i in range(len(joints))]
-    weights = np.c_[weights, np.zeros((len(points), len(joints)))]
+    tongue, tongue_share = face.tongue_hold(parts[inner - 1][0])
+    hinge, root = fitted(np.array([face.JAW_HINGE, tongue]) * size + place)
+    doc, inverse = with_face(target, inverse, centres, fitted(joints * size + place), hinge, root)
+    names = names + list(centres) + [f"Tail{i + 1}" for i in range(len(joints))] + ["Jaw", "Tongue"]
+    weights = np.c_[weights, np.zeros((len(points), len(joints) + 2))]
     for chunk, start, end in zip(chunks, starts, starts[1:]):
         if chunk[4]:
             weights[start:end] = np.eye(len(names))[names.index(chunk[4])]
@@ -550,6 +563,13 @@ def main(name, models):
         bones = ["Head", *(f"Tail{i + 1}" for i in range(len(joints) - 1))]
         weights[locks] = 0
         weights[np.ix_(locks, [names.index(bone) for bone in bones])] = closeup_hair.hold_of(hair[0], joints)
+    bone = {name: names.index(name) for name in ("Head", "Jaw", "Tongue")}
+    for share, start, end in zip(jaws, starts, starts[1:]):
+        weights[start:end, bone["Jaw"]] = weights[start:end, bone["Head"]] * share
+        weights[start:end, bone["Head"]] *= 1 - share
+    tip = slice(starts[inner], starts[inner + 1])
+    weights[tip, bone["Tongue"]] = weights[tip, bone["Jaw"]] * tongue_share
+    weights[tip, bone["Jaw"]] *= 1 - tongue_share
     joints = np.argsort(-weights, axis=1)[:, :4]
     weights = np.take_along_axis(weights, joints, axis=1)
     weights /= weights.sum(1, keepdims=True)
@@ -563,7 +583,7 @@ def main(name, models):
     FOLDER.mkdir(exist_ok=True)
     outfitglb.write(who["file"], doc, inverse, picture, points, normals, uv, joints, weights, tris, folders=[FOLDER], shapes=moves, shine=wet[piece])
 
-    # The game has neither the inside of the mouth nor the bones of the eyes and of the ponytail: the head holds them.
+    # The game has neither the inside of the mouth nor the bones of the eyes, of the mouth and of the ponytail: the head holds them.
     held = weights_on(joints, weights, len(names))
     game = len(rig.bones_of(target))
     held[:, names.index("Head")] += held[:, game:].sum(1)

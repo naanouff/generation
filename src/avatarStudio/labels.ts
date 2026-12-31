@@ -1,4 +1,4 @@
-import type { Expression, FaceShape } from '../avatar/face';
+import type { Expression, FaceControl } from '../avatar/face';
 import type { Avatar } from '../avatar/traits';
 import type { Outfit } from '../avatar/outfit';
 import type { Form } from '../avatar/shape';
@@ -58,7 +58,7 @@ export const EXPRESSION_LABELS: Record<Expression, string> = {
   happy: 'Joie',
 };
 
-export const SHAPE_LABELS: Record<FaceShape, string> = {
+export const SHAPE_LABELS: Record<FaceControl, string> = {
   blink: 'Paupières',
   squint: 'Yeux plissés',
   browsUp: 'Sourcils levés',
@@ -66,5 +66,7 @@ export const SHAPE_LABELS: Record<FaceShape, string> = {
   browsSad: 'Sourcils tristes',
   smile: 'Sourire',
   frown: 'Coins baissés',
-  mouthOpen: 'Bouche ouverte',
+  mouthRound: 'Bouche ronde',
+  jawOpen: 'Mâchoire',
+  tongueUp: 'Langue levée',
 };

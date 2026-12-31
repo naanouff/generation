@@ -68,11 +68,11 @@ Même avec ce premier lot, un homme a 4 coupes, 4 choix de barbe et 5 visages, s
 **Figé, 31 déc. 2026.** La bouche est découpée, avec dents et langue. Tout se fait ici, dans Blender.
 
 - Lèvres séparées et fond de bouche sombre.
-- Dents du haut fixes. Dents du bas et langue descendent avec `mouthOpen`.
+- Dents du haut fixes. Dents du bas et langue descendent avec l’os `Jaw`.
 - Des dents simples et arrondies, modelées une par une dans leur gencive, dans le style du jeu. Environ 1 500 triangles, compris dans le budget de la tête.
 - La version du jeu n’a rien de tout cela.
 
-**Lipsync, plus tard.** Une seule forme ouvre la bouche : cela suffit pour un cri, un souffle ou une parole simple, pas pour suivre des syllabes. Le moteur plafonne à huit formes. Proposition, à essayer sur le crâne d’Awa : un os `Jaw` ouvre la mâchoire et entraîne dents du bas, langue et barbe. La place de `mouthOpen` se libère alors pour une bouche ronde.
+**Lipsync.** Livré, sans voix : [lipsync.md](../lipsync.md). Ce qui suit est l’idée de départ. Une seule forme ouvre la bouche : cela suffit pour un cri, un souffle ou une parole simple, pas pour suivre des syllabes. Le moteur plafonne à huit formes. Proposition, à essayer sur le crâne d’Awa : un os `Jaw` ouvre la mâchoire et entraîne dents du bas, langue et barbe. La place de `mouthOpen` se libère alors pour une bouche ronde.
 
 ## Commencer par une seule tête
 

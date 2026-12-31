@@ -3362,6 +3362,15 @@ L’auteur voit la tête de Tor trembler vers 5,5 s, et trouve le frottement des
 - **Tête.** Le frisson secouait tout le dos, et la tête au bout. Il ne reste que dans les épaules, plus lent.
 - **Mains.** Elles se séparaient sans avoir fini de frotter. Tor souffle maintenant dans ses mains, les frotte, les descend jointes, puis les sépare.
 
+## 2026-12-31 — Préparer la parole
+
+L’auteur demande de préparer le lipsync, sans coder. Les personnages parlent une langue qui n’existe pas et qui change au fil de la partie.
+
+- **Principe proposé.** La bouche, la voix et le sous-titre sortent de la même phrase, écrite en sons. Quand un mot change, tout suit, et les scènes ne bougent pas.
+- **Bouche.** Un os de mâchoire et un os de langue, plus une bouche ronde à la place de `mouthOpen`.
+- **Voix.** L’auteur choisit une banque de syllabes, dites par une vraie personne et assemblées par le jeu. Un essai doit le confirmer.
+- **À trancher.** La façon dont la langue évolue, sa couleur, et si deux parties peuvent avoir deux langues. Détail et tickets `PAR` : [lipsync.md](lipsync.md).
+
 ## 2026-12-31 — Plan 5 : nourrir la braise, et la pluie du plan 4
 
 L’auteur trouve le plan 5 encore différent du croquis, avec de mauvais gestes. Il veut un peu de la couleur du soleil, et de la pluie au plan 4 pour expliquer que le tison faiblit.
@@ -3380,6 +3389,15 @@ L’auteur voit la main d’Awa traverser le panier du tison au plan 4.
 
 - **Cause.** Le rabat de peau du panier pendait sur un flanc, là où la main se pose.
 - **Panier.** Il est tourné d’un quart de tour, dans tous les plans où Awa le porte. Le rabat pend contre son ventre, et les mains tiennent l’osier.
+
+## 2026-12-31 — Awa et Tor parlent, sans voix
+
+L’auteur demande l’alphabet et le vocabulaire du néolithique, un traducteur depuis le français, un convertisseur en syllabes, et un panneau du studio d’avatar pour jouer le lipsync.
+
+- **Langue.** Quatorze lettres, une petite grammaire, 381 lignes de vocabulaire : [gdd/langue.md](gdd/langue.md). Premier jet, à relire.
+- **Mot absent.** Il est plié aux sons de la langue, et le studio le signale.
+- **Bouche.** Awa et Tor ont un os de mâchoire et un os de langue. `mouthOpen` laisse sa place à `mouthRound`. Les expressions des cut scenes passent par l’os.
+- **Studio d’avatar.** Panneau « Parole », sous la vue. Pas encore de voix, ni de piste dans les cut scenes.
 
 ## 2026-12-31 — Les mains de Tor
 
@@ -3409,6 +3427,10 @@ L’auteur veut des plantes plus variées au bord de la route, et des cailloux e
 - **Plantes.** Des herbes en épi dépassent de l’herbe, comme sur le croquis. Des fleurs, des carottes sauvages et de jeunes pousses forment des bouquets près du talus, là où l’herbe s’écarte. Tout bouge au vent.
 - **Fond.** L’auteur ne veut pas d’arbres : ils ne sont pas dans le storyboard. Les arbres, les buissons et la colline du fond sont partis. Derrière le chemin, il reste l’herbe et le ciel.
 - **Écarté.** Le buisson, réduit à la taille d’une herbe, ressemblait à une pomme de pin.
+
+## 2026-12-31 — La sonorité de la langue est validée
+
+L’auteur valide la sonorité de la langue de la montagne. La suite est l’essai de voix : la [feuille d’enregistrement](essai-voix.md) est prête.
 
 ## État après ces échanges
 

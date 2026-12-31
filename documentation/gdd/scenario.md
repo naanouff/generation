@@ -32,7 +32,9 @@ Proposition :
 - **Un fil qui reste.** Quelques mots traversent toutes les ères, à peine changés : le tison, le feu, la vallée, les noms d’Awa et de Tor. Le joueur les reconnaît d’une ère à l’autre.
 - **Chaque chapitre dit l’état de la langue** : ce qui reste, ce qui arrive, ce qu’on entend dans ses scènes.
 
-Hors de cette passe : lexique, grammaire, voix, enregistrement, affichage de la traduction. Rien ne se code.
+Alphabet, grammaire et vocabulaire du néolithique : [la langue de la montagne](langue.md). L’auteur en a validé la sonorité.
+
+Hors de cette passe : voix, enregistrement, affichage de la traduction dans le jeu.
 
 ## Style des textes
 

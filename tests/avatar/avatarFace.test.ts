@@ -1,8 +1,8 @@
 import { MorphWeightsComponent, TransformComponent, World } from '@naanouff/w3dts-core';
 import { quat, vec3 } from 'gl-matrix';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { FACE_SHAPES, GAZE_AHEAD } from '../../src/avatar/face';
-import { attachFace, packFaceShapes, showFace } from '../../src/mocup/blockout/avatarFace';
+import { FACE_CONTROLS, FACE_SHAPES, GAZE_AHEAD } from '../../src/avatar/face';
+import { attachFace, packFaceShapes, showFace, showFaceShapes } from '../../src/mocup/blockout/avatarFace';
 import { parseSkinnedGlb } from '../../src/mocup/blockout/skinnedGlb';
 import { readBody, withFaceShapes } from '../bodyFixtures';
 
@@ -54,6 +54,18 @@ describe('a face that acts', () => {
 
     showFace(world, root, { mood: {}, gaze: GAZE_AHEAD, blink: 0 });
     expect(quat.equals(world.getComponent(left, TransformComponent)!.rotation, quat.create())).toBe(true);
+  });
+
+  it('lowers the front of the jaw when the mouth opens, and raises the tip of the tongue', () => {
+    const world = new World();
+    const [root, mesh, ...bones] = Array.from({ length: 6 }, () => world.createEntity()) as [number, number, ...number[]];
+    for (const bone of bones) world.addComponent(bone, new TransformComponent());
+    const parsed = { morphs: new Map([['smile', new Float32Array(3)]]), nodes: ['LeftEye', 'RightEye', 'Jaw', 'Tongue'].map(node) };
+    attachFace(world, root, mesh, parsed, bones.map((entityId) => ({ entityId })));
+    showFaceShapes(world, root, FACE_CONTROLS.map((control) => (control === 'jawOpen' || control === 'tongueUp' ? 1 : 0)), GAZE_AHEAD);
+    const front = (bone: number) => vec3.transformQuat(vec3.create(), [0, 0, 1], world.getComponent(bone, TransformComponent)!.rotation);
+    expect(front(bones[2]!)[1]).toBeLessThan(-0.2);
+    expect(front(bones[3]!)[1]).toBeGreaterThan(0.2);
   });
 
   it('refuses a face without its eye bones', () => {

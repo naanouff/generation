@@ -6,6 +6,7 @@ import { ExpressionPanel } from './panels/ExpressionPanel';
 import { FeetPanel } from './panels/FeetPanel';
 import { GazePanel } from './panels/GazePanel';
 import { HandsPanel } from './panels/HandsPanel';
+import { SpeechPanel } from './panels/SpeechPanel';
 import { ShapePanel } from './panels/ShapePanel';
 import { ViewportPanel } from './panels/ViewportPanel';
 import { AvatarStudioContext, useAvatarStudioState } from './useAvatarStudio';
@@ -18,12 +19,14 @@ const components = {
   gaze: GazePanel,
   hands: HandsPanel,
   feet: FeetPanel,
+  speech: SpeechPanel,
 };
 
 function buildDefaultLayout(api: DockviewApi): void {
   // Une disposition enregistrée avant l’ajout d’un panneau est déjà là, incomplète.
   api.clear();
   api.addPanel({ id: 'viewport', component: 'viewport', title: 'Vue' });
+  api.addPanel({ id: 'speech', component: 'speech', title: 'Parole', position: { referencePanel: 'viewport', direction: 'below' }, initialHeight: 270 });
   api.addPanel({ id: 'cast', component: 'cast', title: 'Personnage', position: { referencePanel: 'viewport', direction: 'left' }, initialWidth: 290 });
   api.addPanel({ id: 'shape', component: 'shape', title: 'Morphologie', position: { referencePanel: 'cast', direction: 'below' } });
   api.addPanel({ id: 'expression', component: 'expression', title: 'Expression', position: { referencePanel: 'viewport', direction: 'right' }, initialWidth: 300 });

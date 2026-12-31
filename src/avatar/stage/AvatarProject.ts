@@ -132,6 +132,11 @@ export class AvatarProject extends ValleyProject {
     return this.scene?.world.getComponent(this.actorOf(body, close).entity, AvatarFaceComponent) !== undefined;
   }
 
+  /** Vrai si cette bouche s’ouvre : elle a une mâchoire. */
+  public canSpeak(body: InhabitantBody, close: boolean): boolean {
+    return (this.scene?.world.getComponent(this.actorOf(body, close).entity, AvatarFaceComponent)?.mouth.length ?? 0) > 0;
+  }
+
   /** Où placer la cible du regard au départ : devant le visage, un peu sur le côté pour ne pas le cacher. */
   public targetStart(body: InhabitantBody): Vec3 {
     return [HUT_SPOT.x + 0.22, this.headOf(body), HUT_SPOT.z + 0.4];

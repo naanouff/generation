@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { eyeGaze, EXPRESSIONS, EYE_YAW_MAX, FACE_SHAPES, faceWeights, type Expression } from '../../src/avatar/face';
+import { eyeGaze, EXPRESSIONS, EYE_YAW_MAX, FACE_CONTROLS, FACE_SHAPES, faceWeights, type Expression } from '../../src/avatar/face';
 
-const weight = (weights: number[], shape: (typeof FACE_SHAPES)[number]) => weights[FACE_SHAPES.indexOf(shape)]!;
+const weight = (weights: number[], shape: (typeof FACE_CONTROLS)[number]) => weights[FACE_CONTROLS.indexOf(shape)]!;
 
 describe('faces', () => {
   it('fits the eight shapes the engine can blend on one mesh', () => {

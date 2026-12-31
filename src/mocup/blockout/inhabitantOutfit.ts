@@ -10,8 +10,8 @@ type SkinnedShape = Pick<SkinnedGlbMesh, 'vertices' | 'indices' | 'skinVertexDat
 
 /** Quatre os puis quatre poids par sommet. */
 const SKIN_BYTES = 32;
-/** `Tail` : la queue de cheval, qui passe devant toutes les tenues. */
-const BARE_BONES = /^(head|neck|Tail)|Hand/i;
+/** `Tail` : la queue de cheval, qui passe devant toutes les tenues. `Jaw` et `Tongue` : la bouche. */
+const BARE_BONES = /^(head|neck|Tail|Jaw|Tongue)|Hand/i;
 const ARM_BONES = /Arm|Hand|^Tail/;
 
 /** Les aspects d’un corps, selon ce que porte la personne. Deux peuvent partager un même vêtement. */
