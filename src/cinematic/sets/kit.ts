@@ -14,6 +14,8 @@ export const MODELS = {
   emberBasket: 'r8-o15-panier-tison',
   axe: 'r8-o5-hache-pierre',
   faggot: 'r8-o16-fagot',
+  womanTunic: 'r8-o17-tunique-sol-femme',
+  manTunic: 'r8-o18-tunique-sol-homme',
   stick: 'r8-o13-baton',
   fir: 'r8-v8-sapin',
   tree: 'r8-v1-arbre',
@@ -70,6 +72,9 @@ export type Island = {
 /** Une touffe d’herbe haute. */
 export type Tuft = { x: number; z: number; yaw: number; height: number; color: Rgb };
 
+/** Jusqu’où une petite plante haute de 1 s’étend sur le côté, vent compris. */
+export const REACH = { lawn: 1.3, daisy: 0.8, dandelion: 1.35 };
+
 /** Un cours d’eau : son axe, sa surface et sa demi-largeur, point après point. */
 export type Stream = readonly { x: number; y: number; z: number; halfWidth: number }[];
 
@@ -93,6 +98,12 @@ export type ClearWater = Pick<Island, 'size' | 'resolution' | 'focus'> & { level
 /** Ce qui habille un décor sans se choisir ni se déplacer dans le studio. */
 export type Scenery = {
   tufts?: readonly Tuft[];
+  /** De l’herbe rase et fine, pour un sol vu de tout près. */
+  lawn?: readonly Tuft[];
+  /** La même, couchée au ras du sol. */
+  pressed?: readonly Tuft[];
+  daisies?: readonly Tuft[];
+  dandelions?: readonly Tuft[];
   /** Des graminées montées en épi. */
   ears?: readonly Tuft[];
   streams?: readonly Stream[];

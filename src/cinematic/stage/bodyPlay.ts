@@ -8,7 +8,7 @@ export type Point = [number, number, number];
 /** À gauche du corps : 1. À droite : −1. */
 export type Side = 1 | -1;
 /** Où va une main, dans le repère du corps : le poignet, les doigts, et le côté de la paume. `elbow` : vers où part le coude, depuis l’épaule. */
-type Hold = { wrist: Point; fingers: Point; palm: Point; elbow?: Point };
+export type Hold = { wrist: Point; fingers: Point; palm: Point; elbow?: Point };
 
 /** Une étape des mains jointes. `fingers` : leur part vers le haut, puis vers l’avant. */
 type Reach = { up: number; ahead: number; fingers: readonly [up: number, ahead: number] };
@@ -183,8 +183,11 @@ export function carryBasket(world: World, entity: number, rest?: Point): Point |
   return fromBody(world, entity, [middle, bottom, front]);
 }
 
-/** Referme les doigts sur ce que la main tient. `tight` : 1 pour un manche, moins pour un galet. */
-export function closeHand(world: World, entity: number, side: Side, tight = 1): void {
+/** Une prise doigt par doigt, de l’index au petit doigt : 0, tendu ; 1, serré sur un manche. */
+export type Grip = { fingers: readonly [index: number, middle: number, ring: number, little: number]; thumb: number };
+
+/** Referme les doigts sur ce que la main tient. `grip` : 1 pour un manche, moins pour un galet, ou chaque doigt à part. */
+export function closeHand(world: World, entity: number, side: Side, grip: number | Grip = 1): void {
   const [, , hand] = armOf(world.getComponent(entity, InhabitantIkComponent)!, side);
   refreshLimb(world, hand);
   const [turn, wrist] = [rotationOf(world, hand), pointOf(world, hand)];
@@ -194,16 +197,27 @@ export function closeHand(world: World, entity: number, side: Side, tight = 1): 
   vec3.transformQuat(hinge, vec3.normalize(hinge, hinge), turn);
   const palm = vec3.transformQuat(vec3.create(), palmOf(side), turn);
   vec3.normalize(palm, palm);
-  for (const first of childrenOf(world, hand)) {
+  // Un outil est accroché à la main lui aussi, mais il n’a pas de phalanges.
+  const chains = childrenOf(world, hand).map((first) => {
     const chain = [first];
     for (let next = childrenOf(world, first)[0]; next !== undefined; next = childrenOf(world, next)[0]) chain.push(next);
-    // Un outil est accroché à la main lui aussi, mais il n’a pas de phalanges.
-    if (chain.length < 3) continue;
-    const isThumb = vec3.distance(pointOf(world, first), wrist) / size < FIST_FOLD.thumbUnder;
+    return chain;
+  }).filter((chain) => chain.length >= 3);
+  const awayFrom = (point: Point) => ([first]: number[]): number => vec3.distance(pointOf(world, first!), point) / size;
+  const thumb = chains.find((chain) => awayFrom(wrist)(chain) < FIST_FOLD.thumbUnder);
+  // L’index est le voisin du pouce.
+  const nextToThumb = awayFrom(thumb ? pointOf(world, thumb[0]!) : wrist);
+  const fingers = chains.filter((chain) => chain !== thumb).sort((a, b) => nextToThumb(a) - nextToThumb(b));
+  for (const chain of chains) {
+    const first = chain[0]!;
+    const isThumb = chain === thumb;
+    const tight = typeof grip === 'number' ? grip : isThumb ? grip.thumb : grip.fingers[Math.min(3, fingers.indexOf(chain))]!;
+    // Une main ouverte écarte les doigts.
+    const together = typeof grip === 'number' ? 1 : Math.min(1, 0.35 + tight * 2);
     const folds = isThumb ? FIST_FOLD.thumb : FIST_FOLD.fingers;
     // `hinge` suit la main d’un bord à l’autre : on y lit de combien un doigt est loin du milieu.
     const aside = vec3.dot(vec3.subtract(vec3.create(), pointOf(world, first), wrist), hinge) / size;
-    const gathered = quat.setAxisAngle(quat.create(), palm, isThumb ? -side * FIST_FOLD.across * tight : aside * FIST_FOLD.gather);
+    const gathered = quat.setAxisAngle(quat.create(), palm, isThumb ? -side * FIST_FOLD.across * tight : aside * FIST_FOLD.gather * together);
     rotateTo(world, first, quat.multiply(gathered, gathered, rotationOf(world, first)));
     refreshLimb(world, first);
     folds.forEach((fold, index) => {
@@ -316,6 +330,12 @@ export function parentOf(world: World, bone: number): number {
   return world.getComponent(bone, HierarchyComponent)!.parent!;
 }
 
+/** Une direction du monde, dans le repère du corps. */
+export function wayInBody(world: World, entity: number, way: Point): Point {
+  const turn = rotationOf(world, entity);
+  return [...vec3.transformQuat(vec3.create(), way, quat.conjugate(turn, turn))] as Point;
+}
+
 function transformOf(world: World, entity: number): TransformComponent {
   return world.getComponent(entity, TransformComponent)!;
 }
@@ -333,6 +353,6 @@ export function inBody(world: World, entity: number, point: Point): Point {
   return [...vec3.transformMat4(vec3.create(), point, mat4.invert(mat4.create(), transformOf(world, entity).worldTransform)!)] as Point;
 }
 
-function fromBody(world: World, entity: number, point: Point): Point {
+export function fromBody(world: World, entity: number, point: Point): Point {
   return [...vec3.transformMat4(vec3.create(), point, transformOf(world, entity).worldTransform)] as Point;
 }

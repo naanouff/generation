@@ -28,6 +28,7 @@ import { linear, MODELS, SWAYING, type Crowded, type Placed, type Tuft } from '.
 import { createEarMesh } from './earMesh';
 import { islandGroundMesh, roadMesh, streamMesh, VERTEX_STRIDE } from './islandMesh';
 import { createPebbleMesh } from './pebbleMesh';
+import { createDaisyMesh, createDandelionMesh, createLawnMesh } from './plantMesh';
 import { lookGraph } from './lookGraph';
 import { fireSpan } from '../fireTrack';
 import { EMBERS, type AirPlaces } from './picture';
@@ -211,6 +212,10 @@ export class SceneryStage {
       }), true);
     }
     if (scenery?.ears) this.meadow(set, 'ears', createEarMesh(), scenery.ears);
+    if (scenery?.lawn) this.meadow(set, 'lawn', createLawnMesh(), scenery.lawn);
+    if (scenery?.pressed) this.meadow(set, 'pressed', createLawnMesh(0.3), scenery.pressed);
+    if (scenery?.daisies) this.meadow(set, 'daisies', createDaisyMesh(), scenery.daisies);
+    if (scenery?.dandelions) this.meadow(set, 'dandelions', createDandelionMesh(), scenery.dandelions);
     for (const model of new Set(scenery?.forest?.map((tree) => tree.model))) {
       await this.forest(set, model, scenery!.forest!.filter((tree) => tree.model === model));
     }

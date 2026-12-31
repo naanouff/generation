@@ -11,10 +11,15 @@ import type { SetRoots } from './setRoots';
 
 export type StageContext = { scene: Scene; roots: SetRoots; world: World; resourceManager: ResourceManager; device: GPUDevice };
 
+/** `move` : en mètres. `roll` : de combien il penche dans sa longueur, en radians. */
+export type Shift = { move: Vec3; roll: number };
+
 type Placed = {
   set: CinematicSet;
   prop: SetProp;
   visible: boolean;
+  /** De combien un geste l’écarte de sa place, à cet instant. */
+  shift?: Shift;
   /** Absents tant que le modèle charge. */
   node?: SceneNode;
   bounds?: { min: Vec3; max: Vec3 };
@@ -74,6 +79,22 @@ export class PropStage {
     }
   }
 
+  /** Écarte de leur place les modèles qu’un acteur est en train de poser. `shiftOf` : rien pour ceux qui sont déjà posés. */
+  public shift(setName: string, shiftOf: (prop: SetProp) => Shift | undefined): void {
+    for (const entry of this.placed.values()) {
+      const shift = entry.visible && entry.set.name === setName ? shiftOf(entry.prop) : undefined;
+      if (JSON.stringify(shift) === JSON.stringify(entry.shift)) continue;
+      entry.shift = shift;
+      this.pose(entry);
+    }
+  }
+
+  /** La boîte du premier modèle visible de ce genre. */
+  public boxOfModel(setName: string, model: string): PropBox | null {
+    for (const { set, prop, visible, box } of this.placed.values()) if (visible && box && set.name === setName && prop.model === model) return box;
+    return null;
+  }
+
   public entityOf(setName: string, id: string): number | null {
     for (const { set, prop, visible, node } of this.placed.values()) {
       if (visible && node && set.name === setName && prop.id === id) return node.entityId;
@@ -108,7 +129,7 @@ export class PropStage {
     if (!node || !bounds) return;
     const lying = tiltedBounds(bounds, prop.tilt ?? 0);
     const { x, z } = prop;
-    const place = propPlacement({
+    const rest = propPlacement({
       groundY: this.ground(set.name, x, z) + prop.lift,
       minY: lying.min[1],
       maxY: lying.max[1],
@@ -118,10 +139,13 @@ export class PropStage {
       z,
       yaw: prop.yaw,
     });
+    const { move, roll } = entry.shift ?? { move: [0, 0, 0], roll: 0 };
+    const place = { ...rest, x: rest.x + move[0], y: rest.y + move[1], z: rest.z + move[2] };
+    const tilt = (prop.tilt ?? 0) + roll;
     applyPose(this.context.world, node, { ...place, scale: [place.scale, place.scale, place.scale] });
-    const transform = prop.tilt ? this.context.world.getComponent(node.entityId, TransformComponent) : undefined;
+    const transform = tilt ? this.context.world.getComponent(node.entityId, TransformComponent) : undefined;
     if (transform) {
-      quat.rotateZ(transform.rotation, transform.rotation, prop.tilt!);
+      quat.rotateZ(transform.rotation, transform.rotation, tilt);
       transform.updateLocalTransform();
     }
     entry.box = { position: [place.x, place.y, place.z], yaw: prop.yaw, scale: place.scale, ...lying };

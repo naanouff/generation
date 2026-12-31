@@ -26,8 +26,9 @@ import { GazeComponent, installGaze, type GazeAim } from '../../avatar/stage/gaz
 import { loadStageCharacters } from '../../avatar/stage/stageCharacters';
 import { showFaceShapes } from '../../mocup/blockout/avatarFace';
 import { wearOutfit } from '../../mocup/blockout/inhabitantOutfit';
-import { ACTOR_BODIES, carriedEmber, createCastActor, driveStageActor, playBody, playHelp, type StageActor } from './actors';
+import { ACTOR_BODIES, carriedEmber, createCastActor, driveStageActor, hideOwnHead, isLay, playBody, playHelp, type StageActor } from './actors';
 import { dressOf, wearCostume } from './costumes';
+import { LAYS, layShift } from './layPlay';
 import { MoveGizmo, type GizmoListener } from './moveGizmo';
 import { twinkle } from '../fireTrack';
 import { stepsBehind } from '../footprints';
@@ -86,6 +87,9 @@ export class CinematicProject extends ValleyProject {
   /** Les braises des modèles posés dans le décor du plan. */
   private hotSpots: readonly EmberSpot[] = [];
   private air: AirPlaces = { floor: 0 };
+  private shownSet = '';
+  /** L’œil du plan, s’il filme : l’acteur qui s’y trouve n’y montre pas sa tête. */
+  private shotEye: Vec3 | null = null;
 
   protected override valleyRoot({ scene, world }: ProjectLoadParams): Scene {
     this.roots = new SetRoots(scene, world);
@@ -124,12 +128,13 @@ export class CinematicProject extends ValleyProject {
     this.stageEngine.scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
       animation(world, deltaTime, totalTime);
       const actors = [...this.actors.values()];
-      for (const actor of actors) playBody(world, actor);
+      for (const actor of actors) playBody(world, actor, (model) => this.props?.boxOfModel(this.shownSet, model) ?? null);
       for (const actor of actors) for (const partner of actors) if (partner !== actor) playHelp(world, actor, partner);
     });
     installGaze(this.stageEngine.scheduler);
     this.stageEngine.scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
       animation(world, deltaTime, totalTime);
+      for (const actor of this.actors.values()) hideOwnHead(world, actor, this.shotEye);
       this.lightEmbers();
     });
     installHairTails(this.stageEngine.scheduler);
@@ -193,6 +198,9 @@ export class CinematicProject extends ValleyProject {
     this.applyAmbiance(frame.shot);
     if (options.mode === 'shot' && frame.camera) applyShotCamera(this.stageEngine, frame.camera);
     void this.props?.sync(options.sets, frame.shot.id, options.hidden);
+    this.shownSet = frame.shot.set;
+    this.shotEye = options.mode === 'shot' ? (frame.camera?.eye ?? null) : null;
+    this.layProps(frame);
     this.scenery?.tread(frame.shot.set, ACTOR_IDS.flatMap((id, seed) => stepsBehind(frame.shot.actors[id], frame.actors[id]?.distance ?? 0, seed)));
     this.scenery?.swim(frame.shot.set, frame.local);
     const placed = setProps(options.sets, frame.shot.set);
@@ -222,6 +230,18 @@ export class CinematicProject extends ValleyProject {
       sun: sunDirection(frame.shot.ambiance.hour),
     };
     if (options.mode === 'free') drawShotGuides(frame.shot.camera, frame.shot.duration, camera, options.aspect);
+  }
+
+  /** Ce qu’un acteur pose au sol descend avec ses mains, jusqu’à la place que lui donne la séquence. */
+  private layProps(frame: SequenceFrame): void {
+    const laying = ACTOR_IDS.flatMap((id) => {
+      const actor = frame.actors[id];
+      return actor?.gestures.flatMap(({ clip, walking, time }) => (isLay(clip) && !walking ? LAYS[clip].map((lay) => ({ lay, time, actor })) : [])) ?? [];
+    });
+    this.props?.shift(frame.shot.set, (prop) => {
+      const found = laying.find(({ lay }) => lay.model === prop.model);
+      return found && layShift(found.lay, found.time, prop, found.actor);
+    });
   }
 
   /** L’expression se pose tout de suite ; le regard attend que le corps ait pris son geste. */

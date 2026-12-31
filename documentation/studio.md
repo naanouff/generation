@@ -77,7 +77,7 @@ La pluie et la neige tombent dans tous les décors, sauf à l’intérieur de la
 
 ## Le corps des acteurs
 
-Le geste d’un acteur se choisit à l’inspecteur, clé par clé. Sept choses s’ajoutent au geste filmé :
+Le geste d’un acteur se choisit à l’inspecteur, clé par clé. Neuf choses s’ajoutent au geste filmé :
 
 - **Panier** : l’acteur tient le panier du tison à deux mains, contre lui. Les bras se plient d’eux-mêmes jusqu’aux flancs du panier, debout ou en marche. Le panier de cueillette ne sert que dans le jeu.
 - **Hache, et hache avec fagot** (`axe`, `axe-faggot`) : la main droite se ferme sur le manche. Le fagot tient en travers du dos et suit le buste.
@@ -88,8 +88,10 @@ Le geste d’un acteur se choisit à l’inspecteur, clé par clé. Sept choses 
 - **`Blowing_Ember`** : à genoux, penché sur le panier posé sur les cuisses. Trois souffles, puis un soupir. À jouer avec le panier.
 - **`Feeding_Ember`** : un genou à terre, un fagot de brindilles dans la main gauche. La droite les donne une à une à la braise que porte l’autre.
 - **`Shaping_Stone`** : un genou à terre, un galet dans chaque main. Deux chocs, puis il lève le galet taillé et le regarde. L’avant-bras pivote autour du coude, et la main reste dans son prolongement.
+- **`Laying_Load`** : à quatre pattes, l’acteur pose la hache de la main droite, puis le fagot de la gauche. Les objets sont ceux du décor : le geste les amène jusqu’à leur place.
+- **`Laying_Basket`** : à genoux, l’acteur pose le tison du décor à deux mains, ouvre les doigts l’un après l’autre, puis ramène les mains.
 
-Ces deux derniers suivent le minutage du plan 5, depuis le début du geste.
+`Blowing_Ember` et `Feeding_Ember` suivent le minutage du plan 5, depuis le début du geste. Les deux derniers suivent celui du plan 9. Ils ne montrent que des bras : la vue du plan cache la tête, et le corps passe en partie sous le sol. La vue libre le montre.
 
 ## Faire jouer les acteurs : « Jeu »
 
@@ -111,7 +113,7 @@ Awa et Tor jouent en version gros plan : le visage et les yeux bougent. Leur tei
 - **Commité.** Le code du studio et les séquences sont dans le dépôt. Le studio écrit les fichiers, et l’auteur committe.
 - **Moteur w3dts.** [`@naanouff/w3dts-editor`](https://www.npmjs.com/package/@naanouff/w3dts-editor) fournit la sélection, le picking, les gizmos et les lignes du frustum caméra. [`@naanouff/w3dts-editor-ui`](https://www.npmjs.com/package/@naanouff/w3dts-editor-ui) fournit le cadre d’éditeur : panneaux `EditorDock` (Dockview), menus, `NumericStepper`, `ThemedSelect`, thème.
 - **React seulement dans le studio.** `w3dts-editor-ui` demande React, Dockview et lucide-react. Ils entrent en dépendances de développement. Le jeu reste en TypeScript sans React.
-- **Première validation.** L’intro entière se joue en temps réel : dix plans, environ 81 s, avec la caméra, Awa et Tor. La montagne n’existe pas dans la vallée. Le studio apporte donc ses décors en blocking : cinq îlots. Chaque décor a son centre en 0, 0, 0 et sa propre racine ; seul celui du plan se montre. Les clés de l’intro sont un premier jet, à reprendre contre les croquis.
+- **Première validation.** L’intro entière se joue en temps réel : dix plans, environ 83 s, avec la caméra, Awa et Tor. La montagne n’existe pas dans la vallée. Le studio apporte donc ses décors en blocking : cinq îlots. Chaque décor a son centre en 0, 0, 0 et sa propre racine ; seul celui du plan se montre. Les clés de l’intro sont un premier jet, à reprendre contre les croquis.
 
 ## Pourquoi un studio
 

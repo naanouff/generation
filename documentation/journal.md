@@ -3483,6 +3483,16 @@ L’auteur demande s’il y a de quoi composer une infinité d’avatars dans le
 - **Mesure.** À 100 habitants, la vitesse ne change pas, et la carte garde 44 Mo de plus.
 - **Reste.** Coiffures et barbes : il faut des modèles de l’auteur.
 
+## 2026-12-31 — Plan 9 : ce qu’il leur reste
+
+L’auteur demande une plongée 3/4 haute centrée sur le tison, de voir les bras qui posent, et des échelles justes. Puis de l’herbe plus basse, des fleurs, et de vrais gestes de mains. Puis des têtes hors cadre et des bras qui ne se tordent pas.
+
+- **Cadre.** La caméra est à 63 cm du sol. Le tison est au centre, la hache et le fagot en haut, les tuniques dans les coins du bas, comme sur le croquis. Le plan passe de 6 à 8 s.
+- **Échelles.** Le panier posé mesurait 54 cm, et 28 dans les bras d’Awa. Il fait 28 cm partout. La hache mesure 60 cm.
+- **Gestes.** `Laying_Load` pour Tor, `Laying_Basket` pour Awa. Une chose arrive penchée, touche par un bout, puis se couche. Le poignet garde presque le même angle, et les doigts s’ouvrent l’un après l’autre.
+- **Bras seuls.** À genoux, les mains s’arrêtaient 15 à 20 cm au-dessus des objets : le corps suit maintenant ses bras. Tor est à quatre pattes, pour que ses genoux et sa jupe restent hors cadre. La vue du plan cache les têtes.
+- **Herbe.** Rase partout, avec des pâquerettes, des pissenlits et des graviers. Une découpe sous les objets était laide : l’herbe y est couchée. Rien ne pousse à travers eux, un test le vérifie.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

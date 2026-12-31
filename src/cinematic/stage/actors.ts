@@ -1,6 +1,7 @@
 import { GltfAnimationPlayerComponent, TransformComponent, type SceneNode, type World } from '@naanouff/w3dts-core';
 import { quat, vec3 } from 'gl-matrix';
-import { InhabitantIkComponent } from '../../mocup/blockout/inhabitantIk';
+import { InhabitantIkComponent, refreshLimb } from '../../mocup/blockout/inhabitantIk';
+import { InhabitantLookComponent } from '../../mocup/blockout/inhabitantLook';
 import { ADULT_GROUND_SINK, characterSize, MALE_IDLE_CLIP } from '../../mocup/blockout/inhabitantModels';
 import { showInhabitantTool } from '../../mocup/blockout/inhabitantTools';
 import { isStrideClip, stridesOver } from '../../mocup/blockout/locomotionPlayback';
@@ -14,10 +15,12 @@ import { wearAvatar } from '../../mocup/blockout/avatarBody';
 import { wearShape } from '../../mocup/blockout/bodyShape';
 import type { InhabitantBody } from '../../mocup/layout';
 import type { ActorGesture, ActorPose } from '../evaluate';
+import type { PropBox } from '../pickBox';
 import type { ActorId, Carry } from '../sequence';
 import { linear, MODELS, type Rgb } from '../sets/kit';
-import { BASKET, carryBasket, closeHand, lendHand, loadOnBack, loseBalance, pointAhead, sitInTheCold } from './bodyPlay';
+import { BASKET, carryBasket, closeHand, lendHand, loadOnBack, loseBalance, pointAhead, pointOf, sitInTheCold } from './bodyPlay';
 import { blowOnEmber, feedEmber } from './emberPlay';
+import { LAYS, layDown, type LayPlay } from './layPlay';
 import { createPebbleMesh } from './pebbleMesh';
 import { shapeStone } from './stonePlay';
 import type { StageContext } from './propStage';
@@ -37,7 +40,7 @@ const TWIG_SCALE = 0.2;
 /** Le galet qui frappe et celui qu’on taille : la longueur de chacun, en mètres. */
 const STONES = { hammer: 0.13, core: 0.17 };
 /** Les gestes que le studio joue lui-même, par-dessus un geste filmé presque immobile. */
-const PLAYED = { Sitting_Cold: 'Sitting_Idle', Losing_Balance: MALE_IDLE_CLIP, Lending_Hand: MALE_IDLE_CLIP, Blowing_Ember: 'Kneeling', Feeding_Ember: 'Kneeling', Pointing_Ahead: MALE_IDLE_CLIP, Shaping_Stone: 'Kneeling' } as const;
+const PLAYED = { Sitting_Cold: 'Sitting_Idle', Losing_Balance: MALE_IDLE_CLIP, Lending_Hand: MALE_IDLE_CLIP, Blowing_Ember: 'Kneeling', Feeding_Ember: 'Kneeling', Pointing_Ahead: MALE_IDLE_CLIP, Shaping_Stone: 'Kneeling', Laying_Load: 'Kneeling', Laying_Basket: 'Kneeling' } as const;
 type Played = keyof typeof PLAYED;
 const WALK_CLIPS = ['Walking_Woman', 'Walking', 'Casual_Walk'];
 
@@ -49,6 +52,9 @@ export type StageActor = {
   walkClip: string;
   idleClip: string;
   carry: Carry | null;
+  onStage: boolean;
+  /** Sa taille de tête, tant qu’elle est cachée. */
+  headSize: vec3 | null;
   /** Les gestes joués par le studio à cet instant : depuis quand, et leur part dans la pose. */
   playing: readonly { play: Played; time: number; weight: number }[];
   /** Le panier du tison, tenu à deux mains. */
@@ -101,6 +107,8 @@ export function createStageActor(world: World, entity: number, body: InhabitantB
     walkClip: WALK_CLIPS.find((clip) => clips.includes(clip)) ?? clips[0] ?? '',
     idleClip: clips.includes(MALE_IDLE_CLIP) ? MALE_IDLE_CLIP : (clips[0] ?? ''),
     carry: null,
+    onStage: false,
+    headSize: null,
     playing: [],
     basket: null,
     basketAt: null,
@@ -110,6 +118,24 @@ export function createStageActor(world: World, entity: number, body: InhabitantB
     hammer: null,
     core: null,
   };
+}
+
+/** Tout près de l’objectif, un corps prend la place de la caméra : on voit par ses yeux, donc pas sa tête. */
+const EYES_OF = 0.42;
+export function hideOwnHead(world: World, actor: StageActor, eye: readonly [number, number, number] | null): void {
+  const head = world.getComponent(actor.entity, InhabitantLookComponent)?.headEntity;
+  const transform = head === undefined ? undefined : world.getComponent(head, TransformComponent);
+  if (head === undefined || !transform) return;
+  refreshLimb(world, actor.entity);
+  // On ne voit que les bras de qui pose une chose au sol.
+  const onlyArms = actor.playing.some(({ play }) => isLay(play));
+  const hidden = eye !== null && actor.onStage && (onlyArms || vec3.distance(pointOf(world, head), eye) < EYES_OF);
+  if (hidden) actor.headSize ??= vec3.clone(transform.scale);
+  if (!actor.headSize) return;
+  vec3.scale(transform.scale, actor.headSize, hidden ? 0.01 : 1);
+  if (!hidden) actor.headSize = null;
+  transform.updateLocalTransform();
+  refreshLimb(world, head);
 }
 
 /** Pose l’acteur où la séquence le veut. Sans clé dans le plan, il quitte la scène. */
@@ -123,6 +149,7 @@ export function driveStageActor(
   const player = world.getComponent(actor.entity, GltfAnimationPlayerComponent);
   if (!transform || !player) return;
   actor.playing = pose?.gestures.flatMap(({ clip, walking, time, weight }) => (isPlayed(clip) && !walking ? [{ play: clip, time, weight }] : [])) ?? [];
+  actor.onStage = pose !== null;
   if (!pose) {
     vec3.set(transform.scale, 0, 0, 0);
     transform.updateLocalTransform();
@@ -157,6 +184,7 @@ function clipOf(actor: StageActor, { clip, walking }: ActorGesture): string {
   return known ? clip : actor.idleClip;
 }
 
+export const isLay = (clip: string): clip is LayPlay => Object.hasOwn(LAYS, clip);
 const isPlayed = (clip: string): clip is Played => Object.hasOwn(PLAYED, clip);
 
 /** La braise du panier porté : dans l’intro, c’est là que voyage le tison. */
@@ -168,7 +196,7 @@ export function carriedEmber(world: World, actor: StageActor): EmberSpot | null 
 }
 
 /** Ce que le corps fait par-dessus son geste. Avant le regard, qui rattrape le buste, et avant la braise, qui suit le panier. */
-export function playBody(world: World, actor: StageActor): void {
+export function playBody(world: World, actor: StageActor, boxOf: (model: string) => PropBox | null = () => null): void {
   let lap: ReturnType<typeof blowOnEmber> = null;
   let stones: ReturnType<typeof shapeStone> = null;
   for (const { play, time, weight } of actor.playing) {
@@ -177,6 +205,7 @@ export function playBody(world: World, actor: StageActor): void {
     // La hache occupe la main droite.
     if (play === 'Pointing_Ahead') pointAhead(world, actor.entity, 1, time, weight);
     if (play === 'Shaping_Stone') stones = shapeStone(world, actor.entity, time, weight);
+    if (isLay(play)) layDown(world, actor.entity, play, time, weight, boxOf);
     if (play === 'Blowing_Ember') lap = blowOnEmber(world, actor.entity, time, weight);
   }
   for (const name of ['hammer', 'core'] as const) {

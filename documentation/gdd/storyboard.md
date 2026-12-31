@@ -72,7 +72,7 @@ Tor, jeune homme adulte, cheveux bruns en bataille, courte barbe, tunique et bot
 
 **Format :** plein écran.
 
-**Durée visée :** environ 81 secondes, en dix plans.
+**Durée visée :** environ 83 secondes, en dix plans.
 
 **Ce que l’intro doit faire comprendre :** pourquoi Awa et Tor arrivent seuls dans la Combe, pourquoi le tison compte, et pourquoi ils s’arrêtent ici. Le joueur prend la main au premier matin, sans hutte ni feu.
 
@@ -94,7 +94,7 @@ Tor, jeune homme adulte, cheveux bruns en bataille, courte barbe, tunique et bot
 | `intro-06` | 5 s | Gros plan au ras du sol, fixe | Les bottes et les tuniques usées par l’été |
 | `intro-07` | 10 s | Plan d’ensemble, grue montante | La Combe apparaît, trouvée par hasard |
 | `intro-08` | 11 s | Plan moyen, panoramique qui suit le regard | Tor : « Il y a de l’eau, du bois et de la pierre. On s’arrête ici. » |
-| `intro-09` | 6 s | Plongée verticale sur le sol, fixe | Ce qu’il leur reste, posé dans l’herbe |
+| `intro-09` | 8 s | Plongée 3/4 haute, près du sol, fixe | Ce qu’il leur reste, posé dans l’herbe |
 | `intro-10` | 8 s | Grue arrière jusqu’à la vue de gestion | La cinématique devient le jeu, sans coupe |
 
 ### `intro-01` — Le camp de la montagne · 6 s
@@ -281,14 +281,14 @@ Arbres et rochers proches, qui montrent l’eau, le bois et la pierre. Une flèc
 
 À vérifier : l’eau, le bois et la pierre sont tous les trois dans l’image.
 
-### `intro-09` — Ce qu’il leur reste · 6 s
+### `intro-09` — Ce qu’il leur reste · 8 s
 
 ![intro-09](storyboard/intro-09.jpg)
 
-- **Cadrage :** plongée verticale sur l’herbe d’une clairière. On ne voit que les mains et les avant-bras.
+- **Cadrage :** plongée 3/4 haute sur l’herbe d’une clairière, près du sol, centrée sur le tison. On ne voit que les mains et les avant-bras. Les têtes et les corps restent hors cadre.
 - **Caméra :** fixe.
-- **Déplacements :** les mains posent les objets un à un : la hache, le fagot, puis les deux tuniques retirées hors champ, en tas. Le panier du tison en dernier, au centre.
-- **Jeu :** gestes lents et fatigués. La tunique d’Awa se déchire quand elle la pose.
+- **Déplacements :** les deux tuniques sont déjà au sol, dans les coins du bas. Les mains de Tor entrent par le haut : la hache, puis le fagot. Awa pose le tison en dernier, au centre, puis retire les mains.
+- **Jeu :** gestes lents et fatigués. Les doigts s’ouvrent l’un après l’autre.
 - **Son et parole :** herbe, cuir sec qui craque.
 - **Transition :** le plan suivant part du panier, sans coupe.
 - **Intention :** ils n’ont plus rien d’autre. Les tuniques des anciens sont finies.
