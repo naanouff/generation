@@ -3401,6 +3401,15 @@ L’auteur trouve que le chemin manque de détails, que la coupure avec les cham
 - **Plan 5.** Le sol de la halte avait un mauvais réglage de maillage, corrigé au passage.
 - **Reste.** La poussière sous les pas et les tuniques usées du croquis (`EFF-07`, tenues usées).
 
+## 2026-12-31 — Plan 6 : les plantes et les cailloux
+
+L’auteur veut des plantes plus variées au bord de la route, et des cailloux en relief.
+
+- **Cailloux.** Ce sont de vrais modèles, de tailles et de clartés variées, en petits groupes. Avant, le moteur enfonçait chaque modèle de 4 cm : les petits cailloux étaient sous la terre. Ils sortent maintenant aux trois quarts, et portent une ombre. Le gravier peint est plus discret.
+- **Plantes.** Des herbes en épi dépassent de l’herbe, comme sur le croquis. Des fleurs, des carottes sauvages et de jeunes pousses forment des bouquets près du talus, là où l’herbe s’écarte. Tout bouge au vent.
+- **Fond.** L’auteur ne veut pas d’arbres : ils ne sont pas dans le storyboard. Les arbres, les buissons et la colline du fond sont partis. Derrière le chemin, il reste l’herbe et le ciel.
+- **Écarté.** Le buisson, réduit à la taille d’une herbe, ressemblait à une pomme de pin.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

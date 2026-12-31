@@ -24,7 +24,8 @@ import { VALLEY_WORLD_SIZE } from '../../mocup/blockout/valleyGraph';
 import type { PropBox } from '../pickBox';
 import type { Vec3 } from '../sequence';
 import { CINEMATIC_SETS, type CinematicSet } from '../sets';
-import { linear, MODELS, SWAYING, type Placed } from '../sets/kit';
+import { linear, MODELS, SWAYING, type Crowded, type Placed, type Tuft } from '../sets/kit';
+import { createEarMesh } from './earMesh';
 import { islandGroundMesh, streamMesh, VERTEX_STRIDE } from './islandMesh';
 import { lookGraph } from './lookGraph';
 import { fireSpan } from '../fireTrack';
@@ -181,11 +182,9 @@ export class SceneryStage {
         tuft.vertices[at]! *= TUFT_SPREAD;
         tuft.vertices[at + 2]! *= TUFT_SPREAD;
       }
-      resourceManager.uploadMesh(tuft);
-      this.crowd(set, 'tufts', tuft, tuftMaterial(resourceManager), scenery.tufts.map(({ height, x, z, yaw, color }) => {
-        return { x, y: this.heightAt(set, x, z), z, yaw, scale: height, color: linear(color) };
-      }));
+      this.meadow(set, 'tufts', tuft, scenery.tufts);
     }
+    if (scenery?.ears) this.meadow(set, 'ears', createEarMesh(), scenery.ears);
     for (const model of new Set(scenery?.forest?.map((tree) => tree.model))) {
       await this.forest(set, model, scenery!.forest!.filter((tree) => tree.model === model));
     }
@@ -209,7 +208,15 @@ export class SceneryStage {
     return outside ? surround.height(x, z) : this.ground(name, x, z);
   }
 
-  private async forest(set: CinematicSet, model: Placed['model'], trees: readonly (Placed & { pale?: number })[]): Promise<void> {
+  private meadow(set: CinematicSet, label: string, mesh: Mesh, tufts: readonly Tuft[]): void {
+    const { resourceManager } = this.context;
+    resourceManager.uploadMesh(mesh);
+    this.crowd(set, label, mesh, tuftMaterial(resourceManager), tufts.map(({ height, x, z, yaw, color }) => {
+      return { x, y: this.heightAt(set, x, z), z, yaw, scale: height, color: linear(color) };
+    }));
+  }
+
+  private async forest(set: CinematicSet, model: Placed['model'], trees: readonly Crowded[]): Promise<void> {
     const { resourceManager, device } = this.context;
     const file = MODELS[model];
     const { parsed, mesh, material } = await loadUploadedProp(resourceManager, device, { id: `studio-outdoor-${file}`, url: `/models/${file}.glb` }, SWAYING[file]);
@@ -218,11 +225,11 @@ export class SceneryStage {
       const groundY = this.heightAt(set, x, z) + (tree.lift ?? 0);
       const light = 1 + PALEST * (tree.pale ?? 0);
       return { ...propPlacement({ groundY, minY: parsed.min[1], maxY: parsed.max[1], targetHeight: tree.height, x, z, yaw: tree.yaw }), color: [light, light, light] as const };
-    }));
+    }), trees.some((tree) => tree.shadow));
   }
 
-  /** Beaucoup de copies d’un même modèle, dessinées d’un coup, sans ombre portée. */
-  private crowd(set: CinematicSet, label: string, mesh: Mesh, material: Material, poses: readonly PackedInstancePose[]): void {
+  /** Beaucoup de copies d’un même modèle, dessinées d’un coup, sans ombre portée si rien ne la demande. */
+  private crowd(set: CinematicSet, label: string, mesh: Mesh, material: Material, poses: readonly PackedInstancePose[], shadow = false): void {
     const { roots, world, device } = this.context;
     if (poses.length === 0) return;
     const packed = packMeadowScatterInstances(poses);
@@ -234,8 +241,8 @@ export class SceneryStage {
     device.queue.writeBuffer(buffer, 0, packed.buffer as ArrayBuffer, packed.byteOffset, packed.byteLength);
     const node = new SceneNode(`set-${set.name}-${label}`, world);
     roots.of(set.name).add(node);
-    const crowd = new InstancedMeshComponent(mesh, material, buffer, poses.length, Number.POSITIVE_INFINITY, 0, undefined, undefined, false);
-    crowd.castShadow = false;
+    const crowd = new InstancedMeshComponent(mesh, material, buffer, poses.length, Number.POSITIVE_INFINITY, 0, undefined, undefined, shadow);
+    crowd.castShadow = shadow;
     world.addComponent(node.entityId, crowd);
   }
 

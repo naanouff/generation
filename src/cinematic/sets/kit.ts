@@ -17,6 +17,9 @@ export const MODELS = {
   fir: 'r8-v8-sapin',
   tree: 'r8-v1-arbre',
   bush: 'r8-v2-buisson',
+  flowers: 'r8-v4-fleurs',
+  wildCarrot: 'r8-v11-carotte-sauvage',
+  sprout: 'r8-v17-pousse',
   boulder: 'r8-r1-gros-bloc',
   bankRock: 'r8-l3-rocher-rive',
   pebbles: 'r8-r2-cailloux',
@@ -34,10 +37,13 @@ export const MODELS = {
 } as const;
 
 /** Les modèles qui plient au vent. */
-export const SWAYING: Readonly<Record<string, 'evergreen' | 'tree' | 'bush'>> = {
+export const SWAYING: Readonly<Record<string, 'evergreen' | 'tree' | 'bush' | 'flower'>> = {
   [MODELS.fir]: 'evergreen',
   [MODELS.tree]: 'tree',
   [MODELS.bush]: 'bush',
+  [MODELS.flowers]: 'flower',
+  [MODELS.wildCarrot]: 'flower',
+  [MODELS.sprout]: 'flower',
 };
 
 /** Une couleur telle qu’on la voit à l’écran, de 0 à 1. */
@@ -66,16 +72,20 @@ export type Tuft = { x: number; z: number; yaw: number; height: number; color: R
 /** Un cours d’eau : son axe, sa surface et sa demi-largeur, point après point. */
 export type Stream = readonly { x: number; y: number; z: number; halfWidth: number }[];
 
+export type Crowded = Placed & { pale?: number; shadow?: boolean };
+
 /** Ce qui habille un décor sans se choisir ni se déplacer dans le studio. */
 export type Scenery = {
   tufts?: readonly Tuft[];
+  /** Des graminées montées en épi. */
+  ears?: readonly Tuft[];
   streams?: readonly Stream[];
   /** Les pieds de cascade, en hauteur absolue : l’eau y rejaillit. */
   sprays?: readonly { x: number; y: number; z: number }[];
   /** La neige garde l’empreinte des pas, là où un acteur vient de marcher. */
   prints?: boolean;
-  /** Arbres lointains et cailloux, dessinés d’un seul coup par modèle. `pale` : l’air les éclaircit, de 0 à 1. */
-  forest?: readonly (Placed & { pale?: number })[];
+  /** Arbres lointains et cailloux, dessinés d’un seul coup par modèle. `pale` : l’air les éclaircit, de 0 à 1. `shadow` : assez près pour que leur ombre compte. */
+  forest?: readonly Crowded[];
   /** `blown` : le vent couche la fumée. */
   smokes?: readonly { x: number; z: number; lift: number; blown?: boolean }[];
   /** Les feux qui brûlent encore : flammes, étincelles et fumée. `size` : la hauteur des flammes, en mètres. */
