@@ -25,6 +25,7 @@ export const VALLEY_SHADER_FUNCTIONS: Readonly<Record<string, readonly string[]>
   weather_fall_functions: ['weather_fall_look', 'weather_splash_look'],
   valley_heat_functions: ['valley_heat_albedo', 'valley_heat_glow'],
   avatar_functions: ['avatar_look'],
+  cinematic_functions: ['torrent_look', 'ember_look'],
   season_functions: ['season_foliage_look', 'season_snow_look'],
 };
 

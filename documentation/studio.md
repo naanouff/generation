@@ -42,6 +42,8 @@ Trois panneaux servent à composer : « Ressources » pour choisir un modèle, l
 
 Un décor sert à plusieurs plans : un changement se voit dans tous. Pour un seul plan, régler « Visible dans ». Dans la Combe, on ajoute des modèles, mais les arbres, les pierres et les bêtes de la vallée ne se modifient pas.
 
+**Ce qui ne se choisit pas dans la vue.** Le sol peint, l’herbe, le torrent, la fumée, les lueurs de braise et les arbres lointains font partie du décor et se règlent dans son fichier. Une braise suit son modèle : déplacer le panier du tison déplace sa lumière.
+
 **Ajouter ses propres modèles.** « Importer », ou déposer un `.glb` sur le panneau Ressources. Le studio le copie dans `public/models/`, avec un nom en minuscules, chiffres et tirets, et n’écrase jamais un fichier. Le modèle apparaît sous « Autres ». Il doit être fait comme les modèles `r8` : un seul maillage et une texture de couleur.
 
 ## Régler l’image : « Directeur photo »
@@ -109,8 +111,7 @@ Un fichier JSON par séquence, dans `cinematics/<id>.sequence.json`. Il porte un
 - `shots[].camera` : les clés de caméra du plan, avec le temps, l’œil, la cible, la focale, la mise au point et l’interpolation.
 - `shots[].look` : l’image du plan. Seuls les réglages qui changent quelque chose y sont ; un plan neutre n’en a pas.
 - `shots[].actors.awa` et `shots[].actors.tor` : les clés d’acteur du plan, avec le temps, la position au sol, l’orientation, le clip joué, l’objet porté (rien, panier ou hache) et l’interpolation.
-
-- `sets` : les décors recomposés, par nom. Chacun donne la liste complète de ses modèles. Un décor absent garde ses modèles d’origine.
+- `sets` : les décors recomposés, par nom. Chacun donne la liste complète de ses modèles. Un décor absent garde ses modèles d’origine. `tilt`, facultatif, penche un modèle sur le côté, en radians : la hache couchée des plans 3, 5, 9 et 10. Le studio le garde, mais n’a pas encore de champ pour le régler.
 
 Les clés vivent dans leur plan, et leurs temps sont relatifs au plan. Entre deux plans, la coupe est franche : rien n’est interpolé d’un plan au suivant. Un acteur sans clé dans un plan n’y paraît pas.
 
@@ -153,7 +154,7 @@ Les clés vivent dans leur plan, et leurs temps sont relatifs au plan. Entre deu
 
 ### 6. Décors de l’intro, en blocking
 
-Un registre de données, `src/cinematic/sets.ts`, relie le nom du décor à son îlot : origine, sol, couleur, modèles posés. `stage/islandScene.ts` construit le sol de tous les îlots au démarrage, `stage/propStage.ts` pose leurs modèles et suit les changements de la séquence. Ajouter un décor, c’est ajouter une entrée, sans switch central :
+Un décor est un fichier de `src/cinematic/sets/` : relief, couleur du sol en chaque point, modèles posés et habillage. `sets.ts` les réunit. `stage/sceneryStage.ts` construit au démarrage les sols et l’habillage, `stage/propStage.ts` pose les modèles et suit les changements de la séquence. Seul le décor du plan est dessiné. Ajouter un décor, c’est ajouter un fichier et une entrée, sans switch central :
 
 | Décor | Plans |
 | ----- | ----- |
@@ -162,9 +163,11 @@ Un registre de données, `src/cinematic/sets.ts`, relie le nom du décor à son 
 | `torrent-slope` : la pente du torrent à la fonte des neiges | 4 |
 | `forest-dusk` : la halte en forêt, le soir | 5 |
 | `path` : le chemin | 6 |
-| `combe` : la vallée existante | 7 à 10 |
+| `combe` : la vallée existante, entourée de bois et d’une colline | 7 à 10 |
 
-Les décors sont faits de primitives et de modèles existants. L’heure du ciel, la météo et la saison changent à chaque coupe. Les précipitations suivent le décor du plan. Les assets finaux viendront à l’étape 5.
+La forêt du soir a son propre soleil, bas et orangé, face à la caméra. Dans la Combe, un plan peut retirer l’herbe à un endroit et y mettre la terre à nu : la grève du plan 8. Le jeu ne voit rien de tout cela.
+
+Les décors sont faits de modèles existants. L’heure du ciel, la météo et la saison changent à chaque coupe. Les précipitations suivent le décor du plan. Les assets finaux viendront à l’étape 5.
 
 ## Limites
 

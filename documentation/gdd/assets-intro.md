@@ -38,7 +38,7 @@ Les deux têtes suivent le [contrat du visage](../avatar.md#le-contrat-du-visage
 
 | Besoin | Plans | À essayer |
 | ------ | ----- | --------- |
-| Fourrures étendues dans l’ombre | 2 | La peau brute des réserves, agrandie. Le plan la montre floue |
+| Fourrures étendues dans l’ombre | 2 | Fait : deux fourrures modelées dans le sol de la hutte |
 | Sapins enneigés | 1, 3 | Le sapin du jeu en hiver, à la place des arbres d’hiver posés aujourd’hui |
 | Foyer presque éteint | 2 | Le foyer du jeu, sans flamme, avec la braise `EFF-01` |
 | Bâton pour pousser la braise, brindilles | 2, 5 | Faits par script, comme les autres petites pièces de bois |
@@ -54,11 +54,11 @@ Rien à commander : ils se codent ici.
 
 | N° | Effet | Plans | Ce qui existe | Priorité |
 | -- | ----- | ----- | ------------- | -------- |
-| `EFF-01` | Braise : lueur orange, plus ou moins vive, qui éclaire le visage | 2 à 5, 7 à 10 | Flamme et étincelles du feu de camp, trop grandes | P0 |
-| `EFF-02` | Torrent et cascades | 4 | L’eau de la rivière, dans la vallée seulement | P0 |
-| `EFF-03` | Mince filet de fumée | 1, 2 | La fumée du feu de camp, à affiner | P1 |
+| `EFF-01` | Braise : lueur orange, plus ou moins vive, qui éclaire le visage | 2 à 5, 7 à 10 | Fait pour le panier posé au sol et le foyer. Le panier porté en main ne luit pas encore | P0 |
+| `EFF-02` | Torrent et cascades | 4 | Fait : bassins et chutes, sans embruns | P0 |
+| `EFF-03` | Mince filet de fumée | 1, 2 | Fait au plan 1, avec la fumée du feu de camp | P1 |
 | `EFF-04` | Neige qui tombe sur les décors de montagne | 1 | Fait : la neige tombe sur tous les décors | P1 |
-| `EFF-05` | Sols des décors : neige, plaques qui fondent, terre sèche, herbe | 1, 3 à 6 | Une couleur unie | P1 |
+| `EFF-05` | Sols des décors : neige, plaques qui fondent, terre sèche, herbe | 1, 3 à 6 | Fait | P1 |
 | `EFF-06` | Buée du souffle | 3 | — | P2 |
 | `EFF-07` | Poussière soulevée par les pas | 6 | — | P2 |
 
@@ -92,12 +92,12 @@ Le projet n’a aucun son. Rien n’est lu par le jeu ni par le studio.
 
 | Plan | Modèles | Effets | Gestes | Le décor suffit ? |
 | ---- | ------- | ------ | ------ | ----------------- |
-| 1 | `INT-08`, `INT-09` | `EFF-03`, `EFF-04`, `EFF-05` | — | Presque : la fumée manque |
-| 2 | `INT-01`, `INT-02`, `INT-07` | `EFF-01`, `EFF-03` | `GES-01`, `GES-02` | Non : un cône uni |
+| 1 | `INT-08`, `INT-09` | `EFF-03`, `EFF-04`, `EFF-05` | — | Oui |
+| 2 | `INT-01`, `INT-02`, `INT-07` | `EFF-01`, `EFF-03` | `GES-01`, `GES-02` | Oui |
 | 3 | `INT-01`, `INT-02`, `INT-03` | `EFF-01`, `EFF-05`, `EFF-06` | `GES-01`, `GES-08` | Presque : le panier à deux mains manque |
-| 4 | `INT-01`, `INT-06`, `INT-09` | `EFF-01`, `EFF-02`, `EFF-05` | `GES-01`, `GES-05`, `GES-07` | Non : pas d’eau |
-| 5 | `INT-01` à `INT-04` | `EFF-01`, `EFF-05` | `GES-01`, `GES-03`, `GES-04` | Oui, le sol à part |
-| 6 | `INT-04` | `EFF-05`, `EFF-07` | — | Presque : herbes sèches au premier plan |
+| 4 | `INT-01`, `INT-06`, `INT-09` | `EFF-01`, `EFF-02`, `EFF-05` | `GES-01`, `GES-05`, `GES-07` | Oui |
+| 5 | `INT-01` à `INT-04` | `EFF-01`, `EFF-05` | `GES-01`, `GES-03`, `GES-04` | Oui |
+| 6 | `INT-04` | `EFF-05`, `EFF-07` | — | Oui, la poussière à part |
 | 7 | `INT-01`, `INT-04` | `EFF-01` | `GES-01`, `GES-09` | Oui, la Combe |
 | 8 | `INT-01` à `INT-04` | `EFF-01` | `GES-01`, `GES-06` | Oui, la Combe |
 | 9 | `INT-01`, `INT-05`, `INT-06` | `EFF-01` | `GES-10` | Oui, la Combe |
@@ -109,7 +109,6 @@ Même avec tous les modèles, il manque dans l’outil :
 
 - choisir la tenue d’un acteur par plan. Aujourd’hui, Awa et Tor traversent la neige en sous-vêtements ;
 - mettre d’autres objets en main ou sur le dos que le panier et la hache ;
-- poser une braise ou une fumée dans un décor ;
 - les transitions, les sous-titres et le son.
 
 ## Ordre proposé

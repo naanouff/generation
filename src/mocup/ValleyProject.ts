@@ -107,7 +107,7 @@ export class ValleyProject extends LitAbstractProject {
   private cameraGuide = createCameraGuide();
   private readonly lens = createValleyLens();
   private readonly cameraKeys = typeof window === 'undefined' ? null : bindCameraKeys(window);
-  private grassLod: GrassLodHandle | null = null;
+  protected grassLod: GrassLodHandle | null = null;
   private navRuntime: ValleyNavRuntime | null = null;
   protected scene: ValleySceneHandles | null = null;
   private indoor = new Map<string, boolean>();

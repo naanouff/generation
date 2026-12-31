@@ -66,6 +66,8 @@ export type SetProp = {
   height: number;
   /** Mètres au-dessus du sol. */
   lift: number;
+  /** Penché sur le côté, en radians : un quart de tour couche une hache. */
+  tilt?: number;
   /** Le seul plan où on le voit ; sans lui, tous les plans du décor. */
   shot?: string;
 };
@@ -138,6 +140,7 @@ function readProp(value: unknown, where: string): SetProp {
     yaw: number(raw.yaw, `${where}, orientation`),
     height,
     lift: number(raw.lift, `${where}, hauteur du sol`),
+    ...(raw.tilt === undefined ? {} : { tilt: number(raw.tilt, `${where}, inclinaison`) }),
     ...(raw.shot === undefined ? {} : { shot: text(raw.shot, `${where}, plan`) }),
   };
 }

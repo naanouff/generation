@@ -1,7 +1,8 @@
-import type { ResourceManager, Scene, SceneNode, World } from '@naanouff/w3dts-core';
+import { TransformComponent, type ResourceManager, type Scene, type SceneNode, type World } from '@naanouff/w3dts-core';
 import { applyMeshVisibility } from '../../mocup/blockout/meshVisibility';
 import { loadUploadedProp, propPlacement } from '../../mocup/blockout/propModels';
 import { applyPose, spawnMesh } from '../../mocup/blockout/spawn';
+import { quat } from 'gl-matrix';
 import type { PropBox } from '../pickBox';
 import type { Sequence, SetProp, Vec3 } from '../sequence';
 import { CINEMATIC_SETS, setProps, type CinematicSet } from '../sets';
@@ -24,6 +25,7 @@ export class PropStage {
   private readonly placed = new Map<string, Placed>();
   private shownSets: Sequence['sets'] | null = null;
   private shownShot = '';
+  private shownSet = '';
   private shownHidden: ReadonlySet<string> | null = null;
 
   public constructor(
@@ -32,10 +34,11 @@ export class PropStage {
   ) {}
 
   /** `hidden` : les modèles masqués pour travailler, en `décor/identifiant`. Rend la promesse des modèles à charger : le studio attend ceux d’origine avant de s’ouvrir. */
-  public async sync(sets: Sequence['sets'], shot: string, hidden: ReadonlySet<string>): Promise<void> {
-    if (sets === this.shownSets && shot === this.shownShot && hidden === this.shownHidden) return;
+  public async sync(sets: Sequence['sets'], { set: shownSet, id: shot }: { set: string; id: string }, hidden: ReadonlySet<string>): Promise<void> {
+    if (sets === this.shownSets && shot === this.shownShot && shownSet === this.shownSet && hidden === this.shownHidden) return;
     this.shownSets = sets;
     this.shownShot = shot;
+    this.shownSet = shownSet;
     this.shownHidden = hidden;
     const loading: Promise<void>[] = [];
     const wanted = new Set<string>();
@@ -43,7 +46,7 @@ export class PropStage {
       for (const prop of setProps(sets, set.name)) {
         const key = keyOf(set.name, prop);
         wanted.add(key);
-        const visible = (prop.shot === undefined || prop.shot === shot) && !hidden.has(`${set.name}/${prop.id}`);
+        const visible = set.name === shownSet && (prop.shot === undefined || prop.shot === shot) && !hidden.has(`${set.name}/${prop.id}`);
         const known = this.placed.get(key);
         if (!known) {
           const added: Placed = { set, prop, visible };
@@ -102,20 +105,35 @@ export class PropStage {
   private pose(entry: Placed): void {
     const { node, bounds, set, prop } = entry;
     if (!node || !bounds) return;
+    const lying = tiltedBounds(bounds, prop.tilt ?? 0);
     const x = set.origin.x + prop.x;
     const z = set.origin.z + prop.z;
     const place = propPlacement({
       groundY: this.ground(set.name, x, z) + prop.lift,
-      minY: bounds.min[1],
-      maxY: bounds.max[1],
-      targetHeight: prop.height,
+      minY: lying.min[1],
+      maxY: lying.max[1],
+      // La taille d’un objet couché reste celle qu’il a debout.
+      targetHeight: (prop.height * (lying.max[1] - lying.min[1])) / (bounds.max[1] - bounds.min[1]),
       x,
       z,
       yaw: prop.yaw,
     });
     applyPose(this.context.world, node, { ...place, scale: [place.scale, place.scale, place.scale] });
-    entry.box = { position: [place.x, place.y, place.z], yaw: prop.yaw, scale: place.scale, ...bounds };
+    const transform = prop.tilt ? this.context.world.getComponent(node.entityId, TransformComponent) : undefined;
+    if (transform) {
+      quat.rotateZ(transform.rotation, transform.rotation, prop.tilt!);
+      transform.updateLocalTransform();
+    }
+    entry.box = { position: [place.x, place.y, place.z], yaw: prop.yaw, scale: place.scale, ...lying };
   }
+}
+
+/** Les bornes d’un modèle penché, avant de le tourner sur le sol. */
+export function tiltedBounds({ min, max }: { min: Vec3; max: Vec3 }, tilt: number): { min: Vec3; max: Vec3 } {
+  const [sin, cos] = [Math.sin(tilt), Math.cos(tilt)];
+  const corners = [min[0], max[0]].flatMap((x) => [min[1], max[1]].map((y) => [x * cos - y * sin, x * sin + y * cos] as const));
+  const [xs, ys] = [corners.map(([x]) => x), corners.map(([, y]) => y)];
+  return { min: [Math.min(...xs), Math.min(...ys), min[2]], max: [Math.max(...xs), Math.max(...ys), max[2]] };
 }
 
 function keyOf(setName: string, prop: SetProp): string {

@@ -3109,6 +3109,17 @@ L’auteur demande des sapins à la place des feuillus au plan 1, des ombres de 
 - **Panneau « Heure et météo ».** Heure, météo et saison quittent l’inspecteur. Deux météos s’ajoutent : tempête de pluie et tempête de neige.
 - **Deux défauts corrigés.** La pluie et la neige ne tombaient que dans la vallée, donc jamais aux plans 1 à 6. Le temps glissait en 7 s après une coupe et la brume avait un changement de retard ; tout est posé dès la première image.
 
+## 2026-12-31 — Les décors de l’intro suivent les croquis
+
+L’auteur demande des environnements aussi proches que possible du storyboard. Les dix plans sont repris, décor et cadre ensemble.
+
+- **Montagne.** Une vraie vallée en V, des contreforts de roche, des cimes au fond, une seule fumée. La hutte est fermée, des fourrures sont au sol, la braise éclaire Awa. Le torrent descend par chutes et le sentier le longe.
+- **Forêt et chemin.** Un soleil couchant derrière le rocher, un grand arbre au premier plan. Une piste de terre sèche entre deux bandes d’herbe jaune.
+- **Combe.** La vallée ne finit plus dans le vide : des bois et une colline l’entourent dans le studio seulement. Tor s’accroupit sur une grève de galets. La hache couchée rejoint les objets du plan 9.
+- **Acteurs.** Awa et Tor sont assis ou accroupis là où le croquis le montre, avec les gestes déjà là. Les gestes propres à l’intro restent à faire.
+
+Reste à trancher : au plan 10, Awa et Tor portent les tuniques qui sont aussi posées au sol. [Inventaire](gdd/assets-intro.md#à-trancher).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

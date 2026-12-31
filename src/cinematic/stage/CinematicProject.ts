@@ -1,6 +1,9 @@
 import { Debug, TransformComponent, type Engine, type ProjectLoadParams, type RenderGraph } from '@naanouff/w3dts-core';
 import { GizmoOverlayPass } from '@naanouff/w3dts-editor';
-import { vec4 } from 'gl-matrix';
+import { quat, vec3, vec4 } from 'gl-matrix';
+import { setBareSoil, setGrassFreeSpots, takeDirtyGrassChunks } from '../../mocup/blockout/groundWear';
+import { uploadValleyPathMask } from '../../mocup/blockout/groundWearGpu';
+import { prepareParticleEmitters } from '../../mocup/blockout/particleEmitters';
 import { VALLEY_WORLD_SIZE } from '../../mocup/blockout/valleyGraph';
 import { sampleValleyHeight } from '../../mocup/blockout/valleyHeight';
 import { applyValleyWeather, settleValleyWeather, syncOptionalPasses } from '../../mocup/scene/valleyEnvironment';
@@ -14,14 +17,14 @@ import { lookOf, NEUTRAL_LOOK } from '../look';
 import { movedBy, type PropPatch } from '../compose';
 import { boxEdges, hitBox, pickBox } from '../pickBox';
 import { ACTOR_IDS, type ActorId, type Sequence, type SetProp, type Shot, type Vec3 } from '../sequence';
-import { cinematicSet, setGroundAt, type CinematicSet } from '../sets';
+import { cinematicSet, setGroundAt, setProps, type CinematicSet } from '../sets';
 import { loadStageCharacters } from '../../avatar/stage/stageCharacters';
 import { ACTOR_BODIES, createCastActor, driveStageActor, type StageActor } from './actors';
 import { wearCostume } from './costumes';
-import { buildIslands } from './islandScene';
 import { MoveGizmo, type GizmoListener } from './moveGizmo';
 import { addPicturePasses, applyPicture, type Picture } from './picture';
 import { PropStage } from './propStage';
+import { SceneryStage } from './sceneryStage';
 import { applyShotCamera, drawShotGuides, freeStudioCamera, readFreeCamera } from './shotCamera';
 
 export type CameraMode = 'shot' | 'free';
@@ -61,6 +64,7 @@ function reachOf(set: CinematicSet): number {
 export class CinematicProject extends ValleyProject {
   private stageEngine: Engine | null = null;
   private props: PropStage | null = null;
+  private scenery: SceneryStage | null = null;
   private gizmo: MoveGizmo | null = null;
   private readonly actors = new Map<ActorId, StageActor>();
   private readonly baseColony = openColony(1);
@@ -80,9 +84,13 @@ export class CinematicProject extends ValleyProject {
       resourceManager: params.resourceManager,
       device: this.stageEngine.webGPUContext.device,
     };
-    buildIslands(context);
-    this.props = new PropStage(context, (setName, x, z) => this.groundOf(setName)(x, z));
-    await this.props.sync({}, '', new Set());
+    const ground = (setName: string, x: number, z: number): number => this.groundOf(setName)(x, z);
+    const scenery = new SceneryStage(context, ground);
+    await scenery.build();
+    await prepareParticleEmitters(params);
+    this.scenery = scenery;
+    this.props = new PropStage(context, ground);
+    await this.props.sync({}, { set: '', id: '' }, new Set());
     this.gizmo = new MoveGizmo(this.stageEngine, this.stageEngine.webGPUContext.canvas as HTMLCanvasElement);
     const spawn = await loadStageCharacters(scene, context.resourceManager, context.device, Object.values(ACTOR_BODIES));
     for (const id of ACTOR_IDS) {
@@ -136,7 +144,10 @@ export class CinematicProject extends ValleyProject {
     if (!this.stageEngine || !this.scene) return;
     this.applyAmbiance(frame.shot);
     if (options.mode === 'shot' && frame.camera) applyShotCamera(this.stageEngine, frame.camera);
-    void this.props?.sync(options.sets, frame.shot.id, options.hidden);
+    void this.props?.sync(options.sets, frame.shot, options.hidden);
+    this.scenery?.show(frame.shot.set);
+    const placed = setProps(options.sets, frame.shot.set);
+    this.scenery?.glow(frame.shot.set, this.props?.boxes(frame.shot.set) ?? [], (id) => placed.find((prop) => prop.id === id)?.model);
     if (options.outlined) this.outline(frame.shot.set, options.outlined, OUTLINE_COLOR);
     if (options.hovered && options.hovered !== options.outlined) this.outline(frame.shot.set, options.hovered, HOVER_COLOR);
     const handled = options.outlined && options.gizmo ? this.props?.entityOf(frame.shot.set, options.outlined) : null;
@@ -297,8 +308,8 @@ export class CinematicProject extends ValleyProject {
   }
 
   /** Le ciel, la météo et la saison ne changent qu’à l’entrée d’un plan qui en demande d’autres. */
-  private applyAmbiance({ ambiance, set: setName }: Shot): void {
-    const key = `${ambiance.hour}|${ambiance.weather}|${ambiance.season}|${setName}`;
+  private applyAmbiance({ id, ambiance, set: setName }: Shot): void {
+    const key = `${ambiance.hour}|${ambiance.weather}|${ambiance.season}|${setName}|${id}`;
     if (key === this.ambianceKey) return;
     this.ambianceKey = key;
     this.followColony(ambianceColony(this.baseColony, ambiance));
@@ -314,5 +325,28 @@ export class CinematicProject extends ValleyProject {
     const { x, z } = set?.origin ?? { x: 0, z: 0 };
     this.env.weatherPrecip?.moveTo({ x, y: set?.sheltered ? OUT_OF_SIGHT : this.groundOf(setName)(x, z), z });
     this.env.weatherPrecip?.setPaused(false);
+    if (set?.sun) this.aimSun(set.sun);
+    this.clearGrass(set?.clearings?.filter((spot) => spot.shot === id) ?? []);
+  }
+
+  /** En pause, le jeu ne repeint plus son sol et ne replante plus son herbe : le studio le fait à l’entrée du plan. */
+  private clearGrass(clearings: NonNullable<CinematicSet['clearings']>): void {
+    setGrassFreeSpots(clearings);
+    setBareSoil(clearings.filter((spot) => spot.bare));
+    if (this.env.resourceManager && this.stageEngine) uploadValleyPathMask(this.env.resourceManager, this.stageEngine.webGPUContext.device);
+    const chunks = takeDirtyGrassChunks();
+    if (chunks.length === 0) return;
+    this.grassLod?.syncWear(chunks);
+    this.scene?.meadowScatter?.syncWear();
+  }
+
+  private aimSun({ pitchDeg, yawDeg, color, intensity }: NonNullable<CinematicSet['sun']>): void {
+    const sun = this.env.sunEntity === null ? null : this.scene?.world.getComponent(this.env.sunEntity, TransformComponent);
+    if (!sun || !this.env.sunLight || !this.stageEngine) return;
+    vec3.set(this.env.sunLight.color, ...color);
+    this.env.sunLight.intensity = intensity;
+    quat.fromEuler(sun.rotation, pitchDeg, yawDeg, 0);
+    sun.updateLocalTransform();
+    this.refreshFrameLightFromScene(this.stageEngine);
   }
 }
