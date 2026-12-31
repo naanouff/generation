@@ -63,7 +63,7 @@ describe('colour of the tison', () => {
   });
 
   it('tells the shader which embers are there', () => {
-    expect(emberParams([{ at: [1, 2, 3], width: 0.4 }], look, 5)).toEqual([1, 2, 3, 0.4, 0, 0, 0, 0, 1.2, 5, 0, 0]);
+    expect(emberParams([{ at: [1, 2, 3], width: 0.4 }], look, 5, 1)).toEqual([1, 2, 3, 0.4, 0, 0, 0, 0, 1.2, 5, 1, 0]);
   });
 });
 

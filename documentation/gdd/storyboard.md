@@ -171,12 +171,12 @@ Lumière grise d’hiver. Le camp est vide. Une flèche montre qu’Awa avance v
 ![intro-04](storyboard/intro-04.jpg)
 
 - **Cadrage :** plan d’ensemble, légère plongée, focale large.
-- **Caméra :** travelling latéral qui suit leur descente, puis s’arrête et les laisse sortir du cadre en bas à gauche.
+- **Caméra :** travelling latéral qui suit leur descente, puis s’approche d’Awa et finit en plan moyen sur le panier.
 - **Déplacements :** ils entrent en haut à droite et descendent en diagonale vers le bas à gauche. Tor ouvre le chemin, Awa suit.
-- **Jeu :** Tor teste chaque pierre avant d’y mettre le pied. À un passage glissant, il tend la main à Awa. Elle ne lâche pas le panier pour la prendre et passe seule.
+- **Jeu :** Tor teste chaque pierre avant d’y mettre le pied. À un passage glissant, il tend la main à Awa. Elle ne lâche pas le panier pour la prendre et passe seule. Pendant la descente, le tison perd sa lumière. Awa s’arrête et le regarde, inquiète ; Tor se retourne.
 - **Son et parole :** le torrent, très fort.
 - **Transition :** coupe.
-- **Intention :** le panier passe avant tout, même avant la sécurité d’Awa.
+- **Intention :** le panier passe avant tout, même avant la sécurité d’Awa. Et le tison s’éteint : c’est la raison de la halte du plan 5.
 
 Avec les personnages.
 

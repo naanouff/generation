@@ -1,9 +1,10 @@
 import type { Engine, FullscreenPassConfig, GraphPassConfig, RenderGraph } from '@naanouff/w3dts-core';
+import { fireSpan } from '../fireTrack';
 import { NEUTRAL_LOOK, toneShift, type Look } from '../look';
 import type { EmberSpot } from './sceneryStage';
 
 /** L’image à rendre. En vue libre, seules la lumière et les couleurs s’appliquent : le reste gênerait le travail. */
-export type Picture = { look: Look; mode: 'shot' | 'free'; focus: number; /** Secondes : le grain bouge avec le plan. */ time: number; /** Rayon de la couleur retrouvée, en mètres. */ front: number };
+export type Picture = { look: Look; mode: 'shot' | 'free'; focus: number; /** Secondes : le grain bouge avec le plan. */ time: number; /** Rayon de la couleur retrouvée, en mètres. */ front: number; /** La force du tison, de 0 à 1. */ fire: number };
 
 /** Deux braises au plus dans un décor : le foyer et le panier. */
 export const EMBERS = 2;
@@ -45,7 +46,7 @@ export function addPicturePasses(graph: RenderGraph): void {
     inputs: ['smoothLdr', 'sceneDepth', 'glowColor'],
     outputs: ['FINAL_OUTPUT'],
     shaderPath: '/shaders/post-processing/cinematic_grade.frag.wgsl',
-    uniforms: { grade: { type: 'struct', value: gradeParams(NEUTRAL_LOOK, 'free', 0) }, embers: { type: 'struct', value: emberParams([], NEUTRAL_LOOK, 0) } },
+    uniforms: { grade: { type: 'struct', value: gradeParams(NEUTRAL_LOOK, 'free', 0) }, embers: { type: 'struct', value: emberParams([], NEUTRAL_LOOK, 0, 1) } },
   });
 }
 
@@ -53,10 +54,15 @@ export function addPicturePasses(graph: RenderGraph): void {
 export function applyPicture(engine: Engine, { look, mode, focus, time }: Picture): void {
   engine.setPassUniform('05_ToneMapping', 'exposure', 2 ** look.exposure);
   engine.setPassUniform(GRADE, 'grade', gradeParams(look, mode, time));
-  const blurred = mode === 'shot' && look.blur > 0;
+  applyBlur(engine, { focus, blur: mode === 'shot' ? look.blur : 0 });
+}
+
+/** Le flou de l’objectif, de 0 à 1 : net à `focus` mètres. À appeler après que la vallée a réglé le sien. */
+export function applyBlur(engine: Engine, { focus, blur }: { focus: number; blur: number }): void {
+  const blurred = blur > 0;
   if (blurred) {
-    const sharp = SHARP_SHARE.small + (SHARP_SHARE.wide - SHARP_SHARE.small) * look.blur;
-    const lens = [focus, sharp, WIDEST_BLUR * look.blur, 0];
+    const sharp = SHARP_SHARE.small + (SHARP_SHARE.wide - SHARP_SHARE.small) * blur;
+    const lens = [focus, sharp, WIDEST_BLUR * blur, 0];
     engine.setPassUniform('04g_DepthBlur', 'lens', lens);
     engine.setPassUniform('04h_DepthBlurApply', 'lens', lens);
   }
@@ -65,17 +71,18 @@ export function applyPicture(engine: Engine, { look, mode, focus, time }: Pictur
 }
 
 /** Dit à l’étalonnage où sont les braises. À appeler une fois les corps en place : l’une est portée. */
-export function applyEmbers(engine: Engine, spots: readonly EmberSpot[], { look, front }: Picture): void {
-  engine.setPassUniform(GRADE, 'embers', emberParams(spots, look, front));
+export function applyEmbers(engine: Engine, spots: readonly EmberSpot[], { look, front, fire }: Picture): void {
+  engine.setPassUniform(GRADE, 'embers', emberParams(spots, look, front, fire));
 }
 
 /** Dans l’ordre d’`EmberParams` : une place par braise, avec la portée de sa lueur dans l’air. Zéro : pas de braise. */
-export function emberParams(spots: readonly EmberSpot[], look: Look, front: number): number[] {
+export function emberParams(spots: readonly EmberSpot[], look: Look, front: number, fire: number): number[] {
+  const span = fireSpan(fire);
   const places = Array.from({ length: EMBERS }, (_, index) => {
     const spot = spots[index];
-    return spot ? [...spot.at, spot.width * AIR_GLOW] : [0, 0, 0, 0];
+    return spot ? [...spot.at, spot.width * AIR_GLOW * span] : [0, 0, 0, 0];
   });
-  return [...places.flat(), look.ember, front, 0, 0];
+  return [...places.flat(), look.ember * span, front, fire, 0];
 }
 
 /** Quatre `vec4`, dans l’ordre de `GradeParams`. */

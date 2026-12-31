@@ -5,7 +5,9 @@ import {
   removeActorKey,
   removeCameraKey,
   removeFaceKey,
+  removeFireKey,
   setFace,
+  setFire,
   setFocus,
   setShotLook,
   shareLook,
@@ -25,7 +27,7 @@ import type { Guide } from './guides';
 import { importModel as sendModel, loadCatalog, saveSequence } from './sequenceClient';
 
 export type FaceTrack = `${ActorId}-face`;
-export type Track = 'camera' | ActorId | FaceTrack;
+export type Track = 'camera' | 'fire' | ActorId | FaceTrack;
 
 /** L’acteur dont cette piste porte le visage, s’il y en a un. */
 export function faceOf(track: Track): ActorId | null {
@@ -35,6 +37,7 @@ export function faceOf(track: Track): ActorId | null {
 export function keysOf(shot: Shot, track: Track): readonly { t: number }[] {
   const face = faceOf(track);
   if (face) return shot.faces[face];
+  if (track === 'fire') return shot.fire;
   return track === 'camera' ? shot.camera : shot.actors[track as ActorId];
 }
 
@@ -263,6 +266,22 @@ export function useStudioState(project: CinematicProject | null) {
     },
     [shotIndex, local, edit]
   );
+  /** La force du tison, de même. */
+  const previewFire = useCallback(
+    (strength: number) => {
+      setPlaying(false);
+      if (sequence) setDraft(setFire(sequence, shotIndex, local, strength));
+    },
+    [sequence, shotIndex, local]
+  );
+  const commitFire = useCallback(
+    (strength: number) => {
+      setPlaying(false);
+      edit((current) => setFire(current, shotIndex, local, strength));
+      setDraft(null);
+    },
+    [shotIndex, local, edit]
+  );
   const shareShotLook = useCallback(() => {
     if (!frame) return;
     edit((current) => shareLook(current, frame.shot.look ?? {}));
@@ -319,6 +338,7 @@ export function useStudioState(project: CinematicProject | null) {
     const face = faceOf(track);
     edit((current) => {
       if (face) return removeFaceKey(current, shotIndex, face, index);
+      if (track === 'fire') return removeFireKey(current, shotIndex, index);
       return track === 'camera' ? removeCameraKey(current, shotIndex, index) : removeActorKey(current, shotIndex, track as ActorId, index);
     });
     setSelection(null);
@@ -382,6 +402,8 @@ export function useStudioState(project: CinematicProject | null) {
     setPlayingHeads,
     previewFace,
     commitFace,
+    previewFire,
+    commitFire,
     previewLook,
     commitLook,
     shareShotLook,

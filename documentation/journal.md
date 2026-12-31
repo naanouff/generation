@@ -3164,6 +3164,27 @@ L’auteur relit les quatre premiers plans. Il manque des peaux et du grain au p
 
 Restent au plan 2, sur le croquis : le panier tenu contre soi et le bâton dans le foyer. Ils attendent le geste à deux mains, `GES-01`.
 
+## 2026-12-31 — Plan 4 : le tison faiblit
+
+L’auteur veut voir au plan 4 que le tison perd en intensité : c’est ce qui explique la halte du plan 5.
+
+- **Le tison a une force dans le temps.** Une piste « Tison » dans la timeline, un curseur au directeur photo. La lumière, la lueur et la couleur autour de lui baissent ensemble.
+- **Plan 4.** Il brûle bien au départ, puis faiblit pendant la descente. De loin, le panier est trop petit pour que cela se lise. Awa s’arrête donc, la caméra s’approche, Tor se retourne. Le croquis les faisait sortir du cadre.
+- **Plan 5.** Il commence aussi faible que le plan 4 finit. Deux souffles le font rougir sans résultat, le troisième le ranime.
+
+## 2026-12-31 — Plan 2 : la hutte est habitée
+
+L’auteur veut couvrir le sol de peaux et donner de la vie au fond : jarres, os, bois de chauffage près du feu.
+
+- **Déjà posés, avec les modèles du jeu :** trois jarres, un tas d’os, trois fagots près du foyer, une hotte, une pile de peaux.
+- **Sol.** Huit peaux faites par script au lieu de trois. La terre battue ne reste nue qu’autour du feu.
+- **À générer :** trois peaux de sol, aurochs, cerf et mouton. [Prompts et triangles](gdd/prompts-intro.md#peaux-du-sol-de-la-hutte).
+
+## 2026-12-31 — Le feu brûle, le tison scintille
+
+- **Foyer du plan 2 :** des flammes basses, un filet de fumée et quelques étincelles.
+- **Tison :** sa lumière varie sans rythme régulier sur tous les plans. Plus il est faible, plus il vacille. La baisse du plan 4 et la reprise du plan 5 restent.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

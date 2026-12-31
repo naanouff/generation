@@ -54,6 +54,9 @@ export type FaceKey = {
   fade: number;
 };
 
+/** La force du tison, de 0 à 1. Elle passe en douceur d’une clé à la suivante. */
+export type FireKey = { t: number; strength: number };
+
 export type Ambiance = { hour: number; weather: WeatherMode; season: Season };
 
 /** Les temps des clés sont relatifs au plan : rien ne s’interpole d’un plan au suivant. */
@@ -70,6 +73,8 @@ export type Shot = {
   actors: Record<ActorId, ActorKey[]>;
   /** Le jeu des visages. Sans clé, un visage est neutre et regarde devant lui. */
   faces: Record<ActorId, FaceKey[]>;
+  /** La vie du tison. Sans clé, il brûle bien pendant tout le plan. */
+  fire: FireKey[];
 };
 
 /** Un modèle posé dans un décor. `x` et `z` partent de l’origine du décor. */
@@ -120,8 +125,9 @@ export function serializeSequence(sequence: Sequence): string {
   return `${JSON.stringify(Object.keys(sets).length > 0 ? { ...rest, sets } : rest, null, 2)}\n`;
 }
 
-/** Un plan dont personne ne joue du visage n’en dit rien dans le fichier. */
-function compactShot({ faces, ...shot }: Shot): object {
+/** Un plan sans jeu de visage, ou au tison égal, n’en dit rien dans le fichier. */
+function compactShot({ faces, fire, ...rest }: Shot): object {
+  const shot = fire.length > 0 ? { ...rest, fire } : rest;
   const played = Object.entries(faces).filter(([, keys]) => keys.length > 0);
   return played.length > 0 ? { ...shot, faces: Object.fromEntries(played) } : shot;
 }
@@ -202,6 +208,7 @@ function readShot(value: unknown, where: string): Shot {
       ActorKey[]
     >,
     faces: Object.fromEntries(ACTOR_IDS.map((id) => [id, keysOf(faces[id], readFaceKey, `visage ${id}`)])) as Record<ActorId, FaceKey[]>,
+    fire: keysOf(raw.fire, readFireKey, 'tison'),
   };
 }
 
@@ -250,10 +257,20 @@ function readActorKey(value: unknown, where: string): ActorKey {
   };
 }
 
+function readFireKey(value: unknown, where: string): FireKey {
+  const raw = record(value, where);
+  return { t: number(raw.t, `${where}, temps`), strength: readStrength(raw.strength, where) };
+}
+
+function readStrength(value: unknown, where: string): number {
+  const strength = number(value, `${where}, force`);
+  if (strength < 0 || strength > 1) throw new Invalid(`${where} : la force va de 0 à 1`);
+  return strength;
+}
+
 function readFaceKey(value: unknown, where: string): FaceKey {
   const raw = record(value, where);
-  const strength = number(raw.strength, `${where}, force`);
-  if (strength < 0 || strength > 1) throw new Invalid(`${where} : la force va de 0 à 1`);
+  const strength = readStrength(raw.strength, where);
   const fade = number(raw.fade, `${where}, passage`);
   if (fade < 0) throw new Invalid(`${where} : le passage ne peut pas être négatif`);
   const gaze = oneOf(raw.gaze, GAZES, `${where}, regard`);

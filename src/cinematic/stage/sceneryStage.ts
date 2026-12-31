@@ -10,7 +10,7 @@ import {
 } from '@naanouff/w3dts-core';
 import type { ParticleEmitterComponent, ParticleGraph } from '@naanouff/w3dts-particles';
 import { vec3 } from 'gl-matrix';
-import { CAMP_FIRE_SMOKE_COUNT, campFireGraphs, createCampFireParticleMaterialOptions, particleLookGraph, type ParticleLook } from '../../mocup/blockout/campFire';
+import { CAMP_FIRE_SMOKE_COUNT, CAMP_FIRE_SPARK_COUNT, campFireGraphs, createCampFireParticleMaterialOptions, particleLookGraph, type ParticleLook } from '../../mocup/blockout/campFire';
 import { createGrassTuftMesh } from '../../mocup/blockout/grassMesh';
 import { createMatteMaterialOptions, matteMaterial, tuftMaterial } from '../../mocup/blockout/materials';
 import { MEADOW_SCATTER_STRIDE, packMeadowScatterInstances, type PackedInstancePose } from '../../mocup/blockout/meadowScatter';
@@ -28,6 +28,7 @@ import { linear, MODELS, SWAYING, type Placed, type Rgb } from '../sets/kit';
 import { islandGroundMesh, streamMesh, VERTEX_STRIDE } from './islandMesh';
 import { lookGraph } from './lookGraph';
 import { peltMesh } from './peltMesh';
+import { fireSpan } from '../fireTrack';
 import { EMBERS } from './picture';
 import { printMesh } from './printMesh';
 import type { StageContext } from './propStage';
@@ -47,6 +48,8 @@ const TUFT_SPREAD = 3;
 /** De combien l’air éclaircit l’arbre le plus lointain. */
 const PALEST = 5;
 const TRAIL_COLOR: Rgb = [0.86, 0.82, 0.74];
+/** De combien une peau se pose plus haut que la précédente : leurs poils ne se mêlent pas. */
+const PELT_STEP = 0.014;
 const SPRAY_COUNT = 160;
 /** La fumée d’une hutte dans la tempête : elle file avec la neige, sans monter. */
 const BLOWN_SMOKE = particleFlowGraph('blown-smoke', 'smoke', [
@@ -55,6 +58,28 @@ const BLOWN_SMOKE = particleFlowGraph('blown-smoke', 'smoke', [
   particleNode('wind', 'ForceConstant', { ax: 4.2, ay: -0.25, az: 0.5 }),
   particleNode('kill', 'KillByAge', { maxAge: 2.4 }),
   particleNode('life', FIRE_LIFE_NODE, { startSize: 0.35, endSize: 2 }),
+  particleNode('billboard', 'BillboardOutput'),
+  particleNode('out', 'ParticleOutput'),
+]);
+/** La fumée d’un petit feu : un filet qui monte droit et s’élargit. */
+const HEARTH_SMOKE = particleFlowGraph('hearth-smoke', 'smoke', [
+  particleNode('emit', 'EmitPoint', { rate: 9, speed: 0.42, life: 4, spread: 0.05, lateral: 0.12 }),
+  particleNode('integrate', 'IntegrateEuler'),
+  particleNode('turbulence', 'ForceTurbulence', { strength: 0.08, frequency: 0.5 }),
+  particleNode('drift', 'ForceConstant', { ax: -0.02, ay: 0.03, az: -0.03 }),
+  particleNode('kill', 'KillByAge', { maxAge: 4 }),
+  particleNode('life', FIRE_LIFE_NODE, { startSize: 0.12, endSize: 0.75 }),
+  particleNode('billboard', 'BillboardOutput'),
+  particleNode('out', 'ParticleOutput'),
+]);
+/** Quelques étincelles, fines et rares. */
+const HEARTH_SPARKS = particleFlowGraph('hearth-sparks', 'sparks', [
+  particleNode('emit', 'EmitPoint', { rate: 6, speed: 0.45, life: 1.5, spread: 0.1, lateral: 0.35 }),
+  particleNode('integrate', 'IntegrateEuler'),
+  particleNode('turbulence', 'ForceTurbulence', { strength: 0.5, frequency: 1.3 }),
+  particleNode('rise', 'ForceConstant', { ax: 0, ay: 0.2, az: 0 }),
+  particleNode('kill', 'KillByAge', { maxAge: 1.5 }),
+  particleNode('life', FIRE_LIFE_NODE, { startSize: 0.022, endSize: 0.008 }),
   particleNode('billboard', 'BillboardOutput'),
   particleNode('out', 'ParticleOutput'),
 ]);
@@ -82,11 +107,11 @@ export class SceneryStage {
   ) {}
 
   /** Tout se pose au chargement : changer de plan ne fige pas l’image. */
-  public async build(): Promise<void> {
+  public async build(sets: readonly CinematicSet[] = Object.values(CINEMATIC_SETS)): Promise<void> {
     this.quad = PrimitiveFactory.createQuad();
     this.context.resourceManager.uploadMesh(this.quad);
     const graph = await loadPbrGraph();
-    for (const set of Object.values(CINEMATIC_SETS)) await this.dress(set, graph);
+    for (const set of sets) await this.dress(set, graph);
     this.embers = Array.from({ length: EMBERS }, (_, index) => this.ember(index));
   }
 
@@ -104,18 +129,19 @@ export class SceneryStage {
       .map(([, { position: [x, y, z], min, max, scale }]) => ({ at: [x, y + max[1] * scale, z], width: (max[0] - min[0]) * scale }));
   }
 
-  /** Une lueur sur chaque braise. */
-  public glow(spots: readonly EmberSpot[]): void {
+  /** Une lueur sur chaque braise, plus ou moins vive selon `fire`, de 0 à 1. */
+  public glow(spots: readonly EmberSpot[], fire: number): void {
+    const span = fireSpan(fire);
     this.embers.forEach(({ light, lamp, heart, halo }, index) => {
       const spot = spots[index];
-      light.intensity = spot ? EMBER_LIGHT : 0;
-      for (const node of [heart, halo]) applyMeshVisibility(this.context.world, node, spot !== undefined, false);
+      light.intensity = spot ? EMBER_LIGHT * fire : 0;
+      for (const node of [heart, halo]) applyMeshVisibility(this.context.world, node, spot !== undefined && fire > 0, false);
       if (!spot) return;
       const { at: [x, top, z], width } = spot;
       vec3.set(lamp.position, x, top + 0.25, z);
       lamp.updateLocalTransform();
-      applyPose(this.context.world, heart, { x, y: top - width * 0.12, z, pitch: -Math.PI / 2, scale: [width * 0.95, width * 0.95, 1] });
-      applyPose(this.context.world, halo, { x, y: top, z, scale: [width * 1.3, width * 1.3, 1] });
+      applyPose(this.context.world, heart, { x, y: top - width * 0.12, z, pitch: -Math.PI / 2, scale: [width * 0.95 * span, width * 0.95 * span, 1] });
+      applyPose(this.context.world, halo, { x, y: top, z, scale: [width * 1.3 * span, width * 1.3 * span, 1] });
     });
   }
 
@@ -136,7 +162,7 @@ export class SceneryStage {
     if (scenery?.stream) solid('stream', streamMesh(name, scenery.stream, origin), this.lookedMaterial('SetStream', torrentGraph(graph), 0.35));
     if (scenery?.trail) solid('trail', streamMesh(`${name}-trail`, scenery.trail, origin, linear(TRAIL_COLOR)), matteMaterial(resourceManager, 'SetTrail', [1, 1, 1]));
     scenery?.pelts?.forEach((pelt, index) => {
-      const mesh = peltMesh(`${name}-pelt-${index}`, { ...pelt, x: origin.x + pelt.x, z: origin.z + pelt.z }, (x, z) => this.ground(name, x, z));
+      const mesh = peltMesh(`${name}-pelt-${index}`, { ...pelt, x: origin.x + pelt.x, z: origin.z + pelt.z }, (x, z) => this.ground(name, x, z) + index * PELT_STEP);
       solid(`pelt-${index}`, mesh, matteMaterial(resourceManager, 'SetPelt', [1, 1, 1], undefined, { doubleSided: true }));
     });
     if (scenery?.prints) {
@@ -161,6 +187,16 @@ export class SceneryStage {
     for (const { x, z, lift, blown } of scenery?.smokes ?? []) {
       const [wx, wz] = [origin.x + x, origin.z + z];
       this.puffs(set, 'camp_smoke_look', blown ? BLOWN_SMOKE : campFireGraphs().smoke, CAMP_FIRE_SMOKE_COUNT, { x: wx, y: this.heightAt(set, wx, wz) + lift, z: wz });
+    }
+    for (const { x, z, size } of scenery?.fires ?? []) {
+      const at = { x: origin.x + x, y: this.heightAt(set, origin.x + x, origin.z + z), z: origin.z + z };
+      const flame = spawnMesh(scene, world, resourceManager, `set-${name}-flame`, this.quad, this.lookMaterial('camp_flame_look'), {
+        ...at, y: at.y + size * 0.56, scale: [size, size, 1],
+      });
+      applyMeshVisibility(world, flame, false);
+      this.dressings.push({ set, show: (visible) => applyMeshVisibility(world, flame, visible, false) });
+      this.puffs(set, 'camp_smoke_look', HEARTH_SMOKE, CAMP_FIRE_SMOKE_COUNT, { ...at, y: at.y + size * 0.9 });
+      this.puffs(set, 'camp_spark_look', HEARTH_SPARKS, CAMP_FIRE_SPARK_COUNT, { ...at, y: at.y + size * 0.5 });
     }
     for (const { x, y, z } of scenery?.sprays ?? []) this.puffs(set, 'spray_look', SPRAY, SPRAY_COUNT, { x: origin.x + x, y, z: origin.z + z });
   }
@@ -201,7 +237,7 @@ export class SceneryStage {
     this.dressings.push({ set, show: (visible) => (crowd.instanceCount = visible ? poses.length : 0) });
   }
 
-  private puffs(set: CinematicSet, look: 'camp_smoke_look' | 'spray_look', graph: ParticleGraph, maxParticles: number, at: { x: number; y: number; z: number }): void {
+  private puffs(set: CinematicSet, look: 'camp_smoke_look' | 'camp_spark_look' | 'spray_look', graph: ParticleGraph, maxParticles: number, at: { x: number; y: number; z: number }): void {
     const { scene, world } = this.context;
     const { emitter }: { emitter: ParticleEmitterComponent } = spawnParticleEmitter(
       scene, world, `set-${set.name}-${look}`, this.quad, this.lookMaterial(look), graph, { ...at, maxParticles }

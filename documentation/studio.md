@@ -55,6 +55,8 @@ Le panneau est un onglet à côté de l’inspecteur. Il règle l’image du pla
 - **Profondeur** : l’ouverture dose le flou. Le point net vient des clés de caméra, ou suit Awa ou Tor. « Viser dans la vue » le règle d’un clic. Sur une clé, il ne change qu’elle ; entre deux clés, il change tout le plan.
 - **Lumière et couleur** : exposition, contraste, température, teinte, saturation, couleur des ombres et des lumières. Sept ambiances servent de point de départ. Elles ne touchent ni à la profondeur, ni au format.
 - **Tison** : la portée, en mètres, de sa lumière orange. Avec une saturation à -1, c’est la seule couleur de l’image : l’ambiance « Tison » règle les deux. La propagation, en secondes, rend la couleur à tout le plan : elle part de la braise et arrive au ciel à la fin du plan.
+- **Scintillement** : le tison scintille tout seul, sur tous les plans. L’éclat dépend de l’instant du plan : on le retrouve à chaque lecture. En pause, il se fige.
+- **Force du tison** : elle se règle à la tête de lecture, comme un visage. Changer la force pose une clé sur la piste « Tison » de la timeline. À 1, il brûle bien ; près de 0, il reste un point rouge qui n’éclaire plus rien ; à 0, il est mort. Sans clé, il brûle bien pendant tout le plan.
 - **Effets** : halo, vignettage, grain, aberration.
 
 « Brut » compare avec l’image sans réglages. « À tous les plans » donne l’image du plan à toute la séquence. Un geste sur un curseur s’annule en une fois.
@@ -121,6 +123,7 @@ Un fichier JSON par séquence, dans `cinematics/<id>.sequence.json`. Il porte un
 
 - `format` : `fullscreen` pour l’intro, `pip` pour les scènes en petite fenêtre.
 - `shots[]` : l’identifiant du plan (`intro-01`…), sa durée, son décor, son ambiance (heure, météo, saison), son croquis et sa note.
+- `fire[]`, dans un plan, facultatif : la force du tison dans le temps, de 0 à 1.
 - `shots[].camera` : les clés de caméra du plan, avec le temps, l’œil, la cible, la focale, la mise au point et l’interpolation.
 - `shots[].look` : l’image du plan. Seuls les réglages qui changent quelque chose y sont ; un plan neutre n’en a pas.
 - `shots[].actors.awa` et `shots[].actors.tor` : les clés d’acteur du plan, avec le temps, la position au sol, l’orientation, le clip joué, l’objet porté (rien, panier ou hache) et l’interpolation.

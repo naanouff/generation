@@ -1,7 +1,7 @@
 import { evaluateActor } from './evaluate';
 import { faceKeyAt } from './faceTrack';
 import { trimLook, type Look } from './look';
-import { sortByTime, type ActorId, type ActorKey, type Ambiance, type CameraKey, type FaceKey, type Sequence, type Shot } from './sequence';
+import { sortByTime, type ActorId, type ActorKey, type Ambiance, type CameraKey, type FaceKey, type FireKey, type Sequence, type Shot } from './sequence';
 
 /** Deux clés plus proches que ça sont la même clé. */
 const SAME_TIME = 1e-3;
@@ -77,6 +77,19 @@ export function removeFaceKey(sequence: Sequence, shotIndex: number, actor: Acto
   return editFace(sequence, shotIndex, actor, (keys) => keys.filter((_, index) => index !== keyIndex));
 }
 
+/** Règle la force du tison à la tête de lecture : la clé qui s’y trouve change, sinon une clé s’y pose. */
+export function setFire(sequence: Sequence, shotIndex: number, local: number, strength: number): Sequence {
+  return editShot(sequence, shotIndex, (shot) => ({ ...shot, fire: upsert(shot.fire, { t: local, strength }, shot.duration) }));
+}
+
+export function updateFireKey(sequence: Sequence, shotIndex: number, keyIndex: number, patch: Partial<FireKey>): Sequence {
+  return editShot(sequence, shotIndex, (shot) => ({ ...shot, fire: update(shot.fire, keyIndex, patch, shot.duration) }));
+}
+
+export function removeFireKey(sequence: Sequence, shotIndex: number, keyIndex: number): Sequence {
+  return editShot(sequence, shotIndex, (shot) => ({ ...shot, fire: shot.fire.filter((_, index) => index !== keyIndex) }));
+}
+
 export function updateShot(sequence: Sequence, shotIndex: number, patch: Partial<Omit<Shot, 'duration'>>): Sequence {
   return editShot(sequence, shotIndex, (shot) => ({ ...shot, ...patch }));
 }
@@ -116,6 +129,7 @@ export function setShotDuration(sequence: Sequence, shotIndex: number, duration:
     camera: shot.camera.map((key) => ({ ...key, t: clamp(key.t, length) })),
     actors: shorten(shot.actors, length),
     faces: shorten(shot.faces, length),
+    fire: shot.fire.map((key) => ({ ...key, t: clamp(key.t, length) })),
   }));
 }
 

@@ -1,6 +1,6 @@
 # Prompts de l’intro à coller
 
-**Statut :** onze images retenues, les neuf modèles reçus et posés dans l’intro ; têtes d’Awa et de Tor commandées à part  
+**Statut :** onze images retenues, les neuf modèles reçus et posés dans l’intro ; **trois peaux de sol à faire**, [prompts](#peaux-du-sol-de-la-hutte) ; têtes d’Awa et de Tor commandées à part  
 **Date :** 31 déc. 2026  
 **Inventaire :** [assets-intro.md](assets-intro.md)  
 **Passage en 3D :** [modeles-3d-neolithique.md](modeles-3d-neolithique.md#réglages)
@@ -28,6 +28,9 @@ Une cinématique montre les objets de près : les limites montent donc par rappo
 | 7 | `INT-07` | Intérieur de hutte | [`ref-interieur-hutte`](references-assets/ref-interieur-hutte.jpg) | [`r8-h6`](../mocup/models/r8-h6-interieur-hutte.glb), 8 990 | 10 000 | 5,50 m de large, 4,80 m de haut | Fond du plan 2 |
 | 8 | `INT-08` | Hutte effondrée | [`ref-hutte-effondree`](references-assets/ref-hutte-effondree.jpg) | [`r8-h5`](../mocup/models/r8-h5-hutte-effondree.glb), 2 881 | 3 000 | 4 m de large, 2,60 m de haut | Loin, posée trois ou quatre fois |
 | 9 | `INT-09` | Paroi de falaise | [`ref-falaise`](references-assets/ref-falaise.jpg) | [`r8-r3`](../mocup/models/r8-r3-falaise.glb), 3 125 | 3 000 | 23 à 33 m de large, 15 à 21 m de haut | Loin, posée dix à vingt fois |
+| 10 | `INT-10` | Grande peau d’aurochs | À faire | — | 5 000 | 2,20 m de long | Près, plan 2 |
+| 11 | `INT-11` | Peau de cerf | À faire | — | 4 000 | 1,70 m de long | Près, plan 2 |
+| 12 | `INT-12` | Peau de mouton | À faire | — | 4 000 | 1,10 m de long | Près, sous Awa, plan 2 |
 
 Pour comparer, en jeu : le panier de cueillette fait 2 578 triangles, une tenue d’été 4 775, une hutte de 993 à 3 720, le gros bloc 508. Ces limites sont une proposition, à corriger après le panier.
 
@@ -292,16 +295,92 @@ Une seule image, format 4:3, sujet entier et centré, avec une marge autour.
 
 À vérifier : l’œil monte du bas au sommet sans s’arrêter sur une marche, et on ne voit pas le dessus.
 
+## Peaux du sol de la hutte
+
+Trois bêtes différentes, posées plusieurs fois chacune, tournées et réduites : elles couvrent le sol du plan 2. En attendant, le studio étend huit peaux faites par script.
+
+### Grande peau d’aurochs
+
+`INT-10` · à enregistrer sous `ref-peau-sol-aurochs.jpg` · joindre [`ref-peau-brute`](references-assets/ref-peau-brute.jpg) · plan 2
+
+```text
+Dessine un seul objet, qui servira à créer un modèle 3D. L’image jointe donne seulement le style : change la bête, la forme et la pose.
+
+Sujet : une très grande peau d’aurochs, la plus grande de la hutte, où deux personnes peuvent dormir.
+Elle est étendue à plat sur le sol, poil vers le haut, comme un tapis. On reconnaît la forme de la bête : le dos au milieu, quatre pattes courtes et larges qui s’écartent, le départ du cou. Pas de tête.
+Poil brun très sombre, court et serré sur les flancs, plus long et laineux sur le cou et le haut du dos. Une bande plus claire court le long de l’échine.
+Le poil est peint en grosses mèches couchées vers les bords. Le contour est fait de touffes larges et simples.
+La peau est épaisse et souple : deux ou trois ondulations basses, un bord un peu relevé, jamais plus haut qu’une main.
+Vue de trois quarts, nettement de dessus, pour voir toute la surface.
+
+À éviter : tête, yeux, gueule, griffes, sabots, queue longue, animal vivant, peau pliée, roulée ou suspendue, cadre de bois, poils fins isolés, franges, sang, tissu, tapis tissé, métal.
+
+Rendu : illustration peinte pour jeu vidéo, formes rondes et simples, volumes pleins, peinture lisse, couleurs chaudes et naturelles. Pas de rendu photographique, pas de trait de contour noir.
+Lumière douce et égale, sans reflet fort ni zone noire.
+Fond blanc uni. Aucun décor, aucun sol, aucune herbe, aucune neige, aucune ombre portée. Aucun texte.
+Une seule image, format 4:3, sujet entier et centré, avec une marge autour.
+```
+
+À vérifier : elle est plate, entière, et sans tête. La bande claire du dos se voit : le plan est en noir et blanc, seuls les contrastes comptent.
+
+### Peau de cerf
+
+`INT-11` · à enregistrer sous `ref-peau-sol-cerf.jpg` · joindre [`ref-peau-brute`](references-assets/ref-peau-brute.jpg) · plan 2
+
+```text
+Dessine un seul objet, qui servira à créer un modèle 3D. L’image jointe donne seulement le style : change la bête, la forme et la pose.
+
+Sujet : une peau de cerf élaphe, usée par des années de nuits dessus.
+Elle est étendue à plat sur le sol, poil vers le haut, comme un tapis. On reconnaît la forme de la bête : le dos au milieu, quatre pattes courtes et larges qui s’écartent, le départ du cou. Pas de tête.
+Poil ras, brun roux au milieu, crème sur les bords et les pattes. Deux zones râpées, où le cuir clair se voit, et une grosse couture de réparation.
+Le poil est peint en grosses mèches couchées vers les bords. Le contour est fait de touffes larges et simples.
+La peau est épaisse et souple : deux ou trois ondulations basses, un bord un peu relevé, jamais plus haut qu’une main.
+Vue de trois quarts, nettement de dessus, pour voir toute la surface.
+
+À éviter : tête, yeux, gueule, griffes, sabots, queue longue, animal vivant, peau pliée, roulée ou suspendue, cadre de bois, poils fins isolés, franges, sang, tissu, tapis tissé, métal, taches blanches, bois de cerf.
+
+Rendu : illustration peinte pour jeu vidéo, formes rondes et simples, volumes pleins, peinture lisse, couleurs chaudes et naturelles. Pas de rendu photographique, pas de trait de contour noir.
+Lumière douce et égale, sans reflet fort ni zone noire.
+Fond blanc uni. Aucun décor, aucun sol, aucune herbe, aucune neige, aucune ombre portée. Aucun texte.
+Une seule image, format 4:3, sujet entier et centré, avec une marge autour.
+```
+
+À vérifier : le poil est ras, les bords clairs, et la couture se lit de loin.
+
+### Peau de mouton
+
+`INT-12` · à enregistrer sous `ref-peau-sol-mouton.jpg` · joindre [`ref-peau-brute`](references-assets/ref-peau-brute.jpg) · plan 2
+
+```text
+Dessine un seul objet, qui servira à créer un modèle 3D. L’image jointe donne seulement le style : change la bête, la forme et la pose.
+
+Sujet : une peau de mouton sauvage, petite et très épaisse, pour s’asseoir près du feu.
+Elle est étendue à plat sur le sol, poil vers le haut, comme un tapis. On reconnaît la forme de la bête : le dos au milieu, quatre pattes courtes et larges qui s’écartent, le départ du cou. Pas de tête.
+Laine crème et grise, dense, en grosses boucles rondes. C’est la peau la plus claire et la plus épaisse des trois.
+Le poil est peint en grosses mèches couchées vers les bords. Le contour est fait de touffes larges et simples.
+La peau est épaisse et souple : deux ou trois ondulations basses, un bord un peu relevé, jamais plus haut qu’une main.
+Vue de trois quarts, nettement de dessus, pour voir toute la surface.
+
+À éviter : tête, yeux, gueule, griffes, sabots, queue longue, animal vivant, peau pliée, roulée ou suspendue, cadre de bois, poils fins isolés, franges, sang, tissu, tapis tissé, métal.
+
+Rendu : illustration peinte pour jeu vidéo, formes rondes et simples, volumes pleins, peinture lisse, couleurs chaudes et naturelles. Pas de rendu photographique, pas de trait de contour noir.
+Lumière douce et égale, sans reflet fort ni zone noire.
+Fond blanc uni. Aucun décor, aucun sol, aucune herbe, aucune neige, aucune ombre portée. Aucun texte.
+Une seule image, format 4:3, sujet entier et centré, avec une marge autour.
+```
+
+À vérifier : les boucles sont grosses et pleines. Trop fines, elles se perdent en 3D.
+
 ## Passer ces images en 3D
 
 - **Réglages :** ceux du [passage en 3D](modeles-3d-neolithique.md#réglages), avec le nombre de triangles du tableau. Texture 4096 pour le panier et les tenues, 2048 pour le reste.
 - **Symétrie :** désactivée partout.
 - **Objets et décors :** un GLB par pièce, sans squelette ni animation.
 - **Tenues :** vêtements détachés du corps, sur le squelette du jeu, comme la tenue d’hiver de la femme.
-- **Avant de payer la texture :** regarder la forme seule. Le panier doit être creux, l’intérieur de hutte ouvert devant, les tuniques basses, les perches entières.
+- **Avant de payer la texture :** regarder la forme seule. Les peaux doivent être plates, à dessous fermé, le panier creux, l’intérieur de hutte ouvert devant, les tuniques basses, les perches entières.
 
 ## Rien à demander
 
 - **Bâton et brindilles :** faits par script.
 - **Braise, fumée, neige, torrent :** faits par le moteur, voir les [effets](assets-intro.md#effets-du-moteur).
-- **Fourrures du plan 2 :** à essayer d’abord avec la peau brute du jeu, dans le studio.
+- **Jarres, os, fagots, hotte et tas de peaux du plan 2 :** ce sont ceux du jeu, déjà posés.

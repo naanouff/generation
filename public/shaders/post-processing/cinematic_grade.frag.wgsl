@@ -29,8 +29,9 @@ struct EmberParams {
     reach: f32,
     // How far the colours have come back around the embers, in metres; 0 for not yet.
     front: f32,
-    unused_a: f32,
-    unused_b: f32,
+    // 0 to 1: how well the embers burn.
+    fire: f32,
+    unused: f32,
 };
 
 @group(1) @binding(0) var s: sampler;
@@ -88,7 +89,7 @@ fn ember_light(uv: vec2<f32>) -> EmberLight {
             // The glow hangs in the air around the ember, even in front of a far background.
             let along = clamp(dot(toward, ray), 0.0, far);
             result.air = max(result.air, 1.0 - smoothstep(0.4 * place.w, place.w, length(ray * along - toward)));
-            result.ground = max(result.ground, 1.0 - smoothstep(0.12 * embers.reach, embers.reach, to_surface));
+            result.ground = max(result.ground, embers.fire * (1.0 - smoothstep(0.12 * embers.reach, embers.reach, to_surface)));
         }
     }
     if (embers.front > 0.0) {
@@ -130,8 +131,12 @@ fn fs_main(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
     color = (color - 0.45) * (1.0 + 0.8 * grade.contrast) + 0.45;
     let light = clamp(dot(color, LUMA), 0.0, 1.0);
     let ember = ember_light(uv);
+    let own = color;
+    // A flame already has the colour of fire: grey, then tinted, its red rim would turn brown.
+    let flame = ember.air * smoothstep(0.72, 0.9, color.r - color.b);
     color = mix(vec3<f32>(light), color, 1.0 + mix(grade.saturation, 0.0, ember.awake));
     color = mix(color, ember_tone(light), max(ember.air, ember.ground * (1.0 - ember.awake)));
+    color = mix(color, own, flame);
     // Light passes with the edge: it adds to the image, it does not paint over it.
     color += vec3<f32>(0.62, 0.30, 0.06) * ember.edge * (0.25 + light);
     color += grade.shadows * (1.0 - light) * (1.0 - light) + grade.highlights * light * light;

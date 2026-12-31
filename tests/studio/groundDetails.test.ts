@@ -20,7 +20,15 @@ describe('ground details of the close shots', () => {
   });
 
   it('lays furry hides on the floor of the hut', () => {
-    expect(HUT_INTERIOR.scenery!.pelts!.length).toBeGreaterThanOrEqual(3);
+    expect(HUT_INTERIOR.scenery!.pelts!.length).toBeGreaterThanOrEqual(8);
+    // Aucune peau ne touche le foyer.
+    for (const { x, z, yaw, length } of HUT_INTERIOR.scenery!.pelts!) {
+      const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
+      for (let turn = 0; turn < 6.28; turn += 0.2) {
+        const [dx, dz] = [Math.cos(turn) * 0.4 - x, Math.sin(turn) * 0.4 - z];
+        expect(peltDepth((dx * cos - dz * sin) / length, (dx * sin + dz * cos) / length)).toBeLessThan(0);
+      }
+    }
     expect(peltDepth(0, 0)).toBeGreaterThan(0.1);
     expect(peltDepth(0, 0.6)).toBeLessThan(0);
     const tops = heights(peltMesh('hide', HUT_INTERIOR.scenery!.pelts![0]!, flat).vertices);

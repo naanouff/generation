@@ -2,7 +2,7 @@ import { NumericStepper, ThemedSelect } from '@naanouff/w3dts-editor-ui';
 import { Copy, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { modelLabel } from '../../cinematic/modelCatalog';
-import { keyIndexAfter, setShotDuration, updateActorKey, updateCameraKey, updateFaceKey, updateShot } from '../../cinematic/edit';
+import { keyIndexAfter, setShotDuration, updateActorKey, updateCameraKey, updateFaceKey, updateFireKey, updateShot } from '../../cinematic/edit';
 import { CARRIES, EASES, type ActorId, type ActorKey, type CameraKey, type SetProp, type Shot, type Vec3 } from '../../cinematic/sequence';
 import { CINEMATIC_SETS } from '../../cinematic/sets';
 import { faceOf, keysOf, useStudio, type StudioState } from '../useStudioState';
@@ -156,6 +156,25 @@ function FaceKeySection({ studio, shot, shotIndex, actor, index }: { studio: Stu
   );
 }
 
+function FireKeySection({ studio, shot, shotIndex, index }: { studio: StudioState; shot: Shot; shotIndex: number; index: number }) {
+  const key = shot.fire[index];
+  if (!key) return <p className="studio-hint">Cette clé n’existe plus.</p>;
+  const moveKey = (t: number): void => {
+    studio.edit((current) => updateFireKey(current, shotIndex, index, { t }));
+    studio.setSelection({ shotIndex, track: 'fire', index: keyIndexAfter(shot.fire, index, t, shot.duration) });
+  };
+  return (
+    <section>
+      <h3>Clé du tison</h3>
+      <NumberField label="Temps (s)" value={Number(key.t.toFixed(2))} min={0} max={shot.duration} onCommit={moveKey} />
+      <NumberField label="Force" value={key.strength} step={0.05} min={0} max={1} onCommit={(strength) => studio.edit((current) => updateFireKey(current, shotIndex, index, { strength }))} />
+      <button type="button" className="studio-danger" onClick={studio.removeSelected} title="Supprimer la clé (Suppr)">
+        <Trash2 size={14} /> Supprimer la clé
+      </button>
+    </section>
+  );
+}
+
 function KeySection({ studio, shot, shotIndex }: { studio: StudioState; shot: Shot; shotIndex: number }) {
   const { selection, prop } = studio;
   if (prop) return <PropSection studio={studio} shot={shot} prop={prop} />;
@@ -163,6 +182,7 @@ function KeySection({ studio, shot, shotIndex }: { studio: StudioState; shot: Sh
   const { index } = selection;
   const face = faceOf(selection.track);
   if (face) return <FaceKeySection studio={studio} shot={shot} shotIndex={shotIndex} actor={face} index={index} />;
+  if (selection.track === 'fire') return <FireKeySection studio={studio} shot={shot} shotIndex={shotIndex} index={index} />;
   const track = selection.track as 'camera' | ActorId;
   const keyValue = track === 'camera' ? shot.camera[index] : shot.actors[track][index];
   if (!keyValue) return <p className="studio-hint">Cette clé n’existe plus.</p>;

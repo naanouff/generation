@@ -1,4 +1,5 @@
 import { evaluateFace, type FaceState } from './faceTrack';
+import { evaluateFire } from './fireTrack';
 import {
   ACTOR_IDS,
   type ActorId,
@@ -46,6 +47,8 @@ export type SequenceFrame = {
   camera: CameraPose | null;
   actors: Record<ActorId, ActorPose | null>;
   faces: Record<ActorId, FaceState>;
+  /** La force du tison, de 0 à 1. */
+  fire: number;
 };
 
 /** En dessous, l’acteur tourne sur place : ce n’est pas une marche. */
@@ -74,6 +77,7 @@ export function evaluateSequence(sequence: Sequence, time: number): SequenceFram
       ActorPose | null
     >,
     faces: Object.fromEntries(ACTOR_IDS.map((id, index) => [id, evaluateFace(shot.faces[id], local, index)])) as Record<ActorId, FaceState>,
+    fire: evaluateFire(shot.fire, local),
   };
 }
 

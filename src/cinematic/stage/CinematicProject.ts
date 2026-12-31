@@ -26,6 +26,7 @@ import { wearOutfit } from '../../mocup/blockout/inhabitantOutfit';
 import { ACTOR_BODIES, carriedEmber, createCastActor, driveStageActor, type StageActor } from './actors';
 import { wearCostume } from './costumes';
 import { MoveGizmo, type GizmoListener } from './moveGizmo';
+import { twinkle } from '../fireTrack';
 import { addPicturePasses, applyEmbers, applyPicture, type Picture } from './picture';
 import { PropStage } from './propStage';
 import { SceneryStage, type EmberSpot } from './sceneryStage';
@@ -75,7 +76,7 @@ export class CinematicProject extends ValleyProject {
   private readonly actors = new Map<ActorId, StageActor>();
   private readonly baseColony = openColony(1);
   private ambianceKey = '';
-  private picture: Picture = { look: NEUTRAL_LOOK, mode: 'free', focus: 1, time: 0, front: 0 };
+  private picture: Picture = { look: NEUTRAL_LOOK, mode: 'free', focus: 1, time: 0, front: 0, fire: 1 };
   /** Les braises des modèles posés dans le décor du plan. */
   private hotSpots: readonly EmberSpot[] = [];
 
@@ -137,8 +138,9 @@ export class CinematicProject extends ValleyProject {
     const { world } = this.scene;
     const carried = [...this.actors.values()].flatMap((actor) => carriedEmber(world, actor) ?? []);
     const spots = [...carried, ...this.hotSpots];
-    this.scenery.glow(spots);
-    applyEmbers(this.stageEngine, spots, this.picture);
+    const fire = twinkle(this.picture.fire, this.picture.time);
+    this.scenery.glow(spots, fire);
+    applyEmbers(this.stageEngine, spots, { ...this.picture, fire });
   }
 
   public followGizmo(listener: GizmoListener): void {
@@ -192,6 +194,7 @@ export class CinematicProject extends ValleyProject {
       focus: camera?.focus ?? 1,
       time: frame.local,
       front: colourFront(look, frame.local, frame.shot.duration),
+      fire: frame.fire,
     };
     if (options.mode === 'free') drawShotGuides(frame.shot.camera, frame.shot.duration, camera, options.aspect);
   }

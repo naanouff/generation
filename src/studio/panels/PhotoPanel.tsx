@@ -89,6 +89,7 @@ export function PhotoPanel() {
       </button>
     </div>
   );
+  const onFireKey = shot.fire.some(({ t }) => Math.abs(t - frame.local) < 1e-3);
   const picking = studio.placing !== null && 'focus' in studio.placing;
   const focus = project && frame.camera ? project.focusOf(frame, frame.camera) : null;
 
@@ -172,6 +173,12 @@ export function PhotoPanel() {
         {TONES.map(tone)}
       </Section>
       <Section title="Tison">
+        <div className="studio-dial">
+          <span>Force</span>
+          <LiveInput type="range" value={String(frame.fire)} min={0} max={1} label="Force du tison" onPreview={(value) => studio.previewFire(Number(value))} onCommit={(value) => studio.commitFire(Number(value))} />
+          <output>{frame.fire.toFixed(2)}</output>
+        </div>
+        <p className="studio-hint">{onFireKey ? 'Une clé de force est ici.' : 'Changer la force pose une clé ici.'} Elle passe en douceur d’une clé à la suivante.</p>
         {TISON.map(amount)}
         <p className="studio-hint">Sans saturation, seule sa lumière garde sa couleur. La propagation rend la couleur à toute l’image, jusqu’à la fin du plan.</p>
       </Section>

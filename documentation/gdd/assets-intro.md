@@ -27,6 +27,7 @@ Neuf modèles sont reçus et posés : `INT-01` et `INT-04` à `INT-09`. Restent 
 | `INT-07` | Intérieur de hutte : perches liées et peaux tendues | 1 | 2 | Un cône uni | Reçu |
 | `INT-08` | Hutte effondrée | 1 | 1 | Trois huttes debout | Reçu |
 | `INT-09` | Paroi de falaise, à répéter | 1 | 1, 4 | Gros bloc et rocher de rive | Reçu |
+| `INT-10` à `INT-12` | Peaux étendues au sol : aurochs, cerf, mouton | 3 | 2 | Huit peaux faites par script | [Prompts prêts](prompts-intro.md#peaux-du-sol-de-la-hutte), P1 |
 
 La neige des modèles ne se peint pas : le jeu la pose selon la saison.
 
@@ -38,9 +39,9 @@ Les deux têtes suivent le [contrat du visage](../avatar.md#le-contrat-du-visage
 
 | Besoin | Plans | À essayer |
 | ------ | ----- | --------- |
-| Fourrures étendues dans l’ombre | 2 | Fait : deux fourrures modelées dans le sol de la hutte |
+| Fourrures étendues dans l’ombre | 2 | Fait par script : huit peaux à poils. Trois modèles les remplaceront, `INT-10` à `INT-12` |
 | Sapins enneigés | 1, 3 | Le sapin du jeu en hiver, à la place des arbres d’hiver posés aujourd’hui |
-| Foyer presque éteint | 2 | Le foyer du jeu, sans flamme, avec la braise `EFF-01` |
+| Foyer du plan 2 | 2 | Fait : le foyer du jeu, avec des flammes basses, de la fumée et la braise `EFF-01` |
 | Bâton pour pousser la braise, brindilles | 2, 5 | Faits par script, comme les autres petites pièces de bois |
 | Deux pierres dans les mains de Tor | 8 | La pierre taillée des réserves, réduite |
 | Hache | 3 à 10 | La hache de pierre : elle convient |
@@ -54,9 +55,9 @@ Rien à commander : ils se codent ici.
 
 | N° | Effet | Plans | Ce qui existe | Priorité |
 | -- | ----- | ----- | ------------- | -------- |
-| `EFF-01` | Braise : lueur orange, plus ou moins vive, qui éclaire le visage | 2 à 5, 7 à 10 | Fait : panier posé au sol, panier porté en main et foyer. Seule couleur de l’image jusqu’au plan 10 | P0 |
+| `EFF-01` | Braise : lueur orange, plus ou moins vive, qui éclaire le visage | 2 à 5, 7 à 10 | Fait : panier posé au sol, panier porté en main et foyer. Seule couleur de l’image jusqu’au plan 10. Elle scintille partout, faiblit au plan 4 et se ranime au plan 5 | P0 |
 | `EFF-02` | Torrent et cascades | 4 | Fait : bassins, chutes et embruns | P0 |
-| `EFF-03` | Mince filet de fumée | 1, 2 | Fait au plan 1, avec la fumée du feu de camp | P1 |
+| `EFF-03` | Mince filet de fumée | 1, 2 | Fait au plan 1. Au plan 2, le foyer a aussi des flammes basses et quelques étincelles | P1 |
 | `EFF-04` | Neige qui tombe sur les décors de montagne | 1, 3 | Fait : tempête de neige, avec des voiles au ras du sol | P1 |
 | `EFF-05` | Sols des décors : neige, empreintes, plaques qui fondent, terre battue, graviers, herbe | 1 à 6 | Fait | P1 |
 | `EFF-06` | Buée du souffle | 3 | — | P2 |

@@ -22,6 +22,11 @@ export const MODELS = {
   hearth: 'r8-f1-foyer',
   hides: 'r8-s17-tas-peaux',
   stump: 'r8-v15-souche',
+  waterJar: 'r8-o10-jarre-eau',
+  seedJar: 'r8-s15-jarre-graines',
+  bones: 'r8-s18-tas-os',
+  seedBag: 'r8-s14-sac-graines',
+  packBasket: 'r8-o12-hotte',
 } as const;
 
 /** Les modèles qui plient au vent. */
@@ -71,12 +76,15 @@ export type Scenery = {
   trail?: Stream;
   /** Les pieds de cascade, en hauteur absolue : l’eau y rejaillit. */
   sprays?: readonly { x: number; y: number; z: number }[];
+  /** Dans l’ordre où on les étend : chacune recouvre les précédentes. */
   pelts?: readonly Pelt[];
   prints?: readonly Print[];
   /** Arbres lointains et cailloux, dessinés d’un seul coup par modèle. `pale` : l’air les éclaircit, de 0 à 1. */
   forest?: readonly (Placed & { pale?: number })[];
   /** `blown` : le vent couche la fumée. */
   smokes?: readonly { x: number; z: number; lift: number; blown?: boolean }[];
+  /** Les feux qui brûlent encore : flammes, étincelles et fumée. `size` : la hauteur des flammes, en mètres. */
+  fires?: readonly { x: number; z: number; size: number }[];
   /** Les modèles qui portent une braise. */
   glowing?: readonly string[];
 };

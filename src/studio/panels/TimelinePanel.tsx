@@ -13,6 +13,7 @@ const TRACKS: readonly { track: Track; label: string }[] = [
       { track: `${id}-face`, label: `Visage ${name}` },
     ];
   }),
+  { track: 'fire', label: 'Tison' },
 ];
 
 export function TimelinePanel() {
