@@ -28,7 +28,7 @@ const STRETCH = 0.99;
 /** Le panier contre le ventre, depuis le haut du dos, en mètres pour un corps d’1 m d’échelle. */
 export const BASKET = { forward: 0.27, down: 0.3, width: 0.28 };
 /** Une main sous chaque flanc du panier : `out` du milieu, `up` depuis le fond. */
-const FLANK = { out: 0.135, up: 0.055, back: 0.075 };
+const FLANK = { out: 0.125, up: 0.055, back: 0.075 };
 
 /** Assis dans le froid : une boucle de neuf secondes. On souffle dans ses mains, on les frotte, on les repose, puis on frissonne. */
 export const COLD_LOOP = 9;

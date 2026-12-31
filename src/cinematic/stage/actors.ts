@@ -164,7 +164,8 @@ export function playBody(world: World, actor: StageActor): void {
   if (!actor.basket || !actor.basketAt) return;
   const [x, y, z] = actor.basketAt;
   const [, turnY, , turnW] = world.getComponent(actor.entity, TransformComponent)!.rotation;
-  applyPose(world, actor.basket, { x, y, z, yaw: 2 * Math.atan2(turnY, turnW) + Math.PI / 2, scale: [BASKET.width, BASKET.width, BASKET.width] });
+  // Son rabat de peau pend du côté du ventre : sur un flanc, une main le traverserait.
+  applyPose(world, actor.basket, { x, y, z, yaw: 2 * Math.atan2(turnY, turnW), scale: [BASKET.width, BASKET.width, BASKET.width] });
 }
 
 function carryFaggot(world: World, { entity, carry, faggot }: StageActor): void {
