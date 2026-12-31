@@ -3058,6 +3058,10 @@ L’auteur demande un panneau « Directeur photo » pour contrôler les effets, 
 
 Chaque plan a son image : lumière, couleur, effets, flou, format. La mise au point des clés sert enfin : ce qui est loin d’elle est flou. Un acteur se cadre en deux clics, du gros plan à l’ensemble, au centre ou sur un tiers. L’image du jeu ne change pas. L’intro n’est pas étalonnée : ses plans restent neutres. Au passage, on a vu que le plan 2 démarre avec la caméra hors de la hutte, à reprendre avec le reste du plan.
 
+## 2026-12-31 — Inventaire de l’intro
+
+L’auteur demande l’inventaire des assets qui manquent pour la première cinématique : [assets-intro.md](gdd/assets-intro.md). Il manque onze modèles, sept effets du moteur, dix gestes et tout le son. Le panier du tison passe en premier : il est dans huit plans sur dix. Deux points restent à trancher : la coiffure d’Awa et la tenue au plan 10. L’auteur garde pour plus tard les avatars détaillés, leurs expressions, leurs IK et la synchronisation des lèvres.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

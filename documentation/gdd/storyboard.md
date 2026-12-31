@@ -2,7 +2,8 @@
 
 **Statut :** intro écrite le 30 déc. 2026, avec caméra, déplacements et didascalies ; 10 croquis sur 10 retenus ; autres séquences à venir  
 **Scénario :** [scenario.md](scenario.md)  
-**Images :** [storyboard/](storyboard/)
+**Images :** [storyboard/](storyboard/)  
+**Ce qui manque pour l’intro :** [assets-intro.md](assets-intro.md)
 
 Le découpage plan par plan des séquences du [scénario](scenario.md#scènes-à-montrer). Les séquences seront jouées avec le moteur du jeu. On les monte dans le [studio](../studio.md), avec `pnpm studio`. Les croquis servent à les préparer : ce ne sont pas des assets.
 

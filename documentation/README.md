@@ -70,6 +70,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [GDD](gdd/gdd.md) — vision, départ, ères, arbre, événements, sources.
 - [Scénario](gdd/scenario.md) — un chapitre par ère ; le néolithique est écrit.
 - [Storyboard](gdd/storyboard.md) — plans des séquences et prompts des croquis ; l’intro d’abord.
+- [Inventaire de l’intro](gdd/assets-intro.md) — modèles, effets, gestes et sons qui manquent pour tourner les dix plans.
 
 ## Étape 4
 

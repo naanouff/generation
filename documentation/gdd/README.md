@@ -20,6 +20,7 @@ Le GDD dit le jeu entier : du couple néolithique jusqu’à la colonie lunaire.
 - [gdd.md](gdd.md) — vision, départ, lore, ères, objectifs, arbre, événements, sources, mode à deux nommé sans détail.
 - [scenario.md](scenario.md) — un chapitre de scénario par ère ; le néolithique est écrit.
 - [storyboard.md](storyboard.md) — découpage plan par plan des séquences, prompts des croquis ; l’intro d’abord. Montage : [studio.md](../studio.md).
+- [assets-intro.md](assets-intro.md) — inventaire de ce qui manque pour tourner l’intro.
 
 - [annexe-assets-systemes.md](annexe-assets-systemes.md) — assets et systèmes nécessaires, avec ce qui existe dans la maquette.
 - [assets-par-ere.md](assets-par-ere.md) — liste de production : quoi fabriquer pour chaque ère, avec priorité et référence.
