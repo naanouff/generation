@@ -3473,6 +3473,16 @@ L’auteur trouve le plan trop loin du croquis. L’idée : Tor découvre ce que
 - **Reflet.** L’auteur propose le SSR. Le moteur n’en a que pour un sol verni, et il ignore l’eau transparente. Le studio a donc sa propre passe : voir [studio.md](studio.md).
 - **Limite.** Tor ne boit plus dans sa main, comme le voulait le premier découpage.
 
+## 2026-12-31 — Des habitants qui ne se ressemblent plus
+
+L’auteur demande s’il y a de quoi composer une infinité d’avatars dans le jeu. Non : seuls la peau, les cheveux et la taille changeaient, et tous portaient la même tunique. Il ajoute la couleur des yeux.
+
+- **Carrures.** Dix carrures avec leur visage, partagées entre tous. Une forme par personne aurait rempli la mémoire. Un enfant tient souvent d’un parent.
+- **Tenues.** Elles suivent la carrure, dans huit teintes de peau de bête. Un premier essai bleuissait la fourrure blanche : le bleu ne passe plus devant.
+- **Yeux.** De brun noir à bleu, hérités des parents. Le studio d’avatar a son réglage « Yeux ».
+- **Mesure.** À 100 habitants, la vitesse ne change pas, et la carte garde 44 Mo de plus.
+- **Reste.** Coiffures et barbes : il faut des modèles de l’auteur.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

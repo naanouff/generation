@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { avatarOf, CAST, hairTint, skinTint, statureScale, STATURE_SPAN } from '../../src/avatar/avatar';
+import { avatarOf, CAST, eyeTint, hairTint, skinTint, statureScale, STATURE_SPAN } from '../../src/avatar/avatar';
 import { PLAIN_AVATAR } from '../../src/avatar/traits';
 
 const awa = { id: 'awa', parents: null };
@@ -19,6 +19,15 @@ describe('avatars', () => {
     expect(skinTint(PLAIN_AVATAR)).toEqual([1, 1, 1]);
     expect(hairTint(PLAIN_AVATAR)).toEqual([1, 1, 1]);
     expect(statureScale(PLAIN_AVATAR)).toBe(1);
+    expect(eyeTint(PLAIN_AVATAR)[3]).toBe(0);
+  });
+
+  it('goes from dark brown eyes to blue ones', () => {
+    const [dark, green, blue] = [-1, 0.5, 1].map((eyes) => eyeTint({ ...PLAIN_AVATAR, eyes }));
+    expect(dark![0]).toBeGreaterThan(dark![2]);
+    expect(green![1]).toBeGreaterThan(Math.max(green![0], green![2]));
+    expect(blue![2]).toBeGreaterThan(2 * blue![0]);
+    for (const tint of [dark, green, blue]) expect(tint![3]).toBe(1);
   });
 
   it('gives the same person the same avatar each time the game is opened', () => {
@@ -48,7 +57,7 @@ describe('avatars', () => {
     }
     for (const person of people) {
       const avatar = avatarOf(person, people, 11);
-      for (const trait of ['skin', 'hair', 'stature'] as const) expect(Math.abs(avatar[trait])).toBeLessThanOrEqual(1);
+      for (const trait of ['skin', 'hair', 'eyes', 'stature'] as const) expect(Math.abs(avatar[trait])).toBeLessThanOrEqual(1);
       expect(avatar.red).toBeGreaterThanOrEqual(0);
       expect(avatar.red).toBeLessThanOrEqual(1);
       expect(Math.abs(statureScale(avatar) - 1)).toBeLessThanOrEqual(STATURE_SPAN + 1e-9);

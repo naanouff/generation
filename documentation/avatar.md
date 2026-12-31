@@ -28,11 +28,16 @@ Un personnage ajouté est enregistré, mais ni le jeu ni les cut scenes ne l’e
 
 ## Les habitants du jeu
 
-Un avatar tient en quatre réglages : peau, cheveux, roux, taille. Il se calcule depuis la graine de la colonie et le numéro de la personne. La sauvegarde ne change pas. Un enfant tient de ses deux parents, avec un petit écart.
+Un avatar tient en cinq réglages : peau, cheveux, roux, yeux, taille. Il se calcule depuis la graine de la colonie et le numéro de la personne. La sauvegarde ne change pas. Un enfant tient de ses deux parents, avec un petit écart.
 
 - La teinte se fait dans le shader, sans texture ni modèle en plus. Les vêtements ne changent pas. Les cheveux gris des anciens restent gris.
 - **La taille reste dans celle de l’âge.** L’avatar ajoute au plus 5 %. Le plus grand enfant reste plus petit que le plus petit adolescent, et de même pour l’adolescent et l’adulte. Un test le garantit.
-- Tous partagent encore la même tête par corps. Coupes, barbes, formes de visage et cicatrices viendront en [pièces à combiner](gdd/bases-gros-plan.md#des-pièces-à-combiner).
+- **Yeux :** de brun noir à bleu, en passant par noisette, vert et gris. À zéro, l’œil garde la couleur du modèle. Le shader peint l’iris : la pupille devient noire, le blanc et le reflet restent. La place de l’iris est relevée à la main sur chaque corps, dans `irises.ts`.
+- **Carrure :** dix carrures, chacune avec son visage chez les adultes. Une personne sur deux tient celle de sa mère ou de son père. Une courte liste suffit : chaque carrure portée garde un maillage en mémoire.
+- **Tenue :** elle suit la carrure. Huit teintes de peau de bête, plus ou moins claires. La fourrure blanche ne bleuit jamais.
+- **Awa et Tor** portent la morphologie de leur fiche, et leurs tenues comme l’auteur les a peintes.
+- **Coût, mesuré à 100 habitants le 31 déc. 2026 :** pas d’écart visible, environ 70 images par seconde avec et 67 sans. La mémoire de la carte passe de 988 à 1 032 Mo.
+- **Limite :** par sexe et par âge, tous ont la même coiffure, et les hommes n’ont pas de barbe au choix. C’est ce qui se voit le plus. Coupes, barbes, formes de visage et cicatrices viendront en [pièces à combiner](gdd/bases-gros-plan.md#des-pièces-à-combiner).
 
 ## Morphologie et tenue
 
@@ -43,7 +48,7 @@ Repris de l’éditeur d’avatar w3dts de l’auteur : des formes nommées qui 
 - **Vêtements :** chaque point du vêtement prend ce que la peau voisine a bougé. La coupe ne change pas.
 - **Tenue :** sans vêtement, hiver, été, voyage. Le studio ne propose que les tenues taillées pour le corps. Changer de corps retire une tenue qui ne va plus.
 - **Limites :** ces formes sont calculées, pas sculptées. Une vraie forme ronde ou carrée attend les [bases détaillées](gdd/bases-gros-plan.md). La lumière sur la peau ne suit pas la déformation.
-- **Cut scenes :** Awa et Tor y portent la morphologie et la tenue de leur fiche. Sans tenue, ils prennent celle d’hiver. Le jeu ne lit pas encore ces réglages.
+- **Cut scenes :** Awa et Tor y portent la morphologie et la tenue de leur fiche. Sans tenue, ils prennent celle d’hiver. Le jeu lit leur morphologie, pas leur tenue : il les habille selon ce que la colonie a cousu.
 
 ## Deux résolutions
 
@@ -146,8 +151,10 @@ L’IK passe après le geste joué : à poids nul, le geste ne change pas. Les d
 | ------- | ---- |
 | `src/avatar/` | Réglages, distribution, expressions : pur et testé |
 | `src/avatar/stage/` | Scène du studio, visage d’essai, regard, mains et pieds vers une cible |
+| `src/avatar/build.ts` | Carrures et teintes des tenues, tirées de la graine |
 | `src/avatarStudio/` | Interface et enregistrement |
 | `src/mocup/blockout/avatarBody.ts`, `avatarFace.ts`, `bodyShape.ts` | Teinte, taille, visage et morphologie sur un corps du jeu |
+| `src/mocup/blockout/tailor.ts`, `irises.ts` | Les tenues taillées pour une carrure, la place des iris |
 | `avatars/cast.json` | Les personnages importants |
 
 ## La suite
@@ -159,5 +166,5 @@ L’IK passe après le geste joué : à poids nul, le geste ne change pas. Les d
 | `AVA-6` | Livré : le studio dans `w3dts-editor-ui`, la cible du regard, la hutte et le flou : [détail](#linterface-du-studio) | P0 |
 | `AVA-7` | Les clés des cut scenes ; le regard, les mains et les jambes sont faits : [détail](#lik-prochaine-étape) | P0 |
 | `AVA-3` | [Pièces à combiner](gdd/bases-gros-plan.md#des-pièces-à-combiner) : coupes, barbes, formes de visage, cicatrices, dans le studio et en jeu. Attend le premier crâne nu | P1 |
-| `AVA-5` | La morphologie des habitants du jeu, tirée de leur graine. À mesurer avant : chaque forme demande un maillage de plus | P1 |
+| `AVA-5` | Livré : carrures, visages, couleur des yeux et des tenues chez les [habitants du jeu](#les-habitants-du-jeu) | P1 |
 | `AVA-4` | Visages des autres âges, si une scène en a besoin | P2 |

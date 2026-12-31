@@ -167,4 +167,4 @@ Dans `pnpm avatar`, sur Awa, avec « Gros plan » :
 ## Ensuite, pas avant
 
 - `AVA-3` : les autres coupes, les barbes, les formes de visage et les cicatrices, sur ces mêmes crânes.
-- `AVA-5` : des silhouettes et des visages variés chez les habitants du jeu. Il ne dépend d’aucun modèle, il peut donc passer plus tôt si l’attente est longue.
+- `AVA-5` : livré le 31 déc. 2026. Silhouettes, visages, yeux et tenues varient chez les habitants du jeu.

@@ -1,5 +1,5 @@
 import type { Material, ResourceManager, ShaderGraph, World } from '@naanouff/w3dts-core';
-import { hairTint, skinTint, statureScale, type Tint } from '../../avatar/avatar';
+import { eyeTint, hairTint, skinTint, statureScale, type Tint } from '../../avatar/avatar';
 import { PLAIN_AVATAR, type Avatar } from '../../avatar/traits';
 
 /** L’avatar que porte un corps. Changer de personne ne demande ni maillage ni texture de plus. */
@@ -10,7 +10,9 @@ export class AvatarComponent {
 
   public constructor(
     public readonly material: Material,
-    public readonly resourceManager: Pick<ResourceManager, 'updateMaterialUniforms'>
+    public readonly resourceManager: Pick<ResourceManager, 'updateMaterialUniforms'>,
+    /** Ce que portent ses tenues, chacune avec son matériau. */
+    public readonly cloths: readonly Material[] = []
   ) {}
 }
 
@@ -20,7 +22,17 @@ export function wearAvatar(world: World, entity: number, avatar: Avatar): void {
   held.avatar = avatar;
   held.material.properties.set('skinTint', uniform(skinTint(avatar)));
   held.material.properties.set('hairTint', uniform(hairTint(avatar)));
+  held.material.properties.set('eyeTint', [...eyeTint(avatar)]);
   held.resourceManager.updateMaterialUniforms(held.material);
+}
+
+/** Teinte toutes les tenues d’une personne. Sa peau et ses cheveux ne changent pas. */
+export function dyeCloths(world: World, entity: number, tint: Tint): void {
+  const held = world.getComponent(entity, AvatarComponent);
+  for (const material of held?.cloths ?? []) {
+    material.properties.set('baseColor', uniform(tint));
+    held!.resourceManager.updateMaterialUniforms(material);
+  }
 }
 
 /** Ce que la taille de la personne ajoute à l’échelle de son corps. */
@@ -32,7 +44,7 @@ function uniform([r, g, b]: Tint): [number, number, number, number] {
   return [r, g, b, 1];
 }
 
-const TINTS = ['skinTint', 'hairTint'] as const;
+const TINTS = ['skinTint', 'hairTint', 'eyeTint'] as const;
 
 /** Le graphe standard, avec la peau et les cheveux reteintés avant l’éclairage, et les yeux mouillés. */
 export function createAvatarGraph(source: ShaderGraph): ShaderGraph {
@@ -40,7 +52,7 @@ export function createAvatarGraph(source: ShaderGraph): ShaderGraph {
   const roughness = source.connections.find((edge) => edge.toNodeId === 'master' && edge.toSocketId === 'roughness_factor');
   const emission = source.connections.find((edge) => edge.toNodeId === 'master' && edge.toSocketId === 'emission');
   if (!albedo || !roughness || !emission) return source;
-  // La couleur des sommets ne teinte pas un personnage : elle dit ce qui brille.
+  // La couleur des sommets ne teinte pas un personnage : elle dit ce qui brille, et où sont les iris.
   const replaced = new Set(['albedo', 'roughness_factor', 'emission', 'vertex_color']);
   const position = { x: 0, y: 0 };
   return {
@@ -50,6 +62,7 @@ export function createAvatarGraph(source: ShaderGraph): ShaderGraph {
       ...source.properties,
       skinTint: { type: 'vec4f', defaultValue: [1, 1, 1, 1], name: 'Skin Tint' },
       hairTint: { type: 'vec4f', defaultValue: [1, 1, 1, 1], name: 'Hair Tint' },
+      eyeTint: { type: 'vec4f', defaultValue: [0, 0, 0, 0], name: 'Eye Tint' },
     },
     nodes: [
       ...source.nodes,

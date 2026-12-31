@@ -15,6 +15,7 @@ import { quat, vec3 } from 'gl-matrix';
 import { FACE_SHAPES } from '../../avatar/face';
 import { attachFace, packFaceShapes } from './avatarFace';
 import { attachHairTail } from './hairTail';
+import { markIrises } from './irises';
 import { skinnedPropMaterial } from './materials';
 import { fetchModelBuffer } from './modelPrefetch';
 import { parseSkinnedGlb, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
@@ -41,7 +42,7 @@ export async function loadSkinnedModel(
   model: { id: string; url: string },
   reshape: Reshape = (_, parsed) => parsed
 ): Promise<SkinnedModel> {
-  const parsed = reshape(model.id, parseSkinnedGlb(await fetchModelBuffer(model.url)));
+  const parsed = markIrises(model.id, reshape(model.id, parseSkinnedGlb(await fetchModelBuffer(model.url))));
   const mesh = skinnedMesh(resourceManager, model.id, parsed);
   const texture = await uploadGlbTexture(device, parsed.textureImage);
   return { parsed, mesh, texture };

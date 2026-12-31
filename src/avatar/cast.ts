@@ -27,10 +27,11 @@ export function parseCast(value: unknown): CastResult {
     if (cast.some((other) => other.id === id)) return refuse(`${where} : ${id} existe déjà`);
     if (typeof name !== 'string' || name.trim() === '') return refuse(`${where} : nom attendu`);
     if (!INHABITANT_BODIES.includes(body as InhabitantBody)) return refuse(`${where} : corps inconnu`);
-    const traits = avatar as Avatar | undefined;
-    const wrong = TRAITS.find((trait) => !(Number(traits?.[trait]) >= LOWEST_AVATAR[trait] && Number(traits?.[trait]) <= 1));
+    // Une fiche d’avant la couleur des yeux reste bonne : ce sont ceux du modèle.
+    const traits = { eyes: 0, ...(avatar as Avatar | undefined) } as Avatar;
+    const wrong = TRAITS.find((trait) => !(Number(traits[trait]) >= LOWEST_AVATAR[trait] && Number(traits[trait]) <= 1));
     if (wrong) return refuse(`${where} : ${wrong} hors limites`);
-    const kept = Object.fromEntries(TRAITS.map((trait) => [trait, Number(traits![trait])])) as Avatar;
+    const kept = Object.fromEntries(TRAITS.map((trait) => [trait, Number(traits[trait])])) as Avatar;
     // Une fiche d’avant la morphologie reste bonne : ce qui manque est neutre.
     const forms = { ...PLAIN_SHAPE, ...(shape as Partial<Shape>) };
     const bent = FORMS.find((form) => !(Math.abs(Number(forms[form])) <= 1));

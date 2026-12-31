@@ -23,6 +23,7 @@ export const TRAIT_LABELS: Record<keyof Avatar, { name: string; low: string; hig
   skin: { name: 'Peau', low: 'claire', high: 'foncée' },
   hair: { name: 'Cheveux', low: 'noirs', high: 'blonds' },
   red: { name: 'Roux', low: 'aucun', high: 'vif' },
+  eyes: { name: 'Yeux', low: 'foncés', high: 'bleus' },
   stature: { name: 'Taille', low: 'petite', high: 'grande' },
 };
 

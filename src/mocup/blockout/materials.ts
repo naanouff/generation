@@ -863,7 +863,7 @@ export function skinnedPropMaterial(
       baseColorTexture: texture,
       gpuSkinned: true,
       jointPaletteGpuBuffer,
-      ...(tinted ? { skinTint: [1, 1, 1, 1], hairTint: [1, 1, 1, 1] } : {}),
+      ...(tinted ? { skinTint: [1, 1, 1, 1], hairTint: [1, 1, 1, 1], eyeTint: [0, 0, 0, 0] } : {}),
       ...(morphs ? { gpuMorph: true, morphDeltaGpuBuffer: morphs.deltas, morphUniformGpuBuffer: morphs.weights } : {}),
     },
   });

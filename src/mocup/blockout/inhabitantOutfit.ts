@@ -1,10 +1,12 @@
 import { Mesh, RenderableComponent, SceneNode, SkinnedMeshComponent, type World } from '@naanouff/w3dts-core';
 import type { InhabitantDress } from '../layout';
 import { applyMeshVisibility } from './meshVisibility';
+import { PLAIN_SHAPE, type Shape } from '../../avatar/shape';
 import type { SkinnedGlbMesh } from './skinnedGlb';
+import type { Tailor } from './tailor';
 
 /** Une façon d’être habillé : le vêtement montré s’il y en a un, ce qu’on voit du corps dessous, et la forme à entourer. */
-export type Look = { cloth: number | null; body: Mesh; silhouette: Mesh };
+export type Look = { cloth: number | null; clothMesh?: Mesh; body: Mesh; silhouette: Mesh };
 
 type SkinnedShape = Pick<SkinnedGlbMesh, 'vertices' | 'indices' | 'skinVertexData'>;
 
@@ -19,11 +21,28 @@ export class InhabitantOutfitComponent {
   public static readonly componentName = 'InhabitantOutfitComponent';
 
   public worn: InhabitantDress | null = null;
+  public shape: Shape = PLAIN_SHAPE;
 
   public constructor(
     public readonly body: number,
-    public readonly looks: Readonly<Record<InhabitantDress, Look>>
+    public readonly looks: Readonly<Record<InhabitantDress, Look>>,
+    /** Sans tailleur, tout le monde garde la carrure du modèle. */
+    private readonly tailor: Tailor | null = null
   ) {}
+
+  public fitted(mesh: Mesh): Mesh {
+    return this.tailor?.(mesh, this.shape) ?? mesh;
+  }
+}
+
+/** Donne sa carrure à un corps, avec la tenue qu’il porte déjà. */
+export function wearBuild(world: World, body: number, shape: Shape): void {
+  const held = world.getComponent(body, InhabitantOutfitComponent);
+  if (!held || held.shape === shape) return;
+  held.shape = shape;
+  const { worn } = held;
+  held.worn = null;
+  if (worn) wearOutfit(world, body, worn);
 }
 
 export function wearOutfit(world: World, body: number, worn: InhabitantDress): void {
@@ -33,8 +52,10 @@ export function wearOutfit(world: World, body: number, worn: InhabitantDress): v
   const look = held.looks[worn];
   for (const { cloth } of Object.values(held.looks)) if (cloth !== look.cloth) showCloth(world, cloth, false);
   showCloth(world, look.cloth, true);
+  const cloth = look.cloth === null ? undefined : world.getComponent(look.cloth, RenderableComponent);
+  if (cloth && look.clothMesh) cloth.mesh = held.fitted(look.clothMesh);
   const renderable = world.getComponent(held.body, RenderableComponent);
-  if (renderable) renderable.mesh = look.body;
+  if (renderable) renderable.mesh = held.fitted(look.body);
 }
 
 function showCloth(world: World, cloth: number | null, shown: boolean): void {
@@ -49,7 +70,7 @@ function showCloth(world: World, cloth: number | null, shown: boolean): void {
 export function outfitSilhouette(world: World, body: number): Mesh | null {
   const held = world.getComponent(body, InhabitantOutfitComponent);
   if (!held) return null;
-  return held.looks[held.worn ?? 'everyday'].silhouette;
+  return held.fitted(held.looks[held.worn ?? 'everyday'].silhouette);
 }
 
 /** Sous l’encolure en V d’un manteau, la peau se voit : profondeur de la pointe sous l’os du cou, en mètres, et évasement. */

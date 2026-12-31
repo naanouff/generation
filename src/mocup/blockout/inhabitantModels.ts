@@ -16,6 +16,7 @@ import { InhabitantIkComponent } from './inhabitantIk';
 import { LegBonesComponent, type LegBones } from './legBones';
 import { bareIndices, SLEEVE_DEPTH, sleevelessIndices, InhabitantOutfitComponent, joinSkinned, wearOutfit, type Look } from './inhabitantOutfit';
 import { spawnInhabitantTools } from './inhabitantTools';
+import { createTailor, type Tailor } from './tailor';
 import { loadToolModels, type ToolModels } from './toolModels';
 import { loadTravelLoads, spawnTravelLoad } from './travelLoads';
 import { closeLoop, loopWorkClip } from './workClips';
@@ -62,6 +63,7 @@ type CharacterModel = {
   travel: Garment | null;
   travelsDaily: boolean;
   shape: BodyShapeComponent | null;
+  tailor: Tailor | null;
 };
 
 /** Le corps, les tenues de peau et les habits de voyage de chacun. Tous partagent les mêmes os. */
@@ -166,13 +168,15 @@ export function characterPlacement(input: {
   };
 }
 
-/** Ce que demandent les studios. Le jeu n’en demande rien. */
+/** Ce que demandent les studios et le jeu. */
 export type CharacterOptions = {
   /** La version de gros plan, quand elle existe. */
   detailed?: boolean;
   reshape?: Reshape;
   /** Les formes de morphologie d’un corps : il se règle alors avec `wearShape`. */
   forms?: (file: string, body: SkinnedGlbMesh) => FormDeltas;
+  /** Une foule : chaque corps prend une carrure avec `wearBuild`, et les maillages se partagent. */
+  tailored?: boolean;
 };
 
 /** Charge les corps demandés et leurs gestes. Ensuite, en poser un ne demande plus d’attendre. */
@@ -183,7 +187,7 @@ export async function loadCharacterSpawner(
   device: GPUDevice,
   field: ValleyHeightfield,
   bodies: readonly InhabitantBody[],
-  { detailed = false, reshape, forms }: CharacterOptions = {}
+  { detailed = false, reshape, forms, tailored = false }: CharacterOptions = {}
 ): Promise<(body: InhabitantBody, place: { x: number; z: number; yaw: number }) => number> {
   const files = new Map<string, Promise<SkinnedModel>>();
   const load = (id: string): Promise<SkinnedModel> => {
@@ -259,15 +263,16 @@ export async function loadCharacterSpawner(
       : null;
     const travel = wardrobe.travel ? await garment(wardrobe.travel) : null;
     const worn = [hides, summer, travel].filter((item) => item !== null);
-    const shape = forms
-      ? new BodyShapeComponent(
-          forms(wardrobe.body, loaded.parsed),
-          [...new Set([loaded.mesh, ...worn.map((item) => item.body)])],
-          worn.map((item) => item.model.mesh),
-          resourceManager
-        )
-      : null;
-    models.set(body, { loaded, clips: clipsFor(wardrobe.body, await load(wardrobe.body)), hides, summer, travel, travelsDaily: wardrobe.travelsDaily ?? false, shape });
+    const deltas = forms?.(wardrobe.body, loaded.parsed);
+    const skins = [...new Set([loaded.mesh, ...worn.map((item) => item.body)])];
+    const shape = deltas && !tailored ? new BodyShapeComponent(deltas, skins, worn.map((item) => item.model.mesh), resourceManager) : null;
+    const tailor =
+      deltas && tailored
+        ? createTailor(deltas, { skins, silhouettes: new Map(worn.map((item) => [item.silhouette, item.model.mesh])) }, (mesh, vertices) =>
+            skinnedMesh(resourceManager, mesh.name, { vertices, indices: Uint32Array.from(mesh.indices), skinVertexData: mesh.skinVertexData! })
+          )
+        : null;
+    models.set(body, { loaded, clips: clipsFor(wardrobe.body, await load(wardrobe.body)), hides, summer, travel, travelsDaily: wardrobe.travelsDaily ?? false, shape, tailor });
   }
 
   let serial = 0;
@@ -304,7 +309,7 @@ function spawnSkinnedAdult(
   resourceManager: ResourceManager,
   device: GPUDevice,
   name: string,
-  { loaded, clips, hides, summer, travel, travelsDaily }: CharacterModel,
+  { loaded, clips, hides, summer, travel, travelsDaily, tailor }: CharacterModel,
   pose: { x: number; y: number; z: number; yaw: number; scale: number },
   idleClip: string,
   toolModels: ToolModels
@@ -314,24 +319,24 @@ function spawnSkinnedAdult(
   const { root, nodes } = spawned;
   const dressed = ({ model, body, silhouette }: Garment, label: string): Look => ({
     cloth: spawnWornModel(target, `${name}-${label}`, model, spawned).entityId,
+    clothMesh: model.mesh,
     body,
     silhouette,
   });
   const bare: Look = { cloth: null, body: loaded.mesh, silhouette: loaded.mesh };
   const travelling = travel ? dressed(travel, 'voyage') : bare;
   const winter = dressed(hides, 'tenue');
-  world.addComponent(
-    root.entityId,
-    new InhabitantOutfitComponent(spawned.meshNode.entityId, {
-      everyday: travelsDaily ? travelling : bare,
-      travel: travelling,
-      winter,
-      summer: summer ? dressed(summer, 'ete') : winter,
-    })
-  );
+  const looks = {
+    everyday: travelsDaily ? travelling : bare,
+    travel: travelling,
+    winter,
+    summer: summer ? dressed(summer, 'ete') : winter,
+  };
+  world.addComponent(root.entityId, new InhabitantOutfitComponent(spawned.meshNode.entityId, looks, tailor));
   wearOutfit(world, root.entityId, 'everyday');
   const { material } = world.getComponent(spawned.meshNode.entityId, RenderableComponent)!;
-  if (material) world.addComponent(root.entityId, new AvatarComponent(material, resourceManager));
+  const cloths = [...new Set(Object.values(looks).map(({ cloth }) => cloth))].flatMap((cloth) => (cloth === null ? [] : (world.getComponent(cloth, RenderableComponent)?.material ?? [])));
+  if (material) world.addComponent(root.entityId, new AvatarComponent(material, resourceManager, cloths));
   applyPose(world, root, {
     x: pose.x,
     y: pose.y,

@@ -70,6 +70,24 @@ export function hairTint({ hair, red }: Avatar): Tint {
   return [shade[0] * copper[0], shade[1] * copper[1], shade[2] * copper[2]];
 }
 
+/** Du plus foncé au plus clair : brun noir, brun, noisette, vert, gris, bleu. En lumière linéaire. */
+const EYES: readonly (readonly [number, Tint])[] = [
+  [-1, [0.022, 0.009, 0.004]],
+  [-0.3, [0.16, 0.06, 0.018]],
+  [0.2, [0.27, 0.14, 0.03]],
+  [0.5, [0.13, 0.17, 0.07]],
+  [0.75, [0.16, 0.24, 0.27]],
+  [1, [0.09, 0.2, 0.37]],
+];
+
+/** La couleur de l’iris, et la part qu’elle prend sur celle du modèle : rien à zéro. */
+export function eyeTint({ eyes }: Avatar): readonly [number, number, number, number] {
+  const next = Math.max(1, EYES.findIndex(([at]) => at >= eyes));
+  const [[from, low], [to, high]] = [EYES[next - 1]!, EYES[next]!];
+  const mix = (axis: 0 | 1 | 2): number => between(low[axis], high[axis], (eyes - from) / (to - from));
+  return [mix(0), mix(1), mix(2), Math.min(1, Math.abs(eyes) * 8)];
+}
+
 function toward(tint: Tint, share: number): Tint {
   return [tint[0] ** share, tint[1] ** share, tint[2] ** share];
 }

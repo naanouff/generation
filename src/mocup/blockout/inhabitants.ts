@@ -6,14 +6,17 @@ import {
 } from '@naanouff/w3dts-core';
 import { quat, vec3 } from 'gl-matrix';
 import { avatarOf } from '../../avatar/avatar';
+import { buildOf, hideOf } from '../../avatar/build';
+import { bodyForms } from '../../avatar/stage/bodyForms';
 import type { Person } from '../../game/colony';
 import { sleepSpot } from '../../gameView/hutStay';
 import { bodyOf } from '../../gameView/inhabitantBody';
 import { CAMP, INHABITANT_BODIES, type InhabitantBody } from '../layout';
 import { attachInhabitantAgents } from '../navRuntime';
-import { wearAvatar } from './avatarBody';
+import { dyeCloths, wearAvatar } from './avatarBody';
 import { InhabitantIkComponent } from './inhabitantIk';
 import { loadCharacterSpawner } from './inhabitantModels';
+import { wearBuild } from './inhabitantOutfit';
 import { showInhabitantTool } from './inhabitantTools';
 import type { ValleyHeightfield } from './valleyHeight';
 
@@ -39,7 +42,7 @@ export async function buildInhabitants(
   field: ValleyHeightfield
 ): Promise<InhabitantBodies> {
   // Les six corps se préparent au chargement : une naissance ne fige pas l’image.
-  const spawnCharacter = await loadCharacterSpawner(scene, world, resourceManager, device, field, INHABITANT_BODIES);
+  const spawnCharacter = await loadCharacterSpawner(scene, world, resourceManager, device, field, INHABITANT_BODIES, { forms: bodyForms, tailored: true });
   return createInhabitantBodies((body, place) => {
     const entity = spawnCharacter(body, place);
     attachInhabitantAgents(world, [entity]);
@@ -66,7 +69,10 @@ export function syncInhabitantBodies(world: World, bodies: InhabitantBodies, peo
     const before = bodies.held.get(person.id)?.entity;
     const entity = person.alive ? bodyFor(world, bodies, person, index) : undefined;
     bodies.entities[index] = entity;
-    if (entity !== undefined && (renewed || entity !== before)) wearAvatar(world, entity, avatarOf(person, people, seed));
+    if (entity === undefined || (!renewed && entity === before)) return;
+    wearAvatar(world, entity, avatarOf(person, people, seed));
+    wearBuild(world, entity, buildOf(person, people, seed));
+    dyeCloths(world, entity, hideOf(person, seed));
   });
 }
 

@@ -16,14 +16,31 @@ export function restPositions(vertices: Float32Array): Float32Array {
   return points;
 }
 
+/** Une copie des sommets, chacun déplacé. */
+export function shiftPositions(vertices: Float32Array, offsets: Float32Array): Float32Array {
+  const shifted = vertices.slice();
+  for (let at = 0; at < offsets.length; at += 1) shifted[Math.floor(at / 3) * VERTEX_FLOATS + (at % 3)]! += offsets[at]!;
+  return shifted;
+}
+
+/** Les sommets de peau se parcourent de proche en proche, en hauteur : au-delà du sixième voisin, le reste ne compte plus. */
 export function gripSkin(cloth: Float32Array, skin: Float32Array): Grip {
   const count = cloth.length / 3;
   const grip: Grip = { skin: new Uint32Array(count * NEIGHBOURS), share: new Float32Array(count * NEIGHBOURS) };
   const near = new Float64Array(NEIGHBOURS);
+  const byHeight = Array.from({ length: skin.length / 3 }, (_, point) => point * 3).sort((a, b) => skin[a + 1]! - skin[b + 1]!);
   for (let vertex = 0; vertex < count; vertex += 1) {
     const start = vertex * NEIGHBOURS;
     near.fill(Infinity);
-    for (let point = 0; point < skin.length; point += 3) {
+    const height = cloth[vertex * 3 + 1]!;
+    let above = firstAbove(byHeight, skin, height);
+    let below = above - 1;
+    for (;;) {
+      const up = above < byHeight.length ? skin[byHeight[above]! + 1]! - height : Infinity;
+      const down = below >= 0 ? height - skin[byHeight[below]! + 1]! : Infinity;
+      const gap = Math.min(up, down);
+      if (gap === Infinity || gap * gap > near[NEIGHBOURS - 1]!) break;
+      const point = up <= down ? byHeight[above++]! : byHeight[below--]!;
       const distance =
         (skin[point]! - cloth[vertex * 3]!) ** 2 +
         (skin[point + 1]! - cloth[vertex * 3 + 1]!) ** 2 +
@@ -43,6 +60,16 @@ export function gripSkin(cloth: Float32Array, skin: Float32Array): Grip {
     pulls.forEach((pull, slot) => (grip.share[start + slot] = pull / total));
   }
   return grip;
+}
+
+function firstAbove(byHeight: readonly number[], skin: Float32Array, height: number): number {
+  let [low, high] = [0, byHeight.length];
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (skin[byHeight[middle]! + 1]! < height) low = middle + 1;
+    else high = middle;
+  }
+  return low;
 }
 
 /** Le vêtement garde sa coupe et prend seulement ce que la peau a bougé : `p' = p + Σ part × Δpeau`. */

@@ -18,10 +18,10 @@ describe('the avatar a body wears', () => {
   it('recolours and resizes the body without touching its mesh or texture', () => {
     const world = new World();
     const { entity, material, updateMaterialUniforms } = dressedBody(world);
-    const avatar = { skin: 1, hair: -1, red: 0, stature: 1 };
+    const avatar = { skin: 1, hair: -1, red: 0, eyes: 0, stature: 1 };
     wearAvatar(world, entity, avatar);
     expect(material.properties.get('skinTint')).toEqual([...skinTint(avatar), 1]);
-    expect([...material.properties.keys()]).toEqual(['skinTint', 'hairTint']);
+    expect([...material.properties.keys()]).toEqual(['skinTint', 'hairTint', 'eyeTint']);
     expect(updateMaterialUniforms).toHaveBeenCalledWith(material);
     expect(statureOf(world, entity)).toBeCloseTo(1.05);
   });
@@ -55,6 +55,7 @@ describe('the avatar a body wears', () => {
     expect(into('avatar_fn', 'color')).toEqual(['multiply_color']);
     expect(into('avatar_fn', 'skinTint')).toEqual(['skinTint_prop']);
     expect(into('avatar_fn', 'hairTint')).toEqual(['hairTint_prop']);
+    expect(into('avatar_fn', 'eyeTint')).toEqual(['eyeTint_prop']);
   });
 
   it('lets each part of the body shine in its own way', () => {
