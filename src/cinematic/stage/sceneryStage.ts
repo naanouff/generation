@@ -24,7 +24,7 @@ import { VALLEY_WORLD_SIZE } from '../../mocup/blockout/valleyGraph';
 import type { PropBox } from '../pickBox';
 import type { Vec3 } from '../sequence';
 import { CINEMATIC_SETS, type CinematicSet } from '../sets';
-import { linear, MODELS, SWAYING, type Placed, type Rgb } from '../sets/kit';
+import { linear, MODELS, SWAYING, type Placed } from '../sets/kit';
 import { islandGroundMesh, streamMesh, VERTEX_STRIDE } from './islandMesh';
 import { lookGraph } from './lookGraph';
 import { fireSpan } from '../fireTrack';
@@ -52,7 +52,6 @@ const EMBER_REACH = 5;
 const TUFT_SPREAD = 3;
 /** De combien l’air éclaircit l’arbre le plus lointain. */
 const PALEST = 5;
-const TRAIL_COLOR: Rgb = [0.86, 0.82, 0.74];
 const SPRAY_COUNT = 160;
 /** La fumée d’une hutte dans la tempête : elle file avec la neige, sans monter. */
 const BLOWN_SMOKE = particleFlowGraph('blown-smoke', 'smoke', [
@@ -185,8 +184,7 @@ export class SceneryStage {
       const mesh = islandGroundMesh(name, { ...surround, resolution: SURROUND_RESOLUTION }, origin, inValley);
       solid('surround', mesh, matteMaterial(resourceManager, 'SetGround', [1, 1, 1]));
     }
-    if (scenery?.stream) solid('stream', streamMesh(name, scenery.stream, origin), this.lookedMaterial('SetStream', torrentGraph(graph), 0.35));
-    if (scenery?.trail) solid('trail', streamMesh(`${name}-trail`, scenery.trail, origin, linear(TRAIL_COLOR)), matteMaterial(resourceManager, 'SetTrail', [1, 1, 1]));
+    scenery?.streams?.forEach((stream, index) => solid(`stream-${index}`, streamMesh(`${name}-${index}`, stream, origin), this.lookedMaterial('SetStream', torrentGraph(graph), 0.35)));
     if (scenery?.tufts) {
       const tuft = createGrassTuftMesh();
       for (let at = 0; at < tuft.vertices.length; at += VERTEX_STRIDE) {

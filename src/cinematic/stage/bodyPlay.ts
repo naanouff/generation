@@ -28,6 +28,10 @@ export const COLD_LOOP = 9;
 const RUB = { from: 0.4, to: 3.9, fade: 0.8, rate: 2.1, travel: 0.045 };
 const SHIVER = { from: 4.9, to: 6.1, fade: 0.35, rate: 8.5 };
 const BREATH_SECONDS = 3;
+/** Une pierre glisse : le corps part de côté, puis se rattrape. En secondes, et en radians. */
+const SLIP = { sudden: 0.22, recover: 1.1, roll: 0.24, lean: 0.16 };
+/** Une main qui se tend, puis soutient. `far` et `near` : en longueurs de bras, où elle attend et où elle tient. */
+const HELP = { rise: 0.7, offered: 0.86, near: 1.02, far: 1.45, lean: 0.13 };
 
 /** Les réglages du corps à un instant de la boucle, en radians, et la part du frottement, de 0 à 1. */
 export function coldPlay(time: number): { lean: number; sway: number; shrug: number; rub: number; slide: number } {
@@ -60,6 +64,53 @@ export function sitInTheCold(world: World, entity: number, time: number, weight:
     const wrist: Point = [x + side * 0.035, y - 0.13 + side * slide, z + 0.3 + side * slide * 0.5];
     holdHand(world, entity, side, { wrist, fingers: [-side * 0.12, 0.75, 0.65], palm: [-side, 0, 0] }, rub * weight);
   }
+}
+
+/** L’écart du corps, de 0 à 1 : il part vite et revient en douceur. */
+export function slipAt(time: number): number {
+  if (time <= 0) return 0;
+  if (time < SLIP.sudden) return Math.sin((time / SLIP.sudden) * (Math.PI / 2));
+  const back = Math.min(1, (time - SLIP.sudden) / SLIP.recover);
+  return (1 - back) ** 2 * Math.cos(back * Math.PI * 1.5);
+}
+
+/** Le pied glisse. Avant le panier : les mains le gardent. */
+export function loseBalance(world: World, entity: number, time: number, weight: number): void {
+  const ik = world.getComponent(entity, InhabitantIkComponent);
+  if (!ik || weight <= 0) return;
+  refreshLimb(world, entity);
+  const chest = chestOf(world, ik);
+  const slip = weight * slipAt(time);
+  for (const bone of [parentOf(world, chest), chest]) turnInBody(world, entity, bone, [slip * SLIP.lean, 0, slip * SLIP.roll]);
+}
+
+/** Tend la main vers l’autre, puis lui soutient l’avant-bras dès qu’il est à portée : il garde les deux siennes sur ce qu’il porte. */
+export function lendHand(world: World, entity: number, partner: number, side: Side, time: number, weight: number): void {
+  const ik = world.getComponent(entity, InhabitantIkComponent);
+  const other = world.getComponent(partner, InhabitantIkComponent);
+  const share = weight * smooth(time / HELP.rise);
+  if (!ik || !other || share <= 0) return;
+  for (const body of [entity, partner]) refreshLimb(world, body);
+  const chest = chestOf(world, ik);
+  for (const bone of [parentOf(world, chest), chest]) turnInBody(world, entity, bone, [share * HELP.lean, 0, 0]);
+  const [arm, foreArm, hand] = armOf(ik, side).map((bone) => pointOf(world, bone)) as [Point, Point, Point];
+  const reach = vec3.distance(arm, foreArm) + vec3.distance(foreArm, hand);
+  const held = SIDES.map((one) => {
+    const [, elbow, wrist] = armOf(other, one);
+    return vec3.lerp(vec3.create(), pointOf(world, elbow), pointOf(world, wrist), 0.35);
+  }).reduce((a, b) => (vec3.distance(arm, a) <= vec3.distance(arm, b) ? a : b));
+  const toward = vec3.fromValues(held[0] - arm[0], 0, held[2] - arm[2]);
+  vec3.normalize(toward, toward);
+  const offered = vec3.scaleAndAdd(vec3.create(), arm, toward, reach * HELP.offered);
+  offered[1] -= reach * 0.32;
+  // Sous l’avant-bras, un peu en deçà : les doigts passent dessous.
+  const under = vec3.scaleAndAdd(vec3.create(), held, toward, -0.1);
+  under[1] -= 0.065;
+  const grip = 1 - smooth((vec3.distance(arm, held) / reach - HELP.near) / (HELP.far - HELP.near));
+  const wrist = inBody(world, entity, [...vec3.lerp(vec3.create(), offered, under, grip)] as Point);
+  const turn = quat.conjugate(quat.create(), rotationOf(world, entity));
+  const [x, , z] = vec3.transformQuat(vec3.create(), toward, turn);
+  holdHand(world, entity, side, { wrist, fingers: [x, 0.12, z], palm: [0, 1, 0] }, share);
 }
 
 /** Les deux mains sous les flancs du panier. Rend où le poser : son fond, dans le monde. */
@@ -130,8 +181,12 @@ function basis(along: Point, toward: Point): quat {
 
 /** Monte puis redescend entre deux instants, en douceur. */
 function pulse(t: number, { from, to, fade }: { from: number; to: number; fade: number }): number {
-  const rise = Math.min(1, Math.max(0, Math.min(t - from, to - t) / fade));
-  return rise * rise * (3 - 2 * rise);
+  return smooth(Math.min(t - from, to - t) / fade);
+}
+
+function smooth(share: number): number {
+  const held = Math.min(1, Math.max(0, share));
+  return held * held * (3 - 2 * held);
 }
 
 /** Tourne un os autour des axes du corps, quelle que soit son orientation au repos. */

@@ -14,7 +14,7 @@ import type { InhabitantBody } from '../../mocup/layout';
 import type { ActorGesture, ActorPose } from '../evaluate';
 import type { ActorId, Carry } from '../sequence';
 import { MODELS } from '../sets/kit';
-import { BASKET, carryBasket, sitInTheCold } from './bodyPlay';
+import { BASKET, carryBasket, lendHand, loseBalance, sitInTheCold } from './bodyPlay';
 import type { StageContext } from './propStage';
 import type { EmberSpot } from './sceneryStage';
 
@@ -24,9 +24,9 @@ export const ACTOR_BODIES: Record<ActorId, InhabitantBody> = { awa: CAST.get('aw
 const BASKET_EMBER = { up: 0.13, width: 0.22 };
 /** Sa lumière part d’un peu plus loin devant, sinon elle brûle la poitrine et laisse le visage dans l’ombre. */
 const BASKET_LAMP = { ahead: 0.32, up: 0.3 };
-/** Un geste filmé où le corps est figé, et celui que le studio fait vivre par-dessus. */
-const COLD_CLIP = 'Sitting_Cold';
-const STILL_CLIP = 'Sitting_Idle';
+/** Les gestes que le studio joue lui-même, par-dessus un geste filmé presque immobile. */
+const PLAYED = { Sitting_Cold: 'Sitting_Idle', Losing_Balance: MALE_IDLE_CLIP, Lending_Hand: MALE_IDLE_CLIP } as const;
+type Played = keyof typeof PLAYED;
 const WALK_CLIPS = ['Walking_Woman', 'Walking', 'Casual_Walk'];
 
 export type StageActor = {
@@ -37,8 +37,8 @@ export type StageActor = {
   walkClip: string;
   idleClip: string;
   carry: Carry | null;
-  /** Assis dans le froid : l’instant de la boucle, et sa part dans la pose. */
-  cold: { time: number; weight: number } | null;
+  /** Les gestes joués par le studio à cet instant : depuis quand, et leur part dans la pose. */
+  playing: readonly { play: Played; time: number; weight: number }[];
   /** Le panier du tison, tenu à deux mains. */
   basket: SceneNode | null;
   basketAt: readonly [number, number, number] | null;
@@ -49,7 +49,7 @@ export async function createCastActor(context: StageContext, entity: number, id:
   const { world, scene, resourceManager, device } = context;
   wearAvatar(world, entity, CAST.get(id)!.avatar);
   const actor = createStageActor(world, entity, ACTOR_BODIES[id]);
-  if (actor.clips.includes(STILL_CLIP)) actor.clips = [...actor.clips, COLD_CLIP];
+  actor.clips = [...actor.clips, ...Object.entries(PLAYED).flatMap(([play, under]) => (actor.clips.includes(under) ? [play] : []))];
   const file = MODELS.emberBasket;
   const { mesh, material } = await loadUploadedProp(resourceManager, device, { id: `studio-outdoor-${file}`, url: `/models/${file}.glb` });
   actor.basket = spawnMesh(scene, world, resourceManager, `${id}-panier-tison`, mesh, material, { x: 0, y: 0, z: 0 });
@@ -67,7 +67,7 @@ export function createStageActor(world: World, entity: number, body: InhabitantB
     walkClip: WALK_CLIPS.find((clip) => clips.includes(clip)) ?? clips[0] ?? '',
     idleClip: clips.includes(MALE_IDLE_CLIP) ? MALE_IDLE_CLIP : (clips[0] ?? ''),
     carry: null,
-    cold: null,
+    playing: [],
     basket: null,
     basketAt: null,
   };
@@ -83,8 +83,7 @@ export function driveStageActor(
   const transform = world.getComponent(actor.entity, TransformComponent);
   const player = world.getComponent(actor.entity, GltfAnimationPlayerComponent);
   if (!transform || !player) return;
-  const cold = pose?.gestures.find(({ clip, walking }) => clip === COLD_CLIP && !walking);
-  actor.cold = cold ? { time: cold.time, weight: cold.weight } : null;
+  actor.playing = pose?.gestures.flatMap(({ clip, walking, time, weight }) => (isPlayed(clip) && !walking ? [{ play: clip, time, weight }] : [])) ?? [];
   if (!pose) {
     vec3.set(transform.scale, 0, 0, 0);
     transform.updateLocalTransform();
@@ -113,11 +112,13 @@ export function driveStageActor(
 
 /** Un acteur qui se déplace garde l’allure choisie si c’en est une, sinon il marche. */
 function clipOf(actor: StageActor, { clip, walking }: ActorGesture): string {
-  if (clip === COLD_CLIP && !walking) return STILL_CLIP;
-  const known = clip !== COLD_CLIP && actor.clips.includes(clip);
+  if (isPlayed(clip)) return walking ? actor.walkClip : PLAYED[clip];
+  const known = actor.clips.includes(clip);
   if (walking) return known && isStrideClip(clip) ? clip : actor.walkClip;
   return known ? clip : actor.idleClip;
 }
+
+const isPlayed = (clip: string): clip is Played => Object.hasOwn(PLAYED, clip);
 
 /** La braise du panier porté : dans l’intro, c’est là que voyage le tison. */
 export function carriedEmber(world: World, actor: StageActor): EmberSpot | null {
@@ -129,12 +130,21 @@ export function carriedEmber(world: World, actor: StageActor): EmberSpot | null 
 
 /** Ce que le corps fait par-dessus son geste. Avant le regard, qui rattrape le buste, et avant la braise, qui suit le panier. */
 export function playBody(world: World, actor: StageActor): void {
-  if (actor.cold) sitInTheCold(world, actor.entity, actor.cold.time, actor.cold.weight);
+  for (const { play, time, weight } of actor.playing) {
+    if (play === 'Sitting_Cold') sitInTheCold(world, actor.entity, time, weight);
+    if (play === 'Losing_Balance') loseBalance(world, actor.entity, time, weight);
+  }
   actor.basketAt = actor.basket && actor.carry === 'basket' ? carryBasket(world, actor.entity) : null;
   if (!actor.basket || !actor.basketAt) return;
   const [x, y, z] = actor.basketAt;
   const [, turnY, , turnW] = world.getComponent(actor.entity, TransformComponent)!.rotation;
   applyPose(world, actor.basket, { x, y, z, yaw: 2 * Math.atan2(turnY, turnW) + Math.PI / 2, scale: [BASKET.width, BASKET.width, BASKET.width] });
+}
+
+/** Un acteur aide l’autre, quand les deux corps ont pris leur pose. La hache occupe la main droite. */
+export function playHelp(world: World, actor: StageActor, partner: StageActor): void {
+  const help = actor.playing.find(({ play }) => play === 'Lending_Hand');
+  if (help) lendHand(world, actor.entity, partner.entity, 1, help.time, help.weight);
 }
 
 function showCarry(world: World, actor: StageActor, carry: Carry): void {

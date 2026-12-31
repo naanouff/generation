@@ -68,9 +68,7 @@ export type Stream = readonly { x: number; y: number; z: number; halfWidth: numb
 /** Ce qui habille un décor sans se choisir ni se déplacer dans le studio. */
 export type Scenery = {
   tufts?: readonly Tuft[];
-  stream?: Stream;
-  /** Un sentier au loin, là où les mailles du sol sont trop larges pour le peindre. */
-  trail?: Stream;
+  streams?: readonly Stream[];
   /** Les pieds de cascade, en hauteur absolue : l’eau y rejaillit. */
   sprays?: readonly { x: number; y: number; z: number }[];
   /** La neige garde l’empreinte des pas, là où un acteur vient de marcher. */
@@ -100,6 +98,8 @@ export type CinematicSet = {
   label: string;
   origin: { x: number; z: number };
   island: Island | null;
+  /** Où se posent les pieds, là où ce n’est pas le sol : le dessus des pierres d’un gué. */
+  footing?: Island['height'];
   scenery?: Scenery;
   surround?: Surround;
   /** Un soleil placé et coloré pour ce décor, à la place de celui de l’heure. */

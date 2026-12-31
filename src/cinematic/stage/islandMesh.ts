@@ -49,8 +49,8 @@ export function islandGroundMesh(name: string, ground: Ground, origin: Origin, s
 }
 
 /** Le ruban d’un cours d’eau. Ses coordonnées de texture : la largeur de −1 à 1, puis les mètres depuis la source. */
-/** `color` : une bande unie, un sentier ; sinon la couleur porte la pente et les remous de l’eau. */
-export function streamMesh(name: string, stream: Stream, origin: Origin, color?: Rgb): Mesh {
+/** La couleur porte la pente et les remous de l’eau. */
+export function streamMesh(name: string, stream: Stream, origin: Origin): Mesh {
   const vertices = new Float32Array(stream.length * 2 * VERTEX_STRIDE);
   const indices: number[] = [];
   let along = 0;
@@ -70,7 +70,7 @@ export function streamMesh(name: string, stream: Stream, origin: Origin, color?:
       const x = origin.x + point.x - flow[1] * side * point.halfWidth;
       const z = origin.z + point.z + flow[0] * side * point.halfWidth;
       // Le rouge dit la pente, le vert les remous : l’eau blanchit où elle tombe et où elle vient de tomber.
-      writeVertex(vertices, index * 2 + (side + 1) / 2, [x, point.y, z], normal, [side, along], color ?? [Math.min(1, fall), churn, 0]);
+      writeVertex(vertices, index * 2 + (side + 1) / 2, [x, point.y, z], normal, [side, along], [Math.min(1, fall), churn, 0]);
     }
     if (index > 0) {
       const at = index * 2;

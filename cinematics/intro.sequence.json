@@ -68,6 +68,15 @@
       },
       "board": "/documentation/gdd/storyboard/intro-02.jpg",
       "note": "Le dernier foyer. Travelling avant très lent jusqu’aux mains d’Awa.",
+      "look": {
+        "exposure": -0.45,
+        "contrast": 0.15,
+        "saturation": -1,
+        "vignette": 0.4,
+        "mist": 0.6,
+        "heat": 0.6,
+        "ember": 1.2
+      },
       "camera": [
         {
           "t": 0,
@@ -115,15 +124,6 @@
           }
         ],
         "tor": []
-      },
-      "look": {
-        "exposure": -0.45,
-        "contrast": 0.15,
-        "vignette": 0.4,
-        "saturation": -1,
-        "mist": 0.6,
-        "heat": 0.6,
-        "ember": 1.2
       },
       "faces": {
         "awa": [
@@ -314,7 +314,7 @@
     },
     {
       "id": "intro-04",
-      "duration": 7,
+      "duration": 12,
       "set": "torrent-slope",
       "ambiance": {
         "hour": 11,
@@ -322,7 +322,7 @@
         "season": "spring"
       },
       "board": "/documentation/gdd/storyboard/intro-04.jpg",
-      "note": "La descente. Travelling latéral, de droite à gauche. Tor ouvre le chemin. Le tison faiblit : Awa s’arrête, la caméra s’approche du panier.",
+      "note": "La descente. Le sentier serpente jusqu’au gué. Tor passe de pierre en pierre, se retourne et tend la main. Awa glisse : il lui soutient le bras, elle garde les deux mains sur le panier. Puis le tison faiblit, la caméra s’approche.",
       "look": {
         "saturation": -1,
         "ember": 1.1
@@ -331,65 +331,97 @@
         {
           "t": 0,
           "eye": [
-            705.6,
-            8.9,
-            -980.8
+            695.1,
+            4.6,
+            -987.3
           ],
           "target": [
-            709.9,
-            6.3,
-            -990.9
+            701.4,
+            2.6,
+            -993.4
           ],
           "fov": 45,
-          "focus": 11.5,
-          "ease": "spline"
+          "focus": 8.994,
+          "ease": "smooth"
         },
         {
-          "t": 3.2,
+          "t": 4,
           "eye": [
-            699.1,
-            5.9,
-            -982
+            696.1,
+            3.7,
+            -987.7
           ],
           "target": [
-            703.4,
-            3.3,
+            700,
+            2.25,
+            -992.7
+          ],
+          "fov": 45,
+          "focus": 6.505,
+          "ease": "smooth"
+        },
+        {
+          "t": 6.4,
+          "eye": [
+            698.5,
+            2.35,
+            -988.3
+          ],
+          "target": [
+            699.25,
+            1.42,
+            -992.4
+          ],
+          "fov": 45,
+          "focus": 4.271,
+          "ease": "smooth"
+        },
+        {
+          "t": 8.4,
+          "eye": [
+            698.6,
+            2.2,
+            -988.7
+          ],
+          "target": [
+            699,
+            1.4,
+            -992.4
+          ],
+          "fov": 43,
+          "focus": 3.807,
+          "ease": "smooth"
+        },
+        {
+          "t": 10.8,
+          "eye": [
+            695.7,
+            1.849,
             -992
           ],
-          "fov": 45,
-          "focus": 11.5,
+          "target": [
+            698.05,
+            1.419,
+            -992.7
+          ],
+          "fov": 38,
+          "focus": 2.489,
           "ease": "smooth"
         },
         {
-          "t": 5.8,
+          "t": 12,
           "eye": [
-            698.9,
-            1.05,
-            -988.9
+            696.1,
+            1.799,
+            -992.1
           ],
           "target": [
-            700.2,
-            0.5,
-            -992.3
+            697.95,
+            1.379,
+            -992.72
           ],
-          "fov": 40,
-          "focus": 3.6,
-          "ease": "smooth"
-        },
-        {
-          "t": 7,
-          "eye": [
-            699.2,
-            0.95,
-            -989.6
-          ],
-          "target": [
-            700.35,
-            0.45,
-            -992.3
-          ],
-          "fov": 40,
-          "focus": 2.9,
+          "fov": 38,
+          "focus": 1.996,
           "ease": "linear"
         }
       ],
@@ -397,27 +429,108 @@
         "awa": [
           {
             "t": 0,
-            "x": 711,
-            "z": -990.9,
-            "yaw": -1.45,
+            "x": 707.6,
+            "z": -991.812,
+            "yaw": -1.294,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 1.7,
+            "x": 705,
+            "z": -991.549,
+            "yaw": -1.739,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 3.6,
+            "x": 702.35,
+            "z": -992.208,
+            "yaw": -1.726,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 4.1,
+            "x": 702.35,
+            "z": -992.208,
+            "yaw": -1.726,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 4.8,
+            "x": 701.15,
+            "z": -992.336,
+            "yaw": -1.647,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "basket",
             "ease": "linear"
           },
           {
             "t": 5.2,
-            "x": 700.6,
-            "z": -992.4,
-            "yaw": -1.45,
+            "x": 701.15,
+            "z": -992.336,
+            "yaw": -1.647,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "basket",
             "ease": "linear"
           },
           {
-            "t": 5.7,
-            "x": 700.6,
+            "t": 5.9,
+            "x": 700.2,
             "z": -992.4,
-            "yaw": -0.9,
+            "yaw": -1.64,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 6.3,
+            "x": 700.2,
+            "z": -992.4,
+            "yaw": -1.64,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 7,
+            "x": 699.25,
+            "z": -992.47,
+            "yaw": -1.637,
+            "clip": "Losing_Balance",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 8.3,
+            "x": 699.25,
+            "z": -992.47,
+            "yaw": -1.637,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 9.2,
+            "x": 698.05,
+            "z": -992.836,
+            "yaw": -1.35,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 9.8,
+            "x": 698.05,
+            "z": -992.836,
+            "yaw": -0.95,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "basket",
             "ease": "linear"
@@ -426,33 +539,96 @@
         "tor": [
           {
             "t": 0,
-            "x": 709.2,
-            "z": -991.2,
-            "yaw": -1.45,
+            "x": 704.9,
+            "z": -991.568,
+            "yaw": -1.757,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "axe",
             "ease": "linear"
           },
           {
-            "t": 5.4,
-            "x": 698.4,
-            "z": -992.9,
-            "yaw": -1.45,
+            "t": 1.2,
+            "x": 703,
+            "z": -992.075,
+            "yaw": -1.815,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "axe",
             "ease": "linear"
           },
           {
-            "t": 6,
-            "x": 698.4,
-            "z": -992.9,
-            "yaw": 1.5,
+            "t": 2.4,
+            "x": 701.15,
+            "z": -992.336,
+            "yaw": -1.647,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe",
+            "ease": "linear"
+          },
+          {
+            "t": 3.6,
+            "x": 698.9,
+            "z": -992.49,
+            "yaw": -1.619,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe",
+            "ease": "linear"
+          },
+          {
+            "t": 4,
+            "x": 698.35,
+            "z": -992.086,
+            "yaw": -1.573,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe",
+            "ease": "linear"
+          },
+          {
+            "t": 4.6,
+            "x": 698.35,
+            "z": -992.086,
+            "yaw": -4.41,
+            "clip": "Lending_Hand",
+            "carry": "axe",
+            "ease": "linear"
+          },
+          {
+            "t": 8.3,
+            "x": 698.35,
+            "z": -992.086,
+            "yaw": -4.41,
+            "clip": "Lending_Hand",
+            "carry": "axe",
+            "ease": "linear"
+          },
+          {
+            "t": 9.2,
+            "x": 698.35,
+            "z": -992.086,
+            "yaw": -2.792,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "axe",
             "ease": "linear"
           }
         ]
       },
+      "fire": [
+        {
+          "t": 0,
+          "strength": 1
+        },
+        {
+          "t": 5,
+          "strength": 0.9
+        },
+        {
+          "t": 8.4,
+          "strength": 0.65
+        },
+        {
+          "t": 11.4,
+          "strength": 0.12
+        }
+      ],
       "faces": {
         "awa": [
           {
@@ -463,35 +639,61 @@
             "fade": 0.5
           },
           {
-            "t": 2.4,
-            "expression": "attentive",
-            "strength": 0.8,
+            "t": 3.4,
+            "expression": "worried",
+            "strength": 0.7,
             "gaze": "point",
             "point": [
-              703,
-              0.76,
-              -992
+              700.2,
+              0.4,
+              -992.4
             ],
-            "fade": 0.5
-          },
-          {
-            "t": 4.2,
-            "expression": "worried",
-            "strength": 0.6,
-            "gaze": "partner",
             "fade": 0.5
           },
           {
             "t": 5.6,
+            "expression": "attentive",
+            "strength": 0.8,
+            "gaze": "partner",
+            "fade": 0.5
+          },
+          {
+            "t": 7.2,
+            "expression": "surprised",
+            "strength": 0.7,
+            "gaze": "partner",
+            "fade": 0.2
+          },
+          {
+            "t": 8.2,
+            "expression": "relieved",
+            "strength": 0.8,
+            "gaze": "partner",
+            "fade": 0.6
+          },
+          {
+            "t": 9.6,
+            "expression": "relieved",
+            "strength": 0.3,
+            "gaze": "point",
+            "point": [
+              697.65,
+              1.1,
+              -992.636
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 11,
             "expression": "worried",
             "strength": 1,
             "gaze": "point",
             "point": [
-              700.1,
-              0.35,
-              -992.0
+              697.65,
+              1.1,
+              -992.636
             ],
-            "fade": 0.5
+            "fade": 0.8
           }
         ],
         "tor": [
@@ -501,63 +703,59 @@
             "strength": 0.5,
             "gaze": "point",
             "point": [
-              704.5,
-              1.39,
-              -992
+              701,
+              0.4,
+              -992.4
             ],
             "fade": 0.5
           },
           {
-            "t": 1.6,
+            "t": 3.2,
+            "expression": "determined",
+            "strength": 0.5,
+            "gaze": "point",
+            "point": [
+              697,
+              0.2,
+              -992.4
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 4.6,
             "expression": "attentive",
-            "strength": 0.6,
-            "gaze": "point",
-            "point": [
-              701.5,
-              0.13,
-              -992
-            ],
+            "strength": 0.7,
+            "gaze": "partner",
             "fade": 0.5
           },
           {
-            "t": 4,
+            "t": 7.2,
             "expression": "worried",
-            "strength": 0.6,
-            "gaze": "point",
-            "point": [
-              701.6,
-              2,
-              -991
-            ],
+            "strength": 0.8,
+            "gaze": "partner",
+            "fade": 0.2
+          },
+          {
+            "t": 8.2,
+            "expression": "relieved",
+            "strength": 0.8,
+            "gaze": "partner",
             "fade": 0.6
           },
           {
-            "t": 6,
+            "t": 10.4,
             "expression": "worried",
-            "strength": 1,
-            "gaze": "partner",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              697.65,
+              1.1,
+              -992.636
+            ],
             "fade": 0.6
           }
         ]
-      },
-      "fire": [
-        {
-          "t": 0,
-          "strength": 1
-        },
-        {
-          "t": 1.5,
-          "strength": 0.9
-        },
-        {
-          "t": 4.6,
-          "strength": 0.5
-        },
-        {
-          "t": 6.6,
-          "strength": 0.12
-        }
-      ]
+      }
     },
     {
       "id": "intro-05",
@@ -570,6 +768,13 @@
       },
       "board": "/documentation/gdd/storyboard/intro-05.jpg",
       "note": "Nourrir la braise. Au ras du sol, contre-jour du couchant, travelling avant lent vers le panier.",
+      "look": {
+        "contrast": 0.1,
+        "saturation": -1,
+        "glow": 0.35,
+        "vignette": 0.25,
+        "ember": 1.2
+      },
       "camera": [
         {
           "t": 0,
@@ -628,13 +833,44 @@
           }
         ]
       },
-      "look": {
-        "contrast": 0.1,
-        "glow": 0.35,
-        "vignette": 0.25,
-        "saturation": -1,
-        "ember": 1.2
-      },
+      "fire": [
+        {
+          "t": 0,
+          "strength": 0.12
+        },
+        {
+          "t": 1.3,
+          "strength": 0.1
+        },
+        {
+          "t": 1.7,
+          "strength": 0.24
+        },
+        {
+          "t": 2.4,
+          "strength": 0.08
+        },
+        {
+          "t": 3.1,
+          "strength": 0.2
+        },
+        {
+          "t": 3.8,
+          "strength": 0.05
+        },
+        {
+          "t": 4.8,
+          "strength": 0.08
+        },
+        {
+          "t": 5.6,
+          "strength": 0.6
+        },
+        {
+          "t": 6.8,
+          "strength": 1
+        }
+      ],
       "faces": {
         "awa": [
           {
@@ -731,45 +967,7 @@
             "fade": 0.7
           }
         ]
-      },
-      "fire": [
-        {
-          "t": 0,
-          "strength": 0.12
-        },
-        {
-          "t": 1.3,
-          "strength": 0.1
-        },
-        {
-          "t": 1.7,
-          "strength": 0.24
-        },
-        {
-          "t": 2.4,
-          "strength": 0.08
-        },
-        {
-          "t": 3.1,
-          "strength": 0.2
-        },
-        {
-          "t": 3.8,
-          "strength": 0.05
-        },
-        {
-          "t": 4.8,
-          "strength": 0.08
-        },
-        {
-          "t": 5.6,
-          "strength": 0.6
-        },
-        {
-          "t": 6.8,
-          "strength": 1
-        }
-      ]
+      }
     },
     {
       "id": "intro-06",

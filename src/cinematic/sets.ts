@@ -22,6 +22,11 @@ export function setGroundAt(set: CinematicSet, x: number, z: number): number | n
   return set.island ? set.island.height(x - set.origin.x, z - set.origin.z) : null;
 }
 
+/** Où un acteur pose les pieds : le sol, ou ce qui passe au-dessus. */
+export function setFootingAt(set: CinematicSet, x: number, z: number): number | null {
+  return set.footing ? set.footing(x - set.origin.x, z - set.origin.z) : setGroundAt(set, x, z);
+}
+
 /** Les modèles d’un décor : ceux que la séquence a recomposés, sinon ceux d’origine. */
 export function setProps(sets: Readonly<Record<string, readonly SetProp[]>>, name: string): readonly SetProp[] {
   return sets[name] ?? cinematicSet(name)?.island?.props ?? [];

@@ -17,14 +17,14 @@ import { colourFront, lookOf, NEUTRAL_LOOK } from '../look';
 import { movedBy, type PropPatch } from '../compose';
 import { boxEdges, hitBox, pickBox } from '../pickBox';
 import { ACTOR_IDS, type ActorId, type Sequence, type SetProp, type Shot, type Vec3 } from '../sequence';
-import { cinematicSet, setGroundAt, setProps, type CinematicSet } from '../sets';
+import { cinematicSet, setFootingAt, setGroundAt, setProps, type CinematicSet } from '../sets';
 import { faceWeights, GAZE_AHEAD } from '../../avatar/face';
 import { installHairTails } from '../../mocup/blockout/hairTail';
 import { GazeComponent, installGaze, type GazeAim } from '../../avatar/stage/gaze';
 import { loadStageCharacters } from '../../avatar/stage/stageCharacters';
 import { showFaceShapes } from '../../mocup/blockout/avatarFace';
 import { wearOutfit } from '../../mocup/blockout/inhabitantOutfit';
-import { ACTOR_BODIES, carriedEmber, createCastActor, driveStageActor, playBody, type StageActor } from './actors';
+import { ACTOR_BODIES, carriedEmber, createCastActor, driveStageActor, playBody, playHelp, type StageActor } from './actors';
 import { wearCostume } from './costumes';
 import { MoveGizmo, type GizmoListener } from './moveGizmo';
 import { twinkle } from '../fireTrack';
@@ -113,7 +113,9 @@ export class CinematicProject extends ValleyProject {
     }
     this.stageEngine.scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
       animation(world, deltaTime, totalTime);
-      for (const actor of this.actors.values()) playBody(world, actor);
+      const actors = [...this.actors.values()];
+      for (const actor of actors) playBody(world, actor);
+      for (const actor of actors) for (const partner of actors) if (partner !== actor) playHelp(world, actor, partner);
     });
     installGaze(this.stageEngine.scheduler);
     this.stageEngine.scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
@@ -190,11 +192,11 @@ export class CinematicProject extends ValleyProject {
     const handled = options.outlined && options.gizmo ? this.props?.entityOf(frame.shot.set, options.outlined) : null;
     this.gizmo?.attach(handled ?? null);
     this.setCameraOrbitLocked(this.gizmoBusy());
-    const ground = this.groundOf(frame.shot.set);
+    const footing = this.footingOf(frame.shot.set);
     for (const id of ACTOR_IDS) {
       const actor = this.actors.get(id);
       if (!actor) continue;
-      driveStageActor(this.scene.world, actor, frame.actors[id], ground);
+      driveStageActor(this.scene.world, actor, frame.actors[id], footing);
       this.playFace(frame, id, options.playingHeads);
     }
     const camera = frame.camera && { ...frame.camera, focus: this.focusOf(frame, frame.camera) };
@@ -240,7 +242,7 @@ export class CinematicProject extends ValleyProject {
     const actor = this.actors.get(id);
     if (!pose || !actor) return null;
     const scale = this.scene?.world.getComponent(actor.entity, TransformComponent)?.scale[1] || 1;
-    return { feet: [pose.x, this.groundOf(frame.shot.set)(pose.x, pose.z), pose.z], height: ADULT_HEIGHT * scale };
+    return { feet: [pose.x, this.footingOf(frame.shot.set)(pose.x, pose.z), pose.z], height: ADULT_HEIGHT * scale };
   }
 
   /** Sur le visage : c’est lui qu’on regarde. */
@@ -364,6 +366,12 @@ export class CinematicProject extends ValleyProject {
     const set = cinematicSet(setName);
     const field = this.scene?.field;
     return (x, z) => (set ? setGroundAt(set, x, z) : null) ?? (field ? sampleValleyHeight(field, x, z) : 0);
+  }
+
+  private footingOf(setName: string): (x: number, z: number) => number {
+    const set = cinematicSet(setName);
+    const ground = this.groundOf(setName);
+    return (x, z) => (set ? setFootingAt(set, x, z) : null) ?? ground(x, z);
   }
 
   /** Le ciel, la météo et la saison ne changent qu’à l’entrée d’un plan qui en demande d’autres. */
