@@ -5,6 +5,10 @@ const MODELS = {
   hut1: 'r8-h1-hutte-gauche',
   hut2: 'r8-h2-hutte-fond',
   hut3: 'r8-h3-hutte-droite',
+  fallenHut: 'r8-h5-hutte-effondree',
+  hutInside: 'r8-h6-interieur-hutte',
+  cliff: 'r8-r3-falaise',
+  emberBasket: 'r8-o15-panier-tison',
   fir: 'r8-v8-sapin',
   winterTree: 'r8-v12-arbre-hiver',
   tree: 'r8-v1-arbre',
@@ -19,21 +23,20 @@ const MODELS = {
 
 export type Rgb = readonly [number, number, number];
 
-type Placed = { model: keyof typeof MODELS; x: number; z: number; yaw: number; height: number };
+type Placed = { model: keyof typeof MODELS; x: number; z: number; yaw: number; height: number; lift?: number };
 
 /** Un modèle d’origine garde le même identifiant d’une ouverture à l’autre : sa place dans la liste. */
 function dressed(props: readonly Placed[]): SetProp[] {
-  return props.map((prop, index) => ({ ...prop, id: `base-${index + 1}`, model: MODELS[prop.model], lift: 0 }));
+  return props.map((prop, index) => ({ lift: 0, ...prop, id: `base-${index + 1}`, model: MODELS[prop.model] }));
 }
 
-/** Un îlot de blocking : un sol carré en relief, des modèles posés, et parfois une paroi de hutte. */
+/** Un îlot de blocking : un sol carré en relief, des modèles posés. */
 export type Island = {
   size: number;
   resolution: number;
   color: Rgb;
   height: (x: number, z: number) => number;
   props: readonly SetProp[];
-  walls?: { radius: number; height: number; color: Rgb };
 };
 
 /** Sans îlot, le décor est la vallée elle-même. */
@@ -85,17 +88,25 @@ function mountainHeight(x: number, z: number): number {
   return 0.18 * side ** 1.5 + 0.12 * back ** 1.4 + 0.6 * Math.sin(x * 0.21) * Math.cos(z * 0.17);
 }
 
+/** Trois huttes ont cédé sous l’hiver ; celle d’Awa, la dernière, tient encore. */
+const HUT_MODELS = ['hut1', 'fallenHut', 'hut3', 'fallenHut', 'fallenHut', 'hut2'] as const;
+
 const HUTS: readonly Placed[] = [0, 1, 2, 3, 4, 5].map((index) => {
   const angle = (index / 6) * Math.PI * 2 + 0.3;
   const radius = 7 + (index % 2) * 1.5;
   return {
-    model: (['hut1', 'hut2', 'hut3'] as const)[index % 3]!,
+    model: HUT_MODELS[index]!,
     x: Math.sin(angle) * radius,
     z: Math.cos(angle) * radius,
     yaw: angle + Math.PI,
     height: 2.6,
   };
 });
+
+/** Des pans de falaise côte à côte, enfoncés dans la pente : leur pied ne doit pas flotter. */
+function cliffs(places: ReadonlyArray<readonly [x: number, z: number, yaw: number, height: number]>): Placed[] {
+  return places.map(([x, z, yaw, height]) => ({ model: 'cliff', x, z, yaw, height, lift: -height / 3 }));
+}
 
 /** Une pente qui descend vers la gauche, à la fonte des neiges, le long d’un torrent. */
 function slopeHeight(x: number, z: number): number {
@@ -123,6 +134,15 @@ export const CINEMATIC_SETS: Readonly<Record<string, CinematicSet>> = {
         ...HUTS,
         ...scatter(11, 70, 'winterTree', 75, [5, 9], (x, z) => Math.abs(x) > 16 || z < -30),
         ...scatter(12, 18, 'boulder', 60, [0.8, 2.2], (x, z) => Math.hypot(x, z) > 12),
+        ...cliffs([
+          [-22, -44, 0.2, 17],
+          [2, -47, 0, 20],
+          [25, -43, -0.25, 16],
+          [-37, -24, 1.2, 18],
+          [-40, 2, 1.6, 15],
+          [38, -22, -1.25, 19],
+          [41, 4, -1.6, 16],
+        ]),
       ]),
     },
   },
@@ -140,8 +160,11 @@ export const CINEMATIC_SETS: Readonly<Record<string, CinematicSet>> = {
         { model: 'hearth', x: 0, z: 0, yaw: 0, height: 0.35 },
         { model: 'hides', x: -1.7, z: 0.4, yaw: 0.4, height: 0.45 },
         { model: 'hides', x: -1.5, z: -0.9, yaw: 2.1, height: 0.4 },
+        { model: 'hutInside', x: -0.7, z: -0.7, yaw: Math.PI / 4, height: 4.8 },
+        // La même, un peu plus grande, derrière : elle bouche le jour entre les peaux.
+        { model: 'hutInside', x: -0.7, z: -0.7, yaw: Math.PI / 4 + 0.08, height: 5.1 },
+        { model: 'emberBasket', x: 0.62, z: 0.55, yaw: 0.8, height: 0.18 },
       ]),
-      walls: { radius: 3.4, height: 3.6, color: [0.34, 0.25, 0.17] },
     },
   },
   'torrent-slope': {
@@ -157,6 +180,11 @@ export const CINEMATIC_SETS: Readonly<Record<string, CinematicSet>> = {
         ...scatter(21, 26, 'bankRock', 50, [0.6, 1.6], (_x, z) => Math.abs(z - TORRENT_Z) < 2.5),
         ...scatter(22, 40, 'fir', 55, [5, 8], (_x, z) => Math.abs(z - TORRENT_Z) > 8),
         ...scatter(23, 14, 'boulder', 45, [1, 2.4], (_x, z) => Math.abs(z - TORRENT_Z) > 4),
+        ...cliffs([
+          [-22, -36, 0.1, 18],
+          [4, -39, -0.1, 21],
+          [30, -36, -0.2, 19],
+        ]),
       ]),
     },
   },
@@ -170,10 +198,11 @@ export const CINEMATIC_SETS: Readonly<Record<string, CinematicSet>> = {
       color: [0.34, 0.4, 0.23],
       height: gentleHeight,
       props: dressed([
-        { model: 'boulder', x: 0, z: -1.6, yaw: 0.6, height: 2.6 },
+        { model: 'boulder', x: 0, z: -3, yaw: 0.6, height: 2.6 },
         ...scatter(31, 60, 'tree', 45, [5, 8], (x, z) => Math.hypot(x, z) > 6),
         ...scatter(32, 30, 'bush', 40, [0.6, 1.2], (x, z) => Math.hypot(x, z) > 3),
         ...scatter(33, 6, 'stump', 20, [0.4, 0.6], (x, z) => Math.hypot(x, z) > 4),
+        { model: 'emberBasket', x: 0.2, z: 0.55, yaw: 0, height: 0.18 },
       ]),
     },
   },

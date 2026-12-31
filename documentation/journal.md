@@ -3074,6 +3074,12 @@ L’auteur a généré les onze images de l’intro. Elles sont rangées avec le
 
 L’auteur a refait la hutte et la falaise avec des prompts réécrits, et retouché quatre vêtements. Les six images sont retenues : les neuf modèles hors têtes peuvent passer en 3D. La hutte est plus haute que prévu, 2,60 m pour 4 m de large. On commence par le panier du tison.
 
+## 2026-12-31 — Sept modèles de l’intro posés
+
+L’auteur a livré sept modèles : panier du tison, fagot, deux tuniques au sol, hutte effondrée, intérieur de hutte, falaise. Tous respectent leur limite de triangles. La tunique de Tor était gonflée : elle est aplatie. Ils sont dans la bibliothèque du studio et dans les décors de l’intro.
+
+Trois défauts de tournage sont corrigés au passage : la caméra du plan 2 démarrait hors de la hutte, celles des plans 8, 9 et 10 étaient sous le sol, et Awa était prise dans le rocher au plan 5. Un test garde maintenant les caméras au-dessus du sol. Il manque encore la hache au plan 9, qui doit être couchée : le studio ne sait que tourner un modèle sur lui-même.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

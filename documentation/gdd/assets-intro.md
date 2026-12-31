@@ -14,19 +14,19 @@ Ce qui manque pour tourner les dix plans de l’intro. L’inventaire compare le
 
 ## Modèles à créer
 
-Tous les modèles ont leur image de départ, sauf les deux têtes. Prompts et limites de triangles : [prompts-intro.md](prompts-intro.md), et la [commande des deux têtes](bases-gros-plan.md). « Pièces » compte les modèles.
+Sept modèles sont reçus et posés : `INT-01` et `INT-05` à `INT-09`. Restent les têtes, `INT-02` et `INT-03`, et les tenues usées, `INT-04`. En main, Awa porte encore le panier de cueillette : le panier du tison attend le geste `GES-01`. Prompts et limites de triangles : [prompts-intro.md](prompts-intro.md), et la [commande des deux têtes](bases-gros-plan.md). « Pièces » compte les modèles.
 
 | N° | Modèle | Pièces | Plans | Ce qui existe | Priorité |
 | -- | ------ | ------ | ----- | ------------- | -------- |
-| `INT-01` | Panier du tison : petit, garni d’argile, rabat de peau, sans anse | 1 | 2, 3, 4, 5, 7, 8, 9, 10 | Le panier de cueillette : trop grand, anse haute, ni argile ni rabat | P0 |
+| `INT-01` | Panier du tison : petit, garni d’argile, rabat de peau, sans anse | 1 | 2, 3, 4, 5, 7, 8, 9, 10 | Le panier de cueillette : trop grand, anse haute, ni argile ni rabat | Reçu |
 | `INT-02` | Tête d’Awa qui joue | 1 | 2, 3, 5, 8 | Tête du jeu, bouche peinte. Image [`ref-tete-femme-1`](references-assets/ref-tete-femme-1.jpg), coiffure à trancher. Ticket `AVA-1` | P0 |
 | `INT-03` | Tête de Tor qui joue, barbe courte | 1 | 3, 5, 8 | Tête du jeu, sans barbe. Image [`ref-tete-homme-1`](references-assets/ref-tete-homme-1.jpg), sans le découpage des yeux et de la bouche | P0 |
 | `INT-04` | Tenues usées : tunique en lambeaux, bottes trouées, une semelle décollée | 2 | 5, 6, 7, 8 | Tenues d’hiver, d’été et de voyage, toutes en bon état | P0 |
-| `INT-05` | Tuniques déchirées, posées au sol | 2 | 9 | La tenue pliée des réserves : neuve | P0 |
-| `INT-06` | Fagot lié par une corde de fibres | 1 | 4, 9, 10 | Bûche et bois de chauffage, à l’unité | P1 |
-| `INT-07` | Intérieur de hutte : perches liées et peaux tendues | 1 | 2 | Un cône uni | P1 |
-| `INT-08` | Hutte effondrée | 1 | 1 | Trois huttes debout | P1 |
-| `INT-09` | Paroi de falaise, à répéter | 1 | 1, 4 | Gros bloc et rocher de rive | P1 |
+| `INT-05` | Tuniques déchirées, posées au sol | 2 | 9 | La tenue pliée des réserves : neuve | Reçu |
+| `INT-06` | Fagot lié par une corde de fibres | 1 | 4, 9, 10 | Bûche et bois de chauffage, à l’unité | Reçu |
+| `INT-07` | Intérieur de hutte : perches liées et peaux tendues | 1 | 2 | Un cône uni | Reçu |
+| `INT-08` | Hutte effondrée | 1 | 1 | Trois huttes debout | Reçu |
+| `INT-09` | Paroi de falaise, à répéter | 1 | 1, 4 | Gros bloc et rocher de rive | Reçu |
 
 La neige des modèles ne se peint pas : le jeu la pose selon la saison.
 

@@ -19,13 +19,14 @@ suit le bassin ou la queue, une pointe sort du jarret plié. `rebind_hindquarter
 
 Chaque outil est tourné et mis à l’échelle de la main : poing à l’origine, manche selon +Y, tranchant vers +Z.
 
-Treize modèles reçoivent une retouche : le dessus troué du polissoir est refermé, des
+Quatorze modèles reçoivent une retouche : le dessus troué du polissoir est refermé, des
 facettes brunes du jeune arbre reprennent la couleur des feuilles, la hache est redressée et son manche allongé,
 le grattoir est redressé et mis à sa taille,
 la canne est affinée et sa ligne descend jusqu’à la rivière, des cordes parasites quittent le cadre vide,
 la jarre d’eau reçoit une corde pour la porter, la grappe de baies perd un bout de feuille détaché,
 le nid ses éclats de brindilles, le puits du camp, livré sans fond, montre de l’eau,
-l’aiguille est redressée, la nasse retrouve le pan de paroi qui lui manquait, et la pousse perd ses racines étalées.
+l’aiguille est redressée, la nasse retrouve le pan de paroi qui lui manquait, la pousse perd ses racines étalées,
+et la tunique d’homme posée au sol est aplatie.
 """
 
 import io
@@ -105,6 +106,14 @@ RECEIVED = {
     'Pousse.glb': ('r8-v17-pousse.glb', 512),
     'Cadre-de-sechage-des-peaux.glb': ('r8-s11-cadre-peaux.glb', 1024),
     'Cadre-de-sechage-vide.glb': ('r8-s22-cadre-peaux-vide.glb', 1024),
+    # L’intro, vue de près.
+    'Panier-a-tisons.glb': ('r8-o15-panier-tison.glb', 1024),
+    'Fagot.glb': ('r8-o16-fagot.glb', 1024),
+    'Tunique-sol-femme.glb': ('r8-o17-tunique-sol-femme.glb', 1024),
+    'Tunique-sol-homme.glb': ('r8-o18-tunique-sol-homme.glb', 1024),
+    'Hutte-effondree.glb': ('r8-h5-hutte-effondree.glb', 1024),
+    'Interieur-de-hutte.glb': ('r8-h6-interieur-hutte.glb', 1024),
+    'Falaise.glb': ('r8-r3-falaise.glb', 1024),
 }
 FACETED = {'Mouton-anime.glb', 'Loup-anime.glb', 'Poisson-anime.glb', 'Poule-anime.glb', 'Taureau-anime.glb',
            'Vache-anime.glb', 'Chien-anime.glb', 'Chat-anime.glb', 'Cheval-anime.glb', 'Chevre-anime.glb',
@@ -120,7 +129,9 @@ CREASED = {'Grenier-sur-poteaux.glb': 50, 'Sac-de-graines.glb': 75, 'Jarre-de-gr
            'Puits-de-camp.glb': 50, 'Buche.glb': 50, 'Pierre-taillee.glb': 35, 'Bois-de-chauffage-v2.glb': 50, 'Poutre-brute.glb': 40,
            'Planche-brute-v2.glb': 40, 'Panier-en-osier.glb': 60, 'Jarre-a-eau.glb': 45,
            'Canne-a-peche.glb': 60, 'Cadre-de-sechage-des-peaux.glb': 50, 'Cadre-de-sechage-vide.glb': 50,
-           'Aiguille-en-os.glb': 50, 'Nasse-en-osier.glb': 60, 'Bobine-de-fil.glb': 60, 'Pousse.glb': 60}
+           'Aiguille-en-os.glb': 50, 'Nasse-en-osier.glb': 60, 'Bobine-de-fil.glb': 60, 'Pousse.glb': 60,
+           'Panier-a-tisons.glb': 60, 'Fagot.glb': 50, 'Tunique-sol-femme.glb': 60, 'Tunique-sol-homme.glb': 60,
+           'Hutte-effondree.glb': 60, 'Interieur-de-hutte.glb': 50, 'Falaise.glb': 40}
 FACING_SIDE = {'Poisson-anime.glb', 'Poule-anime.glb', 'Biche-adulte-anime.glb', 'Truite-anime.glb'}
 # Mesures prises sur le modèle : milieu du corps en x, demi-écart entre les pattes, zone arrière en z et en y,
 # puis hauteurs entre lesquelles la patte se détache du bassin.
@@ -142,6 +153,8 @@ HELD = {
 }
 # Angle de la canne au repos, en radians : la ligne tombe droit. Le même que `ROD_LIFT_DEGREES` de `fishClip.ts`.
 ROD_LIFT = np.radians(32)
+# La tunique d’homme arrive gonflée comme sur un corps : aplatie, elle a l’épaisseur de celle d’Awa.
+LAID_TUNIC = 0.42
 WELL_WATER = (44, 74, 88)
 QUARTER_TURN = [0, 0.5 ** 0.5, 0, 0.5 ** 0.5]
 WIDTHS = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
@@ -628,6 +641,8 @@ def lighten(path, size):
             received, faces = stand(received, faces, length=0.2, upright=True)
         elif path.name == 'Pousse.glb':
             received, faces = bury_roots(received, faces)
+        elif path.name == 'Tunique-sol-homme.glb':
+            received = received | {'POSITION': received['POSITION'] * np.array([1, LAID_TUNIC, 1], '<f4')}
         elif path.name == 'Cadre-de-sechage-vide.glb':
             received, faces = drop_stray_ropes(received, faces)
         smoothed, order = (smooth_creased(received, faces, CREASED[path.name]) if path.name in CREASED

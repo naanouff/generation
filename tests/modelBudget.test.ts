@@ -49,6 +49,13 @@ const TIER_1024 = [
   'tenue-ete-f-adolescente.glb',
   'tenue-voyage-h-adulte.glb',
   'tenue-voyage-f-adulte.glb',
+  'r8-h5-hutte-effondree.glb',
+  'r8-h6-interieur-hutte.glb',
+  'r8-r3-falaise.glb',
+  'r8-o15-panier-tison.glb',
+  'r8-o16-fagot.glb',
+  'r8-o17-tunique-sol-femme.glb',
+  'r8-o18-tunique-sol-homme.glb',
 ] as const;
 
 const TIER_512 = [

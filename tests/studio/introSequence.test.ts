@@ -1,8 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { sequenceDuration } from '../../src/cinematic/evaluate';
 import { parseSequence, type Sequence } from '../../src/cinematic/sequence';
-import { cinematicSet } from '../../src/cinematic/sets';
+import { cinematicSet, setGroundAt, setProps } from '../../src/cinematic/sets';
+import { bakeValley, sampleValleyHeight } from '../../src/mocup/blockout/valleyHeight';
 
 function intro(): Sequence {
   const parsed = parseSequence(JSON.parse(readFileSync('cinematics/intro.sequence.json', 'utf8')));
@@ -26,5 +27,22 @@ describe('intro sequence', () => {
 
   it('gives every shot a camera', () => {
     for (const shot of intro().shots) expect(shot.camera.length, shot.id).toBeGreaterThan(0);
+  });
+
+  it('keeps every camera above the ground of its set', () => {
+    const valley = bakeValley();
+    for (const { id, set, camera } of intro().shots) {
+      for (const { eye } of camera) {
+        const ground = setGroundAt(cinematicSet(set)!, eye[0], eye[2]) ?? sampleValleyHeight(valley, eye[0], eye[2]);
+        expect(eye[1], id).toBeGreaterThan(ground);
+      }
+    }
+  });
+
+  it('only places models that exist', () => {
+    const { shots, sets } = intro();
+    for (const { set } of shots) {
+      for (const { model } of setProps(sets, set)) expect(existsSync(`public/models/${model}.glb`), model).toBe(true);
+    }
   });
 });

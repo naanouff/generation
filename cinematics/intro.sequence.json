@@ -106,7 +106,7 @@
             "z": 300.2,
             "yaw": -1.57,
             "clip": "Short_Breathe_and_Look_Around",
-            "carry": "basket",
+            "carry": "none",
             "ease": "linear"
           }
         ],
@@ -333,7 +333,7 @@
             "z": 0,
             "yaw": 0,
             "clip": "Short_Breathe_and_Look_Around",
-            "carry": "basket",
+            "carry": "none",
             "ease": "linear"
           }
         ],
@@ -525,17 +525,17 @@
         {
           "t": 0,
           "eye": [
-            12,
-            2.6,
-            8
+            20.9,
+            4.7,
+            11.6
           ],
           "target": [
-            16,
-            1.5,
-            13.5
+            18.5,
+            4.2,
+            15.6
           ],
           "fov": 40,
-          "focus": 6,
+          "focus": 4.6,
           "ease": "linear"
         }
       ],
@@ -543,8 +543,8 @@
         "awa": [
           {
             "t": 0,
-            "x": 18.3,
-            "z": 15.3,
+            "x": 19.2,
+            "z": 16.1,
             "yaw": -2.3,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "basket",
@@ -554,8 +554,8 @@
         "tor": [
           {
             "t": 0,
-            "x": 16.8,
-            "z": 14.3,
+            "x": 17.7,
+            "z": 15.1,
             "yaw": -2.3,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "axe",
@@ -579,17 +579,17 @@
         {
           "t": 0,
           "eye": [
-            3.5,
-            1.8,
-            5
+            2.05,
+            5.6,
+            6.8
           ],
           "target": [
-            2,
-            0.3,
-            2.5
+            2.05,
+            3,
+            5.6
           ],
           "fov": 38,
-          "focus": 3,
+          "focus": 2.8,
           "ease": "linear"
         }
       ],
@@ -613,17 +613,17 @@
         {
           "t": 0,
           "eye": [
-            4,
-            2.5,
-            7
+            2.05,
+            5.6,
+            6.8
           ],
           "target": [
-            2,
-            0.5,
-            2
+            2.05,
+            3,
+            5.6
           ],
-          "fov": 45,
-          "focus": 5,
+          "fov": 38,
+          "focus": 2.8,
           "ease": "smooth"
         },
         {
@@ -648,5 +648,89 @@
         "tor": []
       }
     }
-  ]
+  ],
+  "sets": {
+    "combe": [
+      {
+        "id": "panier-9",
+        "model": "r8-o15-panier-tison",
+        "x": 2.0,
+        "z": 6.0,
+        "yaw": 0.4,
+        "height": 0.18,
+        "lift": 0,
+        "shot": "intro-09"
+      },
+      {
+        "id": "fagot-9",
+        "model": "r8-o16-fagot",
+        "x": 2.8,
+        "z": 5.95,
+        "yaw": 0.5,
+        "height": 0.23,
+        "lift": 0,
+        "shot": "intro-09"
+      },
+      {
+        "id": "tunique-awa-9",
+        "model": "r8-o17-tunique-sol-femme",
+        "x": 1.35,
+        "z": 5.55,
+        "yaw": 0.3,
+        "height": 0.14,
+        "lift": 0,
+        "shot": "intro-09"
+      },
+      {
+        "id": "tunique-tor-9",
+        "model": "r8-o18-tunique-sol-homme",
+        "x": 2.15,
+        "z": 5.15,
+        "yaw": -0.5,
+        "height": 0.15,
+        "lift": 0,
+        "shot": "intro-09"
+      },
+      {
+        "id": "panier-10",
+        "model": "r8-o15-panier-tison",
+        "x": 2.0,
+        "z": 6.0,
+        "yaw": 0.4,
+        "height": 0.18,
+        "lift": 0,
+        "shot": "intro-10"
+      },
+      {
+        "id": "fagot-10",
+        "model": "r8-o16-fagot",
+        "x": 2.8,
+        "z": 5.95,
+        "yaw": 0.5,
+        "height": 0.23,
+        "lift": 0,
+        "shot": "intro-10"
+      },
+      {
+        "id": "tunique-awa-10",
+        "model": "r8-o17-tunique-sol-femme",
+        "x": 1.35,
+        "z": 5.55,
+        "yaw": 0.3,
+        "height": 0.14,
+        "lift": 0,
+        "shot": "intro-10"
+      },
+      {
+        "id": "tunique-tor-10",
+        "model": "r8-o18-tunique-sol-homme",
+        "x": 2.15,
+        "z": 5.15,
+        "yaw": -0.5,
+        "height": 0.15,
+        "lift": 0,
+        "shot": "intro-10"
+      }
+    ]
+  }
 }
