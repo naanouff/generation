@@ -10,6 +10,9 @@ type Side = 1 | -1;
 /** Où va une main, dans le repère du corps : le poignet, les doigts, et le côté de la paume. */
 type Hold = { wrist: Point; fingers: Point; palm: Point };
 
+/** Une étape des mains jointes. `fingers` : leur part vers le haut, puis vers l’avant. */
+type Reach = { up: number; ahead: number; fingers: readonly [up: number, ahead: number] };
+
 const SIDES = [1, -1] as const;
 /** Dans l’os d’une main, les doigts suivent +Y ; la paume regarde ce côté, en miroir d’une main à l’autre. */
 export const palmOf = (side: Side): Point => [0.7 * side, 0, 0.72];
@@ -27,46 +30,76 @@ export const BASKET = { forward: 0.27, down: 0.3, width: 0.28 };
 /** Une main sous chaque flanc du panier : `out` du milieu, `up` depuis le fond. */
 const FLANK = { out: 0.135, up: 0.055, back: 0.075 };
 
-/** Assis dans le froid : une boucle de neuf secondes, où l’on se frotte les mains puis où l’on frissonne. */
+/** Assis dans le froid : une boucle de neuf secondes. On souffle dans ses mains, on les frotte, on les repose, puis on frissonne. */
 export const COLD_LOOP = 9;
-const RUB = { from: 0.4, to: 3.9, fade: 0.8, rate: 2.1, travel: 0.045 };
-const SHIVER = { from: 4.9, to: 6.1, fade: 0.35, rate: 8.5 };
+/** Les mains se joignent, et ne se séparent qu’après avoir fini de frotter. */
+const JOINED = { from: 0.2, to: 5, fade: 0.9 };
+const BLOW = { from: 0.5, to: 2.1, fade: 0.6 };
+const RUB = { from: 1.8, to: 3.9, fade: 0.45, rate: 1.5, travel: 0.04 };
+const LOWERED = { from: 3.5, to: 6, fade: 0.9 };
+/** Dans les épaules seulement : dans le dos, la tête tremblerait au bout. */
+const SHIVER = { from: 5.1, to: 6.5, fade: 0.6, rate: 5 };
+/** Les poignets, depuis le haut du dos, et le sens des doigts : devant la bouche, devant la poitrine, puis sur les genoux. */
+const AT_MOUTH: Reach = { up: 0.08, ahead: 0.25, fingers: [0.95, 0.1] };
+const AT_CHEST: Reach = { up: -0.1, ahead: 0.28, fingers: [0.72, 0.69] };
+const AT_KNEES: Reach = { up: -0.25, ahead: 0.32, fingers: [0.15, 0.95] };
 const BREATH_SECONDS = 3;
 /** Une pierre glisse : le corps part de côté, puis se rattrape. En secondes, et en radians. */
 const SLIP = { sudden: 0.22, recover: 1.1, roll: 0.24, lean: 0.16 };
 /** Une main qui se tend, puis soutient. `far` et `near` : en longueurs de bras, où elle attend et où elle tient. */
 const HELP = { rise: 0.7, offered: 0.86, near: 1.02, far: 1.45, lean: 0.13 };
 
-/** Les réglages du corps à un instant de la boucle, en radians, et la part du frottement, de 0 à 1. */
-export function coldPlay(time: number): { lean: number; sway: number; shrug: number; rub: number; slide: number } {
+type ColdPlay = {
+  lean: number;
+  sway: number;
+  shrug: number;
+  /** La part des mains jointes, puis celle de chaque étape, de 0 à 1. */
+  joined: number;
+  blow: number;
+  lowered: number;
+  /** De combien une main glisse sur l’autre, en mètres. */
+  slide: number;
+};
+
+/** Les réglages du corps à un instant de la boucle. Les angles sont en radians. */
+export function coldPlay(time: number): ColdPlay {
   const t = time % COLD_LOOP;
-  const rub = pulse(t, RUB);
+  const blow = pulse(t, BLOW);
+  const lowered = pulse(t, LOWERED);
   const shiver = pulse(t, SHIVER) * Math.sin(t * SHIVER.rate * Math.PI * 2);
   const breath = Math.sin((t / BREATH_SECONDS) * Math.PI * 2);
   return {
-    lean: 0.1 * rub - 0.03 * breath + 0.012 * shiver,
-    sway: 0.035 * Math.sin((t / COLD_LOOP) * Math.PI * 4) + 0.015 * shiver,
-    shrug: 0.05 * breath + 0.14 * pulse(t, SHIVER) + 0.02 * shiver,
-    rub,
-    slide: RUB.travel * Math.sin(t * RUB.rate * Math.PI * 2),
+    lean: 0.06 * pulse(t, JOINED) + 0.09 * blow - 0.03 * breath,
+    sway: 0.035 * Math.sin((t / COLD_LOOP) * Math.PI * 4),
+    shrug: 0.05 * breath + 0.06 * blow + 0.13 * pulse(t, SHIVER) + 0.03 * shiver,
+    joined: pulse(t, JOINED),
+    blow,
+    lowered,
+    slide: RUB.travel * pulse(t, RUB) * Math.sin((t - RUB.from) * RUB.rate * Math.PI * 2),
   };
 }
 
-/** Le buste respire, frissonne et se penche ; les mains se frottent devant lui. Après le geste, avant le regard. */
+/** Le buste respire et se penche, les épaules frissonnent, les mains se réchauffent. Après le geste, avant le regard. */
 export function sitInTheCold(world: World, entity: number, time: number, weight: number): void {
   const ik = world.getComponent(entity, InhabitantIkComponent);
   if (!ik || weight <= 0) return;
   refreshLimb(world, entity);
-  const { lean, sway, shrug, rub, slide } = coldPlay(time);
+  const { lean, sway, shrug, joined, blow, lowered, slide } = coldPlay(time);
   const chest = chestOf(world, ik);
   const spine = parentOf(world, chest);
   for (const bone of [spine, chest]) turnInBody(world, entity, bone, [weight * lean, 0, weight * sway]);
   for (const side of SIDES) turnInBody(world, entity, parentOf(world, armOf(ik, side)[0]), [0, 0, weight * side * shrug]);
-  if (rub <= 0) return;
+  if (joined <= 0) return;
+  const step = (read: (reach: Reach) => number): number => {
+    const held = read(AT_CHEST) + blow * (read(AT_MOUTH) - read(AT_CHEST));
+    return held + lowered * (read(AT_KNEES) - held);
+  };
+  const [up, ahead, fingersUp, fingersAhead] = [step((reach) => reach.up), step((reach) => reach.ahead), step((reach) => reach.fingers[0]), step((reach) => reach.fingers[1])];
   const [x, y, z] = inBody(world, entity, pointOf(world, chest));
   for (const side of SIDES) {
-    const wrist: Point = [x + side * 0.035, y - 0.13 + side * slide, z + 0.3 + side * slide * 0.5];
-    holdHand(world, entity, side, { wrist, fingers: [-side * 0.12, 0.75, 0.65], palm: [-side, 0, 0] }, rub * weight);
+    // Chaque main glisse dans le sens de ses doigts, l’une monte quand l’autre descend.
+    const wrist: Point = [x + side * 0.035, y + up + side * slide * fingersUp, z + ahead + side * slide * fingersAhead];
+    holdHand(world, entity, side, { wrist, fingers: [-side * 0.12, fingersUp, fingersAhead], palm: [-side, 0, 0] }, joined * weight);
   }
 }
 

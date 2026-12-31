@@ -3355,6 +3355,13 @@ L’auteur préfère une racine par décor, affichée ou cachée, à des îlots 
 - **Clés.** La caméra, les acteurs et les points regardés de l’intro sont décalés une fois. Les dix plans donnent la même image qu’avant.
 - **Studio d’avatar.** Sa hutte est aussi au centre, et la vallée y est cachée.
 
+## 2026-12-31 — Plan 3 : Tor se réchauffe les mains
+
+L’auteur voit la tête de Tor trembler vers 5,5 s, et trouve le frottement des mains à améliorer.
+
+- **Tête.** Le frisson secouait tout le dos, et la tête au bout. Il ne reste que dans les épaules, plus lent.
+- **Mains.** Elles se séparaient sans avoir fini de frotter. Tor souffle maintenant dans ses mains, les frotte, les descend jointes, puis les sépare.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

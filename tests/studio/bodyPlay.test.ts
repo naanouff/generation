@@ -108,6 +108,15 @@ describe('what a body does on top of its gesture', () => {
     expect(farthest).toBeGreaterThan(0.2);
   });
 
+  it('keeps the head still while the shoulders shiver, and rubs only with joined hands', () => {
+    for (let time = 0; time < COLD_LOOP; time += 1 / 60) {
+      const [before, now, after] = [time, time + 1 / 60, time + 2 / 60].map(coldPlay) as [ReturnType<typeof coldPlay>, ReturnType<typeof coldPlay>, ReturnType<typeof coldPlay>];
+      // Un tremblement, c’est une vitesse qui change d’un coup.
+      for (const move of ['lean', 'sway'] as const) expect(Math.abs(after[move] - 2 * now[move] + before[move]), `${move} ${time}`).toBeLessThan(0.001);
+      if (Math.abs(now.slide) > 1e-6) expect(now.joined, `${time}`).toBe(1);
+    }
+  });
+
   it('slips fast, recovers, and keeps the basket in both hands', () => {
     expect([slipAt(0), slipAt(3)].map(Math.abs)).toEqual([0, 0]);
     expect(slipAt(0.22)).toBeCloseTo(1, 5);
@@ -132,7 +141,7 @@ describe('what a body does on top of its gesture', () => {
 
   it('gives the same pose for the same instant, and none at zero weight', () => {
     expect(wrists(2.3)).toEqual(wrists(2.3));
-    expect(coldPlay(1.2 + COLD_LOOP).rub).toBeCloseTo(coldPlay(1.2).rub, 6);
+    expect(coldPlay(2.5 + COLD_LOOP).slide).toBeCloseTo(coldPlay(2.5).slide, 6);
     const still = person();
     expect(wrists(2.3, 0)).toEqual([still.at(still.left[2]), still.at(still.right[2])]);
   });

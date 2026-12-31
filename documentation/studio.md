@@ -80,7 +80,7 @@ Le geste d’un acteur se choisit à l’inspecteur, clé par clé. Cinq choses 
 
 - **Panier** : l’acteur tient le panier du tison à deux mains, contre lui. Les bras se plient d’eux-mêmes jusqu’aux flancs du panier, debout ou en marche. Le panier de cueillette ne sert que dans le jeu.
 - **Hache, et hache avec fagot** (`axe`, `axe-faggot`) : la main droite se ferme sur le manche. Le fagot tient en travers du dos et suit le buste.
-- **`Sitting_Cold`** : assis dans le froid. L’acteur respire, se frotte les mains, puis frissonne. La boucle dure neuf secondes. Dans `Sitting_Idle`, le même geste sans ce jeu, le corps est presque immobile.
+- **`Sitting_Cold`** : assis dans le froid. L’acteur souffle dans ses mains, les frotte, les pose sur ses genoux, puis frissonne des épaules. La boucle dure neuf secondes. Dans `Sitting_Idle`, le même geste sans ce jeu, le corps est presque immobile.
 - **`Losing_Balance`** : le pied glisse. Le corps part, puis se rattrape. Avec le panier, les deux mains ne le lâchent pas.
 - **`Lending_Hand`** : l’acteur tend la main gauche vers l’autre. Dès que l’autre est à portée, il lui soutient l’avant-bras.
 
