@@ -3463,6 +3463,16 @@ L’auteur trace le chemin sur l’image : il descend de la crête, passe la riv
 - **Gué.** Des pierres de gué ne suivaient pas le croquis. C’est un remblai de cailloux, un peu au-dessus de l’eau, avec de gros rochers des deux côtés. L’auteur le trouve trop chargé : il y a deux tiers de petites pierres en moins, et moins de rochers.
 - **Autre rive.** Elle a de l’herbe, et l’ombre des sous-bois s’éteint en douceur.
 
+## 2026-12-31 — Plan 8 : la grève aux galets
+
+L’auteur trouve le plan trop loin du croquis. L’idée : Tor découvre ce que donne la rivière, des galets à tailler et des poissons, qu’il n’avait jamais vus en montagne.
+
+- **Décor.** Le plan quitte la vallée du jeu pour un décor à lui, `riverbank`. Le bois est à gauche, la rivière s’enfonce au milieu, les sapins et l’arbre tombé sont en face. L’eau est claire : on voit les galets et sept truites.
+- **Jeu.** Tor frappe deux fois, lève le galet et le regarde. Une truite saute, il l’oublie. La caméra glisse vers l’eau, une deuxième saute, puis elle revient. Le plan passe de 8 à 11 s, et l’intro de 78 à 81 s.
+- **Geste.** L’auteur voit un bras cassé. La main restait à plat alors que le poignet montait près de l’épaule. L’avant-bras pivote maintenant autour du coude.
+- **Reflet.** L’auteur propose le SSR. Le moteur n’en a que pour un sol verni, et il ignore l’eau transparente. Le studio a donc sa propre passe : voir [studio.md](studio.md).
+- **Limite.** Tor ne boit plus dans sa main, comme le voulait le premier découpage.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

@@ -53,6 +53,52 @@ fn torrent_normal(uv: vec2<f32>, data: vec4<f32>, time: f32, pos: vec3<f32>, bas
     return normalize(normalize(base) + vec3<f32>(along, 0.0, -across) * strength);
 }
 
+// ---- A calm, clear river, seen from its bank. data.r: how deep the water is, from 0 at the edge to 1.
+
+fn river_ripples(p: vec2<f32>, time: f32) -> f32 {
+    // The current comes towards the camera, along z.
+    let run = vec2<f32>(p.x, p.y - time * 0.35);
+    return stream_noise(run * vec2<f32>(1.6, 2.6)) * 0.6
+        + stream_noise(run * vec2<f32>(4.1, 7.3) + vec2<f32>(time * 0.22, 0.0)) * 0.28
+        + stream_noise(run * vec2<f32>(11.0, 17.0) - vec2<f32>(time * 0.3, time * 0.2)) * 0.12;
+}
+
+fn river_normal(uv: vec2<f32>, data: vec4<f32>, time: f32, pos: vec3<f32>, base: vec3<f32>) -> vec3<f32> {
+    let p = pos.xz;
+    let here = river_ripples(p, time);
+    let slope = vec2<f32>(river_ripples(p + vec2<f32>(0.04, 0.0), time), river_ripples(p + vec2<f32>(0.0, 0.04), time)) - here;
+    // Far away a ripple is smaller than a pixel: it would only sparkle.
+    let near = 1.0 - smoothstep(8.0, 45.0, distance(pos, frame.cameraPosition));
+    return normalize(vec3<f32>(-slope.x, 0.0, -slope.y) * (0.12 + 0.5 * near) + vec3<f32>(0.0, 1.0, 0.0));
+}
+
+fn river_glance(pos: vec3<f32>, normal: vec3<f32>) -> f32 {
+    let view = normalize(frame.cameraPosition - pos);
+    return pow(1.0 - clamp(dot(view, normal), 0.0, 1.0), 4.0);
+}
+
+fn river_look(uv: vec2<f32>, data: vec4<f32>, time: f32, pos: vec3<f32>, base: vec3<f32>) -> vec4<f32> {
+    return vec4<f32>(mix(vec3<f32>(0.10, 0.17, 0.16), vec3<f32>(0.03, 0.09, 0.10), data.r), 1.0);
+}
+
+// Straight down the bed shows; at a low angle the sky hides it.
+fn river_opacity(uv: vec2<f32>, data: vec4<f32>, time: f32, pos: vec3<f32>, base: vec3<f32>) -> f32 {
+    let glance = river_glance(pos, river_normal(uv, data, time, pos, base));
+    let murk = mix(0.10, 0.80, smoothstep(0.0, 1.0, data.r));
+    return clamp(murk + (1.0 - murk) * glance * 0.95, 0.0, 1.0) * smoothstep(0.0, 0.03, data.r);
+}
+
+fn river_shine(uv: vec2<f32>, data: vec4<f32>, time: f32, pos: vec3<f32>, base: vec3<f32>) -> vec4<f32> {
+    let normal = river_normal(uv, data, time, pos, base);
+    let glance = river_glance(pos, normal);
+    let sun = clamp(frame.lightColor, vec3<f32>(0.0), vec3<f32>(1.0));
+    let sky = vec3<f32>(0.62, 0.72, 0.80) * dot(sun, vec3<f32>(0.3333));
+    // The trees of the far bank darken the water at its foot, in long broken streaks.
+    let trees = smoothstep(0.35, 0.65, stream_noise(vec2<f32>(pos.x * 0.45, pos.z * 0.07) + normal.xz * 1.5));
+    let rim = (1.0 - smoothstep(0.02, 0.05, data.r + (river_ripples(pos.xz * 1.7, time) - 0.5) * 0.04)) * 0.25;
+    return vec4<f32>(sky * (glance * mix(1.0, 0.38, trees) + rim), 1.0);
+}
+
 // Droplets thrown up at the foot of a fall. life.x: age from 0 to 1. life.y: seed.
 fn spray_look(uv: vec2<f32>, life: vec4<f32>, time: f32) -> vec4<f32> {
     let centred = (uv - vec2<f32>(0.5)) * 2.0;

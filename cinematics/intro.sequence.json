@@ -1317,15 +1317,15 @@
     },
     {
       "id": "intro-08",
-      "duration": 8,
-      "set": "combe",
+      "duration": 11,
+      "set": "riverbank",
       "ambiance": {
         "hour": 17.5,
         "weather": "clear",
         "season": "summer"
       },
       "board": "/documentation/gdd/storyboard/intro-08.jpg",
-      "note": "On s’arrête ici. Plan moyen à deux.",
+      "note": "On s’arrête ici. Tor découvre ce qu’apporte la rivière : des galets à tailler, et des poissons, qu’il n’avait jamais vus en montagne.",
       "look": {
         "saturation": -1,
         "ember": 0.7
@@ -1334,49 +1334,81 @@
         {
           "t": 0,
           "eye": [
-            -6,
-            4.1,
-            6.8
+            0.05,
+            1.5,
+            3.55
           ],
           "target": [
-            -7.4,
-            3.2,
-            12
+            0.15,
+            0.9,
+            0
           ],
           "fov": 42,
-          "focus": 4.5,
+          "focus": 3.4,
           "ease": "linear"
         },
         {
-          "t": 4,
+          "t": 4.8,
           "eye": [
-            -6,
-            4.1,
-            6.8
+            0.05,
+            1.5,
+            3.55
           ],
           "target": [
-            -7.4,
-            3.2,
-            12
+            0.15,
+            0.9,
+            0
           ],
           "fov": 42,
-          "focus": 4.5,
+          "focus": 3.4,
           "ease": "smooth"
         },
         {
-          "t": 8,
+          "t": 6.4,
           "eye": [
-            -6,
-            4.1,
-            6.8
+            0.35,
+            1.65,
+            3
           ],
           "target": [
-            -12,
-            3.4,
-            11.5
+            1.3,
+            0.25,
+            -0.6
           ],
           "fov": 42,
-          "focus": 8,
+          "focus": 3.6,
+          "ease": "linear"
+        },
+        {
+          "t": 8.1,
+          "eye": [
+            0.4,
+            1.65,
+            2.95
+          ],
+          "target": [
+            1.4,
+            0.25,
+            -0.65
+          ],
+          "fov": 42,
+          "focus": 3.6,
+          "ease": "smooth"
+        },
+        {
+          "t": 9.7,
+          "eye": [
+            0.05,
+            1.5,
+            3.55
+          ],
+          "target": [
+            0.15,
+            0.9,
+            0
+          ],
+          "fov": 42,
+          "focus": 3.4,
           "ease": "linear"
         }
       ],
@@ -1384,9 +1416,9 @@
         "awa": [
           {
             "t": 0,
-            "x": -5.9,
-            "z": 13.2,
-            "yaw": -1.5,
+            "x": -1.5,
+            "z": -0.9,
+            "yaw": 0.75,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "basket",
             "ease": "linear"
@@ -1395,10 +1427,10 @@
         "tor": [
           {
             "t": 0,
-            "x": -7.7,
-            "z": 11,
-            "yaw": -1.3,
-            "clip": "CrouchLookAroundBow",
+            "x": -0.35,
+            "z": 0.2,
+            "yaw": 1.35,
+            "clip": "Shaping_Stone",
             "carry": "none",
             "ease": "linear"
           }
@@ -1409,26 +1441,26 @@
           {
             "t": 0,
             "expression": "weary",
-            "strength": 0.6,
+            "strength": 0.5,
             "gaze": "partner",
             "fade": 0.5
           },
           {
-            "t": 4.4,
-            "expression": "attentive",
-            "strength": 0.7,
+            "t": 4.6,
+            "expression": "surprised",
+            "strength": 0.6,
             "gaze": "point",
             "point": [
-              -30,
-              6,
-              8
+              2.6,
+              0.3,
+              -1.9
             ],
-            "fade": 0.8
+            "fade": 0.4
           },
           {
-            "t": 6.6,
+            "t": 8.6,
             "expression": "relieved",
-            "strength": 0.6,
+            "strength": 0.8,
             "gaze": "partner",
             "fade": 0.6
           }
@@ -1437,43 +1469,55 @@
           {
             "t": 0,
             "expression": "attentive",
-            "strength": 0.7,
+            "strength": 0.8,
             "gaze": "point",
             "point": [
-              -9.2,
-              2.9,
-              10.9
+              0.2,
+              0.75,
+              0.28
             ],
-            "fade": 0.5
+            "fade": 0.4
           },
           {
-            "t": 1.9,
+            "t": 2.7,
             "expression": "attentive",
             "strength": 0.9,
             "gaze": "point",
             "point": [
-              -8.4,
-              3,
-              10
+              0.2,
+              1.0,
+              0.2
+            ],
+            "fade": 0.4
+          },
+          {
+            "t": 4.4,
+            "expression": "surprised",
+            "strength": 0.9,
+            "gaze": "point",
+            "point": [
+              2.6,
+              0.3,
+              -1.9
+            ],
+            "fade": 0.25
+          },
+          {
+            "t": 6,
+            "expression": "surprised",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              1.9,
+              0,
+              -0.9
             ],
             "fade": 0.5
           },
           {
-            "t": 3.7,
-            "expression": "attentive",
+            "t": 8.7,
+            "expression": "relieved",
             "strength": 0.8,
-            "gaze": "point",
-            "point": [
-              -30,
-              6,
-              8
-            ],
-            "fade": 0.6
-          },
-          {
-            "t": 6,
-            "expression": "determined",
-            "strength": 0.6,
             "gaze": "partner",
             "fade": 0.6
           }
@@ -1664,566 +1708,6 @@
   ],
   "sets": {
     "combe": [
-      {
-        "id": "rive-8-1",
-        "model": "r8-v1-arbre",
-        "x": -3.6,
-        "z": 15.8,
-        "yaw": 0,
-        "height": 6,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-2",
-        "model": "r8-v1-arbre",
-        "x": -5.4,
-        "z": 18.6,
-        "yaw": 1.3,
-        "height": 6.5,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-3",
-        "model": "r8-v1-arbre",
-        "x": -2,
-        "z": 19,
-        "yaw": 2.6,
-        "height": 6,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-4",
-        "model": "r8-v2-buisson",
-        "x": -4.4,
-        "z": 14.4,
-        "yaw": 3.9,
-        "height": 1,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-5",
-        "model": "r8-v2-buisson",
-        "x": -7.2,
-        "z": 17,
-        "yaw": 5.2,
-        "height": 0.9,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-6",
-        "model": "r8-r1-gros-bloc",
-        "x": -8.6,
-        "z": 13.6,
-        "yaw": 0.22,
-        "height": 0.55,
-        "lift": -0.1,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-7",
-        "model": "r8-l3-rocher-rive",
-        "x": -9,
-        "z": 11.9,
-        "yaw": 1.52,
-        "height": 0.35,
-        "lift": -0.05,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-8",
-        "model": "r8-l3-rocher-rive",
-        "x": -8.3,
-        "z": 9.7,
-        "yaw": 2.82,
-        "height": 0.28,
-        "lift": -0.05,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-9",
-        "model": "r8-l3-rocher-rive",
-        "x": -9.6,
-        "z": 10.6,
-        "yaw": 4.12,
-        "height": 0.3,
-        "lift": -0.1,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-10",
-        "model": "r8-l3-rocher-rive",
-        "x": -7.2,
-        "z": 8.9,
-        "yaw": 5.42,
-        "height": 0.2,
-        "lift": -0.03,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-11",
-        "model": "r8-r2-cailloux",
-        "x": -8.1,
-        "z": 10.2,
-        "yaw": 0.44,
-        "height": 0.07,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-12",
-        "model": "r8-r2-cailloux",
-        "x": -7.4,
-        "z": 10,
-        "yaw": 1.74,
-        "height": 0.06,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-13",
-        "model": "r8-r2-cailloux",
-        "x": -8.4,
-        "z": 11.6,
-        "yaw": 3.04,
-        "height": 0.07,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-14",
-        "model": "r8-r2-cailloux",
-        "x": -7.6,
-        "z": 12.2,
-        "yaw": 4.34,
-        "height": 0.06,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-15",
-        "model": "r8-r2-cailloux",
-        "x": -7.9,
-        "z": 9.2,
-        "yaw": 5.64,
-        "height": 0.06,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-16",
-        "model": "r8-v8-sapin",
-        "x": -16.5,
-        "z": 13,
-        "yaw": 0.66,
-        "height": 6,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-17",
-        "model": "r8-v8-sapin",
-        "x": -18,
-        "z": 16.5,
-        "yaw": 1.96,
-        "height": 7,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-18",
-        "model": "r8-v1-arbre",
-        "x": -15.8,
-        "z": 18.5,
-        "yaw": 3.26,
-        "height": 5.6,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-19",
-        "model": "r8-v1-arbre",
-        "x": -16.2,
-        "z": 8.5,
-        "yaw": 4.56,
-        "height": 5.5,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-20",
-        "model": "r8-v1-arbre",
-        "x": -19,
-        "z": 10.5,
-        "yaw": 5.86,
-        "height": 6.2,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-21",
-        "model": "r8-v2-buisson",
-        "x": -14.6,
-        "z": 14.8,
-        "yaw": 0.88,
-        "height": 1.1,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-22",
-        "model": "r8-v2-buisson",
-        "x": -14.4,
-        "z": 10.6,
-        "yaw": 2.18,
-        "height": 1,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-23",
-        "model": "r8-r1-gros-bloc",
-        "x": -14.1,
-        "z": 12.4,
-        "yaw": 3.48,
-        "height": 0.7,
-        "lift": -0.1,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-24",
-        "model": "r8-v1-arbre",
-        "x": -15,
-        "z": 23,
-        "yaw": 4.78,
-        "height": 6,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "rive-8-25",
-        "model": "r8-v8-sapin",
-        "x": -18,
-        "z": 22,
-        "yaw": 6.08,
-        "height": 6.5,
-        "lift": 0,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-1",
-        "model": "r8-r2-cailloux",
-        "x": -7.2,
-        "z": 11.3,
-        "yaw": 0,
-        "height": 0.098,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-2",
-        "model": "r8-r2-cailloux",
-        "x": -6.9,
-        "z": 9.2,
-        "yaw": 2.1,
-        "height": 0.084,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-3",
-        "model": "r8-r2-cailloux",
-        "x": -8.6,
-        "z": 12.8,
-        "yaw": 4.2,
-        "height": 0.098,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-4",
-        "model": "r8-r2-cailloux",
-        "x": -7.6,
-        "z": 8.2,
-        "yaw": 0.02,
-        "height": 0.098,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-5",
-        "model": "r8-r2-cailloux",
-        "x": -6.9,
-        "z": 7.9,
-        "yaw": 2.12,
-        "height": 0.07,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-6",
-        "model": "r8-r2-cailloux",
-        "x": -8,
-        "z": 13.4,
-        "yaw": 4.22,
-        "height": 0.084,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-7",
-        "model": "r8-l3-rocher-rive",
-        "x": -7.9,
-        "z": 12.7,
-        "yaw": 0.04,
-        "height": 0.22,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-8",
-        "model": "r8-l3-rocher-rive",
-        "x": -8,
-        "z": 7.7,
-        "yaw": 2.14,
-        "height": 0.24,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-9",
-        "model": "r8-r2-cailloux",
-        "x": -5.9,
-        "z": 8.9,
-        "yaw": 0,
-        "height": 0.098,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-10",
-        "model": "r8-r2-cailloux",
-        "x": -6.4,
-        "z": 10.2,
-        "yaw": 2.3,
-        "height": 0.084,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-11",
-        "model": "r8-r2-cailloux",
-        "x": -5.2,
-        "z": 9.8,
-        "yaw": 4.6,
-        "height": 0.07,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-12",
-        "model": "r8-r2-cailloux",
-        "x": -7,
-        "z": 12.4,
-        "yaw": 0.62,
-        "height": 0.084,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-13",
-        "model": "r8-l3-rocher-rive",
-        "x": -5.5,
-        "z": 8.4,
-        "yaw": 2.92,
-        "height": 0.2,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-14",
-        "model": "r8-l3-rocher-rive",
-        "x": -6.5,
-        "z": 11.5,
-        "yaw": 5.22,
-        "height": 0.16,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-15",
-        "model": "r8-r1-gros-bloc",
-        "x": -4.6,
-        "z": 9.6,
-        "yaw": 1.24,
-        "height": 0.5,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-16",
-        "model": "r8-r2-cailloux",
-        "x": -7.98,
-        "z": 9.14,
-        "yaw": 6.19,
-        "height": 0.063,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-17",
-        "model": "r8-r2-cailloux",
-        "x": -5.93,
-        "z": 10.11,
-        "yaw": 2.81,
-        "height": 0.08,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-18",
-        "model": "r8-r2-cailloux",
-        "x": -7.59,
-        "z": 11.82,
-        "yaw": 0.56,
-        "height": 0.064,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-19",
-        "model": "r8-r2-cailloux",
-        "x": -8.23,
-        "z": 9.23,
-        "yaw": 2.53,
-        "height": 0.104,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-20",
-        "model": "r8-r2-cailloux",
-        "x": -6.9,
-        "z": 8.52,
-        "yaw": 1.6,
-        "height": 0.109,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-21",
-        "model": "r8-r2-cailloux",
-        "x": -6.9,
-        "z": 11.04,
-        "yaw": 2.1,
-        "height": 0.091,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-22",
-        "model": "r8-r2-cailloux",
-        "x": -6.46,
-        "z": 10.99,
-        "yaw": 5.59,
-        "height": 0.085,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-23",
-        "model": "r8-r2-cailloux",
-        "x": -7.77,
-        "z": 8.3,
-        "yaw": 5.87,
-        "height": 0.079,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-24",
-        "model": "r8-r2-cailloux",
-        "x": -5.04,
-        "z": 9.31,
-        "yaw": 2.21,
-        "height": 0.103,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-25",
-        "model": "r8-r2-cailloux",
-        "x": -5.18,
-        "z": 10.32,
-        "yaw": 1.23,
-        "height": 0.059,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-26",
-        "model": "r8-r2-cailloux",
-        "x": -6.34,
-        "z": 10.35,
-        "yaw": 0.44,
-        "height": 0.104,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-27",
-        "model": "r8-r2-cailloux",
-        "x": -6.42,
-        "z": 11.23,
-        "yaw": 1.36,
-        "height": 0.065,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-28",
-        "model": "r8-r2-cailloux",
-        "x": -8.26,
-        "z": 9.58,
-        "yaw": 1.65,
-        "height": 0.075,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-29",
-        "model": "r8-r2-cailloux",
-        "x": -6.91,
-        "z": 11.84,
-        "yaw": 5.53,
-        "height": 0.061,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-30",
-        "model": "r8-r2-cailloux",
-        "x": -6.83,
-        "z": 8.76,
-        "yaw": 4.11,
-        "height": 0.108,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
-      {
-        "id": "greve-8-31",
-        "model": "r8-r2-cailloux",
-        "x": -7.19,
-        "z": 8.06,
-        "yaw": 4.74,
-        "height": 0.071,
-        "lift": -0.02,
-        "shot": "intro-08"
-      },
       {
         "id": "panier-9",
         "model": "r8-o15-panier-tison",

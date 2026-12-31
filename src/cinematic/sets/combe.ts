@@ -20,11 +20,6 @@ export const COMBE: CinematicSet = {
   label: 'La Combe',
   island: null,
   clearings: [
-    // La grève où Tor s’accroupit.
-    { shot: 'intro-08', x: -7.7, z: 10.4, radius: 1.9, bare: true },
-    { shot: 'intro-08', x: -6.6, z: 8.2, radius: 2, bare: true },
-    { shot: 'intro-08', x: -5.4, z: 9.2, radius: 1.5, bare: true },
-    { shot: 'intro-08', x: -7.9, z: 12.8, radius: 1.5, bare: true },
     // L’herbe ne couvre pas la braise.
     { shot: 'intro-09', x: 2.05, z: 5.78, radius: 0.45 },
     { shot: 'intro-10', x: 2.05, z: 5.78, radius: 0.45 },

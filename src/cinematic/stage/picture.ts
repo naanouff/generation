@@ -5,7 +5,7 @@ import type { Vec3 } from '../sequence';
 import type { EmberSpot } from './sceneryStage';
 
 /** Ce qui, dans un décor, change l’air : son sol, son feu et le jour qui y entre. */
-export type AirPlaces = { floor: number; fire?: { at: Vec3; size: number }; beam?: { from: Vec3; to: Vec3; radius: number } };
+export type AirPlaces = { floor: number; /** La hauteur de l’eau claire où le décor se reflète. */ mirror?: number; fire?: { at: Vec3; size: number }; beam?: { from: Vec3; to: Vec3; radius: number } };
 
 /** L’image à rendre. En vue libre, seules la lumière et les couleurs s’appliquent : le reste gênerait le travail. */
 export type Picture = { look: Look; mode: 'shot' | 'free'; focus: number; /** Secondes : le grain bouge avec le plan. */ time: number; /** Rayon de la couleur retrouvée, en mètres. */ front: number; /** La force du tison, de 0 à 1. */ fire: number; /** Vers où est le soleil. */ sun: Vec3 };
@@ -16,6 +16,9 @@ export const EMBERS = 2;
 /** La lueur d’une braise, en part de la largeur de ce qui la porte : elle couvre son halo. */
 const AIR_GLOW = 1;
 const FXAA = '07_FXAA';
+const MIRROR = '04f_CinematicMirror';
+/** Le reflet : sa force, et jusqu’où un rayon va chercher, en mètres. `bend` : combien les rides le brisent, de près puis au loin. */
+const REFLECTION = { strength: 1, reach: 90, bend: [0.3, 0.05] } as const;
 const GRADE = '08_CinematicGrade';
 /** Rayon du plus grand flou, en part de la hauteur de l’image. */
 const WIDEST_BLUR = 0.022;
@@ -35,6 +38,7 @@ export function addPicturePasses(graph: RenderGraph): void {
   fxaa.outputs = ['smoothLdr'];
   fxaa.outputFormat = 'rgba8unorm';
   const add = (pass: FullscreenPassConfig): void => graph.addPassConfig(pass as GraphPassConfig);
+  addMirror(graph, image);
   add({
     name: '08_CinematicGlow',
     type: 'fullscreen',
@@ -52,6 +56,29 @@ export function addPicturePasses(graph: RenderGraph): void {
     shaderPath: '/shaders/post-processing/cinematic_grade.frag.wgsl',
     uniforms: { grade: { type: 'struct', value: gradeParams(NEUTRAL_LOOK, 'free', 0, [0, 1, 0]) }, embers: { type: 'struct', value: emberParams([], NEUTRAL_LOOK, 0, 1) }, air: { type: 'struct', value: airParams({ floor: 0 }, NEUTRAL_LOOK, 0) } },
   });
+}
+
+/** Le reflet du décor dans l’eau claire, avant les flous de l’objectif. Éteint, le moteur rend l’image d’avant à ceux qui la lisent. */
+function addMirror(graph: RenderGraph, image: (name: string, format: GPUTextureFormat, size: number) => void): void {
+  image('mirrorColor', 'rgba16float', 1);
+  const blurs = ['04g_DepthBlur', '04h_DepthBlurApply'].map((name) => graph.getPass<FullscreenPassConfig>(name)!);
+  for (const blur of blurs) blur.inputs = blur.inputs.map((input) => (input === 'sceneColor' ? 'mirrorColor' : input));
+  const passes = graph.getPasses();
+  passes.splice(passes.indexOf(blurs[0] as GraphPassConfig), 0, {
+    name: MIRROR,
+    type: 'fullscreen',
+    useFrameUniforms: true,
+    inputs: ['sceneColor', 'sceneDepth'],
+    outputs: ['mirrorColor'],
+    outputFormat: 'rgba16float',
+    shaderPath: '/shaders/post-processing/cinematic_mirror.frag.wgsl',
+    uniforms: { mirror: { type: 'struct', value: mirrorParams(0) }, waves: { type: 'struct', value: [...REFLECTION.bend, 0, 0] } },
+  } as FullscreenPassConfig as GraphPassConfig);
+}
+
+/** Dans l’ordre de `MirrorParams`. */
+export function mirrorParams(level: number): number[] {
+  return [level, REFLECTION.strength, REFLECTION.reach, 0];
 }
 
 /** Règle les passes sur l’image voulue. À appeler après que la vallée a réglé son propre flou. */
@@ -82,6 +109,8 @@ export function applyEmbers(engine: Engine, spots: readonly EmberSpot[], { look,
 /** L’air du décor. Un feu qui faiblit chauffe moins. */
 export function applyAir(engine: Engine, places: AirPlaces, { look, fire }: Picture): void {
   engine.setPassUniform(GRADE, 'air', airParams(places, look, fire));
+  engine.togglePass(MIRROR, places.mirror !== undefined);
+  if (places.mirror !== undefined) engine.setPassUniform(MIRROR, 'mirror', mirrorParams(places.mirror));
 }
 
 /** Dans l’ordre d’`AirParams`. Zéro : pas de feu, ou pas de rayon. */

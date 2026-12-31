@@ -27,9 +27,11 @@ import { CINEMATIC_SETS, type CinematicSet } from '../sets';
 import { linear, MODELS, SWAYING, type Crowded, type Placed, type Tuft } from '../sets/kit';
 import { createEarMesh } from './earMesh';
 import { islandGroundMesh, roadMesh, streamMesh, VERTEX_STRIDE } from './islandMesh';
+import { createPebbleMesh } from './pebbleMesh';
 import { lookGraph } from './lookGraph';
 import { fireSpan } from '../fireTrack';
 import { EMBERS, type AirPlaces } from './picture';
+import { FishStage } from './fishStage';
 import { FootprintStage } from './footprintStage';
 import type { Print } from '../footprints';
 import type { StageContext } from './propStage';
@@ -100,6 +102,7 @@ const SPRAY = particleFlowGraph('cascade-spray', 'spray', [
 export class SceneryStage {
   private embers: Ember[] = [];
   private footprints!: FootprintStage;
+  private fish: FishStage | null = null;
   private quad!: Mesh;
 
   public constructor(
@@ -114,12 +117,20 @@ export class SceneryStage {
     const graph = await loadPbrGraph();
     for (const set of sets) await this.dress(set, graph);
     this.footprints = new FootprintStage(this.context);
+    const fish = new FishStage(this.context);
+    await fish.build(sets);
+    this.fish = fish;
     this.embers = Array.from({ length: EMBERS }, (_, index) => this.ember(index));
   }
 
   /** Les pas faits jusqu’ici, là où la neige les garde. */
   public tread(setName: string, prints: readonly Print[]): void {
     this.footprints?.show(CINEMATIC_SETS[setName]?.scenery?.prints ? prints : [], (x, z) => this.ground(setName, x, z));
+  }
+
+  /** Les poissons du décor, à cet instant du plan. */
+  public swim(setName: string, time: number): void {
+    this.fish?.show(setName, time);
   }
 
   /** Où sont les braises des modèles posés. */
@@ -135,13 +146,14 @@ export class SceneryStage {
     const set = CINEMATIC_SETS[setName];
     const floor = set ? this.heightAt(set, eyeX, eyeZ) : 0;
     if (!set?.scenery) return { floor };
-    const { fires, beam } = set.scenery;
+    const { fires, beam, clearWater } = set.scenery;
     const fire = fires?.[0];
     const at: Vec3 | null = fire ? [fire.x, this.heightAt(set, fire.x, fire.z), fire.z] : null;
     return {
       floor,
       ...(fire && at && { fire: { at, size: fire.size } }),
       ...(beam && { beam }),
+      ...(clearWater && { mirror: clearWater.level }),
     };
   }
 
@@ -177,6 +189,12 @@ export class SceneryStage {
     }
     scenery?.roads?.forEach((road, index) => solid(`road-${index}`, roadMesh(`${name}-${index}`, road), this.lookedMaterial('SetMatter', groundGraph(graph))));
     scenery?.streams?.forEach((stream, index) => solid(`stream-${index}`, streamMesh(`${name}-${index}`, stream), this.lookedMaterial('SetStream', torrentGraph(graph), 0.35)));
+    if (scenery?.clearWater) {
+      const { level, depth, ...water } = scenery.clearWater;
+      // `linear` attend une teinte d’écran : la profondeur est une donnée.
+      const surface = islandGroundMesh(`${name}-water`, { ...water, height: () => level, paint: (x, z) => [depth(x, z) ** (1 / 2.2), 0, 0] }, (x, z) => depth(x, z) <= 0);
+      solid('water', surface, this.lookedMaterial('SetRiver', riverGraph(graph), 0.12, true));
+    }
     if (scenery?.tufts) {
       const tuft = createGrassTuftMesh();
       for (let at = 0; at < tuft.vertices.length; at += VERTEX_STRIDE) {
@@ -184,6 +202,13 @@ export class SceneryStage {
         tuft.vertices[at + 2]! *= TUFT_SPREAD;
       }
       this.meadow(set, 'tufts', tuft, scenery.tufts);
+    }
+    if (scenery?.pebbles) {
+      const pebble = createPebbleMesh();
+      resourceManager.uploadMesh(pebble);
+      this.crowd(set, 'pebbles', pebble, matteMaterial(resourceManager, 'SetPebbles', [1, 1, 1]), scenery.pebbles.map(({ x, z, yaw, height, color }) => {
+        return { x, y: this.heightAt(set, x, z) + height * 0.08, z, yaw, scale: height, color: linear(color) };
+      }), true);
     }
     if (scenery?.ears) this.meadow(set, 'ears', createEarMesh(), scenery.ears);
     for (const model of new Set(scenery?.forest?.map((tree) => tree.model))) {
@@ -276,9 +301,9 @@ export class SceneryStage {
     return material;
   }
 
-  private lookedMaterial(name: string, graph: ShaderGraph, roughness = 0.92): Material {
+  private lookedMaterial(name: string, graph: ShaderGraph, roughness = 0.92, clear = false): Material {
     const options = createMatteMaterialOptions(name, [1, 1, 1], graph);
-    const material = new Material({ ...options, roughness, properties: { ...options.properties, roughness } });
+    const material = new Material({ ...options, roughness, ...(clear && { alphaMode: 'BLEND' as const }), properties: { ...options.properties, roughness, ...(clear && { tag: 'transparent' }) } });
     this.context.resourceManager.uploadMaterial(material);
     return material;
   }
@@ -287,6 +312,11 @@ export class SceneryStage {
 /** L’eau du torrent : sa couleur et ses vagues suivent la pente et l’heure. */
 export function torrentGraph(source: ShaderGraph): ShaderGraph {
   return lookGraph(source, 'Torrent', { albedo: 'torrent_look', normal: 'torrent_normal' });
+}
+
+/** Une rivière calme : son lit se voit de près, le ciel s’y reflète au loin. */
+export function riverGraph(source: ShaderGraph): ShaderGraph {
+  return lookGraph(source, 'River', { albedo: 'river_look', opacity: 'river_opacity', normal: 'river_normal', emission: 'river_shine' });
 }
 
 /** Le sol de près : son grain, ses graviers, sa neige, et l’air qui le voile au loin. */

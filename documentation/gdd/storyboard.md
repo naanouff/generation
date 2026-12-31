@@ -72,7 +72,7 @@ Tor, jeune homme adulte, cheveux bruns en bataille, courte barbe, tunique et bot
 
 **Format :** plein écran.
 
-**Durée visée :** environ 78 secondes, en dix plans.
+**Durée visée :** environ 81 secondes, en dix plans.
 
 **Ce que l’intro doit faire comprendre :** pourquoi Awa et Tor arrivent seuls dans la Combe, pourquoi le tison compte, et pourquoi ils s’arrêtent ici. Le joueur prend la main au premier matin, sans hutte ni feu.
 
@@ -93,7 +93,7 @@ Tor, jeune homme adulte, cheveux bruns en bataille, courte barbe, tunique et bot
 | `intro-05` | 8 s | Plan moyen puis rapproché, contre-jour | La braise manque de mourir à une halte |
 | `intro-06` | 5 s | Gros plan au ras du sol, fixe | Les bottes et les tuniques usées par l’été |
 | `intro-07` | 10 s | Plan d’ensemble, grue montante | La Combe apparaît, trouvée par hasard |
-| `intro-08` | 8 s | Plan moyen, panoramique qui suit le regard | Tor : « Il y a de l’eau, du bois et de la pierre. On s’arrête ici. » |
+| `intro-08` | 11 s | Plan moyen, panoramique qui suit le regard | Tor : « Il y a de l’eau, du bois et de la pierre. On s’arrête ici. » |
 | `intro-09` | 6 s | Plongée verticale sur le sol, fixe | Ce qu’il leur reste, posé dans l’herbe |
 | `intro-10` | 8 s | Grue arrière jusqu’à la vue de gestion | La cinématique devient le jeu, sans coupe |
 
@@ -258,17 +258,17 @@ Garde le dessin au crayon : seule la vallée vient de l’image jointe, pas ses 
 
 À vérifier : la vallée se reconnaît ; l’image reste un croquis en noir et blanc.
 
-### `intro-08` — On s’arrête ici · 8 s
+### `intro-08` — On s’arrête ici · 11 s
 
 ![intro-08](storyboard/intro-08.jpg)
 
 - **Cadrage :** plan moyen. Tor de profil, accroupi au bord de l’eau. Awa debout en haut de la berge, à l’arrière-plan.
-- **Caméra :** fixe, puis panoramique qui suit le regard de Tor : l’eau, les pierres, la forêt.
-- **Déplacements :** Tor descend sur les galets et s’accroupit. Awa reste en haut de la berge.
-- **Jeu :** chaque geste de Tor vérifie quelque chose. Il boit dans sa main : l’eau est bonne. Il frappe une pierre contre une autre : elle se taille. Il regarde les arbres : il y a du bois. Puis il se retourne vers Awa et dit sa phrase, simplement. Awa hoche la tête.
+- **Caméra :** fixe, puis panoramique qui suit le regard de Tor vers l’eau et les poissons. Elle revient au cadre du début pour sa phrase.
+- **Déplacements :** aucun. Tor a déjà un genou à terre sur les galets. Awa reste derrière lui, le tison dans les mains.
+- **Jeu :** Tor découvre ce que donne la rivière. Il frappe un galet contre un autre : il se taille. Il le lève pour le regarder. Une truite saute, et il oublie sa pierre : en montagne, il n’a jamais vu de poisson. Une deuxième saute. Puis il dit sa phrase, simplement.
 - **Son et parole :** rivière calme, choc de deux pierres. Tor : « Il y a de l’eau, du bois et de la pierre. On s’arrête ici. »
 - **Transition :** coupe.
-- **Intention :** le choix vient de trois vérifications. C’est Tor qui décide.
+- **Intention :** la rivière est une richesse : des galets à tailler, et des poissons. C’est Tor qui décide.
 
 Avec les personnages.
 

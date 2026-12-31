@@ -1,8 +1,8 @@
 import type { ShaderGraph } from '@naanouff/w3dts-core';
 
-type LookSocket = 'albedo' | 'normal' | 'emission';
+type LookSocket = 'albedo' | 'opacity' | 'normal' | 'emission';
 
-const OUTPUT: Record<LookSocket, 'vec4f' | 'vec3f'> = { albedo: 'vec4f', normal: 'vec3f', emission: 'vec4f' };
+const OUTPUT: Record<LookSocket, 'vec4f' | 'vec3f' | 'f32'> = { albedo: 'vec4f', opacity: 'f32', normal: 'vec3f', emission: 'vec4f' };
 
 /**
  * Le graphe standard, dont certaines sorties viennent de fonctions WGSL.

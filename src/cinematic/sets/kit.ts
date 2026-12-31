@@ -1,5 +1,6 @@
 import type { GrassFreeSpot } from '../../mocup/blockout/groundWear';
 import type { SunRotation } from '../../mocup/lighting';
+import type { Fish } from '../fish';
 import type { SetProp, Vec3 } from '../sequence';
 
 /** Les modèles des décors d’origine, par leur nom de fichier. */
@@ -86,6 +87,9 @@ export type Road = {
   matter: (x: number, z: number, aside: number) => Matter;
 };
 
+/** Une eau claire : on voit son lit. `depth` : de 0, au bord, à 1. */
+export type ClearWater = Pick<Island, 'size' | 'resolution' | 'focus'> & { level: number; depth: (x: number, z: number) => number };
+
 /** Ce qui habille un décor sans se choisir ni se déplacer dans le studio. */
 export type Scenery = {
   tufts?: readonly Tuft[];
@@ -93,6 +97,11 @@ export type Scenery = {
   ears?: readonly Tuft[];
   streams?: readonly Stream[];
   roads?: readonly Road[];
+  /** Des galets roulés, enfoncés à moitié. `height` : leur longueur. */
+  pebbles?: readonly Tuft[];
+  clearWater?: ClearWater;
+  /** Des poissons, sous une eau à cette hauteur. */
+  shoal?: { level: number; fish: readonly Fish[] };
   /** Les pieds de cascade, en hauteur absolue : l’eau y rejaillit. */
   sprays?: readonly { x: number; y: number; z: number }[];
   /** La neige garde l’empreinte des pas, là où un acteur vient de marcher. */

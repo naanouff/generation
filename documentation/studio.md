@@ -87,6 +87,7 @@ Le geste d’un acteur se choisit à l’inspecteur, clé par clé. Sept choses 
 - **`Pointing_Ahead`** : le bras gauche montre le lointain, devant et de côté. La main droite reste libre pour la hache.
 - **`Blowing_Ember`** : à genoux, penché sur le panier posé sur les cuisses. Trois souffles, puis un soupir. À jouer avec le panier.
 - **`Feeding_Ember`** : un genou à terre, un fagot de brindilles dans la main gauche. La droite les donne une à une à la braise que porte l’autre.
+- **`Shaping_Stone`** : un genou à terre, un galet dans chaque main. Deux chocs, puis il lève le galet taillé et le regarde. L’avant-bras pivote autour du coude, et la main reste dans son prolongement.
 
 Ces deux derniers suivent le minutage du plan 5, depuis le début du geste.
 
@@ -110,7 +111,7 @@ Awa et Tor jouent en version gros plan : le visage et les yeux bougent. Leur tei
 - **Commité.** Le code du studio et les séquences sont dans le dépôt. Le studio écrit les fichiers, et l’auteur committe.
 - **Moteur w3dts.** [`@naanouff/w3dts-editor`](https://www.npmjs.com/package/@naanouff/w3dts-editor) fournit la sélection, le picking, les gizmos et les lignes du frustum caméra. [`@naanouff/w3dts-editor-ui`](https://www.npmjs.com/package/@naanouff/w3dts-editor-ui) fournit le cadre d’éditeur : panneaux `EditorDock` (Dockview), menus, `NumericStepper`, `ThemedSelect`, thème.
 - **React seulement dans le studio.** `w3dts-editor-ui` demande React, Dockview et lucide-react. Ils entrent en dépendances de développement. Le jeu reste en TypeScript sans React.
-- **Première validation.** L’intro entière se joue en temps réel : dix plans, environ 78 s, avec la caméra, Awa et Tor. La montagne n’existe pas dans la vallée. Le studio apporte donc ses décors en blocking : cinq îlots. Chaque décor a son centre en 0, 0, 0 et sa propre racine ; seul celui du plan se montre. Les clés de l’intro sont un premier jet, à reprendre contre les croquis.
+- **Première validation.** L’intro entière se joue en temps réel : dix plans, environ 81 s, avec la caméra, Awa et Tor. La montagne n’existe pas dans la vallée. Le studio apporte donc ses décors en blocking : cinq îlots. Chaque décor a son centre en 0, 0, 0 et sa propre racine ; seul celui du plan se montre. Les clés de l’intro sont un premier jet, à reprendre contre les croquis.
 
 ## Pourquoi un studio
 
@@ -201,9 +202,12 @@ Un décor est un fichier de `src/cinematic/sets/` : relief, couleur du sol en ch
 | `forest-dusk` : la halte en forêt, le soir | 5 |
 | `path` : le chemin | 6 |
 | `overlook` : la crête au-dessus de la Combe, et la plaine en contrebas | 7 |
-| `combe` : la vallée existante, entourée de bois et d’une colline | 8 à 10 |
+| `riverbank` : la grève aux galets, une rivière claire et ses truites | 8 |
+| `combe` : la vallée existante, entourée de bois et d’une colline | 9 et 10 |
 
-La forêt du soir a son propre soleil, bas et orangé, face à la caméra. Dans la Combe, un plan peut retirer l’herbe à un endroit et y mettre la terre à nu : la grève du plan 8. Le jeu ne voit rien de tout cela.
+La forêt du soir a son propre soleil, bas et orangé, face à la caméra. Dans la Combe, un plan peut retirer l’herbe à un endroit et y mettre la terre à nu. Le jeu ne voit rien de tout cela.
+
+**Le reflet.** Un décor qui a une eau claire (`clearWater`) s’y reflète. Le studio cherche le reflet dans l’image elle-même (SSR) : ce qui est hors du cadre ne se reflète pas, et le reflet s’éteint en douceur vers les bords. Les rides le brisent. Force et portée : `REFLECTION`, dans `src/cinematic/stage/picture.ts`. La passe est éteinte pour les autres décors et n’existe pas dans le jeu.
 
 Les décors sont faits de modèles existants. L’heure du ciel, la météo et la saison changent à chaque coupe. Les précipitations suivent le décor du plan. Les assets finaux viendront à l’étape 5.
 

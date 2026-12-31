@@ -4,6 +4,7 @@ import { InhabitantIkComponent } from '../../mocup/blockout/inhabitantIk';
 import { ADULT_GROUND_SINK, characterSize, MALE_IDLE_CLIP } from '../../mocup/blockout/inhabitantModels';
 import { showInhabitantTool } from '../../mocup/blockout/inhabitantTools';
 import { isStrideClip, stridesOver } from '../../mocup/blockout/locomotionPlayback';
+import { matteMaterial } from '../../mocup/blockout/materials';
 import { applyMeshVisibility } from '../../mocup/blockout/meshVisibility';
 import { PoseMixer } from '../../mocup/blockout/poseMixer';
 import { loadUploadedProp } from '../../mocup/blockout/propModels';
@@ -14,9 +15,11 @@ import { wearShape } from '../../mocup/blockout/bodyShape';
 import type { InhabitantBody } from '../../mocup/layout';
 import type { ActorGesture, ActorPose } from '../evaluate';
 import type { ActorId, Carry } from '../sequence';
-import { MODELS } from '../sets/kit';
+import { linear, MODELS, type Rgb } from '../sets/kit';
 import { BASKET, carryBasket, closeHand, lendHand, loadOnBack, loseBalance, pointAhead, sitInTheCold } from './bodyPlay';
 import { blowOnEmber, feedEmber } from './emberPlay';
+import { createPebbleMesh } from './pebbleMesh';
+import { shapeStone } from './stonePlay';
 import type { StageContext } from './propStage';
 import type { EmberSpot } from './sceneryStage';
 
@@ -31,8 +34,10 @@ const FAGGOT_HEIGHT = 0.24;
 /** La poignée de brindilles, et celle qu’on tend : la même échelle que le fagot, et la part d’un bâton d’1,5 m. */
 const TWIGS_HEIGHT = 0.19;
 const TWIG_SCALE = 0.2;
+/** Le galet qui frappe et celui qu’on taille : la longueur de chacun, en mètres. */
+const STONES = { hammer: 0.13, core: 0.17 };
 /** Les gestes que le studio joue lui-même, par-dessus un geste filmé presque immobile. */
-const PLAYED = { Sitting_Cold: 'Sitting_Idle', Losing_Balance: MALE_IDLE_CLIP, Lending_Hand: MALE_IDLE_CLIP, Blowing_Ember: 'Kneeling', Feeding_Ember: 'Kneeling', Pointing_Ahead: MALE_IDLE_CLIP } as const;
+const PLAYED = { Sitting_Cold: 'Sitting_Idle', Losing_Balance: MALE_IDLE_CLIP, Lending_Hand: MALE_IDLE_CLIP, Blowing_Ember: 'Kneeling', Feeding_Ember: 'Kneeling', Pointing_Ahead: MALE_IDLE_CLIP, Shaping_Stone: 'Kneeling' } as const;
 type Played = keyof typeof PLAYED;
 const WALK_CLIPS = ['Walking_Woman', 'Walking', 'Casual_Walk'];
 
@@ -54,6 +59,9 @@ export type StageActor = {
   /** De quoi nourrir la braise : la brindille tendue, et les autres dans l’autre main. */
   twig: SceneNode | null;
   twigs: SceneNode | null;
+  /** Un galet dans chaque main. */
+  hammer: SceneNode | null;
+  core: SceneNode | null;
 };
 
 /** Un personnage de la distribution, tel que le studio d’avatar l’a réglé. */
@@ -73,6 +81,13 @@ export async function createCastActor(context: StageContext, entity: number, id:
   actor.faggot = await held(MODELS.faggot, 'fagot');
   actor.twig = await held(MODELS.stick, 'brindille');
   actor.twigs = await held(MODELS.faggot, 'brindilles');
+  const pebble = (name: string, color: Rgb): SceneNode => {
+    const node = spawnMesh(scene, world, resourceManager, `${id}-${name}`, createPebbleMesh(), matteMaterial(resourceManager, `SetPebble-${name}`, linear(color)), { x: 0, y: 0, z: 0 });
+    applyMeshVisibility(world, node, false);
+    return node;
+  };
+  actor.hammer = pebble('percuteur', [0.68, 0.66, 0.62]);
+  actor.core = pebble('galet', [0.86, 0.83, 0.76]);
   return actor;
 }
 
@@ -92,6 +107,8 @@ export function createStageActor(world: World, entity: number, body: InhabitantB
     faggot: null,
     twig: null,
     twigs: null,
+    hammer: null,
+    core: null,
   };
 }
 
@@ -153,12 +170,20 @@ export function carriedEmber(world: World, actor: StageActor): EmberSpot | null 
 /** Ce que le corps fait par-dessus son geste. Avant le regard, qui rattrape le buste, et avant la braise, qui suit le panier. */
 export function playBody(world: World, actor: StageActor): void {
   let lap: ReturnType<typeof blowOnEmber> = null;
+  let stones: ReturnType<typeof shapeStone> = null;
   for (const { play, time, weight } of actor.playing) {
     if (play === 'Sitting_Cold') sitInTheCold(world, actor.entity, time, weight);
     if (play === 'Losing_Balance') loseBalance(world, actor.entity, time, weight);
     // La hache occupe la main droite.
     if (play === 'Pointing_Ahead') pointAhead(world, actor.entity, 1, time, weight);
+    if (play === 'Shaping_Stone') stones = shapeStone(world, actor.entity, time, weight);
     if (play === 'Blowing_Ember') lap = blowOnEmber(world, actor.entity, time, weight);
+  }
+  for (const name of ['hammer', 'core'] as const) {
+    const node = actor[name];
+    if (!node) continue;
+    applyMeshVisibility(world, node, stones !== null);
+    if (stones) placeHeld(world, node, stones[name], STONES[name]);
   }
   if (holdsAxe(actor.carry)) closeHand(world, actor.entity, -1);
   carryFaggot(world, actor);

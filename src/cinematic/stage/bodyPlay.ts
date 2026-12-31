@@ -7,8 +7,8 @@ import { InhabitantIkComponent, refreshLimb, rotateToward } from '../../mocup/bl
 export type Point = [number, number, number];
 /** À gauche du corps : 1. À droite : −1. */
 export type Side = 1 | -1;
-/** Où va une main, dans le repère du corps : le poignet, les doigts, et le côté de la paume. */
-type Hold = { wrist: Point; fingers: Point; palm: Point };
+/** Où va une main, dans le repère du corps : le poignet, les doigts, et le côté de la paume. `elbow` : vers où part le coude, depuis l’épaule. */
+type Hold = { wrist: Point; fingers: Point; palm: Point; elbow?: Point };
 
 /** Une étape des mains jointes. `fingers` : leur part vers le haut, puis vers l’avant. */
 type Reach = { up: number; ahead: number; fingers: readonly [up: number, ahead: number] };
@@ -183,8 +183,8 @@ export function carryBasket(world: World, entity: number, rest?: Point): Point |
   return fromBody(world, entity, [middle, bottom, front]);
 }
 
-/** Referme les doigts sur ce que la main tient. */
-export function closeHand(world: World, entity: number, side: Side): void {
+/** Referme les doigts sur ce que la main tient. `tight` : 1 pour un manche, moins pour un galet. */
+export function closeHand(world: World, entity: number, side: Side, tight = 1): void {
   const [, , hand] = armOf(world.getComponent(entity, InhabitantIkComponent)!, side);
   refreshLimb(world, hand);
   const [turn, wrist] = [rotationOf(world, hand), pointOf(world, hand)];
@@ -203,12 +203,12 @@ export function closeHand(world: World, entity: number, side: Side): void {
     const folds = isThumb ? FIST_FOLD.thumb : FIST_FOLD.fingers;
     // `hinge` suit la main d’un bord à l’autre : on y lit de combien un doigt est loin du milieu.
     const aside = vec3.dot(vec3.subtract(vec3.create(), pointOf(world, first), wrist), hinge) / size;
-    const gathered = quat.setAxisAngle(quat.create(), palm, isThumb ? -side * FIST_FOLD.across : aside * FIST_FOLD.gather);
+    const gathered = quat.setAxisAngle(quat.create(), palm, isThumb ? -side * FIST_FOLD.across * tight : aside * FIST_FOLD.gather);
     rotateTo(world, first, quat.multiply(gathered, gathered, rotationOf(world, first)));
     refreshLimb(world, first);
     folds.forEach((fold, index) => {
       const bone = chain[index]!;
-      rotateTo(world, bone, quat.multiply(quat.create(), quat.setAxisAngle(quat.create(), hinge, fold), rotationOf(world, bone)));
+      rotateTo(world, bone, quat.multiply(quat.create(), quat.setAxisAngle(quat.create(), hinge, fold * tight), rotationOf(world, bone)));
     });
   }
 }
@@ -227,6 +227,8 @@ export function loadOnBack(world: World, entity: number): { at: Point; turn: qua
   return { at: [...at] as Point, turn: quat.rotateZ(quat.create(), turn, BACK.tilt) };
 }
 
+export const elbowOf = (side: Side): Point => [side * ELBOW[0], ELBOW[1], ELBOW[2]];
+
 /** Plie le bras jusqu’à la main voulue. `weight` : de 0, le geste joué, à 1. */
 export function holdHand(world: World, entity: number, side: Side, hold: Hold, weight: number): void {
   const bones = armOf(world.getComponent(entity, InhabitantIkComponent)!, side);
@@ -240,7 +242,7 @@ export function holdHand(world: World, entity: number, side: Side, hold: Hold, w
   const toward = vec3.subtract(vec3.create(), target, root);
   const reach = Math.min(vec3.length(toward), (upper + lower) * STRETCH);
   vec3.normalize(toward, toward);
-  const pole = vec3.transformQuat(vec3.create(), [side * ELBOW[0], ELBOW[1], ELBOW[2]], body);
+  const pole = vec3.transformQuat(vec3.create(), hold.elbow ?? elbowOf(side), body);
   vec3.normalize(pole, pole);
   const along = (length: number, way: vec3): Point => [...vec3.scaleAndAdd(vec3.create(), root, way, length)] as Point;
   // Le calcul lit la longueur des os et le côté du coude dans la pose qu’on lui donne : un bras tendu vers ce côté dit les deux.

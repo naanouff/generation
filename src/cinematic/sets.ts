@@ -6,12 +6,13 @@ import type { CinematicSet } from './sets/kit';
 import { MOUNTAIN_CAMP } from './sets/mountainCamp';
 import { OVERLOOK } from './sets/overlook';
 import { PATH } from './sets/path';
+import { RIVERBANK } from './sets/riverbank';
 import { TORRENT_SLOPE } from './sets/torrentSlope';
 
 export type { CinematicSet } from './sets/kit';
 
 export const CINEMATIC_SETS: Readonly<Record<string, CinematicSet>> = Object.fromEntries(
-  [COMBE, MOUNTAIN_CAMP, HUT_INTERIOR, TORRENT_SLOPE, FOREST_DUSK, PATH, OVERLOOK].map((set) => [set.name, set])
+  [COMBE, MOUNTAIN_CAMP, HUT_INTERIOR, TORRENT_SLOPE, FOREST_DUSK, PATH, OVERLOOK, RIVERBANK].map((set) => [set.name, set])
 );
 
 export function cinematicSet(name: string): CinematicSet | null {

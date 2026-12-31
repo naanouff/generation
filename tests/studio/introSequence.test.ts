@@ -18,7 +18,7 @@ describe('intro sequence', () => {
     expect(sequence.shots.map((shot) => shot.id)).toEqual(
       Array.from({ length: 10 }, (_, index) => `intro-${String(index + 1).padStart(2, '0')}`)
     );
-    expect(sequenceDuration(sequence)).toBe(78);
+    expect(sequenceDuration(sequence)).toBe(81);
   });
 
   it('only names sets the stage knows', () => {

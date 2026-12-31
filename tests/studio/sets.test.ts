@@ -4,7 +4,7 @@ import { CINEMATIC_SETS, cinematicSet, setGroundAt } from '../../src/cinematic/s
 describe('cinematic sets', () => {
   it('names every set of the intro', () => {
     expect(Object.keys(CINEMATIC_SETS).sort()).toEqual(
-      ['combe', 'forest-dusk', 'hut-interior', 'mountain-camp', 'overlook', 'path', 'torrent-slope'].sort()
+      ['combe', 'forest-dusk', 'hut-interior', 'mountain-camp', 'overlook', 'path', 'riverbank', 'torrent-slope'].sort()
     );
   });
 

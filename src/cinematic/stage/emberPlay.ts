@@ -104,7 +104,7 @@ export function feedEmber(
 }
 
 /** Le creux d’une main fermée, et l’axe de ce qu’elle tient. */
-function gripOf(world: World, ik: InhabitantIkComponent, side: Side, under: number): { at: Point; across: vec3 } {
+export function gripOf(world: World, ik: InhabitantIkComponent, side: Side, under: number): { at: Point; across: vec3 } {
   const hand = armOf(ik, side)[2];
   const turn = rotationOf(world, hand);
   const fingers = vec3.transformQuat(vec3.create(), [0, 1, 0], turn);
@@ -115,7 +115,7 @@ function gripOf(world: World, ik: InhabitantIkComponent, side: Side, under: numb
   return { at: [...at] as Point, across: vec3.normalize(vec3.create(), vec3.cross(vec3.create(), fingers, palm)) };
 }
 
-function bend(world: World, entity: number, ik: InhabitantIkComponent, lean: number, shrug: number): void {
+export function bend(world: World, entity: number, ik: InhabitantIkComponent, lean: number, shrug: number): void {
   const chest = chestOf(world, ik);
   const spine = parentOf(world, chest);
   for (const bone of [parentOf(world, spine), spine, chest]) turnInBody(world, entity, bone, [lean / 3, 0, 0]);
@@ -125,7 +125,7 @@ function bend(world: World, entity: number, ik: InhabitantIkComponent, lean: num
 type LegName = 'left' | 'right';
 
 /** Chaque jambe prend la pose de celle qu’on lui donne. Les os sont symétriques : la jambe d’en face se copie en miroir. */
-function takeLegs(world: World, entity: number, from: Readonly<Record<LegName, LegName>>, weight: number): void {
+export function takeLegs(world: World, entity: number, from: Readonly<Record<LegName, LegName>>, weight: number): void {
   const legs = world.getComponent(entity, LegBonesComponent)!;
   const body = rotationOf(world, entity);
   const back = quat.conjugate(quat.create(), body);
