@@ -1,0 +1,156 @@
+import { NumericStepper, ThemedSelect } from '@naanouff/w3dts-editor-ui';
+import { Trash2 } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { setShotDuration, updateActorKey, updateCameraKey, updateShot } from '../../cinematic/edit';
+import { CARRIES, EASES, SEASONS, type ActorKey, type CameraKey, type Shot, type Vec3 } from '../../cinematic/sequence';
+import { CINEMATIC_SETS } from '../../cinematic/sets';
+import { WEATHER_MODES } from '../../mocup/weather';
+import { useStudio, type StudioState } from '../useStudioState';
+
+const SET_OPTIONS = Object.values(CINEMATIC_SETS).map((set) => ({ value: set.name, label: set.label }));
+const DEGREES = 180 / Math.PI;
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="studio-field">
+      <span>{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function NumberField({ label, value, step = 0.1, min, max, onCommit }: { label: string; value: number; step?: number; min?: number; max?: number; onCommit: (value: number) => void }) {
+  return (
+    <Field label={label}>
+      <NumericStepper value={value} step={step} min={min} max={max} compact onCommit={(next) => next !== undefined && onCommit(next)} />
+    </Field>
+  );
+}
+
+function VectorField({ label, value, onCommit }: { label: string; value: Vec3; onCommit: (value: Vec3) => void }) {
+  return (
+    <Field label={label}>
+      <span className="studio-vector">
+        {value.map((component, axis) => (
+          <NumericStepper
+            key={axis}
+            value={Number(component.toFixed(2))}
+            step={0.1}
+            dense
+            hideButtons
+            aria-label={`${label} ${'xyz'[axis]}`}
+            onCommit={(next) => next !== undefined && onCommit(value.map((old, index) => (index === axis ? next : old)) as unknown as Vec3)}
+          />
+        ))}
+      </span>
+    </Field>
+  );
+}
+
+function ShotSection({ studio, shot, shotIndex }: { studio: StudioState; shot: Shot; shotIndex: number }) {
+  const patch = (change: Partial<Omit<Shot, 'duration'>>): void => studio.edit((current) => updateShot(current, shotIndex, change));
+  const ambiance = (change: Partial<Shot['ambiance']>): void => patch({ ambiance: { ...shot.ambiance, ...change } });
+  return (
+    <section>
+      <h3>Plan {shot.id}</h3>
+      <NumberField label="Durée (s)" value={shot.duration} min={0.1} onCommit={(duration) => studio.edit((current) => setShotDuration(current, shotIndex, duration))} />
+      <Field label="Décor">
+        <ThemedSelect value={shot.set} options={SET_OPTIONS} onChange={(set) => patch({ set })} />
+      </Field>
+      <NumberField label="Heure" value={shot.ambiance.hour} step={0.25} min={0} max={24} onCommit={(hour) => ambiance({ hour })} />
+      <Field label="Météo">
+        <ThemedSelect value={shot.ambiance.weather} options={WEATHER_MODES} onChange={(weather) => ambiance({ weather: weather as Shot['ambiance']['weather'] })} />
+      </Field>
+      <Field label="Saison">
+        <ThemedSelect value={shot.ambiance.season} options={SEASONS} onChange={(season) => ambiance({ season: season as Shot['ambiance']['season'] })} />
+      </Field>
+      <Field label="Note">
+        <textarea
+          key={`${shot.id}-${shot.note}`}
+          defaultValue={shot.note}
+          rows={3}
+          onBlur={(event) => event.target.value !== shot.note && patch({ note: event.target.value })}
+        />
+      </Field>
+    </section>
+  );
+}
+
+function CameraKeySection({ studio, keyValue, onPatch }: { studio: StudioState; keyValue: CameraKey; onPatch: (patch: Partial<CameraKey>) => void }) {
+  const replaceByFreeView = (): void => {
+    const view = studio.project?.freeCamera();
+    if (view) onPatch(view);
+  };
+  return (
+    <>
+      <VectorField label="Œil" value={keyValue.eye} onCommit={(eye) => onPatch({ eye })} />
+      <VectorField label="Cible" value={keyValue.target} onCommit={(target) => onPatch({ target })} />
+      <NumberField label="Focale (°)" value={keyValue.fov} step={1} min={5} max={120} onCommit={(fov) => onPatch({ fov })} />
+      <NumberField label="Mise au point (m)" value={keyValue.focus} step={0.5} min={0.1} onCommit={(focus) => onPatch({ focus })} />
+      <button type="button" disabled={studio.mode !== 'free'} onClick={replaceByFreeView} title="Passer en vue libre pour cadrer, puis remplacer">
+        Remplacer par la vue libre
+      </button>
+    </>
+  );
+}
+
+function ActorKeySection({ studio, actor, keyValue, onPatch }: { studio: StudioState; actor: 'awa' | 'tor'; keyValue: ActorKey; onPatch: (patch: Partial<ActorKey>) => void }) {
+  const clips = studio.project?.actorClips(actor) ?? [];
+  const clipOptions = clips.includes(keyValue.clip) ? clips : [keyValue.clip, ...clips];
+  return (
+    <>
+      <NumberField label="X" value={Number(keyValue.x.toFixed(2))} onCommit={(x) => onPatch({ x })} />
+      <NumberField label="Z" value={Number(keyValue.z.toFixed(2))} onCommit={(z) => onPatch({ z })} />
+      <NumberField label="Cap (°)" value={Math.round(keyValue.yaw * DEGREES)} step={5} onCommit={(yaw) => onPatch({ yaw: yaw / DEGREES })} />
+      <Field label="Clip">
+        <ThemedSelect value={keyValue.clip} options={clipOptions} onChange={(clip) => onPatch({ clip })} />
+      </Field>
+      <Field label="Porte">
+        <ThemedSelect value={keyValue.carry} options={CARRIES} onChange={(carry) => onPatch({ carry: carry as ActorKey['carry'] })} />
+      </Field>
+    </>
+  );
+}
+
+function KeySection({ studio, shot, shotIndex }: { studio: StudioState; shot: Shot; shotIndex: number }) {
+  const { selection } = studio;
+  if (!selection) return <p className="studio-hint">Cliquer un losange de la timeline pour éditer une clé.</p>;
+  const { track, index } = selection;
+  const keyValue = track === 'camera' ? shot.camera[index] : shot.actors[track][index];
+  if (!keyValue) return <p className="studio-hint">Cette clé n’existe plus.</p>;
+
+  const cameraPatch = (patch: Partial<CameraKey>): void => studio.edit((current) => updateCameraKey(current, shotIndex, index, patch));
+  const actorPatch = (patch: Partial<ActorKey>): void => {
+    if (track !== 'camera') studio.edit((current) => updateActorKey(current, shotIndex, track, index, patch));
+  };
+  const patch = track === 'camera' ? cameraPatch : actorPatch;
+  return (
+    <section>
+      <h3>Clé {track === 'camera' ? 'caméra' : track === 'awa' ? 'Awa' : 'Tor'}</h3>
+      <NumberField label="Temps (s)" value={Number(keyValue.t.toFixed(2))} min={0} max={shot.duration} onCommit={(t) => patch({ t })} />
+      <Field label="Transition">
+        <ThemedSelect value={keyValue.ease} options={EASES} onChange={(ease) => patch({ ease: ease as CameraKey['ease'] })} />
+      </Field>
+      {track === 'camera' ? (
+        <CameraKeySection studio={studio} keyValue={keyValue as CameraKey} onPatch={cameraPatch} />
+      ) : (
+        <ActorKeySection studio={studio} actor={track} keyValue={keyValue as ActorKey} onPatch={actorPatch} />
+      )}
+      <button type="button" className="studio-danger" onClick={studio.removeSelected} title="Supprimer la clé (Suppr)">
+        <Trash2 size={14} /> Supprimer la clé
+      </button>
+    </section>
+  );
+}
+
+export function InspectorPanel() {
+  const studio = useStudio();
+  const { frame } = studio;
+  if (!frame) return <div className="studio-panel">Chargement de la séquence…</div>;
+  return (
+    <div className="studio-panel studio-inspector">
+      <ShotSection studio={studio} shot={frame.shot} shotIndex={frame.shotIndex} />
+      <KeySection studio={studio} shot={frame.shot} shotIndex={frame.shotIndex} />
+    </div>
+  );
+}

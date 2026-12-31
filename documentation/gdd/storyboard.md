@@ -4,7 +4,7 @@
 **Scénario :** [scenario.md](scenario.md)  
 **Images :** [storyboard/](storyboard/)
 
-Le découpage plan par plan des séquences du [scénario](scenario.md#scènes-à-montrer). Les séquences seront jouées avec le moteur du jeu. Les croquis servent à les préparer : ce ne sont pas des assets.
+Le découpage plan par plan des séquences du [scénario](scenario.md#scènes-à-montrer). Les séquences seront jouées avec le moteur du jeu. On les monte dans le [studio](../studio.md), avec `pnpm studio`. Les croquis servent à les préparer : ce ne sont pas des assets.
 
 On commence par l’intro. Les autres séquences suivront le même modèle, une fois l’intro validée.
 

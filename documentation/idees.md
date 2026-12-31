@@ -18,7 +18,6 @@ Les idées neuves arrivent ici, dans les mots de l’auteur, sans priorité ni �
 | -------- | ---- | ---------- |
 | 2026-12-30 | Pas d’effet de déformation dans l’eau : elle devrait se voir, elle ne se voit pas | Défaut à corriger. Piste lue dans le code, pas encore essayée : `pbr_master_node.wgsl` mélange 75 % d’image non déformée (`nestedAlignAmt`), et le décalage restant est de quelques pixels |
 | 2026-12-30 | Générateur / compositeur d’avatar | |
-| 2026-12-30 | Studio pour construire les cut scenes, basé sur le moteur du jeu | Premiers besoins : l’intro, puis de petites scènes de découverte des savoirs, [gdd/scenario.md](gdd/scenario.md#scènes-à-montrer) |
 
 ## Étape 1 — maquette DA validée
 
@@ -227,6 +226,11 @@ Les idées neuves arrivent ici, dans les mots de l’auteur, sans priorité ni �
 | P2 | Exporter une partie dans un fichier | plus tard |
 | P1 | Caméra, timings, UI fonctionnelle | au fil des lots |
 | P1 | Maladies, dont celles qui déplacent la température corporelle | lot 3 — hors maquette d’étape 2 ; fièvre ou refroidissement s’ajoutent aux bonus en degrés |
+| P1 | Studio local de cut scenes en temps réel, sur w3dts-editor et w3dts-editor-ui, commité mais jamais publié | lots 1 à 6 livrés — [studio.md](studio.md), [sprint-studio.md](sprint-studio.md) ; reste `STU-7`, les gizmos |
+| P2 | Studio : gizmos pour déplacer une clé, neige et pluie sur les îlots de montagne, profondeur de champ à la mise au point des clés, eau du torrent | gizmos `STU-7` ouverts ; le reste plus tard — [sprint studio](sprint-studio.md#bilan-du-2026-12-30) |
+| P2 | Lecteur de cut scenes dans le jeu : l’intro en plein écran au lancement, les scènes en petite fenêtre | plus tard — après le studio, [studio.md](studio.md#hors-de-ce-plan) |
+| P2 | Sous-titres des cut scenes, dans la langue inventée et en traduction | plus tard — avec le lexique, [gdd/scenario.md](gdd/scenario.md#la-langue) |
+| P2 | Export vidéo d’une séquence depuis le studio | plus tard |
 
 ## Étape 5 — assets
 
@@ -236,6 +240,7 @@ Les idées neuves arrivent ici, dans les mots de l’auteur, sans priorité ni �
 | P1 | Habitants GLB : six corps types skinnés, même squelette, vêtements d’ère par-dessus, métier lisible, budget web | plus tard — proposition ouverte ; test homme adulte reçu, hors maquette, [mocup/models/README.md](mocup/models/README.md) |
 | P1 | UI qui vieillit avec la civilisation | plus tard |
 | P2 | Intention sonore : vent, feu, travail, puis machines | plus tard |
+| P2 | Son et voix des cut scenes | plus tard — avec l’intention sonore |
 
 ## Étape 6 — équilibrage
 

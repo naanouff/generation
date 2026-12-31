@@ -101,14 +101,15 @@ export class ValleyProject extends LitAbstractProject {
   public readonly skipDefaultGameCamera = true;
 
   private settings: MockupSettings = { ...DEFAULT_MOCKUP_SETTINGS };
-  private env: ValleyEnvironment = createValleyEnvironment(this.settings);
+  protected env: ValleyEnvironment = createValleyEnvironment(this.settings);
+  private cameraGuided = true;
   private cameraParams: ProjectLoadParams | null = null;
   private cameraGuide = createCameraGuide();
   private readonly lens = createValleyLens();
   private readonly cameraKeys = typeof window === 'undefined' ? null : bindCameraKeys(window);
   private grassLod: GrassLodHandle | null = null;
   private navRuntime: ValleyNavRuntime | null = null;
-  private scene: ValleySceneHandles | null = null;
+  protected scene: ValleySceneHandles | null = null;
   private indoor = new Map<string, boolean>();
   private selected: SelectionTarget | null = null;
   private hovered: SelectionTarget | null = null;
@@ -276,7 +277,7 @@ export class ValleyProject extends LitAbstractProject {
   }
 
   public override update(deltaTime: number, _totalTime: number): void {
-    if (this.scene) {
+    if (this.scene && this.cameraGuided) {
       guideValleyCamera(this.cameraParams, this.cameraGuide, this.scene.field, {
         deltaTime,
         zooming: this.env.engine?.inputManager.getAxis('cameraZoom') !== 0,
@@ -379,6 +380,11 @@ export class ValleyProject extends LitAbstractProject {
 
   public setBuildDraft(draft: (BuildDraft & { valid: boolean }) | null): void {
     this.draft = draft;
+  }
+
+  /** Sans guide, la caméra n’est plus reposée sur le terrain ni retenue dans la vallée. */
+  public setCameraGuided(guided: boolean): void {
+    this.cameraGuided = guided;
   }
 
   public setCameraOrbitLocked(locked: boolean): void {

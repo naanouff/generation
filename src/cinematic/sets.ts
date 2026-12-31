@@ -1,0 +1,192 @@
+/** Les modèles `r8` qu’un décor peut poser ; la scène les relie à leurs fichiers. */
+export const PROP_MODELS = [
+  'hut1',
+  'hut2',
+  'hut3',
+  'fir',
+  'winterTree',
+  'tree',
+  'bush',
+  'boulder',
+  'bankRock',
+  'pebbles',
+  'hearth',
+  'hides',
+  'stump',
+] as const;
+
+export type PropModel = (typeof PROP_MODELS)[number];
+export type Rgb = readonly [number, number, number];
+
+/** En coordonnées du décor, autour de son origine. `height` : la hauteur du modèle posé, en mètres. */
+export type SetProp = { model: PropModel; x: number; z: number; yaw: number; height: number };
+
+/** Un îlot de blocking : un sol carré en relief, des modèles posés, et parfois une paroi de hutte. */
+export type Island = {
+  size: number;
+  resolution: number;
+  color: Rgb;
+  height: (x: number, z: number) => number;
+  props: readonly SetProp[];
+  walls?: { radius: number; height: number; color: Rgb };
+};
+
+/** Sans îlot, le décor est la vallée elle-même. */
+export type CinematicSet = { name: string; label: string; origin: { x: number; z: number }; island: Island | null };
+
+function seeded(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Des modèles semés au hasard, toujours les mêmes, là où `keep` les accepte. */
+function scatter(
+  seed: number,
+  count: number,
+  model: PropModel,
+  reach: number,
+  height: readonly [number, number],
+  keep: (x: number, z: number) => boolean
+): SetProp[] {
+  const random = seeded(seed);
+  const props: SetProp[] = [];
+  for (let tries = 0; props.length < count && tries < count * 40; tries += 1) {
+    const x = (random() * 2 - 1) * reach;
+    const z = (random() * 2 - 1) * reach;
+    const size = height[0] + random() * (height[1] - height[0]);
+    const yaw = random() * Math.PI * 2;
+    if (keep(x, z)) props.push({ model, x, z, yaw, height: size });
+  }
+  return props;
+}
+
+/** Le fond d’une vallée étroite de haute montagne : des pentes raides de chaque côté, une crête au fond. */
+function mountainHeight(x: number, z: number): number {
+  const side = Math.max(0, Math.abs(x) - 12);
+  const back = Math.max(0, -z - 25);
+  return 0.18 * side ** 1.5 + 0.12 * back ** 1.4 + 0.6 * Math.sin(x * 0.21) * Math.cos(z * 0.17);
+}
+
+const HUTS: readonly SetProp[] = [0, 1, 2, 3, 4, 5].map((index) => {
+  const angle = (index / 6) * Math.PI * 2 + 0.3;
+  const radius = 7 + (index % 2) * 1.5;
+  return {
+    model: (['hut1', 'hut2', 'hut3'] as const)[index % 3]!,
+    x: Math.sin(angle) * radius,
+    z: Math.cos(angle) * radius,
+    yaw: angle + Math.PI,
+    height: 2.6,
+  };
+});
+
+/** Une pente qui descend vers la gauche, à la fonte des neiges, le long d’un torrent. */
+function slopeHeight(x: number, z: number): number {
+  return 0.42 * x + 0.04 * z * z * 0.1 + 0.5 * Math.sin(z * 0.3 + x * 0.1);
+}
+
+function gentleHeight(x: number, z: number): number {
+  return 0.35 * Math.sin(x * 0.13) * Math.cos(z * 0.11);
+}
+
+const TORRENT_Z = 3;
+
+export const CINEMATIC_SETS: Readonly<Record<string, CinematicSet>> = {
+  combe: { name: 'combe', label: 'La Combe', origin: { x: 0, z: 0 }, island: null },
+  'mountain-camp': {
+    name: 'mountain-camp',
+    label: 'Le camp de la montagne',
+    origin: { x: 400, z: 0 },
+    island: {
+      size: 160,
+      resolution: 129,
+      color: [0.9, 0.92, 0.96],
+      height: mountainHeight,
+      props: [
+        ...HUTS,
+        ...scatter(11, 70, 'winterTree', 75, [5, 9], (x, z) => Math.abs(x) > 16 || z < -30),
+        ...scatter(12, 18, 'boulder', 60, [0.8, 2.2], (x, z) => Math.hypot(x, z) > 12),
+      ],
+    },
+  },
+  'hut-interior': {
+    name: 'hut-interior',
+    label: 'L’intérieur de la hutte',
+    origin: { x: 400, z: 300 },
+    island: {
+      size: 14,
+      resolution: 9,
+      color: [0.2, 0.15, 0.11],
+      height: () => 0,
+      props: [
+        { model: 'hearth', x: 0, z: 0, yaw: 0, height: 0.35 },
+        { model: 'hides', x: -1.7, z: 0.4, yaw: 0.4, height: 0.45 },
+        { model: 'hides', x: -1.5, z: -0.9, yaw: 2.1, height: 0.4 },
+      ],
+      walls: { radius: 3.4, height: 3.6, color: [0.34, 0.25, 0.17] },
+    },
+  },
+  'torrent-slope': {
+    name: 'torrent-slope',
+    label: 'La pente du torrent',
+    origin: { x: 700, z: 0 },
+    island: {
+      size: 120,
+      resolution: 97,
+      color: [0.56, 0.6, 0.44],
+      height: slopeHeight,
+      props: [
+        ...scatter(21, 26, 'bankRock', 50, [0.6, 1.6], (_x, z) => Math.abs(z - TORRENT_Z) < 2.5),
+        ...scatter(22, 40, 'fir', 55, [5, 8], (_x, z) => Math.abs(z - TORRENT_Z) > 8),
+        ...scatter(23, 14, 'boulder', 45, [1, 2.4], (_x, z) => Math.abs(z - TORRENT_Z) > 4),
+      ],
+    },
+  },
+  'forest-dusk': {
+    name: 'forest-dusk',
+    label: 'La halte en forêt',
+    origin: { x: 1000, z: 0 },
+    island: {
+      size: 100,
+      resolution: 65,
+      color: [0.34, 0.4, 0.23],
+      height: gentleHeight,
+      props: [
+        { model: 'boulder', x: 0, z: -1.6, yaw: 0.6, height: 2.6 },
+        ...scatter(31, 60, 'tree', 45, [5, 8], (x, z) => Math.hypot(x, z) > 6),
+        ...scatter(32, 30, 'bush', 40, [0.6, 1.2], (x, z) => Math.hypot(x, z) > 3),
+        ...scatter(33, 6, 'stump', 20, [0.4, 0.6], (x, z) => Math.hypot(x, z) > 4),
+      ],
+    },
+  },
+  path: {
+    name: 'path',
+    label: 'Le chemin',
+    origin: { x: 1300, z: 0 },
+    island: {
+      size: 80,
+      resolution: 65,
+      color: [0.5, 0.54, 0.34],
+      height: gentleHeight,
+      props: [
+        ...scatter(41, 40, 'pebbles', 30, [0.15, 0.3], (_x, z) => Math.abs(z) < 1.2),
+        ...scatter(42, 30, 'bush', 35, [0.6, 1.2], (_x, z) => Math.abs(z) > 3),
+        ...scatter(43, 24, 'tree', 38, [5, 8], (_x, z) => Math.abs(z) > 9),
+      ],
+    },
+  },
+};
+
+export function cinematicSet(name: string): CinematicSet | null {
+  return CINEMATIC_SETS[name] ?? null;
+}
+
+/** La hauteur du sol d’un îlot, en coordonnées du monde ; la vallée a la sienne. */
+export function setGroundAt(set: CinematicSet, x: number, z: number): number | null {
+  return set.island ? set.island.height(x - set.origin.x, z - set.origin.z) : null;
+}

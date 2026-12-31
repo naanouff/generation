@@ -1,0 +1,118 @@
+# Sprint — Studio de cut scenes (`STU`)
+
+**Statut :** ouvert, `STU-7` à faire  
+**Date :** 2026-12-30  
+**Branche :** `feature/etape-4-blocking`  
+**Outil :** hors des six étapes, au service des cut scenes
+
+Plan : [studio.md](studio.md). Storyboard joué : [gdd/storyboard.md](gdd/storyboard.md), l’intro.
+
+**Figé** = décidé avec l’auteur. **Proposition** = à trancher en se servant de l’outil.
+
+## Pourquoi maintenant
+
+L’intro a ses dix croquis, avec le cadrage, la caméra, les déplacements et le jeu. Pour la tourner dans le moteur, il faut un outil qui montre le plan pendant qu’on le règle.
+
+**Fini quand** (figé) : l’intro entière se joue en temps réel dans le studio, plan par plan, avec la caméra, Awa et Tor. La séquence s’enregistre dans le dépôt.
+
+## Paliers
+
+| Palier | Contenu | Taille | État |
+| ------ | ------- | ------ | ---- |
+| `STU-1` Socle | Page `studio.html` hors du build, dépendances de dev, cadre `EditorDock` | Petit | Livré |
+| `STU-2` Modèle de séquence | Types, lecture et écriture du JSON, évaluateur, édition, annuler | Moyen | Livré |
+| `STU-3` Lecture | La vallée sans partie, la caméra du plan, la timeline, le croquis | Moyen | Livré |
+| `STU-4` Caméra | Vue libre, « Poser une clé ici », inspecteur, trajectoire et frustum, enregistrement | Moyen | Livré |
+| `STU-5` Acteurs | Awa et Tor, clés posées au sol, clip, objet porté, marche entre deux clés | Moyen | Livré |
+| `STU-6` Décors | Registre des décors, la Combe, cinq décors de montagne en blocking, ambiance par plan | Moyen | Livré |
+| `STU-7` Gizmos | Déplacer une clé au gizmo `w3dts-editor` dans la vue | Petit | À faire |
+
+```mermaid
+flowchart LR
+  S1["STU-1<br/>Socle"] --> S3["STU-3<br/>Lecture"]
+  S2["STU-2<br/>Modèle"] --> S3
+  S3 --> S4["STU-4<br/>Caméra"]
+  S3 --> S5["STU-5<br/>Acteurs"]
+  S3 --> S6["STU-6<br/>Décors"]
+  S4 --> S7["STU-7<br/>Gizmos"]
+  S5 --> S7
+```
+
+## `STU-1` Socle
+
+**Figé.** Le studio est une seconde page, `studio.html`. `pnpm studio` l’ouvre. Le build ne contient que `index.html`. React, Dockview, lucide-react et les deux paquets editor de w3dts sont des dépendances de développement.
+
+**Test.** `builds only the game page` : la seule entrée du build est `index.html`.
+
+## `STU-2` Modèle de séquence
+
+**Figé.** Le modèle vit dans `src/cinematic/`, sans w3dts. Une séquence a un numéro de version, un format (`fullscreen` ou `pip`) et des plans. Chaque plan porte sa durée, son décor, son ambiance, son croquis, ses clés de caméra et les clés de chaque acteur. Les temps sont relatifs au plan : la coupe entre deux plans est franche par construction.
+
+**Proposition.**
+
+| Règle | Choix |
+| ----- | ----- |
+| Interpolation | `linear`, `smooth` (adoucie), `spline` (Catmull-Rom). Elle se lit sur la clé de départ du segment |
+| Avant la première clé, après la dernière | La clé la plus proche tient |
+| Orientation d’un acteur | Par le plus court chemin |
+| Acteur qui se déplace entre deux clés | Il joue la marche. Immobile, il joue le clip de sa clé |
+| Annuler | Une pile de 100 états |
+
+## `STU-3` Lecture
+
+**Figé.** La Vue démarre la vallée sans partie : ni HUD, ni simulation, ni habitants du camp. La caméra du plan se pose à chaque image. La timeline montre les plans en blocs et une tête de lecture. On peut lire, mettre en pause, déplacer la tête et boucler sur le plan courant.
+
+**Proposition.** Un cadre pointillé montre le format. En `pip`, la vue est réduite au quart de l’écran, dans un coin.
+
+## `STU-4` Caméra
+
+**Figé.** En vue libre, la caméra se manie comme en jeu, à la souris et au clavier. « Poser une clé ici » enregistre l’œil, la cible et la focale de la vue libre, au temps de la tête de lecture. L’inspecteur modifie la clé sélectionnée. La trajectoire de la caméra du plan et son frustum (`buildCameraFrustumLineSegments`) se dessinent en vue libre.
+
+**Enregistrement.** Un plugin Vite, actif seulement en dev, lit et écrit `cinematics/<id>.sequence.json`. L’identifiant ne prend que des minuscules, des chiffres et des tirets. Le fichier est validé avant d’être écrit. `Ctrl+S` enregistre.
+
+## `STU-5` Acteurs
+
+**Figé.** Awa porte `corps-f-adulte`, Tor `corps-h-adulte`. Un clic au sol, en mode « Poser Awa » ou « Poser Tor », place une clé de l’acteur au temps de la tête de lecture. L’inspecteur règle l’orientation, le clip et l’objet porté : rien, le panier ou la hache.
+
+## `STU-6` Décors
+
+**Figé.** Chaque plan nomme son décor. Un registre relie le nom à son adaptateur, sans switch central. La Combe est la vallée elle-même. Les décors de montagne sont des îlots en blocking, loin de la vallée, dans le même monde : ce sont un sol et des modèles `r8` existants.
+
+| Décor | Plans | Contenu |
+| ----- | ----- | ------- |
+| `mountain-camp` | 1, 3 | Sol enneigé, six huttes, sapins, blocs |
+| `hut-interior` | 2 | Sol sombre, parois de hutte, foyer |
+| `torrent-slope` | 4 | Pente, rochers, sapins |
+| `forest-dusk` | 5 | Arbres, un gros bloc |
+| `path` | 6 | Un chemin de terre, des cailloux |
+| `combe` | 7 à 10 | La vallée |
+
+**Ambiance par plan.** L’heure du ciel, la météo et la saison se posent à l’entrée du plan.
+
+## `STU-7` Gizmos
+
+**Proposition.** Une clé sélectionnée se déplace au `TranslationGizmo` de `w3dts-editor`. Il faut ajouter `GizmoOverlayPass` au graphe de rendu du studio.
+
+## Bilan du 2026-12-30
+
+`STU-1` à `STU-6` sont livrés. L’intro se joue en entier, ses 73 secondes et ses dix plans, avec un premier jet de caméra et d’acteurs. Il reste à la tourner pour de bon dans l’outil, plan par plan, contre les croquis.
+
+Le code est rangé ainsi :
+
+- le modèle pur vit dans `src/cinematic/` : séquence, évaluation, édition, historique, lecture, ambiance et décors ;
+- la scène w3dts vit dans `src/cinematic/stage/` : `CinematicProject`, îlots, acteurs et caméra ;
+- l’interface React vit dans `src/studio/` : dock, panneaux, raccourcis et client du plugin.
+
+61 tests couvrent le modèle, le plugin d’enregistrement, l’entrée du build et la séquence de l’intro.
+
+Ce que le studio ne fait pas encore :
+
+- **Neige sur les îlots.** Les précipitations ne couvrent que la vallée. Les îlots de montagne n’ont ni flocons ni pluie, seulement le ciel et la lumière du temps choisi.
+- **Mise au point.** La distance de mise au point s’enregistre avec chaque clé, mais aucune profondeur de champ ne s’applique encore.
+- **Eau du torrent.** La pente du torrent n’a pas d’eau : des rochers, des sapins et la pente.
+- **Gizmos.** Une clé se règle à l’inspecteur ou se repose à la souris, pas encore au gizmo (`STU-7`).
+- **Index de la sélection.** Changer le temps d’une clé retrie la piste, et la sélection peut alors désigner sa voisine.
+
+## Hors du sprint
+
+Le lecteur dans le jeu, les sous-titres, le son, l’export vidéo, les autres séquences. Consignés dans les [idées](idees.md).

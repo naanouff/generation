@@ -1,0 +1,193 @@
+import { WEATHER_MODES, type WeatherMode } from '../mocup/weather';
+
+export const SEQUENCE_VERSION = 1;
+
+export const EASES = ['linear', 'smooth', 'spline'] as const;
+export const ACTOR_IDS = ['awa', 'tor'] as const;
+export const CARRIES = ['none', 'basket', 'axe'] as const;
+export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
+export const FORMATS = ['fullscreen', 'pip'] as const;
+
+export type Vec3 = readonly [number, number, number];
+export type Ease = (typeof EASES)[number];
+export type ActorId = (typeof ACTOR_IDS)[number];
+export type Carry = (typeof CARRIES)[number];
+export type Season = (typeof SEASONS)[number];
+export type SequenceFormat = (typeof FORMATS)[number];
+
+/** L’interpolation se lit sur la clé de départ du segment. */
+export type CameraKey = {
+  t: number;
+  eye: Vec3;
+  target: Vec3;
+  /** Focale verticale, en degrés. */
+  fov: number;
+  /** Distance de mise au point, en mètres. */
+  focus: number;
+  ease: Ease;
+};
+
+export type ActorKey = {
+  t: number;
+  x: number;
+  z: number;
+  yaw: number;
+  clip: string;
+  carry: Carry;
+  ease: Ease;
+};
+
+export type Ambiance = { hour: number; weather: WeatherMode; season: Season };
+
+/** Les temps des clés sont relatifs au plan : rien ne s’interpole d’un plan au suivant. */
+export type Shot = {
+  id: string;
+  duration: number;
+  set: string;
+  ambiance: Ambiance;
+  board: string;
+  note: string;
+  camera: CameraKey[];
+  actors: Record<ActorId, ActorKey[]>;
+};
+
+export type Sequence = {
+  version: typeof SEQUENCE_VERSION;
+  id: string;
+  format: SequenceFormat;
+  shots: Shot[];
+};
+
+export type ParseResult = { ok: true; sequence: Sequence } | { ok: false; error: string };
+
+/** Minuscules, chiffres et tirets : un nom qui ne sort jamais de son dossier. */
+export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+class Invalid extends Error {}
+
+export function parseSequence(value: unknown): ParseResult {
+  try {
+    return { ok: true, sequence: readSequence(value) };
+  } catch (error) {
+    if (error instanceof Invalid) return { ok: false, error: error.message };
+    throw error;
+  }
+}
+
+export function serializeSequence(sequence: Sequence): string {
+  return `${JSON.stringify(sequence, null, 2)}\n`;
+}
+
+function readSequence(value: unknown): Sequence {
+  const raw = record(value, 'séquence');
+  if (raw.version !== SEQUENCE_VERSION) throw new Invalid(`Version inconnue : ${String(raw.version)}`);
+  const shots = list(raw.shots, 'plans').map((shot, index) => readShot(shot, `plan ${index + 1}`));
+  if (shots.length === 0) throw new Invalid('La séquence n’a aucun plan');
+  return {
+    version: SEQUENCE_VERSION,
+    id: slug(raw.id, 'identifiant'),
+    format: oneOf(raw.format, FORMATS, 'format'),
+    shots,
+  };
+}
+
+function readShot(value: unknown, where: string): Shot {
+  const raw = record(value, where);
+  const duration = number(raw.duration, `${where}, durée`);
+  if (duration <= 0) throw new Invalid(`${where} : la durée doit être positive`);
+  const ambiance = record(raw.ambiance, `${where}, ambiance`);
+  const actors = raw.actors === undefined ? {} : record(raw.actors, `${where}, acteurs`);
+  const keysOf = <T extends { t: number }>(items: unknown, read: (item: unknown, at: string) => T, name: string): T[] =>
+    sortByTime(
+      (items === undefined ? [] : list(items, `${where}, ${name}`)).map((item, index) => {
+        const key = read(item, `${where}, ${name} ${index + 1}`);
+        if (key.t < 0 || key.t > duration) throw new Invalid(`${where} : une clé ${name} sort du plan`);
+        return key;
+      })
+    );
+  return {
+    id: text(raw.id, `${where}, identifiant`),
+    duration,
+    set: slug(raw.set, `${where}, décor`),
+    ambiance: {
+      hour: number(ambiance.hour, `${where}, heure`),
+      weather: oneOf(ambiance.weather, WEATHER_MODES, `${where}, météo`),
+      season: oneOf(ambiance.season, SEASONS, `${where}, saison`),
+    },
+    board: raw.board === undefined ? '' : text(raw.board, `${where}, croquis`),
+    note: raw.note === undefined ? '' : text(raw.note, `${where}, note`),
+    camera: keysOf(raw.camera, readCameraKey, 'caméra'),
+    actors: Object.fromEntries(ACTOR_IDS.map((id) => [id, keysOf(actors[id], readActorKey, id)])) as Record<
+      ActorId,
+      ActorKey[]
+    >,
+  };
+}
+
+function readCameraKey(value: unknown, where: string): CameraKey {
+  const raw = record(value, where);
+  return {
+    t: number(raw.t, `${where}, temps`),
+    eye: vec3(raw.eye, `${where}, œil`),
+    target: vec3(raw.target, `${where}, cible`),
+    fov: number(raw.fov, `${where}, focale`),
+    focus: number(raw.focus, `${where}, mise au point`),
+    ease: oneOf(raw.ease, EASES, `${where}, interpolation`),
+  };
+}
+
+function readActorKey(value: unknown, where: string): ActorKey {
+  const raw = record(value, where);
+  return {
+    t: number(raw.t, `${where}, temps`),
+    x: number(raw.x, `${where}, x`),
+    z: number(raw.z, `${where}, z`),
+    yaw: number(raw.yaw, `${where}, orientation`),
+    clip: text(raw.clip, `${where}, clip`),
+    carry: oneOf(raw.carry, CARRIES, `${where}, objet porté`),
+    ease: oneOf(raw.ease, EASES, `${where}, interpolation`),
+  };
+}
+
+export function sortByTime<T extends { t: number }>(keys: readonly T[]): T[] {
+  return [...keys].sort((a, b) => a.t - b.t);
+}
+
+function record(value: unknown, where: string): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Invalid(`${where} : objet attendu`);
+  return value as Record<string, unknown>;
+}
+
+function list(value: unknown, where: string): unknown[] {
+  if (!Array.isArray(value)) throw new Invalid(`${where} : liste attendue`);
+  return value;
+}
+
+function number(value: unknown, where: string): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) throw new Invalid(`${where} : nombre attendu`);
+  return value;
+}
+
+function text(value: unknown, where: string): string {
+  if (typeof value !== 'string') throw new Invalid(`${where} : texte attendu`);
+  return value;
+}
+
+function slug(value: unknown, where: string): string {
+  const name = text(value, where);
+  if (!SLUG.test(name)) throw new Invalid(`${where} : minuscules, chiffres et tirets seulement`);
+  return name;
+}
+
+function vec3(value: unknown, where: string): Vec3 {
+  const items = list(value, where);
+  if (items.length !== 3) throw new Invalid(`${where} : trois nombres attendus`);
+  return [number(items[0], where), number(items[1], where), number(items[2], where)];
+}
+
+function oneOf<T extends string>(value: unknown, options: readonly T[], where: string): T {
+  if (typeof value !== 'string' || !options.includes(value as T)) {
+    throw new Invalid(`${where} : ${options.join(', ')}`);
+  }
+  return value as T;
+}

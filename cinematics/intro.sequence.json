@@ -1,0 +1,652 @@
+{
+  "version": 1,
+  "id": "intro",
+  "format": "fullscreen",
+  "shots": [
+    {
+      "id": "intro-01",
+      "duration": 6,
+      "set": "mountain-camp",
+      "ambiance": {
+        "hour": 9,
+        "weather": "snow",
+        "season": "winter"
+      },
+      "board": "/documentation/gdd/storyboard/intro-01.jpg",
+      "note": "Le camp de la montagne. Grue descendante lente, des crêtes au camp. Une seule fumée.",
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            400,
+            48,
+            62
+          ],
+          "target": [
+            400,
+            22,
+            0
+          ],
+          "fov": 28,
+          "focus": 60,
+          "ease": "smooth"
+        },
+        {
+          "t": 6,
+          "eye": [
+            400,
+            16,
+            30
+          ],
+          "target": [
+            400,
+            1,
+            0
+          ],
+          "fov": 28,
+          "focus": 32,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [],
+        "tor": []
+      }
+    },
+    {
+      "id": "intro-02",
+      "duration": 8,
+      "set": "hut-interior",
+      "ambiance": {
+        "hour": 7,
+        "weather": "clear",
+        "season": "winter"
+      },
+      "board": "/documentation/gdd/storyboard/intro-02.jpg",
+      "note": "Le dernier foyer. Travelling avant très lent jusqu’aux mains d’Awa.",
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            402.2,
+            1.1,
+            301.6
+          ],
+          "target": [
+            400.7,
+            0.6,
+            300.1
+          ],
+          "fov": 40,
+          "focus": 2,
+          "ease": "smooth"
+        },
+        {
+          "t": 8,
+          "eye": [
+            401.3,
+            0.8,
+            300.8
+          ],
+          "target": [
+            400.7,
+            0.45,
+            300.1
+          ],
+          "fov": 40,
+          "focus": 0.8,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 0,
+            "x": 400.8,
+            "z": 300.2,
+            "yaw": -1.57,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          }
+        ],
+        "tor": []
+      }
+    },
+    {
+      "id": "intro-03",
+      "duration": 7,
+      "set": "mountain-camp",
+      "ambiance": {
+        "hour": 10,
+        "weather": "clear",
+        "season": "winter"
+      },
+      "board": "/documentation/gdd/storyboard/intro-03.jpg",
+      "note": "Partir. Caméra basse, panoramique sur les huttes éteintes, retour sur Tor quand Awa sort.",
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            404,
+            1,
+            15
+          ],
+          "target": [
+            394,
+            1.5,
+            4
+          ],
+          "fov": 42,
+          "focus": 10,
+          "ease": "smooth"
+        },
+        {
+          "t": 4,
+          "eye": [
+            404,
+            1,
+            15
+          ],
+          "target": [
+            402,
+            1,
+            9
+          ],
+          "fov": 42,
+          "focus": 5,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 2,
+            "x": 397,
+            "z": 6,
+            "yaw": 0.6,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 5,
+            "x": 401.4,
+            "z": 11,
+            "yaw": 0.6,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "x": 402,
+            "z": 10,
+            "yaw": 3.6,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "none",
+            "ease": "linear"
+          }
+        ]
+      }
+    },
+    {
+      "id": "intro-04",
+      "duration": 7,
+      "set": "torrent-slope",
+      "ambiance": {
+        "hour": 11,
+        "weather": "clear",
+        "season": "spring"
+      },
+      "board": "/documentation/gdd/storyboard/intro-04.jpg",
+      "note": "La descente. Travelling latéral, ils descendent de droite à gauche. Tor ouvre le chemin.",
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            712,
+            16,
+            30
+          ],
+          "target": [
+            712,
+            5,
+            6
+          ],
+          "fov": 50,
+          "focus": 25,
+          "ease": "smooth"
+        },
+        {
+          "t": 5,
+          "eye": [
+            700,
+            11,
+            30
+          ],
+          "target": [
+            700,
+            0.2,
+            6
+          ],
+          "fov": 50,
+          "focus": 25,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 0,
+            "x": 714,
+            "z": 6.4,
+            "yaw": -1.57,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 7,
+            "x": 698,
+            "z": 6.4,
+            "yaw": -1.57,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "x": 712,
+            "z": 6,
+            "yaw": -1.57,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe",
+            "ease": "linear"
+          },
+          {
+            "t": 7,
+            "x": 695.5,
+            "z": 6,
+            "yaw": -1.57,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe",
+            "ease": "linear"
+          }
+        ]
+      }
+    },
+    {
+      "id": "intro-05",
+      "duration": 8,
+      "set": "forest-dusk",
+      "ambiance": {
+        "hour": 20,
+        "weather": "clear",
+        "season": "summer"
+      },
+      "board": "/documentation/gdd/storyboard/intro-05.jpg",
+      "note": "Nourrir la braise. Au ras du sol, contre-jour du couchant, travelling avant lent vers le panier.",
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            1000.5,
+            0.5,
+            5
+          ],
+          "target": [
+            1000.4,
+            0.6,
+            0
+          ],
+          "fov": 40,
+          "focus": 5,
+          "ease": "smooth"
+        },
+        {
+          "t": 8,
+          "eye": [
+            1000.4,
+            0.6,
+            2.2
+          ],
+          "target": [
+            1000.2,
+            0.5,
+            0
+          ],
+          "fov": 40,
+          "focus": 2.2,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 0,
+            "x": 1000,
+            "z": 0,
+            "yaw": 0,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "x": 1001.2,
+            "z": 0.3,
+            "yaw": -0.8,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "none",
+            "ease": "linear"
+          }
+        ]
+      }
+    },
+    {
+      "id": "intro-06",
+      "duration": 5,
+      "set": "path",
+      "ambiance": {
+        "hour": 15,
+        "weather": "clear",
+        "season": "summer"
+      },
+      "board": "/documentation/gdd/storyboard/intro-06.jpg",
+      "note": "Les tuniques usées. Gros plan au ras du sol, caméra posée au bord du chemin. Les pieds passent.",
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            1300,
+            0.3,
+            2
+          ],
+          "target": [
+            1300,
+            0.3,
+            0
+          ],
+          "fov": 45,
+          "focus": 2,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 0,
+            "x": 1305.5,
+            "z": 0.2,
+            "yaw": -1.57,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 5,
+            "x": 1296,
+            "z": 0.2,
+            "yaw": -1.57,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "x": 1303.5,
+            "z": -0.2,
+            "yaw": -1.57,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe",
+            "ease": "linear"
+          },
+          {
+            "t": 5,
+            "x": 1294,
+            "z": -0.2,
+            "yaw": -1.57,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe",
+            "ease": "linear"
+          }
+        ]
+      }
+    },
+    {
+      "id": "intro-07",
+      "duration": 10,
+      "set": "combe",
+      "ambiance": {
+        "hour": 17,
+        "weather": "clear",
+        "season": "summer"
+      },
+      "board": "/documentation/gdd/storyboard/intro-07.jpg",
+      "note": "La Combe. Grue qui découvre la vallée derrière eux.",
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            34,
+            6,
+            30
+          ],
+          "target": [
+            24,
+            4,
+            20
+          ],
+          "fov": 45,
+          "focus": 12,
+          "ease": "smooth"
+        },
+        {
+          "t": 10,
+          "eye": [
+            36,
+            22,
+            34
+          ],
+          "target": [
+            0,
+            3,
+            0
+          ],
+          "fov": 45,
+          "focus": 40,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 0,
+            "x": 25.5,
+            "z": 21,
+            "yaw": -2.3,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 6,
+            "x": 18.5,
+            "z": 15.5,
+            "yaw": -2.3,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "x": 24,
+            "z": 20,
+            "yaw": -2.3,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe",
+            "ease": "linear"
+          },
+          {
+            "t": 6,
+            "x": 17,
+            "z": 14.5,
+            "yaw": -2.3,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe",
+            "ease": "linear"
+          }
+        ]
+      }
+    },
+    {
+      "id": "intro-08",
+      "duration": 8,
+      "set": "combe",
+      "ambiance": {
+        "hour": 17.5,
+        "weather": "clear",
+        "season": "summer"
+      },
+      "board": "/documentation/gdd/storyboard/intro-08.jpg",
+      "note": "On s’arrête ici. Plan moyen à deux.",
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            12,
+            2.6,
+            8
+          ],
+          "target": [
+            16,
+            1.5,
+            13.5
+          ],
+          "fov": 40,
+          "focus": 6,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 0,
+            "x": 18.3,
+            "z": 15.3,
+            "yaw": -2.3,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "x": 16.8,
+            "z": 14.3,
+            "yaw": -2.3,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe",
+            "ease": "linear"
+          }
+        ]
+      }
+    },
+    {
+      "id": "intro-09",
+      "duration": 6,
+      "set": "combe",
+      "ambiance": {
+        "hour": 18,
+        "weather": "clear",
+        "season": "summer"
+      },
+      "board": "/documentation/gdd/storyboard/intro-09.jpg",
+      "note": "Ce qu’il leur reste. Les affaires posées au sol, sans les corps.",
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            3.5,
+            1.8,
+            5
+          ],
+          "target": [
+            2,
+            0.3,
+            2.5
+          ],
+          "fov": 38,
+          "focus": 3,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [],
+        "tor": []
+      }
+    },
+    {
+      "id": "intro-10",
+      "duration": 8,
+      "set": "combe",
+      "ambiance": {
+        "hour": 18.5,
+        "weather": "clear",
+        "season": "summer"
+      },
+      "board": "/documentation/gdd/storyboard/intro-10.jpg",
+      "note": "La vue de gestion. Grue continue jusqu’à la vue du jeu, sans coupe.",
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            4,
+            2.5,
+            7
+          ],
+          "target": [
+            2,
+            0.5,
+            2
+          ],
+          "fov": 45,
+          "focus": 5,
+          "ease": "smooth"
+        },
+        {
+          "t": 8,
+          "eye": [
+            0,
+            21,
+            17
+          ],
+          "target": [
+            0,
+            5,
+            0
+          ],
+          "fov": 54,
+          "focus": 24,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [],
+        "tor": []
+      }
+    }
+  ]
+}

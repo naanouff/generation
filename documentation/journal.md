@@ -3000,6 +3000,28 @@ L’auteur envoie dix croquis Gemini. Neuf sont retenus et rangés dans [gdd/sto
 
 `intro-01` refait sans personne, retenu. Les dix plans de l’intro ont leur croquis.
 
+## 2026-12-30 — Studio de cut scenes
+
+L’auteur ouvre le studio de cut scenes, une idée de la boîte. C’est un outil local, commité dans le dépôt, mais jamais publié avec le jeu. Il s’appuie sur les paquets editor de w3dts.
+
+Plan consigné : [studio.md](studio.md). Le studio vit dans une seconde page, `studio.html`, hors du build. Son interface est en React, avec `w3dts-editor-ui`, et React n’entre pas dans le jeu. `w3dts-editor` apporte les gizmos, le picking et le frustum caméra. Le modèle de séquence est pur et testé, et le jeu pourra le lire plus tard. Les séquences sont des fichiers JSON dans `cinematics/`, écrits par le studio en dev.
+
+L’auteur choisit de valider le studio sur l’intro entière, avec la caméra, Awa et Tor. La montagne n’existe pas dans le moteur : le plan ajoute cinq décors de l’intro en blocking. Le lecteur dans le jeu, les sous-titres, le son et l’export vidéo sont consignés pour plus tard. Rien n’est codé.
+
+## 2026-12-30 — Studio de cut scenes, premier sprint
+
+L’auteur demande de préparer le sprint et de l’implémenter sur la branche courante, `feature/etape-4-blocking`. Sprint : [sprint-studio.md](sprint-studio.md), tickets `STU`.
+
+`STU-1` à `STU-6` sont livrés. `pnpm studio` ouvre le studio. L’intro s’y joue en entier, ses dix plans et ses 73 secondes, avec la vallée et cinq îlots de montagne posés loin d’elle, dans le même monde. On bascule entre la vue du plan et la vue libre. On pose une clé de caméra depuis la vue libre, on place Awa et Tor d’un clic au sol, on règle chaque clé à l’inspecteur. On annule, et on enregistre dans `cinematics/`. L’heure, la météo et la saison changent à chaque coupe. Les clés de l’intro sont un premier jet, à reprendre contre les croquis.
+
+Deux choix de mise en œuvre. Chaque plan porte ses propres clés, pour que la coupe reste franche par construction. La vallée est peuplée d’une colonie vide et figée : la saison se voit, sans simulation.
+
+Ce qui manque est consigné dans le sprint : les gizmos (`STU-7`), la neige sur les îlots, la profondeur de champ et l’eau du torrent.
+
+## 2026-12-31 — Studio, commit demandé
+
+L’auteur demande de committer le studio et de mettre la documentation à jour. Le plan dans [studio.md](studio.md) décrit maintenant ce qui est livré : le lancement, les raccourcis, le format des séquences, les limites. Les gizmos restent `STU-7`. L’index, le README racine, le scénario et le storyboard pointent vers le studio.
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`.

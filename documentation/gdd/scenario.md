@@ -77,7 +77,7 @@ Un seul fichier tant que les chapitres restent courts. Un fichier par ère viend
 
 ## Hors de cette passe
 
-Les chapitres 2 à 9 en entier. Le lexique de la langue. Le studio de cut scenes reste dans la [boîte à idées](../idees.md#boîte-à-idées). Aucun code.
+Les chapitres 2 à 9 en entier. Le lexique de la langue. Le studio de cut scenes vit à part : [studio.md](../studio.md).
 
 ## Chapitres
 

@@ -1,0 +1,141 @@
+# Studio de cut scenes
+
+**Statut :** lots 1 à 6 livrés le 30 déc. 2026, les gizmos restent à faire. Suivi : [sprint-studio.md](sprint-studio.md).
+
+Un outil local pour monter et rejouer en temps réel les cut scenes du jeu. Il est commité dans le dépôt, mais n’est jamais publié avec le jeu. Il sert d’abord à l’intro du [storyboard](gdd/storyboard.md), puis aux scènes de découverte du [scénario](gdd/scenario.md#scènes-à-montrer).
+
+## Lancer
+
+`pnpm studio` ouvre `studio.html` sur le serveur de dev. Le studio charge `cinematics/intro.sequence.json`. Pour une autre séquence, ajouter `?sequence=<id>` à l’adresse.
+
+| Raccourci | Effet |
+| --------- | ----- |
+| Espace | Lire ou arrêter |
+| V | Passer de la vue du plan à la vue libre, et retour |
+| K | La vue libre devient une clé de caméra, à la tête de lecture |
+| Suppr | Supprimer la clé sélectionnée |
+| Échap | Quitter la pose d’acteur, désélectionner |
+| Page précédente, Page suivante | Plan précédent, plan suivant |
+| Ctrl+Z, Ctrl+Y | Annuler, rétablir |
+| Ctrl+S | Enregistrer dans `cinematics/` |
+
+« Poser Awa » ou « Poser Tor », puis un clic au sol, place une clé de l’acteur. Un glisser fait tourner la vue sans poser de clé.
+
+## Ce qui est figé
+
+- **Local, hors du jeu publié.** Le studio vit dans une seconde page, `studio.html`, ouverte par `pnpm studio`. Cette page n’est pas une entrée de `vite build`, et le jeu n’importe jamais `src/studio/`.
+- **Commité.** Le code du studio et les séquences sont dans le dépôt. Le studio écrit les fichiers, et l’auteur committe.
+- **Moteur w3dts.** [`@naanouff/w3dts-editor`](https://www.npmjs.com/package/@naanouff/w3dts-editor) fournit la sélection, le picking, les gizmos et les lignes du frustum caméra. [`@naanouff/w3dts-editor-ui`](https://www.npmjs.com/package/@naanouff/w3dts-editor-ui) fournit le cadre d’éditeur : panneaux `EditorDock` (Dockview), menus, `NumericStepper`, `ThemedSelect`, thème.
+- **React seulement dans le studio.** `w3dts-editor-ui` demande React, Dockview et lucide-react. Ils entrent en dépendances de développement. Le jeu reste en TypeScript sans React.
+- **Première validation.** L’intro entière se joue en temps réel : dix plans, environ 73 s, avec la caméra, Awa et Tor. La montagne n’existe pas dans la vallée. Le studio apporte donc ses décors en blocking : cinq îlots posés loin d’elle, dans le même monde. Les clés de l’intro sont un premier jet, à reprendre contre les croquis.
+
+## Pourquoi un studio
+
+Le storyboard fixe le cadrage, les mouvements et le jeu de chaque plan. Pour le tourner, il faut placer une caméra dans le décor, la faire bouger dans le temps, faire marcher Awa et Tor, et revoir le plan aussitôt. Écrire ces valeurs à la main dans le code est lent, et on ne voit le résultat qu’en relançant. Le studio montre le plan pendant qu’on le règle.
+
+## Architecture
+
+Trois couches, une raison de changer chacune :
+
+- `src/cinematic/` : le modèle de séquence, pur, sans w3dts, testé en TDD. Le jeu pourra le lire plus tard.
+- `src/cinematic/stage/` : la mise en scène w3dts. Elle charge le décor du plan et applique la caméra et les poses données par le modèle.
+- `src/studio/` : l’interface React. Elle édite la séquence et ne calcule rien.
+
+```mermaid
+flowchart LR
+  Json["cinematics/intro.sequence.json"] --> Model["src/cinematic : modèle pur"]
+  Model --> Stage["src/cinematic/stage : mise en scène w3dts"]
+  Stage --> Viewport[Vue du studio]
+  Studio["src/studio : React et editor-ui"] --> Model
+  Studio --> Viewport
+  Studio -->|"PUT, en dev seulement"| Plugin[Plugin Vite]
+  Plugin --> Json
+  Game["Jeu, plus tard"] -.-> Stage
+```
+
+## Une séquence
+
+Un fichier JSON par séquence, dans `cinematics/<id>.sequence.json`. Il porte un numéro de version et contient :
+
+- `format` : `fullscreen` pour l’intro, `pip` pour les scènes en petite fenêtre.
+- `shots[]` : l’identifiant du plan (`intro-01`…), sa durée, son décor, son ambiance (heure, météo, saison), son croquis et sa note.
+- `shots[].camera` : les clés de caméra du plan, avec le temps, l’œil, la cible, la focale, la mise au point et l’interpolation.
+- `shots[].actors.awa` et `shots[].actors.tor` : les clés d’acteur du plan, avec le temps, la position au sol, l’orientation, le clip joué, l’objet porté (rien, panier ou hache) et l’interpolation.
+
+Les clés vivent dans leur plan, et leurs temps sont relatifs au plan. Entre deux plans, la coupe est franche : rien n’est interpolé d’un plan au suivant. Un acteur sans clé dans un plan n’y paraît pas.
+
+## Lots
+
+### 1. Socle
+
+- Dépendances de développement : `@naanouff/w3dts-editor`, `@naanouff/w3dts-editor-ui`, `react`, `react-dom`, `dockview`, `lucide-react@^0.577`.
+- `studio.html` à la racine, le script `studio`, le JSX dans `tsconfig.json` pour `src/studio/**/*.tsx`.
+- Un test verrouille `vite.config.ts` : la seule entrée du build reste `index.html`.
+- `src/studio/main.tsx` monte un `EditorDock` à quatre panneaux : Vue, Timeline, Inspecteur, Croquis. La Vue démarre le moteur comme `src/main.ts`, sans HUD ni simulation.
+
+### 2. Modèle et évaluateur, en TDD
+
+- `src/cinematic/sequence.ts` : les types, `parseSequence`, qui rejette une version inconnue ou un plan invalide, et `serializeSequence`.
+- `src/cinematic/evaluate.ts` : `evaluateSequence(seq, t)` rend le plan courant, la pose de la caméra et celle de chaque acteur. Les clés sont interpolées en linéaire, en adouci, ou en Catmull-Rom pour la caméra, sans jamais franchir une coupe.
+- `src/cinematic/history.ts` : annuler et refaire, sur une pile de séquences immuables.
+- Exemples de tests : `holds the last key after the final camera key`, `never interpolates across a cut`, `rejects a shot with a negative duration`.
+- `cinematics/intro.sequence.json` : les dix plans du storyboard, leurs durées, un premier jet de caméra et d’acteurs.
+
+### 3. Lecture en temps réel
+
+- `src/cinematic/stage/CinematicProject.ts` étend `ValleyProject`. La caméra de la vallée n’est plus guidée. À chaque image, il applique l’ambiance, la caméra et les poses données par l’évaluateur.
+- La Timeline montre les plans en blocs et une tête de lecture. On y lit, met en pause, déplace la tête, et boucle sur le plan courant.
+- Un cadre `fullscreen` ou `pip` dans la Vue, pour juger le plan à sa taille réelle.
+- Le panneau Croquis montre l’image `gdd/storyboard/intro-NN.jpg` et les notes du plan courant.
+
+### 4. Édition de la caméra
+
+- On bascule entre la vue libre et la vue du plan. « Poser une clé ici » enregistre la vue libre comme clé.
+- En vue libre, on voit la trajectoire et le frustum de la caméra du plan (`buildCameraFrustumLineSegments`). Une clé se règle à l’inspecteur, ou se repose depuis la vue libre. Le gizmo attend `STU-7`.
+- L’inspecteur modifie la clé sélectionnée : focale, mise au point, interpolation.
+- Un plugin Vite, actif seulement en dev (`apply: 'serve'`), lit et écrit `cinematics/*.sequence.json`. Il valide chaque fichier par `parseSequence` avant de l’écrire. Un raccourci clavier enregistre.
+
+### 5. Acteurs : Awa et Tor
+
+- Les corps viennent de `corps-f-adulte.glb` et `corps-h-adulte.glb`. Ils se placent par le même spawn que les habitants du camp. La marche et le clip passent par `PoseMixer`. Le panier et la hache s’affichent comme les outils des habitants.
+- On pose chaque clé d’acteur par un clic au sol. L’inspecteur règle la position, l’orientation, le clip et l’objet porté. Le gizmo attend `STU-7`.
+- Entre deux clés, l’acteur joue le clip de marche, calé sur la distance parcourue.
+
+### 6. Décors de l’intro, en blocking
+
+Un registre de données, `src/cinematic/sets.ts`, relie le nom du décor à son îlot : origine, sol, couleur, modèles posés. `stage/islandScene.ts` construit tous les îlots au démarrage. Ajouter un décor, c’est ajouter une entrée, sans switch central :
+
+| Décor | Plans |
+| ----- | ----- |
+| `mountain-camp` : le camp enneigé, six huttes | 1, 3 |
+| `hut-interior` : l’intérieur de la hutte | 2 |
+| `torrent-slope` : la pente du torrent à la fonte des neiges | 4 |
+| `forest-dusk` : la halte en forêt, le soir | 5 |
+| `path` : le chemin | 6 |
+| `combe` : la vallée existante | 7 à 10 |
+
+Les décors sont faits de primitives et de modèles existants. L’heure du ciel, la météo et la saison changent à chaque coupe. Les précipitations restent celles de la vallée : les îlots n’ont pas de flocons. Les assets finaux viendront à l’étape 5.
+
+## Limites
+
+Le détail est dans le [bilan du sprint](sprint-studio.md#bilan-du-2026-12-30). En bref : pas de gizmos encore, pas de neige sur les îlots, la mise au point s’enregistre sans profondeur de champ, le torrent n’a pas d’eau.
+
+### 7. Documentation
+
+Mettre ce document à jour à chaque lot, avec le lancement, les raccourcis et les limites. Tenir à jour le [journal](journal.md) et les [idées](idees.md).
+
+## Règles du chantier
+
+- Lots 1 à 6 développés sur `feature/etape-4-blocking`, à la demande de l’auteur.
+- Chaque lot passe `pnpm check` et `pnpm test` avant le suivant.
+- Aucun commit sans demande de l’auteur.
+
+## Hors de ce plan
+
+Consignés dans les [idées](idees.md), pour plus tard :
+
+- le lecteur dans le jeu : l’intro en plein écran au lancement, les scènes en petite fenêtre ;
+- les sous-titres, dans la langue inventée et en traduction ;
+- le son et les voix ;
+- l’export vidéo ;
+- les séquences autres que l’intro.

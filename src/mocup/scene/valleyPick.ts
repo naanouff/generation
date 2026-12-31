@@ -275,6 +275,16 @@ export function raycastValleyTerrain(
   field: ValleyHeightfield,
   click: ScreenPoint
 ): { x: number; z: number } | null {
+  return raycastGroundHeight(engine, canvas, (x, z) => sampleValleyHeight(field, x, z), click);
+}
+
+/** Le point du sol sous le clic, pour n’importe quel relief donné par sa hauteur. */
+export function raycastGroundHeight(
+  engine: Engine,
+  canvas: HTMLCanvasElement,
+  ground: (x: number, z: number) => number,
+  click: ScreenPoint
+): { x: number; z: number } | null {
   const ray = cameraWorldRay(engine, canvas, click);
   if (!ray) return null;
   const { origin, dir } = ray;
@@ -288,10 +298,10 @@ export function raycastValleyTerrain(
     const x = origin[0] + ux * dist;
     const y = origin[1] + uy * dist;
     const z = origin[2] + uz * dist;
-    const delta = y - sampleValleyHeight(field, x, z);
+    const delta = y - ground(x, z);
     if (!best || Math.abs(delta) < Math.abs(best.delta)) best = { x, z, delta };
     if (delta <= 0) {
-      return bisectTerrainRay(field, origin, dir, prevDist, dist);
+      return bisectTerrainRay(ground, origin, dir, prevDist, dist);
     }
     prevDist = dist;
   }
@@ -323,7 +333,7 @@ function cameraWorldRay(
 }
 
 function bisectTerrainRay(
-  field: ValleyHeightfield,
+  ground: (x: number, z: number) => number,
   origin: readonly [number, number, number],
   dir: readonly [number, number, number],
   lowDist: number,
@@ -336,7 +346,7 @@ function bisectTerrainRay(
     const x = origin[0] + dir[0] * mid;
     const y = origin[1] + dir[1] * mid;
     const z = origin[2] + dir[2] * mid;
-    if (y - sampleValleyHeight(field, x, z) > 0) lo = mid;
+    if (y - ground(x, z) > 0) lo = mid;
     else hi = mid;
   }
   const hit = (lo + hi) * 0.5;
