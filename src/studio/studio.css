@@ -46,6 +46,7 @@ body,
   padding: 8px;
 }
 
+.studio-header button,
 .studio-panel button,
 .studio-overlay button {
   display: inline-flex;
@@ -59,12 +60,14 @@ body,
   cursor: pointer;
 }
 
+.studio-header button:disabled,
 .studio-panel button:disabled,
 .studio-overlay button:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
+.studio-header button.is-on,
 .studio-panel button.is-on,
 .studio-overlay button.is-on {
   border-color: var(--theme-accent-color, #e8a33d);

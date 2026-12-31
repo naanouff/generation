@@ -36,21 +36,28 @@ describe('the bodies of the camp', () => {
     const { spawned, sync } = camp();
     sync(createSettledColony(1));
     expect(spawned.map(({ body }) => body)).toEqual([
-      'corps-f-adulte',
+      'corps-awa',
       'corps-h-adolescent',
       'corps-f-adolescente',
-      'corps-h-adulte',
+      'corps-tor',
       'corps-h-enfant',
       'corps-f-enfant',
     ]);
-    expect(bodyOf({ sex: 'woman', age: 'elder' })).toBe('corps-f-ancienne');
-    expect(bodyOf({ sex: 'man', age: 'elder' })).toBe('corps-h-ancien');
+    expect(bodyOf({ id: 'born:9', sex: 'woman', age: 'elder' })).toBe('corps-f-ancienne');
+    expect(bodyOf({ id: 'born:9', sex: 'man', age: 'elder' })).toBe('corps-h-ancien');
+  });
+
+  it('gives Awa and Tor their own body until they grow old, and nobody else', () => {
+    expect(bodyOf({ id: 'awa', sex: 'woman', age: 'adult' })).toBe('corps-awa');
+    expect(bodyOf({ id: 'tor', sex: 'man', age: 'adult' })).toBe('corps-tor');
+    expect(bodyOf({ id: 'tor', sex: 'man', age: 'elder' })).toBe('corps-h-ancien');
+    expect(bodyOf({ id: 'born:2', sex: 'man', age: 'adult' })).toBe('corps-h-adulte');
   });
 
   it('keeps the travel clothes of an adult who came from elsewhere, until they grow old', () => {
-    expect(bodyOf({ sex: 'woman', age: 'adult', arrivedOn: 30 })).toBe('corps-f-passante');
-    expect(bodyOf({ sex: 'man', age: 'adult', arrivedOn: 30 })).toBe('corps-h-passant');
-    expect(bodyOf({ sex: 'man', age: 'elder', arrivedOn: 30 })).toBe('corps-h-ancien');
+    expect(bodyOf({ id: 'born:9', sex: 'woman', age: 'adult', arrivedOn: 30 })).toBe('corps-f-passante');
+    expect(bodyOf({ id: 'born:9', sex: 'man', age: 'adult', arrivedOn: 30 })).toBe('corps-h-passant');
+    expect(bodyOf({ id: 'born:9', sex: 'man', age: 'elder', arrivedOn: 30 })).toBe('corps-h-ancien');
   });
 
   it('brings a newborn in beside the mother, without moving anyone', () => {

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { rehearsalFace } from '../../src/avatar/stage/rehearsalFace';
+import { faceMarks, rehearsalFace } from '../../src/avatar/stage/rehearsalFace';
 import { checkSharedSkeleton, DETAILED_BODIES, detailedBodyUrl } from '../../src/mocup/blockout/detailedBodies';
+import { bareIndices, sleevelessIndices } from '../../src/mocup/blockout/inhabitantOutfit';
 import { campModelUrls } from '../../src/mocup/blockout/modelPrefetch';
+import { EYE_BONES, FACE_SHAPES } from '../../src/avatar/face';
 import { BODIES, readBody } from '../bodyFixtures';
 
 describe('the two resolutions of a body', () => {
@@ -34,5 +36,125 @@ describe('the two resolutions of a body', () => {
 
   it('only lists bodies of the game', () => {
     expect([...DETAILED_BODIES].filter((file) => !BODIES.includes(file))).toEqual([]);
+  });
+});
+
+describe.each([...DETAILED_BODIES])('the game version of %s', (file) => {
+  const close = readBody(`gros-plan/${file}`);
+  const game = readBody(file);
+
+  it('is light, and has none of what only a close-up shows', () => {
+    expect(game.indexCount / 3).toBeLessThanOrEqual(4000);
+    expect(game.morphs.size).toBe(0);
+    expect(game.jointIndices.some((node) => [...EYE_BONES, 'Tail1'].includes(game.nodes[node]!.name as never))).toBe(false);
+  });
+
+  it('has the same silhouette as the close version', () => {
+    for (const axis of [0, 1, 2]) {
+      expect(Math.abs(close.max[axis]! - game.max[axis]!)).toBeLessThan(0.015);
+      expect(Math.abs(close.min[axis]! - game.min[axis]!)).toBeLessThan(0.015);
+    }
+  });
+});
+
+describe.each([...DETAILED_BODIES])('the close version of %s', (file) => {
+  const close = readBody(`gros-plan/${file}`);
+  const game = readBody(file);
+
+  it('keeps the bones of the game, with the eyes then the hair at the end', () => {
+    expect(() => checkSharedSkeleton(file, game, close)).not.toThrow();
+    const added = close.jointIndices.slice(game.jointIndices.length).map((node) => close.nodes[node]!.name);
+    expect(added.slice(0, 2)).toEqual([...EYE_BONES]);
+    expect(added.slice(2).every((name) => /^Tail\d$/.test(name))).toBe(true);
+  });
+
+  it('shows its two eyes to the studio, whatever stands near them', () => {
+    const { eyes } = faceMarks(file, close)!;
+    expect(eyes.map(({ bone }) => bone).sort()).toEqual([...EYE_BONES].sort());
+    for (const { middle } of eyes) expect(Math.abs(middle[0])).toBeGreaterThan(0.04);
+  });
+
+  it('keeps the root of the neck whole inside an open collar', () => {
+    const middle = (indices: Uint32Array, corner: number, axis: number) =>
+      [0, 1, 2].reduce((sum, next) => sum + close.vertices[indices[corner + next]! * 20 + axis]!, 0) / 3;
+    const neckFaces = (indices: Uint32Array) => {
+      let count = 0;
+      for (let corner = 0; corner < indices.length; corner += 3) {
+        if (middle(indices, corner, 1) > 1.46 && Math.abs(middle(indices, corner, 0)) < 0.09 && middle(indices, corner, 2) > -0.04) count += 1;
+      }
+      return count;
+    };
+    expect(neckFaces(bareIndices(close))).toBe(neckFaces(Uint32Array.from(close.indices)));
+  });
+
+  it('keeps the back of the shoulders under the coat', () => {
+    const indices = bareIndices(close);
+    for (const vertex of indices) {
+      const [x, y, z] = [0, 1, 2].map((axis) => close.vertices[vertex * 20 + axis]!);
+      if (z! < -0.05 && y! < 1.43 && Math.abs(x!) < 0.3) expect(Math.abs(x!)).toBeLessThan(0.1);
+    }
+  });
+
+  it('plays the eight shapes of a face', () => {
+    expect([...close.morphs.keys()].sort()).toEqual([...FACE_SHAPES].sort());
+    for (const [shape, moves] of close.morphs) {
+      const farthest = moves.reduce((most, value) => Math.max(most, Math.abs(value)), 0);
+      expect(farthest, shape).toBeGreaterThan(0.005);
+      expect(farthest, shape).toBeLessThan(0.08);
+    }
+  });
+
+  it('opens the mouth without moving the body', () => {
+    const moves = close.morphs.get('mouthOpen')!;
+    const wrong = Array.from({ length: close.vertexCount }, (_, vertex) => vertex).filter(
+      (vertex) => close.vertices[vertex * 20 + 1]! < 1.45 && moves[vertex * 3 + 1] !== 0
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it.runIf(close.nodes.some(({ name }) => name === 'Tail1'))('keeps the whole ponytail in sight over every outfit', () => {
+    const skin = new DataView(close.skinVertexData);
+    const tail = (vertex: number) => {
+      let share = 0;
+      for (let slot = 0; slot < 4; slot += 1) {
+        const at = vertex * 32 + slot * 4;
+        if (/^Tail/.test(close.nodes[close.jointIndices[skin.getUint32(at, true)]!]!.name)) share += skin.getFloat32(at + 16, true);
+      }
+      return share > 0.5;
+    };
+    const count = (indices: Uint32Array) => indices.filter((vertex) => tail(vertex)).length;
+    const all = count(Uint32Array.from(close.indices));
+    expect(all).toBeGreaterThan(1000);
+    expect(count(bareIndices(close))).toBe(all);
+    expect(count(sleevelessIndices(close, readBody('tenue-ete-f-adulte')))).toBe(all);
+  });
+
+  it('hides the skin under the straps of the summer tunic, but not the shoulder beside them', () => {
+    const tunic = readBody(close.nodes.some(({ name }) => name === 'Tail1') ? 'tenue-ete-f-adulte' : 'tenue-ete-h-adulte');
+    const seen = new Set(sleevelessIndices(close, tunic));
+    const shoulder = (from: number, to: number) =>
+      [...new Set(close.indices)].filter((vertex) => {
+        const [x, y] = [Math.abs(close.vertices[vertex * 20]!), close.vertices[vertex * 20 + 1]!];
+        return x > from && x < to && y > 1.42 && y < 1.5;
+      });
+    const strap = shoulder(0.15, 0.19);
+    expect(strap.filter((vertex) => !seen.has(vertex)).length).toBeGreaterThan(strap.length / 5);
+    const beside = shoulder(0.27, 0.4);
+    expect(beside.every((vertex) => seen.has(vertex))).toBe(true);
+  });
+
+  it('shines on the eyes only', () => {
+    const dull = (body: typeof close) => Array.from({ length: body.vertexCount }, (_, vertex) => body.vertices[vertex * 20 + 16]!);
+    expect(dull(readBody('corps-f-adulte')).every((value) => value === 1)).toBe(true);
+    const shining = dull(close).flatMap((value, vertex) => (value < 1 ? [close.vertices[vertex * 20 + 1]!] : []));
+    expect(shining.length).toBeGreaterThan(200);
+    expect(Math.min(...shining)).toBeGreaterThan(1.63);
+    expect(Math.max(...shining)).toBeLessThan(1.76);
+  });
+
+  it('stays within the budget and the size of the game body', () => {
+    expect(close.indexCount / 3).toBeLessThanOrEqual(34_000);
+    expect(Math.abs(close.max[1] - game.max[1])).toBeLessThan(0.05);
+    expect(Math.abs(close.max[0] - game.max[0])).toBeLessThan(0.03);
   });
 });

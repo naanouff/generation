@@ -59,11 +59,19 @@ type CharacterModel = {
   hides: Garment;
   summer: Garment | null;
   travel: Garment | null;
+  travelsDaily: boolean;
   shape: BodyShapeComponent | null;
 };
 
 /** Le corps, les tenues de peau et les habits de voyage de chacun. Tous partagent les mêmes os. */
-type Wardrobe = { body: string; hides: string; summer?: string; travel?: string };
+type Wardrobe = {
+  body: string;
+  hides: string;
+  summer?: string;
+  travel?: string;
+  /** Les habits de voyage sont aussi ceux de tous les jours. */
+  travelsDaily?: boolean;
+};
 
 const WARDROBES: Partial<Record<InhabitantBody, Wardrobe>> = {
   'corps-h-ancien': { body: 'corps-h-ancien', hides: 'tenue-peau-h-adulte', summer: 'tenue-ete-h-adulte' },
@@ -73,12 +81,26 @@ const WARDROBES: Partial<Record<InhabitantBody, Wardrobe>> = {
     hides: 'tenue-peau-h-adulte',
     summer: 'tenue-ete-h-adulte',
     travel: 'tenue-voyage-h-adulte',
+    travelsDaily: true,
   },
   'corps-f-passante': {
     body: 'corps-f-adulte',
     hides: 'tenue-peau-f-adulte',
     summer: 'tenue-ete-f-adulte',
     travel: 'tenue-voyage-f-adulte',
+    travelsDaily: true,
+  },
+  'corps-awa': {
+    body: 'corps-awa',
+    hides: 'tenue-peau-f-adulte',
+    summer: 'tenue-ete-f-adulte',
+    travel: 'tenue-voyage-f-adulte',
+  },
+  'corps-tor': {
+    body: 'corps-tor',
+    hides: 'tenue-peau-h-adulte',
+    summer: 'tenue-ete-h-adulte',
+    travel: 'tenue-voyage-h-adulte',
   },
   // La tunique des enfants est légère : elle sert toute l’année.
   'corps-h-enfant': { body: 'corps-h-enfant', hides: 'tenue-peau-h-enfant' },
@@ -232,7 +254,7 @@ export async function loadCharacterSpawner(
     };
     const hides = await garment(wardrobe.hides);
     const summer = wardrobe.summer
-      ? await garment(wardrobe.summer, under('bras-jambes', sleevelessIndices(loaded.parsed)))
+      ? await garment(wardrobe.summer, under('bras-jambes', sleevelessIndices(loaded.parsed, (await load(wardrobe.summer)).parsed)))
       : null;
     const travel = wardrobe.travel ? await garment(wardrobe.travel) : null;
     const worn = [hides, summer, travel].filter((item) => item !== null);
@@ -244,7 +266,7 @@ export async function loadCharacterSpawner(
           resourceManager
         )
       : null;
-    models.set(body, { loaded, clips: clipsFor(wardrobe.body, await load(wardrobe.body)), hides, summer, travel, shape });
+    models.set(body, { loaded, clips: clipsFor(wardrobe.body, await load(wardrobe.body)), hides, summer, travel, travelsDaily: wardrobe.travelsDaily ?? false, shape });
   }
 
   let serial = 0;
@@ -281,7 +303,7 @@ function spawnSkinnedAdult(
   resourceManager: ResourceManager,
   device: GPUDevice,
   name: string,
-  { loaded, clips, hides, summer, travel }: CharacterModel,
+  { loaded, clips, hides, summer, travel, travelsDaily }: CharacterModel,
   pose: { x: number; y: number; z: number; yaw: number; scale: number },
   idleClip: string,
   toolModels: ToolModels
@@ -294,12 +316,14 @@ function spawnSkinnedAdult(
     body,
     silhouette,
   });
-  const everyday = travel ? dressed(travel, 'voyage') : { cloth: null, body: loaded.mesh, silhouette: loaded.mesh };
+  const bare: Look = { cloth: null, body: loaded.mesh, silhouette: loaded.mesh };
+  const travelling = travel ? dressed(travel, 'voyage') : bare;
   const winter = dressed(hides, 'tenue');
   world.addComponent(
     root.entityId,
     new InhabitantOutfitComponent(spawned.meshNode.entityId, {
-      everyday,
+      everyday: travelsDaily ? travelling : bare,
+      travel: travelling,
       winter,
       summer: summer ? dressed(summer, 'ete') : winter,
     })

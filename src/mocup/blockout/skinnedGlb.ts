@@ -140,6 +140,8 @@ export function parseSkinnedGlb(buffer: ArrayBuffer): SkinnedGlbMesh {
   const uvs = readFloatAccessor(json, bin, primitive.attributes.TEXCOORD_0, 2);
   const joints = readJointAccessor(json, bin, primitive.attributes.JOINTS_0);
   const weights = readFloatAccessor(json, bin, primitive.attributes.WEIGHTS_0, 4);
+  const shine = primitive.attributes._SHINE;
+  const shines = shine === undefined ? null : readFloatAccessor(json, bin, shine, 1).values;
   const indices = Uint32Array.from(readIndices(json, bin, primitive.indices));
   const textureImage = readAlbedoImage(
     json,
@@ -173,7 +175,8 @@ export function parseSkinnedGlb(buffer: ArrayBuffer): SkinnedGlbMesh {
     vertices[o + 9] = normals.values[i * 3 + 2]!;
     vertices[o + 10] = 1;
     vertices[o + 13] = 1;
-    vertices[o + 16] = 1;
+    // Le rouge dit ce qui est mat : un œil mouillé est à 0. Le moteur se sert déjà de l’opacité.
+    vertices[o + 16] = 1 - (shines?.[i] ?? 0);
     vertices[o + 17] = 1;
     vertices[o + 18] = 1;
     vertices[o + 19] = 1;

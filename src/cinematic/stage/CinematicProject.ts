@@ -19,6 +19,7 @@ import { boxEdges, hitBox, pickBox } from '../pickBox';
 import { ACTOR_IDS, type ActorId, type Sequence, type SetProp, type Shot, type Vec3 } from '../sequence';
 import { cinematicSet, setGroundAt, setProps, type CinematicSet } from '../sets';
 import { faceWeights, GAZE_AHEAD } from '../../avatar/face';
+import { installHairTails } from '../../mocup/blockout/hairTail';
 import { GazeComponent, installGaze, type GazeAim } from '../../avatar/stage/gaze';
 import { loadStageCharacters } from '../../avatar/stage/stageCharacters';
 import { showFaceShapes } from '../../mocup/blockout/avatarFace';
@@ -119,6 +120,7 @@ export class CinematicProject extends ValleyProject {
       animation(world, deltaTime, totalTime);
       this.lightEmbers();
     });
+    installHairTails(this.stageEngine.scheduler);
   }
 
   /** Le trident se dessine par-dessus l’image finie. */

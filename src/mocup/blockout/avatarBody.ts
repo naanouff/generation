@@ -34,10 +34,14 @@ function uniform([r, g, b]: Tint): [number, number, number, number] {
 
 const TINTS = ['skinTint', 'hairTint'] as const;
 
-/** Le graphe standard, avec la peau et les cheveux reteintés avant l’éclairage. */
+/** Le graphe standard, avec la peau et les cheveux reteintés avant l’éclairage, et les yeux mouillés. */
 export function createAvatarGraph(source: ShaderGraph): ShaderGraph {
   const albedo = source.connections.find((edge) => edge.toNodeId === 'master' && edge.toSocketId === 'albedo');
-  if (!albedo) return source;
+  const roughness = source.connections.find((edge) => edge.toNodeId === 'master' && edge.toSocketId === 'roughness_factor');
+  const emission = source.connections.find((edge) => edge.toNodeId === 'master' && edge.toSocketId === 'emission');
+  if (!albedo || !roughness || !emission) return source;
+  // La couleur des sommets ne teinte pas un personnage : elle dit ce qui brille.
+  const replaced = new Set(['albedo', 'roughness_factor', 'emission', 'vertex_color']);
   const position = { x: 0, y: 0 };
   return {
     ...source,
@@ -67,15 +71,52 @@ export function createAvatarGraph(source: ShaderGraph): ShaderGraph {
         inputs: [
           { id: 'color', name: 'Color', dataType: 'vec4f' },
           ...TINTS.map((id) => ({ id, name: id, dataType: 'vec4f' as const })),
+          { id: 'surface', name: 'Surface', dataType: 'vec4f' },
+        ],
+        outputs: [{ id: 'out', name: 'Out', dataType: 'vec4f' }],
+      },
+      { id: 'avatar_surface', type: 'VertexColor', position, stage: 'fragment', inputs: [], outputs: [{ id: 'color', name: 'Color', dataType: 'vec4f' }] },
+      {
+        id: 'avatar_rough_fn',
+        type: 'CustomFunction',
+        position,
+        stage: 'fragment',
+        data: { functionName: 'avatar_roughness' },
+        inputs: [
+          { id: 'roughness', name: 'Roughness', dataType: 'f32' },
+          { id: 'surface', name: 'Surface', dataType: 'vec4f' },
+        ],
+        outputs: [{ id: 'out', name: 'Out', dataType: 'f32' }],
+      },
+      { id: 'avatar_normal', type: 'GetWorldNormal', position, stage: 'fragment', inputs: [], outputs: [{ id: 'out', name: 'Normal', dataType: 'vec3f' }] },
+      { id: 'avatar_place', type: 'GetWorldPosition', position, stage: 'fragment', inputs: [], outputs: [{ id: 'out', name: 'Position', dataType: 'vec3f' }] },
+      {
+        id: 'avatar_glint_fn',
+        type: 'CustomFunction',
+        position,
+        stage: 'fragment',
+        data: { functionName: 'avatar_glint' },
+        inputs: [
+          { id: 'emission', name: 'Emission', dataType: 'vec4f' },
+          { id: 'normal', name: 'Normal', dataType: 'vec3f' },
+          { id: 'position', name: 'Position', dataType: 'vec3f' },
+          { id: 'surface', name: 'Surface', dataType: 'vec4f' },
         ],
         outputs: [{ id: 'out', name: 'Out', dataType: 'vec4f' }],
       },
     ],
     connections: [
-      ...source.connections.filter((edge) => edge !== albedo),
+      ...source.connections.filter((edge) => edge.toNodeId !== 'master' || !replaced.has(edge.toSocketId)),
       { ...albedo, toNodeId: 'avatar_fn', toSocketId: 'color' },
       ...TINTS.map((name) => ({ fromNodeId: `${name}_prop`, fromSocketId: 'out', toNodeId: 'avatar_fn', toSocketId: name })),
+      ...['avatar_fn', 'avatar_rough_fn', 'avatar_glint_fn'].map((toNodeId) => ({ fromNodeId: 'avatar_surface', fromSocketId: 'color', toNodeId, toSocketId: 'surface' })),
       { fromNodeId: 'avatar_fn', fromSocketId: 'out', toNodeId: 'master', toSocketId: 'albedo' },
+      { ...roughness, toNodeId: 'avatar_rough_fn', toSocketId: 'roughness' },
+      { fromNodeId: 'avatar_rough_fn', fromSocketId: 'out', toNodeId: 'master', toSocketId: 'roughness_factor' },
+      { ...emission, toNodeId: 'avatar_glint_fn', toSocketId: 'emission' },
+      { fromNodeId: 'avatar_normal', fromSocketId: 'out', toNodeId: 'avatar_glint_fn', toSocketId: 'normal' },
+      { fromNodeId: 'avatar_place', fromSocketId: 'out', toNodeId: 'avatar_glint_fn', toSocketId: 'position' },
+      { fromNodeId: 'avatar_glint_fn', fromSocketId: 'out', toNodeId: 'master', toSocketId: 'emission' },
     ],
   };
 }

@@ -49,6 +49,8 @@ const CAMP_MODEL_URLS = [
   '/models/corps-f-enfant.glb',
   '/models/corps-h-ancien.glb',
   '/models/corps-f-ancienne.glb',
+  '/models/corps-awa.glb',
+  '/models/corps-tor.glb',
   '/models/tenue-peau-h-adulte.glb',
   '/models/tenue-peau-f-adulte.glb',
   '/models/tenue-peau-h-adolescent.glb',

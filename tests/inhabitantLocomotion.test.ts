@@ -89,6 +89,7 @@ describe('inhabitant locomotion machine', () => {
 
     expect(walk(3, 'corps-h-adulte')).toBe(walk(3, 'corps-h-adulte'));
     expect(drawn('corps-f-adulte')).toContain('Walking_Woman');
+    expect(drawn('corps-awa')).toContain('Walking_Woman');
     expect(drawn('corps-h-enfant')).toContain('Skip_Forward');
     expect(drawn('corps-h-adulte')).not.toContain('Skip_Forward');
   });

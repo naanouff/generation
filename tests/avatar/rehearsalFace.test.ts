@@ -4,7 +4,7 @@ import { FACE_SHAPES } from '../../src/avatar/face';
 import { canRehearse, rehearsalFace } from '../../src/avatar/stage/rehearsalFace';
 import { readBody } from '../bodyFixtures';
 
-describe.each(['corps-f-adulte', 'corps-h-adulte'])('the rehearsal face of %s', (name) => {
+describe.each(['corps-f-adulte', 'corps-h-adulte', 'corps-awa', 'corps-tor'])('the rehearsal face of %s', (name) => {
   const body = readBody(name);
   const face = rehearsalFace(name, body);
 

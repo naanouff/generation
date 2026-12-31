@@ -1,3 +1,4 @@
+import { CAST } from '../avatar/avatar';
 import type { AgeClass, Sex } from '../game/colony';
 import type { InhabitantBody } from '../mocup/layout';
 
@@ -16,8 +17,12 @@ const BODIES: Record<Sex, Record<AgeClass, InhabitantBody>> = {
   },
 };
 
-/** Un adulte venu d’ailleurs garde ses habits de voyage. */
-export function bodyOf({ sex, age, arrivedOn }: { sex: Sex; age: AgeClass; arrivedOn?: number }): InhabitantBody {
+type Someone = { id: string; sex: Sex; age: AgeClass; arrivedOn?: number };
+
+/** Un personnage de la fiche a son propre corps, tant qu’il est adulte. Un adulte venu d’ailleurs garde ses habits de voyage. */
+export function bodyOf({ id, sex, age, arrivedOn }: Someone): InhabitantBody {
+  const own = age === 'adult' ? CAST.get(id)?.body : undefined;
+  if (own) return own;
   if (age === 'adult' && arrivedOn !== undefined) return sex === 'woman' ? 'corps-f-passante' : 'corps-h-passant';
   return BODIES[sex][age];
 }

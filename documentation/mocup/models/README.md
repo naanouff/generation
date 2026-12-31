@@ -63,6 +63,7 @@ Le chargeur applique la rotation du nœud glTF, pose chaque mesh au sol, et gard
 
 - [corps-h-adulte.glb](corps-h-adulte.glb) — homme adulte, chasseur ;
 - [corps-f-adulte.glb](corps-f-adulte.glb) — femme adulte, personne au feu ;
+- [corps-awa.glb](corps-awa.glb) et [corps-tor.glb](corps-tor.glb) — Awa et Tor adultes, tirés de leur gros plan par `scripts/build-closeup.py` ;
 - [corps-h-adolescent.glb](corps-h-adolescent.glb) — homme adolescent, porteur de bois, échelle 0,9 ;
 - [corps-f-adolescente.glb](corps-f-adolescente.glb) — femme adolescente, cueilleuse, échelle 0,9 ;
 - [corps-h-enfant.glb](corps-h-enfant.glb) — garçon enfant, échelle 0,72 ;

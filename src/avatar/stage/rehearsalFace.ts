@@ -11,9 +11,13 @@ export type Mouth = { y: number; half: number };
 const MOUTHS: Readonly<Record<string, Mouth>> = {
   'corps-f-adulte': { y: 1.593, half: 0.036 },
   'corps-h-adulte': { y: 1.58, half: 0.044 },
+  'corps-awa': { y: 1.597, half: 0.04 },
+  'corps-tor': { y: 1.589, half: 0.036 },
 };
 
 const VERTEX_FLOATS = 20;
+/** Le rouge du sommet : 1 pour ce qui est mat, moins pour un œil. */
+const DULL = 16;
 const SKIN_BYTES = 32;
 
 export type Point = readonly [number, number, number];
@@ -42,9 +46,9 @@ export function pointOf({ vertices }: Pick<SkinnedGlbMesh, 'vertices'>, vertex: 
   return [vertices[at]!, vertices[at + 1]!, vertices[at + 2]!];
 }
 
-/** Les deux pièces séparées, rondes et de même taille, au milieu du visage. */
+/** Les deux pièces séparées, rondes et de même taille, au milieu du visage. Awa et Tor les font briller. */
 function findEyes(body: SkinnedGlbMesh): Eye[] {
-  const eyes = shellsOf(body).flatMap((vertices): Eye[] => {
+  const eyes = shellsOf(body).filter(maybeEye(body)).flatMap((vertices): Eye[] => {
     const points = vertices.map((vertex) => pointOf(body, vertex));
     const low = [0, 1, 2].map((axis) => Math.min(...points.map((point) => point[axis]!)));
     const high = [0, 1, 2].map((axis) => Math.max(...points.map((point) => point[axis]!)));
@@ -62,6 +66,13 @@ function findEyes(body: SkinnedGlbMesh): Eye[] {
   });
   if (eyes.length !== 2) throw new Error(`Deux yeux attendus sur cette tête, ${eyes.length} trouvés.`);
   return eyes;
+}
+
+/** Une mèche ronde peut ressembler à un œil : quand des pièces brillent, ce sont les yeux. */
+function maybeEye(body: SkinnedGlbMesh): (shell: readonly number[]) => boolean {
+  const shines = (vertex: number): boolean => body.vertices[vertex * VERTEX_FLOATS + DULL]! < 1;
+  if (!Array.from({ length: body.vertexCount }, (_, vertex) => vertex).some(shines)) return () => true;
+  return ([first]) => shines(first!);
 }
 
 /** Les sommets de chaque pièce d’un seul tenant. Deux sommets au même endroit n’en font qu’un. */

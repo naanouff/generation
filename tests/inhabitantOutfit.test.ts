@@ -24,7 +24,7 @@ describe('hide outfit', () => {
       jointCount: 3,
     });
     world.addComponent(outfit, skin);
-    world.addComponent(body, new InhabitantOutfitComponent(body, { everyday: look(null), winter: look(outfit), summer: look(outfit) }));
+    world.addComponent(body, new InhabitantOutfitComponent(body, { everyday: look(null), winter: look(outfit), summer: look(outfit), travel: look(null) }));
 
     wearOutfit(world, body, 'everyday');
     expect(skin.jointCount).toBe(0);
@@ -75,14 +75,14 @@ describe.each([
     }
   });
 
-  it('keeps the arms and the lower legs in sight under a sleeveless tunic, and hides the belly', () => {
+  it.runIf(cloth.startsWith('tenue-ete'))('keeps the arms and the lower legs in sight under a sleeveless tunic, and hides the belly', () => {
     const middles = (indices: Uint32Array) =>
       Array.from({ length: indices.length / 3 }, (_, face) => {
         const corners = [0, 1, 2].map((corner) => indices[face * 3 + corner]! * 20);
         return [0, 1].map((axis) => corners.reduce((sum, at) => sum + body.vertices[at + axis]!, 0) / 3);
       });
     const all = middles(body.indices);
-    const seen = middles(sleevelessIndices(body));
+    const seen = middles(sleevelessIndices(body, outfit));
     const count = (faces: number[][], keeps: (x: number, y: number) => boolean) => faces.filter(([x, y]) => keeps(Math.abs(x!), y!)).length;
     const lowerLeg = (_: number, y: number) => y < 0.33;
     const arm = (x: number) => x > 0.35;
@@ -105,6 +105,7 @@ describe.each([
         everyday: look(null, whole!),
         winter: look(cloth, bare!, silhouette!),
         summer: look(cloth, bare!, silhouette!),
+        travel: look(null, whole!),
       })
     );
 
@@ -124,7 +125,7 @@ describe.each([
       world.addComponent(entity, component);
       return component;
     });
-    world.addComponent(person, new InhabitantOutfitComponent(skin, { everyday: look(travel), winter: look(hides), summer: look(light) }));
+    world.addComponent(person, new InhabitantOutfitComponent(skin, { everyday: look(travel), winter: look(hides), summer: look(light), travel: look(travel) }));
 
     const followed = () => clothes.map(({ jointCount }) => jointCount);
     wearOutfit(world, person, 'everyday');

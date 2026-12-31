@@ -145,7 +145,7 @@ Onze images reçues le 31 déc. 2026 pour la cinématique d’ouverture. Prompts
 
 ## Têtes détaillées
 
-Douze images reçues le 31 déc. 2026 pour les [bases détaillées](../bases-gros-plan.md) d’Awa et de Tor.
+Treize images reçues le 31 déc. 2026 pour les [bases détaillées](../bases-gros-plan.md) d’Awa et de Tor.
 
 | Référence | Sujet | À savoir |
 | --------- | ----- | -------- |
@@ -157,6 +157,7 @@ Douze images reçues le 31 déc. 2026 pour les [bases détaillées](../bases-gro
 | [`ref-tor-tete-profil`](ref-tor-tete-profil.jpg) | Le même, de profil | Prêt. Bien aligné sur la face |
 | [`ref-tor-cheveux`](ref-tor-cheveux.jpg) | Cheveux en bataille de Tor | Prêts. L’arrière sera inventé par l’outil 3D : à vérifier |
 | [`ref-tor-barbe`](ref-tor-barbe.jpg) | Barbe courte de Tor | Prête. Lèvres libres |
+| [`ref-main`](ref-main.jpg) | Main droite ouverte, dos vers nous | Prête. Doigts bien écartés |
 | [`ref-awa-corps-face`](ref-awa-corps-face.jpg) | Corps d’Awa, face | Bonnes proportions. Mains par la tranche : elles viendront à part |
 | [`ref-awa-corps-dos`](ref-awa-corps-dos.jpg) | Le même, de dos | Même taille que la face |
 | [`ref-tor-corps-face`](ref-tor-corps-face.jpg) | Corps de Tor, face | Bonnes proportions. Mêmes mains à remplacer |

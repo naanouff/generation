@@ -1,197 +1,138 @@
-:root {
-  color-scheme: dark;
-  --line: #3b352e;
-  --accent: #e8a33d;
-}
+/* Le style commun aux deux studios est dans `studio.css`. Ici, ce que seul le studio d’avatar montre. */
 
-html,
-body,
-#avatar-root {
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-  background: #1a1714;
-  color: #e6ded3;
-  font: 13px/1.4 system-ui, sans-serif;
-}
-
-#avatar-root {
+.avatar-panel section {
   display: flex;
   flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
 }
 
-header {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--line);
+.avatar-panel h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
 }
 
-.status {
-  margin-left: auto;
-  opacity: 0.8;
+.avatar-panel p {
+  margin: 0;
 }
 
-main {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 240px minmax(0, 1fr) 260px;
-  min-height: 0;
-}
-
-.panel {
-  overflow: auto;
-  padding: 4px 12px 16px;
-  scrollbar-width: thin;
-}
-
-.panel fieldset {
+.avatar-panel fieldset {
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.panel fieldset:disabled {
+.avatar-panel fieldset:disabled {
   opacity: 0.45;
 }
 
-h2 {
-  margin: 14px 0 6px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-button,
-select,
-input:not([type]) {
-  padding: 4px 9px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: #26211c;
-  color: inherit;
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-button.is-on {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-input[type='range'] {
+.avatar-panel input:not([type]) {
+  box-sizing: border-box;
   width: 100%;
-  margin: 2px 0;
-  accent-color: var(--accent);
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid var(--theme-border-color, #444);
+  border-radius: 4px;
+  background: var(--theme-bg-color, #222);
+  color: inherit;
 }
 
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin: 6px 0;
+.avatar-warning {
+  margin-bottom: 10px;
+  padding: 8px;
+  border: 1px solid var(--theme-accent-color, #e8a33d);
+  border-radius: 4px;
 }
 
-.field {
+.avatar-slider {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-columns: 90px minmax(60px, 1fr) 58px;
+  gap: 0 8px;
   align-items: center;
-  margin: 6px 0;
 }
 
-.slider {
-  display: block;
-  margin: 8px 0;
+.avatar-slider input[type='range'],
+.avatar-hour input {
+  width: 100%;
+  accent-color: var(--theme-accent-color, #e8a33d);
 }
 
-.slider span,
-.slider small {
+.avatar-slider small {
   display: flex;
+  grid-column: 2;
   justify-content: space-between;
-}
-
-.slider small,
-.hint {
   opacity: 0.7;
 }
 
-output {
-  font-variant-numeric: tabular-nums;
-}
-
-.check {
+.avatar-check {
   display: flex;
   gap: 6px;
   align-items: center;
-  margin: 6px 0;
 }
 
-.warning {
-  padding: 8px;
-  border: 1px solid var(--accent);
-  border-radius: 4px;
-}
-
-.gaze {
+.avatar-gaze {
   position: relative;
   height: 110px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--theme-border-color, #444);
   border-radius: 4px;
-  background: #26211c;
+  background: var(--theme-bg-color, #222);
   cursor: crosshair;
   touch-action: none;
 }
 
-.gaze i {
+.avatar-gaze i {
   position: absolute;
   width: 14px;
   height: 14px;
   margin: -7px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--theme-accent-color, #e8a33d);
 }
 
-.stage {
-  position: relative;
-  min-width: 0;
-}
-
-.stage canvas {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-}
-
-.bar {
-  position: absolute;
-  bottom: 10px;
-  left: 10px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.avatar-bar {
+  top: auto;
+  bottom: 8px;
   align-items: center;
   padding: 6px;
   border-radius: 6px;
-  background: rgb(26 23 20 / 85%);
+  background: color-mix(in srgb, var(--color-background-page, #111) 85%, transparent);
 }
 
-.bar label {
+.avatar-split {
+  width: 1px;
+  height: 18px;
+  background: var(--theme-border-color, #444);
+}
+
+.avatar-hour {
   display: flex;
   gap: 6px;
   align-items: center;
   white-space: nowrap;
+}
+
+/* Un panneau étroit passe la barre sous son nom et son nombre. */
+.avatar-panel {
+  container-type: inline-size;
+}
+
+@container (max-width: 220px) {
+  .avatar-slider {
+    grid-template-columns: 1fr 58px;
+  }
+
+  .avatar-slider input[type='range'] {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .avatar-slider small {
+    grid-column: 1 / -1;
+  }
+
+  .avatar-panel .studio-field {
+    grid-template-columns: 1fr;
+  }
 }

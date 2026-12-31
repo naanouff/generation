@@ -10,6 +10,8 @@ export const BODIES = [
   'corps-f-enfant',
   'corps-h-ancien',
   'corps-f-ancienne',
+  'corps-awa',
+  'corps-tor',
 ];
 
 export function readBank(name: 'anim-banque' | 'anim-metiers' | 'anim-scenes' | 'anim-mixamo') {

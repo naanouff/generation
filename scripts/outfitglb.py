@@ -33,7 +33,8 @@ def clip_of(doc, blob, name):
     return {"name": name, "curves": curves}
 
 
-def write(name, source, inverse, atlas, points, normals, uvs, joints, weights, index, folders, clip=None):
+def write(name, source, inverse, atlas, points, normals, uvs, joints, weights, index, folders, clip=None, shapes=None, shine=None):
+    """`shapes`: the shapes of a face, by name. `shine`: how much each point shines, from 0 to 1. Such a model shows both sides of its skin, for the hair and the mouth."""
     picture = io.BytesIO()
     atlas.save(picture, "WEBP", quality=90)
     views, accessors, blob = [], [], b""
@@ -57,7 +58,11 @@ def write(name, source, inverse, atlas, points, normals, uvs, joints, weights, i
         "JOINTS_0": attribute(joints, "u1", 5121),
         "WEIGHTS_0": attribute(weights, "<f4", 5126),
     }
-    shape = {"attributes": attributes, "indices": attribute(index, "<u2", 5123), "material": 0}
+    if shine is not None:
+        attributes["_SHINE"] = attribute(shine, "<f4", 5126)
+    shape = {"attributes": attributes, "indices": attribute(index, *(("<u4", 5125) if len(points) > 65535 else ("<u2", 5123))), "material": 0}
+    if shapes:
+        shape["targets"] = [{"POSITION": attribute(move, "<f4", 5126, min=move.min(0).tolist(), max=move.max(0).tolist())} for move in shapes.values()]
     skin = {**source["skins"][0], "inverseBindMatrices": attribute(inverse, "<f4", 5126)}
     animations = []
     if clip:
@@ -75,9 +80,9 @@ def write(name, source, inverse, atlas, points, normals, uvs, joints, weights, i
         "scenes": source["scenes"],
         "nodes": source["nodes"],
         "skins": [skin],
-        "meshes": [{"name": name, "primitives": [shape]}],
+        "meshes": [{"name": name, "primitives": [shape], **({"extras": {"targetNames": list(shapes)}, "weights": [0] * len(shapes)} if shapes else {})}],
         **({"animations": animations} if animations else {}),
-        "materials": [{"pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0, "roughnessFactor": 1}}],
+        "materials": [{"pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0, "roughnessFactor": 1}, **({"doubleSided": True} if shine is not None else {})}],
         "textures": [{"extensions": {"EXT_texture_webp": {"source": 0}}}],
         "images": [{"bufferView": add(picture.getvalue()), "mimeType": "image/webp"}],
         "accessors": accessors,

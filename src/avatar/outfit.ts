@@ -4,10 +4,12 @@ import type { InhabitantBody, InhabitantDress } from '../mocup/layout';
 export const OUTFITS = ['bare', 'winter', 'summer', 'travel'] as const;
 export type Outfit = (typeof OUTFITS)[number];
 
-/** Les habits de voyage sont ceux d’un corps à part, de même forme. */
+/** Qui montre les habits de voyage : un corps à part de même forme, ou le personnage lui-même. */
 const TRAVELLERS: Partial<Record<InhabitantBody, InhabitantBody>> = {
   'corps-f-adulte': 'corps-f-passante',
   'corps-h-adulte': 'corps-h-passant',
+  'corps-awa': 'corps-awa',
+  'corps-tor': 'corps-tor',
 };
 
 /** Les tenues taillées pour ce corps. La tunique des enfants sert toute l’année. */
@@ -19,6 +21,9 @@ export function outfitsOf(body: InhabitantBody): readonly Outfit[] {
 /** Le corps et l’habit du jeu qui montrent cette tenue. Une tenue que ce corps n’a pas laisse le corps nu. */
 export function wornAs(body: InhabitantBody, outfit: Outfit): { body: InhabitantBody; dress: InhabitantDress } {
   if (outfit === 'bare' || !outfitsOf(body).includes(outfit)) return { body, dress: 'everyday' };
-  if (outfit === 'travel') return { body: TRAVELLERS[body]!, dress: 'everyday' };
+  if (outfit === 'travel') {
+    const traveller = TRAVELLERS[body]!;
+    return { body: traveller, dress: traveller === body ? 'travel' : 'everyday' };
+  }
   return { body, dress: outfit };
 }

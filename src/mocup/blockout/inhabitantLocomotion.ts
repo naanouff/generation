@@ -203,7 +203,7 @@ function turnPlayback(turnRate: number): number {
 
 function walksFor(body: string): readonly string[] {
   if (body === 'corps-h-enfant' || body === 'corps-f-enfant') return CHILD_WALKS;
-  return body.startsWith('corps-f-') ? FEMALE_WALKS : MALE_WALKS;
+  return /^corps-(f-|awa$)/.test(body) ? FEMALE_WALKS : MALE_WALKS;
 }
 
 function pick(values: readonly string[], seed: number): string {

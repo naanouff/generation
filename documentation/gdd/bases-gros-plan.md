@@ -1,7 +1,8 @@
 # Bases détaillées d’Awa et de Tor
 
-**Statut :** images des têtes, des corps, des coupes et de la barbe reçues ; le crâne d’Awa peut passer en 3D  
+**Statut :** Awa et Tor sont en gros plan dans le studio, à juger ; leurs versions du jeu restent à tirer  
 **Date :** 31 déc. 2026  
+**Liste à cocher :** [todo-awa-tor-gros-plan.md](todo-awa-tor-gros-plan.md)  
 **Contrat du visage :** [avatar.md](../avatar.md#le-contrat-du-visage)
 
 Décision de l’auteur : deux résolutions par personnage, très détaillée pour les cut scenes, simple pour le jeu. Les visages et les corps se regénèrent si besoin.
@@ -22,13 +23,13 @@ On ne génère pas deux modèles : ils ne se ressembleraient pas. On génère un
 | | Gros plan | Jeu |
 | --- | --- | --- |
 | Sert à | Cut scenes, studio d’avatar | La partie |
-| Triangles | 30 000 au plus, dont la moitié pour la tête, cheveux compris | 4 000, cheveux compris |
-| Texture | 4096 × 2048 : une moitié pour la tête, une pour le corps | 1024 au plus |
+| Triangles | 30 000 environ, 34 000 au plus, dont la moitié pour la tête, cheveux compris | 4 000, cheveux compris |
+| Texture | 4096 × 4096 : la tête a trois fois plus de détail que le corps | 1024 au plus |
 | Visage | Huit formes, deux os d’yeux, bouche découpée avec dents et langue | Peint, immobile |
 | Squelette | Celui du jeu, puis les deux os d’yeux | Celui du jeu |
 | Fichier | `public/models/gros-plan/<corps>.glb` | `public/models/<corps>.glb` |
 
-Ces nombres sont une proposition, à corriger après le premier essai. Le jeu ne télécharge jamais le gros plan.
+Le premier essai, Awa, tient dans le budget : 11 000 pour la tête, 10 500 pour le corps, 7 000 pour les cheveux, le reste pour les yeux et la bouche. Le jeu ne télécharge jamais le gros plan.
 
 ## Qui fait quoi
 
@@ -68,7 +69,7 @@ Même avec ce premier lot, un homme a 4 coupes, 4 choix de barbe et 5 visages, s
 
 - Lèvres séparées et fond de bouche sombre.
 - Dents du haut fixes. Dents du bas et langue descendent avec `mouthOpen`.
-- Des dents simples, en deux arcs lisses, dans le style du jeu. Environ 1 500 triangles, compris dans le budget de la tête.
+- Des dents simples et arrondies, modelées une par une dans leur gencive, dans le style du jeu. Environ 1 500 triangles, compris dans le budget de la tête.
 - La version du jeu n’a rien de tout cela.
 
 **Lipsync, plus tard.** Une seule forme ouvre la bouche : cela suffit pour un cri, un souffle ou une parole simple, pas pour suivre des syllabes. Le moteur plafonne à huit formes. Proposition, à essayer sur le crâne d’Awa : un os `Jaw` ouvre la mâchoire et entraîne dents du bas, langue et barbe. La place de `mouthOpen` se libère alors pour une bouche ronde.
@@ -188,7 +189,7 @@ Poignet compris, coupé net par une ligne horizontale. Aucun bijou, aucune manch
 Fond blanc uni, aucune ombre portée. Lumière douce et égale. Aucun trait de contour, aucun texte. Format carré.
 ```
 
-Nom de l’image : `ref-main`. Fichier 3D : `Main-adulte.glb`, 15 000 triangles.
+Nom de l’image : `ref-main`. Fichier 3D reçu : `Main-droite-ouverte-v2`, en quads, une main droite.
 
 ## Réglages 3D
 

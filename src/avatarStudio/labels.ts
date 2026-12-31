@@ -15,6 +15,8 @@ export const BODY_LABELS: Record<InhabitantBody, string> = {
   'corps-h-ancien': 'Ancien',
   'corps-f-passante': 'Voyageuse',
   'corps-h-passant': 'Voyageur',
+  'corps-awa': 'Awa',
+  'corps-tor': 'Tor',
 };
 
 export const TRAIT_LABELS: Record<keyof Avatar, { name: string; low: string; high: string }> = {

@@ -13,12 +13,15 @@ export const INHABITANT_BODIES = [
   'corps-f-ancienne',
   'corps-h-passant',
   'corps-f-passante',
+  // Awa et Tor, faits d’après leur gros plan.
+  'corps-awa',
+  'corps-tor',
 ] as const;
 
 export type InhabitantBody = (typeof INHABITANT_BODIES)[number];
 
-/** Ce qu’on porte : ses habits de tous les jours, ou une tenue de peau, chaude ou légère. */
-export type InhabitantDress = 'everyday' | 'winter' | 'summer';
+/** Ce qu’on porte : ses habits de tous les jours, une tenue de peau, chaude ou légère, ou des habits de voyage. */
+export type InhabitantDress = 'everyday' | 'winter' | 'summer' | 'travel';
 
 export type InhabitantLayout = {
   role: InhabitantRole;

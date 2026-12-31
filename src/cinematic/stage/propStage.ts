@@ -31,7 +31,8 @@ export class PropStage {
 
   public constructor(
     private readonly context: StageContext,
-    private readonly ground: (setName: string, x: number, z: number) => number
+    private readonly ground: (setName: string, x: number, z: number) => number,
+    private readonly sets: readonly CinematicSet[] = Object.values(CINEMATIC_SETS)
   ) {}
 
   /** `hidden` : les modèles masqués pour travailler, en `décor/identifiant`. Rend la promesse des modèles à charger : le studio attend ceux d’origine avant de s’ouvrir. */
@@ -43,7 +44,7 @@ export class PropStage {
     this.shownHidden = hidden;
     const loading: Promise<void>[] = [];
     const wanted = new Set<string>();
-    for (const set of Object.values(CINEMATIC_SETS)) {
+    for (const set of this.sets) {
       for (const prop of setProps(sets, set.name)) {
         const key = keyOf(set.name, prop);
         wanted.add(key);

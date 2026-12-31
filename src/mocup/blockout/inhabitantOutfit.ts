@@ -10,8 +10,9 @@ type SkinnedShape = Pick<SkinnedGlbMesh, 'vertices' | 'indices' | 'skinVertexDat
 
 /** Quatre os puis quatre poids par sommet. */
 const SKIN_BYTES = 32;
-const BARE_BONES = /^(head|neck)|Hand/i;
-const ARM_BONES = /Arm|Hand/;
+/** `Tail` : la queue de cheval, qui passe devant toutes les tenues. */
+const BARE_BONES = /^(head|neck|Tail)|Hand/i;
+const ARM_BONES = /Arm|Hand|^Tail/;
 
 /** Les aspects d’un corps, selon ce que porte la personne. Deux peuvent partager un même vêtement. */
 export class InhabitantOutfitComponent {
@@ -54,12 +55,23 @@ export function outfitSilhouette(world: World, body: number): Mesh | null {
 /** Sous l’encolure en V d’un manteau, la peau se voit : profondeur de la pointe sous l’os du cou, en mètres, et évasement. */
 const NECKLINE_DROP = 0.117;
 const NECKLINE_SLOPE = 0.8;
+/** Le bas du cou, que le col laisse voir : jusqu’où il descend sous l’os du cou, et sa demi-largeur, en mètres. */
+const NECK_ROOT_DROP = 0.07;
+const NECK_ROOT_WIDTH = 0.146;
+/** Derrière ce plan, le col est fermé : la peau du dos passerait dessous, le cou s’y arrête donc plus haut. */
+const NECK_ROOT_BACK = -0.05;
+const NECK_ROOT_BACK_DROP = 0.02;
 const VERTEX_FLOATS = 20;
 
 function inNeckline(vertices: Float32Array, face: readonly number[], tip: number): boolean {
   const middle = (axis: number): number =>
     face.reduce((sum, vertex) => sum + vertices[vertex * VERTEX_FLOATS + axis]!, 0) / face.length;
-  return middle(2) > 0 && middle(1) > tip + NECKLINE_SLOPE * Math.abs(middle(0));
+  // Une grande face qui part vers l’épaule percerait le manteau : tous ses coins doivent tenir près du cou.
+  const drop = middle(2) > NECK_ROOT_BACK ? NECK_ROOT_DROP : NECK_ROOT_BACK_DROP;
+  const root =
+    middle(1) > tip + NECKLINE_DROP - drop &&
+    face.every((vertex) => Math.abs(vertices[vertex * VERTEX_FLOATS]!) < NECK_ROOT_WIDTH);
+  return root || (middle(2) > 0 && middle(1) > tip + NECKLINE_SLOPE * Math.abs(middle(0)));
 }
 
 /** Hauteur d’un os au repos : la translation de sa matrice de liaison, remise dans le repère du corps. */
@@ -99,12 +111,52 @@ function keptFaces(body: BoundBody, keeps: (face: readonly number[]) => boolean)
 const TUNIC_FROM_KNEE = 1.3;
 const TUNIC_TO_NECK = 0.81;
 
-/** Les faces qui restent visibles sous la tenue d’été : bras, jambes, tête et haut du buste. */
-export function sleevelessIndices(body: BoundBody): Uint32Array {
+/** La peau peut dépasser un peu d’une bretelle ou rester loin dessous, en mètres. Près du bord du tissu, elle se montre. */
+const STRAP = { over: 0.035, under: 0.07, border: 0.025 };
+
+type Cloth = Pick<SkinnedGlbMesh, 'vertices' | 'indices'>;
+
+/** Dit si un point est recouvert par le tissu, vu d’en haut : quand le bras bouge, l’épaule percerait la bretelle. */
+function coveredByStrap({ vertices, indices }: Cloth, from: number): (x: number, y: number, z: number) => boolean {
+  const at = (corner: number): [number, number, number] => {
+    const start = indices[corner]! * VERTEX_FLOATS;
+    return [vertices[start]!, vertices[start + 1]!, vertices[start + 2]!];
+  };
+  const faces = Array.from({ length: indices.length / 3 }, (_, face) => [at(face * 3), at(face * 3 + 1), at(face * 3 + 2)] as const).filter(
+    (corners) => corners.some(([, y]) => y > from - STRAP.over)
+  );
+  const hit = (x: number, y: number, z: number): boolean =>
+    faces.some(([a, b, c]) => {
+      if (x < Math.min(a[0], b[0], c[0]) || x > Math.max(a[0], b[0], c[0])) return false;
+      const area = (b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2]);
+      if (Math.abs(area) < 1e-9) return false;
+      const u = ((x - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (z - a[2])) / area;
+      const v = ((b[0] - a[0]) * (z - a[2]) - (x - a[0]) * (b[2] - a[2])) / area;
+      if (u < 0 || v < 0 || u + v > 1) return false;
+      const above = a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1]) - y;
+      return above > -STRAP.over && above < STRAP.under;
+    });
+  const { border } = STRAP;
+  return (x, y, z) => hit(x, y, z) && hit(x - border, y, z) && hit(x + border, y, z) && hit(x, y, z - border) && hit(x, y, z + border);
+}
+
+/** Les faces qui restent visibles sous la tenue d’été : bras, jambes, tête et haut du buste, sauf sous les bretelles. */
+export function sleevelessIndices(body: BoundBody, cloth: Cloth): Uint32Array {
   const low = boneHeight(body, 'LeftLeg') * TUNIC_FROM_KNEE;
   const high = boneHeight(body, 'neck') * TUNIC_TO_NECK;
   const arm = heldBy(body, ARM_BONES);
+  const bare = heldBy(body, BARE_BONES);
+  const strap = coveredByStrap(cloth, high);
+  const known = new Map<number, boolean>();
+  const hidden = (vertex: number): boolean => {
+    if (!known.has(vertex)) {
+      const [x, y, z] = body.vertices.subarray(vertex * VERTEX_FLOATS, vertex * VERTEX_FLOATS + 3) as unknown as [number, number, number];
+      known.set(vertex, y > high && !bare(vertex) && strap(x, y, z));
+    }
+    return known.get(vertex)!;
+  };
   return keptFaces(body, (face) => {
+    if (face.every(hidden)) return false;
     const height = face.reduce((sum, vertex) => sum + body.vertices[vertex * VERTEX_FLOATS + 1]!, 0) / face.length;
     return height <= low || height >= high || face.some(arm);
   });

@@ -1,6 +1,6 @@
 # Studio d’avatar
 
-**Statut :** terrain préparé le 31 déc. 2026. Les habitants varient en jeu, le studio marche, les visages sont des essais. Les têtes détaillées restent à faire.
+**Statut :** terrain préparé le 31 déc. 2026. Les habitants varient en jeu, le studio marche, les visages sont des essais. Awa et Tor ont leur gros plan et leur corps de jeu, à juger par l’auteur.
 
 Deux besoins :
 
@@ -17,7 +17,9 @@ Deux besoins :
 | Ctrl+S | Enregistrer dans `avatars/cast.json` |
 
 - **À gauche :** les personnages importants, leur corps, leur tenue, leur teint, leur taille et leur [morphologie](#morphologie-et-tenue). Awa et Tor ne se retirent pas.
-- **Au centre :** la personne dans la vallée, vue de face, de profil ou en pied, avec l’heure. « Gros plan » et « Version du jeu » comparent les deux résolutions.
+- **Au centre :** la personne dans une [hutte](#la-hutte-et-le-flou), vue de face, de profil ou en pied, avec l’heure. « Gros plan » et « Version du jeu » comparent les deux résolutions.
+- **La cible du regard :** « Cible dans la vue » montre un trident. On le tire, les yeux partent, la tête et le cou suivent.
+- **Les mains :** une cible par main, dans l’onglet « Mains ». Elle se pose sur le poignet, puis se tire dans la vue. La force va du geste à la cible. On règle aussi le coude et le poignet. Un seul trident à la fois : « Reprendre les flèches » le rend à une autre cible. Ces poses servent à essayer, elles ne sont pas enregistrées.
 - **À droite :** dix expressions et leur force, le regard, huit formes du visage une par une, le clignement.
 
 Un personnage ajouté est enregistré, mais ni le jeu ni les cut scenes ne l’emploient encore. Seuls Awa et Tor servent aux cut scenes.
@@ -50,7 +52,31 @@ Repris de l’éditeur d’avatar w3dts de l’auteur : des formes nommées qui 
 - Il garde les os du jeu, dans le même ordre, avec les yeux à la fin. Les gestes et les tenues marchent donc sans changement. Un squelette différent est refusé, et l’os fautif est nommé.
 - Tant qu’un gros plan manque, le corps du jeu le remplace, avec le visage d’essai.
 
-Aucun gros plan n’existe encore. Commande, prompts et budgets : [bases détaillées d’Awa et de Tor](gdd/bases-gros-plan.md).
+Commande, prompts et budgets : [bases détaillées d’Awa et de Tor](gdd/bases-gros-plan.md).
+
+### Fabriquer un gros plan
+
+Awa et Tor sont faits, avec 30 451 et 30 409 triangles et une texture de 4096 chacun. Un modèle se refait depuis les fichiers de l’auteur, en une minute environ :
+
+```
+python scripts/build-closeup.py awa <dossier des modèles>
+python scripts/build-closeup.py tor <dossier des modèles>
+```
+
+Chaque commande sort les deux versions, le gros plan et celle du jeu. Elles ne peuvent donc plus s’éloigner l’une de l’autre.
+
+- Il faut, pour la tête, le corps, les cheveux et la main droite, le FBX en quads et le GLB du même nom, qui porte la texture. Pour un homme, la barbe en plus. Si le FBX manque, les quads sont refaits depuis le GLB.
+- `closeup_game.py` et `closeup_game_blender.py` tirent la version du jeu du gros plan : moins de triangles, pas de dents ni de langue, et les couleurs du gros plan repeintes sur une texture de 1024. La ligne des lèvres, qui était un pli, est peinte.
+- `closeup_blender.py` coupe les yeux, la bouche, le cou et les poignets, pose les cheveux et réunit les textures. `closeup_face.py` ajoute yeux, dents et langue, et calcule les huit formes. `closeup_hair.py` noue la lanière de cuir et place les os de la queue de cheval, ou ajoute les mèches de la nuque. `build-closeup.py` pose le squelette du jeu et porte les réglages de chaque personnage. Un corps riggé par l’auteur (`rigged`) garde ses propres poids.
+- La barbe suit la peau qu’elle couvre : chaque expression la déplace avec la mâchoire et les joues. Les lèvres restent libres.
+- Une coupe ouverte à l’arrière se ferme toute seule : six rangs de mèches, de la même couleur, descendent du sommet à la nuque. Dessous, le crâne est peint de la couleur des cheveux.
+- La main gauche est la droite en miroir. Les deux partagent la même texture.
+- Seuls les yeux brillent. Chaque point du modèle porte sa brillance, `_SHINE` dans le GLB, et le moteur la reçoit dans le rouge de la couleur du point. Peau, cheveux, dents et tenues restent mats.
+- Le point de lumière dans l’œil n’est pas peint. `avatar_glint` le calcule sur la forme de l’œil, depuis le soleil ou la lune ramenés du côté de la caméra : il existe donc même à contre-jour, et suit le regard, la caméra et l’heure.
+- Les cheveux gardent leur moitié gauche, copiée en miroir. Leurs côtés reculent de `earShift` pour que l’oreille passe dans l’arche prévue.
+- La queue de cheval a ses os, `Tail1` à `Tail4`, sous la tête et après les yeux. `hairTail.ts` les anime : retard sur la tête, pesanteur, brise légère, et jamais dans le cou ni le dos. Tout corps qui porte ces os est animé, sans réglage.
+- Une queue de cheval reste visible sur toutes les tenues.
+- Blender 5.2 est attendu à sa place habituelle. Sinon, donner son chemin dans la variable `BLENDER`.
 
 ## Le contrat du visage
 
@@ -84,12 +110,39 @@ En attendant, le studio calcule les huit formes et les deux os sur les têtes ad
 - Les enfants, les adolescents et les anciens n’ont pas de visage d’essai.
 - Le jeu ne porte pas ces visages. Le studio de cut scenes les fait jouer avec « Têtes d’essai » : [studio.md](studio.md#faire-jouer-les-acteurs--jeu-).
 
+## L’interface du studio
+
+Livré, `AVA-6` : le studio emploie les mêmes paquets que le studio de cut scenes.
+
+- **`w3dts-editor-ui` :** des panneaux à déplacer, à empiler ou à agrandir, les listes et les nombres. Le style est commun aux deux studios.
+- **`w3dts-editor` :** le trident de la cible du regard. Il sert aussi aux mains, et servira aux pieds.
+
+## La hutte et le flou
+
+- **Hutte.** C’est l’intérieur de hutte des cut scenes, avec son feu. Le changer là-bas le change ici. Le studio lui ajoute un pan devant, et cache celui qui passerait entre la caméra et la personne.
+- **Place.** La hutte des cut scenes est à 400 m du centre du monde. De si loin, un visage en gros plan se couvre de points sombres. Le studio pose la sienne au bord de la vallée.
+- **Lumière.** Une lampe douce éclaire le visage, en plus du feu et de l’heure.
+- **Flou.** La personne reste nette. Le fond est très flou de près, et deux fois moins en pied. Le réglage suit aussi le zoom : `src/avatar/portrait.ts`.
+
+## L’IK, prochaine étape
+
+Existent déjà : `solveTwoBoneIk` dans `w3dts-animation`, la main gauche sur le manche des outils en jeu (`inhabitantIk.ts`), le regard vers une cible (`gaze.ts`) et les mains vers la leur (`hands.ts`). Rien pour les jambes.
+
+Proposition `AVA-7`, dans cet ordre :
+
+1. **Regard.** Livré avec `AVA-6` : une cible à tirer dans la vue, avec le code des cut scenes.
+2. **Mains.** Livré dans le studio d’avatar, pour le gros plan et la version du jeu. Une cible par main, avec un poids de 0 à 1, l’orientation du poignet et le côté où part le coude.
+3. **Jambes.** Une cible par pied et le côté où part le genou. Les pieds se posent sur la pente et le bassin descend s’il le faut.
+4. **Cut scenes.** Les mêmes cibles deviennent des clés : tenir le panier à deux mains, prendre une main, s’appuyer.
+
+L’IK passe après le geste joué : à poids nul, le geste ne change pas. Les doigts gardent des poses toutes faites, sans IK.
+
 ## Où est le code
 
 | Dossier | Rôle |
 | ------- | ---- |
 | `src/avatar/` | Réglages, distribution, expressions : pur et testé |
-| `src/avatar/stage/` | Scène du studio, visage d’essai et regard vers une cible |
+| `src/avatar/stage/` | Scène du studio, visage d’essai, regard et mains vers une cible |
 | `src/avatarStudio/` | Interface et enregistrement |
 | `src/mocup/blockout/avatarBody.ts`, `avatarFace.ts`, `bodyShape.ts` | Teinte, taille, visage et morphologie sur un corps du jeu |
 | `avatars/cast.json` | Les personnages importants |
@@ -98,8 +151,10 @@ En attendant, le studio calcule les huit formes et les deux os sur les têtes ad
 
 | Ticket | Contenu | Priorité |
 | ------ | ------- | -------- |
-| `AVA-1` | Images reçues, 3D attendue. Le crâne détaillé d’Awa, bouche, dents et langue comprises, pour essai. Puis ses cheveux, son corps, et Tor : [commande](gdd/bases-gros-plan.md) | P0 |
+| `AVA-1` | Awa et Tor livrés en gros plan et en jeu, à juger par l’auteur. Reste leur version âgée : [liste à cocher](gdd/todo-awa-tor-gros-plan.md), [commande](gdd/bases-gros-plan.md) | P0 |
 | `AVA-2` | Livré : clés d’expression et de regard dans les [cut scenes](studio.md#faire-jouer-les-acteurs--jeu-). L’intro a un premier jeu, à corriger par l’auteur | P0 |
+| `AVA-6` | Livré : le studio dans `w3dts-editor-ui`, la cible du regard, la hutte et le flou : [détail](#linterface-du-studio) | P0 |
+| `AVA-7` | L’IK des jambes, puis les clés des cut scenes ; le regard et les mains sont faits : [détail](#lik-prochaine-étape) | P0 |
 | `AVA-3` | [Pièces à combiner](gdd/bases-gros-plan.md#des-pièces-à-combiner) : coupes, barbes, formes de visage, cicatrices, dans le studio et en jeu. Attend le premier crâne nu | P1 |
 | `AVA-5` | La morphologie des habitants du jeu, tirée de leur graine. À mesurer avant : chaque forme demande un maillage de plus | P1 |
 | `AVA-4` | Visages des autres âges, si une scène en a besoin | P2 |

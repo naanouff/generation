@@ -112,6 +112,7 @@ describe('the outfits', () => {
 
   it('never dresses a body in something it does not have', () => {
     expect(wornAs('corps-f-adulte', 'travel')).toEqual({ body: 'corps-f-passante', dress: 'everyday' });
+    expect(wornAs('corps-awa', 'travel')).toEqual({ body: 'corps-awa', dress: 'travel' });
     for (const body of INHABITANT_BODIES) expect(wornAs(body, 'bare')).toEqual({ body, dress: 'everyday' });
     expect(wornAs('corps-h-enfant', 'travel')).toEqual({ body: 'corps-h-enfant', dress: 'everyday' });
   });

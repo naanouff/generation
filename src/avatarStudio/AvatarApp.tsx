@@ -1,84 +1,40 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { blinkAt, weightsBetween } from '../avatar/acting';
-import { FACE_SHAPES, faceWeights, GAZE_AHEAD } from '../avatar/face';
-import { AvatarProject, type AvatarView } from '../avatar/stage/AvatarProject';
-import { bootProject } from '../studio/bootProject';
-import { ActingPanel, type Acting } from './ActingPanel';
-import { CastPanel } from './CastPanel';
-import { useCast } from './useCast';
+import { EditorDock, loadThemeFromStorage, resolveThemeForDom, subscribeResolvedTheme, type ResolvedThemeId } from '@naanouff/w3dts-editor-ui';
+import type { DockviewApi } from 'dockview';
+import { useEffect, useState } from 'react';
+import { CastPanel } from './panels/CastPanel';
+import { ExpressionPanel } from './panels/ExpressionPanel';
+import { GazePanel } from './panels/GazePanel';
+import { HandsPanel } from './panels/HandsPanel';
+import { ShapePanel } from './panels/ShapePanel';
+import { ViewportPanel } from './panels/ViewportPanel';
+import { AvatarStudioContext, useAvatarStudioState } from './useAvatarStudio';
 
-const VIEWS: Record<AvatarView, string> = { face: 'Visage', profile: 'Profil', body: 'En pied' };
-const BLINK = FACE_SHAPES.indexOf('blink');
+const components = {
+  viewport: ViewportPanel,
+  cast: CastPanel,
+  shape: ShapePanel,
+  expression: ExpressionPanel,
+  gaze: GazePanel,
+  hands: HandsPanel,
+};
+
+function buildDefaultLayout(api: DockviewApi): void {
+  // Une disposition enregistrée avant l’ajout d’un panneau est déjà là, incomplète.
+  api.clear();
+  api.addPanel({ id: 'viewport', component: 'viewport', title: 'Vue' });
+  api.addPanel({ id: 'cast', component: 'cast', title: 'Personnage', position: { referencePanel: 'viewport', direction: 'left' }, initialWidth: 290 });
+  api.addPanel({ id: 'shape', component: 'shape', title: 'Morphologie', position: { referencePanel: 'cast', direction: 'below' } });
+  api.addPanel({ id: 'expression', component: 'expression', title: 'Expression', position: { referencePanel: 'viewport', direction: 'right' }, initialWidth: 300 });
+  api.addPanel({ id: 'gaze', component: 'gaze', title: 'Regard et vie', position: { referencePanel: 'expression', direction: 'below' }, initialHeight: 330 });
+  api.addPanel({ id: 'hands', component: 'hands', title: 'Mains', position: { referencePanel: 'gaze', direction: 'within' }, inactive: true });
+}
 
 export function AvatarApp() {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [stage, setStage] = useState<AvatarProject | null>(null);
-  const [status, setStatus] = useState('Chargement…');
-  const [view, setView] = useState<AvatarView>('face');
-  const [close, setClose] = useState(true);
-  const [hour, setHour] = useState(11);
-  const [height, setHeight] = useState(0);
-  const [acting, setActing] = useState<Acting>({
-    expression: 'neutral',
-    strength: 1,
-    manual: null,
-    gaze: GAZE_AHEAD,
-    blinking: true,
-    breathing: false,
-  });
-  const cast = useCast(setStatus);
-  const { member, dirty, save, undo, redo } = cast;
-  /** Le visage montré à la dernière image, et le départ du passage en cours. */
-  const face = useRef({ shown: faceWeights({ mood: {}, blink: 0 }), from: faceWeights({ mood: {}, blink: 0 }), since: 0 });
+  const [theme, setTheme] = useState<ResolvedThemeId>(() => resolveThemeForDom(loadThemeFromStorage()));
+  const studio = useAvatarStudioState();
+  const { dirty, save, undo, redo } = studio.cast;
 
-  useEffect(() => {
-    let mounted = true;
-    bootProject(canvas.current!, (share) => mounted && setStatus(`Chargement… ${Math.round(share * 100)} %`), new AvatarProject()).then(
-      (project) => {
-        if (!mounted) return;
-        project.openStage();
-        setStage(project);
-        setStatus('');
-      },
-      (error: Error) => setStatus(error.message)
-    );
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const change = useCallback((patch: Partial<Acting>) => {
-    if (patch.expression || patch.strength !== undefined) {
-      face.current.from = face.current.shown;
-      // Un curseur qu’on tire répond tout de suite ; une expression choisie s’installe.
-      face.current.since = patch.expression ? performance.now() / 1000 : -Infinity;
-    }
-    setActing((held) => ({ ...held, ...patch }));
-  }, []);
-
-  const body = member?.body;
-  useEffect(() => {
-    if (stage && body) stage.frame(view, body);
-  }, [stage, view, body]);
-
-  useEffect(() => stage?.setSkyHour(hour), [stage, hour]);
-
-  useEffect(() => {
-    if (!stage || !member) return;
-    let frame = 0;
-    const draw = (): void => {
-      const seconds = performance.now() / 1000;
-      const held = acting.manual ?? weightsBetween(face.current.from, acting, seconds - face.current.since);
-      face.current.shown = held;
-      const lid = acting.blinking ? blinkAt(seconds) : 0;
-      const weights = held.map((weight, index) => (index === BLINK ? weight + (1 - weight) * lid : weight));
-      stage.show({ member, weights, gaze: acting.gaze, breathing: acting.breathing, close }, seconds);
-      frame = requestAnimationFrame(draw);
-    };
-    draw();
-    setHeight(stage.heightOf(member, close));
-    return () => cancelAnimationFrame(frame);
-  }, [stage, member, acting, close]);
+  useEffect(() => subscribeResolvedTheme(loadThemeFromStorage(), setTheme), []);
 
   useEffect(() => {
     const press = (event: KeyboardEvent): void => {
@@ -93,56 +49,38 @@ export function AvatarApp() {
   }, [save, undo, redo]);
 
   useEffect(() => {
-    const warn = (event: BeforeUnloadEvent): void => {
-      if (dirty) event.preventDefault();
-    };
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent): void => event.preventDefault();
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
-  const target = acting.manual ?? faceWeights({ mood: { [acting.expression]: acting.strength }, blink: 0 });
   return (
-    <>
-      <header>
-        <strong>Studio d’avatar</strong>
-        <button onClick={undo}>Annuler</button>
-        <button onClick={redo}>Rétablir</button>
-        <button className={dirty ? 'is-on' : ''} disabled={!dirty} onClick={() => void save()}>
-          Enregistrer
-        </button>
-        <span className="status" role="status">
-          {status || (dirty ? 'Modifié, pas encore enregistré' : '')}
-        </span>
-      </header>
-      <main>
-        <CastPanel cast={cast} height={height} hasFace={!stage || !body || stage.hasFaceForms(body)} />
-        <section className="stage">
-          <canvas ref={canvas} />
-          <div className="bar">
-            {(Object.keys(VIEWS) as AvatarView[]).map((name) => (
-              <button
-                key={name}
-                className={view === name ? 'is-on' : ''}
-                onClick={() => {
-                  setView(name);
-                  if (body) stage?.frame(name, body);
-                }}
-              >
-                {VIEWS[name]}
-              </button>
-            ))}
-            <select aria-label="Version" value={close ? 'close' : 'game'} onChange={(event) => setClose(event.target.value === 'close')}>
-              <option value="close">Gros plan</option>
-              <option value="game">Version du jeu</option>
-            </select>
-            <label>
-              Heure {hour} h
-              <input type="range" min={0} max={23} value={hour} onChange={(event) => setHour(Number(event.target.value))} />
-            </label>
-          </div>
-        </section>
-        <ActingPanel acting={acting} weights={target} canAct={!stage || !body || stage.canAct(body, close)} change={change} />
-      </main>
-    </>
+    <AvatarStudioContext.Provider value={studio}>
+      <EditorDock
+        resolvedTheme={theme}
+        components={components}
+        storageKey="tison.avatar.layout.v1"
+        requiredPanelIds={Object.keys(components)}
+        buildDefaultLayout={buildDefaultLayout}
+        header={
+          <header className="studio-header">
+            <strong>Studio d’avatar</strong>
+            <button type="button" onClick={undo}>
+              Annuler
+            </button>
+            <button type="button" onClick={redo}>
+              Rétablir
+            </button>
+            <button type="button" className={dirty ? 'is-on' : ''} disabled={!dirty} onClick={() => void save()}>
+              Enregistrer
+            </button>
+            <span className="studio-status" role="status">
+              {studio.status || (dirty ? 'Modifié, pas encore enregistré' : '')}
+            </span>
+          </header>
+        }
+      />
+    </AvatarStudioContext.Provider>
   );
 }

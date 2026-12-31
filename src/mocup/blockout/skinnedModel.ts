@@ -14,6 +14,7 @@ import {
 import { quat, vec3 } from 'gl-matrix';
 import { FACE_SHAPES } from '../../avatar/face';
 import { attachFace, packFaceShapes } from './avatarFace';
+import { attachHairTail } from './hairTail';
 import { skinnedPropMaterial } from './materials';
 import { fetchModelBuffer } from './modelPrefetch';
 import { parseSkinnedGlb, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
@@ -94,6 +95,7 @@ export function spawnSkinnedModel(
   if (!meshNode) throw new Error(`Le squelette de ${name} n’a pas de mesh.`);
   dressNode(target, name, meshNode, { parsed, mesh, texture }, nodes, tinted);
   attachFace(world, root.entityId, meshNode.entityId, parsed, nodes);
+  attachHairTail(world, root.entityId, parsed.nodes, nodes);
 
   const player = new GltfAnimationPlayerComponent(clips);
   for (const [gltfIndex, node] of nodes.entries()) {

@@ -4,7 +4,7 @@
     {
       "id": "awa",
       "name": "Awa",
-      "body": "corps-f-adulte",
+      "body": "corps-awa",
       "avatar": {
         "skin": 0,
         "hair": 0,
@@ -15,7 +15,7 @@
     {
       "id": "tor",
       "name": "Tor",
-      "body": "corps-h-adulte",
+      "body": "corps-tor",
       "avatar": {
         "skin": 0,
         "hair": 0,

@@ -81,6 +81,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 
 - [Studio de cut scenes](studio.md) — outil local, hors du jeu publié, pour monter les séquences en temps réel ; `pnpm studio`.
 - [Studio d’avatar](avatar.md) — outil local pour composer les personnages importants et tester leurs émotions ; `pnpm avatar`. Tickets `AVA`.
+- [À faire : Awa et Tor en gros plan](gdd/todo-awa-tor-gros-plan.md) — la liste des modèles à produire et des étapes à cocher, dans l’ordre.
 - [Bases détaillées et pièces d’avatar](gdd/bases-gros-plan.md) — deux résolutions par personnage, coupes, barbes, visages et cicatrices à combiner : budgets, prompts et réglages 3D.
 
 ## Sprints

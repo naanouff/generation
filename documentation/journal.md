@@ -3133,6 +3133,10 @@ L’auteur demande des environnements aussi proches que possible du storyboard. 
 
 Reste à trancher : au plan 10, Awa et Tor portent les tuniques qui sont aussi posées au sol. [Inventaire](gdd/assets-intro.md#à-trancher).
 
+## 2026-12-31 — Awa et Tor détaillés avant les cut scenes
+
+L’auteur juge dommage d’avancer dans la cut scene tant qu’Awa et Tor n’ont pas leur version détaillée. Le travail revient donc au studio d’avatar. Les étapes et les modèles à produire sont dans une [liste à cocher](gdd/todo-awa-tor-gros-plan.md). Le jeu de l’intro sera repris avec les vraies têtes.
+
 ## 2026-12-31 — Plan 1 : roche nette, plateforme et sapins
 
 L’auteur voit des traces grises aux bords pixélisés sur les pentes. Il manque aussi la plateforme du premier plan, et les sapins ne sont pas placés comme sur le croquis.
@@ -3142,6 +3146,33 @@ L’auteur voit des traces grises aux bords pixélisés sur les pentes. Il manqu
 - **Sapins.** Trois sapins en file derrière la plateforme, une pente de sapins à droite, le camp dégagé au milieu.
 - **Cadre.** La grue descend tout droit, avec un champ un peu plus large.
 
+## 2026-12-31 — Awa en gros plan
+
+L’auteur livre la tête, le corps et les cheveux d’Awa, en quads. La méthode marche du premier coup : tête et corps ont le même cou, les lèvres et les paupières ont de vraies boucles. Awa joue les dix expressions dans le studio d’avatar, avec de vrais yeux, des dents et une langue.
+
+- **Tout est refait par script.** Une nouvelle livraison de l’auteur repasse par la même commande : [avatar.md](avatar.md#fabriquer-un-gros-plan).
+- **Les tenues du jeu lui vont.** Ses épaules descendent de 1,8 cm pour ne pas percer les manteaux.
+- **Restent pour Awa :** l’avis de l’auteur, la main détaillée, la version du jeu tirée de la même base. Le jeu garde donc encore l’ancienne Awa, aux cheveux courts.
+
+## 2026-12-31 — Awa : dents, paupières, reflet et mains
+
+L’auteur regarde Awa de près. Il veut des dents en 3D, un contour des yeux plus propre, et un reflet donné par la lumière plutôt que peint. Il livre aussi la main, puis une deuxième version à la paume mieux peinte.
+
+- **Le PBR brillant est pour les yeux seuls.** Tout le reste garde la direction artistique mate du jeu.
+- **Une lumière d’œil, comme au cinéma.** À contre-jour, le soleil ne se reflète pas dans l’œil et le regard s’éteint. Le reflet vient donc du soleil ramené du côté de la caméra.
+- **Paupières.** La ligne de coupe est lissée, et le blanc qui restait peint sur les paupières prend la couleur de la peau ou des cils voisins.
+- **Mains.** Une seule main sert aux deux côtés. Les doigts suivent les os du jeu.
+- **Restent pour Awa :** l’avis de l’auteur et la version du jeu tirée de la même base.
+
+## 2026-12-31 — Awa : coin de l’œil et queue de cheval
+
+L’auteur trouve le coin de l’œil et les cheveux à reprendre, et veut une queue de cheval animée, nouée d’une lanière de cuir.
+
+- **Œil.** Le bourrelet des cils se décollait de l’œil côté nez et montrait un creux noir de profil. Il est plaqué sur l’œil, et le trait des cils s’affine vers le coin.
+- **Cheveux.** Le côté droit du modèle était déchiré : le gauche sert pour les deux. L’oreille est dégagée, une mèche tombe juste devant. Les points noirs venaient du vide de la texture entre ses morceaux.
+- **Queue de cheval.** Elle suit la tête avec du retard et se balance un peu au repos. Trois tours de cuir la nouent, et leurs deux bouts bougent avec elle.
+- **Les cut scenes l’attendent encore.** Les costumes de l’intro gardent leur tête peinte jusqu’à l’étape 4 de la liste.
+
 ## 2026-12-31 — L’intro en noir et blanc, sauf le tison
 
 En attendant les personnages détaillés, l’auteur fixe l’image de l’intro : tout est en noir et blanc, sauf le tison, qui est la couleur et la lumière. Au dernier plan, sa lumière se propage et colore tout l’écran.
@@ -3150,6 +3181,24 @@ En attendant les personnages détaillés, l’auteur fixe l’image de l’intro
 - **Le panier porté luit.** Sans cela, les plans du voyage n’auraient aucune couleur. C’est encore le panier de cueillette, en attendant le geste à deux mains.
 - **Le plan 10 rend la couleur.** Un bord de lumière dorée part du panier et avance de plus en plus vite. L’image finit aux couleurs du jeu, sans coupe.
 - **Deux réglages au directeur photo :** la portée du tison et la durée de la propagation.
+
+## 2026-12-31 — Tor en gros plan, et la nuque du manteau
+
+L’auteur livre la tête, le corps, les cheveux et la barbe de Tor. Il signale aussi une déchirure à la nuque du manteau d’hiver d’Awa.
+
+- **Tor passe par la même commande qu’Awa.** Ce qui change d’un visage à l’autre est un réglage : sourcils, menton, oreilles, bouche.
+- **Barbe.** Elle suit la peau de la mâchoire et des joues, et laisse les lèvres libres.
+- **Arrière des cheveux.** Le modèle était creux derrière. Des rangs de mèches le ferment jusqu’à la nuque.
+- **Corps.** Ses jambes étaient trop en avant et ses bras trop hauts pour les tenues : ils prennent la place de ceux du jeu.
+- **Manteau d’hiver des femmes.** À la nuque, le bourrelet de fourrure se traversait lui-même. L’ancienne coupe courte le cachait. `repair-winter-collar.py` le remet en rond.
+- **Restent :** l’avis de l’auteur sur Tor, et les deux versions du jeu.
+
+## 2026-12-31 — Le manteau de Tor, et l’IK comme prochaine étape
+
+- **Poitrine.** Le manteau d’hiver donnait des seins à Tor. Ils étaient peints : deux ronds clairs entourés de plis, au-dessus d’une taille serrée. `repair-winter-chest.py` égalise la lumière du cuir et élargit la taille. L’adolescent avait le même défaut, il est corrigé aussi.
+- **Deux versions trop différentes.** L’auteur le relève : en jeu, Awa et Tor portent encore les anciens corps, communs à tous les adultes. Proposition : leur donner leurs propres corps de jeu.
+- **Studio d’avatar.** Il n’emploie pas les paquets `w3dts-editor` et `w3dts-editor-ui`, contrairement au studio de cut scenes. À corriger avant l’IK, qui a besoin de leurs poignées : `AVA-6`.
+- **Prochaine grosse étape, décidée par l’auteur :** l’IK du regard, des mains et des jambes, `AVA-7` dans [avatar.md](avatar.md#lik-prochaine-étape).
 
 ## 2026-12-31 — Plans 1 à 4 : sols, tempête, vent et vallée
 
@@ -3163,6 +3212,15 @@ L’auteur relit les quatre premiers plans. Il manque des peaux et du grain au p
 - **Vent.** Les arbres et l’herbe des décors bougent, et la tempête les secoue.
 
 Restent au plan 2, sur le croquis : le panier tenu contre soi et le bâton dans le foyer. Ils attendent le geste à deux mains, `GES-01`.
+
+## 2026-12-31 — Awa et Tor ont leur corps en jeu
+
+L’auteur valide la proposition : Awa et Tor quittent les corps communs à tous les adultes.
+
+- **Deux corps de plus,** `corps-awa` et `corps-tor`, à 4 000 triangles comme les autres. La même commande sort le gros plan et la version du jeu.
+- **Qui les porte.** Awa et Tor adultes, d’après leur fiche du studio. Les autres adultes gardent les corps communs. Anciens, Awa et Tor prennent encore le corps commun des anciens.
+- **Tenues.** Hiver, été et voyage leur vont sans retouche.
+- **Dans la vallée.** Entre 50 et 53 images par seconde avec les deux.
 
 ## 2026-12-31 — Plan 4 : le tison faiblit
 
@@ -3185,12 +3243,39 @@ L’auteur veut couvrir le sol de peaux et donner de la vie au fond : jarres, os
 - **Foyer du plan 2 :** des flammes basses, un filet de fumée et quelques étincelles.
 - **Tison :** sa lumière varie sans rythme régulier sur tous les plans. Plus il est faible, plus il vacille. La baisse du plan 4 et la reprise du plan 5 restent.
 
+## 2026-12-31 — Le studio d’avatar entre dans la hutte
+
+L’auteur trouve les proportions de Tor fausses. Il demande aussi une hutte à la place du plein air, avec un flou de portrait qui suit le cadrage.
+
+- **Tor.** Son corps avait été affiné pour entrer dans les vêtements : épaules étroites, bras maigres, grosse tête. Il a maintenant des épaules et un torse plus larges, une taille plus fine, des bras et un cou plus forts. Ses tenues lui vont toujours.
+- **Interface.** Le studio emploie les paquets de l’éditeur w3dts, comme le studio de cut scenes.
+- **Regard.** Une cible se tire dans la vue : les yeux, la tête et le cou la suivent. C’est la première partie de l’IK. Suivent les mains et les jambes.
+- **Hutte et flou.** Le décor est celui des cut scenes. Le fond est très flou sur un visage, plus léger en pied.
+
+## 2026-12-31 — Les mains vont vers une cible
+
+Deuxième partie de l’IK, dans le studio d’avatar.
+
+- **Une cible par main,** à tirer dans la vue. La force passe du geste joué à la cible sans saut.
+- **Coude et poignet.** Le coude tombe de lui-même et s’écarte à la demande. Le poignet plie, penche et tourne ; l’avant-bras prend la moitié du tour.
+- **Limites.** Une cible trop loin tend le bras sans l’allonger. Les doigts gardent la pose du geste. Rien n’empêche encore une main de traverser le corps.
+- **Suite.** Les jambes, puis les clés des cut scenes.
+
 ## 2026-12-31 — Plan 3 : seule Awa laisse des traces
 
 - **Empreintes.** Elles couvraient tout le camp d’avance. Elles naissent maintenant sous les pas d’Awa, de la porte de la hutte jusqu’à Tor. Le plan 1 n’en montre plus : personne n’y marche.
 - **Awa** part de la porte de la hutte, et non plus d’un mètre devant.
 - **Tor** reste assis et ne marche pas, comme dans le storyboard. Il ne laisse aucune trace.
 - **Sapins.** Aucun ne pousse plus dans une falaise, ni n’y passe ses branches. La règle vaut aussi pour le plan 4.
+
+## 2026-12-31 — Les épaules de Tor et son manteau d’hiver
+
+L’auteur trouve les épaules de Tor cassées, et sa tenue d’hiver toujours étrange : on dirait qu’il a des seins.
+
+- **Épaules.** Elles avaient été creusées pour passer sous les bretelles de la tunique d’été. Bras baissés, ce creux se voyait. Elles sont rondes maintenant, l’aisselle aussi. La peau suit les os plus en douceur à l’épaule et au coude.
+- **Tunique d’été.** La peau recouverte par une bretelle ne se dessine plus. Cela vaut pour tous les corps.
+- **Triangles.** Le corps de Tor en gros plan en reçoit 3 000 de plus, soit 33 400 en tout. La version du jeu reste à 4 000.
+- **Manteau.** Le cuir bombait de chaque côté, au-dessus d’une taille serrée, et les plis peints tournaient autour. `repair-winter-chest.py` repart du manteau d’origine : taille plus large, torse droit, cuir presque uni. L’adolescent suit. Aucun modèle n’est à refaire.
 
 ## 2026-12-31 — Plan 2 : le froid autour du feu
 
@@ -3209,9 +3294,25 @@ L’auteur voit Tor figé, et Awa avec le mauvais panier dans une seule main.
 - **Porte.** Awa traversait un montant de la hutte. Elle sort maintenant par le milieu, et ses traces la suivent.
 - **Reste.** Le storyboard veut que Tor se lève à la fin. Il manque l’animation : passer d’assis au sol à debout.
 
+## 2026-12-31 — La tête de Tor en version du jeu
+
+L’auteur demande de corriger la version du jeu de Tor.
+
+- **Oreilles.** Elles étaient taillées en facettes et portaient des traits sombres : la peinture prenait la couleur du crâne derrière elles. Elles gardent plus de triangles, et leur peau est repeinte (`clean_ears`).
+- **Paupières.** Le tour des yeux garde plus de points, il est plus régulier.
+- **Triangles.** Le total ne bouge pas : 4 000. Ils sont pris sous la barbe, où rien ne se voit.
+
 ## 2026-12-31 — Plan 3 : la brume à la place de la tempête
 
 L’auteur revient sur sa demande : pas de tempête au plan 3. Il choisit la brume. Plus aucun flocon ne tombe, comme sur le croquis. Le plan 1 garde sa tempête.
+
+## 2026-12-31 — Tor reprend la carrure de son modèle
+
+L’auteur a donné ses os au corps de Tor et le trouve moins musclé : `Tor-corps-rigge` remplace `Tor-corps-quad`.
+
+- **Carrure.** La forme est la même que celle du premier modèle. Les muscles venaient du script, qui élargissait le torse, les bras et le cou : ce réglage est retiré.
+- **Os.** Le modèle a les 56 os du jeu, avec les mêmes noms. La peau suit les poids de l’auteur, sauf aux mains, qui sont un autre modèle. Le squelette du jeu reste : les gestes et les tenues en dépendent.
+- **Tunique d’été.** Sous la bretelle, la peau suit le tissu pour ne pas le percer. Près du bord, il se cache un peu moins de peau, pour tous les corps.
 
 ## État après ces échanges
 

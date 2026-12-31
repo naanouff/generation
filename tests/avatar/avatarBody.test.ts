@@ -56,4 +56,17 @@ describe('the avatar a body wears', () => {
     expect(into('avatar_fn', 'skinTint')).toEqual(['skinTint_prop']);
     expect(into('avatar_fn', 'hairTint')).toEqual(['hairTint_prop']);
   });
+
+  it('lets each part of the body shine in its own way', () => {
+    const graph = createAvatarGraph(pbrGraph as unknown as ShaderGraph);
+    const into = (node: string, socket: string) =>
+      graph.connections.filter((edge) => edge.toNodeId === node && edge.toSocketId === socket).map((edge) => edge.fromNodeId);
+    expect(into('master', 'roughness_factor')).toEqual(['avatar_rough_fn']);
+    expect(into('avatar_rough_fn', 'roughness')).toEqual(['rough_prop']);
+    expect(into('avatar_rough_fn', 'surface')).toEqual(['avatar_surface']);
+    expect(into('master', 'emission')).toEqual(['avatar_glint_fn']);
+    expect(into('avatar_glint_fn', 'emission')).toEqual(['mult_emis']);
+    expect(into('avatar_glint_fn', 'surface')).toEqual(['avatar_surface']);
+    expect(into('master', 'vertex_color')).toEqual([]);
+  });
 });

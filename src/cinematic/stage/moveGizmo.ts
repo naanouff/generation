@@ -9,7 +9,7 @@ export type GizmoListener = {
   onEnd: () => void;
 };
 
-/** Le moteur le dessine pour de petites pièces : à l’échelle d’une hutte, on ne le verrait pas. */
+/** Le moteur le dessine tout petit, à une taille fixe à l’écran. */
 const HANDLE_SCALE = 4;
 
 const SILENT: GizmoListener = { onMove: () => undefined, onEnd: () => undefined };

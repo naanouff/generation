@@ -38,6 +38,8 @@ const TIER_1024 = [
   'corps-f-enfant.glb',
   'corps-h-ancien.glb',
   'corps-f-ancienne.glb',
+  'corps-awa.glb',
+  'corps-tor.glb',
   'tenue-peau-f-adulte.glb',
   'tenue-peau-h-adulte.glb',
   'tenue-peau-h-adolescent.glb',
