@@ -37,6 +37,17 @@ describe('scenery', () => {
     for (const x of [-20, -8, 4, 16]) expect(height(x, torrentAxis(x) + TRAIL_SIDE)).toBeGreaterThan(torrentLevel(x) - 0.6);
   });
 
+  it('buries the foot of every mountain cliff in the snow', () => {
+    const { height, props } = cinematicSet('mountain-camp')!.island!;
+    // Les rochers de la plateforme, au premier plan, ont le pied hors champ.
+    for (const wall of props.filter((prop) => prop.model === 'r8-r3-falaise' && prop.z < 20)) {
+      const foot = height(wall.x, wall.z) + wall.lift;
+      for (const end of [-0.75, 0, 0.75]) {
+        expect(height(wall.x + Math.cos(wall.yaw) * end * wall.height, wall.z - Math.sin(wall.yaw) * end * wall.height)).toBeGreaterThan(foot);
+      }
+    }
+  });
+
   it('leaves a hole in a ground where the valley already is', () => {
     const whole = islandGroundMesh('test', FLAT, { x: 0, z: 0 });
     const holed = islandGroundMesh('test', FLAT, { x: 0, z: 0 }, (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 1);

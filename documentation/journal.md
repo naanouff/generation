@@ -3133,6 +3133,15 @@ L’auteur demande des environnements aussi proches que possible du storyboard. 
 
 Reste à trancher : au plan 10, Awa et Tor portent les tuniques qui sont aussi posées au sol. [Inventaire](gdd/assets-intro.md#à-trancher).
 
+## 2026-12-31 — Plan 1 : roche nette, plateforme et sapins
+
+L’auteur voit des traces grises aux bords pixélisés sur les pentes. Il manque aussi la plateforme du premier plan, et les sapins ne sont pas placés comme sur le croquis.
+
+- **Roche.** Les traces étaient de la roche peinte sur le sol, dont la grille est trop large pour un bord net. Le sol de la montagne n’est plus que neige. La roche vient des modèles de falaise, dont le pied est toujours enterré.
+- **Plateforme.** Un replat enneigé à bord rocheux occupe le bas à gauche, avec un grand sapin et deux pierres.
+- **Sapins.** Trois sapins en file derrière la plateforme, une pente de sapins à droite, le camp dégagé au milieu.
+- **Cadre.** La grue descend tout droit, avec un champ un peu plus large.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.
