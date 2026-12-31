@@ -7,7 +7,7 @@ import type { FaceShape } from '../face';
  * détaillées de l’auteur. Leurs yeux sont des pièces séparées, donc deux os suffisent à les tourner.
  * La bouche est peinte : elle s’étire, elle ne s’ouvre pas.
  */
-type Mouth = { y: number; half: number };
+export type Mouth = { y: number; half: number };
 const MOUTHS: Readonly<Record<string, Mouth>> = {
   'corps-f-adulte': { y: 1.593, half: 0.036 },
   'corps-h-adulte': { y: 1.58, half: 0.044 },
@@ -16,11 +16,17 @@ const MOUTHS: Readonly<Record<string, Mouth>> = {
 const VERTEX_FLOATS = 20;
 const SKIN_BYTES = 32;
 
-type Point = readonly [number, number, number];
-type Eye = { bone: 'LeftEye' | 'RightEye'; vertices: Set<number>; middle: Point; half: Point; pivot: Point };
+export type Point = readonly [number, number, number];
+export type Eye = { bone: 'LeftEye' | 'RightEye'; vertices: Set<number>; middle: Point; half: Point; pivot: Point };
 
 export function canRehearse(file: string): boolean {
   return file in MOUTHS;
+}
+
+/** La bouche et les yeux d’une tête connue, ou rien. */
+export function faceMarks(file: string, body: SkinnedGlbMesh): { mouth: Mouth; eyes: Eye[] } | null {
+  const mouth = MOUTHS[file];
+  return mouth ? { mouth, eyes: findEyes(body) } : null;
 }
 
 /** Un modèle qui a déjà ses formes, ou une tête sans repères, reste comme il est. */
@@ -31,7 +37,7 @@ export function rehearsalFace(file: string, body: SkinnedGlbMesh): SkinnedGlbMes
   return { ...withEyeBones(body, eyes), morphs: drawShapes(body, eyes, mouth) };
 }
 
-function pointOf({ vertices }: Pick<SkinnedGlbMesh, 'vertices'>, vertex: number): Point {
+export function pointOf({ vertices }: Pick<SkinnedGlbMesh, 'vertices'>, vertex: number): Point {
   const at = vertex * VERTEX_FLOATS;
   return [vertices[at]!, vertices[at + 1]!, vertices[at + 2]!];
 }
@@ -189,12 +195,12 @@ function drawShapes(body: SkinnedGlbMesh, eyes: readonly Eye[], mouth: Mouth): M
   ]);
 }
 
-function bump(distance: number, width: number): number {
+export function bump(distance: number, width: number): number {
   return Math.exp(-((distance / width) ** 2) / 2);
 }
 
 /** 1 jusqu’à `from`, 0 à partir de `to`. */
-function fade(value: number, from: number, to: number): number {
+export function fade(value: number, from: number, to: number): number {
   const share = Math.min(1, Math.max(0, (value - from) / (to - from)));
   return 1 - share * share * (3 - 2 * share);
 }

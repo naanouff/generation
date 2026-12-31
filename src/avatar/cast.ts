@@ -1,10 +1,12 @@
 import { INHABITANT_BODIES, type InhabitantBody } from '../mocup/layout';
+import { OUTFITS, type Outfit } from './outfit';
+import { FORMS, PLAIN_SHAPE, type Shape } from './shape';
 import { LOWEST_AVATAR, TRAITS, type Avatar } from './traits';
 
 export const CAST_VERSION = 1;
 
 /** Un personnage important : son visage est choisi, pas tiré au sort. */
-export type CastMember = { id: string; name: string; body: InhabitantBody; avatar: Avatar };
+export type CastMember = { id: string; name: string; body: InhabitantBody; avatar: Avatar; shape: Shape; outfit: Outfit };
 export type Cast = readonly CastMember[];
 export type CastResult = { ok: true; cast: Cast } | { ok: false; error: string };
 
@@ -20,7 +22,7 @@ export function parseCast(value: unknown): CastResult {
   const cast: CastMember[] = [];
   for (const [index, person] of (raw.people as Record<string, unknown>[]).entries()) {
     const where = `personnage ${index + 1}`;
-    const { id, name, body, avatar } = person ?? {};
+    const { id, name, body, avatar, shape = {}, outfit = 'bare' } = person ?? {};
     if (typeof id !== 'string' || !ID.test(id)) return refuse(`${where} : identifiant invalide`);
     if (cast.some((other) => other.id === id)) return refuse(`${where} : ${id} existe déjà`);
     if (typeof name !== 'string' || name.trim() === '') return refuse(`${where} : nom attendu`);
@@ -29,7 +31,19 @@ export function parseCast(value: unknown): CastResult {
     const wrong = TRAITS.find((trait) => !(Number(traits?.[trait]) >= LOWEST_AVATAR[trait] && Number(traits?.[trait]) <= 1));
     if (wrong) return refuse(`${where} : ${wrong} hors limites`);
     const kept = Object.fromEntries(TRAITS.map((trait) => [trait, Number(traits![trait])])) as Avatar;
-    cast.push({ id, name: name.trim(), body: body as InhabitantBody, avatar: kept });
+    // Une fiche d’avant la morphologie reste bonne : ce qui manque est neutre.
+    const forms = { ...PLAIN_SHAPE, ...(shape as Partial<Shape>) };
+    const bent = FORMS.find((form) => !(Math.abs(Number(forms[form])) <= 1));
+    if (bent) return refuse(`${where} : ${bent} hors limites`);
+    if (!OUTFITS.includes(outfit as Outfit)) return refuse(`${where} : tenue inconnue`);
+    cast.push({
+      id,
+      name: name.trim(),
+      body: body as InhabitantBody,
+      avatar: kept,
+      shape: Object.fromEntries(FORMS.map((form) => [form, Number(forms[form])])) as Shape,
+      outfit: outfit as Outfit,
+    });
   }
   const missing = FOUNDERS.find((id) => !cast.some((person) => person.id === id));
   return missing ? refuse(`${missing} manque`) : { ok: true, cast };

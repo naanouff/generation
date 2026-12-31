@@ -3062,6 +3062,14 @@ Chaque plan a son image : lumière, couleur, effets, flou, format. La mise au po
 
 L’auteur demande l’inventaire des assets qui manquent pour la première cinématique : [assets-intro.md](gdd/assets-intro.md). Il manque onze modèles, sept effets du moteur, dix gestes et tout le son. Le panier du tison passe en premier : il est dans huit plans sur dix. Deux points restent à trancher : la coiffure d’Awa et la tenue au plan 10. L’auteur garde pour plus tard les avatars détaillés, leurs expressions, leurs IK et la synchronisation des lèvres.
 
+## 2026-12-31 — Deux résolutions et des pièces à combiner
+
+L’auteur veut deux résolutions pour les avatars : très détaillée pour les cut scenes, simple pour le jeu. Il accepte de regénérer visages et corps. Il ajoute deux demandes : des coupes de cheveux, des formes de visage, des barbes et des cicatrices, pour composer une infinité d’avatars ; et une bouche découpée, avec dents et langue, dans la version détaillée.
+
+Choix : une seule base par personnage, dont sortent les deux versions, pour qu’elles se ressemblent. La base est un crâne nu, et cheveux et barbes se posent dessus. Les studios savent déjà charger un gros plan et le comparer à la version du jeu ; le jeu ne le télécharge jamais. Aucun modèle n’existe encore, et les pièces ne sont pas codées. Commande et prompts : [gdd/bases-gros-plan.md](gdd/bases-gros-plan.md). On commence par le crâne d’Awa seul, qui est la pièce risquée.
+
+Les huit têtes `N-14`, d’un seul bloc, sont mises en pause avant leur passage en 3D : leurs images serviront de modèles de coupes et de barbes, si l’auteur est d’accord.
+
 ## 2026-12-31 — Prompts des modèles de l’intro
 
 Pour les modèles de l’intro, l’auteur veut la même chose que pour le jeu : le prompt de l’illustration, puis le nombre de triangles à ne pas dépasser. C’est [prompts-intro.md](gdd/prompts-intro.md) : neuf modèles et onze images, de 3 000 triangles pour ce qui reste loin à 10 000 pour les tenues vues de près. Les têtes ont déjà leur commande, avec les bases détaillées, et la queue basse d’Awa y est retenue. On commence par le panier du tison.
@@ -3079,6 +3087,12 @@ L’auteur a refait la hutte et la falaise avec des prompts réécrits, et retou
 L’auteur a livré sept modèles : panier du tison, fagot, deux tuniques au sol, hutte effondrée, intérieur de hutte, falaise. Tous respectent leur limite de triangles. La tunique de Tor était gonflée : elle est aplatie. Ils sont dans la bibliothèque du studio et dans les décors de l’intro.
 
 Trois défauts de tournage sont corrigés au passage : la caméra du plan 2 démarrait hors de la hutte, celles des plans 8, 9 et 10 étaient sous le sol, et Awa était prise dans le rocher au plan 5. Un test garde maintenant les caméras au-dessus du sol. Il manque encore la hache au plan 9, qui doit être couchée : le studio ne sait que tourner un modèle sur lui-même.
+
+## 2026-12-31 — Morphologie et tenue dans le studio d’avatar
+
+L’auteur propose de s’inspirer de son éditeur d’avatar w3dts, encore inachevé, pour les corps et les vêtements. Trois idées sont reprises maintenant : des formes nommées de −1 à 1, des vêtements qui suivent la morphologie, et des tenues proposées selon le corps. Le studio règle quatre formes du corps à tous les âges, quatre formes du visage pour les adultes, et la tenue de chacun. Rien n’est repris de ses modèles, qui viennent d’Adobe Fuse.
+
+Deux idées attendent les nouvelles bases et sont ajoutées à leur commande : un emplacement par sorte de pièce, et un masque peint pour la peau cachée. Les bases devront donc partager le même dépliage. Le jeu et les cut scenes ne lisent pas encore ces réglages : [avatar.md](avatar.md#morphologie-et-tenue).
 
 ## État après ces échanges
 

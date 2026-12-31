@@ -14,6 +14,7 @@ import { movedBy, type PropPatch } from '../compose';
 import { boxEdges, hitBox, pickBox } from '../pickBox';
 import { ACTOR_IDS, type ActorId, type Ambiance, type Sequence, type SetProp, type Vec3 } from '../sequence';
 import { cinematicSet, setGroundAt, type CinematicSet } from '../sets';
+import { loadStageCharacters } from '../../avatar/stage/stageCharacters';
 import { ACTOR_BODIES, createCastActor, driveStageActor, type StageActor } from './actors';
 import { buildIslands } from './islandScene';
 import { MoveGizmo, type GizmoListener } from './moveGizmo';
@@ -76,8 +77,9 @@ export class CinematicProject extends ValleyProject {
     this.props = new PropStage(context, (setName, x, z) => this.groundOf(setName)(x, z));
     await this.props.sync({}, '', new Set());
     this.gizmo = new MoveGizmo(this.stageEngine, this.stageEngine.webGPUContext.canvas as HTMLCanvasElement);
+    const spawn = await loadStageCharacters(scene, context.resourceManager, context.device, Object.values(ACTOR_BODIES));
     for (const id of ACTOR_IDS) {
-      const entity = scene.inhabitantBodies.spawn(ACTOR_BODIES[id], { x: 0, z: 0, yaw: 0 });
+      const entity = spawn(ACTOR_BODIES[id], { x: 0, z: 0, yaw: 0 });
       this.actors.set(id, createCastActor(scene.world, entity, id));
     }
   }

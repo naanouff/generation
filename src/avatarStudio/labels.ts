@@ -1,6 +1,8 @@
 import type { Expression, FaceShape } from '../avatar/face';
 import type { Avatar } from '../avatar/traits';
-import type { InhabitantBody, InhabitantDress } from '../mocup/layout';
+import type { Outfit } from '../avatar/outfit';
+import type { Form } from '../avatar/shape';
+import type { InhabitantBody } from '../mocup/layout';
 
 export const BODY_LABELS: Record<InhabitantBody, string> = {
   'corps-f-adulte': 'Femme adulte',
@@ -22,10 +24,22 @@ export const TRAIT_LABELS: Record<keyof Avatar, { name: string; low: string; hig
   stature: { name: 'Taille', low: 'petite', high: 'grande' },
 };
 
-export const DRESS_LABELS: Record<InhabitantDress, string> = {
-  everyday: 'Tous les jours',
+export const FORM_LABELS: Record<Form, { name: string; low: string; high: string }> = {
+  build: { name: 'Corpulence', low: 'mince', high: 'forte' },
+  belly: { name: 'Ventre', low: 'creux', high: 'rond' },
+  shoulders: { name: 'Épaules', low: 'fines', high: 'larges' },
+  hips: { name: 'Hanches', low: 'étroites', high: 'larges' },
+  jaw: { name: 'Mâchoire', low: 'étroite', high: 'large' },
+  cheeks: { name: 'Joues', low: 'creuses', high: 'rondes' },
+  chin: { name: 'Menton', low: 'court', high: 'long' },
+  nose: { name: 'Nez', low: 'petit', high: 'grand' },
+};
+
+export const OUTFIT_LABELS: Record<Outfit, string> = {
+  bare: 'Sans vêtement',
   winter: 'Hiver',
   summer: 'Été',
+  travel: 'Voyage',
 };
 
 export const EXPRESSION_LABELS: Record<Expression, string> = {

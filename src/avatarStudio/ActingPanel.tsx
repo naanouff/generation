@@ -30,7 +30,7 @@ export function ActingPanel({ acting, weights, canAct, change }: Props) {
   };
   return (
     <aside className="panel">
-      {!canAct && <p className="warning">Cette tête ne sait pas encore jouer : seuls les adultes ont un visage d’essai.</p>}
+      {!canAct && <p className="warning">Cette tête ne joue pas : seul le gros plan des adultes a un visage qui bouge.</p>}
       <fieldset disabled={!canAct}>
         <h2>Expression</h2>
         <div className="choices">

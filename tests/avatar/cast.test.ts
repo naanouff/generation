@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { castId, FOUNDERS, parseCast, serializeCast, type Cast } from '../../src/avatar/cast';
 import { CAST } from '../../src/avatar/avatar';
+import { PLAIN_SHAPE } from '../../src/avatar/shape';
 import { PLAIN_AVATAR } from '../../src/avatar/traits';
 import { CAST_ROUTE, handleCastRequest } from '../../src/avatarStudio/castStore';
 import config from '../../vite.config';
@@ -28,7 +29,15 @@ describe('the cast', () => {
     expect(refusal(file([...cast, { ...cast[0], id: 'nia', body: 'corps-robot' }]))).toContain('corps');
     expect(refusal(file([...cast, { ...cast[0], id: 'nia', avatar: { ...PLAIN_AVATAR, stature: 4 } }]))).toContain('stature');
     expect(refusal(file([...cast, { ...cast[0], id: 'nia', avatar: undefined }]))).toContain('skin');
+    expect(refusal(file([...cast, { ...cast[0], id: 'nia', shape: { nose: 3 } }]))).toContain('nose');
+    expect(refusal(file([...cast, { ...cast[0], id: 'nia', outfit: 'armure' }]))).toContain('tenue');
     expect(refusal(null)).not.toBe('');
+  });
+
+  it('still reads a sheet written before the shape and the outfit', () => {
+    const { shape: _shape, outfit: _outfit, ...old } = cast[0]!;
+    const parsed = parseCast(file([old, cast[1]]));
+    expect(parsed.ok && parsed.cast[0]).toMatchObject({ shape: PLAIN_SHAPE, outfit: 'bare' });
   });
 
   it('finds a free identifier from the name', () => {

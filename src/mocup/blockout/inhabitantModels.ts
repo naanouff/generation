@@ -1,4 +1,5 @@
 import { RenderableComponent, type Mesh, type ResourceManager, type Scene, type SceneNode, type World } from '@naanouff/w3dts-core';
+import type { FormDeltas } from '../../avatar/shape';
 import type { InhabitantBody, InhabitantLayout } from '../layout';
 import { SLEEP_CLIP } from '../../gameView/inhabitantClip';
 import { isStrideClip } from './locomotionPlayback';
@@ -8,6 +9,8 @@ import { groundSleepClip, kneelClip, sitClip } from './sleepClip';
 import { retargetClip, retargetIdleClip } from './retargetIdleClip';
 import { parseAnimBanque, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
 import { AvatarComponent, statureOf } from './avatarBody';
+import { BodyShapeComponent } from './bodyShape';
+import { checkSharedSkeleton, detailedBodyUrl } from './detailedBodies';
 import { InhabitantLookComponent } from './inhabitantLook';
 import { InhabitantIkComponent } from './inhabitantIk';
 import { bareIndices, sleevelessIndices, InhabitantOutfitComponent, joinSkinned, wearOutfit, type Look } from './inhabitantOutfit';
@@ -56,6 +59,7 @@ type CharacterModel = {
   hides: Garment;
   summer: Garment | null;
   travel: Garment | null;
+  shape: BodyShapeComponent | null;
 };
 
 /** Le corps, les tenues de peau et les habits de voyage de chacun. Tous partagent les mêmes os. */
@@ -139,6 +143,15 @@ export function characterPlacement(input: {
   };
 }
 
+/** Ce que demandent les studios. Le jeu n’en demande rien. */
+export type CharacterOptions = {
+  /** La version de gros plan, quand elle existe. */
+  detailed?: boolean;
+  reshape?: Reshape;
+  /** Les formes de morphologie d’un corps : il se règle alors avec `wearShape`. */
+  forms?: (file: string, body: SkinnedGlbMesh) => FormDeltas;
+};
+
 /** Charge les corps demandés et leurs gestes. Ensuite, en poser un ne demande plus d’attendre. */
 export async function loadCharacterSpawner(
   scene: Scene,
@@ -147,13 +160,24 @@ export async function loadCharacterSpawner(
   device: GPUDevice,
   field: ValleyHeightfield,
   bodies: readonly InhabitantBody[],
-  reshape?: Reshape
+  { detailed = false, reshape, forms }: CharacterOptions = {}
 ): Promise<(body: InhabitantBody, place: { x: number; z: number; yaw: number }) => number> {
   const files = new Map<string, Promise<SkinnedModel>>();
   const load = (id: string): Promise<SkinnedModel> => {
     const file = files.get(id) ?? loadSkinnedModel(resourceManager, device, { id, url: `/models/${id}.glb` }, reshape);
     files.set(id, file);
     return file;
+  };
+  /** Le corps montré : le gros plan s’il est demandé et s’il existe, celui du jeu sinon. */
+  const loadShown = async (file: string): Promise<SkinnedModel> => {
+    const game = await load(file);
+    const url = detailed ? detailedBodyUrl(file) : null;
+    if (!url) return game;
+    const id = `${file}-gros-plan`;
+    const shown = files.get(id) ?? loadSkinnedModel(resourceManager, device, { id, url }, reshape);
+    files.set(id, shown);
+    checkSharedSkeleton(file, game.parsed, (await shown).parsed);
+    return shown;
   };
   const maleSource = await load(MALE_MODEL.id);
   const maleIdle = idleClipFrom(maleSource.parsed.clips, MALE_IDLE_CLIP);
@@ -195,7 +219,7 @@ export async function loadCharacterSpawner(
 
   for (const body of bodies) {
     const wardrobe = wardrobeOf(body);
-    const loaded = await load(wardrobe.body);
+    const loaded = await loadShown(wardrobe.body);
     const under = (label: string, indices: Uint32Array) => {
       const shape = { ...loaded.parsed, indices };
       return { shape, mesh: skinnedMesh(resourceManager, `${body}-${label}`, shape) };
@@ -206,15 +230,21 @@ export async function loadCharacterSpawner(
       const silhouette = skinnedMesh(resourceManager, `${body}-${id}`, joinSkinned(shape, model.parsed));
       return { model, body: mesh, silhouette };
     };
-    models.set(body, {
-      loaded,
-      clips: clipsFor(wardrobe.body, loaded),
-      hides: await garment(wardrobe.hides),
-      summer: wardrobe.summer
-        ? await garment(wardrobe.summer, under('bras-jambes', sleevelessIndices(loaded.parsed)))
-        : null,
-      travel: wardrobe.travel ? await garment(wardrobe.travel) : null,
-    });
+    const hides = await garment(wardrobe.hides);
+    const summer = wardrobe.summer
+      ? await garment(wardrobe.summer, under('bras-jambes', sleevelessIndices(loaded.parsed)))
+      : null;
+    const travel = wardrobe.travel ? await garment(wardrobe.travel) : null;
+    const worn = [hides, summer, travel].filter((item) => item !== null);
+    const shape = forms
+      ? new BodyShapeComponent(
+          forms(wardrobe.body, loaded.parsed),
+          [...new Set([loaded.mesh, ...worn.map((item) => item.body)])],
+          worn.map((item) => item.model.mesh),
+          resourceManager
+        )
+      : null;
+    models.set(body, { loaded, clips: clipsFor(wardrobe.body, await load(wardrobe.body)), hides, summer, travel, shape });
   }
 
   let serial = 0;
@@ -231,6 +261,7 @@ export async function loadCharacterSpawner(
     const name = `Inhabitant${serial}`;
     serial += 1;
     const { root, nodes } = spawnSkinnedAdult(scene, world, resourceManager, device, name, model, pose, MALE_IDLE_CLIP, tools);
+    if (model.shape) world.addComponent(root, model.shape);
     spawnTravelLoad(scene, world, travelLoads, body, { name, root, nodes, skeleton: loaded.parsed });
     return root;
   };

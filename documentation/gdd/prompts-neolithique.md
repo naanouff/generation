@@ -5,6 +5,8 @@
 **Prompts des autres ères :** [prompts-references-assets.md](prompts-references-assets.md)  
 **Passage en 3D :** [modeles-3d-neolithique.md](modeles-3d-neolithique.md)
 
+> **Têtes en pause, 31 déc. 2026.** Ne pas passer ces huit têtes en 3D pour l’instant : l’auteur veut des cheveux, des barbes et des visages à combiner. Voir [bases détaillées](bases-gros-plan.md#des-pièces-à-combiner).
+
 Les autres images de l’ère sont dans les [références](references-assets/README.md#néolithique). Les huit têtes sont reçues, de face, une par image : l’outil 3D veut **un sujet par image**.
 
 ## Limites de triangles
@@ -77,7 +79,7 @@ Trois écarts voulus avec les planches :
 
 - **Réglages :** ceux du [passage en 3D](modeles-3d-neolithique.md#réglages), avec le nombre de triangles du tableau.
 - **Têtes :** ni squelette ni animation. Bouche et yeux peints dans la texture, pas creusés. Symétrie désactivée. Cela vaut pour les têtes du jeu seulement.
-- **Têtes d’Awa et de Tor pour les cut scenes :** elles doivent jouer. Yeux séparés du visage, paupières et bouche découpées, huit formes et deux os nommés. Voir le [contrat du visage](../avatar.md#le-contrat-du-visage). Une tête aux yeux peints ne pourra pas servir : ne pas la payer pour cet usage.
+- **Têtes d’Awa et de Tor pour les cut scenes :** elles doivent jouer. Yeux séparés du visage, paupières et bouche découpées, huit formes et deux os nommés. Leur commande est à part : [bases détaillées](bases-gros-plan.md). Une tête aux yeux peints ne pourra pas servir : ne pas la payer pour cet usage.
 - **À vérifier avant la texture :** le cou est fermé et coupé droit, les oreilles sont détachées des cheveux, le crâne n’a pas de trou à l’arrière.
 - **À livrer :** un GLB par pièce. La pose sur le cou, l’échelle et le raccord de peau se font ici.
 

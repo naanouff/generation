@@ -2,11 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { blinkAt, weightsBetween } from '../avatar/acting';
 import { FACE_SHAPES, faceWeights, GAZE_AHEAD } from '../avatar/face';
 import { AvatarProject, type AvatarView } from '../avatar/stage/AvatarProject';
-import type { InhabitantDress } from '../mocup/layout';
 import { bootProject } from '../studio/bootProject';
 import { ActingPanel, type Acting } from './ActingPanel';
 import { CastPanel } from './CastPanel';
-import { DRESS_LABELS } from './labels';
 import { useCast } from './useCast';
 
 const VIEWS: Record<AvatarView, string> = { face: 'Visage', profile: 'Profil', body: 'En pied' };
@@ -17,7 +15,7 @@ export function AvatarApp() {
   const [stage, setStage] = useState<AvatarProject | null>(null);
   const [status, setStatus] = useState('Chargement…');
   const [view, setView] = useState<AvatarView>('face');
-  const [dress, setDress] = useState<InhabitantDress>('everyday');
+  const [close, setClose] = useState(true);
   const [hour, setHour] = useState(11);
   const [height, setHeight] = useState(0);
   const [acting, setActing] = useState<Acting>({
@@ -74,13 +72,13 @@ export function AvatarApp() {
       face.current.shown = held;
       const lid = acting.blinking ? blinkAt(seconds) : 0;
       const weights = held.map((weight, index) => (index === BLINK ? weight + (1 - weight) * lid : weight));
-      stage.show({ body: member.body, avatar: member.avatar, dress, weights, gaze: acting.gaze, breathing: acting.breathing }, seconds);
+      stage.show({ member, weights, gaze: acting.gaze, breathing: acting.breathing, close }, seconds);
       frame = requestAnimationFrame(draw);
     };
     draw();
-    setHeight(stage.heightOf(member.body));
+    setHeight(stage.heightOf(member, close));
     return () => cancelAnimationFrame(frame);
-  }, [stage, member, acting, dress]);
+  }, [stage, member, acting, close]);
 
   useEffect(() => {
     const press = (event: KeyboardEvent): void => {
@@ -117,7 +115,7 @@ export function AvatarApp() {
         </span>
       </header>
       <main>
-        <CastPanel cast={cast} height={height} />
+        <CastPanel cast={cast} height={height} hasFace={!stage || !body || stage.hasFaceForms(body)} />
         <section className="stage">
           <canvas ref={canvas} />
           <div className="bar">
@@ -133,12 +131,9 @@ export function AvatarApp() {
                 {VIEWS[name]}
               </button>
             ))}
-            <select aria-label="Tenue" value={dress} onChange={(event) => setDress(event.target.value as InhabitantDress)}>
-              {(Object.keys(DRESS_LABELS) as InhabitantDress[]).map((name) => (
-                <option key={name} value={name}>
-                  {DRESS_LABELS[name]}
-                </option>
-              ))}
+            <select aria-label="Version" value={close ? 'close' : 'game'} onChange={(event) => setClose(event.target.value === 'close')}>
+              <option value="close">Gros plan</option>
+              <option value="game">Version du jeu</option>
             </select>
             <label>
               Heure {hour} h
@@ -146,7 +141,7 @@ export function AvatarApp() {
             </label>
           </div>
         </section>
-        <ActingPanel acting={acting} weights={target} canAct={!stage || !body || stage.canAct(body)} change={change} />
+        <ActingPanel acting={acting} weights={target} canAct={!stage || !body || stage.canAct(body, close)} change={change} />
       </main>
     </>
   );
