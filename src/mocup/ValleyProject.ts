@@ -3,9 +3,9 @@ import {
   createDecalSystem,
   LitAbstractProject,
   type DecalSystemOutput,
+  Scene,
   type Engine,
   type ProjectLoadParams,
-  type Scene,
   type System,
 } from '@naanouff/w3dts-core';
 import { prepareParticleEmitters } from './blockout/particleEmitters';
@@ -97,6 +97,17 @@ import {
 import { createValleyLens, syncValleyLens } from './scene/valleyLens';
 import { buildValleyWorld, type ValleySceneHandles } from './scene/valleyWorldBuilder';
 
+/** Ce qui s’installe un temps dans la vallée, comme une cut scene : prévenu après chaque image préparée. */
+export type ValleyGuest = { update: () => void };
+
+/** Ce qu’un invité de la vallée peut toucher. */
+export type ValleyGrounds = {
+  params: ProjectLoadParams;
+  engine: Engine;
+  env: ValleyEnvironment;
+  handles: ValleySceneHandles;
+};
+
 export class ValleyProject extends LitAbstractProject {
   public readonly skipDefaultEditorLight = true;
   public readonly skipDefaultGameCamera = true;
@@ -109,6 +120,7 @@ export class ValleyProject extends LitAbstractProject {
   private readonly lens = createValleyLens();
   private readonly cameraKeys = typeof window === 'undefined' ? null : bindCameraKeys(window);
   protected grassLod: GrassLodHandle | null = null;
+  private guest: ValleyGuest | null = null;
   private navRuntime: ValleyNavRuntime | null = null;
   protected scene: ValleySceneHandles | null = null;
   private indoor = new Map<string, boolean>();
@@ -296,6 +308,21 @@ export class ValleyProject extends LitAbstractProject {
     tickValleyEnvironment(this.env, deltaTime, this.colonyPace(), this.isColonyPaused());
     if (this.env.engine) this.updateTime(this.env.clock.hour);
     else applyReadableSun(this.env);
+    this.guest?.update();
+  }
+
+  public receive(guest: ValleyGuest | null): void {
+    this.guest = guest;
+  }
+
+  public hasGuest(): boolean {
+    return this.guest !== null;
+  }
+
+  public grounds(): ValleyGrounds {
+    const { engine } = this.env;
+    if (!this.cameraParams || !engine || !this.scene) throw new Error('La vallée n’est pas encore chargée.');
+    return { params: this.cameraParams, engine, env: this.env, handles: this.scene };
   }
 
   public followColony(colony: Colony): void {
@@ -514,9 +541,11 @@ export class ValleyProject extends LitAbstractProject {
     this.applyMockupSettings(this.settings);
   }
 
-  /** À quoi la vallée est accrochée : un studio lui donne une racine à part, pour la cacher. */
-  protected valleyRoot(params: ProjectLoadParams): Scene {
-    return params.scene;
+  /** À quoi la vallée est accrochée : une racine à part, pour qu’une cut scene puisse la cacher. */
+  protected valleyRoot({ scene, world }: ProjectLoadParams): Scene {
+    const root = new Scene(world);
+    scene.add(root);
+    return root;
   }
 
   public async postLoadGpuInit(params: ProjectLoadParams): Promise<void> {

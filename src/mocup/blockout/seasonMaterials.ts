@@ -29,6 +29,10 @@ export function setSeasonOnMaterials(resourceManager: ResourceManager, look: Sea
   }
 }
 
+export function leaveSeason(material: Material): void {
+  store.materials.delete(material);
+}
+
 export function resetSeasonMaterials(): void {
   store.materials.clear();
   store.uniform = [0, 0, 0, 0];

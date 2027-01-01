@@ -28,6 +28,32 @@ const SHARP_SHARE = { small: 0.3, wide: 0.13 };
 /** Le grain change au rythme du cinéma, pas à celui de l’écran. */
 const GRAIN_RATE = 24;
 
+/**
+ * Ajoute l’image des cut scenes à un graphe déjà en marche, sans image perdue entre les deux.
+ * Rend de quoi la retirer : le graphe, ses réglages et ses passes éteintes redeviennent ceux d’avant.
+ */
+export function swapPicturePasses(engine: Engine): () => void {
+  const graph = engine.renderGraph;
+  const before = structuredClone(graph.toJSON());
+  const active = engine.getActivePassNames();
+  const open = (names: readonly string[]): void => {
+    const { width, height } = graph.getCurrentDimensions();
+    graph.compile();
+    graph.resize(width, height);
+    engine.setActivePasses([...names]);
+  };
+  addPicturePasses(graph);
+  const known = new Set(before.passes.map(({ name }) => name));
+  open([...active, ...graph.getPasses().flatMap(({ name }) => (known.has(name) ? [] : [name]))]);
+  return () => {
+    graph.clearResourceDefinitions();
+    graph.clearPasses();
+    for (const resource of before.resources) graph.registerResource(resource);
+    for (const pass of before.passes) graph.addPassConfig(pass);
+    open(active);
+  };
+}
+
 /** Ajoute au graphe de la vallée le halo et l’étalonnage. À appeler avant que le graphe soit compilé. */
 export function addPicturePasses(graph: RenderGraph): void {
   const usage = GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING;

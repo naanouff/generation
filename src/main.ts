@@ -94,7 +94,8 @@ async function boot(): Promise<void> {
   installInhabitantLook(
     engine.scheduler,
     () => project.isColonyPaused(),
-    () => project.colonyPace()
+    () => project.colonyPace(),
+    () => project.hasGuest()
   );
   engine.setInputTarget(canvas);
 
@@ -260,6 +261,12 @@ async function boot(): Promise<void> {
   let lastTick = performance.now();
   const follow = (): void => {
     const now = performance.now();
+    if (project.hasGuest()) {
+      // Une cut scene tient la vallée : le temps de la partie attend.
+      lastTick = now;
+      requestAnimationFrame(follow);
+      return;
+    }
     if (abandoned) {
       abandoned = false;
       eraseGame(localStorage);

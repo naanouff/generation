@@ -66,8 +66,8 @@ export function attachHairTail(
 }
 
 /** Passe après les gestes et le regard : la queue suit la tête, avec du retard. */
-export function installHairTails(scheduler: Scheduler): void {
-  scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
+export function installHairTails(scheduler: Scheduler): () => void {
+  return scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
     animation(world, deltaTime, totalTime);
     swingHairTails(world, deltaTime, totalTime);
   });

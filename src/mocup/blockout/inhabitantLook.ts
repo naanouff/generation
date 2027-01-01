@@ -54,9 +54,12 @@ function clamp(value: number, min: number, max: number): number {
 export function installInhabitantLook(
   scheduler: Scheduler,
   isPaused: () => boolean = () => false,
-  pace: () => number = () => 1
+  pace: () => number = () => 1,
+  /** Une cut scene se joue : la partie est en pause, mais ses acteurs bougent, et leur regard ne vient que d’elle. */
+  staged: () => boolean = () => false
 ): void {
   scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
+    if (staged()) return animation(world, deltaTime, totalTime);
     const paused = isPaused();
     if (paused && !someoneAwaitsFirstPose(world)) return;
     const animDelta = paused ? 0 : deltaTime * Math.max(1, pace());

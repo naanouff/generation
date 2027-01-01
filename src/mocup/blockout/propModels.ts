@@ -35,13 +35,19 @@ export function propPlacement(input: {
   };
 }
 
-const uploadedProps = new Map<
-  string,
-  Promise<{ parsed: HutGlbMesh; mesh: Mesh; material: ReturnType<typeof propMaterial> }>
->();
+type UploadedProp = { parsed: HutGlbMesh; mesh: Mesh; material: ReturnType<typeof propMaterial> };
+
+/** Chaque gestionnaire a les siens : une scène de passage qui reprend ses modèles ne les retire pas au jeu. */
+let uploadedProps = new WeakMap<ResourceManager, Map<string, Promise<UploadedProp>>>();
 
 export function resetUploadedPropCache(): void {
-  uploadedProps.clear();
+  uploadedProps = new WeakMap();
+}
+
+function propsOf(resourceManager: ResourceManager): Map<string, Promise<UploadedProp>> {
+  const known = uploadedProps.get(resourceManager) ?? new Map<string, Promise<UploadedProp>>();
+  uploadedProps.set(resourceManager, known);
+  return known;
 }
 
 export async function loadUploadedProp(
@@ -52,14 +58,15 @@ export async function loadUploadedProp(
   surface?: PropSurface
 ): Promise<{ parsed: HutGlbMesh; mesh: Mesh; material: ReturnType<typeof propMaterial> }> {
   const key = `${model.url}|${foliage ?? ''}|${surface ?? ''}`;
-  const cached = uploadedProps.get(key);
+  const props = propsOf(resourceManager);
+  const cached = props.get(key);
   if (cached) return cached;
   const pending = uploadProp(resourceManager, device, model, foliage, surface);
-  uploadedProps.set(key, pending);
+  props.set(key, pending);
   try {
     return await pending;
   } catch (error) {
-    uploadedProps.delete(key);
+    props.delete(key);
     throw error;
   }
 }

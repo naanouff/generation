@@ -29,6 +29,11 @@ export class SetRoots {
     return root;
   }
 
+  /** Un décor qui a déjà sa racine : la vallée du jeu. */
+  public adopt(name: string, root: Scene): void {
+    this.roots.set(name, root);
+  }
+
   public show(names: readonly string[]): void {
     for (const [name, { entityId }] of this.roots) setEntityLocallyVisible(this.world, entityId, names.includes(name));
     this.settle();

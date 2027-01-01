@@ -93,6 +93,14 @@ export function resetModelCache(): void {
   cache.clear();
 }
 
+/** Une scène de passage lit ses propres fichiers. Rend de quoi lâcher ceux lus depuis cet appel : le jeu ne s’en sert pas. */
+export function keepModelsSince(): () => void {
+  const known = new Set(cache.keys());
+  return () => {
+    for (const url of [...cache.keys()]) if (!known.has(url)) cache.delete(url);
+  };
+}
+
 /** `onProgress` reçoit la part des modèles déjà arrivés. */
 export async function prefetchCampModels(onProgress?: (share: number) => void): Promise<void> {
   const urls = campModelUrls();

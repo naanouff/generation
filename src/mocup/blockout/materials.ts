@@ -10,7 +10,7 @@ import { draftGhostColor } from '../../gameView/buildPlacement';
 import type { Rgb } from '../palette';
 import { createAvatarGraph } from './avatarBody';
 import { emptyGrassTramplers, type GrassTrampler } from './grassTrample';
-import { createSnowGraph, followSeason, resetSeasonMaterials } from './seasonMaterials';
+import { createSnowGraph, followSeason, leaveSeason, resetSeasonMaterials } from './seasonMaterials';
 
 type MaterialStore = {
   cache: Map<string, Material>;
@@ -949,6 +949,14 @@ export function hutMaterial(
   resourceManager.uploadMaterial(material);
   cache.set(name, material);
   return material;
+}
+
+/** Une scène qui s’en va reprend ses matériaux : ni la saison, ni le vent, ni une autre scène ne doivent les retrouver. */
+export function forgetMaterials(gone: ReadonlySet<Material>): void {
+  for (const [name, material] of cache) if (gone.has(material)) cache.delete(name);
+  const kept = foliageMaterials.filter(({ material }) => !gone.has(material));
+  foliageMaterials.splice(0, foliageMaterials.length, ...kept);
+  for (const material of gone) leaveSeason(material);
 }
 
 export function resetMaterialCache(): void {

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   campModelUrls,
   fetchModelBuffer,
+  keepModelsSince,
   prefetchCampModels,
   resetModelCache,
   unpacked,
@@ -31,6 +32,22 @@ describe('camp model prefetch', () => {
     expect(urls).toContain('/models/r8-l4-source-jardin.glb');
     expect(urls).toContain('/models/r8-l5-fin-grotte.glb');
     expect(urls.every((url) => url.startsWith('/models/') && url.endsWith('.glb'))).toBe(true);
+  });
+
+  it('drops the files a passing scene read, and keeps those of the game', async () => {
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      asked.push(url);
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) };
+    });
+    await fetchModelBuffer('/models/hut.glb');
+    const drop = keepModelsSince();
+    await fetchModelBuffer('/models/hut.glb');
+    await fetchModelBuffer('/models/cliff.glb');
+    drop();
+    await fetchModelBuffer('/models/hut.glb');
+    await fetchModelBuffer('/models/cliff.glb');
+    expect(asked).toEqual(['/models/hut.glb', '/models/cliff.glb', '/models/cliff.glb']);
   });
 
   it('starts every camp model fetch before the first one is awaited', async () => {

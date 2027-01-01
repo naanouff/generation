@@ -48,8 +48,8 @@ export function splitGaze({ yaw, pitch }: Gaze, eyesPlay: boolean): { head: Gaze
 }
 
 /** Passe après les gestes : la tête tourne par-dessus ce que joue le corps. */
-export function installGaze(scheduler: Scheduler): void {
-  scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
+export function installGaze(scheduler: Scheduler): () => void {
+  return scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
     animation(world, deltaTime, totalTime);
     aimGazes(world);
   });
