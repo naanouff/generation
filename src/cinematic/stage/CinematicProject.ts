@@ -94,6 +94,7 @@ export class CinematicProject extends ValleyProject {
   private hotSpots: readonly EmberSpot[] = [];
   private air: AirPlaces = { floor: 0 };
   private shownSet = '';
+  private drawn: (() => void) | null = null;
   /** L’œil du plan, s’il filme : l’acteur qui s’y trouve n’y montre pas sa tête. */
   private shotEye: Vec3 | null = null;
 
@@ -157,6 +158,15 @@ export class CinematicProject extends ValleyProject {
     if (view !== 'scene') return;
     addPicturePasses(graph);
     graph.addPass(GizmoOverlayPass.create(engine as Engine));
+  }
+
+  public afterFrameSubmit(): void {
+    this.drawn?.();
+  }
+
+  /** Prévient à chaque image dessinée, tant que le canvas peut encore se copier. */
+  public onDrawn(listener: (() => void) | null): void {
+    this.drawn = listener;
   }
 
   public override update(deltaTime: number, totalTime: number): void {
@@ -246,7 +256,7 @@ export class CinematicProject extends ValleyProject {
       mode: options.mode,
       focus: camera?.focus ?? 1,
       time: frame.local,
-      front: colourFront(look, frame.local, frame.shot.duration),
+      front: colourFront(look, frame.local),
       fire: frame.fire,
       sun: sunDirection(frame.shot.ambiance.hour),
     };

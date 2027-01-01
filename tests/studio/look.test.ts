@@ -54,12 +54,13 @@ describe('look of a shot', () => {
 describe('colour of the tison', () => {
   const look = { ...NEUTRAL_LOOK, saturation: -1, ember: 1.2, spread: 6 };
 
-  it('stays around the ember until it spreads, then ends past the sky', () => {
-    expect(colourFront({ ...look, spread: 0 }, 8, 8)).toBe(0);
-    expect(colourFront(look, 1.9, 8)).toBe(0);
-    expect(colourFront(look, 4, 8)).toBeGreaterThan(colourFront(look, 3, 8));
+  it('leaves the ember with the shot, then stays past the sky', () => {
+    expect(colourFront({ ...look, spread: 0 }, 8)).toBe(0);
+    expect(colourFront(look, 0)).toBe(0);
+    expect(colourFront(look, 4)).toBeGreaterThan(colourFront(look, 3));
     // Le ciel est à 400 m au plus dans le shader, et le bord du front fait 30 % de son rayon.
-    expect(colourFront(look, 8, 8) * 0.7).toBeGreaterThan(400);
+    expect(colourFront(look, 6) * 0.7).toBeGreaterThan(400);
+    expect(colourFront(look, 8)).toBe(colourFront(look, 6));
   });
 
   it('tells the shader which embers are there', () => {

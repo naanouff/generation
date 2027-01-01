@@ -113,6 +113,34 @@ body,
   height: 100%;
 }
 
+/* Les passages d’un plan à l’autre recouvrent l’image, et rien d’autre. */
+.studio-veil {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.studio-frame .studio-veil {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+.studio-veil[data-kind='white'] {
+  background: #fff;
+}
+
+.studio-frame .studio-title {
+  position: absolute;
+  top: 7%;
+  left: 22%;
+  width: 56%;
+  height: auto;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* Le sous-titre se lit sur toutes les images : sa taille suit celle du cadre. */
 .studio-subtitle {
   position: absolute;

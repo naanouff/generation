@@ -15,6 +15,10 @@ export const GAZES = ['ahead', 'camera', 'partner', 'point'] as const;
 export const SOUND_TRACKS = ['voice', 'music', 'ambience', 'sfx'] as const;
 /** Les tenues d’un plan : personne n’y joue dévêtu. */
 export const SHOT_OUTFITS = ['winter', 'summer', 'travel'] as const satisfies readonly Outfit[];
+/** Comment un plan arrive : la dernière image du précédent s’efface sur lui, ou l’image passe par le noir ou le blanc. */
+export const ENTRIES = ['dissolve', 'black', 'white'] as const;
+/** Secondes. */
+export const LONGEST_ENTRY = 4;
 export const FORMATS = ['fullscreen', 'pip'] as const;
 
 export type Vec3 = readonly [number, number, number];
@@ -25,6 +29,7 @@ export type Season = (typeof SEASONS)[number];
 export type GazeTarget = (typeof GAZES)[number];
 export type SoundTrack = (typeof SOUND_TRACKS)[number];
 export type ShotOutfit = (typeof SHOT_OUTFITS)[number];
+export type Entry = { kind: (typeof ENTRIES)[number]; duration: number };
 export type SequenceFormat = (typeof FORMATS)[number];
 
 /** L’interpolation se lit sur la clé de départ du segment. */
@@ -95,6 +100,10 @@ export type Shot = {
   ambiance: Ambiance;
   board: string;
   note: string;
+  /** Le passage depuis le plan précédent. Sans lui, une coupe franche. */
+  entry?: Entry;
+  /** Quand paraît le titre du jeu, en secondes depuis le début du plan. Il s’efface avant la fin. */
+  title?: number;
   /** L’image du plan ; ce qui n’y est pas reste neutre. */
   look?: Partial<Look>;
   camera: CameraKey[];
@@ -238,6 +247,8 @@ function readShot(value: unknown, where: string): Shot {
     },
     board: raw.board === undefined ? '' : text(raw.board, `${where}, croquis`),
     note: raw.note === undefined ? '' : text(raw.note, `${where}, note`),
+    ...(raw.entry === undefined ? {} : { entry: readEntry(raw.entry, `${where}, passage`) }),
+    ...(raw.title === undefined ? {} : { title: readTitle(raw.title, duration, where) }),
     ...(raw.look === undefined ? {} : { look: readLook(raw.look, `${where}, image`) }),
     camera: keysOf(raw.camera, readCameraKey, 'caméra'),
     actors: Object.fromEntries(ACTOR_IDS.map((id) => [id, keysOf(actors[id], readActorKey, id)])) as Record<
@@ -249,6 +260,19 @@ function readShot(value: unknown, where: string): Shot {
     fire: keysOf(raw.fire, readFireKey, 'tison'),
     sounds: keysOf(raw.sounds, readSound, 'son'),
   };
+}
+
+function readEntry(value: unknown, where: string): Entry {
+  const raw = record(value, where);
+  const duration = number(raw.duration, `${where}, durée`);
+  if (duration <= 0 || duration > LONGEST_ENTRY) throw new Invalid(`${where} : la durée va jusqu’à ${LONGEST_ENTRY} s`);
+  return { kind: oneOf(raw.kind, ENTRIES, where), duration };
+}
+
+function readTitle(value: unknown, duration: number, where: string): number {
+  const at = number(value, `${where}, titre`);
+  if (at < 0 || at > duration) throw new Invalid(`${where} : le titre sort du plan`);
+  return at;
 }
 
 function readOutfits(value: unknown, where: string): Partial<Record<ActorId, ShotOutfit>> {

@@ -72,7 +72,7 @@ Tor, jeune homme adulte, cheveux bruns en bataille, courte barbe, tunique et bot
 
 **Format :** plein écran.
 
-**Durée visée :** environ 83 secondes, en dix plans.
+**Durée visée :** environ 91 secondes, en dix plans.
 
 **Ce que l’intro doit faire comprendre :** pourquoi Awa et Tor arrivent seuls dans la Combe, pourquoi le tison compte, et pourquoi ils s’arrêtent ici. Le joueur prend la main au premier matin, sans hutte ni feu.
 
@@ -304,16 +304,17 @@ Au centre, deux mains posent le petit panier garni d’argile, d’où rougeoie 
 
 À vérifier : seules les mains sont visibles ; les tuniques sont trop abîmées pour être portées.
 
-### `intro-10` — La vue de gestion · 8 s
+### `intro-10` — La vue de gestion · 16 s
 
 ![intro-10](storyboard/intro-10.jpg)
 
 - **Cadrage :** plan d’ensemble. Il finit exactement sur le cadrage de la vue de gestion en 3/4.
-- **Caméra :** grue arrière et montante, sans coupe, du panier jusqu’à la caméra du jeu. L’interface apparaît en fondu à la fin du mouvement.
+- **Caméra :** grue arrière et montante, sans coupe, du panier jusqu’à la caméra du jeu, en 10 s. Puis elle tient, le temps du titre. L’interface apparaît en fondu à la fin du mouvement.
 - **Déplacements :** Awa et Tor, debout près de leurs affaires, deviennent deux petites silhouettes au centre droit.
 - **Jeu :** ils regardent autour d’eux. Tor montre la rivière, Awa le bord du bois.
 - **Son et parole :** la musique du jeu monte et prend le relais.
 - **Couleur :** la lumière du tison part du panier, passe sur Awa et Tor, puis gagne la rivière, les bois et toute l’image.
+- **Titre :** les couleurs revenues, le logo s’allume en haut de l’image. Il s’efface avant la fin.
 - **Transition :** aucune. Le joueur prend la main.
 - **Intention :** on passe de la cinématique au jeu au même endroit, sans rupture.
 

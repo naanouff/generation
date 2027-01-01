@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { LINES, spokenAt } from '../../src/cinematic/lines';
+import { LINES, spokenAt, subtitleAt } from '../../src/cinematic/lines';
 import { parseSequence, type Sequence } from '../../src/cinematic/sequence';
 import { addSound, duckAt, soundSpans, updateSound } from '../../src/cinematic/sounds';
 import { translate } from '../../src/language/translate';
@@ -16,16 +16,23 @@ describe('the lines of a cut scene', () => {
     for (const { text, french } of Object.values(LINES)) expect(translate(french).text).toBe(text);
   });
 
-  it('move the lips of who speaks, with the voice, and show the subtitle meanwhile', () => {
+  it('move the lips of who speaks, with the voice', () => {
     const sequence = placed(1);
     expect(spokenAt(sequence, 0.5)).toBeNull();
     const spoken = spokenAt(sequence, 1 + (start + end) / 2)!;
     expect(spoken.actor).toBe('tor');
-    expect(spoken.subtitle?.french).toBe(line.french);
     // « Surko » : sur le u, les lèvres sont rondes.
     expect(spoken.mouth.round).toBe(1);
-    expect(spokenAt(sequence, 1 + line.duration + 0.1)).toMatchObject({ subtitle: null });
     expect(spokenAt(sequence, 1 + line.duration + 1)).toBeNull();
+  });
+
+  it('stay written after the voice, long enough to be read, even in the next shot', () => {
+    const sequence = placed(1);
+    expect(subtitleAt(sequence, 0.9)).toBeNull();
+    expect(subtitleAt(sequence, 1)?.french).toBe(line.french);
+    expect(1 + line.duration + 1.5).toBeGreaterThan(sequence.shots[0]!.duration);
+    expect(subtitleAt(sequence, 1 + line.duration + 1.5)?.french).toBe(line.french);
+    expect(subtitleAt(sequence, 1 + line.duration + 2)).toBeNull();
   });
 
   it('keep the lips on the voice when its start is cut', () => {

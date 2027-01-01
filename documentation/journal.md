@@ -3705,6 +3705,19 @@ Les pièces 3D sont arrivées ensuite. L’ancienne et l’ancien sont montés c
 
 Restent les adolescents et les enfants.
 
+## 2027-01-01 — Le titre, les transitions et la voix de Tor
+
+L’auteur trouve le reste du son parfait, et demande cinq choses. Il donne aussi une animation du logo, faite à part.
+
+- **Galets du plan 8.** Ils duraient moins d’un dixième de seconde et tombaient sur une note. Chaque coup est maintenant fait de trois prises de pierre superposées. Mesuré : au moins 6 dB au-dessus du reste dans les graves et les médiums.
+- **Voix de Tor.** Ses deux phrases ont la voix qui chante l’écran titre, quatre demi-tons plus bas. Le rythme ne change pas.
+- **Sous-titres.** Ils restent 1,6 s après la voix. Celui du plan 8 déborde sur le plan 9.
+- **Plan 10.** Il passe de 8 à 16 s, et l’intro de 83 à 91 s. C’est la fin du thème : la musique n’est plus coupée au milieu. Les couleurs gagnent l’image en 10 s, et le titre commence à 8 s.
+- **Titre.** L’animation de l’auteur est reprise : pierres en cascade, feu qui prend, lettres tracées puis remplies, reflet, braises. Elle se joue sur les formes du logo officiel, avec des lettres crème. D’abord faite en SVG animé, elle divisait par deux les images par seconde en 4K. Elle se dessine maintenant avec des morceaux préparés d’avance, et ne coûte plus rien de mesurable.
+- **Transitions.** Ouverture au noir ; noir bref avant le départ (plan 3) ; fondu enchaîné vers les plans 4, 5 et 8, où du temps passe ; blanc vers la crête (plan 7). Les autres restent des coupes, comme au storyboard.
+
+**À juger par l’auteur :** les galets à l’oreille, la durée des passages et la place du titre.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

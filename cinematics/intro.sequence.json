@@ -14,6 +14,10 @@
       },
       "board": "/documentation/gdd/storyboard/intro-01.jpg",
       "note": "Le camp de la montagne. Grue descendante lente, des crêtes au camp. Une seule fumée.",
+      "entry": {
+        "kind": "black",
+        "duration": 3
+      },
       "look": {
         "exposure": -0.8,
         "contrast": 0.95,
@@ -354,6 +358,10 @@
       },
       "board": "/documentation/gdd/storyboard/intro-03.jpg",
       "note": "Partir. Caméra basse, panoramique sur les huttes éteintes, retour sur Tor quand Awa sort.",
+      "entry": {
+        "kind": "black",
+        "duration": 1.2
+      },
       "look": {
         "exposure": -0.35,
         "contrast": 0.35,
@@ -518,8 +526,8 @@
           "track": "voice",
           "t": 2.95,
           "offset": 0,
-          "length": 2.18,
-          "volume": 1.25,
+          "length": 2.205,
+          "volume": 1.45,
           "fadeIn": 0,
           "fadeOut": 0,
           "loop": false
@@ -720,6 +728,10 @@
       },
       "board": "/documentation/gdd/storyboard/intro-04.jpg",
       "note": "La descente, sous la pluie. Le sentier serpente jusqu’au gué. Tor passe de pierre en pierre, se retourne et tend la main. Awa glisse : il lui soutient le bras, elle garde les deux mains sur le panier. Puis le tison faiblit, la caméra s’approche.",
+      "entry": {
+        "kind": "dissolve",
+        "duration": 1.8
+      },
       "look": {
         "exposure": -0.3,
         "contrast": 0.2,
@@ -1523,6 +1535,10 @@
       },
       "board": "/documentation/gdd/storyboard/intro-05.jpg",
       "note": "Nourrir la braise. Au ras du sol, contre-jour du couchant, travelling avant lent vers le panier. Awa souffle trois fois, Tor donne les brindilles une à une.",
+      "entry": {
+        "kind": "dissolve",
+        "duration": 1
+      },
       "look": {
         "contrast": 0.1,
         "saturation": -1,
@@ -2134,6 +2150,10 @@
       },
       "board": "/documentation/gdd/storyboard/intro-07.jpg",
       "note": "La Combe. Awa et Tor sortent sur une crête et s’arrêtent net : une grande plaine habitable s’ouvre en contrebas. La grue monte derrière eux.",
+      "entry": {
+        "kind": "white",
+        "duration": 1.4
+      },
       "look": {
         "exposure": -0.25,
         "contrast": 0.35,
@@ -2349,7 +2369,7 @@
           "track": "ambience",
           "t": 2.1,
           "offset": 0,
-          "length": 34.9,
+          "length": 42.9,
           "volume": 0.224,
           "fadeIn": 2,
           "fadeOut": 4,
@@ -2503,6 +2523,10 @@
       },
       "board": "/documentation/gdd/storyboard/intro-08.jpg",
       "note": "On s’arrête ici. Tor découvre ce qu’apporte la rivière : des galets à tailler, et des poissons, qu’il n’avait jamais vus en montagne.",
+      "entry": {
+        "kind": "dissolve",
+        "duration": 1.2
+      },
       "look": {
         "exposure": -0.25,
         "contrast": 0.3,
@@ -2651,8 +2675,8 @@
           "track": "sfx",
           "t": 1.15,
           "offset": 0,
-          "length": 0.102,
-          "volume": 0.501,
+          "length": 0.31,
+          "volume": 1.5,
           "fadeIn": 0,
           "fadeOut": 0,
           "loop": false
@@ -2663,8 +2687,8 @@
           "track": "sfx",
           "t": 1.95,
           "offset": 0,
-          "length": 0.07,
-          "volume": 0.501,
+          "length": 0.31,
+          "volume": 1.5,
           "fadeIn": 0,
           "fadeOut": 0,
           "loop": false
@@ -2747,7 +2771,7 @@
           "track": "voice",
           "t": 7.75,
           "offset": 0,
-          "length": 3.142,
+          "length": 3.192,
           "volume": 1.25,
           "fadeIn": 0,
           "fadeOut": 0,
@@ -2783,7 +2807,7 @@
           "track": "ambience",
           "t": 10.85,
           "offset": 0,
-          "length": 16.15,
+          "length": 24.15,
           "volume": 0.112,
           "fadeIn": 0.3,
           "fadeOut": 4,
@@ -3084,7 +3108,7 @@
     },
     {
       "id": "intro-10",
-      "duration": 8,
+      "duration": 16,
       "set": "combe",
       "ambiance": {
         "hour": 18.5,
@@ -3093,11 +3117,12 @@
       },
       "board": "/documentation/gdd/storyboard/intro-10.jpg",
       "note": "La vue de gestion. Grue continue jusqu’à la vue du jeu, sans coupe.",
+      "title": 8,
       "look": {
         "contrast": 0.25,
         "saturation": -1,
         "ember": 0.6,
-        "spread": 8
+        "spread": 10
       },
       "camera": [
         {
@@ -3117,7 +3142,7 @@
           "ease": "smooth"
         },
         {
-          "t": 8,
+          "t": 10,
           "eye": [
             0,
             21,
@@ -3160,7 +3185,7 @@
       "faces": {
         "awa": [
           {
-            "t": 0,
+            "t": 0.0,
             "expression": "weary",
             "strength": 0.7,
             "gaze": "point",
@@ -3172,7 +3197,7 @@
             "fade": 0.5
           },
           {
-            "t": 3,
+            "t": 3.75,
             "expression": "attentive",
             "strength": 0.7,
             "gaze": "point",
@@ -3184,7 +3209,7 @@
             "fade": 1.2
           },
           {
-            "t": 6.4,
+            "t": 8.0,
             "expression": "relieved",
             "strength": 0.6,
             "gaze": "partner",
@@ -3193,7 +3218,7 @@
         ],
         "tor": [
           {
-            "t": 0,
+            "t": 0.0,
             "expression": "weary",
             "strength": 0.7,
             "gaze": "point",
@@ -3205,7 +3230,7 @@
             "fade": 0.5
           },
           {
-            "t": 2.4,
+            "t": 3.0,
             "expression": "attentive",
             "strength": 0.7,
             "gaze": "point",
@@ -3217,7 +3242,7 @@
             "fade": 1.2
           },
           {
-            "t": 5.8,
+            "t": 7.25,
             "expression": "determined",
             "strength": 0.5,
             "gaze": "partner",

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { evaluateActor, sequenceDuration } from '../../src/cinematic/evaluate';
 import { ACTOR_IDS, parseSequence, serializeSequence, type Sequence } from '../../src/cinematic/sequence';
 import { cinematicSet, setGroundAt, setProps } from '../../src/cinematic/sets';
+import { titleAt } from '../../src/cinematic/transitions';
 import { bakeValley, sampleValleyHeight } from '../../src/mocup/blockout/valleyHeight';
 
 function intro(): Sequence {
@@ -18,7 +19,7 @@ describe('intro sequence', () => {
     expect(sequence.shots.map((shot) => shot.id)).toEqual(
       Array.from({ length: 10 }, (_, index) => `intro-${String(index + 1).padStart(2, '0')}`)
     );
-    expect(sequenceDuration(sequence)).toBe(83);
+    expect(sequenceDuration(sequence)).toBe(91);
   });
 
   it('only names sets the stage knows', () => {
@@ -59,6 +60,16 @@ describe('intro sequence', () => {
       expect(look!.ember, id).toBeGreaterThan(0);
       expect((look!.spread ?? 0) > 0, id).toBe(id === 'intro-10');
     }
+  });
+
+  it('shows the title on the last shot only, once the colours are back, and long enough to be read', () => {
+    const { shots } = intro();
+    expect(shots.filter(({ title }) => title !== undefined).map(({ id }) => id)).toEqual(['intro-10']);
+    const last = shots[9]!;
+    expect(last.title).toBeGreaterThanOrEqual(last.look!.spread! * 0.8);
+    // Les lettres sont pleines 3,4 s après le début du titre : il reste plus de trois secondes pour les lire.
+    expect(titleAt(last, last.title! + 3.4 + 3)).toMatchObject({ amount: 1 });
+    expect(titleAt(last, last.duration)).toMatchObject({ amount: 0 });
   });
 
   it('reads the same once saved again by the studio', () => {

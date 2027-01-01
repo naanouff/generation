@@ -2,7 +2,8 @@
 
 - From the sound bank of the author: `banque-*.opus`, ignored by Git. The repository is public, the bank is not ours to hand out.
 - Computed here: the breaths and the cicadas. They stand in until the real ones are recorded.
-- Said by Piper (see documentation/voix.md): the lines. Their text and the moment of each letter go to cinematics/lines.json.
+- Said by Piper (see documentation/voix.md), then given the voice Tor sings with (lender.py, documentation/gdd/chanson.md): the lines.
+  Their text and the moment of each letter go to cinematics/lines.json.
 
 Every file comes out at a known strength, so that the volumes of the studio compare. Needs numpy, scipy, imageio-ffmpeg.
 Usage: python scripts/prepare-sounds.py [names...]   (no name: all of them)
@@ -53,8 +54,6 @@ STRIKES = {
     "eau-glissade": "ELEMENTS/Water/Splashes/SPLASH_Small_04_mono.wav",
     "truite-sort": "ELEMENTS/Water/Splashes/SPLASH_Small_06_mono.wav",
     "truite-retombe": "ELEMENTS/Water/Splashes/SPLASH_Small_07_mono.wav",
-    "galet-1": "IMPACTS/Stone/IMPACT_Stone_On_Stone_02_Subtle_mono.wav",
-    "galet-2": "IMPACTS/Stone/IMPACT_Stone_On_Stone_03_Subtle_mono.wav",
     "baton": "IMPACTS/Wood/IMPACT_Wood_Plank_On_Wood_Pile_16_Stick_mono.wav",
     "brindille": "IMPACTS/Wood/IMPACT_Wood_Stick_On_Wood_Post_01_mono.wav",
     "fagot": "IMPACTS/Wood/IMPACT_Wood_Plank_On_Wood_Pile_15_Multiple_mono.wav",
@@ -64,10 +63,17 @@ STRIKES = {
     "etoffe-longue": "FABRIC_CLOTHING/FABRIC_Movement_Long_mono.wav",
     "canard": "ANIMALS/ANIMAL_Duck_07_mono.wav",
 }
+# Two pebbles in two hands: the crack alone is too short to be heard, so a fuller knock lies under it. The last number turns each down.
+KNOCKS = {
+    "galet-1": [("IMPACTS/Stone/IMPACT_Stone_On_Stone_05_mono.wav", 1), ("IMPACTS/Stone/IMPACT_Stone_On_Stone_08_mono.wav", 0.9), ("IMPACTS/Stone/IMPACT_Stone_Deep_mono.wav", 0.35)],
+    "galet-2": [("IMPACTS/Stone/IMPACT_Stone_On_Stone_06_mono.wav", 1), ("IMPACTS/Stone/IMPACT_Stone_On_Stone_08_mono.wav", 0.9), ("IMPACTS/Stone/IMPACT_Stone_Deep_mono.wav", 0.25)],
+}
 CRICKETS = [f"ANIMALS/INSECT_Crickets_Segment_0{take}_mono.wav" for take in range(1, 5)]
 
 # The voices the author chose: src/avatarStudio/castVoices.ts.
 TOR = {"voice": "es_ES-davefx-medium", "pitch": 0.93, "speed": 0.8, "dry": 1}
+# How many semitones the line goes down once it has the voice of the song.
+LOWER = 4
 # `pause`: the silence between two sentences, in seconds.
 SAID = {
     "tor-un-autre-hiver": {"actor": "tor", "text": "Surko olta ino, e min muna uli.", "french": "Un autre hiver ici, et on meurt aussi.", "pause": 0.5},
@@ -118,6 +124,15 @@ def under(sound, hertz):
     """Three turns, and only the middle one is kept: the loop stays without a seam."""
     low = sosfiltfilt(butter(2, hertz, fs=RATE, output="sos"), np.concatenate([sound] * 3), axis=0)
     return low[len(sound):2 * len(sound)]
+
+
+def knock(layers):
+    parts = [striking(from_attack(read(path))) * share for path, share in layers]
+    sound = np.zeros((max(map(len, parts)), 1))
+    for part in parts:
+        sound[:len(part)] += part
+    # The very top of the crack is rounded off: the body of the knock comes up.
+    return np.tanh(3 * sound / np.abs(sound).max())
 
 
 def band(low, high, seconds, seed, order=2):
@@ -214,6 +229,20 @@ def write(name, sound):
     print(f"{name}.opus  {len(sound) / RATE:.2f} s")
 
 
+def lent(sound):
+    """The same words at the same moments, in the voice Tor sings with."""
+    import lender
+    import singer
+
+    quiet = int(0.3 * singer.RATE)
+    spoken = np.pad(resample_poly(sound, singer.RATE // 300, RATE // 300), quiet)
+    sung = lender.speak(spoken, LOWER)[quiet:-quiet]
+    edge = int(0.02 * singer.RATE)
+    sung[:edge] *= np.linspace(0, 1, edge)
+    sung[-edge:] *= np.linspace(1, 0, edge)
+    return resample_poly(sung, RATE // 300, singer.RATE // 300)
+
+
 def say(name, line):
     """The line, from its first letter to its last, and when each letter is heard."""
     request = json.dumps({"text": line["text"], **TOR})
@@ -242,7 +271,7 @@ def say(name, line):
             now += len(silence) / rate
         first = at
     shared = gcd(rate, RATE)
-    write(name, striking(resample_poly(np.concatenate(parts), RATE // shared, rate // shared)))
+    write(name, striking(lent(resample_poly(np.concatenate(parts), RATE // shared, rate // shared))))
     return {"actor": line["actor"], "text": line["text"], "french": line["french"], "duration": round(now, 3), "letters": moments}
 
 
@@ -256,6 +285,9 @@ def main(names):
     for name, path in STRIKES.items():
         if wanted(f"banque-{name}"):
             write(f"banque-{name}", striking(from_attack(read(path))))
+    for name, layers in KNOCKS.items():
+        if wanted(f"banque-{name}"):
+            write(f"banque-{name}", striking(knock(layers)))
     if wanted("banque-grillons"):
         write("banque-grillons", lasting(crickets()))
     if wanted("cigales"):

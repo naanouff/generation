@@ -53,7 +53,7 @@ for line in sys.stdin:
     with np.load(path) as file:
         asked = dict(file)
     guide = librosa.resample(asked["sound"].astype(np.float32), orig_sr=int(asked["rate"]), target_sr=RATE)
-    sings = heard(guide, float(asked["low"]), 900) > 0
+    sings = asked["voiced"] if "voiced" in asked else heard(guide, float(asked["low"]), 900) > 0
     wanted = asked["pitch"][: len(sings)] * sings[: len(asked["pitch"])]
     torch.manual_seed(7)
     with torch.no_grad():

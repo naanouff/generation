@@ -2,8 +2,8 @@ import { NumericStepper, ThemedSelect } from '@naanouff/w3dts-editor-ui';
 import { Copy, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { modelLabel } from '../../cinematic/modelCatalog';
-import { keyIndexAfter, setShotDuration, updateActorKey, updateCameraKey, updateFaceKey, updateFireKey, updateShot } from '../../cinematic/edit';
-import { CARRIES, EASES, LOUDEST, SOUND_TRACKS, type ActorId, type ActorKey, type CameraKey, type SetProp, type Shot, type SoundTrack, type Vec3 } from '../../cinematic/sequence';
+import { keyIndexAfter, setShotDuration, setShotEntry, setShotTitle, updateActorKey, updateCameraKey, updateFaceKey, updateFireKey, updateShot } from '../../cinematic/edit';
+import { CARRIES, EASES, LONGEST_ENTRY, LOUDEST, SOUND_TRACKS, type ActorId, type ActorKey, type CameraKey, type Entry, type SetProp, type Shot, type SoundTrack, type Vec3 } from '../../cinematic/sequence';
 import { CINEMATIC_SETS } from '../../cinematic/sets';
 import { moveSound, soundLabel, updateSound, type SoundPatch, type SoundSpan } from '../../cinematic/sounds';
 import { TRACK_LABELS } from '../soundTracks';
@@ -12,6 +12,14 @@ import { faceOf, keysOf, useStudio, type StudioState } from '../useStudioState';
 import { LiveInput } from './fields';
 
 const SET_OPTIONS = Object.values(CINEMATIC_SETS).map((set) => ({ value: set.name, label: set.label }));
+/** La durée d’un passage qu’on vient de choisir, en secondes. */
+const USUAL_ENTRY = 1;
+const ENTRY_OPTIONS: { value: Entry['kind'] | 'cut'; label: string }[] = [
+  { value: 'cut', label: 'Coupe franche' },
+  { value: 'dissolve', label: 'Fondu enchaîné' },
+  { value: 'black', label: 'Par le noir' },
+  { value: 'white', label: 'Par le blanc' },
+];
 const DEGREES = 180 / Math.PI;
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -53,10 +61,26 @@ function VectorField({ label, value, onCommit }: { label: string; value: Vec3; o
 
 function ShotSection({ studio, shot, shotIndex }: { studio: StudioState; shot: Shot; shotIndex: number }) {
   const patch = (change: Partial<Omit<Shot, 'duration'>>): void => studio.edit((current) => updateShot(current, shotIndex, change));
+  const enter = (next: Entry | null): void => studio.edit((current) => setShotEntry(current, shotIndex, next));
+  const name = (at: number | null): void => studio.edit((current) => setShotTitle(current, shotIndex, at));
+  const { entry, title } = shot;
   return (
     <section>
       <h3>Plan {shot.id}</h3>
       <NumberField label="Durée (s)" value={shot.duration} min={0.1} onCommit={(duration) => studio.edit((current) => setShotDuration(current, shotIndex, duration))} />
+      <Field label="Arrivée">
+        <ThemedSelect
+          value={entry?.kind ?? 'cut'}
+          options={ENTRY_OPTIONS}
+          onChange={(kind) => enter(kind === 'cut' ? null : { kind: kind as Entry['kind'], duration: entry?.duration ?? USUAL_ENTRY })}
+        />
+      </Field>
+      {entry && <NumberField label="Passage (s)" value={entry.duration} min={0.1} max={LONGEST_ENTRY} onCommit={(duration) => enter({ ...entry, duration })} />}
+      <label className="studio-field">
+        <span>Titre du jeu</span>
+        <input type="checkbox" checked={title !== undefined} onChange={(event) => name(event.target.checked ? shot.duration / 2 : null)} />
+      </label>
+      {title !== undefined && <NumberField label="Titre à (s)" value={title} min={0} max={shot.duration} onCommit={name} />}
       <Field label="Décor">
         <ThemedSelect value={shot.set} options={SET_OPTIONS} onChange={(set) => patch({ set })} />
       </Field>

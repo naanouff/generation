@@ -1,7 +1,7 @@
 import { evaluateActor } from './evaluate';
 import { faceKeyAt } from './faceTrack';
 import { trimLook, type Look } from './look';
-import { sortByTime, type ActorId, type ActorKey, type Ambiance, type CameraKey, type FaceKey, type FireKey, type Sequence, type Shot, type ShotOutfit } from './sequence';
+import { sortByTime, type ActorId, type ActorKey, type Ambiance, type CameraKey, type Entry, type FaceKey, type FireKey, type Sequence, type Shot, type ShotOutfit } from './sequence';
 
 /** Deux clés plus proches que ça sont la même clé. */
 const SAME_TIME = 1e-3;
@@ -94,6 +94,15 @@ export function updateShot(sequence: Sequence, shotIndex: number, patch: Partial
   return editShot(sequence, shotIndex, (shot) => ({ ...shot, ...patch }));
 }
 
+/** Sans passage, le plan arrive par une coupe franche. */
+export function setShotEntry(sequence: Sequence, shotIndex: number, entry: Entry | null): Sequence {
+  return editShot(sequence, shotIndex, ({ entry: _before, ...shot }) => (entry ? { ...shot, entry } : shot));
+}
+
+export function setShotTitle(sequence: Sequence, shotIndex: number, title: number | null): Sequence {
+  return editShot(sequence, shotIndex, ({ title: _before, ...shot }) => (title === null ? shot : { ...shot, title: clamp(title, shot.duration) }));
+}
+
 /** Sans tenue choisie, l’acteur reprend celle de sa fiche ou de la saison. */
 export function setShotOutfit(sequence: Sequence, shotIndex: number, actor: ActorId, outfit: ShotOutfit | null): Sequence {
   return editShot(sequence, shotIndex, ({ outfits, ...shot }) => {
@@ -135,6 +144,7 @@ export function setShotDuration(sequence: Sequence, shotIndex: number, duration:
   return editShot(sequence, shotIndex, (shot) => ({
     ...shot,
     duration: length,
+    ...(shot.title === undefined ? {} : { title: clamp(shot.title, length) }),
     camera: shot.camera.map((key) => ({ ...key, t: clamp(key.t, length) })),
     actors: shorten(shot.actors, length),
     faces: shorten(shot.faces, length),

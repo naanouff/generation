@@ -1,6 +1,7 @@
 # La voix de synthèse
 
-**Statut :** essai du 31 déc. 2026, ticket `PAR-4` de [faire parler les personnages](lipsync.md). L’auteur choisit « Homme 1 » pour Tor : hauteur 0,93, articulation 1, vitesse 0,80, écho retiré 1. Pour Awa, il choisit « Femme 1 » : hauteur 1,05, articulation 1, vitesse 0,98, écho retiré 1.
+**Statut :** essai du 31 déc. 2026, ticket `PAR-4` de [faire parler les personnages](lipsync.md). L’auteur choisit « Homme 1 » pour Tor : hauteur 0,93, articulation 1, vitesse 0,80, écho retiré 1. Pour Awa, il choisit « Femme 1 » : hauteur 1,05, articulation 1, vitesse 0,98, écho retiré 1.  
+**Depuis le 1er janv. 2027 :** dans l’intro, les phrases de Tor sont dites par cette voix, puis prennent son timbre de chanteur, quatre demi-tons plus bas. L’auteur a choisi cette version. Méthode et crédit à citer (wik_wav) : « Droits » dans [la chanson](gdd/chanson.md).
 
 **But :** donner une voix à toute phrase écrite dans le studio d’avatar, sans rien enregistrer.
 

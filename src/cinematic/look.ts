@@ -26,7 +26,7 @@ export const LOOK_RANGES = {
   ember: [0, 3],
   /** La couleur que le soleil garde, autour de lui, dans un monde sans couleur. */
   sunset: [0, 1],
-  /** Secondes que met la couleur, partie du tison, à gagner toute l’image. Elle arrive au bout à la fin du plan. */
+  /** Secondes que met la couleur, partie du tison, à gagner toute l’image, dès le début du plan. */
   spread: [0, 20],
 } as const satisfies Record<string, readonly [number, number]>;
 
@@ -118,9 +118,9 @@ export function trimLook(look: Partial<Look>): Partial<Look> | undefined {
 const FRONT = { start: 0.3, end: 600 };
 
 /** Jusqu’où la couleur s’est propagée, en mètres. Elle accélère : la caméra peut reculer, elle garde son avance. */
-export function colourFront({ spread }: Look, local: number, duration: number): number {
+export function colourFront({ spread }: Look, local: number): number {
   if (spread === 0) return 0;
-  const done = 1 - (duration - local) / spread;
+  const done = Math.min(1, local / spread);
   return done <= 0 ? 0 : FRONT.start * (FRONT.end / FRONT.start) ** done;
 }
 

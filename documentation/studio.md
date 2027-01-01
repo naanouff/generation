@@ -108,6 +108,16 @@ Awa et Tor jouent en version gros plan : le visage et les yeux bougent. Leur tei
 
 « Anciennes tenues usées » remet les costumes d’avant, au visage peint, pour comparer. Ce choix ne s’enregistre pas.
 
+## Passer d’un plan à l’autre, poser le titre
+
+Ces réglages sont dans l’inspecteur, avec la durée du plan.
+
+- **Arrivée** : coupe franche, fondu enchaîné, par le noir ou par le blanc. Le noir et le blanc montent avant la coupe et redescendent après. Au premier plan, le noir ouvre la séquence.
+- **Passage** : sa durée, jusqu’à 4 s.
+- **Titre du jeu** : coché, le logo s’allume à l’instant choisi. Il faut 5 s pour voir toute son animation. Il s’efface pendant la dernière seconde du plan.
+
+Le fondu enchaîné garde la dernière image du plan d’avant, immobile. Elle n’existe qu’après une lecture : en se plaçant à la main juste après la coupe, on voit le nouveau plan seul.
+
 ## Poser la musique et les bruits : « Sons »
 
 Le panneau est un onglet à côté du croquis. Il liste les sons de `public/sounds/`.
@@ -132,7 +142,7 @@ Un son appartient au plan où il commence : si un plan d’avant change de duré
 Une réplique se pose sur la piste « Voix ». Trois choses suivent alors seules :
 
 - **les lèvres** de celui qui parle, même si la réplique est déplacée ou raccourcie ;
-- **le sous-titre**, en vue du plan : la phrase dans la langue, puis en français ;
+- **le sous-titre**, en vue du plan : la phrase dans la langue, puis en français. Il reste 1,6 s après la voix, même si le plan change ;
 - **la musique et l’ambiance**, qui baissent de moitié (6 dB) le temps de la phrase. Les bruitages ne baissent pas.
 
 Le texte et le moment de chaque lettre sont dans `cinematics/lines.json`. Un autre son posé sur cette piste fait baisser la musique, mais n’a ni lèvres ni sous-titre.
@@ -149,7 +159,7 @@ Le script écrit dans `public/sounds/`. On peut lui donner des noms, pour ne ref
 | --- | ------------- | -------- |
 | `banque-…` | La banque de l’auteur, sur `J:` (ou la variable `SOUND_BANK`) | Non, ignoré |
 | `souffle-…`, `cigales` | Calculés, en attendant de vraies prises | Oui |
-| `tor-…` | La voix de synthèse choisie pour Tor : [voix.md](voix.md) | Oui |
+| `tor-…` | La voix de synthèse choisie pour Tor ([voix.md](voix.md)), à qui on donne ensuite [sa voix de chanteur](gdd/chanson.md) | Oui |
 
 Sur un autre poste, sans la banque, le studio signale les sons absents et joue le reste. Tous les fichiers sortent à une force connue : ce qui dure à −24 dB en moyenne, ce qui frappe à −6 dB au plus fort. Les volumes de la timeline se comparent donc entre eux.
 
@@ -161,7 +171,7 @@ Pour changer une réplique, modifier `SAID` en tête du script.
 - **Commité.** Le code du studio et les séquences sont dans le dépôt. Le studio écrit les fichiers, et l’auteur committe.
 - **Moteur w3dts.** [`@naanouff/w3dts-editor`](https://www.npmjs.com/package/@naanouff/w3dts-editor) fournit la sélection, le picking, les gizmos et les lignes du frustum caméra. [`@naanouff/w3dts-editor-ui`](https://www.npmjs.com/package/@naanouff/w3dts-editor-ui) fournit le cadre d’éditeur : panneaux `EditorDock` (Dockview), menus, `NumericStepper`, `ThemedSelect`, thème.
 - **React seulement dans le studio.** `w3dts-editor-ui` demande React, Dockview et lucide-react. Ils entrent en dépendances de développement. Le jeu reste en TypeScript sans React.
-- **Première validation.** L’intro entière se joue en temps réel : dix plans, environ 83 s, avec la caméra, Awa et Tor. La montagne n’existe pas dans la vallée. Le studio apporte donc ses décors en blocking : cinq îlots. Chaque décor a son centre en 0, 0, 0 et sa propre racine ; seul celui du plan se montre. Les clés de l’intro sont un premier jet, à reprendre contre les croquis.
+- **Première validation.** L’intro entière se joue en temps réel : dix plans, environ 91 s, avec la caméra, Awa et Tor. La montagne n’existe pas dans la vallée. Le studio apporte donc ses décors en blocking : cinq îlots. Chaque décor a son centre en 0, 0, 0 et sa propre racine ; seul celui du plan se montre. Les clés de l’intro sont un premier jet, à reprendre contre les croquis.
 
 ## Pourquoi un studio
 
