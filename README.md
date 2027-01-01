@@ -8,21 +8,21 @@ C’est d’abord un jeu pour le plaisir de son auteur. Le rendu 3D passe par [w
 
 ## L’introduction
 
-[![Voir l’introduction de Tison sur YouTube](https://img.youtube.com/vi/HPQYHcGASlA/maxresdefault.jpg)](https://www.youtube.com/watch?v=HPQYHcGASlA)
+[![Extrait animé de l’introduction de Tison : cliquer pour voir le film sur YouTube](documentation/gdd/storyboard/intro-extrait.webp)](https://www.youtube.com/watch?v=HPQYHcGASlA)
 
-[Voir l’introduction sur YouTube](https://www.youtube.com/watch?v=HPQYHcGASlA) : Awa et Tor quittent la montagne avec la dernière braise de leur groupe. Dix plans, une minute et demie, joués par le moteur du jeu.
+[Voir l’introduction sur YouTube, avec le son](https://www.youtube.com/watch?v=HPQYHcGASlA) : Awa et Tor quittent la montagne avec la dernière braise de leur groupe. Dix plans, une minute et demie, joués par le moteur du jeu.
 
 ## Où en est le projet
 
 Étape 4 : développement en blocking, lot 3 en cours : la fin du néolithique. `pnpm dev` ouvre la maquette gameplay dans la vallée w3dts. `pnpm studio` ouvre le [studio de cut scenes](documentation/studio.md), un outil local jamais publié avec le jeu ; l’intro s’y joue en entier et s’exporte en film 4K. `pnpm avatar` ouvre le [studio d’avatar](documentation/avatar.md), local lui aussi. L’état courant est dans l’[index de documentation](documentation/README.md).
 
-![Maquette w3dts : vue de gestion, jour](documentation/mocup/ingame/01-gestion-jour.jpg)
+![Le village, en été de l’an 2](documentation/mocup/ingame/01-gestion-jour.jpg)
 
-![Maquette w3dts : même lieu, nuit](documentation/mocup/ingame/02-gestion-nuit.jpg)
+![Le même village, la nuit](documentation/mocup/ingame/02-gestion-nuit.jpg)
 
-![Maquette w3dts : zoom camp](documentation/mocup/ingame/03-camp-jour.jpg)
+![Le jeu avec son interface](documentation/mocup/ingame/16-interface.jpg)
 
-Captures de la scène w3dts. Catalogue : [documentation/mocup/ingame/](documentation/mocup/ingame/README.md). La cible peinte reste dans les [illustrations DA](documentation/mocup/illustrations/README.md).
+Captures du jeu, janvier 2027. Catalogue : [documentation/mocup/ingame/](documentation/mocup/ingame/README.md). La cible peinte reste dans les [illustrations DA](documentation/mocup/illustrations/README.md).
 
 ## Documentation
 

@@ -4,9 +4,9 @@
 
 Index de la documentation du projet. À voir d’abord : [l’introduction du jeu, sur YouTube](https://www.youtube.com/watch?v=HPQYHcGASlA).
 
-![Maquette w3dts : vue de gestion, jour](mocup/ingame/01-gestion-jour.jpg)
+![Le village, en été de l’an 2](mocup/ingame/01-gestion-jour.jpg)
 
-Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md). Cible peinte : [mocup/illustrations/](mocup/illustrations/README.md).
+Capture du jeu. Catalogue : [mocup/ingame/](mocup/ingame/README.md). Cible peinte : [mocup/illustrations/](mocup/illustrations/README.md).
 
 ## Projet
 
@@ -20,7 +20,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 
 - [Étape 1](etape-1.md) — spécification de la maquette DA.
 - [Maquettes](mocup/README.md) — dossier des maquettes, d’abord la DA néolithique.
-- [Captures ingame](mocup/ingame/README.md) — canvas w3dts, jour, nuit, camp, rivière, météo.
+- [Captures ingame](mocup/ingame/README.md) — le jeu en seize vues : jour, nuit, camp, rivière, météo, saisons, interface.
 - [Détails de sol](mocup/details-sol.md) — chemins, berges, terre du village, variation d’herbe, champ d’herbe en relief.
 - [Herbe performance](mocup/herbe-perf.md) — champ dense, coût de frame.
 - [Atelier UI](mocup/atelier-ui.md) — panneau masquable de relecture.

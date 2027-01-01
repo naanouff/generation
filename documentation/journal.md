@@ -3744,6 +3744,13 @@ L’auteur demande de mettre à jour toutes les documentations. Les documents vi
 - **Nouveau au backlog.** Ajouter et déplacer des plans dans le studio : le manque relevé par l’[analyse](studio-analyse.md) est toujours là, et il bloque les scènes de découverte.
 - **Liens.** Tous les liens internes sont contrôlés.
 
+## 2027-01-01 — L’intro et les captures dans le README
+
+Demande : inclure la vidéo dans le README, et refaire les captures ingame, trop anciennes.
+
+- **La vidéo.** GitHub retire les lecteurs YouTube des README. Un extrait animé de 16 secondes, sans son, le remplace : il bouge tout seul, et un clic ouvre le film.
+- **Les captures.** Les quinze vues sont refaites en 1600 × 900, sous les mêmes noms, et une seizième montre l’interface. Le village est composé par un script, pas joué : [mocup/ingame/](mocup/ingame/README.md).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`. L’intro est montée en entier dans le studio, avec ses sons et son titre, et s’exporte en film 4K. Le jeu ne la joue pas encore.
