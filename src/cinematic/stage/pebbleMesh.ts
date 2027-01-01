@@ -1,6 +1,6 @@
 import { Mesh } from '@naanouff/w3dts-core';
 import { noise } from '../sets/kit';
-import { VERTEX_STRIDE, writeVertex, type Triple } from './islandMesh';
+import { VERTEX_STRIDE, writeVertex, type Triple } from './groundShape';
 
 const [TURNS, RINGS] = [14, 9];
 /** Un galet roulé par la rivière : plat, plus long que large, un peu bosselé. Il fait 1 de long, et son milieu est à l’origine. */

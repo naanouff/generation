@@ -4,8 +4,8 @@ import {
   PointLightComponent,
   PrimitiveFactory,
   SceneNode,
+  Mesh,
   TransformComponent,
-  type Mesh,
   type ShaderGraph,
 } from '@naanouff/w3dts-core';
 import type { ParticleGraph } from '@naanouff/w3dts-particles';
@@ -29,7 +29,9 @@ import { closeShare, linear, MODELS, SWAYING, type Crowded, type Placed, type Tu
 import { inSight, looksSmall, type Standing } from './crowdSight';
 import { farMesh } from './farMesh';
 import { createEarMesh } from './earMesh';
-import { islandGroundMesh, roadMesh, streamMesh, VERTEX_STRIDE } from './islandMesh';
+import { startGrounds, type Grounds } from './groundCrew';
+import { VERTEX_STRIDE, type GroundKind } from './groundShape';
+import { roadMesh, streamMesh } from './islandMesh';
 import { createPebbleMesh } from './pebbleMesh';
 import { createDaisyMesh, createDandelionMesh, createLawnMesh } from './plantMesh';
 import { lookGraph } from './lookGraph';
@@ -55,7 +57,6 @@ export type EmberSpot = {
 type Ember = { light: PointLightComponent; lamp: TransformComponent; heart: SceneNode; halo: SceneNode };
 
 const CLOSE_UP: ReadonlySet<string> = new Set(['lawn', 'pressed', 'daisies', 'pebbles']);
-const SURROUND_RESOLUTION = 151;
 const EMBER_LIGHT = 4;
 const EMBER_REACH = 5;
 /** L’herbe de la vallée se regarde de haut ; celle d’un décor, de près : ses brins sont plus écartés. */
@@ -127,11 +128,11 @@ export class SceneryStage {
   ) {}
 
   /** Tout se pose au chargement : changer de plan ne fige pas l’image. */
-  public async build(sets: readonly CinematicSet[] = Object.values(CINEMATIC_SETS)): Promise<void> {
+  public async build(sets: readonly CinematicSet[] = Object.values(CINEMATIC_SETS), grounds: Grounds = startGrounds(sets)): Promise<void> {
     this.quad = PrimitiveFactory.createQuad();
     this.context.resourceManager.uploadMesh(this.quad);
     const graph = await loadPbrGraph();
-    for (const set of sets) await this.dress(set, graph);
+    for (const set of sets) await this.dress(set, graph, grounds);
     this.footprints = new FootprintStage(this.context);
     const fish = new FishStage(this.context);
     await fish.build(sets);
@@ -231,27 +232,23 @@ export class SceneryStage {
     });
   }
 
-  private async dress(set: CinematicSet, graph: ShaderGraph): Promise<void> {
+  private async dress(set: CinematicSet, graph: ShaderGraph, grounds: Grounds): Promise<void> {
     const { roots, world, resourceManager } = this.context;
     const root = roots.of(set.name);
     const { name, island, surround, scenery } = set;
     const solid = (label: string, mesh: Mesh, material: Material): void => {
       spawnMesh(root, world, resourceManager, `set-${name}-${label}`, mesh, material, { x: 0, y: 0, z: 0 });
     };
-    if (island) solid('ground', islandGroundMesh(name, island), island.matter ? this.groundMaterial(graph) : matteMaterial(resourceManager, 'SetGround', [1, 1, 1]));
-    if (surround) {
-      const hole = VALLEY_WORLD_SIZE / 2 - 1;
-      const inValley = (x: number, z: number): boolean => Math.max(Math.abs(x), Math.abs(z)) < hole;
-      const mesh = islandGroundMesh(name, { ...surround, resolution: SURROUND_RESOLUTION }, inValley);
-      solid('surround', mesh, matteMaterial(resourceManager, 'SetGround', [1, 1, 1]));
-    }
+    const shaped = async (kind: GroundKind): Promise<Mesh> => {
+      const { vertices, indices } = await grounds(name, kind);
+      return new Mesh(vertices, indices, `${name}-${kind}`);
+    };
+    if (island) solid('ground', await shaped('ground'), island.matter ? this.groundMaterial(graph) : matteMaterial(resourceManager, 'SetGround', [1, 1, 1]));
+    if (surround) solid('surround', await shaped('surround'), matteMaterial(resourceManager, 'SetGround', [1, 1, 1]));
     scenery?.roads?.forEach((road, index) => solid(`road-${index}`, roadMesh(`${name}-${index}`, road), this.groundMaterial(graph)));
     scenery?.streams?.forEach((stream, index) => solid(`stream-${index}`, streamMesh(`${name}-${index}`, stream), this.lookedMaterial('SetStream', torrentGraph(graph), { roughness: 0.35 })));
     if (scenery?.clearWater) {
-      const { level, depth, ...water } = scenery.clearWater;
-      // `linear` attend une teinte d’écran : la profondeur est une donnée.
-      const surface = islandGroundMesh(`${name}-water`, { ...water, height: () => level, paint: (x, z) => [depth(x, z) ** (1 / 2.2), 0, 0] }, (x, z) => depth(x, z) <= 0);
-      solid('water', surface, this.lookedMaterial('SetRiver', riverGraph(graph), { roughness: 0.12, tag: 'transparent' }));
+      solid('water', await shaped('water'), this.lookedMaterial('SetRiver', riverGraph(graph), { roughness: 0.12, tag: 'transparent' }));
     }
     if (scenery?.tufts) {
       const tuft = createGrassTuftMesh();

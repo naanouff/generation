@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { parseSequence } from '../../src/cinematic/sequence';
 import { CINEMATIC_SETS, cinematicSet } from '../../src/cinematic/sets';
 import { torrentAxis, torrentLevel, trailAxis } from '../../src/cinematic/sets/torrentSlope';
-import { islandGroundMesh, streamMesh, VERTEX_STRIDE } from '../../src/cinematic/stage/islandMesh';
+import { groundShape, VERTEX_STRIDE } from '../../src/cinematic/stage/groundShape';
+import { streamMesh } from '../../src/cinematic/stage/islandMesh';
 import { tiltedBounds } from '../../src/cinematic/stage/propStage';
 
 const FLAT = { size: 4, resolution: 5, height: () => 1, paint: () => [1, 0.5, 0] as const };
@@ -49,8 +50,8 @@ describe('scenery', () => {
   });
 
   it('leaves a hole in a ground where the valley already is', () => {
-    const whole = islandGroundMesh('test', FLAT);
-    const holed = islandGroundMesh('test', FLAT, (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 1);
+    const whole = groundShape(FLAT);
+    const holed = groundShape(FLAT, (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 1);
     expect(whole.indices.length).toBe(16 * 6);
     expect(holed.indices.length).toBe(12 * 6);
   });

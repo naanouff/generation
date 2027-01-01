@@ -1,6 +1,7 @@
 import FastNoiseLite from 'fastnoise-lite';
 import { VALLEY } from '../../game/model/valley';
 import { RIVER, RIVER_FORD } from '../layout';
+import { remembered } from './remembered';
 import { RIVER_COURSE, RIVER_COURSE_METERS } from './riverCourse';
 
 const { seeds, maxHeight, bankRise, plateau, rims } = VALLEY.relief;
@@ -14,7 +15,7 @@ export type RiverHit = {
   z: number;
 };
 
-export function sampleRiverHit(x: number, z: number): RiverHit {
+export const sampleRiverHit = remembered((x: number, z: number): Readonly<RiverHit> => {
   let nearest = Number.POSITIVE_INFINITY;
   let at = 0;
   let share = 0;
@@ -41,7 +42,7 @@ export function sampleRiverHit(x: number, z: number): RiverHit {
     x: a.x + (b.x - a.x) * share,
     z: a.z + (b.z - a.z) * share,
   };
-}
+});
 
 /** 1 au milieu du gué, 0 dès que le lit retrouve sa profondeur. */
 export function fordShare(hit: RiverHit): number {

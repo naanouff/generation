@@ -3,7 +3,7 @@ import { resetGroundWear, stampGroundWearSegment } from '../src/mocup/blockout/g
 import {
   sampleValleyGroundLook,
   sampleValleyGroundWetLook,
-  valleyGroundBlocksGrass,
+  grassyGroundLook,
   valleyGroundHoldsPuddle,
 } from '../src/mocup/blockout/valleyGroundLook';
 import { sampleRiverWaterHeight, sampleValleyElevation } from '../src/mocup/blockout/valleyElevation';
@@ -27,7 +27,7 @@ describe('valley ground live look', () => {
     for (const [x, z] of [[0, 0], [-4.2, -2.4], [4.6, -1.8], [1.4, 4.4], [2.8, 2.4]] as const) {
       const ground = sampleValleyGroundLook(x, z);
       expect(distance(ground, PALETTE.grass)).toBeLessThan(distance(ground, PALETTE.earth));
-      expect(valleyGroundBlocksGrass(x, z)).toBe(false);
+      expect(grassyGroundLook(x, z)).not.toBeNull();
     }
   });
 
@@ -73,7 +73,7 @@ describe('valley ground live look', () => {
     expect(path[0]).toBeGreaterThan(path[1]);
     expect(path[0]).toBeLessThan(PALETTE.earth[0]);
     expect(meadow[1]).toBeGreaterThan(meadow[0]);
-    expect(valleyGroundBlocksGrass(12, 8)).toBe(true);
+    expect(grassyGroundLook(12, 8)).toBeNull();
     expect(valleyGroundHoldsPuddle(12, 8)).toBe(true);
   });
 });

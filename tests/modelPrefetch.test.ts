@@ -1,9 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   campModelUrls,
   fetchModelBuffer,
   prefetchCampModels,
   resetModelCache,
+  unpacked,
 } from '../src/mocup/blockout/modelPrefetch';
 
 describe('camp model prefetch', () => {
@@ -64,6 +67,13 @@ describe('camp model prefetch', () => {
     expect(shares).toHaveLength(campModelUrls().length);
     expect(shares).toEqual([...shares].sort((a, b) => a - b));
     expect(shares.at(-1)).toBe(1);
+  });
+
+  it('unfolds a compressed model, and leaves a plain one alone', async () => {
+    const plain = new Uint8Array(readFileSync('public/models/r8-r2-cailloux.glb'));
+    const packed = new Uint8Array(gzipSync(plain));
+    expect(new Uint8Array(await unpacked(packed.buffer))).toEqual(plain);
+    expect(await unpacked(plain.buffer)).toBe(plain.buffer);
   });
 
   it('reuses a prefetched buffer instead of fetching the same URL again', async () => {

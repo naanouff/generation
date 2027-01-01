@@ -17,7 +17,7 @@ import { colourFront, lookOf, NEUTRAL_LOOK } from '../look';
 import { movedBy, type PropPatch } from '../compose';
 import { boxEdges, hitBox, pickBox } from '../pickBox';
 import { ACTOR_IDS, type ActorId, type Sequence, type SetProp, type Shot, type Vec3 } from '../sequence';
-import { cinematicSet, setFootingAt, setGroundAt, setProps, type CinematicSet } from '../sets';
+import { CINEMATIC_SETS, cinematicSet, setFootingAt, setGroundAt, setProps, type CinematicSet } from '../sets';
 import { CAST } from '../../avatar/avatar';
 import { faceWeights, GAZE_AHEAD } from '../../avatar/face';
 import { installHairTails } from '../../mocup/blockout/hairTail';
@@ -32,6 +32,7 @@ import { LAYS, layShift } from './layPlay';
 import { MoveGizmo, type GizmoListener } from './moveGizmo';
 import { twinkle } from '../fireTrack';
 import { stepsBehind } from '../footprints';
+import { startGrounds } from './groundCrew';
 import { addPicturePasses, applyAir, applyEmbers, applyPicture, type AirPlaces, type Picture } from './picture';
 import { PropStage } from './propStage';
 import { SetRoots, VALLEY_ROOT } from './setRoots';
@@ -76,6 +77,8 @@ function reachOf(set: CinematicSet): number {
 /** La vallée sans partie, les autres décors et deux acteurs : la scène que filme une séquence. */
 export class CinematicProject extends ValleyProject {
   private stageEngine: Engine | null = null;
+  /** Lancés avant le moteur : ils se calculent pendant que le reste se charge. */
+  private readonly grounds = startGrounds(Object.values(CINEMATIC_SETS));
   private roots!: SetRoots;
   private props: PropStage | null = null;
   private scenery: SceneryStage | null = null;
@@ -112,7 +115,7 @@ export class CinematicProject extends ValleyProject {
     };
     const ground = (setName: string, x: number, z: number): number => this.groundOf(setName)(x, z);
     const scenery = new SceneryStage(context, ground);
-    await scenery.build();
+    await scenery.build(Object.values(CINEMATIC_SETS), this.grounds);
     await prepareParticleEmitters(params);
     this.scenery = scenery;
     this.props = new PropStage(context, ground);

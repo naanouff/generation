@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { simplify } from '../../src/cinematic/stage/farMesh';
-import { VERTEX_STRIDE } from '../../src/cinematic/stage/islandMesh';
+import { VERTEX_STRIDE } from '../../src/cinematic/stage/groundShape';
 
 /** Une grille plate de `side` mailles, avec une bosse d’un mètre en son milieu. */
 function bumpedGrid(side: number): { vertices: Float32Array; indices: number[] } {

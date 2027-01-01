@@ -119,5 +119,12 @@ async function loadModelBuffer(url: string): Promise<ArrayBuffer> {
   if (!response.ok) {
     throw new Error(`Le modèle ${url} est introuvable.`);
   }
-  return response.arrayBuffer();
+  return unpacked(await response.arrayBuffer());
+}
+
+/** Le jeu publié sert ses modèles compressés ; le serveur de dev, tels quels. */
+export async function unpacked(buffer: ArrayBuffer): Promise<ArrayBuffer> {
+  const [first, second] = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));
+  if (first !== 0x1f || second !== 0x8b) return buffer;
+  return new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }

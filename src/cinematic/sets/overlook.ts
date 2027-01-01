@@ -1,3 +1,4 @@
+import { remembered } from '../../mocup/blockout/remembered';
 import { across, blend, cliffs, curve, dressed, growTufts, mix, noise, rooted, roughNoise, scatter, seeded, smoothstep, type CinematicSet, type Crowded, type Matter, type Placed, type Rgb, type Road, type Stream, type Tuft } from './kit';
 
 const MEADOW: Rgb = [0.6, 0.66, 0.4];
@@ -45,7 +46,7 @@ const ROAD = { rut: 0.62, ditch: 1.45, edge: 3.2 };
 /** Le sol passe sous le ruban du chemin, pour ne pas le percer. */
 const ROAD_BED = 0.4;
 /** À quelle distance du milieu du chemin, en mètres. Au-delà de vingt mètres, la valeur exacte ne sert à personne. */
-export function fromTrail(x: number, z: number): number {
+export const fromTrail = remembered((x: number, z: number): number => {
   if (x > 30 || x < -185 || z > 17 || z < -210) return 20;
   let best = 20;
   for (let index = 1; index < TRAIL.length; index += 1) {
@@ -55,7 +56,7 @@ export function fromTrail(x: number, z: number): number {
     best = Math.min(best, Math.hypot(x - a.x - share * dx, z - a.z - share * dz));
   }
   return best;
-}
+});
 
 /** Le plateau rocheux d’où tombe la source : positif dessus, en mètres depuis son bord. */
 function plateau(x: number, z: number): number {

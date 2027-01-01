@@ -1,3 +1,4 @@
+import { remembered } from '../../mocup/blockout/remembered';
 import { across, blend, cliffs, curve, dressed, growTufts, mix, noise, offRock, rooted, roughNoise, scatter, seeded, smoothstep, type CinematicSet, type Matter, type Placed, type Rgb, type Stream } from './kit';
 
 const GRASS: Rgb = [0.36, 0.42, 0.22];
@@ -105,7 +106,7 @@ const BROOK: Stream = (() => {
 })();
 
 /** Le point du ruisseau le plus proche. */
-function atBrook(x: number, z: number): { away: number; y: number; half: number } {
+const atBrook = remembered((x: number, z: number): { away: number; y: number; half: number } => {
   let best = { away: Number.POSITIVE_INFINITY, y: 0, half: 1 };
   if (x < -5 || x > 16 || z < 1) return best;
   for (const point of BROOK) {
@@ -113,7 +114,7 @@ function atBrook(x: number, z: number): { away: number; y: number; half: number 
     if (away < best.away) best = { away, y: point.y, half: point.halfWidth };
   }
   return best;
-}
+});
 
 /** Trois pierres plates pour passer le ruisseau, et une quatrième sur la rive : le dessus de chacune est à `STONE_TOP`. */
 export const STONES: readonly { x: number; z: number }[] = [1.15, 0.2, -0.75].map((x) => ({ x, z: trailAxis(x) }));
@@ -134,7 +135,7 @@ const DRIFTS = [
 ] as const;
 
 /** L’épaisseur de neige, de 0 à 1 : un bord net et rond, un dessus plat. */
-function drift(x: number, z: number): number {
+const drift = remembered((x: number, z: number): number => {
   const lobes = 0.55 * (roughNoise(x * 0.55 + 2, z * 0.55) - 0.5);
   const near = Math.max(...DRIFTS.map(([atX, atZ, wide, deep]) => 1 - Math.hypot((x - atX) / wide, (z - atZ) / deep)));
   const far = 3.4 * (roughNoise(x * 0.075 + 4, z * 0.075) - 0.5) * smoothstep(13, 24, Math.hypot(x - 4, z - 4));
@@ -144,7 +145,7 @@ function drift(x: number, z: number): number {
     (() => { const { away, half } = atBrook(x, z); return 1 - smoothstep(half + 0.1, half + 0.8, away); })()
   );
   return Math.max(near, far) + lobes - 2 * thawed;
-}
+});
 const snowAt = (x: number, z: number): number => smoothstep(0, 0.09, drift(x, z));
 const snowDepth = (x: number, z: number): number => 0.5 * Math.sqrt(smoothstep(0, 0.3, drift(x, z)));
 

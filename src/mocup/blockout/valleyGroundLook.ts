@@ -8,7 +8,10 @@ const FAINTEST_PATH = 0.16;
 const LIGHT_GRASS: Rgb = [0.40, 0.50, 0.16];
 
 export function sampleValleyGroundLook(x: number, z: number): Rgb {
-  const masks = valleyGroundMasks(x, z);
+  return groundLook(x, z, valleyGroundMasks(x, z));
+}
+
+function groundLook(x: number, z: number, masks: ValleyGroundMasks): Rgb {
   const macro = valleyFbm(x * 0.055, z * 0.055);
   let color: Rgb = [...PALETTE.grass];
   color = mix(color, PALETTE.grassDark, masks.darkTache);
@@ -52,13 +55,11 @@ function valleyWetEarth(x: number, y: number, z: number): number {
   return near * below;
 }
 
-export function valleyGroundBlocksGrass(x: number, z: number): boolean {
+/** La couleur du sol là où l’herbe peut pousser, ailleurs rien. Le calcul est long : il ne se fait qu’une fois par brin. */
+export function grassyGroundLook(x: number, z: number): Rgb | null {
   const masks = valleyGroundMasks(x, z);
-  return (
-    masks.path > 0.12 ||
-    masks.bank > 0.22 ||
-    groundWearBlocksGrass(x, z)
-  );
+  if (masks.path > 0.12 || masks.bank > 0.22 || groundWearBlocksGrass(x, z)) return null;
+  return groundLook(x, z, masks);
 }
 
 export function valleyGroundHoldsPuddle(x: number, z: number): boolean {

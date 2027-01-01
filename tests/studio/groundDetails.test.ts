@@ -7,7 +7,7 @@ import { parseSequence } from '../../src/cinematic/sequence';
 import { insideCliff, MODELS, type Placed } from '../../src/cinematic/sets/kit';
 import { MOUNTAIN_CAMP } from '../../src/cinematic/sets/mountainCamp';
 import { FALLS, LANDING, lowestSeat, STONES, TORRENT_SLOPE, torrentLevel, trailAxis } from '../../src/cinematic/sets/torrentSlope';
-import { gridLine, VERTEX_STRIDE } from '../../src/cinematic/stage/islandMesh';
+import { gridLine, VERTEX_STRIDE } from '../../src/cinematic/stage/groundShape';
 import { printMesh } from '../../src/cinematic/stage/printMesh';
 
 const flat = (): number => 0;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CINEMATIC_SETS } from '../../src/cinematic/sets';
 import { offTrail } from '../../src/cinematic/sets/path';
 import { PROP_GROUND_SINK } from '../../src/mocup/blockout/propModels';
-import { gridLine } from '../../src/cinematic/stage/islandMesh';
+import { gridLine } from '../../src/cinematic/stage/groundShape';
 
 const clarity = ([r, g, b]: readonly [number, number, number]): number => 0.3 * r + 0.59 * g + 0.11 * b;
 

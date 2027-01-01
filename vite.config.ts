@@ -16,6 +16,7 @@ import {
   type SequenceFiles,
   type StoreResponse,
 } from './src/studio/sequenceStore';
+import { packedModels } from './src/modelPacking';
 import { formatBuild } from './src/version';
 
 const SEQUENCES_DIR = fileURLToPath(new URL('./cinematics/', import.meta.url));
@@ -100,7 +101,7 @@ function currentBuild(): string {
 }
 
 export default defineConfig({
-  plugins: [tailwindcss(), studioSequences(), avatarCast(), avatarVoice()],
+  plugins: [tailwindcss(), studioSequences(), avatarCast(), avatarVoice(), packedModels()],
   build: {
     // Le studio (`studio.html`) reste un outil local : seule la page du jeu est publiée.
     rollupOptions: { input: { main: fileURLToPath(new URL('./index.html', import.meta.url)) } },

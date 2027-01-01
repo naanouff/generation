@@ -1,6 +1,6 @@
 import { Mesh } from '@naanouff/w3dts-core';
 import { weld } from '../../mocup/blockout/closedMesh';
-import { VERTEX_STRIDE } from './islandMesh';
+import { VERTEX_STRIDE } from './groundShape';
 
 /** Ce que coûte d’effacer un point : la somme des carrés des distances aux plans de ses faces. Dix nombres, une matrice symétrique. */
 type Quadric = Float64Array;

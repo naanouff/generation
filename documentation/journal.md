@@ -3538,6 +3538,16 @@ L’auteur garde les têtes de l’essai pour de bon.
 - **Anciens corps adultes.** Plus personne ne les montre. Les fichiers restent : celui de l’homme donne l’attente qui respire, celui de la femme sert aux scripts et aux tests.
 - **Ensuite, à la demande de l’auteur.** Le studio propose une liste « Coupe » et, pour les hommes, une liste « Barbe ». Le choix s’enregistre dans la fiche du personnage. Les pièces à venir s’y ajouteront.
 
+## 2027-01-01 — Des chargements plus courts
+
+L’auteur demande si les temps de chargement peuvent baisser. Mesures sur sa machine : environ 30 s pour le studio, 7 à 8 s pour le jeu publié, 14,6 s avec une connexion à 40 Mbit/s. L’image ne doit pas changer.
+
+- **Sols des décors.** Ils se calculaient un par un, sur un seul cœur, pendant 17 s. Ils se calculent maintenant par bandes, sur six cœurs au plus, pendant que le moteur et les modèles se chargent (`groundCrew`, `groundWorker`). Les calculs répétés au même point ne se font plus qu’une fois (`remembered`).
+- **Herbe de la vallée.** La couleur du sol se calculait quatre fois par brin. Une seule suffit : le semis prend 0,8 s au lieu de 2,8 s au banc d’essai. Un autre cœur n’est pas utile.
+- **Modèles.** Le jeu publié les sert compressés, sans perte : 20 Mo à télécharger au lieu de 33. Le jeu les déplie à l’arrivée, quel que soit l’hébergeur (`packedModels`). Le serveur de dev les sert tels quels.
+- **Résultat.** Le studio s’ouvre en 11 à 13 s. Le jeu publié s’ouvre en 4 à 6 s, et en 11,6 s à 40 Mbit/s.
+- **Contrôle.** L’empreinte de chaque sol et de l’herbe est la même avant et après, au bit près.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

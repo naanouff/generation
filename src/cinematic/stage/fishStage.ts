@@ -7,7 +7,7 @@ import { loadSkinnedModel, spawnSkinnedModel, type SkinnedBody } from '../../moc
 import { applyPose, spawnMesh } from '../../mocup/blockout/spawn';
 import { dropsAt, fishAt, splashesAt, type Fish } from '../fish';
 import type { CinematicSet } from '../sets';
-import { VERTEX_STRIDE, writeVertex } from './islandMesh';
+import { VERTEX_STRIDE, writeVertex } from './groundShape';
 import type { StageContext } from './propStage';
 
 const TROUT = '/models/animal-truite.glb';

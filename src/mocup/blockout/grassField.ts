@@ -12,8 +12,7 @@ import { type Rgb } from '../palette';
 import { VALLEY_ORIGIN, VALLEY_WORLD_SIZE } from './valleyGraph';
 import { createGrassTuftMesh } from './grassMesh';
 import { groundWearBlocksGrass } from './groundWear';
-import { grassReliefHeight } from './grassRelief';
-import { sampleValleyGroundLook } from './valleyGroundLook';
+import { grassAt } from './grassRelief';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 export const GRASS_SPACING = 0.26;
@@ -76,15 +75,14 @@ export function collectGrassInstances(field: ValleyHeightfield): GrassInstance[]
       const jitterZ = (hash(x + 17.1, z - 9.3) - 0.5) * GRASS_SPACING * 0.85;
       const px = x + jitterX;
       const pz = z + jitterZ;
-      const height = grassReliefHeight(px, pz);
-      if (height <= 0) continue;
+      const blade = grassAt(px, pz);
+      if (!blade) continue;
       instances.push({
         x: px,
         y: sampleValleyHeight(field, px, pz),
         z: pz,
         yaw: hash(px, pz) * Math.PI,
-        height,
-        color: sampleValleyGroundLook(px, pz),
+        ...blade,
       });
     }
   }
@@ -277,11 +275,14 @@ export function spawnGrassField(
       applyCull();
     },
     setVisible(nextVisible: boolean) {
+      if (nextVisible === visible) return;
       visible = nextVisible;
       for (const batch of batches) writeBatch(batch);
     },
     setDensity(nextDensity: number) {
-      density = clampGrassDensity(nextDensity);
+      const next = clampGrassDensity(nextDensity);
+      if (next === density) return;
+      density = next;
       for (const batch of batches) writeBatch(batch);
     },
     setDrawDistance(nextDistance: number) {

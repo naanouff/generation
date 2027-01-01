@@ -1,7 +1,7 @@
 import { Mesh } from '@naanouff/w3dts-core';
 import { writeVertex } from '../../mocup/blockout/grassMesh';
 import { seeded, type Rgb } from '../sets/kit';
-import { VERTEX_STRIDE } from './islandMesh';
+import { VERTEX_STRIDE } from './groundShape';
 
 export type Point = readonly [number, number, number];
 /** Une surface pleine : ses points dans l’ordre du contour. */
