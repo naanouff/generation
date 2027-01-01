@@ -3,6 +3,9 @@ import { blend, dressed, MODELS, roughNoise, scatter, type CinematicSet, type Pl
 const EARTH: Rgb = [0.5, 0.39, 0.28];
 const WORN: Rgb = [0.36, 0.26, 0.18];
 
+/** La terre battue d’une hutte. */
+export const hutFloor = (x: number, z: number): Rgb => blend(EARTH, WORN, roughNoise(x * 1.7, z * 1.7));
+
 /** Des peaux couvrent presque tout le sol : la terre battue ne reste nue qu’autour du foyer, où elles brûleraient. La dernière recouvre les autres. */
 export const HIDES: readonly Placed[] = [
   { model: 'aurochsHide', x: -1.7, z: -1.35, yaw: 1.75, height: 0.14 },
@@ -23,7 +26,7 @@ export const HUT_INTERIOR: CinematicSet = {
     size: 9,
     resolution: 226,
     height: (x, z) => 0.07 * (roughNoise(x * 1.2, z * 1.2) - 0.5),
-    paint: (x, z) => blend(EARTH, WORN, roughNoise(x * 1.7, z * 1.7)),
+    paint: hutFloor,
     matter: () => ({ snow: 0, stone: 0.75, haze: 0 }),
     props: dressed([
       { model: 'hearth', x: 0, z: 0, yaw: 0, height: 0.24 },

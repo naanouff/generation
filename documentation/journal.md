@@ -3631,6 +3631,15 @@ Dernière étape de la passe de qualité : les plans 6 et 9.
 - **4K.** Le plan 8 était à la limite des 60 images par seconde. Le reflet dans l’eau se calcule en 32 pas au lieu de 56 : 0,7 ms de gagnées, sans différence visible.
 - **Passe terminée.** Photographie, cadrage, jeu et finitions sont faits.
 
+## 2027-01-01 — La vie dans les plans 3, 4, 7 et 8
+
+- **Plan 3.** La hutte d’Awa a un vrai sol : terre battue, gravier, peaux, un tas de peaux au fond, et un foyer qui meurt. La neige s’arrête au seuil. Le décor dit où est cette pièce (`room`) : ce qu’elle contient ne prend pas la neige, et les pas n’y marquent pas.
+- **Plan 4.** Les gouttes éclatent sur le sol, l’eau et les pierres, avec l’effet de la vallée (`rained`). Elles suivent la météo du plan.
+- **Plan 7.** Six aurochs, quatre chevaux sauvages, deux biches et un faon dans la plaine.
+- **Plan 8.** Deux canards sur l’eau, au fond, et un lièvre à gauche, qui fait un bond.
+- **Les bêtes.** Une liste par décor (`beasts`), lue dans le temps du plan : en pause ou en reculant, l’image reste la même.
+- **4K.** Toute l’intro reste au-dessus de 60 images par seconde, carte libre : 63 au plus bas, au plan 8.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

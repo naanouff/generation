@@ -1,3 +1,4 @@
+import { hutFloor } from './hutInterior';
 import { blend, cliffs, dressed, growTufts, mix, noise, offRock, rooted, roughNoise, scatter, smoothstep, type CinematicSet, type Placed, type Rgb } from './kit';
 
 const SNOW: Rgb = [0.93, 0.94, 0.96];
@@ -60,14 +61,14 @@ function campSnow(x: number, z: number): number {
   // Le vent entasse la neige contre les huttes.
   for (const hut of HUTS) {
     const around = Math.hypot(x - hut.x, z - hut.z) - hut.height * 0.62;
-    const door = smoothstep(0.7, 1.5, Math.hypot(x - 4.4, z - 7.4));
+    const door = smoothstep(0.9, 1.9, Math.hypot(x - THRESHOLD.x, z - THRESHOLD.z));
     ground += 0.28 * Math.exp(-((around / 0.55) ** 2)) * door * (0.5 + noise(x * 1.3, z * 1.3));
   }
-  return ground * near;
+  return mix(-0.13, ground, smoothstep(0.7, 1.9, Math.hypot(x - THRESHOLD.x, z - THRESHOLD.z))) * near;
 }
 
 /** Une vallée étroite de haute montagne : deux flancs raides, un fond qui monte, des cimes au bout. */
-function height(x: number, z: number): number {
+function snowfield(x: number, z: number): number {
   const side = flank(x, z);
   const slopes = 46 * (1 - Math.exp(-side / 52)) + 5 * (roughNoise(x * 0.07, z * 0.07) - 0.4) * smoothstep(0, 22, side);
   const bottom = 0.06 * Math.max(0, -z - 14) + 0.5 * (roughNoise(x * 0.12, z * 0.12) - 0.5);
@@ -77,13 +78,40 @@ function height(x: number, z: number): number {
   return mix(ground, LEDGE_TOP + 0.6 * (roughNoise(x * 0.25, z * 0.25) - 0.5), onLedge(x, z));
 }
 
-/** Le sol n’est que neige : sa grille est trop large pour un bord de roche net. La roche vient des modèles. */
+function height(x: number, z: number): number {
+  const inside = indoorsShare(x, z);
+  const open = snowfield(x, z);
+  return inside > 0 ? mix(open, HUT_FLOOR + 0.04 * (roughNoise(x * 1.2, z * 1.2) - 0.5), inside) : open;
+}
+
+/** Le sol n’est que neige, sauf sous le toit d’Awa : sa grille est trop large pour un bord de roche net. La roche vient des modèles. */
 function paint(x: number, z: number): Rgb {
-  return blend(blend(SNOW, SNOW_HOLLOW, roughNoise(x * 0.07 + 9, z * 0.07) * 0.6), HAZE, smoothstep(55, 150, Math.hypot(x, z)) * 0.8);
+  const snow = blend(blend(SNOW, SNOW_HOLLOW, roughNoise(x * 0.07 + 9, z * 0.07) * 0.6), HAZE, smoothstep(55, 150, Math.hypot(x, z)) * 0.8);
+  return blend(snow, hutFloor(x, z), indoorsShare(x, z));
 }
 
 /** Trois huttes ont cédé sous l’hiver. Celle d’Awa, la plus grande, tient encore et fume. */
 const AWA_HUT = { x: 5.2, z: 5.6 };
+/** La pièce : la neige s’arrête sur son seuil, et le vent en pousse un peu dedans. */
+const ROOM = { ...AWA_HUT, radius: 3 };
+function indoorsShare(x: number, z: number): number {
+  const away = Math.hypot(x - ROOM.x, z - ROOM.z);
+  return away > 4 ? 0 : 1 - smoothstep(ROOM.radius - 0.15, ROOM.radius + 0.15, away + 0.5 * (roughNoise(x * 1.6, z * 1.6) - 0.5));
+}
+/** Son foyer, d’où Awa a pris la dernière braise. */
+const AWA_HEARTH = { x: 4.55, z: 5 };
+/** Le seuil : on n’y laisse pas la neige s’entasser. */
+const THRESHOLD = { x: 3.5, z: 7.4 };
+const AT_HOME: readonly Placed[] = [
+  { model: 'hearth', ...AWA_HEARTH, yaw: 0.4, height: 0.24 },
+  { model: 'deerHide', x: 3.45, z: 5.75, yaw: 0.9, height: 0.09 },
+  { model: 'aurochsHide', x: 5.75, z: 4.6, yaw: 2.4, height: 0.11 },
+  { model: 'aurochsHide', x: 4.3, z: 3.85, yaw: 1.5, height: 0.13 },
+  // Ce qu’ils laissent : des peaux en tas et une jarre, contre le fond.
+  { model: 'hides', x: 4.1, z: 3.5, yaw: 0.3, height: 0.5 },
+  { model: 'hides', x: 5.35, z: 3.45, yaw: 1.9, height: 0.42 },
+  { model: 'waterJar', x: 4.85, z: 3.4, yaw: 0.4, height: 0.5 },
+];
 const HUTS: readonly Placed[] = [
   { model: 'hut2', ...AWA_HUT, yaw: -0.75, height: 4 },
   { model: 'hut1', x: -9.5, z: -2.5, yaw: 1.1, height: 2.6 },
@@ -137,6 +165,9 @@ const FOREGROUND: readonly Placed[] = [
   { model: 'hearth', x: -1.4, z: -1.8, yaw: 0.3, height: 0.35 },
 ];
 
+/** La hauteur que la neige avait là : la hutte ne bouge pas. */
+const HUT_FLOOR = snowfield(AWA_HUT.x, AWA_HUT.z);
+
 export const MOUNTAIN_CAMP: CinematicSet = {
   name: 'mountain-camp',
   label: 'Le camp de la montagne',
@@ -147,9 +178,10 @@ export const MOUNTAIN_CAMP: CinematicSet = {
     focus: { x: 1.5, z: 9, fine: 0.075 },
     height,
     paint,
-    matter: () => ({ snow: 1, stone: 0, haze: 0 }),
+    matter: (x, z) => ({ snow: 1 - indoorsShare(x, z), stone: 0.75 * indoorsShare(x, z), haze: 0 }),
     props: dressed([
       ...HUTS,
+      ...AT_HOME,
       ...FOREGROUND,
       ...scatter(11, 46, 'fir', { x: [-46, 46], z: [-70, 0] }, [5, 10], (x, z) => flank(x, z) > 1.5 && flank(x, z) < 26 && offRock(x, z, WALLS)),
       ...scatter(12, 14, 'boulder', { x: [-26, 26], z: [-50, 26] }, [0.7, 2], (x, z) => Math.hypot(x, z) > 13 && z < 12),
@@ -164,6 +196,7 @@ export const MOUNTAIN_CAMP: CinematicSet = {
       ...LEDGE_ROCKS,
     ]),
   },
+  room: ROOM,
   scenery: {
     // L’herbe morte dépasse où la neige est mince.
     tufts: growTufts(14, 1500, { x: [-12, 12], z: [-8, 14] }, [0.07, 0.17], [[0.5, 0.42, 0.28], [0.68, 0.6, 0.44]], (x, z) => {
@@ -172,8 +205,11 @@ export const MOUNTAIN_CAMP: CinematicSet = {
       return smoothstep(0.55, 0.68, roughNoise(x * 0.7 + 5, z * 0.7));
     }),
     smokes: [{ ...AWA_HUT, lift: 4, blown: true }],
-    // Le dernier feu du camp. Au plan 3, Awa l’a emporté : la porte est noire.
-    doorways: [{ x: 3.95, z: 6.95, lift: 0.9, width: 1.5, shot: 'intro-01' }],
+    // Le dernier feu du camp. Au plan 3, Awa en emporte la braise : il ne reste qu’une lueur, au ras du foyer.
+    doorways: [{ x: 3.95, z: 6.95, lift: 0.9, width: 1.5, shot: 'intro-01' }, { ...AWA_HEARTH, lift: 0.14, width: 0.28, shot: 'intro-03' }],
+    fires: [{ ...AWA_HEARTH, size: 0.18 }],
+    // Du gravier sur la terre battue, hors du foyer.
+    pebbles: growTufts(15, 420, { x: [ROOM.x - 2.8, ROOM.x + 2.8], z: [ROOM.z - 2.8, ROOM.z + 2.8] }, [0.02, 0.06], [[0.34, 0.31, 0.28], [0.62, 0.58, 0.52]], (x, z) => (indoorsShare(x, z) > 0.95 && Math.hypot(x - AWA_HEARTH.x, z - AWA_HEARTH.z) > 0.4 ? 1 : 0)),
     prints: true,
     forest: scatter(13, 150, 'fir', { x: [-85, 85], z: [-125, -20] }, [6, 11], (x, z) => flank(x, z) > (z < -55 ? 3 : 12) && roughNoise(x * 0.05, z * 0.05) > 0.45 && offRock(x, z, WALLS)),
   },

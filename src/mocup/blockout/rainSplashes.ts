@@ -88,7 +88,7 @@ export function spawnRainSplashes(
       const next = signature();
       if (next === placed) return;
       placed = next;
-      const packed = packMeadowScatterInstances(collectRainSplashes(field, surfaces(), ground));
+      const packed = packMeadowScatterInstances(collectRainSplashes(surfaces(), ground));
       count = packed.length / MEADOW_SCATTER_STRIDE;
       instanced.instanceCount = count;
       device.queue.writeBuffer(buffer, 0, packed.buffer as ArrayBuffer, packed.byteOffset, packed.byteLength);
@@ -98,9 +98,8 @@ export function spawnRainSplashes(
 
 /** Où tombent les gouttes : le dessus des objets d’abord, puis le sol et l’eau qu’aucun toit n’abrite. */
 export function collectRainSplashes(
-  field: ValleyHeightfield,
   surfaces: readonly RainSurface[],
-  ground: readonly PackedInstancePose[] = groundSplashes(field)
+  ground: readonly PackedInstancePose[]
 ): PackedInstancePose[] {
   const splashes: PackedInstancePose[] = [];
   const dry = new Uint8Array(ground.length);
@@ -220,7 +219,7 @@ function toWorld([x, y, z]: Point, pose: SurfacePose): [number, number, number] 
   return [pose.x + x * cos + z * sin, pose.y + y * pose.scale, pose.z - x * sin + z * cos];
 }
 
-function splashAt(x: number, y: number, z: number): PackedInstancePose {
+export function splashAt(x: number, y: number, z: number): PackedInstancePose {
   const scale = 0.16 + 0.1 * hash(x, z);
   return { x, y: y + scale * 0.42, z, yaw: 0, scale, color: [hash(z, x), hash(x + 1.7, z), 1] };
 }
@@ -231,12 +230,12 @@ function wetHeight(field: ValleyHeightfield, x: number, z: number): number {
   return Math.max(ground, sampleRiverWaterHeight(x, z) + WATER_SURFACE_LIFT);
 }
 
-function splashMaterial(resourceManager: ResourceManager): Material {
+export function splashMaterial(resourceManager: ResourceManager, amount = 0): Material {
   const options = createCampFireParticleMaterialOptions(particleLookGraph('weather_splash_look', 0));
   const material = new Material({
     ...options,
     name: 'RainSplash',
-    properties: { ...options.properties, amount: 0 },
+    properties: { ...options.properties, amount },
   });
   resourceManager.uploadMaterial(material);
   return material;

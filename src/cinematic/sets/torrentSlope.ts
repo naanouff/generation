@@ -1,3 +1,4 @@
+import type { Vec3 } from '../sequence';
 import { remembered } from '../../mocup/blockout/remembered';
 import { across, blend, cliffs, curve, dressed, growTufts, mix, noise, offRock, rooted, roughNoise, scatter, seeded, smoothstep, type CinematicSet, type Matter, type Placed, type Rgb, type Stream } from './kit';
 
@@ -284,6 +285,19 @@ const FORD: readonly Placed[] = [...STONES, LANDING].map(({ x, z }, index) => {
   return { model: ashore ? 'bankRock' : 'boulder', x, z, yaw: [0.3, 2.2, 4.4, 1.2][index]!, height: tall, lift: STONE_TOP + 0.03 - tall - height(x, z) };
 });
 
+/** Où l’on voit tomber la pluie : serrée autour du gué et du sentier, plus rare au loin. */
+const AROUND = { x: 1, z: 7.5 };
+const DROPS: readonly Vec3[] = (() => {
+  const random = seeded(33);
+  return Array.from({ length: 3600 }, (): Vec3 => {
+    const [away, turn] = [17 * random() ** 0.8, random() * 2 * Math.PI];
+    const [x, z] = [AROUND.x + away * Math.cos(turn), AROUND.z + away * Math.sin(turn)];
+    const { away: aside, y, half } = atBrook(x, z);
+    const torrent = Math.abs(across(torrentAxis, x, z)) < halfWidth(x) ? torrentLevel(x) : -Infinity;
+    return [x, Math.max(height(x, z), torrent, aside < half ? y : -Infinity), z];
+  });
+})();
+
 const clear = (x: number, z: number, far: number): boolean => Math.abs(across(torrentAxis, x, z)) > far;
 
 export const TORRENT_SLOPE: CinematicSet = {
@@ -331,6 +345,7 @@ export const TORRENT_SLOPE: CinematicSet = {
   },
   scenery: {
     streams: [STREAM, BROOK],
+    rained: { drops: DROPS, around: AROUND, reach: 15 },
     sprays: FALLS.filter(({ lip }) => lip > -12 && lip < 30).flatMap(({ lip }) => {
       const x = lip - FALL_LENGTH - 0.2;
       return [-0.8, 0.8].map((side) => ({ x, y: torrentLevel(x) + 0.1, z: torrentAxis(x) + side }));

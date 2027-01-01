@@ -19,6 +19,7 @@ import { FIRE_LIFE_NODE } from '../../mocup/blockout/fireLifeNode';
 import { particleFlowGraph, particleNode, spawnParticleEmitter } from '../../mocup/blockout/particleEmitters';
 import { loadPbrGraph } from '../../mocup/blockout/pbrGraph';
 import { loadUploadedProp, propPlacement } from '../../mocup/blockout/propModels';
+import { collectRainSplashes, splashAt, splashMaterial, type RainSurface } from '../../mocup/blockout/rainSplashes';
 import { applyPose, attachEntityToScene, spawnMesh } from '../../mocup/blockout/spawn';
 import { VALLEY_WORLD_SIZE } from '../../mocup/blockout/valleyGraph';
 import type { PropBox } from '../pickBox';
@@ -26,7 +27,7 @@ import type { CameraPose } from '../evaluate';
 import type { Strike } from '../dust';
 import { ACTOR_IDS, type Vec3 } from '../sequence';
 import { CINEMATIC_SETS, type CinematicSet } from '../sets';
-import { closeShare, linear, mix, MODELS, smoothstep, SWAYING, type Crowded, type Placed, type Tuft } from '../sets/kit';
+import { closeShare, indoors, linear, mix, MODELS, smoothstep, SWAYING, type Crowded, type Placed, type Tuft } from '../sets/kit';
 import { inSight, looksSmall, type Standing } from './crowdSight';
 import { farMesh } from './farMesh';
 import { createEarMesh } from './earMesh';
@@ -38,6 +39,7 @@ import { createDaisyMesh, createDandelionMesh, createLawnMesh } from './plantMes
 import { lookGraph } from './lookGraph';
 import { fireSpan } from '../fireTrack';
 import { EMBERS, type AirPlaces } from './picture';
+import { BeastStage } from './beastStage';
 import { FishStage } from './fishStage';
 import { FootprintStage } from './footprintStage';
 import type { Print } from '../footprints';
@@ -131,6 +133,8 @@ export class SceneryStage {
   private embers: Ember[] = [];
   private footprints!: FootprintStage;
   private fish: FishStage | null = null;
+  private beasts: BeastStage | null = null;
+  private readonly rain = new Map<string, { crowd: InstancedMeshComponent; count: number }>();
   private readonly dust = new Map<string, SceneNode[]>();
   private quad!: Mesh;
   /** Les petites plantes de chaque décor, et leur nombre vu de tout près. */
@@ -157,12 +161,16 @@ export class SceneryStage {
     const fish = new FishStage(this.context);
     await fish.build(sets);
     this.fish = fish;
+    const beasts = new BeastStage(this.context, this.ground);
+    await beasts.build(sets);
+    this.beasts = beasts;
     this.embers = Array.from({ length: EMBERS }, (_, index) => this.ember(index));
   }
 
   /** Les pas faits jusqu’ici, là où la neige les garde. */
   public tread(setName: string, prints: readonly Print[]): void {
-    this.footprints?.show(CINEMATIC_SETS[setName]?.scenery?.prints ? prints : [], (x, z) => this.ground(setName, x, z));
+    const set = CINEMATIC_SETS[setName];
+    this.footprints?.show(set?.scenery?.prints ? prints.filter(({ x, z }) => !indoors(set, x, z)) : [], (x, z) => this.ground(setName, x, z));
   }
 
   /** Garde les petites plantes que cet œil voit d’assez près. */
@@ -207,9 +215,25 @@ export class SceneryStage {
     return far;
   }
 
-  /** Les poissons du décor, à cet instant du plan. */
-  public swim(setName: string, time: number): void {
+  /** Les poissons et les bêtes du décor, à cet instant du plan. */
+  public live(setName: string, time: number): void {
     this.fish?.show(setName, time);
+    this.beasts?.show(setName, time, CINEMATIC_SETS[setName]?.scenery?.clearWater?.level ?? 0);
+  }
+
+  /** Prépare les impacts de la pluie, une fois les modèles posés. */
+  public wet(sets: readonly CinematicSet[], surfaces: (setName: string, around: { x: number; z: number }, reach: number) => RainSurface[]): void {
+    for (const set of sets) {
+      const { rained } = set.scenery ?? {};
+      if (!rained) continue;
+      const splashes = collectRainSplashes(surfaces(set.name, rained.around, rained.reach), rained.drops.map((drop) => splashAt(...drop)));
+      const crowd = this.crowd(set, 'rain', this.quad, splashMaterial(this.context.resourceManager, 1), splashes)!;
+      this.rain.set(set.name, { crowd, count: splashes.length });
+    }
+  }
+
+  public setRain(falling: boolean): void {
+    for (const { crowd, count } of this.rain.values()) crowd.instanceCount = falling ? count : 0;
   }
 
   /** La poussière des derniers pas, un par acteur. */

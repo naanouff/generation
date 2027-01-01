@@ -1,3 +1,4 @@
+import type { Beast } from '../beasts';
 import { remembered } from '../../mocup/blockout/remembered';
 import { across, blend, cliffs, curve, dressed, growTufts, mix, noise, rooted, roughNoise, scatter, seeded, smoothstep, type CinematicSet, type Crowded, type Matter, type Placed, type Rgb, type Road, type Stream, type Tuft } from './kit';
 
@@ -224,6 +225,23 @@ const far = (tree: Placed): Crowded => ({ ...tree, pale: 0.1 * haze(tree.x, tree
 /** Là où marchent Awa et Tor, et là où passe la caméra. */
 const kept = (x: number, z: number): boolean => Math.abs(x) > 2.6 || z > 12;
 
+/** La plaine est vivante : un troupeau d’aurochs, des chevaux sauvages, et des biches près de l’eau. */
+export const WILDLIFE: readonly Beast[] = [
+  { animal: 'aurochs', x: 13, z: -44, yaw: 1.2, height: 1.75, act: 'graze' },
+  { animal: 'aurochs', x: 16.5, z: -47, yaw: 2.6, height: 1.7, act: 'graze' },
+  { animal: 'aurochs', x: 10, z: -49.5, yaw: 0.9, height: 1.65, act: 'walk', speed: 0.3 },
+  { animal: 'aurochs', x: 19.5, z: -43.5, yaw: 4.4, height: 1.7, act: 'graze' },
+  { animal: 'aurochs', x: 15, z: -45.6, yaw: 5.2, height: 1.15, act: 'graze' },
+  { animal: 'aurochs', x: 21, z: -50, yaw: 3.9, height: 1.7, act: 'walk', speed: 0.25 },
+  { animal: 'horse', x: -1, z: -54, yaw: 4.9, height: 1.55, act: 'walk', speed: 0.45 },
+  { animal: 'horse', x: 2.5, z: -51.5, yaw: 4.7, height: 1.5, act: 'graze' },
+  { animal: 'horse', x: 5.5, z: -55, yaw: 1.7, height: 1.55, act: 'graze' },
+  { animal: 'horse', x: 1.6, z: -55.5, yaw: 4.8, height: 1.1, act: 'walk', speed: 0.45 },
+  { animal: 'doe', x: -12.6, z: -44, yaw: 1.1, height: 1.5, act: 'graze' },
+  { animal: 'doe', x: -15, z: -45.5, yaw: 2.3, height: 1.45, act: 'graze' },
+  { animal: 'fawn', x: -13.5, z: -46.3, yaw: 5.4, height: 0.95, act: 'graze' },
+];
+
 export const OVERLOOK: CinematicSet = {
   name: 'overlook',
   label: 'La crête au-dessus de la Combe',
@@ -258,6 +276,7 @@ export const OVERLOOK: CinematicSet = {
   },
   scenery: {
     streams: [STREAM],
+    beasts: WILDLIFE,
     roads: [THE_ROAD],
     sprays: STEPS.map(({ lip }) => ({ x: lip - 0.8, y: riverLevel(lip - 0.5) + 0.2, z: riverAxis(lip - 0.8) })),
     tufts: [

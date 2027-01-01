@@ -1,3 +1,4 @@
+import type { Beast } from '../beasts';
 import type { Fish } from '../fish';
 import { blend, curve, dressed, growTufts, mix, noise, roughNoise, scatter, smoothstep, type CinematicSet, type Crowded, type Matter, type Rgb, type Tuft } from './kit';
 
@@ -69,6 +70,13 @@ export const FISH: readonly Fish[] = [
   { x: 2.4, z: -2.1, yaw: 4.2, length: 0.46, depth: 0.1, speed: 0.035 },
 ];
 
+/** Deux canards au fil de l’eau, et un lièvre au bord du bois, qui s’éloigne d’un bond. */
+export const WILDLIFE: readonly Beast[] = [
+  { animal: 'drake', x: 2.7, z: -5.2, yaw: 5.1, height: 0.5, act: 'swim', speed: 0.09 },
+  { animal: 'duck', x: 3.5, z: -5.9, yaw: 5.0, height: 0.47, act: 'swim', speed: 0.09 },
+  { animal: 'hare', x: -2.5, z: -0.85, yaw: 1.2, height: 0.5, act: 'graze', dashes: [{ t: 3, seconds: 0.5, ahead: 0.35 }] },
+];
+
 const wooded = (from: number) => (x: number, z: number): boolean => wet(x, z) < -from && roughNoise(x * 0.09 + 3, z * 0.09) > 0.34;
 
 export const RIVERBANK: CinematicSet = {
@@ -121,6 +129,7 @@ export const RIVERBANK: CinematicSet = {
       depth: (x, z) => (wet(x, z) < -1.5 ? 0 : Math.min(1, Math.max(0.001, (WATER - height(x, z)) / 1.2))),
     },
     pebbles: PEBBLES,
+    beasts: WILDLIFE,
     shoal: { level: WATER, fish: FISH },
     tufts: [
       ...growTufts(94, 5200, { x: [-9, -1], z: [-14, 3] }, [0.12, 0.42], STRAW, (x, z) => smoothstep(2.3, 3.2, -wet(x, z)) * smoothstep(0.32, 0.55, roughNoise(x * 0.7, z * 0.7))),

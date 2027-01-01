@@ -1,5 +1,6 @@
 import type { GrassFreeSpot } from '../../mocup/blockout/groundWear';
 import type { SunRotation } from '../../mocup/lighting';
+import type { Beast } from '../beasts';
 import type { Fish } from '../fish';
 import type { SetProp, Vec3 } from '../sequence';
 
@@ -123,6 +124,10 @@ export type Scenery = {
   clearWater?: ClearWater;
   /** Des poissons, sous une eau à cette hauteur. */
   shoal?: { level: number; fish: readonly Fish[] };
+  /** Des bêtes : au sol, ou sur l’eau claire. */
+  beasts?: readonly Beast[];
+  /** Où tombent les gouttes quand il pleut : le sol ou l’eau. Les modèles posés à moins de `reach` mètres de `around` les reçoivent aussi. */
+  rained?: { drops: readonly Vec3[]; around: { x: number; z: number }; reach: number };
   /** Les pieds de cascade, en hauteur absolue : l’eau y rejaillit. */
   sprays?: readonly { x: number; y: number; z: number }[];
   /** La neige garde l’empreinte des pas, là où un acteur vient de marcher. */
@@ -165,7 +170,12 @@ export type CinematicSet = {
   clearings?: readonly (GrassFreeSpot & { shot: string; bare?: boolean })[];
   /** Un intérieur : la neige de la saison ne se pose pas sur ce qu’il contient. */
   sheltered?: boolean;
+  /** Une pièce dans un décor de plein air : ce qu’elle contient est à l’abri de la neige, et les pas n’y marquent pas. */
+  room?: { x: number; z: number; radius: number };
 };
+
+/** Ce point est-il sous le toit de la pièce du décor ? */
+export const indoors = ({ room }: CinematicSet, x: number, z: number): boolean => room !== undefined && Math.hypot(x - room.x, z - room.z) < room.radius;
 
 /** Un modèle d’origine garde le même identifiant d’une ouverture à l’autre : sa place dans la liste. */
 export function dressed(props: readonly Placed[]): SetProp[] {

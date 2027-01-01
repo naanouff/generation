@@ -122,6 +122,7 @@ export class CinematicProject extends ValleyProject {
     this.scenery = scenery;
     this.props = new PropStage(context, ground);
     await this.props.sync({}, '', new Set());
+    scenery.wet(Object.values(CINEMATIC_SETS), (name, around, reach) => this.props!.rained(name, around, reach));
     this.gizmo = new MoveGizmo(this.stageEngine, this.stageEngine.webGPUContext.canvas as HTMLCanvasElement);
     const spawn = await loadStageCharacters(context, field, context.resourceManager, context.device, Object.values(ACTOR_BODIES), { forms: bodyForms });
     for (const id of ACTOR_IDS) {
@@ -211,7 +212,7 @@ export class CinematicProject extends ValleyProject {
       const [pose, actor] = [frame.actors[id], this.actors.get(id)];
       return pose && actor ? lastStrike(pose, strideOf(actor, pose)) : null;
     }));
-    this.scenery?.swim(frame.shot.set, frame.local);
+    this.scenery?.live(frame.shot.set, frame.local);
     this.scenery?.watch(frame.shot.set, options.mode === 'shot' ? frame.camera : null, options.aspect);
     if (frame.camera) this.scenery?.thin(frame.shot.set, frame.camera.eye);
     const placed = setProps(options.sets, frame.shot.set);
@@ -437,6 +438,7 @@ export class CinematicProject extends ValleyProject {
     // La pluie et la neige tombent là où la scène se joue, même si la colonie du studio est en pause.
     this.env.weatherPrecip?.moveTo(set?.sheltered ? { ...ground, y: OUT_OF_SIGHT } : fallPlace(camera, ground));
     this.env.weatherPrecip?.setPaused(false);
+    this.scenery?.setRain(ambiance.weather === 'rain' || ambiance.weather === 'rainstorm');
     if (set?.sun) this.aimSun(set.sun);
     this.clearGrass(set?.clearings?.filter((spot) => spot.shot === id) ?? []);
     this.roots.show(set?.island ? [setName] : [setName, VALLEY_ROOT]);

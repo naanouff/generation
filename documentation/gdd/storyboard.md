@@ -148,7 +148,7 @@ La braise orange est la seule lumière de l’image. Une flèche montre que la c
 
 ![intro-03](storyboard/intro-03.jpg)
 
-- **Cadrage :** plan moyen, caméra basse, à hauteur d’homme assis. Tor au premier plan à gauche, de trois quarts dos. Les huttes sans fumée dans la profondeur.
+- **Cadrage :** plan moyen, caméra basse, à hauteur d’homme assis. Tor au premier plan à gauche, de trois quarts dos. Les huttes sans fumée dans la profondeur. Par la porte d’Awa, on voit le gravier, les peaux et un feu qui meurt : la neige s’arrête au seuil.
 - **Caméra :** panoramique lent de droite à gauche sur les huttes éteintes, qui revient sur Tor quand Awa sort.
 - **Déplacements :** Awa sort de la hutte, à l’arrière-plan à droite. Elle avance jusqu’à Tor et s’arrête à un pas derrière lui.
 - **Jeu :** Tor est immobile, son souffle fait de la buée. Il parle sans se retourner, à voix basse, sans colère : c’est un constat. Awa ne répond pas. Elle serre le panier contre elle, et c’est son accord. Tor se lève.
@@ -171,7 +171,7 @@ Lumière grise d’hiver. Le camp est vide. Une flèche montre qu’Awa avance v
 
 ![intro-04](storyboard/intro-04.jpg)
 
-- **Cadrage :** plan d’ensemble, légère plongée, focale large. Il pleut.
+- **Cadrage :** plan d’ensemble, légère plongée, focale large. Il pleut : les gouttes éclatent sur le sentier, les pierres et l’eau.
 - **Caméra :** travelling latéral qui suit leur descente, puis s’approche d’Awa et finit en plan moyen sur le panier.
 - **Déplacements :** ils entrent en haut à droite et descendent en diagonale vers le bas à gauche. Tor ouvre le chemin, Awa suit.
 - **Jeu :** Tor teste chaque pierre avant d’y mettre le pied. Un ruisseau coupe le sentier : on le passe de pierre en pierre. Tor traverse, se retourne et tend la main à Awa. Sur la dernière pierre, elle glisse. Elle ne lâche pas le panier : Tor la soutient par l’avant-bras et l’amène sur la rive. Ils se regardent, soulagés. Puis, sous la pluie, le tison perd sa lumière. Awa le regarde, inquiète.
@@ -239,7 +239,7 @@ Herbes sèches au bord du chemin, poussière soulevée par les pas. Une flèche 
 
 ![intro-07](storyboard/intro-07.jpg)
 
-- **Cadrage :** plan d’ensemble très large, depuis une crête. Awa et Tor sont de dos au premier plan, au bord du vide. En contrebas, une grande plaine habitable remplit le cadre : la rivière, le gué, la source, la forêt.
+- **Cadrage :** plan d’ensemble très large, depuis une crête. Awa et Tor sont de dos au premier plan, au bord du vide. En contrebas, une grande plaine habitable remplit le cadre : la rivière, le gué, la source, la forêt. Un troupeau d’aurochs, des chevaux sauvages et des biches y paissent.
 - **Caméra :** grue montante. Elle part derrière eux, au ras de l’herbe : la crête cache la plaine, on ne voit qu’eux et le ciel. Quand ils s’arrêtent, elle s’élève au-dessus d’eux et révèle toute la vallée. C’est le plan le plus ample de l’intro.
 - **Déplacements :** ils sortent de la forêt et s’arrêtent net au bord de la crête.
 - **Jeu :** Tor s’arrête le premier. Ils regardent longtemps. Awa fait un pas de plus que lui, puis Tor lui montre la plaine du bras.
@@ -263,7 +263,7 @@ Garde le dessin au crayon : seule la vallée vient de l’image jointe, pas ses 
 
 ![intro-08](storyboard/intro-08.jpg)
 
-- **Cadrage :** plan moyen. Tor de profil, accroupi au bord de l’eau. Awa debout en haut de la berge, à l’arrière-plan.
+- **Cadrage :** plan moyen. Tor de profil, accroupi au bord de l’eau. Awa debout en haut de la berge, à l’arrière-plan. Deux canards passent sur l’eau, au fond ; un lièvre broute au bord gauche du cadre.
 - **Caméra :** fixe, puis panoramique qui suit le regard de Tor vers l’eau et les poissons. Elle revient au cadre du début pour sa phrase.
 - **Déplacements :** Tor a déjà un genou à terre sur les galets. Awa est derrière lui, le tison dans les mains. Quand la première truite saute, elle s’approche de lui.
 - **Jeu :** Tor découvre ce que donne la rivière. Il frappe un galet contre un autre : il se taille. Il le lève pour le regarder. Une truite saute, et il oublie sa pierre : en montagne, il n’a jamais vu de poisson. Une deuxième saute. Puis il dit sa phrase, simplement, les yeux sur la rivière. Awa serre le panier contre elle et sourit.

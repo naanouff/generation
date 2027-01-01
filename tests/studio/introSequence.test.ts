@@ -75,9 +75,10 @@ describe('intro sequence', () => {
     expect(awa.every(({ carry }) => carry === 'basket')).toBe(true);
   });
 
-  it('lights the last hut of the camp until Awa takes its fire away', () => {
-    const lit = intro().shots.filter(({ id, set }) => cinematicSet(set)!.scenery?.doorways?.some(({ shot }) => shot === id));
-    expect(lit.map(({ id }) => id)).toEqual(['intro-01']);
+  it('leaves only a glow in the last hut of the camp once Awa has taken its ember', () => {
+    const { doorways } = cinematicSet('mountain-camp')!.scenery!;
+    expect(doorways!.map(({ shot }) => shot)).toEqual(['intro-01', 'intro-03']);
+    expect(doorways![1]!.width).toBeLessThan(doorways![0]!.width / 4);
   });
 
   it('hides the plain behind the crest, then reveals it as the camera rises', () => {

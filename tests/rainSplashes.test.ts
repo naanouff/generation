@@ -29,7 +29,7 @@ describe('rain splashes', () => {
   });
 
   it('land on the ground, and on the water over the river', () => {
-    const splashes = collectRainSplashes(field, []);
+    const splashes = collectRainSplashes([], groundSplashes(field));
     expect(splashes.length).toBeGreaterThan(5000);
     expect(splashes.length).toBeLessThanOrEqual(MAX_RAIN_SPLASHES);
     let onWater = 0;
@@ -46,7 +46,7 @@ describe('rain splashes', () => {
   it('fall on a roof instead of the ground it shelters', () => {
     const ground = sampleValleyHeight(field, 4, 4);
     const pose = { x: 4, y: ground, z: 4, yaw: 0.6, scale: 1.5 };
-    const near = collectRainSplashes(field, [{ mesh: table(), poses: [pose], shelters: true }]).filter(
+    const near = collectRainSplashes([{ mesh: table(), poses: [pose], shelters: true }], groundSplashes(field)).filter(
       ({ x, z }) => Math.hypot(x - 4, z - 4) < 1.4
     );
     expect(near.length).toBeGreaterThan(5);
@@ -57,16 +57,16 @@ describe('rain splashes', () => {
     const ground = groundSplashes(field);
     const mesh = table();
     const roofs = Array.from({ length: 100 }, (_, index) => ({ x: (index % 10) * 4 - 18, y: 5, z: Math.floor(index / 10) * 4 - 18, yaw: 0, scale: 1.5 }));
-    const splashes = collectRainSplashes(field, [{ mesh, poses: roofs, shelters: true }], ground);
+    const splashes = collectRainSplashes([{ mesh, poses: roofs, shelters: true }], ground);
     const onGround = splashes.filter((splash) => ground.includes(splash));
     const radius = Math.SQRT2 * 1.5 * 0.8;
     const open = ground.filter((spot) => roofs.every(({ x, z }) => Math.hypot(spot.x - x, spot.z - z) >= radius));
     expect(onGround).toEqual(open);
-    expect(collectRainSplashes(field, [], ground)).toEqual(ground);
+    expect(collectRainSplashes([], ground)).toEqual(ground);
   });
 
   it('each have their own beat, and thin out with the rain', () => {
-    const beats = new Set(collectRainSplashes(field, []).map(({ color }) => color![0]));
+    const beats = new Set(collectRainSplashes([], groundSplashes(field)).map(({ color }) => color![0]));
     expect(beats.size).toBeGreaterThan(4000);
     expect(splashShader).toContain('drop.y <= amount');
   });

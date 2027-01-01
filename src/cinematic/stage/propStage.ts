@@ -1,12 +1,13 @@
-import { TransformComponent, type ResourceManager, type Scene, type SceneNode, type World } from '@naanouff/w3dts-core';
+import { TransformComponent, type Mesh, type ResourceManager, type Scene, type SceneNode, type World } from '@naanouff/w3dts-core';
 import { applyMeshVisibility } from '../../mocup/blockout/meshVisibility';
 import { loadUploadedProp, propPlacement } from '../../mocup/blockout/propModels';
+import type { RainSurface } from '../../mocup/blockout/rainSplashes';
 import { applyPose, spawnMesh } from '../../mocup/blockout/spawn';
 import { quat } from 'gl-matrix';
 import type { PropBox } from '../pickBox';
 import type { Sequence, SetProp, Vec3 } from '../sequence';
 import { CINEMATIC_SETS, setProps, type CinematicSet } from '../sets';
-import { SWAYING } from '../sets/kit';
+import { indoors, SWAYING } from '../sets/kit';
 import type { SetRoots } from './setRoots';
 
 export type StageContext = { scene: Scene; roots: SetRoots; world: World; resourceManager: ResourceManager; device: GPUDevice };
@@ -22,6 +23,7 @@ type Placed = {
   shift?: Shift;
   /** Absents tant que le modèle charge. */
   node?: SceneNode;
+  mesh?: Mesh;
   bounds?: { min: Vec3; max: Vec3 };
   box?: PropBox;
 };
@@ -79,6 +81,15 @@ export class PropStage {
     }
   }
 
+  /** Les modèles debout que la pluie frappe, à moins de `reach` mètres d’un point. */
+  public rained(setName: string, { x, z }: { x: number; z: number }, reach: number): RainSurface[] {
+    return [...this.placed.values()].flatMap(({ set, prop, visible, mesh, box }) => {
+      if (!visible || !mesh || !box || prop.tilt || set.name !== setName || Math.hypot(prop.x - x, prop.z - z) > reach) return [];
+      const [atX, y, atZ] = box.position;
+      return [{ mesh, poses: [{ x: atX, y, z: atZ, yaw: box.yaw, scale: box.scale }], shelters: false }];
+    });
+  }
+
   /** Écarte de leur place les modèles qu’un acteur est en train de poser. `shiftOf` : rien pour ceux qui sont déjà posés. */
   public shift(setName: string, shiftOf: (prop: SetProp) => Shift | undefined): void {
     for (const entry of this.placed.values()) {
@@ -104,11 +115,14 @@ export class PropStage {
 
   private async load(key: string, entry: Placed): Promise<void> {
     const { roots, world, resourceManager, device } = this.context;
-    const { model } = entry.prop;
-    const surface = entry.set.sheltered ? 'sheltered' : undefined;
+    const { model, x, z, height } = entry.prop;
+    // La hutte qui fait la pièce, plus haute que tout ce qu’elle contient, reste dehors.
+    const inside = indoors(entry.set, x, z) && height < entry.set.room!.radius;
+    const surface = entry.set.sheltered || inside ? 'sheltered' : undefined;
     try {
       const ref = { id: `studio-${surface ?? 'outdoor'}-${model}`, url: `/models/${model}.glb` };
       const { parsed, mesh, material } = await loadUploadedProp(resourceManager, device, ref, surface ? undefined : SWAYING[model], surface);
+      entry.mesh = mesh;
       entry.bounds = { min: parsed.min, max: parsed.max };
       entry.node = spawnMesh(roots.of(entry.set.name), world, resourceManager, `set-${key}`, mesh, material, { x: 0, y: 0, z: 0 });
       this.pose(entry);
