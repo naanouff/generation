@@ -88,7 +88,7 @@ Le projet n’a aucun son. Rien n’est lu par le jeu ni par le studio.
 - **Voix :** deux répliques de Tor, plans 3 et 8. Elles attendent le [lexique de la langue](scenario.md), pas encore écrit.
 - **Ambiances :** vent fort puis faible, torrent, insectes du soir, cigales, rivière calme.
 - **Bruits :** crépitement de braise, respiration et souffles d’Awa, pas dans la neige et sur la terre, choc de deux pierres, herbe et cuir sec.
-- **Musique :** une première note au plan 7, qui monte jusqu’au jeu au plan 10. Silence avant.
+- **Musique :** elle illustre chaque plan, avec les seuls instruments du néolithique. Validée par l’auteur : [son.md](../son.md#lintro-plan-par-plan).
 
 ## Plan par plan
 

@@ -105,7 +105,7 @@ Tor, jeune homme adulte, cheveux bruns en bataille, courte barbe, tunique et bot
 - **Caméra :** grue descendante lente, des crêtes vers le fond de la vallée. Elle s’arrête quand la seule hutte qui fume est au centre du cadre.
 - **Déplacements :** personne. La neige tombe en biais, de droite à gauche.
 - **Jeu :** —
-- **Son et parole :** vent fort, sans musique.
+- **Son et parole :** vent fort, corne lointaine. La musique de chaque plan est dans [son.md](../son.md#lintro-plan-par-plan).
 - **Transition :** coupe franche vers l’intérieur sombre.
 - **Intention :** le spectateur compte les fumées. Il n’y en a qu’une.
 
@@ -242,7 +242,7 @@ Herbes sèches au bord du chemin, poussière soulevée par les pas. Une flèche 
 - **Caméra :** grue montante. Elle part derrière eux, à hauteur de tête, puis s’élève au-dessus d’eux et révèle toute la vallée. C’est le plan le plus ample de l’intro.
 - **Déplacements :** ils sortent de la forêt et s’arrêtent net au bord de la crête.
 - **Jeu :** Tor s’arrête le premier. Ils regardent longtemps. Awa fait un pas de plus que lui, puis Tor lui montre la plaine du bras.
-- **Son et parole :** la forêt se tait, vent doux. Première note de musique.
+- **Son et parole :** la forêt se tait, vent doux. Une note seule, puis le thème s’ouvre.
 - **Transition :** coupe vers la berge.
 - **Intention :** après la montagne, la vallée doit sembler accueillante. Ils la trouvent par hasard.
 

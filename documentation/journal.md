@@ -3576,6 +3576,31 @@ L’auteur ouvre une passe sur la qualité des plans : photographie, cadrage, je
 - **Prompts prêts** pour le nouveau Tor, puis les anciens, les adolescents et les enfants : [références des personnages](gdd/references-personnages.md). Une planche de quatre Tor vient d’abord, pour choisir avant de payer la 3D.
 - **Proposé.** Le crâne actuel de Tor reste la base des autres hommes. Les anciens sont Awa et Tor âgés.
 
+## 2027-01-01 — Préparer le son
+
+L’auteur ouvre la préparation du son, pour le jeu et les cinématiques. Il a les droits de deux banques, et aimerait un thème original.
+
+- **Analyse.** 10 101 bruitages et 505 fichiers de musique. Très bons pour les pas, les outils et les ères suivantes, bons pour la météo. Il manque le souffle, le cuir, le feuillage, le cerf et une longue rivière.
+- **Thème, en proposition.** Le tison devient deux notes, une quinte qui monte. Le même air change d’instruments à chaque ère. Une esquisse suit les plans 7 à 10 de l’intro.
+- **Droits.** Le dépôt est public : les fichiers des banques n’y entrent pas.
+- **Rien n’est branché.** Détail et lots `SON` : [son.md](son.md).
+
+## 2027-01-01 — Un thème qui traverse les ères
+
+L’auteur a écouté l’esquisse : la mélodie va bien avec le vent, le feu et la survie.
+
+- **Écran titre, décidé.** L’air commence avec les seuls instruments du néolithique. Chaque ère ajoute les siens, jusqu’à l’espace.
+- **Intro, décidé.** La même mélodie illustre chaque plan, avec les seuls instruments du néolithique. Cela remplace le silence prévu avant le plan 7.
+- **En jeu, décidé.** Même idée, avec les instruments de l’ère en cours. Les détails viendront plus tard.
+- **Fait.** Deux maquettes, montées sur les dessins du projet : `ecran-titre` (3 min 02) et `intro` (1 min 39). À juger par l’auteur : [son.md](son.md).
+
+## 2027-01-01 — De vrais instruments pour l’écran titre
+
+- **Validé.** La musique de l’intro est parfaite : on n’y touche pas.
+- **Demandé.** L’écran titre est magnifique, mais le son reste trop numérique. L’auteur veut des instruments plus purs, plus bruts.
+- **Fait.** 838 enregistrements libres (CC0) téléchargés avec l’accord de l’auteur. L’écran titre est rejoué avec eux : même air, même ordre, même durée. Seul l’espace garde des synthétiseurs. L’ancienne version reste à côté, pour comparer : [son.md](son.md#les-fichiers).
+- **Validé par l’auteur.** Ce son d’instruments est le bon pour l’écran titre.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.
