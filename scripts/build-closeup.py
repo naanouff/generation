@@ -5,6 +5,7 @@ of the face are added (closeup_face.py), and everything goes on the skeleton of 
 The version for the game, much lighter, comes from this one (closeup_game.py).
 
 Usage: python scripts/build-closeup.py awa <folder of the models of the author>
+With `--heads <folder>`, it only makes the body of the game without hair, and leaves its hair there for closeup_heads.py.
 """
 import importlib.util
 import json
@@ -24,6 +25,7 @@ import closeup_face as face
 import closeup_game
 import closeup_hair
 import closeup_hands
+import closeup_heads
 import outfitglb
 from modelkit import ROOT
 
@@ -56,6 +58,7 @@ CHARACTERS = {
         "tail": [-0.13, -0.45, -0.8, -1.15],
         "triangles": {"head": 10500, "body": 5500, "hand": 2000, "hair": 5450},
         "game": {"skin": 2950, "eyes": 120, "hair": 930},
+        "bald": {"file": "corps-f-nu", "triangles": {"skin": 3000, "eyes": 120}},
         # From the author's body to the game: size, heights, depth, and how far the shoulders come down under the coats.
         # `widths`, `depths` and `arms`, when the bodies differ more: where a width goes, what is added to the depth at each height, how far the arms come down.
         "fit": {"size": 0.94, "heights": ([0, 0.365, 0.8, 2], [0, 0.345, 0.8, 2]), "back": -0.018, "shoulders": 0.018},
@@ -86,6 +89,7 @@ CHARACTERS = {
         "back": [(-0.06, 0.34, 8, 52), (0.12, 0.42, 10, 74), (0.32, 0.5, 10, 76), (0.52, 0.55, 9, 70), (0.7, 0.55, 8, 62), (0.85, 0.5, 6, 58)],
         "triangles": {"head": 8700, "body": 8200, "hand": 2000, "hair": 3600, "beard": 1950},
         "game": {"skin": 2380, "eyes": 100, "hair": 1100, "beard": 420},
+        "bald": {"file": "corps-h-nu", "triangles": {"skin": 2600, "eyes": 100}},
         # The game's Tor holds his legs further back, his arms lower, and his shoulders and hands further out.
         "fit": {
             "size": 0.94, "heights": ([0, 2], [0, 2]), "widths": ([0, 0.12, 0.17, 0.4, 0.6, 0.82], [0, 0.125, 0.19, 0.45, 0.69, 0.91]), "back": -0.018,
@@ -449,7 +453,7 @@ def quaternion(m):
     return [(m[2, 1] - m[1, 2]) / 4 / w, (m[0, 2] - m[2, 0]) / 4 / w, (m[1, 0] - m[0, 1]) / 4 / w, w]
 
 
-def main(name, models):
+def main(name, models, heads=None):
     who = CHARACTERS[name]
     with tempfile.TemporaryDirectory() as folder:
         work = Path(os.environ.get("CLOSEUP_WORK", folder))
@@ -470,6 +474,8 @@ def main(name, models):
     colour = hair_colour(picture, down(cut_["hair_uv"]))
     if "back" in who:
         picture = scalp(picture, cut_["head_points"], down(cut_["head_uv"]), cut_["head_tris"], colour, who["face"]["ears"][0])
+    if heads:
+        picture = closeup_heads.shaved(picture, cut_["head_points"], down(cut_["head_uv"]), cut_["head_tris"], who["face"]["ears"][0], pixels_over)
     face.paint(picture, who["looks"], eyes, colour)
     pixels = np.asarray(picture)
     skin = (cut_["head_points"], down(cut_["head_uv"]), cut_["head_tris"], cut_["head_lip"])
@@ -532,7 +538,7 @@ def main(name, models):
         points[torso] = under(points[torso], who["tunic"], points[ring])
     uv = np.concatenate([chunk[1] for chunk in chunks])
     tris = np.concatenate([chunk[2] + start for chunk, start in zip(chunks, starts)])
-    if "beard_points" in cut_:
+    if "beard_points" in cut_ and not heads:
         # The skin is the first chunk, the beard the last of the parts.
         of = lambda chunk: (chunks[chunk][2] + starts[chunk]).reshape(-1, 3)
         points = closeup_beard.tucked(points, of(0), of(len(parts)))
@@ -580,8 +586,9 @@ def main(name, models):
     # Only the eyes shine. Everything else keeps the dull look of the game.
     wet = np.array([chunk[4] in centres for chunk in chunks])
     normals = normals_of(points, tris, np.c_[np.sign(lip), loose])
-    FOLDER.mkdir(exist_ok=True)
-    outfitglb.write(who["file"], doc, inverse, picture, points, normals, uv, joints, weights, tris, folders=[FOLDER], shapes=moves, shine=wet[piece])
+    if not heads:
+        FOLDER.mkdir(exist_ok=True)
+        outfitglb.write(who["file"], doc, inverse, picture, points, normals, uv, joints, weights, tris, folders=[FOLDER], shapes=moves, shine=wet[piece])
 
     # The game has neither the inside of the mouth nor the bones of the eyes, of the mouth and of the ponytail: the head holds them.
     held = weights_on(joints, weights, len(names))
@@ -606,7 +613,8 @@ def main(name, models):
         def finished(small, low):
             """By hand: the ears, then the dark line between the lips, which is a fold of the close-up."""
             faces = low["skin_tris"].reshape(-1, 3)
-            small = clean_ears(small, picture, pieces["skin"], low["skin_points"], low["skin_uv"], faces)
+            # On a bare head, the hair behind the ear is meant to show.
+            small = small if heads else clean_ears(small, picture, pieces["skin"], low["skin_points"], low["skin_uv"], faces)
             near = np.linalg.norm(low["skin_points"][faces].mean(1) - line.mean(0), axis=1) < 0.07
             pixels = np.asarray(small).copy()
             places, spots = pixels_over(low["skin_points"], low["skin_uv"], faces[near], len(pixels))
@@ -618,6 +626,10 @@ def main(name, models):
             pixels[places[:, 0], places[:, 1]] = tones * (1 - dark[:, None]) + np.array((70, 28, 24)) * dark[:, None]
             return Image.fromarray(pixels)
 
+        if heads:
+            closeup_heads.keep(heads, name, pieces, picture)
+            bare = {role: pieces[role] for role in ("skin", "eyes")}
+            return closeup_game.write(who["bald"]["file"], {"game": who["bald"]["triangles"]}, bare, picture, work, in_blender, target, blob, names[:game], finished, bald=True)
         closeup_game.write(who["file"], who, pieces, picture, work, in_blender, target, blob, names[:game], finished)
 
 
@@ -685,4 +697,4 @@ def front_of(eyes):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], Path(sys.argv[2]))
+    main(sys.argv[1], Path(sys.argv[2]), Path(sys.argv[4]) if "--heads" in sys.argv else None)

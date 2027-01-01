@@ -16,8 +16,6 @@ type Iris = {
 
 /** Relevés sur chaque corps au repos, en mètres. La peinture ne dit pas ce qui est iris : souvent, il est presque noir. */
 const IRISES: Readonly<Record<string, Iris>> = {
-  'corps-h-adulte': { x: 0.0504, y: 1.6842, radius: 0.0175 },
-  'corps-f-adulte': { x: 0.0571, y: 1.6775, radius: 0.0193 },
   'corps-h-adolescent': { x: 0.0619, y: 1.6187, radius: 0.0173 },
   'corps-f-adolescente': { x: 0.0571, y: 1.6712, radius: 0.0188 },
   'corps-h-enfant': { x: 0.1041, y: 1.4524, radius: 0.0386 },
@@ -26,6 +24,8 @@ const IRISES: Readonly<Record<string, Iris>> = {
   'corps-f-ancienne': { x: 0.0446, y: 1.7135, radius: 0.0105 },
   'corps-awa': { x: 0.0575, y: 1.6885, radius: 0.0188 },
   'corps-tor': { x: 0.0531, y: 1.699, radius: 0.0155 },
+  'corps-f-nu': { x: 0.0575, y: 1.6885, radius: 0.0188 },
+  'corps-h-nu': { x: 0.0531, y: 1.699, radius: 0.0155 },
 };
 
 /** Dit au shader où sont les iris d’un corps. Le repère suit la peau : il tourne avec l’œil. */

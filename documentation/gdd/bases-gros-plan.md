@@ -157,7 +157,7 @@ Fais ref-tor-cheveux, de face : cheveux courts en bataille, front dégagé. Aucu
 Fais ref-tor-barbe, de face : aucun cheveu sur le crâne, seulement une barbe courte avec sa moustache, en une seule masse. Elle laisse la place des deux lèvres entièrement libre.
 ```
 
-Pour les autres coupes et barbes, les [huit têtes déjà reçues](prompts-neolithique.md#têtes) donnent les modèles : joindre l’image et demander « la coupe de cette image ».
+Les autres coupes et barbes ont leur propre commande, avec leurs prompts : [todo-coiffures-barbes.md](todo-coiffures-barbes.md).
 
 ### Socle des corps
 

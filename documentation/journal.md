@@ -3483,6 +3483,14 @@ L’auteur demande s’il y a de quoi composer une infinité d’avatars dans le
 - **Mesure.** À 100 habitants, la vitesse ne change pas, et la carte garde 44 Mo de plus.
 - **Reste.** Coiffures et barbes : il faut des modèles de l’auteur.
 
+## 2026-12-31 — La commande des coiffures et des barbes
+
+L’auteur demande la liste des pièces à produire. Elle est dans [todo-coiffures-barbes.md](gdd/todo-coiffures-barbes.md), à valider.
+
+- **Contenu.** Six coupes et deux barbes, en plus des trois pièces d’Awa et de Tor. Le crâne rasé et la barbe de trois jours se peignent ici.
+- **Ordre.** Un essai d’abord avec les pièces déjà reçues, sans rien payer. Puis une seule pièce neuve, puis les autres.
+- **À trancher.** Les autres adultes prendraient la tête d’Awa et de Tor, avec un visage un peu différent.
+
 ## 2026-12-31 — Plan 9 : ce qu’il leur reste
 
 L’auteur demande une plongée 3/4 haute centrée sur le tison, de voir les bras qui posent, et des échelles justes. Puis de l’herbe plus basse, des fleurs, et de vrais gestes de mains. Puis des têtes hors cadre et des bras qui ne se tordent pas.
@@ -3500,6 +3508,15 @@ L’herbe rase du plan 9 dessinait un disque dans la prairie quand la caméra du
 - **Bord.** L’herbe rase et ses pâquerettes se raréfient peu à peu entre les hautes herbes, sur deux mètres de plus.
 - **Distance.** Les petites plantes s’en vont quand la caméra s’éloigne (`closeUp` du décor). Tout est là jusqu’à 1,2 m, il n’en reste rien à 6 m. Celles du bord partent d’abord, un peu au hasard.
 
+## 2026-12-31 — Essai : une coiffure pour chacun
+
+L’auteur lance l’essai avec les pièces déjà reçues. Rien n’est à payer.
+
+- **Fait.** En jeu, les adultes prennent le corps d’Awa ou de Tor au crâne nu. La graine tire leur coupe et leur barbe : queue, bataille, rasé, barbe, barbe de trois jours. Awa et Tor ne changent pas.
+- **Appris.** Une coupe s’ajuste au crâne de l’autre sexe. Chaque pièce à venir sert donc deux fois.
+- **Mesure.** À 100 habitants : 65 images par seconde au lieu de 68, et 18 Mo de plus sur la carte.
+- **À trancher.** L’auteur doit dire si ces têtes remplacent les anciennes pour de bon.
+
 ## 2026-12-31 — L’intro à 60 images par seconde en 4K
 
 L’auteur trouve l’intro conforme et demande une passe d’optimisation : 60 images par seconde au minimum sur sa machine (RTX 3070 Ti), en 4K. L’image ne doit pas changer.
@@ -3512,6 +3529,14 @@ L’auteur trouve l’intro conforme et demande une passe d’optimisation : 60 
 - **Lecture.** Le studio redessinait tous ses panneaux à chaque image. Seuls le chrono et le curseur suivent maintenant la lecture. Les panneaux se mettent à l’heure au changement de plan, à l’arrêt et avant chaque geste.
 - **Gel.** L’image se figeait près de 0,3 s à l’entrée du plan 4 : la vallée recalculait les chemins de ses habitants, alors que le studio n’en a pas.
 - **Limite.** À 70 images par seconde sur un écran à 100 Hz, une image reste affichée tantôt 10 ms, tantôt 20 ms. Il reste de rares à-coups isolés, de 40 à 55 ms.
+
+## 2027-01-01 — Les nouvelles têtes remplacent les anciennes
+
+L’auteur garde les têtes de l’essai pour de bon.
+
+- **Fait.** Le studio d’avatar montre aussi les corps au crâne nu, avec une coiffure. Elle suit la morphologie réglée. Les cinématiques ne changent pas : elles ne filment qu’Awa et Tor.
+- **Anciens corps adultes.** Plus personne ne les montre. Les fichiers restent : celui de l’homme donne l’attente qui respire, celui de la femme sert aux scripts et aux tests.
+- **Limite.** Au studio, la coiffure ne se choisit pas encore.
 
 ## État après ces échanges
 

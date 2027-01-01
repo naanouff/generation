@@ -37,7 +37,10 @@ Un avatar tient en cinq réglages : peau, cheveux, roux, yeux, taille. Il se cal
 - **Tenue :** elle suit la carrure. Huit teintes de peau de bête, plus ou moins claires. La fourrure blanche ne bleuit jamais.
 - **Awa et Tor** portent la morphologie de leur fiche, et leurs tenues comme l’auteur les a peintes.
 - **Coût, mesuré à 100 habitants le 31 déc. 2026 :** pas d’écart visible, environ 70 images par seconde avec et 67 sans. La mémoire de la carte passe de 988 à 1 032 Mo.
-- **Limite :** par sexe et par âge, tous ont la même coiffure, et les hommes n’ont pas de barbe au choix. C’est ce qui se voit le plus. Coupes, barbes, formes de visage et cicatrices viendront en [pièces à combiner](gdd/bases-gros-plan.md#des-pièces-à-combiner).
+- **Coiffure et barbe des adultes** (`hairdo.ts`), retenues par l’auteur le 1er janv. 2027. La graine tire une coupe, queue ou bataille. Un homme peut aussi être rasé, et porter une barbe ou une barbe de trois jours. Ces adultes ont le corps d’Awa ou de Tor au crâne nu (`corps-f-nu`, `corps-h-nu`), en jeu et au studio. Cheveux et barbe forment un seul maillage par-dessus (`hairdresser.ts`), partagé entre ceux qui ont la même coiffure. Sous un bonnet, ce qui dépasse le bord est retiré.
+- **Au studio**, la coiffure ne se choisit pas encore : queue pour une femme, bataille pour un homme. Elle suit les réglages de morphologie.
+- **Anciens corps adultes :** plus personne ne les montre. `corps-h-adulte` reste chargé pour son attente qui respire. `corps-f-adulte` ne sert plus qu’aux scripts et aux tests.
+- **Limite :** deux coupes et une barbe seulement. Les enfants, les adolescents et les anciens gardent leur tête d’un seul bloc. La suite est dans [coiffures et barbes](gdd/todo-coiffures-barbes.md).
 
 ## Morphologie et tenue
 
@@ -68,6 +71,11 @@ Awa et Tor sont faits, avec 30 451 et 30 409 triangles et une texture de 4096 ch
 ```
 python scripts/build-closeup.py awa <dossier des modèles>
 python scripts/build-closeup.py tor <dossier des modèles>
+
+# Les crânes nus du jeu, puis les coiffures
+python scripts/build-closeup.py awa <dossier des modèles> --heads <dossier de travail>
+python scripts/build-closeup.py tor <dossier des modèles> --heads <dossier de travail>
+python scripts/closeup_heads.py <dossier de travail>
 ```
 
 Chaque commande sort les deux versions, le gros plan et celle du jeu. Elles ne peuvent donc plus s’éloigner l’une de l’autre.
@@ -165,6 +173,6 @@ L’IK passe après le geste joué : à poids nul, le geste ne change pas. Les d
 | `AVA-2` | Livré : clés d’expression et de regard dans les [cut scenes](studio.md#faire-jouer-les-acteurs--jeu-). L’intro a un premier jeu, à corriger par l’auteur | P0 |
 | `AVA-6` | Livré : le studio dans `w3dts-editor-ui`, la cible du regard, la hutte et le flou : [détail](#linterface-du-studio) | P0 |
 | `AVA-7` | Les clés des cut scenes ; le regard, les mains et les jambes sont faits : [détail](#lik-prochaine-étape) | P0 |
-| `AVA-3` | [Pièces à combiner](gdd/bases-gros-plan.md#des-pièces-à-combiner) : coupes, barbes, formes de visage, cicatrices, dans le studio et en jeu. Attend le premier crâne nu | P1 |
+| `AVA-3` | [Pièces à combiner](gdd/bases-gros-plan.md#des-pièces-à-combiner) : coupes, barbes, formes de visage, cicatrices, dans le studio et en jeu. Les coupes et la barbe reçues sont en jeu et retenues. Commande prête : [coiffures et barbes](gdd/todo-coiffures-barbes.md) | P1 |
 | `AVA-5` | Livré : carrures, visages, couleur des yeux et des tenues chez les [habitants du jeu](#les-habitants-du-jeu) | P1 |
 | `AVA-4` | Visages des autres âges, si une scène en a besoin | P2 |

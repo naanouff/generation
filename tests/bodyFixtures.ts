@@ -12,7 +12,13 @@ export const BODIES = [
   'corps-f-ancienne',
   'corps-awa',
   'corps-tor',
+  'corps-f-nu',
+  'corps-h-nu',
 ];
+
+/** Ces deux-là ne se montrent plus : l’un donne encore ses gestes, l’autre ses os aux scripts. */
+const RETIRED = ['corps-h-adulte', 'corps-f-adulte'];
+export const SHOWN_BODIES = BODIES.filter((name) => !RETIRED.includes(name));
 
 export function readBank(name: 'anim-banque' | 'anim-metiers' | 'anim-scenes' | 'anim-mixamo') {
   return parseAnimBanque(readModel(name));

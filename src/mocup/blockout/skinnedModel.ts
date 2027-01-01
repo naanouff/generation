@@ -15,6 +15,7 @@ import { quat, vec3 } from 'gl-matrix';
 import { FACE_SHAPES } from '../../avatar/face';
 import { attachFace, packFaceShapes } from './avatarFace';
 import { attachHairTail } from './hairTail';
+import { markStubble } from './hairdresser';
 import { markIrises } from './irises';
 import { skinnedPropMaterial } from './materials';
 import { fetchModelBuffer } from './modelPrefetch';
@@ -42,7 +43,7 @@ export async function loadSkinnedModel(
   model: { id: string; url: string },
   reshape: Reshape = (_, parsed) => parsed
 ): Promise<SkinnedModel> {
-  const parsed = markIrises(model.id, reshape(model.id, parseSkinnedGlb(await fetchModelBuffer(model.url))));
+  const parsed = markStubble(model.id, markIrises(model.id, reshape(model.id, parseSkinnedGlb(await fetchModelBuffer(model.url)))));
   const mesh = skinnedMesh(resourceManager, model.id, parsed);
   const texture = await uploadGlbTexture(device, parsed.textureImage);
   return { parsed, mesh, texture };
@@ -111,11 +112,12 @@ export function spawnWornModel(
   target: SpawnTarget,
   name: string,
   model: SkinnedModel,
-  body: SkinnedBody
+  body: SkinnedBody,
+  tinted = false
 ): SceneNode {
   const node = new SceneNode(name, target.world);
   body.meshNode.add(node);
-  dressNode(target, name, node, model, body.nodes);
+  dressNode(target, name, node, model, body.nodes, tinted);
   return node;
 }
 

@@ -36,7 +36,7 @@ describe('the forms of a body', () => {
   });
 
   it('has every form on the adults, and keeps their eyes in place', () => {
-    for (const name of ['corps-f-adulte', 'corps-h-adulte']) {
+    for (const name of ['corps-f-nu', 'corps-h-nu']) {
       const body = rehearsalFace(name, readBody(name));
       const forms = bodyForms(name, body);
       expect([...forms.keys()].sort()).toEqual([...FORMS].sort());
@@ -87,6 +87,20 @@ describe('the clothes on a shaped body', () => {
     wearShape(world, entity, PLAIN_SHAPE);
     expect(cloth.vertices).toEqual(coat.vertices);
     expect(skin.vertices).toEqual(body.vertices);
+  });
+
+  it('moves the hair put on afterwards too, even when the shape stays the same', () => {
+    const body = readBody('corps-h-nu');
+    const pieces = readBody('coiffures-h-adulte');
+    const full: Shape = { ...PLAIN_SHAPE, cheeks: 1, jaw: 1 };
+    const { world, entity } = dressed(bodyForms('corps-h-nu', body), meshOf(body.vertices.slice()), meshOf(new Float32Array(20)));
+    wearShape(world, entity, full);
+    const hair = meshOf(pieces.vertices.slice());
+    world.getComponent(entity, BodyShapeComponent)!.follow(hair);
+    wearShape(world, entity, full);
+    expect(hair.vertices).not.toEqual(pieces.vertices);
+    wearShape(world, entity, PLAIN_SHAPE);
+    expect(hair.vertices).toEqual(pieces.vertices);
   });
 
   it('fits a shared garment again for the body that wears it', () => {

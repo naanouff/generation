@@ -1,0 +1,11 @@
+{
+  "coiffures-f-adulte": {
+    "cheveux-queue": {"vertices": [0, 1120], "indices": [0, 2790]},
+    "cheveux-bataille": {"vertices": [1120, 1717], "indices": [2790, 3297]}
+  },
+  "coiffures-h-adulte": {
+    "cheveux-queue": {"vertices": [0, 1120], "indices": [0, 2790]},
+    "cheveux-bataille": {"vertices": [1120, 1717], "indices": [2790, 3297]},
+    "barbe-courte": {"vertices": [2837, 473], "indices": [6087, 1260]}
+  }
+}

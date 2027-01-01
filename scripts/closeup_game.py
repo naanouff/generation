@@ -20,7 +20,7 @@ FACE = {"low": 1.55, "front": 0.03, "pixels": 2.4}
 PIXELS = {"skin": 1, "hair": 1.1, "beard": 1.6, "eyes": 3}
 
 
-def freedom(name, pieces):
+def freedom(name, pieces, bald):
     """What gives its triangles first, from 0 to 1: the skull under the hair, then the body, then the face."""
     points = pieces[name]["points"]
     if name != "skin":
@@ -37,15 +37,18 @@ def freedom(name, pieces):
     hands = face.smooth(abs(x), 0.66, 0.7)
     # An open collar shows the root of the neck, and hides every triangle that goes on under the coat: they stay small.
     collar = face.smooth(y, 1.34, 1.38) * (1 - face.smooth(abs(x), 0.15, 0.18)) * face.smooth(z, -0.06, -0.03) * (1 - head)
-    kept = np.maximum.reduce([0.93 * front, 0.98 * lids, 0.94 * ears, 0.75 * hands, 0.35 * (1 - head), 0.7 * collar])
+    skull = (0.72 if bald else 0) * head * (1 - front)
+    kept = np.maximum.reduce([skull, 0.93 * front, 0.98 * lids, 0.94 * ears, 0.75 * hands, 0.35 * (1 - head), 0.7 * collar])
     return 1 - kept
 
 
-def write(name, who, pieces, picture, work, blender, target, blob, bones, touch):
-    """`pieces`: for each one, its points, picture places, triangles, and the bones that hold it. `touch` finishes the picture by hand."""
+def write(name, who, pieces, picture, work, blender, target, blob, bones, touch, bald=False):
+    """`pieces`: for each one, its points, picture places, triangles, and the bones that hold it. `touch` finishes the picture by hand.
+
+    `bald`: no hair hides the skull, which stays round."""
     print("GAME", name, {key: len(piece["tris"]) // 3 for key, piece in pieces.items()})
     np.savez(work / "high.npz", **{f"{key}_{part}": piece[part] for key, piece in pieces.items() for part in ("points", "uv", "tris")},
-             **{f"{key}_free": freedom(key, pieces) for key in pieces})
+             **{f"{key}_free": freedom(key, pieces, bald) for key in pieces})
     picture.save(work / "high.png")
     (work / "game.json").write_text(json.dumps({"triangles": who["game"], "face": FACE, "pixels": PIXELS}), encoding="utf8")
     blender("closeup_game_blender.py", work)

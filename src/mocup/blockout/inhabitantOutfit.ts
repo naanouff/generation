@@ -4,11 +4,16 @@ import { applyMeshVisibility } from './meshVisibility';
 import { PLAIN_SHAPE, type Shape } from '../../avatar/shape';
 import type { SkinnedGlbMesh } from './skinnedGlb';
 import type { Tailor } from './tailor';
+import type { Hairdresser } from './hairdresser';
+import { SHAVED, type Hairdo } from '../../avatar/hairdo';
 
-/** Une façon d’être habillé : le vêtement montré s’il y en a un, ce qu’on voit du corps dessous, et la forme à entourer. */
-export type Look = { cloth: number | null; clothMesh?: Mesh; body: Mesh; silhouette: Mesh };
+/** Une façon d’être habillé : le vêtement montré s’il y en a un, ce qu’on voit du corps dessous, et la forme à entourer. `brim` : le bord d’un bonnet, au-dessus duquel les cheveux se cachent. */
+export type Look = { cloth: number | null; clothMesh?: Mesh; body: Mesh; silhouette: Mesh; brim?: number };
 
 type SkinnedShape = Pick<SkinnedGlbMesh, 'vertices' | 'indices' | 'skinVertexData'>;
+
+/** Les cheveux et la barbe d’un corps au crâne nu. `join` coud la forme à entourer avec eux. */
+export type Hair = { entity: number; dress: Hairdresser; join: (shape: SkinnedShape) => Mesh };
 
 /** Quatre os puis quatre poids par sommet. */
 const SKIN_BYTES = 32;
@@ -22,13 +27,21 @@ export class InhabitantOutfitComponent {
 
   public worn: InhabitantDress | null = null;
   public shape: Shape = PLAIN_SHAPE;
+  public hairdo: Hairdo = SHAVED;
 
   public constructor(
     public readonly body: number,
     public readonly looks: Readonly<Record<InhabitantDress, Look>>,
     /** Sans tailleur, tout le monde garde la carrure du modèle. */
-    private readonly tailor: Tailor | null = null
+    private readonly tailor: Tailor | null = null,
+    /** Un corps qui a ses cheveux dans son modèle n’en porte pas d’autres. */
+    public readonly hair: Hair | null = null
   ) {}
+
+  public hairMesh(): Mesh | null {
+    const mesh = this.hair?.dress(this.hairdo, this.looks[this.worn ?? 'everyday'].brim ?? null);
+    return mesh ? this.fitted(mesh) : null;
+  }
 
   public fitted(mesh: Mesh): Mesh {
     return this.tailor?.(mesh, this.shape) ?? mesh;
@@ -56,21 +69,52 @@ export function wearOutfit(world: World, body: number, worn: InhabitantDress): v
   if (cloth && look.clothMesh) cloth.mesh = held.fitted(look.clothMesh);
   const renderable = world.getComponent(held.body, RenderableComponent);
   if (renderable) renderable.mesh = held.fitted(look.body);
+  showHair(world, held);
 }
 
-function showCloth(world: World, cloth: number | null, shown: boolean): void {
+/** Coiffe un corps au crâne nu. */
+export function wearHairdo(world: World, body: number, hairdo: Hairdo): void {
+  const held = world.getComponent(body, InhabitantOutfitComponent);
+  if (!held || held.hairdo === hairdo) return;
+  held.hairdo = hairdo;
+  showHair(world, held);
+}
+
+function showHair(world: World, held: InhabitantOutfitComponent): void {
+  if (!held.hair) return;
+  const mesh = held.hairMesh();
+  // L’ombre du crâne suffit : celle des cheveux demanderait un dessin de plus par personne.
+  showCloth(world, held.hair.entity, mesh !== null, false);
+  const renderable = world.getComponent(held.hair.entity, RenderableComponent);
+  if (renderable && mesh) renderable.mesh = mesh;
+}
+
+function showCloth(world: World, cloth: number | null, shown: boolean, castShadow = shown): void {
   if (cloth === null) return;
   // Une tenue rangée ne suit pas les os : une grande colonie en porterait autant de calculs pour rien.
   const skin = world.getComponent(cloth, SkinnedMeshComponent);
   if (skin) skin.jointCount = shown ? skin.jointEntities.length : 0;
-  applyMeshVisibility(world, new SceneNode(undefined, world, undefined, undefined, undefined, cloth), shown);
+  applyMeshVisibility(world, new SceneNode(undefined, world, undefined, undefined, undefined, cloth), shown, castShadow);
 }
 
-/** La forme à entourer, vêtements compris. */
+const hairyOutlines = new WeakMap<Mesh, WeakMap<Mesh, Mesh>>();
+
+/** La forme à entourer, vêtements et cheveux compris. */
 export function outfitSilhouette(world: World, body: number): Mesh | null {
   const held = world.getComponent(body, InhabitantOutfitComponent);
   if (!held) return null;
-  return held.fitted(held.looks[held.worn ?? 'everyday'].silhouette);
+  const outline = held.fitted(held.looks[held.worn ?? 'everyday'].silhouette);
+  const hair = held.hairMesh();
+  if (!held.hair || !hair) return outline;
+  const known = hairyOutlines.get(outline) ?? new WeakMap<Mesh, Mesh>();
+  hairyOutlines.set(outline, known);
+  const joined = known.get(hair) ?? held.hair.join(joinSkinned(shapeOf(outline), shapeOf(hair)));
+  known.set(hair, joined);
+  return joined;
+}
+
+function shapeOf(mesh: Mesh): SkinnedShape {
+  return { vertices: mesh.vertices, indices: Uint32Array.from(mesh.indices), skinVertexData: mesh.skinVertexData! };
 }
 
 /** Sous l’encolure en V d’un manteau, la peau se voit : profondeur de la pointe sous l’os du cou, en mètres, et évasement. */

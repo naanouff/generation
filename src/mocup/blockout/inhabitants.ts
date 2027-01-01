@@ -7,6 +7,7 @@ import {
 import { quat, vec3 } from 'gl-matrix';
 import { avatarOf } from '../../avatar/avatar';
 import { buildOf, hideOf } from '../../avatar/build';
+import { hairdoOf } from '../../avatar/hairdo';
 import { bodyForms } from '../../avatar/stage/bodyForms';
 import type { Person } from '../../game/colony';
 import { sleepSpot } from '../../gameView/hutStay';
@@ -16,7 +17,7 @@ import { attachInhabitantAgents } from '../navRuntime';
 import { dyeCloths, wearAvatar } from './avatarBody';
 import { InhabitantIkComponent } from './inhabitantIk';
 import { loadCharacterSpawner } from './inhabitantModels';
-import { wearBuild } from './inhabitantOutfit';
+import { wearBuild, wearHairdo } from './inhabitantOutfit';
 import { showInhabitantTool } from './inhabitantTools';
 import type { ValleyHeightfield } from './valleyHeight';
 
@@ -70,7 +71,9 @@ export function syncInhabitantBodies(world: World, bodies: InhabitantBodies, peo
     const entity = person.alive ? bodyFor(world, bodies, person, index) : undefined;
     bodies.entities[index] = entity;
     if (entity === undefined || (!renewed && entity === before)) return;
-    wearAvatar(world, entity, avatarOf(person, people, seed));
+    const hairdo = hairdoOf(person, seed);
+    wearAvatar(world, entity, avatarOf(person, people, seed), hairdo.stubble);
+    wearHairdo(world, entity, hairdo);
     wearBuild(world, entity, buildOf(person, people, seed));
     dyeCloths(world, entity, hideOf(person, seed));
   });

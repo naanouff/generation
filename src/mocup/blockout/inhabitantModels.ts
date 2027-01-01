@@ -7,14 +7,15 @@ import { fishClip } from './fishClip';
 import { aboveGround } from './aboveGround';
 import { groundSleepClip, kneelClip, sitClip } from './sleepClip';
 import { retargetClip, retargetIdleClip } from './retargetIdleClip';
-import { parseAnimBanque, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
+import { parseAnimBanque, parseSkinnedGlb, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
 import { AvatarComponent, statureOf } from './avatarBody';
 import { BodyShapeComponent } from './bodyShape';
 import { checkSharedSkeleton, detailedBodyUrl } from './detailedBodies';
 import { InhabitantLookComponent } from './inhabitantLook';
 import { InhabitantIkComponent } from './inhabitantIk';
 import { LegBonesComponent, type LegBones } from './legBones';
-import { bareIndices, SLEEVE_DEPTH, sleevelessIndices, InhabitantOutfitComponent, joinSkinned, wearOutfit, type Look } from './inhabitantOutfit';
+import { createHairdresser, pieceSpans } from './hairdresser';
+import { bareIndices, SLEEVE_DEPTH, sleevelessIndices, InhabitantOutfitComponent, joinSkinned, wearOutfit, type Hair, type Look } from './inhabitantOutfit';
 import { spawnInhabitantTools } from './inhabitantTools';
 import { createTailor, type Tailor } from './tailor';
 import { loadToolModels, type ToolModels } from './toolModels';
@@ -40,10 +41,8 @@ export type CharacterModelRef = {
   url: string;
 };
 
-const MALE_MODEL: CharacterModelRef = {
-  id: 'corps-h-adulte',
-  url: '/models/corps-h-adulte.glb',
-};
+/** Personne ne montre plus ce modèle : il donne l’attente qui respire à tous les corps. */
+const IDLE_SOURCE = 'corps-h-adulte';
 
 export function characterModelForPerson(person: InhabitantLayout): CharacterModelRef {
   return modelRef(person.body);
@@ -54,7 +53,7 @@ function modelRef(body: InhabitantBody): CharacterModelRef {
 }
 
 /** Un vêtement, ce qu’il laisse voir du corps, et leur forme réunie. */
-type Garment = { model: SkinnedModel; body: Mesh; silhouette: Mesh };
+type Garment = { model: SkinnedModel; body: Mesh; silhouette: Mesh; brim?: number };
 type CharacterModel = {
   loaded: SkinnedModel;
   clips: SkinnedGlbClip[];
@@ -64,11 +63,14 @@ type CharacterModel = {
   travelsDaily: boolean;
   shape: BodyShapeComponent | null;
   tailor: Tailor | null;
+  hair: ({ model: SkinnedModel } & Pick<Hair, 'dress' | 'join'>) | null;
 };
 
 /** Le corps, les tenues de peau et les habits de voyage de chacun. Tous partagent les mêmes os. */
 type Wardrobe = {
   body: string;
+  /** Un corps au crâne nu porte une coiffure par-dessus, prise dans ce fichier. */
+  hair?: string;
   hides: string;
   summer?: string;
   travel?: string;
@@ -76,18 +78,25 @@ type Wardrobe = {
   travelsDaily?: boolean;
 };
 
+/** Les tenues à bonnet, et la hauteur de son bord, en mètres. */
+const BRIMS: Readonly<Record<string, number>> = { 'tenue-peau-h-adulte': 1.72 };
+
 const WARDROBES: Partial<Record<InhabitantBody, Wardrobe>> = {
+  'corps-h-adulte': { body: 'corps-h-nu', hair: 'coiffures-h-adulte', hides: 'tenue-peau-h-adulte', summer: 'tenue-ete-h-adulte' },
+  'corps-f-adulte': { body: 'corps-f-nu', hair: 'coiffures-f-adulte', hides: 'tenue-peau-f-adulte', summer: 'tenue-ete-f-adulte' },
   'corps-h-ancien': { body: 'corps-h-ancien', hides: 'tenue-peau-h-adulte', summer: 'tenue-ete-h-adulte' },
   'corps-f-ancienne': { body: 'corps-f-ancienne', hides: 'tenue-peau-f-adulte', summer: 'tenue-ete-f-adulte' },
   'corps-h-passant': {
-    body: 'corps-h-adulte',
+    body: 'corps-h-nu',
+    hair: 'coiffures-h-adulte',
     hides: 'tenue-peau-h-adulte',
     summer: 'tenue-ete-h-adulte',
     travel: 'tenue-voyage-h-adulte',
     travelsDaily: true,
   },
   'corps-f-passante': {
-    body: 'corps-f-adulte',
+    body: 'corps-f-nu',
+    hair: 'coiffures-f-adulte',
     hides: 'tenue-peau-f-adulte',
     summer: 'tenue-ete-f-adulte',
     travel: 'tenue-voyage-f-adulte',
@@ -120,22 +129,18 @@ function wardrobeOf(body: InhabitantBody): Wardrobe {
   );
 }
 
+/** Le modèle que montre un corps, sans ses vêtements. */
+export function bodyFileOf(body: InhabitantBody): string {
+  return wardrobeOf(body).body;
+}
+
 export function assembleCharacterClips(
-  body: string,
   nativeClips: readonly SkinnedGlbClip[],
   retargetedIdle: SkinnedGlbClip,
   bankClips: readonly SkinnedGlbClip[] = []
 ): SkinnedGlbClip[] {
   const walk = clipNamed(nativeClips, WALK_CLIP);
   const extras = bankClips.filter((clip) => clip.name !== MALE_IDLE_CLIP && clip.name !== WALK_CLIP);
-  if (body === MALE_MODEL.id) {
-    return [
-      retargetedIdle,
-      walk,
-      ...nativeClips.filter((clip) => clip.name !== MALE_IDLE_CLIP && clip.name !== WALK_CLIP),
-      ...extras.filter((clip) => !nativeClips.some((native) => native.name === clip.name)),
-    ];
-  }
   return [retargetedIdle, walk, ...extras];
 }
 
@@ -206,8 +211,8 @@ export async function loadCharacterSpawner(
     checkSharedSkeleton(file, game.parsed, (await shown).parsed);
     return shown;
   };
-  const maleSource = await load(MALE_MODEL.id);
-  const maleIdle = idleClipFrom(maleSource.parsed.clips, MALE_IDLE_CLIP);
+  const idleSource = parseSkinnedGlb(await fetchModelBuffer(`/models/${IDLE_SOURCE}.glb`));
+  const maleIdle = idleClipFrom(idleSource.clips, MALE_IDLE_CLIP);
   const bank = parseAnimBanque(await fetchModelBuffer(ANIM_BANQUE_URL));
   const workBank = parseAnimBanque(await fetchModelBuffer(WORK_BANK_URL));
   const sceneBanks = await Promise.all(SCENE_BANK_URLS.map(async (url) => parseAnimBanque(await fetchModelBuffer(url))));
@@ -219,9 +224,8 @@ export async function loadCharacterSpawner(
   const clipsFor = (file: string, loaded: SkinnedModel): SkinnedGlbClip[] => {
     const known = clipsByFile.get(file);
     if (known) return known;
-    const male = file === MALE_MODEL.id;
     const { nodes } = loaded.parsed;
-    const idleClip = male ? maleIdle : retargetIdleClip(maleSource.parsed.nodes, maleIdle, nodes);
+    const idleClip = retargetIdleClip(idleSource.nodes, maleIdle, nodes);
     const bankClips = bank.clips.map((clip) => {
       const fitted = retargetClip(bank.nodes, clip, nodes, {
         dropHipsRotation: TURN_CLIPS.has(clip.name),
@@ -232,7 +236,7 @@ export async function loadCharacterSpawner(
       const fitted = retargetClip(workBank.nodes, clip, nodes);
       return clip.name === SLEEP_CLIP ? groundSleepClip(fitted, nodes) : loopWorkClip(fitted, nodes);
     });
-    const clips = assembleCharacterClips(file, loaded.parsed.clips, idleClip, [
+    const clips = assembleCharacterClips(loaded.parsed.clips, idleClip, [
       ...bankClips,
       ...tradeClips,
       sitClip(clipNamed(tradeClips, SLEEP_CLIP), nodes),
@@ -244,9 +248,22 @@ export async function loadCharacterSpawner(
     return clips;
   };
 
+  /** Une coiffure se coud la première fois qu’on la porte. Elle suit alors la morphologie du corps, s’il en a une à régler. */
+  const loadHair = async (file: string, shape: BodyShapeComponent | null): Promise<NonNullable<CharacterModel['hair']>> => {
+    const model = await load(file);
+    const join: Hair['join'] = (joined) => skinnedMesh(resourceManager, file, joined);
+    const sew: Hair['join'] = (pieces) => {
+      const mesh = join(pieces);
+      shape?.follow(mesh);
+      return mesh;
+    };
+    return { model, join, dress: createHairdresser(model.parsed, pieceSpans(file)!, sew) };
+  };
+
   for (const body of bodies) {
     const wardrobe = wardrobeOf(body);
-    const loaded = await loadShown(wardrobe.body);
+    const file = wardrobe.body;
+    const loaded = await loadShown(file);
     const under = (label: string, indices: Uint32Array) => {
       const shape = { ...loaded.parsed, indices };
       return { shape, mesh: skinnedMesh(resourceManager, `${body}-${label}`, shape) };
@@ -255,7 +272,7 @@ export async function loadCharacterSpawner(
     const garment = async (id: string, { shape, mesh } = covered): Promise<Garment> => {
       const model = await load(id);
       const silhouette = skinnedMesh(resourceManager, `${body}-${id}`, joinSkinned(shape, model.parsed));
-      return { model, body: mesh, silhouette };
+      return { model, body: mesh, silhouette, brim: BRIMS[id] };
     };
     const hides = await garment(wardrobe.hides);
     const summer = wardrobe.summer
@@ -263,7 +280,7 @@ export async function loadCharacterSpawner(
       : null;
     const travel = wardrobe.travel ? await garment(wardrobe.travel) : null;
     const worn = [hides, summer, travel].filter((item) => item !== null);
-    const deltas = forms?.(wardrobe.body, loaded.parsed);
+    const deltas = forms?.(file, loaded.parsed);
     const skins = [...new Set([loaded.mesh, ...worn.map((item) => item.body)])];
     const shape = deltas && !tailored ? new BodyShapeComponent(deltas, skins, worn.map((item) => item.model.mesh), resourceManager) : null;
     const tailor =
@@ -272,7 +289,8 @@ export async function loadCharacterSpawner(
             skinnedMesh(resourceManager, mesh.name, { vertices, indices: Uint32Array.from(mesh.indices), skinVertexData: mesh.skinVertexData! })
           )
         : null;
-    models.set(body, { loaded, clips: clipsFor(wardrobe.body, await load(wardrobe.body)), hides, summer, travel, travelsDaily: wardrobe.travelsDaily ?? false, shape, tailor });
+    const hair = wardrobe.hair ? await loadHair(wardrobe.hair, shape) : null;
+    models.set(body, { loaded, clips: clipsFor(file, await load(file)), hides, summer, travel, travelsDaily: wardrobe.travelsDaily ?? false, shape, tailor, hair });
   }
 
   let serial = 0;
@@ -309,7 +327,7 @@ function spawnSkinnedAdult(
   resourceManager: ResourceManager,
   device: GPUDevice,
   name: string,
-  { loaded, clips, hides, summer, travel, travelsDaily, tailor }: CharacterModel,
+  { loaded, clips, hides, summer, travel, travelsDaily, tailor, hair: hairModel }: CharacterModel,
   pose: { x: number; y: number; z: number; yaw: number; scale: number },
   idleClip: string,
   toolModels: ToolModels
@@ -317,11 +335,12 @@ function spawnSkinnedAdult(
   const target = { scene, world, resourceManager, device };
   const spawned = spawnSkinnedModel(target, name, loaded, clipsStartingWith(clips, idleClip), true);
   const { root, nodes } = spawned;
-  const dressed = ({ model, body, silhouette }: Garment, label: string): Look => ({
+  const dressed = ({ model, body, silhouette, brim }: Garment, label: string): Look => ({
     cloth: spawnWornModel(target, `${name}-${label}`, model, spawned).entityId,
     clothMesh: model.mesh,
     body,
     silhouette,
+    brim,
   });
   const bare: Look = { cloth: null, body: loaded.mesh, silhouette: loaded.mesh };
   const travelling = travel ? dressed(travel, 'voyage') : bare;
@@ -332,11 +351,13 @@ function spawnSkinnedAdult(
     winter,
     summer: summer ? dressed(summer, 'ete') : winter,
   };
-  world.addComponent(root.entityId, new InhabitantOutfitComponent(spawned.meshNode.entityId, looks, tailor));
+  const hair: Hair | null = hairModel && { ...hairModel, entity: spawnWornModel(target, `${name}-cheveux`, hairModel.model, spawned, true).entityId };
+  world.addComponent(root.entityId, new InhabitantOutfitComponent(spawned.meshNode.entityId, looks, tailor, hair));
   wearOutfit(world, root.entityId, 'everyday');
   const { material } = world.getComponent(spawned.meshNode.entityId, RenderableComponent)!;
-  const cloths = [...new Set(Object.values(looks).map(({ cloth }) => cloth))].flatMap((cloth) => (cloth === null ? [] : (world.getComponent(cloth, RenderableComponent)?.material ?? [])));
-  if (material) world.addComponent(root.entityId, new AvatarComponent(material, resourceManager, cloths));
+  const materialOf = (worn: number | null | undefined) => (worn == null ? [] : (world.getComponent(worn, RenderableComponent)?.material ?? []));
+  const cloths = [...new Set(Object.values(looks).map(({ cloth }) => cloth))].flatMap(materialOf);
+  if (material) world.addComponent(root.entityId, new AvatarComponent(material, resourceManager, cloths, [hair?.entity].flatMap(materialOf)));
   applyPose(world, root, {
     x: pose.x,
     y: pose.y,

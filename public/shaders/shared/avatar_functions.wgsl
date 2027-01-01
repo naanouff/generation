@@ -17,7 +17,9 @@ fn avatar_look(texel: vec4<f32>, skin_tint: vec4<f32>, hair_tint: vec4<f32>, eye
     // What shines is an eye: its colour is its own.
     let dull = step(0.95, surface.r);
     let tint = mix(vec3<f32>(1.0), skin_tint.rgb, skin * dull) * mix(vec3<f32>(1.0), hair_tint.rgb, hair * dull);
-    let painted = min(texel.rgb * tint, vec3<f32>(1.0));
+    // Above 1, `surface.r` says where a beard may grow, and `skin_tint.a` how closely it is shaved. The skin shows between the hairs.
+    let stubble = clamp(surface.r - 1.0, 0.0, 1.0) * (1.0 - skin_tint.a) * skin * 0.62;
+    let painted = mix(min(texel.rgb * tint, vec3<f32>(1.0)), min(vec3<f32>(0.075, 0.042, 0.03) * hair_tint.rgb, vec3<f32>(0.4)), stubble);
     // The iris is a ring around a black pupil: the white, the eyelid and the painted glint keep their colour.
     let away = length(surface.gb);
     let disc = 1.0 - smoothstep(0.86, 0.98, away);
@@ -27,9 +29,9 @@ fn avatar_look(texel: vec4<f32>, skin_tint: vec4<f32>, hair_tint: vec4<f32>, eye
     return vec4<f32>(mix(painted, iris, disc * dark * eye_tint.a), texel.a);
 }
 
-// `surface.r` says how dull the surface is: 1 for the skin, 0 for a wet eye, which mirrors the sun and the sky.
+// `surface.r` says how dull the surface is: 1 and more for the skin, 0 for a wet eye, which mirrors the sun and the sky.
 fn avatar_roughness(roughness: f32, surface: vec4<f32>) -> f32 {
-    return mix(0.07, roughness, surface.r);
+    return mix(0.07, roughness, min(surface.r, 1.0));
 }
 
 // The light the film crew brings near the camera, so that an eye never looks dead: the sun of the scene, turned to the
@@ -46,5 +48,5 @@ fn avatar_glint(emission: vec4<f32>, normal: vec3<f32>, position: vec3<f32>, sur
     let half_way = normalize(view * (1.0 + cos(angle)) + aside * sin(angle));
     let mirrored = smoothstep(0.9945, 0.9968, dot(normalize(normal), half_way));
     let light = clamp(frame.lightColor, vec3<f32>(0.0), vec3<f32>(1.0));
-    return emission + vec4<f32>(light * mirrored * (1.0 - surface.r) * 1.6, 0.0);
+    return emission + vec4<f32>(light * mirrored * (1.0 - min(surface.r, 1.0)) * 1.6, 0.0);
 }

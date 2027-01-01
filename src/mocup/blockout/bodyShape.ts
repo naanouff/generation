@@ -88,7 +88,8 @@ type Garment = { mesh: Mesh; rest: Float32Array; grip: Grip | null };
 export class BodyShapeComponent {
   public static readonly componentName = 'BodyShapeComponent';
 
-  public shape: Shape = PLAIN_SHAPE;
+  /** Vide quand un nouveau maillage attend d’être mis à la forme. */
+  public shape: Shape | null = PLAIN_SHAPE;
   public readonly rest: Float32Array;
   public readonly garments: Garment[];
 
@@ -99,7 +100,15 @@ export class BodyShapeComponent {
     public readonly resourceManager: Pick<ResourceManager, 'updateMesh'>
   ) {
     this.rest = restPositions(skins[0]!.vertices);
-    this.garments = garments.map((mesh) => ({ mesh, rest: restPositions(mesh.vertices), grip: null }));
+    this.garments = [];
+    for (const mesh of garments) this.follow(mesh);
+    this.shape = PLAIN_SHAPE;
+  }
+
+  /** Ajoute ce qui se porte sur la peau : au prochain réglage, il en suit la forme. */
+  public follow(mesh: Mesh): void {
+    this.garments.push({ mesh, rest: restPositions(mesh.vertices), grip: null });
+    this.shape = null;
   }
 }
 

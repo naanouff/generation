@@ -13,13 +13,14 @@ import { AvatarFaceComponent, showFaceShapes } from '../../mocup/blockout/avatar
 import { wearAvatar } from '../../mocup/blockout/avatarBody';
 import { installHairTails } from '../../mocup/blockout/hairTail';
 import { wearShape } from '../../mocup/blockout/bodyShape';
-import { characterScaleForModel, loadCharacterSpawner, MALE_IDLE_CLIP } from '../../mocup/blockout/inhabitantModels';
-import { wearOutfit } from '../../mocup/blockout/inhabitantOutfit';
+import { bodyFileOf, characterScaleForModel, loadCharacterSpawner, MALE_IDLE_CLIP } from '../../mocup/blockout/inhabitantModels';
+import { wearHairdo, wearOutfit } from '../../mocup/blockout/inhabitantOutfit';
 import { INHABITANT_BODIES, type InhabitantBody } from '../../mocup/layout';
 import { ValleyProject } from '../../mocup/ValleyProject';
 import type { CastMember } from '../cast';
 import type { Gaze } from '../face';
 import type { Feet } from '../feet';
+import { USUAL_HAIRDOS } from '../hairdo';
 import type { Hands } from '../hands';
 import { wornAs } from '../outfit';
 import { portraitLens } from '../portrait';
@@ -169,8 +170,10 @@ export class AvatarProject extends ValleyProject {
     this.shownBody = member.body;
     for (const actor of this.actors.values()) if (actor !== current) driveStageActor(world, actor, null, hutGround);
     wearAvatar(world, current.entity, member.avatar);
-    wearShape(world, current.entity, member.shape);
     wearOutfit(world, current.entity, worn.dress);
+    wearHairdo(world, current.entity, USUAL_HAIRDOS[worn.body.startsWith('corps-f') ? 'woman' : 'man']);
+    // Après la tenue et la coiffure : toutes deux se mettent à la morphologie.
+    wearShape(world, current.entity, member.shape);
     const time = shown.breathing ? seconds : 0;
     const gestures = [{ clip: MALE_IDLE_CLIP, weight: 1, time, walking: false }];
     driveStageActor(world, current, { ...HUT_SPOT, yaw: 0, distance: 0, carry: 'none', gestures }, hutGround);
@@ -222,7 +225,7 @@ export class AvatarProject extends ValleyProject {
 
   /** Vrai si le nez, la mâchoire et le reste se règlent sur cette tête. */
   public hasFaceForms(body: InhabitantBody): boolean {
-    return canRehearse(body);
+    return canRehearse(bodyFileOf(body));
   }
 
   /** La hauteur montrée, en mètres. */

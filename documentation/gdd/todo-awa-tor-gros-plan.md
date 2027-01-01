@@ -166,5 +166,5 @@ Dans `pnpm avatar`, sur Awa, avec « Gros plan » :
 
 ## Ensuite, pas avant
 
-- `AVA-3` : les autres coupes, les barbes, les formes de visage et les cicatrices, sur ces mêmes crânes.
+- `AVA-3`, [commande prête](todo-coiffures-barbes.md) : les autres coupes, les barbes, les formes de visage et les cicatrices, sur ces mêmes crânes.
 - `AVA-5` : livré le 31 déc. 2026. Silhouettes, visages, yeux et tenues varient chez les habitants du jeu.

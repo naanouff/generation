@@ -12,18 +12,23 @@ export class AvatarComponent {
     public readonly material: Material,
     public readonly resourceManager: Pick<ResourceManager, 'updateMaterialUniforms'>,
     /** Ce que portent ses tenues, chacune avec son matériau. */
-    public readonly cloths: readonly Material[] = []
+    public readonly cloths: readonly Material[] = [],
+    /** Ses cheveux et sa barbe, quand ils ne sont pas dans son modèle. */
+    public readonly hair: readonly Material[] = []
   ) {}
 }
 
-export function wearAvatar(world: World, entity: number, avatar: Avatar): void {
+/** `stubble` : la barbe de trois jours, de 0 à 1. */
+export function wearAvatar(world: World, entity: number, avatar: Avatar, stubble = 0): void {
   const held = world.getComponent(entity, AvatarComponent);
   if (!held) return;
   held.avatar = avatar;
-  held.material.properties.set('skinTint', uniform(skinTint(avatar)));
-  held.material.properties.set('hairTint', uniform(hairTint(avatar)));
-  held.material.properties.set('eyeTint', [...eyeTint(avatar)]);
-  held.resourceManager.updateMaterialUniforms(held.material);
+  for (const material of [held.material, ...held.hair]) {
+    material.properties.set('skinTint', [...skinTint(avatar), 1 - stubble]);
+    material.properties.set('hairTint', uniform(hairTint(avatar)));
+    material.properties.set('eyeTint', [...eyeTint(avatar)]);
+    held.resourceManager.updateMaterialUniforms(material);
+  }
 }
 
 /** Teinte toutes les tenues d’une personne. Sa peau et ses cheveux ne changent pas. */

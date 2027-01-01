@@ -6,7 +6,7 @@ import { FORMS, PLAIN_SHAPE } from '../../src/avatar/shape';
 import { bodyForms } from '../../src/avatar/stage/bodyForms';
 import { markIrises } from '../../src/mocup/blockout/irises';
 import { createTailor } from '../../src/mocup/blockout/tailor';
-import { BODIES, readBody } from '../bodyFixtures';
+import { readBody, SHOWN_BODIES } from '../bodyFixtures';
 
 const awa = { id: 'awa', parents: null };
 const tor = { id: 'tor', parents: null };
@@ -70,7 +70,7 @@ describe('the tailor', () => {
 });
 
 describe('the marks of the irises', () => {
-  it.each(BODIES)('finds two eyes on the face of %s, and nothing else', (name) => {
+  it.each(SHOWN_BODIES)('finds two eyes on the face of %s, and nothing else', (name) => {
     const { vertices, indices } = markIrises(name, readBody(name));
     const at = (vertex: number, slot: number): number => vertices[vertex * 20 + slot]!;
     const sides = new Set<number>();
