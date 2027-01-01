@@ -75,7 +75,7 @@ export function addPicturePasses(graph: RenderGraph): void {
 /** Le reflet du décor dans l’eau claire, avant les flous de l’objectif. Éteint, le moteur rend l’image d’avant à ceux qui la lisent. */
 function addMirror(graph: RenderGraph, image: (name: string, format: GPUTextureFormat, size: number) => void): void {
   image('mirrorColor', 'rgba16float', 1);
-  const blurs = ['04g_DepthBlur', '04h_DepthBlurApply'].map((name) => graph.getPass<FullscreenPassConfig>(name)!);
+  const blurs = ['04g_DepthBlurScene', '04h_DepthBlurApply'].map((name) => graph.getPass<FullscreenPassConfig>(name)!);
   for (const blur of blurs) blur.inputs = blur.inputs.map((input) => (input === 'sceneColor' ? 'mirrorColor' : input));
   const passes = graph.getPasses();
   passes.splice(passes.indexOf(blurs[0] as GraphPassConfig), 0, {
@@ -111,8 +111,7 @@ export function applyBlur(engine: Engine, { focus, blur }: { focus: number; blur
     engine.setPassUniform('04g_DepthBlur', 'lens', lens);
     engine.setPassUniform('04h_DepthBlurApply', 'lens', lens);
   }
-  engine.togglePass('04g_DepthBlur', blurred);
-  engine.togglePass('04h_DepthBlurApply', blurred);
+  for (const pass of ['04g_DepthBlurScene', '04g_DepthBlur', '04h_DepthBlurApply']) engine.togglePass(pass, blurred);
 }
 
 /** Dit à l’étalonnage où sont les braises. À appeler une fois les corps en place : l’une est portée. */

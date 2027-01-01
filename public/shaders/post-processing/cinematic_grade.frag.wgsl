@@ -124,7 +124,8 @@ fn ember_light(at: Seen) -> EmberLight {
         let away = select(min(nearest, FARTHEST_LAND), FARTHEST_LAND + SKY_RISE * max(ray.y, 0.0), sky);
         let soft = embers.front * 0.3;
         result.awake = 1.0 - smoothstep(embers.front - soft, embers.front, away);
-        result.edge = 4.0 * result.awake * (1.0 - result.awake);
+        // A small ring sits on ground the ember already lights: at full strength it would burn out.
+        result.edge = 4.0 * result.awake * (1.0 - result.awake) * mix(0.3, 1.0, smoothstep(0.5, 4.0, embers.front));
     }
     return result;
 }
@@ -177,9 +178,10 @@ fn fs_main(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
         1.0 - 0.25 * grade.temperature + 0.08 * grade.tint
     );
     // Around middle grey, so that contrast does not change the exposure.
-    color = (color - 0.45) * (1.0 + 0.8 * grade.contrast) + 0.45;
-    let light = clamp(dot(color, LUMA), 0.0, 1.0);
+    // Like the grey, it leaves where the colours are back: the last shot ends on the picture of the game.
     let ember = ember_light(seen);
+    color = (color - 0.45) * (1.0 + 0.8 * grade.contrast * (1.0 - ember.awake)) + 0.45;
+    let light = clamp(dot(color, LUMA), 0.0, 1.0);
     let own = color;
     // A flame already has the colour of fire: grey, then tinted, its red rim would turn brown.
     let flame = ember.air * smoothstep(0.72, 0.9, color.r - color.b);

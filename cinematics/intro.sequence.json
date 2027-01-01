@@ -15,7 +15,10 @@
       "board": "/documentation/gdd/storyboard/intro-01.jpg",
       "note": "Le camp de la montagne. Grue descendante lente, des crêtes au camp. Une seule fumée.",
       "look": {
+        "exposure": -0.8,
+        "contrast": 0.95,
         "saturation": -1,
+        "vignette": 0.3,
         "ember": 1.2
       },
       "camera": [
@@ -70,12 +73,14 @@
       "note": "Le dernier foyer. Travelling avant très lent jusqu’aux mains d’Awa.",
       "look": {
         "exposure": -0.45,
-        "contrast": 0.15,
+        "contrast": 0.25,
         "saturation": -1,
-        "vignette": 0.4,
+        "vignette": 0.45,
         "mist": 0.6,
         "heat": 0.6,
-        "ember": 1.2
+        "blur": 0.45,
+        "ember": 1.2,
+        "focusOn": "awa"
       },
       "camera": [
         {
@@ -178,8 +183,13 @@
       "board": "/documentation/gdd/storyboard/intro-03.jpg",
       "note": "Partir. Caméra basse, panoramique sur les huttes éteintes, retour sur Tor quand Awa sort.",
       "look": {
+        "exposure": -0.35,
+        "contrast": 0.35,
         "saturation": -1,
-        "ember": 1.2
+        "vignette": 0.2,
+        "blur": 0.35,
+        "ember": 0.45,
+        "focusOn": "awa"
       },
       "camera": [
         {
@@ -324,10 +334,13 @@
       "board": "/documentation/gdd/storyboard/intro-04.jpg",
       "note": "La descente, sous la pluie. Le sentier serpente jusqu’au gué. Tor passe de pierre en pierre, se retourne et tend la main. Awa glisse : il lui soutient le bras, elle garde les deux mains sur le panier. Puis le tison faiblit, la caméra s’approche.",
       "look": {
-        "saturation": -1,
-        "ember": 1.1,
         "exposure": -0.3,
-        "contrast": 0.1
+        "contrast": 0.2,
+        "saturation": -1,
+        "vignette": 0.15,
+        "blur": 0.35,
+        "ember": 0.55,
+        "focusOn": "awa"
       },
       "camera": [
         {
@@ -775,8 +788,10 @@
         "saturation": -1,
         "glow": 0.35,
         "vignette": 0.25,
+        "blur": 0.4,
         "ember": 1.2,
-        "sunset": 0.75
+        "sunset": 0.75,
+        "focusOn": "awa"
       },
       "camera": [
         {
@@ -1020,8 +1035,12 @@
       "board": "/documentation/gdd/storyboard/intro-06.jpg",
       "note": "Les tuniques usées. Gros plan au ras du sol, en légère contre-plongée, caméra posée au bord du chemin. Les pieds passent.",
       "look": {
+        "exposure": -0.25,
+        "contrast": 0.15,
         "saturation": -1,
-        "ember": 0.7
+        "vignette": 0.15,
+        "blur": 0.4,
+        "ember": 0.35
       },
       "camera": [
         {
@@ -1096,8 +1115,12 @@
       "board": "/documentation/gdd/storyboard/intro-07.jpg",
       "note": "La Combe. Awa et Tor sortent sur une crête et s’arrêtent net : une grande plaine habitable s’ouvre en contrebas. La grue monte derrière eux.",
       "look": {
+        "exposure": -0.25,
+        "contrast": 0.35,
         "saturation": -1,
-        "ember": 0.7
+        "vignette": 0.25,
+        "blur": 0.15,
+        "ember": 0.35
       },
       "camera": [
         {
@@ -1327,8 +1350,12 @@
       "board": "/documentation/gdd/storyboard/intro-08.jpg",
       "note": "On s’arrête ici. Tor découvre ce qu’apporte la rivière : des galets à tailler, et des poissons, qu’il n’avait jamais vus en montagne.",
       "look": {
+        "exposure": -0.25,
+        "contrast": 0.3,
         "saturation": -1,
-        "ember": 0.7
+        "vignette": 0.25,
+        "blur": 0.4,
+        "ember": 0.35
       },
       "camera": [
         {
@@ -1536,8 +1563,9 @@
       "board": "/documentation/gdd/storyboard/intro-09.jpg",
       "note": "Ce qu’il leur reste. Les mains de Tor posent la hache, puis le fagot. Awa pose le tison en dernier. On ne voit d’eux que leurs bras.",
       "look": {
+        "contrast": 0.25,
         "saturation": -1,
-        "ember": 0.75
+        "ember": 0.6
       },
       "camera": [
         {
@@ -1624,8 +1652,9 @@
       "board": "/documentation/gdd/storyboard/intro-10.jpg",
       "note": "La vue de gestion. Grue continue jusqu’à la vue du jeu, sans coupe.",
       "look": {
+        "contrast": 0.25,
         "saturation": -1,
-        "ember": 0.75,
+        "ember": 0.6,
         "spread": 8
       },
       "camera": [

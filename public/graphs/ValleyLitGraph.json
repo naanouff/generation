@@ -82,6 +82,14 @@
       "usage": 22
     },
     {
+      "name": "smallScene",
+      "format": "rgba16float",
+      "sizeType": "relative",
+      "width": 0.5,
+      "height": 0.5,
+      "usage": 22
+    },
+    {
       "name": "softScene",
       "format": "rgba16float",
       "sizeType": "relative",
@@ -260,10 +268,19 @@
       "shaderPath": "/shaders/post-processing/valley_fog_apply.frag.wgsl"
     },
     {
-      "name": "04g_DepthBlur",
+      "name": "04g_DepthBlurScene",
       "type": "fullscreen",
       "useFrameUniforms": true,
       "inputs": ["sceneDepth", "sceneColor"],
+      "outputs": ["smallScene"],
+      "outputFormat": "rgba16float",
+      "shaderPath": "/shaders/post-processing/valley_depth_blur_scene.frag.wgsl"
+    },
+    {
+      "name": "04g_DepthBlur",
+      "type": "fullscreen",
+      "omitSampler": true,
+      "inputs": ["smallScene"],
       "outputs": ["softScene"],
       "outputFormat": "rgba16float",
       "shaderPath": "/shaders/post-processing/valley_depth_blur.frag.wgsl",

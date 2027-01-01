@@ -3558,6 +3558,17 @@ L’auteur a montré des taches sur les oreilles des crânes rasés, et demandé
 - **Vêtements.** Par l’emmanchure de la tunique d’été, on voyait au travers. L’intérieur se voit maintenant.
 - **Reste à faire.** Les enfants, les adolescents et les anciens gardent leur tête d’un seul bloc. Les anciens sont plus réalistes que les autres, et l’adolescent a un œil laiteux. Il faut de nouveaux modèles de l’auteur.
 
+## 2027-01-01 — La photographie de l’intro
+
+L’auteur ouvre une passe sur la qualité des plans : photographie, cadrage, jeu d’acteur. Les dix plans sont relus à côté de leur croquis. Première étape : la photographie. Ni les cadres, ni les gestes, ni les décors ne changent.
+
+- **Le tison.** En plein jour, il teintait Awa presque de la tête aux pieds. Sa couleur reste maintenant autour du panier et des mains. Elle garde sa force au plan 2, dans la hutte, et au plan 5, quand le feu repart.
+- **Les noirs.** Les plans trop pâles ont moins de lumière et plus de contraste. Le plan 1 devient une vraie tempête.
+- **La mise au point.** Le flou, jusque-là éteint, sépare les personnages du fond, des plans 2 à 8. Il suit Awa aux plans 2 à 5. Il reste léger au plan 7 : un paysage trop flou ressemble à une maquette. Aucun flou aux plans 1, 9 et 10.
+- **Le plan 10.** L’anneau de couleur ne brûle plus l’image au départ. Le contraste s’en va avec le gris : la fin retrouve l’image du jeu.
+- **Le coût.** Le flou prenait 2 à 4 ms en 4K et faisait passer plusieurs plans sous 60 images par seconde. Il lit maintenant une petite image, préparée une fois : environ 1 ms. Mesuré sur trente instants, le plus lourd tient 63. Le jeu se sert du même flou.
+- **Reste à faire.** Le cadrage (plans 1, 3, 7 et 10), le jeu (plans 2, 3 et 8), puis les finitions (plans 6 et 9).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

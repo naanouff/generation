@@ -19,6 +19,7 @@ export function optionalValleyPasses(shown: { fog: boolean; outline: boolean }):
 /** Les deux flous de la caméra : la profondeur en vue proche, le mouvement quand elle bouge. */
 export function lensValleyPasses(shown: { depthOfField: boolean; motion: boolean }): Record<string, boolean> {
   return {
+    '04g_DepthBlurScene': shown.depthOfField,
     '04g_DepthBlur': shown.depthOfField,
     '04h_DepthBlurApply': shown.depthOfField,
     '05b_MotionBlur': shown.motion,
