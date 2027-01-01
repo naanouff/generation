@@ -17,12 +17,14 @@ import { feltTempC } from '../game/systems/thermal';
 import { valleyYear } from '../game/systems/valleyTally';
 import { eraNews } from './eraLabels';
 import { OBSTACLE_LABELS, PLACEMENT_LABELS } from './placementLabels';
+import { leftNews, staysNews, thinksOfLeavingNews } from './departureLabels';
 import { singleFoodNews } from './dietLabels';
 import { illnessNews, recoveryNews } from './illnessLabels';
 import { EXHAUSTED_EFFECT } from './fatigueLabels';
 import { JOB_LABELS } from './jobLabels';
 import { ending } from './ending';
 import { KNOWLEDGE_LABELS } from './knowledgeLabels';
+import type { News } from './news';
 import { milestoneNews } from './milestoneLabels';
 import { arrivalLine, birthLine, birthMissedLine, CAUSE_LABELS, clothedLine, growthLine, outfitReturnedLine, outfitThinLine, outfitWornOutLine } from './peopleLabels';
 import { RESOURCE_LABELS } from './resourceLabels';
@@ -112,6 +114,7 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
   const add = (at: Colony, kind: JournalKind, text: string, details: string[] = []): void => {
     entries.push({ day: at.day, hour: at.hour, kind, text, details });
   };
+  const addNews = (at: Colony, kind: JournalKind, { title, lines }: News): void => add(at, kind, title, lines);
 
   if (!saved) {
     add(colony, 'start', `Début de partie, graine ${colony.seed}`, [
@@ -176,6 +179,9 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
         }
         if (event.type === 'personFellIll') add(after, 'warning', illnessNews(after.people, event.personId, event.illness));
         if (event.type === 'personRecovered') add(after, 'info', recoveryNews(after.people, event.personId));
+        if (event.type === 'personThinksOfLeaving') addNews(after, 'warning', thinksOfLeavingNews(after.people, event.personId));
+        if (event.type === 'personStays') addNews(after, 'info', staysNews(after.people, event.personId));
+        if (event.type === 'personLeft') addNews(after, 'warning', leftNews(after.people, event.personId));
         if (event.type === 'personDied') {
           const person = after.people.find((entry) => entry.id === event.personId);
           if (person) add(after, 'death', deathLine(person), [`Ce qui l’a emporté : ${tollText(person.wounds)}`]);

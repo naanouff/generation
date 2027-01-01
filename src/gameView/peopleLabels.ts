@@ -124,8 +124,9 @@ export function ofPeople(people: readonly Person[]): string {
   return people.map(({ name }) => ofName(name)).join(' et ');
 }
 
-function nameWithFate({ name, alive, sex }: Person): string {
+function nameWithFate({ name, alive, sex, leftOn }: Person): string {
   if (alive) return name;
+  if (leftOn !== null) return `${name} (${sex === 'woman' ? 'partie' : 'parti'})`;
   return `${name} (${sex === 'woman' ? 'morte' : 'mort'})`;
 }
 

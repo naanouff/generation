@@ -26,7 +26,7 @@ const COUNTS = ['', 'Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Hui
 export function ending(colony: Colony): Ending | null {
   if (colony.outcome === 'playing') return null;
   const dead = colony.people
-    .filter((person) => !person.alive)
+    .filter((person) => !person.alive && person.leftOn === null)
     .sort((left, right) => (left.diedOn ?? 0) - (right.diedOn ?? 0));
   const last = dead.at(-1);
   const cause = last ? deathCause(last) : null;
@@ -36,6 +36,7 @@ export function ending(colony: Colony): Ending | null {
       `${durationLine(colony)} ${birthsLine(colony)}`,
       ...siblingsLine(colony),
       ...deathLines(dead),
+      ...departedLine(colony),
       lastLine(livingPeople(colony)[0]),
     ],
   };
@@ -84,8 +85,16 @@ function deathLines(dead: readonly Person[]): string[] {
   });
 }
 
-function nameAndDate({ name, diedOn }: Person): string {
-  return diedOn === null ? name : `${name} (${seasonAndYear(diedOn).toLowerCase()})`;
+function departedLine(colony: Colony): string[] {
+  const gone = colony.people.filter(({ leftOn }) => leftOn !== null);
+  if (gone.length === 0) return [];
+  const agreement = `Parti${gone.every(({ sex }) => sex === 'woman') ? 'e' : ''}${gone.length > 1 ? 's' : ''}`;
+  return [`${agreement} : ${gone.map(nameAndDate).join(', ')}.`];
+}
+
+function nameAndDate({ name, diedOn, leftOn }: Person): string {
+  const day = leftOn ?? diedOn;
+  return day === null ? name : `${name} (${seasonAndYear(day).toLowerCase()})`;
 }
 
 function lastLine(survivor: Person | undefined): string {

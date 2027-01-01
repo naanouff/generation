@@ -163,6 +163,10 @@ export const BALANCE = {
   rationedIntake: 0.6,
   rationHungerRise: 10,
   failSurvivors: 2,
+  /** Sous cette santé, six jours de suite, un adulte pense à partir. Il prévient trois jours avant. */
+  hardLifeHealth: 40,
+  hardLifeDays: 6,
+  leavingNoticeDays: 3,
   birthRations: 15,
   childYears: 2,
   adolescentYears: 1,

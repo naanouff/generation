@@ -13,7 +13,7 @@ import { EMPTY_VALLEY_YEAR } from '../game/systems/valleyTally';
 import type { Journal, JournalState } from './journal';
 
 /** À augmenter dès qu’une partie d’hier ne se lirait plus telle quelle. */
-export const SAVE_FORMAT = 14;
+export const SAVE_FORMAT = 15;
 export const SAVE_KEY = 'tison.save';
 
 const HIDE_PILE_RADIUS = 0.8;
@@ -78,7 +78,14 @@ export function hasBegun(colony: Colony, journal: Journal): boolean {
 }
 
 function upgraded(saved: unknown): unknown {
-  return withIllness(withMeals(withFatigue(withOutfits(withSeeds(withSewingShelter(withFishing(withHides(withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved)))))))))))));
+  return withDepartures(withIllness(withMeals(withFatigue(withOutfits(withSeeds(withSewingShelter(withFishing(withHides(withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved))))))))))))));
+}
+
+/** Format 14 : personne ne quittait le camp. */
+function withDepartures(saved: unknown): unknown {
+  if (!isRecord(saved) || saved.format !== 14 || !isRecord(saved.colony) || !Array.isArray(saved.colony.people)) return saved;
+  const people = (saved.colony.people as Person[]).map((person) => ({ ...person, hardDays: 0, leftOn: null }));
+  return { ...saved, format: 15, colony: { ...saved.colony, people } };
 }
 
 /** Format 13 : ni maladies, ni métier Soin. Le bilan de la journée en cours compte aussi la santé perdue par cause. */

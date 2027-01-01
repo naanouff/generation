@@ -161,8 +161,9 @@ export function mainHealthCause(person: Person): HealthCause | null {
   return worst && worst[1] > 0 ? worst[0] : null;
 }
 
-/** La vieillesse emporte quelqu’un qui avait encore de la santé ; tout le reste passe par elle. */
+/** La vieillesse emporte quelqu’un qui avait encore de la santé ; tout le reste passe par elle. Qui est parti n’est pas mort. */
 export function deathCause(person: Person): HealthCause | 'age' | null {
+  if (person.leftOn !== null) return null;
   return !person.alive && person.health > 0 ? 'age' : mainHealthCause(person);
 }
 

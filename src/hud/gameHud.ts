@@ -211,8 +211,8 @@ export function mountGameHud(
       const peopleKey = view.people
         .map((person) =>
           person.alive
-            ? `${person.id}:${person.age}:${Math.round(person.hunger)}:${Math.round(person.thirst)}:${Math.round(person.cold)}:${Math.round(person.health)}:${person.fatigue === null ? '' : Math.round(person.fatigue)}:${Math.round(person.feltTempC)}:${person.job}:${person.illness}:${person.clothed}:${person.outfitThin}`
-            : `${person.id}:dead`
+            ? `${person.id}:${person.age}:${Math.round(person.hunger)}:${Math.round(person.thirst)}:${Math.round(person.cold)}:${Math.round(person.health)}:${person.fatigue === null ? '' : Math.round(person.fatigue)}:${Math.round(person.feltTempC)}:${person.job}:${person.illness}:${person.leaving}:${person.clothed}:${person.outfitThin}`
+            : `${person.id}:${person.left ? 'left' : 'dead'}`
         )
         .join('|');
       if (peopleKey !== lastPeople) {
@@ -291,8 +291,8 @@ function personRow(person: HudView['people'][number]): HTMLElement {
   const row = document.createElement('li');
   row.className = 'rounded-xl bg-ink/5 px-2 py-1.5';
   if (!person.alive) {
-    row.innerHTML = `<span class="inline-flex items-center gap-1">${iconMarkup('skull')}<span>${person.name}</span></span>`;
-    row.dataset.tip = `${person.name} · mort`;
+    row.innerHTML = `<span class="inline-flex items-center gap-1">${iconMarkup(person.left ? 'footprints' : 'skull')}<span>${person.name}</span></span>`;
+    row.dataset.tip = `${person.name} · ${person.left ? 'a quitté le camp' : 'mort'}`;
     return row;
   }
   const job = person.illness ?? (person.job ? JOB_LABELS[person.job] : 'camp');
@@ -301,6 +301,7 @@ function personRow(person: HudView['people'][number]): HTMLElement {
     <div class="flex items-center justify-between gap-2">
       <span class="flex-1 font-medium">${person.name}</span>
       ${person.fatigue === null ? '' : needGauge('Fatigue', 'bed', person.fatigue, person.fatigue > BALANCE.fatigueYieldThreshold)}
+      ${person.leaving ? leavingMark(person.leaving) : ''}
       ${person.clothed ? outfitMark(person.outfitThin) : ''}
       <span class="inline-flex items-center gap-1${person.illness ? ' hud-alert' : ''}" data-tip="${job}">
         ${iconMarkup(person.illness ? 'frown' : person.job ? JOB_ICONS[person.job] : 'house')}
@@ -315,6 +316,10 @@ function personRow(person: HudView['people'][number]): HTMLElement {
     </div>
   `;
   return row;
+}
+
+function leavingMark(label: string): string {
+  return `<span class="inline-flex hud-alert" data-tip="${label}"><span class="sr-only">${label}</span>${iconMarkup('footprints', 'size-3.5')}</span>`;
 }
 
 function outfitMark(thin: boolean): string {

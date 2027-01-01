@@ -19,6 +19,7 @@ import { fireWoodCost } from '../game/production';
 import { animalPose, type AnimalPose } from '../game/systems/wildlife';
 import { dietLine } from './dietLabels';
 import { colonyView } from './colonyView';
+import { departureLines } from './departureLabels';
 import { illnessLines } from './illnessLabels';
 import { jobStaffing, type JobStaffing } from './jobStaffing';
 import { landRadius } from './landRing';
@@ -48,6 +49,8 @@ export type InspectView =
       fatigue: number;
       /** Son mal, sa cause et qui le soigne. Vide s’il va bien. */
       illness: string[];
+      /** Dans combien de jours il part, s’il y pense. */
+      departure: string[];
       /** Ce que les repas du camp font à sa santé, ou null. */
       diet: string | null;
       feltTempC: number;
@@ -203,6 +206,7 @@ function inspectAgent(colony: Colony, id: string): InspectView | null {
     health: person.health,
     fatigue: person.fatigue,
     illness: illnessLines(colony, person),
+    departure: departureLines(person),
     diet: dietLine(colony),
     feltTempC: feltTempC(colony, person),
     outfit: person.outfit,

@@ -24,6 +24,7 @@ import { announceDueEvents, applyEventChoice, openYear, pendingDilemma } from '.
 import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../systems/needs';
 import { restOvernight, tireFromWork } from '../systems/fatigue';
 import { careFromWork, fallIll, keepPosts, runIllness } from '../systems/illness';
+import { stepDepartures } from '../systems/departures';
 import { returnOutfits, wearDownOutfits, wearOutfits } from '../systems/clothing';
 import { giveWorkshops } from '../systems/gifts';
 import { openKnowledge } from '../systems/knowledge';
@@ -249,6 +250,7 @@ function finishDay(colony: Colony, emit: Emit = () => undefined): Colony {
   const evening = next;
   next = fallIll(next, spoiled, emit);
   const died = livingPeople(colony).length > livingPeople(next).length;
+  next = stepDepartures(next, emit);
   next = keepPosts(evening, rotateJobs(next));
   if (died && next.outcome === 'playing') {
     next = { ...next, paused: true, pauseReason: 'death' };
@@ -266,7 +268,7 @@ function pauseOnDeath(before: Colony, next: Colony): Colony {
 function emitDeaths(before: Colony, after: Colony, emit: Emit): void {
   for (const person of after.people) {
     const previous = before.people.find((entry) => entry.id === person.id);
-    if (previous?.alive && !person.alive) {
+    if (previous?.alive && !person.alive && person.leftOn === null) {
       emit({ type: 'personDied', personId: person.id, day: after.day, hour: after.hour });
     }
   }

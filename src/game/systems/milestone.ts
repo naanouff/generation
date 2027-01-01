@@ -14,12 +14,12 @@ export type Milestone = {
   reachedOn: number | null;
 };
 
-/** Tout se lit dans les naissances et les morts : rien de plus à garder avec la partie. */
+/** Tout se lit dans les arrivées, les morts et les départs : rien de plus à garder avec la partie. */
 export function milestoneOf(colony: Colony): Milestone {
   const { milestonePeople: peopleNeeded } = BALANCE;
   const daysNeeded = BALANCE.milestoneYears * YEAR_DAYS;
   const today = colony.day + colony.hour / 24;
-  const days = [...new Set(colony.people.flatMap((person) => [arrivalDay(person), person.diedOn ?? 1]))]
+  const days = [...new Set(colony.people.flatMap((person) => [arrivalDay(person), lastDay(person) ?? 1]))]
     .filter((day) => day <= colony.day)
     .sort((left, right) => left - right);
   let since: number | null = null;
@@ -56,9 +56,14 @@ function arrivalDay(person: Person): number {
   return person.arrivedOn ?? firstDayOfYear(person.bornYear);
 }
 
+/** Le jour de sa mort ou de son départ. */
+function lastDay(person: Person): number | null {
+  return person.leftOn ?? person.diedOn;
+}
+
 /** Un mort sans date ne compte pas : une ancienne partie ne l’a pas notée. */
 function countOn(colony: Colony, day: number): number {
   return colony.people.filter(
-    (person) => arrivalDay(person) <= day && (person.alive || (person.diedOn !== null && person.diedOn > day))
+    (person) => arrivalDay(person) <= day && (person.alive || (lastDay(person) ?? 0) > day)
   ).length;
 }

@@ -29,6 +29,7 @@ import { ending, type Ending } from '../gameView/ending';
 import { ERA_OVER, granaryHint, granarySteps, GRANARY_TITLE } from '../gameView/eraLabels';
 import { mealsTip } from '../gameView/dietLabels';
 import { restAdvice } from '../gameView/fatigueLabels';
+import { leavingLabel } from '../gameView/departureLabels';
 import { illnessTitle } from '../gameView/illnessLabels';
 import { freeWorkerCount, jobStaffing, type JobStaffing } from '../gameView/jobStaffing';
 import { CRAFT_LABELS, KNOWLEDGE_LABELS } from '../gameView/knowledgeLabels';
@@ -41,6 +42,10 @@ export type HudPersonView = {
   sex: Colony['people'][number]['sex'];
   age: Colony['people'][number]['age'];
   alive: boolean;
+  /** Il a quitté le camp : il n’est pas mort. */
+  left: boolean;
+  /** « Pense à partir : dans 2 jours », ou null. */
+  leaving: string | null;
   job: Job | null;
   hunger: number;
   thirst: number;
@@ -162,6 +167,8 @@ export function selectHudView(colony: Colony): HudView {
       sex: person.sex,
       age: person.age,
       alive: person.alive,
+      left: person.leftOn !== null,
+      leaving: leavingLabel(person),
       job: person.job,
       hunger: person.hunger,
       thirst: person.thirst,

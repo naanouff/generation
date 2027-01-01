@@ -51,9 +51,14 @@ export type Person = {
   recoveredOn: number | null;
   /** La tenue qu’il porte, avec son usure, ou null s’il n’en a pas. */
   outfit: Outfit | null;
+  /** Faux s’il est mort, ou s’il a quitté le camp. */
   alive: boolean;
   /** Le jour de sa mort, ou null s’il vit, ou si une ancienne partie ne l’a pas noté. */
   diedOn: number | null;
+  /** Les soirs de suite où sa vie a été trop dure. */
+  hardDays: number;
+  /** Le jour où il a quitté le camp, ou null. */
+  leftOn: number | null;
   job: Job | null;
   /** Tout ce qu’il a perdu depuis le début, même guéri : le bilan du jour s’en sert. */
   toll: HealthToll;
@@ -166,6 +171,8 @@ export function createPerson(identity: Pick<Person, 'id' | 'name' | 'sex' | 'age
     outfit: null,
     alive: true,
     diedOn: null,
+    hardDays: 0,
+    leftOn: null,
     job: null,
     toll: emptyToll(),
     wounds: emptyToll(),
