@@ -237,12 +237,18 @@ Les idées neuves arrivent ici, dans les mots de l’auteur, sans priorité ni �
 | P2 | Sous-titres des cut scenes, dans la langue inventée et en traduction | livrés dans le studio — [studio.md](studio.md#les-répliques) |
 | P2 | Export vidéo d’une séquence depuis le studio | livré : film MP4 en 4K 60 avec le son, et photo — [studio.md](studio.md#sortir-un-film-ou-une-photo---exporter-) |
 | P1 | Studio : ajouter, dupliquer ou déplacer un plan, créer une séquence, glisser les clés dans la timeline | ouvert — nécessaire pour les scènes de découverte, [studio-analyse.md](studio-analyse.md#priorités-proposées) |
+| P1 | Corrections après l’analyse du moteur et du jeu : pause, journal, pannes, travail refait à chaque image, démarrage | proposé, `COR-0` à `COR-8` — [sprint-corrections.md](sprint-corrections.md) |
+| P1 | Demandes au moteur w3dts : erreurs fatales visibles, boucle qui survit à une erreur, pas de temps des particules, ombres hors champ, transformations par entité | à ouvrir dans le dépôt de w3dts, `COR-W1` à `COR-W11` — [sprint-corrections.md](sprint-corrections.md#cor-w-demandes-au-moteur) |
+| P2 | Renommer `src/mocup`, qui est le jeu livré, et découper `materials.ts` | plus tard — [analyse-moteur-jeu.md](analyse-moteur-jeu.md#outillage-et-architecture) |
+| P2 | Un outil de lint, que les règles du dépôt supposent déjà | plus tard — le choix de l’outil reste à faire |
+| P2 | Chemins calculés par `findPath` du moteur, à la place de la recherche du jeu | plus tard — après `COR-W10`, et la preuve que les chemins restent les mêmes |
 
 ## Étape 5 — assets
 
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
 | P0 | Remplacer le blocking par les assets de la DA validée | plus tard |
+| P1 | Textures en KTX2 et géométrie compressée, avec un lecteur de GLB qui les lit | plus tard — [analyse-moteur-jeu.md](analyse-moteur-jeu.md#chargement-et-poids) |
 | P1 | Habitants GLB : six corps types skinnés, même squelette, vêtements d’ère par-dessus, métier lisible, budget web | plus tard — proposition ouverte ; test homme adulte reçu, hors maquette, [mocup/models/README.md](mocup/models/README.md) |
 | P1 | UI qui vieillit avec la civilisation | plus tard |
 | P2 | Intention sonore : vent, feu, travail, puis machines | écran titre et musique de l’intro validés, intro sonorisée ; le jeu reste à faire, `SON-4` à `SON-6` — [son.md](son.md) |
@@ -255,6 +261,7 @@ Les idées neuves arrivent ici, dans les mots de l’auteur, sans priorité ni �
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
 | P0 | Sessions réelles, rythme, difficulté, plaisir | plus tard |
+| P1 | Pas de temps fixe pour la simulation : une journée donne le même résultat à 30 et à 144 images par seconde | plus tard — change les résultats, à faire avec l’équilibrage |
 
 ## Horizon, hors étapes proches
 

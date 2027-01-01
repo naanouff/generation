@@ -77,6 +77,8 @@ Capture du jeu. Catalogue : [mocup/ingame/](mocup/ingame/README.md). Cible peint
 
 - [Étape 4](etape-4.md) — spécification du blocking : néolithique complet et premier saut, en cinq lots.
 - [Dossier blocking](blocking/README.md) — lots et sprints.
+- [Analyse du moteur w3dts et du jeu](analyse-moteur-jeu.md) — bugs, coût par image, chargement et architecture, le 1ᵉʳ janv. 2027.
+- [Sprint corrections](sprint-corrections.md) — tickets `COR`, proposé.
 
 ## Outils
 
@@ -118,6 +120,7 @@ Capture du jeu. Catalogue : [mocup/ingame/](mocup/ingame/README.md). Cible peint
 - [Chantier fin du néolithique, accueil et intro](blocking/sprint-ouverture.md) — tickets `OUV`, et ordre des derniers `NEO` ; en cours, l’accueil est livré.
 - [Sprint studio de cut scenes](sprint-studio.md) — tickets `STU`, tous livrés sauf `STU-7`.
 - [Analyse du studio](studio-analyse.md) — forces, faiblesses et priorités proposées, le 31 déc. 2026.
+- [Sprint corrections](sprint-corrections.md) — tickets `COR`, proposé, après l’[analyse du moteur et du jeu](analyse-moteur-jeu.md).
 
 ## Cible DA
 

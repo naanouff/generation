@@ -1,8 +1,8 @@
 # Particules et impacts
 
-**Statut :** réflexion consignée le 1er janv. 2027. Chantier pas encore ouvert. Seule la poussière des pas du plan 6 est faite, avec les finitions de l’intro.  
+**Statut :** réflexion consignée le 1er janv. 2027, plan remis à jour le même jour. Chantier pas encore ouvert. Seule la poussière des pas du plan 6 est faite, avec les finitions de l’intro.  
 **Dossier :** [README.md](README.md)  
-**Liens :** [catalogue des animations](catalogue-animations.md), [storyboard de l’intro](../gdd/storyboard.md), [studio](../studio.md)
+**Liens :** [catalogue des animations](catalogue-animations.md), [storyboard de l’intro](../gdd/storyboard.md), [studio](../studio.md), [chantier en cours](../blocking/sprint-ouverture.md)
 
 Quand un habitant coupe un arbre, on ne sent pas l’impact de la hache. Même manque dans l’intro quand Tor taille une pierre. Des particules doivent rendre ces contacts avec le décor plus organiques.
 
@@ -24,11 +24,11 @@ Ce recensement vient de la lecture du code, de la séquence et du storyboard. Il
 | 1 | Hache sur l’arbre | Copeaux clairs ; feuilles, aiguilles ou neige qui tombent de la cime, selon l’arbre et la saison |
 | 1 | Pic sur la pierre | Éclats, poussière grise, rares étincelles |
 | 1 | Maillet sur le chantier | Poussière au sol, éclats de bois |
-| 1 | Arbre épuisé : il disparaît d’un coup | L’arbre tombe ; feuilles et poussière quand il touche le sol |
+| 1 | Arbre épuisé, défriché ou mort de vieillesse : il disparaît d’un coup | L’arbre tombe ; feuilles et poussière quand il touche le sol |
 | 1 | Rocher épuisé : il disparaît d’un coup | Nuage de poussière qui masque la disparition |
 | 2 | Ouvrage terminé, atelier offert qui surgit | Anneau de poussière au sol |
 | 2 | Pas et course | Poussière sur sol sec, neige en hiver, éclaboussures au gué |
-| 2 | Défrichage | Terre et feuilles |
+| 2 | Défrichage, hors arbres | Terre et feuilles |
 | 2 | Carotte arrachée, buisson cueilli | Mottes de terre, quelques feuilles |
 | 2 | Canne qui ferre, jarre remplie | Gouttes et ronds dans l’eau |
 | 3 | Gibier qui fuit ou qui tombe | Poussière, herbe |
@@ -43,7 +43,7 @@ Ce recensement vient de la lecture du code, de la séquence et du storyboard. Il
 | 1 | `intro-05`, la braise | Cendres et étincelles aux trois souffles et à chaque brindille lâchée | `BLOWS` et `DROPPED`, dans `emberPlay.ts` |
 | 2 | `intro-03`, Tor dans la neige | Buée, prévue au storyboard ; neige sous les pas d’Awa | Au fil du plan |
 | 2 | `intro-04`, le gué | Éclaboussures, surtout quand Awa glisse ; vapeur quand la pluie touche le tison | Glissade vers 7 s |
-| 3 | `intro-09`, les affaires posées | Brins d’herbe et poussière au contact du sol | 1,3 s, 2,75 s et 4,7 s : `LAYS`, dans `layPlay.ts` |
+| 3 | `intro-09`, les affaires posées | Brins d’herbe et poussière au contact du sol | Hache 0,75 s, fagot 2,3 s, panier 4,35 s : `touch` de `LAYS`, dans `layPlay.ts` |
 | 3 | `intro-07` et `intro-10` | Pollen dans la lumière | Au fil du plan |
 
 - Les plans 1 et 2 ont déjà ce qu’il faut.
@@ -61,6 +61,16 @@ Propositions, à confirmer à l’ouverture du chantier.
 - **Exact dans le studio.** Mettre en pause ou reculer dans le film redonne la même image, ce qu’un émetteur à état ne permet pas.
 - **Deux façons de le nourrir.** Le jeu signale un impact quand le clip passe l’instant du coup. L’intro déduit les impacts du temps du plan.
 
+### Dans l’intro montée par le jeu
+
+L’essai `OUV-0` a réussi : l’intro se monte dans la vallée du jeu, puis s’en va. Cela fixe trois points.
+
+- **Un seul endroit pour l’intro.** Ses effets se branchent dans [`CinematicStage`](../../src/cinematic/stage/CinematicStage.ts), que le studio et le jeu partagent.
+- **Deux réserves, le même calcul.** La vallée est cachée pendant les plans tournés dans un décor à part. L’intro a donc sa propre réserve d’éclats, créée par [`StageLedger`](../../src/cinematic/stage/stageLedger.ts), qui la reprend à la fin. Celle du jeu reste dans la vallée.
+- **Aucune forme créée à chaque coup.** w3dts garde une trace de toute forme déjà dessinée. Les formes se créent une fois, au chargement.
+
+La poussière du plan 6 sort encore d’un émetteur à état : seuls l’instant et le lieu du pas se calculent depuis le temps du plan. Elle peut rester ainsi ; la passer dans le système commun est facultatif.
+
 ### Des effets calés sur le geste
 
 Instants estimés d’après la vitesse de la main droite dans les clips, à vérifier à l’image :
@@ -73,22 +83,35 @@ Instants estimés d’après la vitesse de la main droite dans les clips, à vé
 
 L’effet part du tranchant ou de la tête de l’outil, pas du centre de l’arbre.
 
+La fatigue, livrée depuis, ne change pas ces instants : un habitant épuisé rend un tiers de moins, mais son geste garde la même vitesse.
+
 ### Contraintes
 
 - Les éclats suivent l’horloge du jeu : figés en pause, accélérés en vitesse ×4.
-- Leur nombre est plafonné. L’intro doit garder ses 60 images par seconde en 4K.
+- Leur nombre est plafonné. L’intro doit garder ses 60 images par seconde en 4K. Le plan 4 est le plus juste : 15,5 ms par image pour 16,7 permises. Ses éclaboussures et sa vapeur se mesurent avant d’être gardées.
+- L’intro démontée, la mémoire graphique revient à 5 % près à celle du jeu seul, comme l’exige `OUV-0`.
 - Les éclats restent lisibles depuis la vue de gestion, sans gêner de près.
 
 ### Au-delà des particules
 
-L’arbre tremble légèrement à chaque coup de hache, et tombe quand il est épuisé. Le jeu retire aujourd’hui l’arbre dès que son bois est pris : la chute demande de garder son modèle à l’écran le temps qu’il se couche, sans changer la règle de récolte.
+L’arbre tremble légèrement à chaque coup de hache, et tombe quand il est épuisé. Le jeu retire aujourd’hui l’arbre d’un coup : la chute demande de garder son modèle à l’écran le temps qu’il se couche, sans changer les règles. Trois règles le retirent, et une seule chute les sert toutes :
 
-Un son de choc renforcera encore l’impact. L’intro a déjà les siens ; ceux du jeu sont le lot `SON-5` du [son](../son.md#ordre-proposé).
+| Cause | Où |
+| ----- | -- |
+| Son bois est pris | `harvestNode`, dans [`harvesting.ts`](../../src/game/systems/harvesting.ts) |
+| On défriche | `fell`, dans [`clearing.ts`](../../src/game/systems/clearing.ts) |
+| Mort depuis longtemps, il tombe seul | [`vegetation.ts`](../../src/game/systems/vegetation.ts) |
+
+À la fin d’un défrichage, plusieurs arbres peuvent partir ensemble : leurs chutes se décalent un peu.
+
+Un son de choc renforcera encore l’impact. L’intro a déjà les siens ; ceux du jeu sont le lot `SON-5` du [son](../son.md#ordre-proposé). Le son et les éclats partent du même signal d’impact, repéré une seule fois.
 
 ## Ordre proposé
 
+Ce chantier ne dépend d’aucun palier de [l’ouverture](../blocking/sprint-ouverture.md#lordre) : il peut passer avant, pendant une pause, ou après.
+
 1. Le système commun, avec la hache et la secousse de l’arbre, le pic et ses étincelles, le maillet et le plan 8. L’auteur juge le rendu avant la suite.
-2. Les autres priorités 1 : chute de l’arbre, disparition du rocher, plan 5.
+2. Les autres priorités 1 : chute de l’arbre dans ses trois cas, disparition du rocher, plan 5.
 3. Les priorités 2, puis les priorités 3 si elles apportent encore quelque chose.
 
 ## Décidé par l’auteur

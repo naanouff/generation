@@ -3792,6 +3792,15 @@ Chiffres et détails : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-0-
 
 Chiffres et détails : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-5-santé-complète).
 
+## 2027-01-01 — Particules : le plan suit les dernières livraisons
+
+L’auteur demande de mettre à jour le plan des [particules](gameplay/particules-impacts.md). Toujours rien de codé.
+
+- **Intro dans le jeu.** Ses éclats se branchent dans la scène que le studio et le jeu partagent, et s’en vont avec elle. Le plan 4 a très peu de marge : ses effets se mesurent avant d’être gardés.
+- **Chute de l’arbre.** Trois règles retirent un arbre, pas une : la récolte, le défrichage et la vieillesse. La même chute sert aux trois.
+- **Plan 9.** Les instants de contact sont corrigés d’après le code.
+- **Fatigue.** Sans effet sur le plan : le geste garde sa vitesse.
+
 ## 2027-01-01 — Les repas variés, deuxième temps de la santé
 
 - **Livré.** À partir de l’an 2, le camp qui mange trois aliments en 6 jours guérit plus vite. Avec un seul, la santé ne remonte plus.
@@ -3845,6 +3854,19 @@ Chiffres et détails : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithiq
 
 - `OUV-5` est livré : son, quatre volumes et sous-titres, les mêmes commandes sur l’accueil et dans la partie. Détail : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-5-réglages-et-crédits).
 - À régler dans `OUV-6` : les bruits achetés sont hors du dépôt, donc absents d’une copie neuve du projet.
+
+## 2027-01-01 — Analyse du moteur et du jeu, sprint de correction
+
+Demande : analyser w3dts et Tison, chercher les problèmes, proposer des corrections et des optimisations ; puis consigner l’analyse et préparer un sprint.
+
+- L’analyse est écrite : [analyse-moteur-jeu.md](analyse-moteur-jeu.md). Lecture du code seulement, rien n’a été chronométré. Chaque constat dit s’il a été relu.
+- Base saine : typage propre, 1 750 tests verts.
+- Quatre bugs : la pause qui gèle après le bouton puis Espace, le `Logger` du moteur muet sur les erreurs fatales, le rendu arrêté par une seule exception, les particules au pas fixe de 1/60 s.
+- Un risque pour les longues parties : le journal entier se réécrit dans le stockage à chaque entrée, sans plafond.
+- Le coût par image vient surtout de travail refait sans changement : un compteur global de transformations dans le moteur, la scène et le HUD recalculés à chaque image dans le jeu.
+- Le sprint `COR` est proposé, pas commencé : [sprint-corrections.md](sprint-corrections.md). Neuf tickets dans le jeu, onze demandes pour le dépôt de w3dts.
+- À trancher par l’auteur : ouvrir le sprint, le plafond du journal à 30 jours, le sort d’un remboursement dans un stock plein, les gros plans en 2048², l’ouverture des demandes au moteur.
+- Reporté, dans les [idées](idees.md) : renommer `src/mocup`, pas de temps fixe, KTX2 et géométrie compressée, lint.
 
 ## 2027-01-01 — La crise de l’ère : le feu qui baisse
 
