@@ -9,6 +9,7 @@ import {
 import { outdoorTempC } from '../game/climate';
 import { feltTempC } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
+import { AGE_CLASS_DEFS } from '../game/model/inhabitants';
 import { KNOWLEDGE_DEFS, type Craft, type KnowledgeId } from '../game/model/knowledge';
 import { FOOD_IDS, rationsIn, RESOURCE_IDS, type Stocks } from '../game/model/resources';
 import { isConstructibleArchetype, STRUCTURE_DEFS, type ConstructibleArchetype } from '../game/model/structures';
@@ -16,6 +17,8 @@ import { constructionObstacle, type ConstructionObstacle } from '../game/systems
 import { isWearingThin } from '../game/model/clothing';
 import { isClothed } from '../game/systems/clothing';
 import { offeredChoices, pendingDilemma } from '../game/systems/events';
+import { dietOf } from '../game/systems/diet';
+import { fatigueCounts } from '../game/systems/fatigue';
 import { eraIsOver } from '../game/systems/era';
 import { knows } from '../game/systems/knowledge';
 import { lacksWater } from '../game/systems/needs';
@@ -24,6 +27,9 @@ import { hasSeeds } from '../game/systems/seeds';
 import { buildCategoryOf, type BuildCategory } from '../gameView/buildCategories';
 import { ending, type Ending } from '../gameView/ending';
 import { ERA_OVER, granaryHint, granarySteps, GRANARY_TITLE } from '../gameView/eraLabels';
+import { mealsTip } from '../gameView/dietLabels';
+import { restAdvice } from '../gameView/fatigueLabels';
+import { illnessTitle } from '../gameView/illnessLabels';
 import { freeWorkerCount, jobStaffing, type JobStaffing } from '../gameView/jobStaffing';
 import { CRAFT_LABELS, KNOWLEDGE_LABELS } from '../gameView/knowledgeLabels';
 import { milestoneHint, MILESTONE_TITLE } from '../gameView/milestoneLabels';
@@ -40,6 +46,10 @@ export type HudPersonView = {
   thirst: number;
   cold: number;
   health: number;
+  /** Rien la première année, ni pour un enfant : la fatigue n’y compte pas. */
+  fatigue: number | null;
+  /** « Fièvre, encore 3 jours », ou null s’il va bien. */
+  illness: string | null;
   feltTempC: number;
   clothed: boolean;
   /** Sa tenue cède dans quelques jours. */
@@ -98,9 +108,11 @@ export type HudView = {
   /** Un sac de graines attend sa terre. */
   seeds: boolean;
   capacities: Stocks;
-  pantry: { units: number; capacity: number; rations: number };
+  pantry: { units: number; capacity: number; rations: number; singleFood: boolean; mealsTip: string | null };
   jobs: JobStaffing[];
   freeWorkers: number;
+  /** Quelqu’un peine et personne ne le relaie : ce qu’il faut faire, ou null. */
+  restAdvice: string | null;
   people: HudPersonView[];
   buildings: HudBuildingView[];
   activeDilemma: HudDilemmaView | null;
@@ -138,9 +150,12 @@ export function selectHudView(colony: Colony): HudView {
       units: FOOD_IDS.reduce((sum, id) => sum + stocks[id], 0),
       capacity: storageCapacityOf(colony, 'dried'),
       rations: rationsIn(stocks),
+      singleFood: dietOf(colony) === 'single',
+      mealsTip: mealsTip(colony),
     },
     jobs: JOBS.filter((job) => modifiers.unlockedJobs.has(job)).map((job) => jobStaffing(colony, job)),
     freeWorkers: freeWorkerCount(colony),
+    restAdvice: restAdvice(colony),
     people: colony.people.map((person) => ({
       id: person.id,
       name: person.name,
@@ -152,6 +167,8 @@ export function selectHudView(colony: Colony): HudView {
       thirst: person.thirst,
       cold: person.cold,
       health: person.health,
+      fatigue: fatigueCounts(colony) && AGE_CLASS_DEFS[person.age].canWork ? person.fatigue : null,
+      illness: person.alive ? illnessTitle(person) : null,
       feltTempC: feltTempC(colony, person),
       clothed: isClothed(person),
       outfitThin: person.outfit !== null && isWearingThin(person.outfit),

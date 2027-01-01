@@ -12,6 +12,7 @@ import {
   changeAssignment,
   createColony,
   livingPeople,
+  rotateJobs,
   stocksOf,
   syncJobs,
   type Colony,
@@ -21,6 +22,8 @@ import { refreshSeasonalNodes, regrowNodes, stepHarvesting } from '../systems/ha
 import { returnAnimals, stepHunting } from '../systems/hunting';
 import { announceDueEvents, applyEventChoice, openYear, pendingDilemma } from '../systems/events';
 import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../systems/needs';
+import { restOvernight, tireFromWork } from '../systems/fatigue';
+import { careFromWork, fallIll, keepPosts, runIllness } from '../systems/illness';
 import { returnOutfits, wearDownOutfits, wearOutfits } from '../systems/clothing';
 import { giveWorkshops } from '../systems/gifts';
 import { openKnowledge } from '../systems/knowledge';
@@ -37,7 +40,7 @@ import {
   stepWorkshops,
 } from '../systems/production';
 import { assignedYield } from '../systems/production';
-import { RESOURCE_IDS } from '../model/resources';
+import { rationsIn, RESOURCE_IDS } from '../model/resources';
 import { createEventQueue, type DomainEvent, type StockReason } from './events';
 import { resolveModifiers } from './modifiers';
 import type { GameCommand } from './system';
@@ -150,6 +153,7 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     'workshop',
     queue.emit
   );
+  next = careFromWork(tireFromWork(next, workHoursBetween(before, after) / workDayHours()), workHoursBetween(before, after) / workDayHours());
   next = giveWorkshops(openKnowledge(next, queue.emit), queue.emit);
   emitDeaths(colony, next, queue.emit);
   for (const site of colony.structures.filter((structure) => structure.state === 'site')) {
@@ -192,7 +196,7 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
 }
 
 export function resolveDay(colony: Colony): Colony {
-  return finishDay(stepWorkshops(stepHunting(stepHarvesting(applyNeedsForHours(colony, 24), 1), 1), 1));
+  return finishDay(careFromWork(tireFromWork(stepWorkshops(stepHunting(stepHarvesting(applyNeedsForHours(colony, 24), 1), 1), 1), 1), 1));
 }
 
 export function createPlayedColony(seed: number): Colony {
@@ -237,11 +241,15 @@ function finishDay(colony: Colony, emit: Emit = () => undefined): Colony {
   );
   next = moveStocks(next, consumeFood, 'meal', emit);
   next = moveStocks(next, drinkWater, 'drink', emit);
+  const stored = rationsIn(stocksOf(next));
   next = moveStocks(next, spoilFood, 'spoil', emit);
+  const spoiled = (stored - rationsIn(stocksOf(next))) / Math.max(1, livingPeople(next).length);
   next = applyCold(next, fireLit);
-  next = tickHealth(next);
+  next = runIllness(restOvernight(tickHealth(next)), emit);
+  const evening = next;
+  next = fallIll(next, spoiled, emit);
   const died = livingPeople(colony).length > livingPeople(next).length;
-  next = syncJobs(next);
+  next = keepPosts(evening, rotateJobs(next));
   if (died && next.outcome === 'playing') {
     next = { ...next, paused: true, pauseReason: 'death' };
   }

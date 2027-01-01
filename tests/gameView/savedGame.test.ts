@@ -17,8 +17,10 @@ import {
 } from '../../src/gameView/savedGame';
 
 /** Une ancienne partie ne connaît ni les blessures ni la réserve de peaux : elles sont approchées. */
+/** Les blessures et les repas ne se retrouvent pas dans une vieille partie : ils repartent de la reprise. */
 const withoutWounds = (colony: Colony) => ({
   ...colony,
+  meals: [],
   people: colony.people.map(({ wounds: _wounds, ...person }) => person),
   structures: colony.structures.filter(({ kind }) => kind !== 'hide_pile'),
 });
@@ -128,7 +130,7 @@ describe('saved game', () => {
     storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 5, colony: { ...saved.colony, people } }));
     const read = readGame(storage);
     if (read.status !== 'ready') throw new Error(read.status);
-    expect(read.colony.people[0]!.wounds).toEqual({ hunger: 30, thirst: 10, cold: 0, heat: 0 });
+    expect(read.colony.people[0]!.wounds).toEqual({ hunger: 30, thirst: 10, cold: 0, heat: 0, fever: 0, stomach: 0, languor: 0 });
   });
 
   it.each([
@@ -210,6 +212,81 @@ describe('saved game', () => {
     expect(read.colony.people.map(({ outfit }) => outfit)).toEqual([newOutfit(), null]);
     expect(read.colony.people[0]).not.toHaveProperty('clothingWarmthC');
     expect(read.colony.usedOutfits).toEqual([]);
+  });
+
+  it('opens a game from before fatigue with everyone rested', () => {
+    const { storage } = savedRun(played(3));
+    const saved = JSON.parse(storage.getItem(SAVE_KEY)!);
+    const people = saved.colony.people.map(({ fatigue: _, ...person }: Record<string, unknown>) => person);
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 11, colony: { ...saved.colony, people } }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.people.map(({ fatigue }) => fatigue)).toEqual([0, 0]);
+  });
+
+  it('opens a game from before illness with everyone well, and a place to care', () => {
+    const { storage } = savedRun(played(3));
+    const saved = JSON.parse(storage.getItem(SAVE_KEY)!);
+    const older = ({ illness: _i, recoveredOn: _r, toll, wounds, ...person }: Record<string, Record<string, number>>) => {
+      const four = ({ hunger, thirst, cold, heat }: Record<string, number>) => ({ hunger, thirst, cold, heat });
+      return { ...person, toll: four(toll!), wounds: four(wounds!) };
+    };
+    const { care: _care, ...assignments } = saved.colony.assignments;
+    storage.setItem(
+      SAVE_KEY,
+      JSON.stringify({
+        ...saved,
+        format: 13,
+        colony: {
+          ...saved.colony,
+          assignments,
+          people: saved.colony.people.map(older),
+          structures: saved.colony.structures.filter(({ id }: { id: string }) => id !== 'post:care'),
+        },
+        journal: { ...saved.journal, tally: { ...saved.journal.tally, opening: saved.journal.tally.opening.map(older) } },
+      })
+    );
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.people.map(({ illness, recoveredOn, toll }) => [illness, recoveredOn, toll.fever])).toEqual([[null, null, 0], [null, null, 0]]);
+    expect(read.colony.assignments.care).toBe(0);
+    expect(read.colony.structures.some(({ id }) => id === 'post:care')).toBe(true);
+    expect(read.journal.tally.opening[0]!.toll.languor).toBe(0);
+  });
+
+  it('keeps who is sick', () => {
+    const run = played(3);
+    const illness = { kind: 'stomach' as const, daysLeft: 2.5, care: 0.25, post: 'wood' as const };
+    run.colony = { ...run.colony, people: run.colony.people.map((person) => ({ ...person, illness, recoveredOn: 30 })) };
+    const read = readGame(savedRun(run).storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.people[0]).toMatchObject({ illness, recoveredOn: 30 });
+  });
+
+  it('opens a game from before the meals were counted with an empty count', () => {
+    const { storage } = savedRun(played(3));
+    const saved = JSON.parse(storage.getItem(SAVE_KEY)!);
+    const { meals: _, ...colony } = saved.colony;
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 12, colony }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.meals).toEqual([]);
+  });
+
+  it('keeps what the camp ate', () => {
+    const run = played(3);
+    run.colony = { ...run.colony, meals: [['fish'], [], ['fish', 'dried']] };
+    const read = readGame(savedRun(run).storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.meals).toEqual([['fish'], [], ['fish', 'dried']]);
+  });
+
+  it('keeps how tired each one is', () => {
+    const run = played(3);
+    run.colony = { ...run.colony, people: run.colony.people.map((person) => ({ ...person, fatigue: 37 })) };
+    const read = readGame(savedRun(run).storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.people.map(({ fatigue }) => fatigue)).toEqual([37, 37]);
   });
 
   it('keeps how worn each outfit is, on people and in the pile', () => {

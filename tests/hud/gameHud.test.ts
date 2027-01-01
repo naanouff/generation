@@ -54,6 +54,7 @@ describe('construction draft hud state', () => {
       locked: false,
       blocked: false,
       freeWorkers: 0,
+      patients: 0,
     } as const;
     const well = { kind: 'building', id: 'well:0', building: 'well', staffing, storage: { capacity: 30, kept: [{ resource: 'water', amount: 12.04 }] }, heat: null } as const;
     expect(inspectTitleText(fire)).toBe('Feu de camp');

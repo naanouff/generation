@@ -1,4 +1,5 @@
 import type { AnimalKind } from '../model/animals';
+import type { IllnessKind } from '../model/illness';
 import type { AgeClass } from '../model/inhabitants';
 import type { KnowledgeId } from '../model/knowledge';
 import type { ResourceNodeKind } from '../model/resourceNodes';
@@ -31,6 +32,8 @@ export type DomainEvent =
   | { type: 'milestoneMoved'; change: MilestoneChange; day: number }
   | { type: 'eraEnded'; day: number }
   | { type: 'personGrew'; personId: string; age: AgeClass; day: number }
+  | { type: 'personFellIll'; personId: string; illness: IllnessKind; day: number }
+  | { type: 'personRecovered'; personId: string; day: number }
   | { type: 'personDied'; personId: string; day: number; hour: number }
   | { type: 'dilemmaAnnounced'; eventId: string; day: number }
   | { type: 'buildingCompleted'; kind: string; day: number; hour: number }

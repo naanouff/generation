@@ -1,5 +1,6 @@
 import { assignedCount, livingWorkers, type Colony, type Job } from '../game/colony';
 import { resolveModifiers } from '../game/kernel/modifiers';
+import { sickPeople } from '../game/systems/illness';
 import { estimateJobDailyGain } from '../game/production';
 
 export type JobStaffing = {
@@ -11,6 +12,8 @@ export type JobStaffing = {
   locked: boolean;
   blocked: boolean;
   freeWorkers: number;
+  /** Les malades du camp, pour le Soin. Zéro pour les autres métiers. */
+  patients: number;
 };
 
 export function freeWorkerCount(colony: Colony): number {
@@ -38,5 +41,6 @@ export function jobStaffing(colony: Colony, job: Job): JobStaffing {
     locked,
     blocked,
     freeWorkers,
+    patients: job === 'care' ? sickPeople(colony).length : 0,
   };
 }

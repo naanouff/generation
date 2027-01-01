@@ -1,6 +1,7 @@
 import type { Colony, Job } from '../colony';
 import { contributeBuildingModifiers } from '../systems/buildings';
 import { contributeEventModifiers } from '../systems/events';
+import { contributeIllnessModifiers } from '../systems/illness';
 
 export type WeatherOverride = 'clear' | 'rain' | 'fog' | 'snow';
 
@@ -57,6 +58,7 @@ export function resolveModifiers(colony: Colony): ColonyModifiers {
   const merged = emptyModifiers();
   applyPartial(merged, contributeBuildingModifiers(colony));
   applyPartial(merged, contributeEventModifiers(colony));
+  applyPartial(merged, contributeIllnessModifiers(colony));
   return merged;
 }
 

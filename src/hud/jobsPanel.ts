@@ -1,12 +1,14 @@
+import { BALANCE } from '../game/balance';
 import type { Job } from '../game/colony';
 import type { GameCommand } from '../game/step';
+import { careLabel } from '../gameView/illnessLabels';
 import { JOB_ICONS, JOB_LABELS } from '../gameView/jobLabels';
 import { freeWorkersLabel, type JobStaffing } from '../gameView/jobStaffing';
 import { iconMarkup, paintIcons } from './icons';
 import { setTip } from './tooltip';
 
 export type JobsPanel = {
-  sync: (jobs: readonly JobStaffing[], freeWorkers: number) => void;
+  sync: (jobs: readonly JobStaffing[], freeWorkers: number, restAdvice: string | null) => void;
 };
 
 /** Ce qui manque à un atelier où l’on attend. */
@@ -22,6 +24,7 @@ export function mountJobsPanel(onCommand: (command: GameCommand) => void): JobsP
   const toggle = required<HTMLButtonElement>('#hud-jobs-toggle');
   const list = required<HTMLElement>('#hud-jobs');
   const free = required<HTMLElement>('#hud-jobs-free');
+  const advice = required<HTMLElement>('#hud-jobs-rest');
   const badge = required<HTMLElement>('#hud-jobs-badge');
   let paintedKey = '';
 
@@ -40,13 +43,15 @@ export function mountJobsPanel(onCommand: (command: GameCommand) => void): JobsP
   });
 
   return {
-    sync(jobs, freeWorkers) {
-      const key = `${freeWorkers}|${jobs
-        .map((job) => `${job.job}:${job.assigned}:${formatGain(job.estimatedGain)}:${job.canIncrement}:${job.blocked}`)
+    sync(jobs, freeWorkers, restAdvice) {
+      const key = `${freeWorkers}|${restAdvice}|${jobs
+        .map((job) => `${job.job}:${job.assigned}:${formatGain(job.estimatedGain)}:${job.canIncrement}:${job.blocked}:${job.patients}`)
         .join('|')}`;
       if (key === paintedKey) return;
       paintedKey = key;
       free.textContent = freeWorkersLabel(freeWorkers);
+      advice.textContent = restAdvice;
+      advice.hidden = restAdvice === null;
       badge.textContent = String(freeWorkers);
       badge.hidden = freeWorkers === 0;
       setTip(toggle, `Métiers (M) · ${freeWorkersLabel(freeWorkers)}`);
@@ -66,7 +71,12 @@ function jobRow(staffing: JobStaffing, onCommand: (command: GameCommand) => void
   name.innerHTML = `${iconMarkup(JOB_ICONS[job])}<span>${JOB_LABELS[job]}</span>`;
   const gain = document.createElement('span');
   gain.className = 'text-ink/75 tabular-nums';
-  if (staffing.blocked) gain.textContent = 'bloqué';
+  if (job === 'care') {
+    gain.textContent = careLabel(staffing);
+    gain.dataset.tip = `Une personne soigne ${BALANCE.carePatients} malades`;
+    gain.classList.toggle('hud-alert', staffing.patients > staffing.estimatedGain);
+  }
+  else if (staffing.blocked) gain.textContent = 'bloqué';
   else if (idle && assigned > 0 && staffing.estimatedGain === 0) {
     gain.textContent = idle.text;
     gain.dataset.tip = idle.tip;

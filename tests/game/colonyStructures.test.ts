@@ -29,6 +29,7 @@ describe('colony structures and stocks', () => {
       'post:drying',
       'post:scraping',
       'post:sewing',
+      'post:care',
       'post:building',
       'storage:wood',
       'storage:food',

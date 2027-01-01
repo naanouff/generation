@@ -1,5 +1,5 @@
 import { seasonForDay, isWorkHour, yearOf } from '../game/clock';
-import { JOBS, stocksOf, storageCapacityOf, fireOf, type Colony, type HealthCause, type Job, type Person } from '../game/colony';
+import { JOBS, stocksOf, storageCapacityOf, fireOf, type Colony, type HealthCause, type HealthToll, type Job, type Person } from '../game/colony';
 import type { DomainEvent, StockReason, VegetationChange } from '../game/kernel/events';
 import type { GameCommand } from '../game/kernel/system';
 import { ANIMAL_DEFS } from '../game/model/animals';
@@ -10,12 +10,16 @@ import { structureDef } from '../game/model/structures';
 import { outdoorTempC } from '../game/systems/climate';
 import { EVENT_DEFS } from '../game/systems/events';
 import { knows } from '../game/systems/knowledge';
+import { isExhausted } from '../game/systems/fatigue';
 import { dailyWaterNeed, deathCause, lacksWater, mainHealthCause } from '../game/systems/needs';
 import { placementTerrain, validateStructurePlacement } from '../game/systems/placement';
 import { feltTempC } from '../game/systems/thermal';
 import { valleyYear } from '../game/systems/valleyTally';
 import { eraNews } from './eraLabels';
 import { OBSTACLE_LABELS, PLACEMENT_LABELS } from './placementLabels';
+import { singleFoodNews } from './dietLabels';
+import { illnessNews, recoveryNews } from './illnessLabels';
+import { EXHAUSTED_EFFECT } from './fatigueLabels';
 import { JOB_LABELS } from './jobLabels';
 import { ending } from './ending';
 import { KNOWLEDGE_LABELS } from './knowledgeLabels';
@@ -170,6 +174,8 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
           const { title, lines } = eraNews(after);
           add(after, 'info', title, lines);
         }
+        if (event.type === 'personFellIll') add(after, 'warning', illnessNews(after.people, event.personId, event.illness));
+        if (event.type === 'personRecovered') add(after, 'info', recoveryNews(after.people, event.personId));
         if (event.type === 'personDied') {
           const person = after.people.find((entry) => entry.id === event.personId);
           if (person) add(after, 'death', deathLine(person), [`Ce qui l’a emporté : ${tollText(person.wounds)}`]);
@@ -295,6 +301,8 @@ function warningsBetween(before: Colony, after: Colony): string[] {
   if (!lacksWater(before) && lacksWater(after)) {
     warnings.push(`L’eau va manquer ce soir : il en reste ${qty(stocksOf(after).water)}, il en faut ${qty(dailyWaterNeed(after))}. Envoyez à l’Eau`);
   }
+  const singleFood = singleFoodNews(before, after);
+  if (singleFood) warnings.push(singleFood);
   after.people.forEach((person, index) => {
     const previous = before.people[index];
     if (!previous || !person.alive || previous === person) return;
@@ -302,6 +310,9 @@ function warningsBetween(before: Colony, after: Colony): string[] {
       if (previous[need] < at && person[need] >= at) {
         warnings.push(`${person.name} : ${CAUSE_LABELS[need]} ${Math.round(person[need])}, ${effect}`);
       }
+    }
+    if (!isExhausted(previous) && isExhausted(person)) {
+      warnings.push(`${person.name} : fatigue ${Math.round(person.fatigue)}, ${EXHAUSTED_EFFECT}. Laissez quelqu’un sans métier`);
     }
     for (const at of HEALTH_THRESHOLDS) {
       if (previous.health > at && person.health <= at) {
@@ -452,12 +463,8 @@ function personDay(person: Person, tally: DayTally): string {
   const jobs = JOBS.filter((job) => (worked?.[job] ?? 0) >= 0.5).map(
     (job) => `${JOB_LABELS[job]} ${Math.round(worked![job]!)} h`
   );
-  const lost = tollText({
-    hunger: person.toll.hunger - opening.toll.hunger,
-    thirst: person.toll.thirst - opening.toll.thirst,
-    cold: person.toll.cold - opening.toll.cold,
-    heat: person.toll.heat - opening.toll.heat,
-  });
+  const causes = Object.keys(person.toll) as HealthCause[];
+  const lost = tollText(Object.fromEntries(causes.map((cause) => [cause, person.toll[cause] - opening.toll[cause]])) as HealthToll);
   const felt = tally.felt[person.id];
   return [
     `${person.name} : ${jobs.join(' + ') || 'sans poste'}`,
@@ -465,6 +472,7 @@ function personDay(person: Person, tally: DayTally): string {
     `faim ${Math.round(person.hunger)}`,
     `soif ${Math.round(person.thirst)}`,
     `froid ${Math.round(person.cold)}`,
+    ...(person.fatigue > 0 ? [`fatigue ${Math.round(person.fatigue)}`] : []),
     ...(felt ? [`ressenti ${degrees(felt)}`] : []),
   ].join(' · ');
 }

@@ -1,4 +1,6 @@
 import type { GameCommand } from '../game/step';
+import { careLabel } from '../gameView/illnessLabels';
+import { fatigueLines } from '../gameView/fatigueLabels';
 import { JOB_LABELS } from '../gameView/jobLabels';
 import { freeWorkersLabel, type JobStaffing } from '../gameView/jobStaffing';
 import { ageLabel, outfitLines } from '../gameView/peopleLabels';
@@ -52,11 +54,14 @@ export function inspectTitleText(view: InspectView): string {
 
 export function inspectLines(view: InspectView): string[] {
   if (view.kind === 'agent') {
-    const job = view.job ? JOB_LABELS[view.job] : 'camp';
+    const job = view.illness.length > 0 ? 'malade' : view.job ? JOB_LABELS[view.job] : 'camp';
     return [
       `${ageLabel(view)} · ${job}`,
       `Faim ${Math.round(view.hunger)} · Soif ${Math.round(view.thirst)} · Froid ${Math.round(view.cold)} · Santé ${Math.round(view.health)}`,
       `Ressenti ${Math.round(view.feltTempC)} °C`,
+      ...view.illness,
+      ...(view.diet ? [view.diet] : []),
+      ...fatigueLines(view),
       ...outfitLines(view.outfit),
       ...view.family,
     ];
@@ -81,6 +86,7 @@ export function inspectLines(view: InspectView): string[] {
   if (view.kind === 'node') {
     return [`${formatQty(view.remaining)} / ${view.maxAmount} · ${view.label}`, view.hint];
   }
+  if (view.job === 'care') return [peopleCount(view.assigned), careLabel(view) || 'aucun malade'];
   const state = view.locked ? 'fermé' : view.blocked ? 'bloqué' : 'ouvert';
   return [`${peopleCount(view.assigned)} · ${state}`, `Gain estimé ${formatQty(view.estimatedGain)}`];
 }

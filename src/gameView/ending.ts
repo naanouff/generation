@@ -14,6 +14,9 @@ const TITLES: Record<Cause, string> = {
   thirst: 'L’eau a manqué',
   cold: 'Le froid a gagné',
   heat: 'La chaleur a gagné',
+  fever: 'La fièvre a vidé le camp',
+  stomach: 'La nourriture gâtée a vidé le camp',
+  languor: 'La langueur a vidé le camp',
   age: 'La lignée s’éteint',
 };
 

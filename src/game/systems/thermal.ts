@@ -70,6 +70,7 @@ function fireWarmthFrom(
 }
 
 function personPoint(colony: Colony, person: Person): { x: number; z: number } {
+  if (person.illness) return rallyPoint(colony);
   if (isWorkHour(colony.hour) && person.job) return jobPlace(colony, person.job);
   if (isWorkHour(colony.hour)) return CAMP_IDLE;
   return rallyPoint(colony);
@@ -104,6 +105,8 @@ export function hutSlotOf(colony: Colony, person: Person): number {
 }
 
 export function jobPlace(colony: Colony, job: Job): { x: number; z: number } {
+  // Les malades restent près du feu : on les soigne là.
+  if (job === 'care') return rallyPoint(colony);
   const workshop = colony.structures.find((structure) => {
     const contract = structureDef(structure.kind)?.workshop;
     return structure.state === 'standing' && contract?.requiresStanding && contract.job === job;

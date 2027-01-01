@@ -85,6 +85,7 @@ describe('game data model contracts', () => {
       'post:drying',
       'post:scraping',
       'post:sewing',
+      'post:care',
       'post:building',
       'storage:wood',
       'storage:food',

@@ -14,6 +14,7 @@ import {
 import { resolveModifiers } from '../kernel/modifiers';
 import { RESOURCE_DEFS, type ResourceAmounts, type ResourceId } from '../model/resources';
 import { isStorageArchetype, structureDef, type WorkshopRecipe } from '../model/structures';
+import { tendedPeople } from './illness';
 import { countCraft, toolYield } from './knowledge';
 import { eatRations, workYield } from './needs';
 import { fishYield, gatheringYield, stepHarvesting } from './harvesting';
@@ -41,6 +42,7 @@ export function estimateJobDailyGain(colony: Colony, job: Job): number {
   const modifiers = resolveModifiers(colony);
   if (modifiers.blockedJobs.has(job)) return 0;
   if (!modifiers.unlockedJobs.has(job)) return 0;
+  if (job === 'care') return tendedPeople(colony).length;
   const yieldSum = assignedYield(colony, job);
   const season = seasonForDay(colony.day);
   if (job === 'gathering') return gatheringYield(season) * yieldSum;

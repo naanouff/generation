@@ -2,9 +2,10 @@ import { BALANCE, STARTING_PEOPLE } from './balance';
 import { createClock, type GameSpeed, type Season } from './clock';
 import { createInitialStructures } from './colonyState';
 import { AGE_CLASS_DEFS, JOBS, type AgeClass, type Job, type Sex } from './model/inhabitants';
+import type { Illness, IllnessKind } from './model/illness';
 import type { Outfit } from './model/clothing';
 import { startingKnowledge, type KnowledgeState } from './model/knowledge';
-import type { Stocks } from './model/resources';
+import type { ResourceId, Stocks } from './model/resources';
 import type { StructureInstance } from './model/campPreset';
 import type { ValleyYear } from './systems/valleyTally';
 import type { ResourceNodeInstance } from './model/resourceNodes';
@@ -25,7 +26,7 @@ export type ColdSnapChoice = 'ration' | 'hold';
 export type BuildingKind = string;
 
 /** Health taken, by cause. */
-export type HealthCause = 'hunger' | 'thirst' | 'cold' | 'heat';
+export type HealthCause = 'hunger' | 'thirst' | 'cold' | 'heat' | IllnessKind;
 export type HealthToll = Record<HealthCause, number>;
 
 export type Person = {
@@ -43,6 +44,11 @@ export type Person = {
   hunger: number;
   thirst: number;
   cold: number;
+  /** De 0 à 100 : un poste la monte, une journée sans métier la descend. */
+  fatigue: number;
+  illness: Illness | null;
+  /** Le jour de sa dernière guérison, ou null s’il n’a jamais été malade. */
+  recoveredOn: number | null;
   /** La tenue qu’il porte, avec son usure, ou null s’il n’en a pas. */
   outfit: Outfit | null;
   alive: boolean;
@@ -92,6 +98,8 @@ export type Colony = {
   seedsOn: number | null;
   /** Les tenues du tas qui ont déjà servi. Les autres sont neuves. */
   usedOutfits: Outfit[];
+  /** Les aliments mangés chaque soir, sur les derniers jours, le plus récent à la fin. */
+  meals: ResourceId[][];
   assignments: Assignments;
   coldSnap: ColdSnapState;
   events: Record<string, EventRuntime>;
@@ -125,6 +133,7 @@ export function createColony(seed: number): Colony {
     knowledge: startingKnowledge(),
     seedsOn: null,
     usedOutfits: [],
+    meals: [],
     assignments: emptyAssignments(),
     coldSnap: {
       startDay: 0,
@@ -151,21 +160,29 @@ export function createPerson(identity: Pick<Person, 'id' | 'name' | 'sex' | 'age
     hunger: 0,
     thirst: 0,
     cold: 0,
+    fatigue: 0,
+    illness: null,
+    recoveredOn: null,
     outfit: null,
     alive: true,
     diedOn: null,
     job: null,
-    toll: { hunger: 0, thirst: 0, cold: 0, heat: 0 },
-    wounds: { hunger: 0, thirst: 0, cold: 0, heat: 0 },
+    toll: emptyToll(),
+    wounds: emptyToll(),
   };
+}
+
+export function emptyToll(): HealthToll {
+  return { hunger: 0, thirst: 0, cold: 0, heat: 0, fever: 0, stomach: 0, languor: 0 };
 }
 
 export function livingPeople(colony: Colony): Person[] {
   return colony.people.filter((person) => person.alive);
 }
 
+/** Ceux qui peuvent prendre un poste : ni les enfants, ni les malades. */
 export function livingWorkers(colony: Colony): Person[] {
-  return livingPeople(colony).filter((person) => AGE_CLASS_DEFS[person.age].canWork);
+  return livingPeople(colony).filter((person) => AGE_CLASS_DEFS[person.age].canWork && !person.illness);
 }
 
 export function assignedCount(colony: Colony): number {
@@ -185,36 +202,36 @@ export function changeAssignment(colony: Colony, job: Job, delta: number): Colon
   return assignJob(colony, job, colony.assignments[job] + delta);
 }
 
+/** Chacun garde son poste tant qu’il en reste un. Les postes libres vont aux plus reposés ; les plus fatigués les quittent d’abord. */
 export function syncJobs(colony: Colony): Colony {
-  const remaining = { ...colony.assignments };
-  const workers = [...livingWorkers(colony)].sort(byYieldRank);
-  const jobs = new Map<string, Job | null>();
-
-  for (const person of colony.people) {
-    jobs.set(person.id, null);
-  }
-
-  for (const job of JOBS) {
-    let left = remaining[job];
-    for (const worker of workers) {
-      if (left <= 0) break;
-      if (jobs.get(worker.id)) continue;
-      jobs.set(worker.id, job);
-      left -= 1;
+  const workers = [...livingWorkers(colony)].sort(byRest);
+  const jobs = new Map<string, Job>();
+  const left = { ...colony.assignments };
+  const seat = (job: Job, wanting: readonly Person[]): void => {
+    for (const { id } of wanting.slice(0, left[job])) {
+      jobs.set(id, job);
+      left[job] -= 1;
     }
-  }
+  };
+  for (const job of JOBS) seat(job, workers.filter((worker) => worker.job === job));
+  for (const job of JOBS) seat(job, workers.filter(({ id }) => !jobs.has(id)));
 
   return {
     ...colony,
-    people: colony.people.map((person) => ({
-      ...person,
-      job: person.alive ? (jobs.get(person.id) ?? null) : null,
-    })),
+    people: colony.people.map((person) => ({ ...person, job: jobs.get(person.id) ?? null })),
     assignments: recountAssignments(colony.people, jobs),
   };
 }
 
-function recountAssignments(people: readonly Person[], jobs: Map<string, Job | null>): Assignments {
+/** Le matin, le tour change : ceux qui n’ont pas de poste sont les plus fatigués. Les autres gardent le leur. */
+export function rotateJobs(colony: Colony): Colony {
+  const working = new Set(
+    [...livingWorkers(colony)].sort(byRest).slice(0, assignedCount(colony)).map(({ id }) => id)
+  );
+  return syncJobs({ ...colony, people: colony.people.map((person) => (working.has(person.id) ? person : { ...person, job: null })) });
+}
+
+function recountAssignments(people: readonly Person[], jobs: ReadonlyMap<string, Job>): Assignments {
   const assignments = emptyAssignments();
   for (const person of people) {
     const job = jobs.get(person.id);
@@ -223,8 +240,9 @@ function recountAssignments(people: readonly Person[], jobs: Map<string, Job | n
   return assignments;
 }
 
-function byYieldRank(left: Person, right: Person): number {
-  return AGE_CLASS_DEFS[right.age].workYield - AGE_CLASS_DEFS[left.age].workYield;
+/** À repos égal, qui travaille le mieux passe devant. */
+function byRest(left: Person, right: Person): number {
+  return left.fatigue - right.fatigue || AGE_CLASS_DEFS[right.age].workYield - AGE_CLASS_DEFS[left.age].workYield;
 }
 
 export {

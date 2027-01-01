@@ -17,7 +17,9 @@ import { nodeIsHarvestable, resourceNodeDef, type ResourceNodeInstance } from '.
 import { structureDef } from '../game/model/structures';
 import { fireWoodCost } from '../game/production';
 import { animalPose, type AnimalPose } from '../game/systems/wildlife';
+import { dietLine } from './dietLabels';
 import { colonyView } from './colonyView';
+import { illnessLines } from './illnessLabels';
 import { jobStaffing, type JobStaffing } from './jobStaffing';
 import { landRadius } from './landRing';
 import { familyLines } from './peopleLabels';
@@ -43,6 +45,11 @@ export type InspectView =
       thirst: number;
       cold: number;
       health: number;
+      fatigue: number;
+      /** Son mal, sa cause et qui le soigne. Vide s’il va bien. */
+      illness: string[];
+      /** Ce que les repas du camp font à sa santé, ou null. */
+      diet: string | null;
       feltTempC: number;
       outfit: Colony['people'][number]['outfit'];
       job: Job | null;
@@ -194,6 +201,9 @@ function inspectAgent(colony: Colony, id: string): InspectView | null {
     thirst: person.thirst,
     cold: person.cold,
     health: person.health,
+    fatigue: person.fatigue,
+    illness: illnessLines(colony, person),
+    diet: dietLine(colony),
     feltTempC: feltTempC(colony, person),
     outfit: person.outfit,
     job: person.job,

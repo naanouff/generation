@@ -29,6 +29,7 @@ const POST_KINDS: Record<Job, string> = {
   drying: 'drying_post',
   scraping: 'scraping_post',
   sewing: 'sewing_post',
+  care: 'care_post',
   building: 'building_post',
 };
 

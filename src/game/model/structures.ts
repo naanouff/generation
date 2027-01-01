@@ -296,6 +296,7 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
   drying_post: workshopPost('drying_post', 'drying'),
   scraping_post: workshopPost('scraping_post', 'scraping'),
   sewing_post: workshopPost('sewing_post', 'sewing'),
+  care_post: workshopPost('care_post', 'care'),
   building_post: workshopPost('building_post', 'building'),
   wood_pile: {
     kind: 'wood_pile',

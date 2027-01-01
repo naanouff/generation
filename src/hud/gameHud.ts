@@ -1,4 +1,5 @@
 import type { GameCommand } from '../game/step';
+import { BALANCE } from '../game/balance';
 import type { Colony } from '../game/colony';
 import { FOOD_IDS, HIDE_IDS, RESOURCE_IDS, type ResourceId } from '../game/model/resources';
 import { ageLabel } from '../gameView/peopleLabels';
@@ -189,8 +190,9 @@ export function mountGameHud(
       });
       pantry.parentElement?.setAttribute(
         'data-tip',
-        `Garde-manger ${pantryLabel}, soit ${formatQty(view.pantry.rations)} rations : une par adulte et par jour`
+        `Garde-manger ${pantryLabel}, soit ${formatQty(view.pantry.rations)} rations : une par adulte et par jour${view.pantry.mealsTip ? `. ${view.pantry.mealsTip}` : ''}`
       );
+      pantry.parentElement?.classList.toggle('hud-alert', view.pantry.singleFood);
 
       pausedHint.hidden = !view.paused || Boolean(view.activeDilemma || view.ending);
       const speedKey = `${view.paused}:${view.speed}`;
@@ -203,13 +205,13 @@ export function mountGameHud(
         });
       }
 
-      jobs.sync(view.jobs, view.freeWorkers);
+      jobs.sync(view.jobs, view.freeWorkers, view.restAdvice);
       knowledge.sync([view.milestone, view.granary], view.eraOver, view.knowledge);
 
       const peopleKey = view.people
         .map((person) =>
           person.alive
-            ? `${person.id}:${person.age}:${Math.round(person.hunger)}:${Math.round(person.thirst)}:${Math.round(person.cold)}:${Math.round(person.health)}:${Math.round(person.feltTempC)}:${person.job}:${person.clothed}:${person.outfitThin}`
+            ? `${person.id}:${person.age}:${Math.round(person.hunger)}:${Math.round(person.thirst)}:${Math.round(person.cold)}:${Math.round(person.health)}:${person.fatigue === null ? '' : Math.round(person.fatigue)}:${Math.round(person.feltTempC)}:${person.job}:${person.illness}:${person.clothed}:${person.outfitThin}`
             : `${person.id}:dead`
         )
         .join('|');
@@ -293,14 +295,15 @@ function personRow(person: HudView['people'][number]): HTMLElement {
     row.dataset.tip = `${person.name} · mort`;
     return row;
   }
-  const job = person.job ? JOB_LABELS[person.job] : 'camp';
+  const job = person.illness ?? (person.job ? JOB_LABELS[person.job] : 'camp');
   row.dataset.tip = `${person.name} · ${ageLabel(person)} · ${job}`;
   row.innerHTML = `
     <div class="flex items-center justify-between gap-2">
       <span class="flex-1 font-medium">${person.name}</span>
+      ${person.fatigue === null ? '' : needGauge('Fatigue', 'bed', person.fatigue, person.fatigue > BALANCE.fatigueYieldThreshold)}
       ${person.clothed ? outfitMark(person.outfitThin) : ''}
-      <span class="inline-flex items-center gap-1" data-tip="${job}">
-        ${iconMarkup(person.job ? JOB_ICONS[person.job] : 'house')}
+      <span class="inline-flex items-center gap-1${person.illness ? ' hud-alert' : ''}" data-tip="${job}">
+        ${iconMarkup(person.illness ? 'frown' : person.job ? JOB_ICONS[person.job] : 'house')}
       </span>
     </div>
     <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink/80">

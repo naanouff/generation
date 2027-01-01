@@ -22,6 +22,9 @@ export const CAUSE_LABELS: Record<HealthCause | 'age', string> = {
   thirst: 'soif',
   cold: 'froid',
   heat: 'chaleur',
+  fever: 'fièvre',
+  stomach: 'mal de ventre',
+  languor: 'langueur',
   age: 'vieillesse',
 };
 

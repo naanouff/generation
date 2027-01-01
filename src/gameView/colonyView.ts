@@ -28,7 +28,7 @@ const BRIGHT_SPELL_DAYS = 4;
 
 export type WeatherView = 'clear' | 'rain' | 'fog' | 'snow';
 
-export type PersonActivity = Job | 'idle' | 'sleep' | 'hidden';
+export type PersonActivity = Job | 'idle' | 'ill' | 'sleep' | 'hidden';
 
 export type PersonIntent =
   | { kind: 'post'; job: Job; place: { x: number; z: number } }
@@ -143,6 +143,21 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
       hutSlot,
       activity: 'sleep',
       intent: hutIndex === null ? { kind: 'fire' } : { kind: 'hut', hutIndex },
+      health: person.health,
+      dress: dressOf(colony, person),
+      loaded: false,
+    };
+  }
+  if (person.illness) {
+    return {
+      id: person.id,
+      body: bodyOf(person),
+      visible: true,
+      job: null,
+      hutIndex,
+      hutSlot,
+      activity: 'ill',
+      intent: { kind: 'fire' },
       health: person.health,
       dress: dressOf(colony, person),
       loaded: false,

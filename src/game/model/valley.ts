@@ -224,6 +224,7 @@ export const VALLEY: ValleyDescription = {
       drying: { x: -3.8, z: 7.4 },
       scraping: { x: -4.4, z: 7.9 },
       sewing: { x: -0.6, z: -2.8 },
+      care: { x: 1.4, z: 1.5 },
       building: { x: 3.6, z: 6.8 },
     },
     woodStock: { x: -2.6, z: 2.2 },

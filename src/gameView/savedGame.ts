@@ -1,8 +1,10 @@
 import { BALANCE } from '../game/balance';
-import { addStock, assignJob, createColony, type Colony, type Person } from '../game/colony';
+import { addStock, assignJob, createColony, emptyAssignments, emptyToll, type Colony, type Person } from '../game/colony';
 import { ANIMAL_DEFS } from '../game/model/animals';
 import { newOutfit } from '../game/model/clothing';
+import { ILLNESSES } from '../game/model/illness';
 import { startingKnowledge } from '../game/model/knowledge';
+import { FOOD_IDS } from '../game/model/resources';
 import { RESOURCE_NODE_DEFS } from '../game/model/resourceNodes';
 import { structureDef } from '../game/model/structures';
 import { woundsFor } from '../game/systems/needs';
@@ -11,7 +13,7 @@ import { EMPTY_VALLEY_YEAR } from '../game/systems/valleyTally';
 import type { Journal, JournalState } from './journal';
 
 /** À augmenter dès qu’une partie d’hier ne se lirait plus telle quelle. */
-export const SAVE_FORMAT = 11;
+export const SAVE_FORMAT = 14;
 export const SAVE_KEY = 'tison.save';
 
 const HIDE_PILE_RADIUS = 0.8;
@@ -76,7 +78,48 @@ export function hasBegun(colony: Colony, journal: Journal): boolean {
 }
 
 function upgraded(saved: unknown): unknown {
-  return withOutfits(withSeeds(withSewingShelter(withFishing(withHides(withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved))))))))));
+  return withIllness(withMeals(withFatigue(withOutfits(withSeeds(withSewingShelter(withFishing(withHides(withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved)))))))))))));
+}
+
+/** Format 13 : ni maladies, ni métier Soin. Le bilan de la journée en cours compte aussi la santé perdue par cause. */
+function withIllness(saved: unknown): unknown {
+  if (!isRecord(saved) || saved.format !== 13 || !isRecord(saved.colony) || !Array.isArray(saved.colony.people)) return saved;
+  const colony = saved.colony as Colony;
+  const model = createColony(colony.seed);
+  const missing = model.structures.filter(({ id }) => id === 'post:care' && !colony.structures.some((structure) => structure.id === id));
+  const healthy = (people: readonly Person[]): Person[] =>
+    people.map((person) => ({
+      ...person,
+      illness: null,
+      recoveredOn: null,
+      toll: { ...emptyToll(), ...person.toll },
+      wounds: { ...emptyToll(), ...person.wounds },
+    }));
+  const journal = saved.journal as JournalState;
+  return {
+    ...saved,
+    format: 14,
+    colony: {
+      ...colony,
+      people: healthy(colony.people),
+      structures: [...colony.structures, ...missing],
+      assignments: { ...model.assignments, ...colony.assignments },
+    },
+    journal: Array.isArray(journal?.tally?.opening) ? { ...journal, tally: { ...journal.tally, opening: healthy(journal.tally.opening) } } : journal,
+  };
+}
+
+/** Format 12 : les repas ne se notaient pas. Le compte part de la reprise. */
+function withMeals(saved: unknown): unknown {
+  if (!isRecord(saved) || saved.format !== 12 || !isRecord(saved.colony)) return saved;
+  return { ...saved, format: 13, colony: { ...saved.colony, meals: [] } };
+}
+
+/** Format 11 : pas de fatigue. Tout le monde repart reposé. */
+function withFatigue(saved: unknown): unknown {
+  if (!isRecord(saved) || saved.format !== 11 || !isRecord(saved.colony) || !Array.isArray(saved.colony.people)) return saved;
+  const people = (saved.colony.people as Person[]).map((person) => ({ ...person, fatigue: 0 }));
+  return { ...saved, format: 12, colony: { ...saved.colony, people } };
 }
 
 /** Format 10 : une tenue n’était qu’une chaleur, sans usure. Celles des vivants repartent neuves. */
@@ -98,7 +141,8 @@ function withSeeds(saved: unknown): unknown {
 /** Format 8 : on cousait dehors, sans atelier. Qui cousait redevient libre, le temps de le bâtir. */
 function withSewingShelter(saved: unknown): unknown {
   if (!isRecord(saved) || saved.format !== 8 || !isRecord(saved.colony)) return saved;
-  return { ...saved, format: 9, colony: assignJob(saved.colony as Colony, 'sewing', 0) };
+  const colony = saved.colony as Colony;
+  return { ...saved, format: 9, colony: assignJob({ ...colony, assignments: { ...emptyAssignments(), ...colony.assignments } }, 'sewing', 0) };
 }
 
 /** Format 7 : ni pêche, ni os. Chaque bête à peau a laissé un os, chaque canard un guet sur la berge. */
@@ -205,7 +249,8 @@ function isColony(value: unknown): value is Colony {
   return (
     hasShapeOf(value, model) &&
     everyItem(Object.values(value.valley as object), (year) => hasShapeOf(year, EMPTY_VALLEY_YEAR)) &&
-    everyItem(value.people, (person) => hasShapeOf(person, model.people[0]!)) &&
+    (value.meals as unknown[]).every((meal) => Array.isArray(meal) && meal.every((food) => FOOD_IDS.includes(food))) &&
+    everyItem(value.people, (person) => hasShapeOf(person, model.people[0]!) && isIllness(person.illness)) &&
     everyItem(
       value.structures,
       (structure) =>
@@ -250,6 +295,10 @@ function hasShapeOf(value: Record<string, unknown>, model: object): boolean {
     if (isRecord(expected)) return isRecord(actual) && (Object.keys(expected).length === 0 || hasShapeOf(actual, expected));
     return typeof actual === typeof expected;
   });
+}
+
+function isIllness(value: unknown): boolean {
+  return value === null || (isRecord(value) && ILLNESSES.some((kind) => kind === value.kind) && typeof value.daysLeft === 'number' && typeof value.care === 'number');
 }
 
 function everyItem(value: unknown, check: (item: Record<string, unknown>) => boolean): boolean {

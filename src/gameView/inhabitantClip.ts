@@ -20,6 +20,7 @@ export function workClipFor(input: {
 }): string | null {
   switch (input.activity) {
     case 'sleep':
+    case 'ill':
       return SLEEP_CLIP;
     case 'hunting':
       return input.aiming ? AIM_CLIP : null;
@@ -35,6 +36,7 @@ export function workClipFor(input: {
     case 'drying':
     case 'scraping':
     case 'sewing':
+    case 'care':
       return PICK_UP_CLIP;
     case 'gathering':
       if (!input.nodeKind) return null;

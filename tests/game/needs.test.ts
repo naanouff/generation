@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
-import { stocksOf, withStocks, type Colony } from '../../src/game/colony';
+import { emptyToll, stocksOf, withStocks, type Colony } from '../../src/game/colony';
 import { applyNeeds, dailyRationNeed, eatRations } from '../../src/game/needs';
 import { deathCause, mainHealthCause } from '../../src/game/systems/needs';
 import { fireWoodCost } from '../../src/game/production';
@@ -52,6 +52,9 @@ describe('colony needs', () => {
       thirst: 0,
       cold: BALANCE.coldHealthLoss,
       heat: 0,
+      fever: 0,
+      stomach: 0,
+      languor: 0,
     });
     expect(mainHealthCause(starving.people[0]!)).toBe('hunger');
     expect(mainHealthCause(colony.people[0]!)).toBeNull();
@@ -76,7 +79,7 @@ describe('colony needs', () => {
     const [person] = createSettledColony(1).people;
     let colony: Colony = {
       ...createSettledColony(1),
-      people: [{ ...person!, health: 65, wounds: { hunger: 0, thirst: 35, cold: 0, heat: 0 } }],
+      people: [{ ...person!, health: 65, wounds: { ...emptyToll(), thirst: 35 } }],
     };
     for (let day = 0; day < 5; day += 1) colony = resolveDay(withStocks(colony, { vegetable: 30, dried: 0, wood: 40, water: 12 }));
     expect(colony.people[0]!.health).toBeLessThan(100);

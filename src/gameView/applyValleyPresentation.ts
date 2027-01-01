@@ -194,7 +194,7 @@ function facingFor(workClip: string | null | undefined, spot: GroundPoint, place
 }
 
 function spotRuleFor(person: ColonyView['people'][number]): typeof campWorkSpot {
-  if (person.activity === 'sleep') return sleepSpot;
+  if (person.activity === 'sleep' || person.activity === 'ill') return sleepSpot;
   if (person.activity === 'fishing') return fisherSpot;
   return person.intent.kind === 'prey' ? hunterSpot : campWorkSpot;
 }
