@@ -1,6 +1,6 @@
 # Chantier — Finir le néolithique et ouvrir le jeu (`NEO`, `OUV`)
 
-**Statut :** en cours. tous les paliers sont livrés. Restent la partie de l’auteur et la mise en ligne  
+**Statut :** en cours. tous les paliers sont livrés. Restent la partie de l’auteur, les corrections `COR`, puis la mise en ligne  
 **Date :** 2027-01-01  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4. L’accueil et l’intro sont avancés de l’étape 5, à la demande de l’auteur
@@ -39,6 +39,7 @@ Une première partie se vit d’un trait : on allume le tison, l’intro se joue
 | 10 | `NEO-8` | Finitions de l’ère et lignes de récit. **Livrées**, à juger en jouant | Moyen |
 | 11 | `OUV-6` ✅ | Poids, droits, version 0.4.0. La mise en ligne attend l’accord de l’auteur | Petit |
 | — | Partie de l’auteur | Une ère entière, depuis l’accueil | — |
+| — | Corrections `COR` | Décision de l’auteur, 1er janv. 2027 : elles passent avant le tag `v0.4.0` et la publication sur Vercel | — |
 
 `OUV-0` passe en premier : c’est la seule inconnue technique, et sa réponse change `OUV-4`. La santé suit, car elle demande le plus de parties d’essai.
 
