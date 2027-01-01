@@ -3865,7 +3865,7 @@ Chiffres et détails : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithiq
 - `OUV-6` est livré. Le jeu est prêt en 0.4.0, pas encore en ligne.
 - **Une reprise ne télécharge rien de l’intro** : 22,4 Mo, contre 37 pour une nouvelle partie.
 - **Droits des bruits.** L’auteur a acheté la banque dans un lot Unity de Humble Bundle. Le contrat permet un jeu, pas des fichiers à prendre un par un. Les bruits voyagent donc groupés dans le jeu publié.
-- À vérifier par l’auteur : la formule de son compte Meshy, et le fichier Mixamo d’origine, présent dans le dépôt public.
+- **Décisions de l’auteur.** Compte Meshy Pro : rien à citer dans les crédits. Le fichier Mixamo d’origine reste dans le dépôt public.
 - Détail : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-6-poids-droits-mise-en-ligne).
 
 ## État après ces échanges

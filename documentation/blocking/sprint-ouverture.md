@@ -256,10 +256,10 @@ La structure est validée. Les textes de la maquette sont des exemples.
 - **Limite.** Un paquet n’est pas un coffre : quelqu’un de décidé peut l’ouvrir, comme dans tout jeu. Aucun texte lu ne parle du cas d’un jeu web. C’est une lecture, pas un avis de juriste.
 - Le dépôt public ne contient aucun bruit de la banque, ni aujourd’hui ni dans son historique. Une copie neuve se construit sans eux, et la compilation le dit.
 
-**À vérifier par l’auteur**, hors des sons :
+**Hors des sons**, réponses de l’auteur le 1er janv. 2027 :
 
-- **Meshy** : ses modèles dépendent de la formule du compte. Selon elle, il peut falloir le citer dans les crédits.
-- **Mixamo** : le dépôt public contient le fichier d’origine, `documentation/mocup/models/anim-mixamo-source.glb`. Employer ses gestes dans un jeu et en redistribuer le fichier sont deux choses différentes.
+- **Meshy** : compte Pro. Selon ses [conditions](https://www.meshy.ai/terms-of-use), les modèles créés avec une formule payante sont au client, même pour un jeu commercial, et aucune citation n’est demandée. Un modèle créé avec la formule gratuite, lui, demande de citer Meshy (CC BY 4.0).
+- **Mixamo** : le dépôt public contient le fichier d’origine, `documentation/mocup/models/anim-mixamo-source.glb`. L’auteur choisit de l’y garder.
 
 **Version 0.4.0.** La note de version parle aussi du grand froid et du champ. L’onglet du navigateur s’appelle « Tison ». Mise en ligne : [diffusion.md](../diffusion.md).
 
