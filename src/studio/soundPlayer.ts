@@ -79,6 +79,8 @@ export class SoundPlayer {
     const { context } = this;
     if (!playing || !context || context.state !== 'running') return this.hush();
     const now = context.currentTime;
+    // La sortie s’ouvre : son heure n’avance pas encore.
+    if (now === 0) return;
     if (this.anchor === null || Math.abs(this.anchor + now - time) > DRIFT) {
       this.hush();
       this.anchor = time - now;

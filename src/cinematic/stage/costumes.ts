@@ -11,7 +11,7 @@ export const COSTUMES: Readonly<Record<ActorId, string>> = { awa: 'tenue-usee-f-
 
 type Target = { scene: Scene; world: World; resourceManager: ResourceManager; device: GPUDevice };
 
-/** L’habit d’un acteur : la tenue de sa fiche, ou le costume peint, rangé à la place du corps nu. */
+/** L’habit d’un acteur : la tenue du plan ou de sa fiche, ou le costume peint, rangé à la place du corps nu. */
 export function dressOf({ body, outfit }: Pick<CastMember, 'body' | 'outfit'>, painted: boolean, season: Season): InhabitantDress {
   if (painted) return 'everyday';
   const { dress } = wornAs(body, outfit);

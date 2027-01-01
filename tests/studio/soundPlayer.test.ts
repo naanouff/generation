@@ -12,7 +12,7 @@ function fakeSound() {
   const param = () => ({ value: 1, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), setTargetAtTime: vi.fn() });
   const gains: { gain: ReturnType<typeof param>; connect: (next: unknown) => unknown }[] = [];
   const context = {
-    currentTime: 0,
+    currentTime: 10,
     state: 'running',
     destination: {},
     resume: async () => undefined,
@@ -65,21 +65,21 @@ describe('sound player', () => {
     const { context, started, play } = await ready(placed(1));
     play(0);
     expect(started).toHaveLength(0);
-    context.currentTime = 0.9;
+    context.currentTime = 10.9;
     play(0.9);
-    context.currentTime = 0.95;
+    context.currentTime = 10.95;
     play(0.95);
     expect(started).toHaveLength(1);
-    expect(started[0]!.when).toBeCloseTo(1);
+    expect(started[0]!.when).toBeCloseTo(11);
     expect(started[0]!.offset).toBe(0);
-    expect(started[0]!.stops[0]).toBeCloseTo(4);
+    expect(started[0]!.stops[0]).toBeCloseTo(14);
   });
 
   it('joins a sound already under way, and starts again after a jump', async () => {
     const { context, started, play } = await ready(placed(1));
     play(2);
-    expect(started[0]).toMatchObject({ when: 0, offset: 1 });
-    context.currentTime = 0.1;
+    expect(started[0]).toMatchObject({ when: 10, offset: 1 });
+    context.currentTime = 10.1;
     play(3);
     expect(started[0]!.stops).toHaveLength(2);
     expect(started[1]!.offset).toBe(2);

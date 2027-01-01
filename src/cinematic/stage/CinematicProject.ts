@@ -269,7 +269,9 @@ export class CinematicProject extends ValleyProject {
     const { world } = this.scene!;
     const { entity } = this.actors.get(id)!;
     const face = frame.faces[id];
-    wearOutfit(world, entity, dressOf(CAST.get(id)!, painted, frame.shot.ambiance.season));
+    const member = CAST.get(id)!;
+    const outfit = frame.shot.outfits?.[id] ?? member.outfit;
+    wearOutfit(world, entity, dressOf({ body: member.body, outfit }, painted, frame.shot.ambiance.season));
     showFaceShapes(world, entity, faceWeights(face), GAZE_AHEAD);
     const gaze = world.getComponent(entity, GazeComponent)!;
     gaze.eyesPlay = !painted;

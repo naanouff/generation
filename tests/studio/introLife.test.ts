@@ -1,12 +1,16 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { beastAt, type Beast } from '../../src/cinematic/beasts';
+import { sequenceDuration } from '../../src/cinematic/evaluate';
+import { parseSequence } from '../../src/cinematic/sequence';
 import { CINEMATIC_SETS } from '../../src/cinematic/sets';
 import { indoors, MODELS } from '../../src/cinematic/sets/kit';
 import { MOUNTAIN_CAMP } from '../../src/cinematic/sets/mountainCamp';
 import { fromTrail, riverAxis, WILDLIFE as PLAIN } from '../../src/cinematic/sets/overlook';
 import { wet, WILDLIFE as RIVERSIDE } from '../../src/cinematic/sets/riverbank';
 import { TORRENT_SLOPE } from '../../src/cinematic/sets/torrentSlope';
+import { soundSpans } from '../../src/cinematic/sounds';
+import { dressOf } from '../../src/cinematic/stage/costumes';
 
 describe('the last hut of the camp', () => {
   const { island, room, scenery } = MOUNTAIN_CAMP;
@@ -65,5 +69,26 @@ describe('the beasts', () => {
 
   it('has a model for each of them', () => {
     for (const name of ['aurochs', 'cheval', 'biche', 'faon', 'lievre', 'canard', 'cane']) expect(existsSync(`public/models/animal-${name}.glb`), name).toBe(true);
+  });
+});
+
+describe('the outfit of Tor', () => {
+  it('stays the same from the mountain to the river', () => {
+    const parsed = parseSequence(JSON.parse(readFileSync('cinematics/intro.sequence.json', 'utf8')));
+    if (!parsed.ok) throw new Error(parsed.error);
+    const shots = parsed.sequence.shots.slice(0, 8).filter(({ actors }) => actors.tor.length > 0);
+    const worn = shots.map(({ outfits, ambiance }) => dressOf({ body: 'corps-tor', outfit: outfits?.tor ?? 'bare' }, false, ambiance.season));
+    expect(new Set(worn)).toEqual(new Set(['travel']));
+  });
+});
+
+describe('the music of the intro', () => {
+  it('starts with the first image and covers the whole sequence', () => {
+    const parsed = parseSequence(JSON.parse(readFileSync('cinematics/intro.sequence.json', 'utf8')));
+    if (!parsed.ok) throw new Error(parsed.error);
+    const music = soundSpans(parsed.sequence).find(({ cue }) => cue.track === 'music')!;
+    expect(music.start).toBe(0);
+    expect(music.end).toBeGreaterThanOrEqual(sequenceDuration(parsed.sequence));
+    expect(existsSync(`public/sounds/${music.cue.file}`)).toBe(true);
   });
 });

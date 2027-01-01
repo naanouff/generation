@@ -58,7 +58,21 @@
       "actors": {
         "awa": [],
         "tor": []
-      }
+      },
+      "sounds": [
+        {
+          "id": "s-1",
+          "file": "intro.mp3",
+          "track": "music",
+          "t": 0,
+          "offset": 0,
+          "length": 99,
+          "volume": 1,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        }
+      ]
     },
     {
       "id": "intro-02",
@@ -104,7 +118,7 @@
           "eye": [
             0.42,
             0.92,
-            2.0
+            2
           ],
           "target": [
             0.5,
@@ -253,7 +267,7 @@
         "awa": [
           {
             "t": 0.9,
-            "x": 5.0,
+            "x": 5,
             "z": 5.8,
             "yaw": -0.45,
             "clip": "Short_Breathe_and_Look_Around",
@@ -299,6 +313,9 @@
             "ease": "linear"
           }
         ]
+      },
+      "outfits": {
+        "tor": "travel"
       },
       "faces": {
         "awa": [
@@ -686,6 +703,9 @@
           "strength": 0.12
         }
       ],
+      "outfits": {
+        "tor": "travel"
+      },
       "faces": {
         "awa": [
           {
@@ -1581,7 +1601,7 @@
             "gaze": "point",
             "point": [
               0.2,
-              1.0,
+              1,
               0.2
             ],
             "fade": 0.4
@@ -1615,12 +1635,12 @@
             "expression": "relieved",
             "strength": 0.8,
             "gaze": "point",
-            "fade": 0.6,
             "point": [
               3,
               1.1,
               1.4
-            ]
+            ],
+            "fade": 0.6
           }
         ]
       }

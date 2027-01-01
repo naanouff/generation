@@ -1,7 +1,7 @@
 import { evaluateActor } from './evaluate';
 import { faceKeyAt } from './faceTrack';
 import { trimLook, type Look } from './look';
-import { sortByTime, type ActorId, type ActorKey, type Ambiance, type CameraKey, type FaceKey, type FireKey, type Sequence, type Shot } from './sequence';
+import { sortByTime, type ActorId, type ActorKey, type Ambiance, type CameraKey, type FaceKey, type FireKey, type Sequence, type Shot, type ShotOutfit } from './sequence';
 
 /** Deux clés plus proches que ça sont la même clé. */
 const SAME_TIME = 1e-3;
@@ -92,6 +92,15 @@ export function removeFireKey(sequence: Sequence, shotIndex: number, keyIndex: n
 
 export function updateShot(sequence: Sequence, shotIndex: number, patch: Partial<Omit<Shot, 'duration'>>): Sequence {
   return editShot(sequence, shotIndex, (shot) => ({ ...shot, ...patch }));
+}
+
+/** Sans tenue choisie, l’acteur reprend celle de sa fiche ou de la saison. */
+export function setShotOutfit(sequence: Sequence, shotIndex: number, actor: ActorId, outfit: ShotOutfit | null): Sequence {
+  return editShot(sequence, shotIndex, ({ outfits, ...shot }) => {
+    const { [actor]: _before, ...others } = outfits ?? {};
+    const worn = outfit ? { ...others, [actor]: outfit } : others;
+    return Object.keys(worn).length > 0 ? { ...shot, outfits: worn } : shot;
+  });
 }
 
 export function setShotAmbiance(sequence: Sequence, shotIndex: number, ambiance: Partial<Ambiance>): Sequence {

@@ -6,13 +6,23 @@ import {
   removeCameraKey,
   setShotAmbiance,
   setShotDuration,
+  setShotOutfit,
   updateCameraKey,
   upsertActorKey,
   upsertCameraKey,
 } from '../../src/cinematic/edit';
+import { parseSequence, serializeSequence } from '../../src/cinematic/sequence';
 import { cameraKey, sequenceFixture } from './sequenceFixture';
 
 describe('edit sequence', () => {
+  it('chooses an outfit for one actor in one shot, and forgets it', () => {
+    const dressed = setShotOutfit(setShotOutfit(sequenceFixture(), 0, 'tor', 'travel'), 0, 'awa', 'winter');
+    expect(dressed.shots[0]!.outfits).toEqual({ tor: 'travel', awa: 'winter' });
+    expect(dressed.shots[1]!.outfits).toBeUndefined();
+    expect(parseSequence(JSON.parse(serializeSequence(dressed)))).toEqual({ ok: true, sequence: dressed });
+    expect(setShotOutfit(setShotOutfit(dressed, 0, 'tor', null), 0, 'awa', null)).toEqual(sequenceFixture());
+  });
+
   it('inserts a camera key in time order', () => {
     const next = upsertCameraKey(sequenceFixture(), 0, cameraKey(2, 5));
     expect(next.shots[0]!.camera.map((key) => key.t)).toEqual([0, 2, 4]);

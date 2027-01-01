@@ -1,4 +1,5 @@
 import { EXPRESSIONS, type Expression } from '../avatar/face';
+import type { Outfit } from '../avatar/outfit';
 import { FOCUS_TARGETS, LOOK_BARS, LOOK_RANGES, trimLook, type Look, type LookAmount } from './look';
 import { WEATHER_MODES, type WeatherMode } from '../mocup/weather';
 
@@ -12,6 +13,8 @@ export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 export const GAZES = ['ahead', 'camera', 'partner', 'point'] as const;
 /** Les pistes de son : chacune se coupe à part. */
 export const SOUND_TRACKS = ['music', 'ambience', 'sfx'] as const;
+/** Les tenues d’un plan : personne n’y joue dévêtu. */
+export const SHOT_OUTFITS = ['winter', 'summer', 'travel'] as const satisfies readonly Outfit[];
 export const FORMATS = ['fullscreen', 'pip'] as const;
 
 export type Vec3 = readonly [number, number, number];
@@ -21,6 +24,7 @@ export type Carry = (typeof CARRIES)[number];
 export type Season = (typeof SEASONS)[number];
 export type GazeTarget = (typeof GAZES)[number];
 export type SoundTrack = (typeof SOUND_TRACKS)[number];
+export type ShotOutfit = (typeof SHOT_OUTFITS)[number];
 export type SequenceFormat = (typeof FORMATS)[number];
 
 /** L’interpolation se lit sur la clé de départ du segment. */
@@ -95,6 +99,8 @@ export type Shot = {
   look?: Partial<Look>;
   camera: CameraKey[];
   actors: Record<ActorId, ActorKey[]>;
+  /** La tenue choisie pour ce plan. Sans choix : celle de la fiche, ou celle de la saison. */
+  outfits?: Partial<Record<ActorId, ShotOutfit>>;
   /** Le jeu des visages. Sans clé, un visage est neutre et regarde devant lui. */
   faces: Record<ActorId, FaceKey[]>;
   /** La vie du tison. Sans clé, il brûle bien pendant tout le plan. */
@@ -238,10 +244,17 @@ function readShot(value: unknown, where: string): Shot {
       ActorId,
       ActorKey[]
     >,
+    ...(raw.outfits === undefined ? {} : { outfits: readOutfits(raw.outfits, `${where}, tenues`) }),
     faces: Object.fromEntries(ACTOR_IDS.map((id) => [id, keysOf(faces[id], readFaceKey, `visage ${id}`)])) as Record<ActorId, FaceKey[]>,
     fire: keysOf(raw.fire, readFireKey, 'tison'),
     sounds: keysOf(raw.sounds, readSound, 'son'),
   };
+}
+
+function readOutfits(value: unknown, where: string): Partial<Record<ActorId, ShotOutfit>> {
+  return Object.fromEntries(
+    Object.entries(record(value, where)).map(([id, outfit]) => [oneOf(id, ACTOR_IDS, where), oneOf(outfit, SHOT_OUTFITS, `${where}, ${id}`)])
+  );
 }
 
 function readLook(value: unknown, where: string): Partial<Look> | undefined {

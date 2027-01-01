@@ -104,7 +104,7 @@ Le panneau est un onglet à côté de « Heure et météo ». Il règle le visag
 
 Chaque acteur a une piste « Visage » dans la timeline. Une clé s’y choisit, se déplace dans le temps depuis l’inspecteur et se supprime avec Suppr.
 
-Awa et Tor jouent en version gros plan : le visage et les yeux bougent. Leur teint, leur morphologie et leur tenue viennent de leur fiche du [studio d’avatar](avatar.md). Une fiche sans tenue donne le manteau d’hiver, et la tenue de voyage dans les plans d’été.
+Awa et Tor jouent en version gros plan : le visage et les yeux bougent. Leur teint, leur morphologie et leur tenue viennent de leur fiche du [studio d’avatar](avatar.md). Une fiche sans tenue donne le manteau d’hiver, et la tenue de voyage dans les plans d’été. « Tenue » en choisit une autre pour le plan courant.
 
 « Anciennes tenues usées » remet les costumes d’avant, au visage peint, pour comparer. Ce choix ne s’enregistre pas.
 

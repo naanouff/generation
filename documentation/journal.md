@@ -3642,7 +3642,7 @@ Dernière étape de la passe de qualité : les plans 6 et 9.
 
 ## 2027-01-01 — Le son dans le studio
 
-- **Panneau « Sons ».** Importer, écouter et poser les fichiers de `public/sounds/`. La musique de l’intro y est, prête à poser.
+- **Panneau « Sons ».** Importer, écouter et poser les fichiers de `public/sounds/`. La musique de l’intro y est, posée dès la première image.
 - **Timeline.** Trois pistes : Musique, Ambiance, Bruitages. Un son se glisse, se raccourcit par ses bords et montre sa force. La timeline s’agrandit, pour caler un bruit.
 - **Fichier.** Chaque plan peut avoir une liste `sounds`. Un son peut déborder sur les plans suivants.
 - **Lecture.** Le son ne se coupe pas aux changements de plan : après une saccade, l’image le rattrape.
@@ -3656,6 +3656,12 @@ L’auteur a livré les quatre pièces du Tor de son choix : tête, cheveux, bar
 - **Vérifié :** les tenues d’hiver, d’été et de voyage, la joie, la colère, une main et un pied levés, et les plans 3, 4, 7, 8 et 9 de l’intro.
 - **L’ancien Tor** reste la base des autres hommes de la vallée, sous le nom `homme`.
 - **Décidé ici :** Tor passe de 4 000 à 5 600 triangles dans le jeu. C’est le prix de ses cheveux épais et de sa barbe, et ce que porte déjà un homme du camp avec les mêmes pièces.
+
+## 2027-01-01 — La tenue de Tor
+
+- **Le défaut.** Aux plans 3 et 4, Tor portait le manteau d’hiver et un bonnet, puis changeait d’habit au plan 5. Le studio choisissait la tenue selon la saison.
+- **Plans 3 et 4.** Tor a sa tenue de voyage, tête nue, comme sur les croquis et dans la suite.
+- **Studio.** La tenue se choisit par plan et par acteur, dans le panneau « Jeu ».
 
 ## État après ces échanges
 

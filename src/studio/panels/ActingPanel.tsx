@@ -3,19 +3,21 @@ import { useState } from 'react';
 import { EXPRESSIONS, type Expression } from '../../avatar/face';
 import { EXPRESSION_LABELS } from '../../avatarStudio/labels';
 import { faceKeyAt } from '../../cinematic/faceTrack';
-import { ACTOR_IDS, type ActorId, type GazeTarget } from '../../cinematic/sequence';
+import { setShotOutfit } from '../../cinematic/edit';
+import { ACTOR_IDS, SHOT_OUTFITS, type ActorId, type GazeTarget, type ShotOutfit } from '../../cinematic/sequence';
 import { faceOf, useStudio } from '../useStudioState';
 import { LiveInput, Section } from './fields';
 
 const NAMES: Readonly<Record<ActorId, string>> = { awa: 'Awa', tor: 'Tor' };
+const OUTFIT_LABELS: Readonly<Record<ShotOutfit, string>> = { winter: 'Hiver', summer: 'Été', travel: 'Voyage' };
 const GAZE_LABELS: Readonly<Record<Exclude<GazeTarget, 'point'>, string>> = { ahead: 'Droit devant', camera: 'La caméra', partner: 'L’autre' };
 
 /** L’expression et le regard d’un acteur, à la tête de lecture. */
 export function ActingPanel() {
-  const { frame, selection, placing, setPlacing, previewFace, commitFace, paintedCostumes, setPaintedCostumes } = useStudio();
+  const { edit, frame, selection, placing, setPlacing, previewFace, commitFace, paintedCostumes, setPaintedCostumes } = useStudio();
   const [chosen, setChosen] = useState<ActorId>('awa');
   if (!frame) return <div className="studio-panel">Chargement de la séquence…</div>;
-  const { shot, local } = frame;
+  const { shot, shotIndex, local } = frame;
   // Une clé de visage choisie dans la timeline désigne son acteur.
   const actor = (selection && faceOf(selection.track)) ?? chosen;
   const key = faceKeyAt(shot.faces[actor], local);
@@ -52,6 +54,19 @@ export function ActingPanel() {
           </button>
         </div>
         <p>La tête et les yeux se partagent le chemin. Pour regarder derrière, tourner d’abord l’acteur.</p>
+      </Section>
+      <Section title={`Tenue dans ${shot.id}`}>
+        <div className="studio-row-buttons">
+          {([null, ...SHOT_OUTFITS] as const).map((outfit) => {
+            const on = (shot.outfits?.[actor] ?? null) === outfit;
+            return (
+              <button key={outfit ?? 'auto'} type="button" disabled={!present} className={on ? 'is-on' : ''} aria-pressed={on} onClick={() => edit((current) => setShotOutfit(current, shotIndex, actor, outfit))}>
+                {outfit ? OUTFIT_LABELS[outfit] : 'Automatique'}
+              </button>
+            );
+          })}
+        </div>
+        <p>Automatique : la tenue de sa fiche, ou celle de la saison.</p>
       </Section>
       <Section title="Comparer">
         <label>
