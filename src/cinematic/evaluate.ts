@@ -1,5 +1,6 @@
 import { evaluateFace, type FaceState } from './faceTrack';
 import { evaluateFire } from './fireTrack';
+import { spokenAt, type Spoken } from './lines';
 import {
   ACTOR_IDS,
   type ActorId,
@@ -49,6 +50,8 @@ export type SequenceFrame = {
   faces: Record<ActorId, FaceState>;
   /** La force du tison, de 0 à 1. */
   fire: number;
+  /** La réplique en cours, d’un peu avant le premier mot à un peu après le dernier. */
+  spoken: Spoken | null;
 };
 
 /** En dessous, l’acteur tourne sur place : ce n’est pas une marche. */
@@ -78,6 +81,7 @@ export function evaluateSequence(sequence: Sequence, time: number): SequenceFram
     >,
     faces: Object.fromEntries(ACTOR_IDS.map((id, index) => [id, evaluateFace(shot.faces[id], local, index)])) as Record<ActorId, FaceState>,
     fire: evaluateFire(shot.fire, local),
+    spoken: spokenAt(sequence, time),
   };
 }
 

@@ -43,6 +43,19 @@ export function fadeAt(cue: SoundCue, into: number): number {
   return left < fadeOut ? left / fadeOut : 1;
 }
 
+/** La musique et l’ambiance baissent de moitié sous une voix. En secondes : le temps de baisser, puis de revenir. */
+const DUCK = { level: 0.5, before: 0.35, after: 0.7 };
+export const DUCKED: readonly SoundTrack[] = ['music', 'ambience'];
+
+/** Ce qu’il reste de la musique et de l’ambiance à cet instant, de 0 à 1 : elles s’effacent un peu avant qu’on parle. */
+export function duckAt(spans: readonly SoundSpan[], time: number): number {
+  const yielded = spans.map(({ cue, start, end }) => {
+    if (cue.track !== 'voice' || cue.volume === 0) return 0;
+    return Math.min(1, Math.max(0, Math.min((time - start + DUCK.before) / DUCK.before, (end + DUCK.after - time) / DUCK.after)));
+  });
+  return 1 - (1 - DUCK.level) * Math.max(0, ...yielded);
+}
+
 /** Où en est la lecture dans le fichier, `into` secondes après le début du son. */
 export function soundPosition(cue: SoundCue, into: number, fileDuration: number): number {
   return cue.loop ? (cue.offset + into) % fileDuration : cue.offset + into;

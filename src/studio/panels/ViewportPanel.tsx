@@ -1,6 +1,7 @@
 import { Camera, Crosshair, MapPin, Mountain, Video } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { PropPatch } from '../../cinematic/compose';
+import { spokenAt, type Spoken } from '../../cinematic/lines';
 import type { SetProp } from '../../cinematic/sequence';
 import { canvasClickPoint, type ScreenPoint } from '../../mocup/scene/valleyPick';
 import { MODEL_DRAG_TYPE } from '../modelDrag';
@@ -24,6 +25,19 @@ type Grab = {
   /** Où va le modèle, dès que la souris a bougé. */
   patch?: PropPatch;
 };
+
+/** Ce qui se dit, dans la langue puis en français. En lecture, il ne se redessine que quand la réplique change. */
+function Subtitle() {
+  const { clock, shown } = useStudio();
+  const read = (): NonNullable<Spoken['subtitle']> | null => (shown && spokenAt(shown, clock.now())?.subtitle) || null;
+  const line = useSyncExternalStore(clock.follow, read);
+  return line && (
+    <p className="studio-subtitle">
+      <i>{line.text}</i>
+      {line.french}
+    </p>
+  );
+}
 
 export function ViewportPanel() {
   const studio = useStudio();
@@ -178,6 +192,7 @@ export function ViewportPanel() {
     <div className="studio-viewport">
       <div ref={host} className={`studio-frame studio-frame-${format}`} data-mode={mode}>
         {frame && <GuideOverlay guide={studio.guide} bars={lookOf(frame.shot).bars} />}
+        {mode === 'shot' && <Subtitle />}
       </div>
       <div className="studio-overlay">
         <button type="button" className={mode === 'shot' ? 'is-on' : ''} onClick={() => studio.setMode('shot')} title="Vue du plan (V)">

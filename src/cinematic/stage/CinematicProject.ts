@@ -20,6 +20,7 @@ import { ACTOR_IDS, type ActorId, type Sequence, type SetProp, type Shot, type V
 import { CINEMATIC_SETS, cinematicSet, setFootingAt, setGroundAt, setProps, type CinematicSet } from '../sets';
 import { CAST } from '../../avatar/avatar';
 import { faceWeights, GAZE_AHEAD } from '../../avatar/face';
+import { speakOver } from '../../avatar/mouth';
 import { installHairTails } from '../../mocup/blockout/hairTail';
 import { bodyForms } from '../../avatar/stage/bodyForms';
 import { GazeComponent, installGaze, type GazeAim } from '../../avatar/stage/gaze';
@@ -272,7 +273,9 @@ export class CinematicProject extends ValleyProject {
     const member = CAST.get(id)!;
     const outfit = frame.shot.outfits?.[id] ?? member.outfit;
     wearOutfit(world, entity, dressOf({ body: member.body, outfit }, painted, frame.shot.ambiance.season));
-    showFaceShapes(world, entity, faceWeights(face), GAZE_AHEAD);
+    const { spoken } = frame;
+    const weights = faceWeights(face);
+    showFaceShapes(world, entity, spoken?.actor === id ? speakOver(weights, spoken.mouth) : weights, GAZE_AHEAD);
     const gaze = world.getComponent(entity, GazeComponent)!;
     gaze.eyesPlay = !painted;
     gaze.aims = frame.actors[id] ? face.looks.map(({ gaze: target, point, weight }): GazeAim => {

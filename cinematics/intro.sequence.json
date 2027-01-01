@@ -71,6 +71,54 @@
           "fadeIn": 0,
           "fadeOut": 0,
           "loop": false
+        },
+        {
+          "id": "s-2",
+          "file": "banque-tempete.opus",
+          "track": "ambience",
+          "t": 0,
+          "offset": 0,
+          "length": 6.15,
+          "volume": 1.334,
+          "fadeIn": 1.5,
+          "fadeOut": 0.3,
+          "loop": true
+        },
+        {
+          "id": "s-3",
+          "file": "banque-tempete-hurle.opus",
+          "track": "ambience",
+          "t": 0,
+          "offset": 0,
+          "length": 6.15,
+          "volume": 0.891,
+          "fadeIn": 2.5,
+          "fadeOut": 0.3,
+          "loop": true
+        },
+        {
+          "id": "s-4",
+          "file": "banque-tempete-etouffee.opus",
+          "track": "ambience",
+          "t": 5.85,
+          "offset": 0,
+          "length": 8.3,
+          "volume": 0.251,
+          "fadeIn": 0.3,
+          "fadeOut": 0.3,
+          "loop": true
+        },
+        {
+          "id": "s-5",
+          "file": "banque-foyer.opus",
+          "track": "ambience",
+          "t": 5.85,
+          "offset": 0,
+          "length": 8.25,
+          "volume": 0.398,
+          "fadeIn": 0.3,
+          "fadeOut": 0.2,
+          "loop": true
         }
       ]
     },
@@ -144,6 +192,92 @@
         ],
         "tor": []
       },
+      "sounds": [
+        {
+          "id": "s-69",
+          "file": "souffle-calme.opus",
+          "track": "sfx",
+          "t": 0.3,
+          "offset": 0,
+          "length": 3,
+          "volume": 0.178,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-71",
+          "file": "banque-brindille.opus",
+          "track": "sfx",
+          "t": 0.9,
+          "offset": 0,
+          "length": 0.205,
+          "volume": 0.224,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-72",
+          "file": "banque-brindille.opus",
+          "track": "sfx",
+          "t": 1.9,
+          "offset": 0,
+          "length": 0.205,
+          "volume": 0.178,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-70",
+          "file": "souffle-calme.opus",
+          "track": "sfx",
+          "t": 2.9,
+          "offset": 0,
+          "length": 3,
+          "volume": 0.224,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-73",
+          "file": "banque-brindille.opus",
+          "track": "sfx",
+          "t": 6.2,
+          "offset": 0,
+          "length": 0.205,
+          "volume": 0.355,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-74",
+          "file": "banque-baton.opus",
+          "track": "sfx",
+          "t": 7.28,
+          "offset": 0,
+          "length": 0.72,
+          "volume": 0.398,
+          "fadeIn": 0,
+          "fadeOut": 0.2,
+          "loop": false
+        },
+        {
+          "id": "s-6",
+          "file": "banque-vent-lointain.opus",
+          "track": "ambience",
+          "t": 7.85,
+          "offset": 0,
+          "length": 7.45,
+          "volume": 0.316,
+          "fadeIn": 0.3,
+          "fadeOut": 0.5,
+          "loop": true
+        }
+      ],
       "faces": {
         "awa": [
           {
@@ -317,6 +451,200 @@
       "outfits": {
         "tor": "travel"
       },
+      "sounds": [
+        {
+          "id": "s-75",
+          "file": "souffle-calme.opus",
+          "track": "sfx",
+          "t": 0,
+          "offset": 0.35,
+          "length": 2.65,
+          "volume": 0.158,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-15",
+          "file": "banque-pas-neige-1.opus",
+          "track": "sfx",
+          "t": 1.204,
+          "offset": 0,
+          "length": 0.289,
+          "volume": 0.447,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-16",
+          "file": "banque-pas-neige-2.opus",
+          "track": "sfx",
+          "t": 1.767,
+          "offset": 0,
+          "length": 0.391,
+          "volume": 0.355,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-17",
+          "file": "banque-pas-neige-3.opus",
+          "track": "sfx",
+          "t": 2.325,
+          "offset": 0,
+          "length": 0.505,
+          "volume": 0.412,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-18",
+          "file": "banque-pas-neige-4.opus",
+          "track": "sfx",
+          "t": 2.85,
+          "offset": 0,
+          "length": 0.226,
+          "volume": 0.324,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-111",
+          "file": "tor-un-autre-hiver.opus",
+          "track": "voice",
+          "t": 2.95,
+          "offset": 0,
+          "length": 2.18,
+          "volume": 1.25,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-19",
+          "file": "banque-pas-neige-5.opus",
+          "track": "sfx",
+          "t": 3.342,
+          "offset": 0,
+          "length": 0.471,
+          "volume": 0.389,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-20",
+          "file": "banque-pas-neige-6.opus",
+          "track": "sfx",
+          "t": 3.833,
+          "offset": 0,
+          "length": 0.399,
+          "volume": 0.447,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-21",
+          "file": "banque-pas-neige-1.opus",
+          "track": "sfx",
+          "t": 4.325,
+          "offset": 0,
+          "length": 0.289,
+          "volume": 0.355,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-22",
+          "file": "banque-pas-neige-2.opus",
+          "track": "sfx",
+          "t": 4.817,
+          "offset": 0,
+          "length": 0.391,
+          "volume": 0.412,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-76",
+          "file": "banque-etoffe-1.opus",
+          "track": "sfx",
+          "t": 5.15,
+          "offset": 0,
+          "length": 0.694,
+          "volume": 0.2,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-77",
+          "file": "banque-etoffe-longue.opus",
+          "track": "sfx",
+          "t": 5.35,
+          "offset": 0,
+          "length": 2.017,
+          "volume": 0.224,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-78",
+          "file": "banque-pas-neige-3.opus",
+          "track": "sfx",
+          "t": 5.75,
+          "offset": 0,
+          "length": 0.505,
+          "volume": 0.562,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-79",
+          "file": "banque-pas-neige-5.opus",
+          "track": "sfx",
+          "t": 6.3,
+          "offset": 0,
+          "length": 0.471,
+          "volume": 0.501,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-7",
+          "file": "banque-torrent.opus",
+          "track": "ambience",
+          "t": 6.8,
+          "offset": 0,
+          "length": 12.3,
+          "volume": 1.059,
+          "fadeIn": 0.4,
+          "fadeOut": 0.3,
+          "loop": true
+        },
+        {
+          "id": "s-8",
+          "file": "banque-pluie.opus",
+          "track": "ambience",
+          "t": 6.8,
+          "offset": 0,
+          "length": 12.3,
+          "volume": 0.447,
+          "fadeIn": 0.4,
+          "fadeOut": 0.3,
+          "loop": true
+        }
+      ],
       "faces": {
         "awa": [
           {
@@ -685,6 +1013,9 @@
           }
         ]
       },
+      "outfits": {
+        "tor": "travel"
+      },
       "fire": [
         {
           "t": 0,
@@ -703,9 +1034,356 @@
           "strength": 0.12
         }
       ],
-      "outfits": {
-        "tor": "travel"
-      },
+      "sounds": [
+        {
+          "id": "s-23",
+          "file": "banque-pas-roche-1.opus",
+          "track": "sfx",
+          "t": 0.225,
+          "offset": 0,
+          "length": 0.374,
+          "volume": 0.708,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-33",
+          "file": "banque-pas-roche-5.opus",
+          "track": "sfx",
+          "t": 0.242,
+          "offset": 0,
+          "length": 0.307,
+          "volume": 0.562,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-24",
+          "file": "banque-pas-roche-2.opus",
+          "track": "sfx",
+          "t": 0.637,
+          "offset": 0,
+          "length": 0.345,
+          "volume": 0.562,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-34",
+          "file": "banque-pas-roche-6.opus",
+          "track": "sfx",
+          "t": 0.679,
+          "offset": 0,
+          "length": 0.3,
+          "volume": 0.447,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-25",
+          "file": "banque-pas-roche-3.opus",
+          "track": "sfx",
+          "t": 1.05,
+          "offset": 0,
+          "length": 0.285,
+          "volume": 0.653,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-35",
+          "file": "banque-pas-roche-1.opus",
+          "track": "sfx",
+          "t": 1.121,
+          "offset": 0,
+          "length": 0.374,
+          "volume": 0.519,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-26",
+          "file": "banque-pas-roche-4.opus",
+          "track": "sfx",
+          "t": 1.479,
+          "offset": 0,
+          "length": 0.39,
+          "volume": 0.513,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-36",
+          "file": "banque-pas-roche-2.opus",
+          "track": "sfx",
+          "t": 1.558,
+          "offset": 0,
+          "length": 0.345,
+          "volume": 0.407,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-27",
+          "file": "banque-pas-roche-5.opus",
+          "track": "sfx",
+          "t": 1.912,
+          "offset": 0,
+          "length": 0.307,
+          "volume": 0.617,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-37",
+          "file": "banque-pas-roche-3.opus",
+          "track": "sfx",
+          "t": 2.021,
+          "offset": 0,
+          "length": 0.285,
+          "volume": 0.49,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-28",
+          "file": "banque-pas-roche-6.opus",
+          "track": "sfx",
+          "t": 2.346,
+          "offset": 0,
+          "length": 0.3,
+          "volume": 0.708,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-38",
+          "file": "banque-pas-roche-4.opus",
+          "track": "sfx",
+          "t": 2.492,
+          "offset": 0,
+          "length": 0.39,
+          "volume": 0.562,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-29",
+          "file": "banque-pas-roche-1.opus",
+          "track": "sfx",
+          "t": 2.717,
+          "offset": 0,
+          "length": 0.374,
+          "volume": 0.562,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-39",
+          "file": "banque-pas-roche-5.opus",
+          "track": "sfx",
+          "t": 2.963,
+          "offset": 0,
+          "length": 0.307,
+          "volume": 0.447,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-30",
+          "file": "banque-pas-roche-2.opus",
+          "track": "sfx",
+          "t": 3.075,
+          "offset": 0,
+          "length": 0.345,
+          "volume": 0.653,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-40",
+          "file": "banque-pas-roche-6.opus",
+          "track": "sfx",
+          "t": 3.433,
+          "offset": 0,
+          "length": 0.3,
+          "volume": 0.519,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-31",
+          "file": "banque-pas-roche-3.opus",
+          "track": "sfx",
+          "t": 3.438,
+          "offset": 0,
+          "length": 0.285,
+          "volume": 0.513,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-80",
+          "file": "banque-pierres-bougent.opus",
+          "track": "sfx",
+          "t": 3.6,
+          "offset": 0,
+          "length": 0.381,
+          "volume": 0.562,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-32",
+          "file": "banque-pas-roche-4.opus",
+          "track": "sfx",
+          "t": 3.817,
+          "offset": 0,
+          "length": 0.39,
+          "volume": 0.617,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-41",
+          "file": "banque-pas-roche-1.opus",
+          "track": "sfx",
+          "t": 4.354,
+          "offset": 0,
+          "length": 0.374,
+          "volume": 0.407,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-42",
+          "file": "banque-pas-roche-2.opus",
+          "track": "sfx",
+          "t": 4.746,
+          "offset": 0,
+          "length": 0.345,
+          "volume": 0.49,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-43",
+          "file": "banque-pas-roche-3.opus",
+          "track": "sfx",
+          "t": 5.629,
+          "offset": 0,
+          "length": 0.285,
+          "volume": 0.562,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-44",
+          "file": "banque-pas-roche-4.opus",
+          "track": "sfx",
+          "t": 6.525,
+          "offset": 0,
+          "length": 0.39,
+          "volume": 0.447,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-81",
+          "file": "banque-pierres-roulent.opus",
+          "track": "sfx",
+          "t": 7.02,
+          "offset": 0,
+          "length": 1.382,
+          "volume": 1.259,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-82",
+          "file": "banque-eau-glissade.opus",
+          "track": "sfx",
+          "t": 7.18,
+          "offset": 0,
+          "length": 1.27,
+          "volume": 1.259,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-83",
+          "file": "banque-etoffe-2.opus",
+          "track": "sfx",
+          "t": 7.2,
+          "offset": 0,
+          "length": 0.833,
+          "volume": 0.794,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-45",
+          "file": "banque-pas-roche-5.opus",
+          "track": "sfx",
+          "t": 8.321,
+          "offset": 0,
+          "length": 0.307,
+          "volume": 0.519,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-46",
+          "file": "banque-pas-roche-6.opus",
+          "track": "sfx",
+          "t": 8.808,
+          "offset": 0,
+          "length": 0.3,
+          "volume": 0.407,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-9",
+          "file": "banque-grillons.opus",
+          "track": "ambience",
+          "t": 11.9,
+          "offset": 0,
+          "length": 8.2,
+          "volume": 0.141,
+          "fadeIn": 0.6,
+          "fadeOut": 0.3,
+          "loop": true
+        }
+      ],
       "faces": {
         "awa": [
           {
@@ -951,6 +1629,104 @@
           "strength": 1
         }
       ],
+      "sounds": [
+        {
+          "id": "s-84",
+          "file": "souffle-braise-court.opus",
+          "track": "sfx",
+          "t": 0.5,
+          "offset": 0,
+          "length": 1.85,
+          "volume": 0.282,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-85",
+          "file": "souffle-braise-faible.opus",
+          "track": "sfx",
+          "t": 1.9,
+          "offset": 0,
+          "length": 1.85,
+          "volume": 0.316,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-87",
+          "file": "banque-brindille.opus",
+          "track": "sfx",
+          "t": 2.58,
+          "offset": 0,
+          "length": 0.205,
+          "volume": 0.251,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-86",
+          "file": "souffle-braise-long.opus",
+          "track": "sfx",
+          "t": 4,
+          "offset": 0,
+          "length": 2.35,
+          "volume": 0.355,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-88",
+          "file": "banque-brindille.opus",
+          "track": "sfx",
+          "t": 4.33,
+          "offset": 0,
+          "length": 0.205,
+          "volume": 0.251,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-10",
+          "file": "banque-braise.opus",
+          "track": "ambience",
+          "t": 4.9,
+          "offset": 0,
+          "length": 3.2,
+          "volume": 0.398,
+          "fadeIn": 2,
+          "fadeOut": 0.2,
+          "loop": true
+        },
+        {
+          "id": "s-89",
+          "file": "souffle-soupir.opus",
+          "track": "sfx",
+          "t": 6.1,
+          "offset": 0,
+          "length": 2,
+          "volume": 0.2,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-11",
+          "file": "cigales.opus",
+          "track": "ambience",
+          "t": 7.9,
+          "offset": 0,
+          "length": 7.35,
+          "volume": 0.2,
+          "fadeIn": 0.3,
+          "fadeOut": 0.12,
+          "loop": true
+        }
+      ],
       "faces": {
         "awa": [
           {
@@ -1163,7 +1939,189 @@
             "ease": "linear"
           }
         ]
-      }
+      },
+      "sounds": [
+        {
+          "id": "s-47",
+          "file": "banque-pas-terre-1.opus",
+          "track": "sfx",
+          "t": 0.425,
+          "offset": 0,
+          "length": 0.255,
+          "volume": 0.501,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-53",
+          "file": "banque-pas-terre-1.opus",
+          "track": "sfx",
+          "t": 0.425,
+          "offset": 0,
+          "length": 0.255,
+          "volume": 0.316,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-48",
+          "file": "banque-pas-terre-2.opus",
+          "track": "sfx",
+          "t": 1.208,
+          "offset": 0,
+          "length": 0.26,
+          "volume": 0.398,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-54",
+          "file": "banque-pas-terre-2.opus",
+          "track": "sfx",
+          "t": 1.208,
+          "offset": 0,
+          "length": 0.26,
+          "volume": 0.251,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-90",
+          "file": "banque-semelle.opus",
+          "track": "sfx",
+          "t": 1.228,
+          "offset": 0,
+          "length": 0.558,
+          "volume": 0.251,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-49",
+          "file": "banque-pas-terre-3.opus",
+          "track": "sfx",
+          "t": 1.992,
+          "offset": 0,
+          "length": 0.286,
+          "volume": 0.462,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-55",
+          "file": "banque-pas-terre-3.opus",
+          "track": "sfx",
+          "t": 1.992,
+          "offset": 0,
+          "length": 0.286,
+          "volume": 0.292,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-50",
+          "file": "banque-pas-terre-4.opus",
+          "track": "sfx",
+          "t": 2.779,
+          "offset": 0,
+          "length": 0.302,
+          "volume": 0.363,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-56",
+          "file": "banque-pas-terre-4.opus",
+          "track": "sfx",
+          "t": 2.779,
+          "offset": 0,
+          "length": 0.302,
+          "volume": 0.229,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-91",
+          "file": "banque-semelle.opus",
+          "track": "sfx",
+          "t": 2.799,
+          "offset": 0,
+          "length": 0.558,
+          "volume": 0.251,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-51",
+          "file": "banque-pas-terre-5.opus",
+          "track": "sfx",
+          "t": 3.563,
+          "offset": 0,
+          "length": 0.271,
+          "volume": 0.437,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-57",
+          "file": "banque-pas-terre-5.opus",
+          "track": "sfx",
+          "t": 3.563,
+          "offset": 0,
+          "length": 0.271,
+          "volume": 0.275,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-52",
+          "file": "banque-pas-terre-6.opus",
+          "track": "sfx",
+          "t": 4.346,
+          "offset": 0,
+          "length": 0.282,
+          "volume": 0.501,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-58",
+          "file": "banque-pas-terre-6.opus",
+          "track": "sfx",
+          "t": 4.346,
+          "offset": 0,
+          "length": 0.282,
+          "volume": 0.316,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-92",
+          "file": "banque-semelle.opus",
+          "track": "sfx",
+          "t": 4.366,
+          "offset": 0,
+          "length": 0.558,
+          "volume": 0.251,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        }
+      ]
     },
     {
       "id": "intro-07",
@@ -1312,6 +2270,140 @@
           }
         ]
       },
+      "sounds": [
+        {
+          "id": "s-59",
+          "file": "banque-pas-terre-1.opus",
+          "track": "sfx",
+          "t": 0.325,
+          "offset": 0,
+          "length": 0.255,
+          "volume": 0.398,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-63",
+          "file": "banque-pas-terre-5.opus",
+          "track": "sfx",
+          "t": 0.329,
+          "offset": 0,
+          "length": 0.271,
+          "volume": 0.282,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-60",
+          "file": "banque-pas-terre-2.opus",
+          "track": "sfx",
+          "t": 0.925,
+          "offset": 0,
+          "length": 0.26,
+          "volume": 0.316,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-64",
+          "file": "banque-pas-terre-6.opus",
+          "track": "sfx",
+          "t": 0.938,
+          "offset": 0,
+          "length": 0.282,
+          "volume": 0.224,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-61",
+          "file": "banque-pas-terre-3.opus",
+          "track": "sfx",
+          "t": 1.521,
+          "offset": 0,
+          "length": 0.286,
+          "volume": 0.367,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-65",
+          "file": "banque-pas-terre-1.opus",
+          "track": "sfx",
+          "t": 1.55,
+          "offset": 0,
+          "length": 0.255,
+          "volume": 0.26,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-12",
+          "file": "banque-vent-doux.opus",
+          "track": "ambience",
+          "t": 2.1,
+          "offset": 0,
+          "length": 34.9,
+          "volume": 0.224,
+          "fadeIn": 2,
+          "fadeOut": 4,
+          "loop": true
+        },
+        {
+          "id": "s-62",
+          "file": "banque-pas-terre-4.opus",
+          "track": "sfx",
+          "t": 2.121,
+          "offset": 0,
+          "length": 0.302,
+          "volume": 0.288,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-66",
+          "file": "banque-pas-terre-2.opus",
+          "track": "sfx",
+          "t": 2.158,
+          "offset": 0,
+          "length": 0.26,
+          "volume": 0.204,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-67",
+          "file": "banque-pas-terre-3.opus",
+          "track": "sfx",
+          "t": 4.704,
+          "offset": 0,
+          "length": 0.286,
+          "volume": 0.245,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-13",
+          "file": "banque-riviere.opus",
+          "track": "ambience",
+          "t": 9.85,
+          "offset": 0,
+          "length": 11.3,
+          "volume": 0.282,
+          "fadeIn": 0.3,
+          "fadeOut": 0.3,
+          "loop": true
+        }
+      ],
       "faces": {
         "awa": [
           {
@@ -1552,6 +2644,152 @@
           }
         ]
       },
+      "sounds": [
+        {
+          "id": "s-93",
+          "file": "banque-galet-1.opus",
+          "track": "sfx",
+          "t": 1.15,
+          "offset": 0,
+          "length": 0.102,
+          "volume": 0.501,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-94",
+          "file": "banque-galet-2.opus",
+          "track": "sfx",
+          "t": 1.95,
+          "offset": 0,
+          "length": 0.07,
+          "volume": 0.501,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-99",
+          "file": "banque-pas-herbe-4.opus",
+          "track": "sfx",
+          "t": 3.05,
+          "offset": 0,
+          "length": 0.546,
+          "volume": 0.178,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-95",
+          "file": "banque-truite-sort.opus",
+          "track": "sfx",
+          "t": 4.25,
+          "offset": 0,
+          "length": 1.016,
+          "volume": 0.316,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-96",
+          "file": "banque-truite-retombe.opus",
+          "track": "sfx",
+          "t": 4.97,
+          "offset": 0,
+          "length": 1.199,
+          "volume": 0.501,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-100",
+          "file": "banque-canard.opus",
+          "track": "sfx",
+          "t": 5.9,
+          "offset": 0,
+          "length": 0.429,
+          "volume": 0.112,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-68",
+          "file": "banque-pas-galets-1.opus",
+          "track": "sfx",
+          "t": 6.637,
+          "offset": 0,
+          "length": 0.38,
+          "volume": 0.282,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-97",
+          "file": "banque-truite-sort.opus",
+          "track": "sfx",
+          "t": 7.05,
+          "offset": 0,
+          "length": 1.016,
+          "volume": 0.224,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-112",
+          "file": "tor-on-s-arrete-ici.opus",
+          "track": "voice",
+          "t": 7.75,
+          "offset": 0,
+          "length": 3.142,
+          "volume": 1.25,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-98",
+          "file": "banque-truite-retombe.opus",
+          "track": "sfx",
+          "t": 7.77,
+          "offset": 0,
+          "length": 1.199,
+          "volume": 0.355,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-101",
+          "file": "banque-etoffe-1.opus",
+          "track": "sfx",
+          "t": 8.95,
+          "offset": 0,
+          "length": 0.694,
+          "volume": 0.158,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-14",
+          "file": "banque-riviere.opus",
+          "track": "ambience",
+          "t": 10.85,
+          "offset": 0,
+          "length": 16.15,
+          "volume": 0.112,
+          "fadeIn": 0.3,
+          "fadeOut": 4,
+          "loop": true
+        }
+      ],
       "faces": {
         "awa": [
           {
@@ -1703,6 +2941,116 @@
           }
         ]
       },
+      "sounds": [
+        {
+          "id": "s-102",
+          "file": "banque-etoffe-longue.opus",
+          "track": "sfx",
+          "t": 0,
+          "offset": 0,
+          "length": 1.2,
+          "volume": 0.2,
+          "fadeIn": 0,
+          "fadeOut": 0.5,
+          "loop": false
+        },
+        {
+          "id": "s-103",
+          "file": "banque-pas-herbe-1.opus",
+          "track": "sfx",
+          "t": 0.75,
+          "offset": 0,
+          "length": 0.567,
+          "volume": 0.316,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-104",
+          "file": "banque-brindille.opus",
+          "track": "sfx",
+          "t": 1.1,
+          "offset": 0,
+          "length": 0.205,
+          "volume": 0.282,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-105",
+          "file": "banque-fagot.opus",
+          "track": "sfx",
+          "t": 2.3,
+          "offset": 0,
+          "length": 1.448,
+          "volume": 0.501,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-106",
+          "file": "banque-pas-herbe-3.opus",
+          "track": "sfx",
+          "t": 2.6,
+          "offset": 0,
+          "length": 0.521,
+          "volume": 0.251,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-107",
+          "file": "banque-etoffe-2.opus",
+          "track": "sfx",
+          "t": 3.1,
+          "offset": 0,
+          "length": 0.833,
+          "volume": 0.2,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-108",
+          "file": "banque-pas-herbe-2.opus",
+          "track": "sfx",
+          "t": 4.35,
+          "offset": 0,
+          "length": 0.598,
+          "volume": 0.224,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-109",
+          "file": "banque-pas-herbe-5.opus",
+          "track": "sfx",
+          "t": 4.65,
+          "offset": 0,
+          "length": 0.577,
+          "volume": 0.178,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-110",
+          "file": "banque-etoffe-1.opus",
+          "track": "sfx",
+          "t": 6,
+          "offset": 0,
+          "length": 0.694,
+          "volume": 0.158,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        }
+      ],
       "faces": {
         "awa": [
           {

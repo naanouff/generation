@@ -12,7 +12,7 @@ export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 /** Ce que regarde un acteur : devant lui, la caméra du plan, l’autre acteur ou un point du décor. */
 export const GAZES = ['ahead', 'camera', 'partner', 'point'] as const;
 /** Les pistes de son : chacune se coupe à part. */
-export const SOUND_TRACKS = ['music', 'ambience', 'sfx'] as const;
+export const SOUND_TRACKS = ['voice', 'music', 'ambience', 'sfx'] as const;
 /** Les tenues d’un plan : personne n’y joue dévêtu. */
 export const SHOT_OUTFITS = ['winter', 'summer', 'travel'] as const satisfies readonly Outfit[];
 export const FORMATS = ['fullscreen', 'pip'] as const;

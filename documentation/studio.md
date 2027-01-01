@@ -116,7 +116,7 @@ Le panneau est un onglet à côté du croquis. Il liste les sons de `public/soun
 - **Écouter** : le triangle joue le fichier seul, sans le poser.
 - **Poser** : glisser le son sur une piste de la timeline, ou « Poser » à la tête de lecture. Dans ce cas, un fichier de 30 secondes ou plus va sur « Musique », les autres sur « Bruitages ».
 
-La timeline a trois pistes de son : Musique, Ambiance et Bruitages. Chaque son y montre sa force, avec son volume et ses fondus. Deux sons en même temps prennent deux lignes.
+La timeline a quatre pistes de son : Voix, Musique, Ambiance et Bruitages. Chaque son y montre sa force, avec son volume et ses fondus. Deux sons en même temps prennent deux lignes.
 
 - **Déplacer** : glisser le son. Il s’accroche aux coupes, à la tête de lecture et aux autres sons ; Maj le libère.
 - **Raccourcir** : tirer un bord. Ce qu’on entend ne glisse pas dans le temps.
@@ -126,6 +126,34 @@ La timeline a trois pistes de son : Musique, Ambiance et Bruitages. Chaque son y
 Un son appartient au plan où il commence : si un plan d’avant change de durée, le son suit le sien. Il peut déborder sur les plans suivants, et une seule musique peut donc couvrir toute l’intro. En pause, rien ne sonne.
 
 **Le dépôt est public.** Un son commité dans `public/sounds/` peut être téléchargé par tous. Avant de commiter un son d’une banque achetée, vérifier que sa licence le permet.
+
+### Les répliques
+
+Une réplique se pose sur la piste « Voix ». Trois choses suivent alors seules :
+
+- **les lèvres** de celui qui parle, même si la réplique est déplacée ou raccourcie ;
+- **le sous-titre**, en vue du plan : la phrase dans la langue, puis en français ;
+- **la musique et l’ambiance**, qui baissent de moitié (6 dB) le temps de la phrase. Les bruitages ne baissent pas.
+
+Le texte et le moment de chaque lettre sont dans `cinematics/lines.json`. Un autre son posé sur cette piste fait baisser la musique, mais n’a ni lèvres ni sous-titre.
+
+### Refaire les sons de l’intro
+
+```powershell
+python scripts/prepare-sounds.py
+```
+
+Le script écrit dans `public/sounds/`. On peut lui donner des noms, pour ne refaire que ceux-là.
+
+| Nom | D’où il vient | Dans Git |
+| --- | ------------- | -------- |
+| `banque-…` | La banque de l’auteur, sur `J:` (ou la variable `SOUND_BANK`) | Non, ignoré |
+| `souffle-…`, `cigales` | Calculés, en attendant de vraies prises | Oui |
+| `tor-…` | La voix de synthèse choisie pour Tor : [voix.md](voix.md) | Oui |
+
+Sur un autre poste, sans la banque, le studio signale les sons absents et joue le reste. Tous les fichiers sortent à une force connue : ce qui dure à −24 dB en moyenne, ce qui frappe à −6 dB au plus fort. Les volumes de la timeline se comparent donc entre eux.
+
+Pour changer une réplique, modifier `SAID` en tête du script.
 
 ## Ce qui est figé
 

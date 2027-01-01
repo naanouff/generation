@@ -105,7 +105,14 @@ describe('sound player', () => {
   it('cuts a muted track', async () => {
     const { gains, player } = await ready(placed(1));
     player.mix(0.5, new Set(['ambience']));
-    expect(gains.slice(0, 4).map(({ gain }) => gain.value)).toEqual([0.5, 1, 0, 1]);
+    expect(gains.slice(0, 5).map(({ gain }) => gain.value)).toEqual([0.5, 1, 1, 0, 1]);
+  });
+
+  it('lowers the music and the ambience under a voice, not the noises', async () => {
+    const sequence = placed(1);
+    const { gains, play } = await ready(updateSound(sequence, 's-1', { track: 'voice' }));
+    play(2);
+    expect(gains.slice(1, 5).map(({ gain }) => gain.setTargetAtTime.mock.calls[0]?.[0])).toEqual([undefined, 0.5, 0.5, undefined]);
   });
 
   it('measures the strength of a file over time', () => {

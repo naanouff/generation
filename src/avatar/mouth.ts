@@ -30,7 +30,7 @@ const CONSONANT_MOUTHS: Readonly<Record<Exclude<Letter, Vowel>, Gesture & { open
 const LEAN = 0.75;
 const REST: Mouth = { open: 0, round: 0, wide: 0, tongue: 0, share: 0 };
 /** Le temps de se préparer à parler, puis de se refermer. */
-const BEFORE = 0.14;
+export const BEFORE = 0.14;
 export const AFTER = 0.25;
 
 type Key = { readonly t: number; readonly mouth: Mouth };

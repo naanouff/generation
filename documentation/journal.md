@@ -3663,6 +3663,18 @@ L’auteur a livré les quatre pièces du Tor de son choix : tête, cheveux, bar
 - **Plans 3 et 4.** Tor a sa tenue de voyage, tête nue, comme sur les croquis et dans la suite.
 - **Studio.** La tenue se choisit par plan et par acteur, dans le panneau « Jeu ».
 
+## 2027-01-01 — Les bruits, les voix et le mixage de l’intro
+
+L’auteur demande les bruitages et les ambiances, puis le mixage, et se souvient de dialogues. Il y en a deux, dits par Tor, aux plans 3 et 8.
+
+- **Voix.** Les deux phrases sont posées, avec la voix de synthèse déjà choisie. Nouvelle piste « Voix » : les lèvres et le sous-titre suivent la réplique. Au plan 3, Tor parle de 17 à 19 s, avant de se lever : la fin de sa phrase tombe dans le silence de la musique. Au plan 8, il parle après la deuxième truite, et finit quand la caméra revient sur lui.
+- **Ambiances.** Une douzaine de fonds, de la tempête à la rivière. Les cigales se taisent net quand Tor s’arrête, au plan 7.
+- **Bruitages.** Ils tombent sur les gestes : les instants viennent du code des animations. Pas, glissade, souffles sur la braise, semelle, galets, truites, objets posés.
+- **Mixage.** La musique mène, sauf quand on parle : elle et l’ambiance baissent alors de moitié. Mesuré sur toute l’intro : −3,1 dB au plus fort, rien ne sature. 112 sons, joués à leur place dans Chrome.
+- **Droits.** Les sons de la banque restent hors de Git. `scripts/prepare-sounds.py` les refait depuis `J:`.
+
+**À juger à l’oreille par l’auteur :** le choix des prises et les volumes. Ils ont été réglés par la mesure, pas écoutés. Les souffles et les cigales sont calculés, donc provisoires. Le cuir et l’osier du plan 9 sont remplacés par de l’étoffe.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

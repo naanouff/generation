@@ -113,6 +113,25 @@ body,
   height: 100%;
 }
 
+/* Le sous-titre se lit sur toutes les images : sa taille suit celle du cadre. */
+.studio-subtitle {
+  position: absolute;
+  inset: auto 10% 7%;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(10px, min(2.1cqw, 3.8cqh), 40px);
+  line-height: 1.35;
+  text-align: center;
+  text-shadow: 0 0 4px #000, 0 1px 3px #000;
+  pointer-events: none;
+}
+
+.studio-subtitle i {
+  display: block;
+  font-size: 0.75em;
+  opacity: 0.85;
+}
+
 .studio-overlay {
   position: absolute;
   top: 8px;
@@ -269,6 +288,10 @@ body,
   border-color: var(--clip);
   cursor: grab;
   touch-action: none;
+}
+
+.studio-clip.is-voice {
+  --clip: #e8a33d;
 }
 
 .studio-clip.is-music {

@@ -1,5 +1,5 @@
 import { SOUND_TRACKS, type SoundCue, type SoundTrack } from '../cinematic/sequence';
-import { fadeAt, soundFades, soundPosition, type SoundSpan } from '../cinematic/sounds';
+import { duckAt, DUCKED, fadeAt, soundFades, soundPosition, type SoundSpan } from '../cinematic/sounds';
 
 /** Un fichier prêt : sa durée, et sa force au fil du temps pour le dessiner. */
 export type SoundFile = { duration: number; peaks: Float32Array };
@@ -11,6 +11,8 @@ const AHEAD = 0.2;
 const DRIFT = 0.1;
 /** Couper net ferait un clic. */
 const RELEASE = 0.02;
+/** Un volume qui suit l’image avance par marches : on les arrondit, en secondes. */
+const GLIDE = 0.03;
 export const PEAKS_PER_SECOND = 100;
 
 /** Joue les sons posés en suivant la tête de lecture. Muet en pause et tant que l’auteur n’a pas cliqué : le navigateur l’exige. */
@@ -26,6 +28,8 @@ export class SoundPlayer {
   private sample: AudioBufferSourceNode | null = null;
   private loudness = 1;
   private muted: ReadonlySet<SoundTrack> = new Set();
+  /** Ce que la voix laisse aux pistes qui s’effacent devant elle. */
+  private ducked = 1;
 
   constructor(
     private readonly read: (file: string) => Promise<ArrayBuffer>,
@@ -55,7 +59,12 @@ export class SoundPlayer {
     this.loudness = loudness;
     this.muted = muted;
     if (this.master) this.master.gain.value = loudness;
-    for (const [track, gain] of this.tracks) gain.gain.value = muted.has(track) ? 0 : 1;
+    for (const [track, gain] of this.tracks) gain.gain.value = this.levelOf(track);
+  }
+
+  private levelOf(track: SoundTrack): number {
+    if (this.muted.has(track)) return 0;
+    return DUCKED.includes(track) ? this.ducked : 1;
   }
 
   public load(file: string): Promise<SoundFile> {
@@ -86,6 +95,11 @@ export class SoundPlayer {
       this.anchor = time - now;
     }
     const heard = this.anchor + now;
+    const ducked = this.muted.has('voice') ? 1 : duckAt(spans, heard);
+    if (ducked !== this.ducked) {
+      this.ducked = ducked;
+      for (const track of DUCKED) this.tracks.get(track)!.gain.setTargetAtTime(this.levelOf(track), now, GLIDE);
+    }
     const wanted = new Map(spans.filter(({ start, end }) => start < heard + AHEAD && end > heard).map((span) => [span.cue.id, span]));
     for (const [id, voice] of this.voices) {
       const span = wanted.get(id);
