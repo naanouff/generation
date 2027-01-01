@@ -20,6 +20,7 @@ import {
 } from './src/studio/sequenceStore';
 import { EXPORTS_FOLDER, EXPORTS_ROUTE, handleExportRequest, type ExportFiles } from './src/studio/film/exportStore';
 import { packedModels } from './src/modelPacking';
+import { publishedSounds } from './src/soundPublishing';
 import { formatBuild } from './src/version';
 
 const SEQUENCES_DIR = fileURLToPath(new URL('./cinematics/', import.meta.url));
@@ -123,7 +124,7 @@ function currentBuild(): string {
 }
 
 export default defineConfig({
-  plugins: [tailwindcss(), studioSequences(), avatarCast(), avatarVoice(), packedModels()],
+  plugins: [tailwindcss(), studioSequences(), avatarCast(), avatarVoice(), packedModels(), publishedSounds()],
   build: {
     // Le studio (`studio.html`) reste un outil local : seule la page du jeu est publiée.
     rollupOptions: { input: { main: fileURLToPath(new URL('./index.html', import.meta.url)) } },

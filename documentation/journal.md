@@ -3860,6 +3860,14 @@ Chiffres et détails : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithiq
 - **Écart au plan.** Aucun modèle de céréale n’était reçu : les tiges sont une forme provisoire, à remplacer par `V-01`.
 - Aucun nouveau format de sauvegarde. Détail : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-8-finitions-de-lère).
 
+## 2027-01-01 — Poids, droits et version 0.4.0
+
+- `OUV-6` est livré. Le jeu est prêt en 0.4.0, pas encore en ligne.
+- **Une reprise ne télécharge rien de l’intro** : 22,4 Mo, contre 37 pour une nouvelle partie.
+- **Droits des bruits.** L’auteur a acheté la banque dans un lot Unity de Humble Bundle. Le contrat permet un jeu, pas des fichiers à prendre un par un. Les bruits voyagent donc groupés dans le jeu publié.
+- À vérifier par l’auteur : la formule de son compte Meshy, et le fichier Mixamo d’origine, présent dans le dépôt public.
+- Détail : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-6-poids-droits-mise-en-ligne).
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. La santé complète, les départs et la crise de l’ère sont livrés. L’auteur les juge en jouant. Le nouvel écran d’accueil et le raccord de l’intro avec le jeu sont livrés, avec les volumes et les sous-titres ; les finitions de l’ère aussi ; reste `OUV-6`. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`. L’intro est montée en entier dans le studio, avec ses sons et son titre, et s’exporte en film 4K. Une nouvelle partie la joue avant de s’ouvrir.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. La santé complète, les départs et la crise de l’ère sont livrés. L’auteur les juge en jouant. Le nouvel écran d’accueil et le raccord de l’intro avec le jeu sont livrés, avec les volumes et les sous-titres ; les finitions de l’ère aussi. La version 0.4.0 est prête ; restent la partie d’essai de l’auteur et la mise en ligne. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`. L’intro est montée en entier dans le studio, avec ses sons et son titre, et s’exporte en film 4K. Une nouvelle partie la joue avant de s’ouvrir.

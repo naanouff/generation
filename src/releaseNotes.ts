@@ -28,11 +28,12 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
           'Qui travaille sans repos se fatigue. Des repas variés gardent en bonne santé.',
           'La fièvre, le mal de ventre et la langueur se soignent : c’est un nouveau métier.',
           'Une vie trop dure fait partir les gens.',
+          'Un jour de grand froid, le bois manquera : il faudra choisir.',
         ],
       },
       {
         title: 'Les savoirs',
-        lines: ['Le travail ouvre la pierre polie, la pêche et les peaux.', 'Une terre défrichée, un champ, puis un grenier : l’ère a une fin.'],
+        lines: ['Le travail ouvre la pierre polie, la pêche et les peaux.', 'Une terre défrichée, un champ qui pousse, puis un grenier : l’ère a une fin.'],
       },
     ],
   },

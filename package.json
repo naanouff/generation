@@ -1,6 +1,6 @@
 {
   "name": "tison",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Jeu de gestion solo : une tribu néolithique vers une civilisation intergalactique.",

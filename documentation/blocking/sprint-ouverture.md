@@ -1,6 +1,6 @@
 # Chantier — Finir le néolithique et ouvrir le jeu (`NEO`, `OUV`)
 
-**Statut :** en cours. `OUV-0` à `OUV-5`, `NEO-5` à `NEO-8` sont livrés  
+**Statut :** en cours. tous les paliers sont livrés. Restent la partie de l’auteur et la mise en ligne  
 **Date :** 2027-01-01  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4. L’accueil et l’intro sont avancés de l’étape 5, à la demande de l’auteur
@@ -37,7 +37,7 @@ Une première partie se vit d’un trait : on allume le tison, l’intro se joue
 | 8 | `OUV-5` ✅ | Volumes, sous-titres, crédits | Petit |
 | 9 | `NEO-7` | Crise « Le feu qui baisse ». **Livrée**, à juger en jouant | Moyen |
 | 10 | `NEO-8` | Finitions de l’ère et lignes de récit. **Livrées**, à juger en jouant | Moyen |
-| 11 | `OUV-6` | Poids, droits, mise en ligne | Petit |
+| 11 | `OUV-6` ✅ | Poids, droits, version 0.4.0. La mise en ligne attend l’accord de l’auteur | Petit |
 | — | Partie de l’auteur | Une ère entière, depuis l’accueil | — |
 
 `OUV-0` passe en premier : c’est la seule inconnue technique, et sa réponse change `OUV-4`. La santé suit, car elle demande le plus de parties d’essai.
@@ -236,9 +236,32 @@ La structure est validée. Les textes de la maquette sont des exemples.
 
 ## `OUV-6` Poids, droits, mise en ligne
 
-- **Poids.** La musique de l’intro passe en Opus ; la chanson l’est depuis `OUV-3` (2,7 Mo). Une partie reprise ne télécharge rien de l’intro : un test ou un relevé du réseau le prouve.
-- **Droits, à régler par l’auteur avant la mise en ligne.** L’intro et la chanson emploient des sons de la banque achetée. Un jeu web sert ses sons en clair : n’importe qui peut les télécharger. Ils sont hors du dépôt : une copie neuve du projet se construit sans eux, et l’intro comme l’accueil y perdent leurs bruits. Il faut relire la licence d’achat. Si elle l’interdit, ces sons se remplacent par des prises libres, et le reste du chantier ne change pas.
-- La version passe à `0.4.0`, qui suit l’étape.
+**Statut : livré, 1er janv. 2027. Pas encore en ligne.**
+
+**Poids.** Relevé du réseau sur la version publiée, chanson de l’accueil non comptée (2,7 Mo, lue au fur et à mesure) :
+
+| Ce que fait le joueur | Téléchargé |
+| --------------------- | ---------- |
+| Arriver à l’accueil et reprendre sa partie | 22,4 Mo, **rien de l’intro** |
+| Lancer une nouvelle partie, intro comprise | 37 Mo |
+
+- La musique de l’intro passe du MP3 à l’Opus : 1,8 Mo au lieu de 2,4. Elle vient du MP3 validé. Le script d’aujourd’hui ne redonne pas exactement ce rendu : le recomposer aurait changé une musique déjà approuvée.
+- La règle est gardée par des tests : une reprise ne demande ni l’intro, ni ses modèles, ni ses sons.
+
+**Droits.** La banque est *Universal Sound FX*, d’Imphenzia, achetée dans un lot Unity de Humble Bundle. La clé s’échange sur l’Asset Store : c’est le [contrat d’Unity](https://unity.com/legal/as-terms) qui s’applique.
+
+- **Permis** : l’employer dans un jeu, même commercial, [même sans le moteur Unity](https://support.unity.com/hc/en-us/articles/34387186019988-Can-I-use-assets-from-the-Asset-Store-with-other-engines), si les sons y sont intégrés et n’en sont pas l’essentiel.
+- **Interdit** : laisser le joueur prendre les fichiers bruts, les redistribuer, ou les donner à apprendre à une IA.
+- **Corrigé pour cela.** Le jeu servait chaque bruit à sa propre adresse. Il les sert maintenant groupés, en deux paquets : `accueil.sons` et `scenes.sons`. Les sons que rien ne joue ne partent plus. Dans le code : [`soundPack.ts`](../../src/soundPack.ts) et [`soundPublishing.ts`](../../src/soundPublishing.ts).
+- **Limite.** Un paquet n’est pas un coffre : quelqu’un de décidé peut l’ouvrir, comme dans tout jeu. Aucun texte lu ne parle du cas d’un jeu web. C’est une lecture, pas un avis de juriste.
+- Le dépôt public ne contient aucun bruit de la banque, ni aujourd’hui ni dans son historique. Une copie neuve se construit sans eux, et la compilation le dit.
+
+**À vérifier par l’auteur**, hors des sons :
+
+- **Meshy** : ses modèles dépendent de la formule du compte. Selon elle, il peut falloir le citer dans les crédits.
+- **Mixamo** : le dépôt public contient le fichier d’origine, `documentation/mocup/models/anim-mixamo-source.glb`. Employer ses gestes dans un jeu et en redistribuer le fichier sont deux choses différentes.
+
+**Version 0.4.0.** La note de version parle aussi du grand froid et du champ. L’onglet du navigateur s’appelle « Tison ». Mise en ligne : [diffusion.md](../diffusion.md).
 
 ## Après le chantier
 

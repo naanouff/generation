@@ -166,7 +166,7 @@ Deux règles :
 
 **Le dépôt GitHub est public.** Y déposer les fichiers des banques reviendrait à les redistribuer. Un script, `scripts/prepare-sounds.py`, copie et compresse donc les sons choisis depuis `J:`. Leurs fichiers, `public/sounds/banque-*`, sont ignorés par Git. La compilation se fait déjà sur la machine de l’auteur, donc rien d’autre ne change.
 
-À vérifier par l’auteur : aucun texte de licence n’accompagne les deux dossiers. Il faut relire celle de l’achat, surtout pour un jeu **web**, où chaque son servi peut être téléchargé. Steam demande aussi de déclarer les contenus faits avec une IA : l’esquisse du thème en est un.
+La licence, lue le 1er janv. 2027, permet un jeu mais pas des fichiers à prendre un par un : le jeu publié les groupe. Le détail est dans [`OUV-6`](blocking/sprint-ouverture.md#ouv-6-poids-droits-mise-en-ligne). Steam demande aussi de déclarer les contenus faits avec une IA : l’esquisse du thème en est un.
 
 ## Ordre proposé
 

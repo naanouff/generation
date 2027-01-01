@@ -1,3 +1,4 @@
+import { packOf, readSound } from '../soundPack';
 import { loudnessOf, type AudioSettings, type AudioStore } from '../audioSettings';
 
 /** La part d’un lecteur audio dont l’accueil se sert. */
@@ -21,6 +22,7 @@ const AMBIENCE: readonly Track[] = [
   { file: 'banque-foyer.opus', volume: 0.35, kind: 'noise' },
   { file: 'banque-vent-doux.opus', volume: 0.3, kind: 'noise' },
 ];
+export const HOME_SOUNDS: readonly string[] = [SONG, ...AMBIENCE].map(({ file }) => file);
 const FADE_STEP_MS = 50;
 const FADE_STEPS = 24;
 
@@ -29,7 +31,7 @@ function volumeOf({ volume, kind }: Track, settings: AudioSettings): number {
 }
 
 /** La chanson, une seule fois par visite, puis le feu et le vent : la musique reste rare. */
-export function mountHomeSound(audio: AudioStore, open: (file: string) => Tune = (file) => new Audio(`/sounds/${file}`)): HomeSound {
+export function mountHomeSound(audio: AudioStore, open: (file: string) => Tune = openTune): HomeSound {
   let sung = false;
   let playing: { tune: Tune; track: Track }[] = [];
 
@@ -76,6 +78,25 @@ export function mountHomeSound(audio: AudioStore, open: (file: string) => Tune =
       }
     },
   };
+}
+
+/** La chanson se lit en arrivant. Un bruit de la banque sort de son paquet au premier appel. */
+function openTune(file: string): Tune {
+  if (!packOf(file)) return new Audio(`/sounds/${file}`);
+  const audio = new Audio();
+  const [play, pause] = [audio.play.bind(audio), audio.pause.bind(audio)];
+  let [wanted, url] = [false, ''];
+  audio.play = async () => {
+    wanted = true;
+    if (!url) audio.src = url = URL.createObjectURL(new Blob([await readSound(file)], { type: 'audio/ogg' }));
+    // Le joueur a pu partir pendant la lecture.
+    if (wanted) await play();
+  };
+  audio.pause = () => {
+    wanted = false;
+    pause();
+  };
+  return audio;
 }
 
 /** Un son absent ou refusé manque, sans rien empêcher. */

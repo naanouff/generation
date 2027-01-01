@@ -15,12 +15,6 @@ const RELEASE = 0.02;
 const GLIDE = 0.03;
 export const PEAKS_PER_SECOND = 100;
 
-export async function readSound(file: string): Promise<ArrayBuffer> {
-  const response = await fetch(`/sounds/${file}`);
-  if (!response.ok) throw new Error(`« ${file} » est introuvable (${response.status}).`);
-  return response.arrayBuffer();
-}
-
 /** Joue les sons posés en suivant la tête de lecture. Muet en pause et tant que l’auteur n’a pas cliqué : le navigateur l’exige. */
 export class SoundPlayer {
   private context: AudioContext | null = null;

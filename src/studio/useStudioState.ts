@@ -28,7 +28,8 @@ import type { CameraMode, CinematicProject } from '../cinematic/stage/CinematicP
 import type { Guide } from './guides';
 import { PlayClock } from '../cinematic/player/playClock';
 import { importModel as sendModel, importSound as sendSound, loadCatalog, loadSoundFiles, saveSequence } from './sequenceClient';
-import { readSound, SoundPlayer } from '../cinematic/player/soundPlayer';
+import { readSound } from '../soundPack';
+import { SoundPlayer } from '../cinematic/player/soundPlayer';
 
 export type FaceTrack = `${ActorId}-face`;
 export type Track = 'camera' | 'fire' | ActorId | FaceTrack;

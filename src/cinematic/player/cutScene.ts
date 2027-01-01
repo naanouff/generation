@@ -10,7 +10,8 @@ import { duskAt, glideView, withDusk } from './nightfall';
 import { loadIntro, loadSounds, orSkipped } from './intro';
 import { mountPictureOverlay } from './pictureOverlay';
 import { SequencePlayer, type PlayEnd } from './sequencePlayer';
-import { readSound, SoundPlayer } from './soundPlayer';
+import { readSound } from '../../soundPack';
+import { SoundPlayer } from './soundPlayer';
 import './cutScene.css';
 
 /** Au-delà, en images, une préparation qui traîne n’empêche plus de jouer. */
