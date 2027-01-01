@@ -18,9 +18,11 @@ import type { ActorGesture, ActorPose } from '../evaluate';
 import type { PropBox } from '../pickBox';
 import type { ActorId, Carry } from '../sequence';
 import { linear, MODELS, type Rgb } from '../sets/kit';
-import { BASKET, carryBasket, closeHand, lendHand, loadOnBack, loseBalance, pointAhead, pointOf, sitInTheCold } from './bodyPlay';
+import { BASKET, carryBasket, closeHand, holdClose, lendHand, loadOnBack, loseBalance, pointAhead, pointOf, sitInTheCold } from './bodyPlay';
 import { blowOnEmber, feedEmber } from './emberPlay';
+import { gatherEmber } from './gatherPlay';
 import { LAYS, layDown, type LayPlay } from './layPlay';
+import { risePlay, standUp } from './legPlay';
 import { createPebbleMesh } from './pebbleMesh';
 import { shapeStone } from './stonePlay';
 import type { StageContext } from './propStage';
@@ -37,10 +39,12 @@ const FAGGOT_HEIGHT = 0.24;
 /** La poignée de brindilles, et celle qu’on tend : la même échelle que le fagot, et la part d’un bâton d’1,5 m. */
 const TWIGS_HEIGHT = 0.19;
 const TWIG_SCALE = 0.2;
+/** Le bâton qui sort une braise du feu. */
+const STICK_SCALE = 0.62 / 1.5;
 /** Le galet qui frappe et celui qu’on taille : la longueur de chacun, en mètres. */
 const STONES = { hammer: 0.13, core: 0.17 };
 /** Les gestes que le studio joue lui-même, par-dessus un geste filmé presque immobile. */
-const PLAYED = { Sitting_Cold: 'Sitting_Idle', Losing_Balance: MALE_IDLE_CLIP, Lending_Hand: MALE_IDLE_CLIP, Blowing_Ember: 'Kneeling', Feeding_Ember: 'Kneeling', Pointing_Ahead: MALE_IDLE_CLIP, Shaping_Stone: 'Kneeling', Laying_Load: 'Kneeling', Laying_Basket: 'Kneeling' } as const;
+const PLAYED = { Sitting_Cold: 'Sitting_Idle', Standing_Up: 'Sitting_Idle', Holding_Close: MALE_IDLE_CLIP, Gathering_Ember: 'Kneeling', Losing_Balance: MALE_IDLE_CLIP, Lending_Hand: MALE_IDLE_CLIP, Blowing_Ember: 'Kneeling', Feeding_Ember: 'Kneeling', Pointing_Ahead: MALE_IDLE_CLIP, Shaping_Stone: 'Kneeling', Laying_Load: 'Kneeling', Laying_Basket: 'Kneeling' } as const;
 type Played = keyof typeof PLAYED;
 const WALK_CLIPS = ['Walking_Woman', 'Walking', 'Casual_Walk'];
 
@@ -65,6 +69,9 @@ export type StageActor = {
   /** De quoi nourrir la braise : la brindille tendue, et les autres dans l’autre main. */
   twig: SceneNode | null;
   twigs: SceneNode | null;
+  /** Le bâton qui sort une braise du feu, et cette braise. */
+  stick: SceneNode | null;
+  gathered: EmberSpot | null;
   /** Un galet dans chaque main. */
   hammer: SceneNode | null;
   core: SceneNode | null;
@@ -87,6 +94,7 @@ export async function createCastActor(context: StageContext, entity: number, id:
   actor.faggot = await held(MODELS.faggot, 'fagot');
   actor.twig = await held(MODELS.stick, 'brindille');
   actor.twigs = await held(MODELS.faggot, 'brindilles');
+  actor.stick = await held(MODELS.stick, 'baton');
   const pebble = (name: string, color: Rgb): SceneNode => {
     const node = spawnMesh(scene, world, resourceManager, `${id}-${name}`, createPebbleMesh(), matteMaterial(resourceManager, `SetPebble-${name}`, linear(color)), { x: 0, y: 0, z: 0 });
     applyMeshVisibility(world, node, false);
@@ -115,6 +123,8 @@ export function createStageActor(world: World, entity: number, body: InhabitantB
     faggot: null,
     twig: null,
     twigs: null,
+    stick: null,
+    gathered: null,
     hammer: null,
     core: null,
   };
@@ -168,9 +178,12 @@ export function driveStageActor(
   }
   // La pose se lit dans le plan, jamais dans ce qui a été joué avant : en pause, l’image reste juste.
   actor.mixer.hold(
-    pose.gestures.map((gesture) => {
+    pose.gestures.flatMap((gesture) => {
       const clip = clipOf(actor, gesture);
-      return { clip, weight: gesture.weight, time: gesture.time, strides: stridesOver(clip, pose.distance) };
+      const held = { clip, weight: gesture.weight, time: gesture.time, strides: stridesOver(clip, pose.distance) };
+      if (gesture.clip !== 'Standing_Up' || gesture.walking) return [held];
+      const { up } = risePlay(gesture.time);
+      return [{ ...held, weight: held.weight * (1 - up) }, { ...held, clip: actor.idleClip, weight: held.weight * up }];
     })
   );
   showCarry(world, actor, pose.carry);
@@ -184,11 +197,14 @@ function clipOf(actor: StageActor, { clip, walking }: ActorGesture): string {
   return known ? clip : actor.idleClip;
 }
 
+/** Une braise voyage du feu au panier : d’ici là, le panier est froid. */
+export const gathersEmber = (gestures: readonly ActorGesture[]): boolean => gestures.some(({ clip }) => clip === 'Gathering_Ember');
 export const isLay = (clip: string): clip is LayPlay => Object.hasOwn(LAYS, clip);
 const isPlayed = (clip: string): clip is Played => Object.hasOwn(PLAYED, clip);
 
 /** La braise du panier porté : dans l’intro, c’est là que voyage le tison. */
 export function carriedEmber(world: World, actor: StageActor): EmberSpot | null {
+  if (actor.gathered) return actor.gathered;
   if (!actor.basketAt) return null;
   const [x, y, z] = actor.basketAt;
   const [aheadX, , aheadZ] = vec3.transformQuat(vec3.create(), [0, 0, BASKET_LAMP.ahead], world.getComponent(actor.entity, TransformComponent)!.rotation);
@@ -199,14 +215,26 @@ export function carriedEmber(world: World, actor: StageActor): EmberSpot | null 
 export function playBody(world: World, actor: StageActor, boxOf: (model: string) => PropBox | null = () => null): void {
   let lap: ReturnType<typeof blowOnEmber> = null;
   let stones: ReturnType<typeof shapeStone> = null;
+  let gathered: ReturnType<typeof gatherEmber> = null;
   for (const { play, time, weight } of actor.playing) {
     if (play === 'Sitting_Cold') sitInTheCold(world, actor.entity, time, weight);
+    if (play === 'Standing_Up') standUp(world, actor.entity, time, weight);
+    if (play === 'Holding_Close') lap = holdClose(world, actor.entity, time, weight);
+    if (play === 'Gathering_Ember') {
+      const [hearth, basket] = [boxOf(MODELS.hearth), boxOf(MODELS.emberBasket)];
+      if (hearth && basket) gathered = gatherEmber(world, actor.entity, hearth, basket, time, weight);
+    }
     if (play === 'Losing_Balance') loseBalance(world, actor.entity, time, weight);
     // La hache occupe la main droite.
     if (play === 'Pointing_Ahead') pointAhead(world, actor.entity, 1, time, weight);
     if (play === 'Shaping_Stone') stones = shapeStone(world, actor.entity, time, weight);
     if (isLay(play)) layDown(world, actor.entity, play, time, weight, boxOf);
     if (play === 'Blowing_Ember') lap = blowOnEmber(world, actor.entity, time, weight);
+  }
+  actor.gathered = gathered?.ember ?? null;
+  if (actor.stick) {
+    applyMeshVisibility(world, actor.stick, gathered !== null);
+    if (gathered) placeHeld(world, actor.stick, gathered.stick, STICK_SCALE);
   }
   for (const name of ['hammer', 'core'] as const) {
     const node = actor[name];

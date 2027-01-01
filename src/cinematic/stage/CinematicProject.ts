@@ -26,11 +26,12 @@ import { GazeComponent, installGaze, type GazeAim } from '../../avatar/stage/gaz
 import { loadStageCharacters } from '../../avatar/stage/stageCharacters';
 import { showFaceShapes } from '../../mocup/blockout/avatarFace';
 import { wearOutfit } from '../../mocup/blockout/inhabitantOutfit';
-import { ACTOR_BODIES, carriedEmber, createCastActor, driveStageActor, hideOwnHead, isLay, playBody, playHelp, type StageActor } from './actors';
+import { ACTOR_BODIES, carriedEmber, createCastActor, driveStageActor, gathersEmber, hideOwnHead, isLay, playBody, playHelp, type StageActor } from './actors';
 import { dressOf, wearCostume } from './costumes';
 import { LAYS, layShift } from './layPlay';
 import { MoveGizmo, type GizmoListener } from './moveGizmo';
 import { twinkle } from '../fireTrack';
+import { MODELS } from '../sets/kit';
 import { stepsBehind } from '../footprints';
 import { startGrounds } from './groundCrew';
 import { addPicturePasses, applyAir, applyEmbers, applyPicture, type AirPlaces, type Picture } from './picture';
@@ -209,8 +210,12 @@ export class CinematicProject extends ValleyProject {
     this.scenery?.watch(frame.shot.set, options.mode === 'shot' ? frame.camera : null, options.aspect);
     if (frame.camera) this.scenery?.thin(frame.shot.set, frame.camera.eye);
     const placed = setProps(options.sets, frame.shot.set);
+    const gathering = ACTOR_IDS.some((id) => gathersEmber(frame.actors[id]?.gestures ?? []));
     this.hotSpots = [
-      ...(this.scenery?.hotSpots(frame.shot.set, this.props?.boxes(frame.shot.set) ?? [], (id) => placed.find((prop) => prop.id === id)?.model) ?? []),
+      ...(this.scenery?.hotSpots(frame.shot.set, this.props?.boxes(frame.shot.set) ?? [], (id) => {
+        const model = placed.find((prop) => prop.id === id)?.model;
+        return gathering && model === MODELS.emberBasket ? undefined : model;
+      }) ?? []),
       ...(this.scenery?.doorways(frame.shot.set, frame.shot.id) ?? []),
     ];
     this.air = this.scenery?.air(frame.shot.set, frame.camera?.eye ?? [0, 0, 0]) ?? { floor: 0 };

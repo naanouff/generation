@@ -3611,6 +3611,17 @@ Deuxième étape de la passe de qualité : les cadres des plans 1, 3, 7 et 10. L
 - **Plan 10.** Awa et Tor sont derrière le panier, au centre. Ils entrent par le haut du cadre, et ne sont plus coupés par son bord droit.
 - **Reste à faire.** Le jeu (plans 2, 3 et 8), puis les finitions (plans 6 et 9).
 
+## 2027-01-01 — Le jeu d’acteur de l’intro
+
+Troisième étape de la passe de qualité : Awa et Tor racontent quelque chose dans les plans 2, 3 et 8. Aucun geste filmé ne convenait : le studio les joue lui-même, comme aux plans 5 et 9.
+
+- **Plan 2.** Le panier est froid au début. Awa remue les braises, s’arrête pour regarder les peaux vides, puis sort une braise et la fait tomber dans le panier, qui s’allume. Le geste s’appelle `Gathering_Ember`. La caméra finit plus bas, sur le panier.
+- **Plan 3.** Awa s’arrête et serre le panier contre elle (`Holding_Close`) : c’est son accord. Alors Tor se lève (`Standing_Up`), en poussant sur ses genoux. Ses pieds restent plantés dans la neige.
+- **Plan 8.** Le pied de Tor était à 10 cm du sol. Il a maintenant un vrai genou à terre. Awa s’approche quand la truite saute, et finit en souriant, le panier contre elle. Tor regarde la rivière : tourné vers Awa, il cachait son visage.
+- **Outil.** `legPlay.ts` pose le bassin et les pieds où l’on veut, par-dessus n’importe quel geste filmé.
+- **Pas fait.** Au plan 2, Awa ne rabat pas la peau sur le panier : elle fait partie du modèle et ne bouge pas.
+- **Reste à faire.** Les finitions (plans 6 et 9).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

@@ -128,7 +128,7 @@ Neige qui tombe en biais. Une flèche en haut de l’image montre que la caméra
 - **Cadrage :** plan rapproché taille, caméra à hauteur d’Awa à genoux, légère plongée. Il finit en insert sur ses mains et la braise.
 - **Caméra :** travelling avant très lent, du plan rapproché jusqu’aux mains. La mise au point passe des fourrures floues, à gauche, au visage d’Awa.
 - **Déplacements :** Awa, de profil, à droite du cadre, ne bouge pas de place. Les fourrures sont à gauche, dans l’ombre.
-- **Jeu :** Awa agit avec soin, avec des gestes appris depuis l’enfance. Elle s’arrête une seconde pour regarder les fourrures, puis baisse les yeux et fait glisser la braise dans le panier avec un bâton. Elle rabat la peau sur le panier.
+- **Jeu :** Awa agit avec soin, avec des gestes appris depuis l’enfance. Elle s’arrête une seconde pour regarder les fourrures, puis baisse les yeux et sort une braise du feu avec un bâton et la fait tomber dans le panier : il était froid, il s’allume. Elle lâche le bâton et pose la main sur son genou.
 - **Son et parole :** crépitement faible, la respiration d’Awa.
 - **Transition :** la braise est la dernière lumière, puis noir bref.
 - **Intention :** les morts restent hors du regard. On montre le geste, pas la douleur.
@@ -265,8 +265,8 @@ Garde le dessin au crayon : seule la vallée vient de l’image jointe, pas ses 
 
 - **Cadrage :** plan moyen. Tor de profil, accroupi au bord de l’eau. Awa debout en haut de la berge, à l’arrière-plan.
 - **Caméra :** fixe, puis panoramique qui suit le regard de Tor vers l’eau et les poissons. Elle revient au cadre du début pour sa phrase.
-- **Déplacements :** aucun. Tor a déjà un genou à terre sur les galets. Awa reste derrière lui, le tison dans les mains.
-- **Jeu :** Tor découvre ce que donne la rivière. Il frappe un galet contre un autre : il se taille. Il le lève pour le regarder. Une truite saute, et il oublie sa pierre : en montagne, il n’a jamais vu de poisson. Une deuxième saute. Puis il dit sa phrase, simplement.
+- **Déplacements :** Tor a déjà un genou à terre sur les galets. Awa est derrière lui, le tison dans les mains. Quand la première truite saute, elle s’approche de lui.
+- **Jeu :** Tor découvre ce que donne la rivière. Il frappe un galet contre un autre : il se taille. Il le lève pour le regarder. Une truite saute, et il oublie sa pierre : en montagne, il n’a jamais vu de poisson. Une deuxième saute. Puis il dit sa phrase, simplement, les yeux sur la rivière. Awa serre le panier contre elle et sourit.
 - **Son et parole :** rivière calme, choc de deux pierres. Tor : « Il y a de l’eau, du bois et de la pierre. On s’arrête ici. »
 - **Transition :** coupe.
 - **Intention :** la rivière est une richesse : des galets à tailler, et des poissons. C’est Tor qui décide.

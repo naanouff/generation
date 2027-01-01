@@ -51,6 +51,8 @@ const BREATH_SECONDS = 3;
 const SLIP = { sudden: 0.22, recover: 1.1, roll: 0.24, lean: 0.16 };
 /** Un bras montre le lointain, un peu sous l’horizon : la part du bras tendu, et vers où, dans le repère du corps. */
 const POINT = { rise: 0.8, reach: 0.97, toward: [0.72, -0.02, 0.7] as Point };
+/** Serrer le panier contre soi : il monte et se rapproche, les épaules l’entourent. En secondes, en mètres et en radians. */
+const CLOSE = { takes: 0.9, up: 0.07, near: 0.035, lean: 0.13, shrug: 0.1, sighs: { from: 0.7, to: 2.1, fade: 0.6 } };
 /** Une main qui se tend, puis soutient. `far` et `near` : en longueurs de bras, où elle attend et où elle tient. */
 const HELP = { rise: 0.7, offered: 0.86, near: 1.02, far: 1.45, lean: 0.13 };
 
@@ -153,6 +155,21 @@ export function lendHand(world: World, entity: number, partner: number, side: Si
   const turn = quat.conjugate(quat.create(), rotationOf(world, entity));
   const [x, , z] = vec3.transformQuat(vec3.create(), toward, turn);
   holdHand(world, entity, side, { wrist, fingers: [x, 0.12, z], palm: [0, 1, 0] }, share);
+}
+
+/** Elle serre le panier contre elle, puis soupire. Rend où il est, dans le repère du corps. */
+export function holdClose(world: World, entity: number, time: number, weight: number): Point | null {
+  const ik = world.getComponent(entity, InhabitantIkComponent);
+  if (!ik || weight <= 0) return null;
+  refreshLimb(world, entity);
+  const held = weight * smooth(time / CLOSE.takes);
+  const sigh = weight * pulse(time, CLOSE.sighs);
+  const chest = chestOf(world, ik);
+  for (const bone of [parentOf(world, chest), chest]) turnInBody(world, entity, bone, [(CLOSE.lean * held - 0.05 * sigh) / 2, 0, 0]);
+  for (const side of SIDES) turnInBody(world, entity, parentOf(world, armOf(ik, side)[0]), [0, 0, side * CLOSE.shrug * (0.5 * held + 0.5 * sigh)]);
+  refreshLimb(world, entity);
+  const [x, y, z] = inBody(world, entity, pointOf(world, chest));
+  return [x, y - BASKET.down + CLOSE.up * held, z + BASKET.forward - CLOSE.near * held];
 }
 
 /** Montre du doigt ce qu’il a devant lui. */

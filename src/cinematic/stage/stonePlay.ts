@@ -1,8 +1,10 @@
 import type { World } from '@naanouff/w3dts-core';
 import { quat, vec3 } from 'gl-matrix';
 import { InhabitantIkComponent, refreshLimb } from '../../mocup/blockout/inhabitantIk';
+import { LegBonesComponent } from '../../mocup/blockout/legBones';
 import { armOf, chestOf, closeHand, elbowOf, holdHand, inBody, pointOf, pulse, smooth, type Point } from './bodyPlay';
-import { bend, gripOf, takeLegs } from './emberPlay';
+import { bend, gripOf } from './emberPlay';
+import { KNEELING, plantLegs } from './legPlay';
 
 /** Les deux chocs, en secondes. */
 export const STRIKES = [1.15, 1.95] as const;
@@ -35,13 +37,15 @@ type Held = { at: Point; turn: quat };
 /** Un genou à terre au bord de l’eau, une pierre dans chaque main. Rend les deux pierres, dans le monde. */
 export function shapeStone(world: World, entity: number, time: number, weight: number): { hammer: Held; core: Held } | null {
   const ik = world.getComponent(entity, InhabitantIkComponent);
-  if (!ik || weight <= 0) return null;
+  const legs = world.getComponent(entity, LegBonesComponent);
+  if (!ik || !legs || weight <= 0) return null;
   refreshLimb(world, entity);
-  takeLegs(world, entity, { left: 'right', right: 'left' }, weight);
+  plantLegs(world, entity, KNEELING, weight);
   const { gap, study, lowered } = stonePlay(time);
   // Le dos accompagne la main : il se redresse quand elle monte, et plonge avec elle.
   bend(world, entity, ik, weight * (0.24 - 0.3 * gap - 0.1 * study - 0.06 * lowered), 0);
   const [x, y, z] = inBody(world, entity, pointOf(world, chestOf(world, ik)));
+  const [kneeX, kneeY, kneeZ] = inBody(world, entity, pointOf(world, legs.left[1]));
   const [shoulder, elbow, wrist] = armOf(ik, -1).map((bone) => pointOf(world, bone)) as [Point, Point, Point];
   const [upper, lower] = [vec3.distance(shoulder, elbow), vec3.distance(elbow, wrist)];
   const pivot = add(inBody(world, entity, shoulder), HAMMER.elbow, upper / vec3.length(HAMMER.elbow as Point));
@@ -58,11 +62,11 @@ export function shapeStone(world: World, entity: number, time: number, weight: n
   const fingers = between(offered.fingers, [-0.55, 0.3, 0.75], study);
   holdHand(world, entity, 1, { wrist: core, fingers, palm: between(offered.palm, [0, 1, -0.35], study) }, weight);
 
-  // Quand il regarde le galet, l’autre main se pose sur la cuisse.
+  // Quand il regarde le galet, l’autre main se pose sur le genou levé.
   const rest = Math.max(study, lowered);
   const blow = swung(gap * HAMMER.lift);
   holdHand(world, entity, -1, {
-    wrist: between(add(pivot, blow, lower), [x - 0.17, y - 0.24, z + 0.25], rest),
+    wrist: between(add(pivot, blow, lower), [kneeX - 0.07, kneeY + 0.09, kneeZ - 0.12], rest),
     fingers: between(blow, [0.35, -0.25, 0.9], rest),
     palm: between(palmOver(blow), [0.2, -1, -0.2], rest),
     elbow: between([...HAMMER.elbow], elbowOf(-1), rest),

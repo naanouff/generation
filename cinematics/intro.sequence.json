@@ -102,14 +102,14 @@
         {
           "t": 8,
           "eye": [
-            0.45,
-            0.95,
-            1.95
+            0.42,
+            0.92,
+            2.0
           ],
           "target": [
             0.5,
-            0.6,
-            0.1
+            0.47,
+            0.15
           ],
           "fov": 40,
           "focus": 1.8,
@@ -123,7 +123,7 @@
             "x": 0.95,
             "z": 0.05,
             "yaw": -1.4,
-            "clip": "Kneeling",
+            "clip": "Gathering_Ember",
             "carry": "none",
             "ease": "linear"
           }
@@ -138,14 +138,14 @@
             "strength": 0.7,
             "gaze": "point",
             "point": [
-              0.42,
-              0.15,
-              0.42
+              0.13,
+              0.13,
+              0.13
             ],
             "fade": 0.5
           },
           {
-            "t": 2.6,
+            "t": 2.5,
             "expression": "sad",
             "strength": 0.8,
             "gaze": "point",
@@ -154,19 +154,43 @@
               0.1,
               -0.7
             ],
-            "fade": 0.9
+            "fade": 0.8
           },
           {
-            "t": 4.4,
-            "expression": "weary",
-            "strength": 0.9,
+            "t": 4.1,
+            "expression": "attentive",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              0.13,
+              0.15,
+              0.13
+            ],
+            "fade": 0.6
+          },
+          {
+            "t": 5.2,
+            "expression": "attentive",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              0.42,
+              0.2,
+              0.42
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 6.8,
+            "expression": "relieved",
+            "strength": 0.35,
             "gaze": "point",
             "point": [
               0.42,
               0.15,
               0.42
             ],
-            "fade": 0.8
+            "fade": 0.9
           }
         ]
       }
@@ -246,11 +270,11 @@
             "ease": "linear"
           },
           {
-            "t": 5.6,
+            "t": 5.1,
             "x": 2.1,
             "z": 10.4,
             "yaw": -0.67,
-            "clip": "Short_Breathe_and_Look_Around",
+            "clip": "Holding_Close",
             "carry": "basket",
             "ease": "linear"
           }
@@ -262,6 +286,15 @@
             "z": 11,
             "yaw": 2.5,
             "clip": "Sitting_Cold",
+            "carry": "none",
+            "ease": "linear"
+          },
+          {
+            "t": 5.3,
+            "x": 0.35,
+            "z": 11,
+            "yaw": 2.5,
+            "clip": "Standing_Up",
             "carry": "none",
             "ease": "linear"
           }
@@ -277,21 +310,21 @@
             "fade": 0.5
           },
           {
-            "t": 5,
+            "t": 4.6,
             "expression": "sad",
             "strength": 0.6,
             "gaze": "partner",
             "fade": 1
           },
           {
-            "t": 6.4,
+            "t": 5.6,
             "expression": "determined",
             "strength": 0.4,
             "gaze": "point",
             "point": [
-              1.5,
-              0.4,
-              11.1
+              1.9,
+              1,
+              10.7
             ],
             "fade": 0.7
           }
@@ -322,7 +355,7 @@
             "fade": 1.6
           },
           {
-            "t": 5.4,
+            "t": 4.9,
             "expression": "determined",
             "strength": 0.5,
             "gaze": "partner",
@@ -1458,6 +1491,33 @@
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "basket",
             "ease": "linear"
+          },
+          {
+            "t": 5.5,
+            "x": -1.5,
+            "z": -0.9,
+            "yaw": 0.75,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 7.3,
+            "x": -1.08,
+            "z": -0.5,
+            "yaw": 0.95,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 8.9,
+            "x": -1.08,
+            "z": -0.5,
+            "yaw": 0.95,
+            "clip": "Holding_Close",
+            "carry": "basket",
+            "ease": "linear"
           }
         ],
         "tor": [
@@ -1554,8 +1614,13 @@
             "t": 8.7,
             "expression": "relieved",
             "strength": 0.8,
-            "gaze": "partner",
-            "fade": 0.6
+            "gaze": "point",
+            "fade": 0.6,
+            "point": [
+              3,
+              1.1,
+              1.4
+            ]
           }
         ]
       }
