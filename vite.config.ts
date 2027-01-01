@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { execFileSync } from 'node:child_process';
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, open, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
@@ -18,6 +18,7 @@ import {
   type SequenceFiles,
   type StoreResponse,
 } from './src/studio/sequenceStore';
+import { EXPORTS_FOLDER, EXPORTS_ROUTE, handleExportRequest, type ExportFiles } from './src/studio/film/exportStore';
 import { packedModels } from './src/modelPacking';
 import { formatBuild } from './src/version';
 
@@ -26,6 +27,8 @@ const SEQUENCES_DIR = fileURLToPath(new URL('./cinematics/', import.meta.url));
 const MODELS_DIR = fileURLToPath(new URL('./public/models/', import.meta.url));
 
 const SOUNDS_DIR = fileURLToPath(new URL('./public/sounds/', import.meta.url));
+
+const EXPORTS_DIR = fileURLToPath(new URL(`./${EXPORTS_FOLDER}/`, import.meta.url));
 
 const sequenceFiles: SequenceFiles = {
   async read(name) {
@@ -61,6 +64,19 @@ const assetFiles = (directory: string): AssetFiles => ({
   },
 });
 
+const exportFiles: ExportFiles = {
+  async write(name, bytes, at) {
+    await mkdir(EXPORTS_DIR, { recursive: true });
+    const file = await open(EXPORTS_DIR + name, 'r+').catch(() => open(EXPORTS_DIR + name, 'w'));
+    try {
+      await file.write(bytes, 0, bytes.length, at);
+    } finally {
+      await file.close();
+    }
+  },
+  remove: (name) => rm(EXPORTS_DIR + name, { force: true }),
+};
+
 /** Le studio lit et écrit les séquences du dépôt, et y ajoute des modèles et des sons. Le serveur de dev seul s’en sert : le jeu publié n’a pas ces routes. */
 function studioSequences(): Plugin {
   return {
@@ -84,6 +100,7 @@ function studioSequences(): Plugin {
       serve(SEQUENCE_ROUTE, (method, url, body) => handleSequenceRequest(sequenceFiles, method, url, body.toString('utf8')));
       serve(MODELS_ROUTE, (method, url, body) => handleModelRequest(assetFiles(MODELS_DIR), method, url, body));
       serve(SOUNDS_ROUTE, (method, url, body) => handleSoundRequest(assetFiles(SOUNDS_DIR), method, url, body));
+      serve(EXPORTS_ROUTE, (method, url, body) => handleExportRequest(exportFiles, method, url, body));
     },
   };
 }
@@ -120,5 +137,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // Un film en cours d’écriture n’est pas du code à recharger.
+    watch: { ignored: [`**/${EXPORTS_FOLDER}/**`] },
   },
 });

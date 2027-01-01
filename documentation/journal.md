@@ -3718,6 +3718,15 @@ L’auteur trouve le reste du son parfait, et demande cinq choses. Il donne auss
 
 **À juger par l’auteur :** les galets à l’oreille, la durée des passages et la place du titre.
 
+## 2027-01-01 — L’export en film et en photo
+
+L’auteur demande un studio photo et vidéo, pour sortir la séquence avec son audio, en 4K à 60 images par seconde au plus.
+
+- **Panneau « Exporter ».** Film de toute la séquence ou du plan courant, photo de l’image courante, en 4K ou en Full HD, avec ou sans le titre et les sous-titres.
+- **Image par image.** Rien n’est filmé à l’écran. Le moteur avance d’un soixantième de seconde, l’image est composée, puis encodée. Une machine lente ne saute donc aucune image.
+- **MP4 seulement.** La carte graphique encode le H.264. Le WebM passerait par le processeur, trois à quatre fois plus lentement, sans rien apporter. Le fichier MP4 est écrit par le studio, sans paquet de plus.
+- **Mesuré.** L’intro entière : 91 s, 5 460 images en 4K 60, 644 Mo, fabriquée en 4 min 38 s. Le fichier se relit sans erreur, le son tombe à l’échantillon près, à −17,4 LUFS et −1 dB au plus fort. Quand d’autres programmes occupent la carte graphique, c’est plus long : jusqu’à quatre fois sur un essai.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

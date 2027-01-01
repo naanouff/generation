@@ -7,6 +7,8 @@ import { advancePlayhead } from '../cinematic/playback';
 import type { CinematicProject } from '../cinematic/stage/CinematicProject';
 import { bootStage } from './bootStage';
 import { ActingPanel } from './panels/ActingPanel';
+import { ShootingScreen } from './film/ShootingScreen';
+import { ExportPanel } from './panels/ExportPanel';
 import { DecorPanel } from './panels/DecorPanel';
 import { BoardPanel } from './panels/BoardPanel';
 import { LibraryPanel } from './panels/LibraryPanel';
@@ -23,7 +25,7 @@ import { useStudioKeys } from './useStudioKeys';
 const SEQUENCE_ID = new URLSearchParams(location.search).get('sequence') ?? 'intro';
 /** Avant de répondre à l’auteur, les panneaux se mettent à l’heure de la lecture : une clé se pose là où elle en est. */
 const GESTURES = ['pointerdown', 'click', 'input', 'change', 'keydown', 'drop'] as const;
-const PANELS = ['viewport', 'timeline', 'inspector', 'board', 'decor', 'library', 'photo', 'weather', 'acting', 'sounds'] as const;
+const PANELS = ['viewport', 'timeline', 'inspector', 'board', 'decor', 'library', 'photo', 'weather', 'acting', 'sounds', 'export'] as const;
 
 const components = {
   viewport: ViewportPanel,
@@ -36,6 +38,7 @@ const components = {
   weather: WeatherPanel,
   acting: ActingPanel,
   sounds: SoundPanel,
+  export: ExportPanel,
 };
 
 function buildDefaultLayout(api: DockviewApi): void {
@@ -49,6 +52,7 @@ function buildDefaultLayout(api: DockviewApi): void {
   api.addPanel({ id: 'timeline', component: 'timeline', title: 'Timeline', position: { referencePanel: 'viewport', direction: 'below' }, initialHeight: 360 });
   api.addPanel({ id: 'library', component: 'library', title: 'Ressources', inactive: true, position: { referencePanel: 'timeline', direction: 'within' } });
   api.addPanel({ id: 'sounds', component: 'sounds', title: 'Sons', inactive: true, position: { referencePanel: 'board', direction: 'within' } });
+  api.addPanel({ id: 'export', component: 'export', title: 'Exporter', inactive: true, position: { referencePanel: 'board', direction: 'within' } });
 }
 
 export function StudioApp() {
@@ -96,6 +100,8 @@ export function StudioApp() {
       // Le son n’attend pas : après une saccade, l’image le rattrape.
       const elapsed = Math.min(current.sounds.sounding() ? 1 : 0.1, (now - last) / 1000);
       last = now;
+      handle = requestAnimationFrame(tick);
+      if (current.shooting) return;
       let { frame } = current;
       if (current.sequence && current.shown && current.playing) {
         const next = advancePlayhead(current.sequence, current.clock.now(), elapsed, current.loopShot);
@@ -120,7 +126,6 @@ export function StudioApp() {
           outlined: current.playing ? null : (current.prop?.id ?? null),
         });
       }
-      handle = requestAnimationFrame(tick);
     };
     handle = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(handle);
@@ -157,10 +162,11 @@ export function StudioApp() {
   const title = studio.sequence ? `${studio.sequence.id}${studio.dirty ? ' •' : ''}` : '…';
   return (
     <StudioContext.Provider value={studio}>
+      <ShootingScreen />
       <EditorDock
         resolvedTheme={theme}
         components={components}
-        storageKey="tison.studio.layout.v8"
+        storageKey="tison.studio.layout.v9"
         requiredPanelIds={PANELS}
         buildDefaultLayout={buildDefaultLayout}
         header={

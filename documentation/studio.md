@@ -165,6 +165,26 @@ Sur un autre poste, sans la banque, le studio signale les sons absents et joue l
 
 Pour changer une réplique, modifier `SAID` en tête du script.
 
+## Sortir un film ou une photo : « Exporter »
+
+L’onglet « Exporter » fabrique un fichier à partir de la séquence. Il ne filme pas l’écran : chaque image est calculée, puis gardée. Une machine lente met plus de temps, mais le film reste fluide.
+
+| Réglage | Choix |
+| ------- | ----- |
+| Taille | 4K ou Full HD, pour le film et la photo |
+| Titre, sous-titres | Avec ou sans |
+| Partie | Toute la séquence, ou le plan courant |
+| Images par seconde | 60 ou 30 |
+
+- **Film.** Un MP4 en H.264, avec le son mixé en AAC à 192 kb/s. Compter environ 60 Mb/s en 4K 60.
+- **Photo.** Un PNG de l’image sous la tête de lecture.
+- **Où.** Dans le dossier `exports/` du projet, que Git ignore. Le nom porte la date et l’heure : un export n’en écrase pas un autre.
+- **Pendant l’export.** Le studio est couvert et n’obéit plus. « Arrêter » interrompt et efface le fichier commencé.
+- **Toujours dans le film.** Les modèles masqués, les pistes coupées à l’écoute et les réglages coupés par B : ce ne sont que des aides de travail.
+- **Son absent.** S’il manque un fichier de son, l’export s’arrête et le dit.
+
+Garder l’onglet du navigateur au premier plan : caché, il ralentit.
+
 ## Ce qui est figé
 
 - **Local, hors du jeu publié.** Le studio vit dans une seconde page, `studio.html`, ouverte par `pnpm studio`. Cette page n’est pas une entrée de `vite build`, et le jeu n’importe jamais `src/studio/`.
@@ -194,6 +214,7 @@ flowchart LR
   Studio --> Viewport
   Studio -->|"PUT, en dev seulement"| Plugin[Plugin Vite]
   Plugin --> Json
+  Studio -->|"src/studio/film : image par image"| Film["exports/ : MP4 et PNG"]
   Game["Jeu, plus tard"] -.-> Stage
 ```
 
@@ -300,5 +321,4 @@ Consignés dans les [idées](idees.md), pour plus tard :
 - le lecteur dans le jeu : l’intro en plein écran au lancement, les scènes en petite fenêtre ;
 - les sous-titres, dans la langue inventée et en traduction ;
 - le son et les voix ;
-- l’export vidéo ;
 - les séquences autres que l’intro.

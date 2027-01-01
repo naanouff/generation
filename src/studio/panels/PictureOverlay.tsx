@@ -2,7 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { locateShot } from '../../cinematic/evaluate';
 import { subtitleAt } from '../../cinematic/lines';
 import { shotToKeep, titleAt, veilAt } from '../../cinematic/transitions';
-import { createTitlePainter } from '../title/titleDrawing';
+import { createTitlePainter, glowFilter } from '../title/titleDrawing';
 import { useStudio } from '../useStudioState';
 
 /** Ce qui se dit, dans la langue puis en français. En lecture, il ne se redessine que quand la réplique change. */
@@ -23,7 +23,7 @@ export function PictureOverlay() {
   const veil = useRef<HTMLDivElement>(null);
   const kept = useRef<HTMLCanvasElement>(null);
   const title = useRef<HTMLCanvasElement>(null);
-  const paintTitle = useRef<((into: number) => void) | null>(null);
+  const paintTitle = useRef<ReturnType<typeof createTitlePainter> | null>(null);
 
   // Suit l’horloge sans passer par React : l’opacité change à chaque image.
   useEffect(() => {
@@ -40,11 +40,11 @@ export function PictureOverlay() {
       fade(kept.current!, over?.kind === 'dissolve' && over.from === keptOf ? over.amount : 0);
       const written = titleAt(shown.shots[shotIndex]!, local);
       fade(title.current!, written?.amount ?? 0);
-      if (written) paintTitle.current!(written.into);
+      if (written) title.current!.style.filter = glowFilter(paintTitle.current!(written.into), title.current!.clientWidth);
     };
     draw();
     const leave = clock.follow(draw);
-    project?.onDrawn(() => {
+    const leaveStage = project?.onDrawn(() => {
       const shot = shotToKeep(shown, clock.now());
       if (shot === null) return;
       keep(canvas, kept.current!);
@@ -52,7 +52,7 @@ export function PictureOverlay() {
     });
     return () => {
       leave();
-      project?.onDrawn(null);
+      leaveStage?.();
     };
   }, [canvas, clock, project, shown]);
 

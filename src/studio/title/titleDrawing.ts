@@ -17,7 +17,10 @@ const GLEAM = { width: 110, from: 150, to: 680 };
 
 type Context = CanvasRenderingContext2D;
 type Stops = readonly (readonly [number, string])[];
-type Painter = (into: number) => void;
+/** Dessine le titre, et rend le flou et l’éclat à poser sur toute son image. */
+type Painter = (into: number) => Glow;
+/** Le flou est dans le repère du logo. */
+type Glow = { blur: number; light: number };
 /** Une part du logo déjà peinte, et sa place : x, y, largeur, hauteur. */
 type Box = readonly [number, number, number, number];
 type Sprite = { image: HTMLCanvasElement; box: Box };
@@ -26,6 +29,11 @@ const FIRE_BOX: Box = [30, 25, 215, 235];
 const WORD_BOX: Box = [262, 90, 310, 105];
 /** Un instant par effet : les dessiner une fois d’avance évite une saccade quand le titre paraît. */
 const REHEARSED = [0.6, 1.8, 2.8, 3.8];
+
+/** Le filtre d’une image du titre large de `wide` pixels. Vide quand elle est nette. */
+export function glowFilter({ blur, light }: Glow, wide: number): string {
+  return blur > 0.05 ? `blur(${((blur * wide) / LOGO_SIZE.width).toFixed(2)}px) brightness(${light.toFixed(2)})` : '';
+}
 
 /** Prépare les morceaux une fois ; chaque image ne fait ensuite que les poser. */
 export function createTitlePainter(canvas: HTMLCanvasElement): Painter {
@@ -69,8 +77,6 @@ export function createTitlePainter(canvas: HTMLCanvasElement): Painter {
     putAbout(halo, HEART, { alpha: glow.alpha, wide: glow.scale, tall: glow.scale, lean: 0 });
 
     const fire = fireAt(into);
-    // Les lettres ne sont pas encore là : le flou du feu peut prendre toute l’image.
-    canvas.style.filter = fire.blur > 0.05 ? `blur(${((fire.blur * canvas.clientWidth) / LOGO_SIZE.width).toFixed(2)}px) brightness(${fire.light.toFixed(2)})` : '';
     context.save();
     context.translate(HEART.x, HEART.y);
     context.scale(fire.scale, fire.scale);
@@ -110,6 +116,8 @@ export function createTitlePainter(canvas: HTMLCanvasElement): Painter {
       gleamer.drawImage(word.image, ...word.box);
       put(gleaming, 1);
     }
+    // Les lettres ne sont pas encore là : le flou du feu peut prendre toute l’image.
+    return { blur: fire.blur, light: fire.light };
   };
   REHEARSED.forEach(paint);
   return paint;

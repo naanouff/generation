@@ -179,7 +179,7 @@ export function ViewportPanel() {
     <div className="studio-viewport">
       <div ref={host} className={`studio-frame studio-frame-${format}`} data-mode={mode}>
         {frame && <GuideOverlay guide={studio.guide} bars={lookOf(frame.shot).bars} />}
-        {mode === 'shot' && <PictureOverlay />}
+        {mode === 'shot' && !studio.shooting && <PictureOverlay />}
       </div>
       <div className="studio-overlay">
         <button type="button" className={mode === 'shot' ? 'is-on' : ''} onClick={() => studio.setMode('shot')} title="Vue du plan (V)">

@@ -22,6 +22,7 @@ import type { Look } from '../cinematic/look';
 import { MODEL_CATALOG, modelLabel, type CatalogModel } from '../cinematic/modelCatalog';
 import { ACTOR_IDS, type ActorId, type Ambiance, type FaceKey, type Sequence, type SetProp, type Shot, type SoundTrack, type Vec3 } from '../cinematic/sequence';
 import { setProps } from '../cinematic/sets';
+import { useFilm } from './film/useFilm';
 import { addSound, duplicateSound, removeSound, soundLabel, soundSpans, type SoundSpan } from '../cinematic/sounds';
 import type { CameraMode, CinematicProject } from '../cinematic/stage/CinematicProject';
 import type { Guide } from './guides';
@@ -447,7 +448,10 @@ export function useStudioState(project: CinematicProject | null) {
     setSelection(null);
   }, [selection, prop, sound, setName, edit, setSelection, selectProp, selectSound]);
 
+  const filming = useFilm({ project, sequence, sounds, setPlaying, setStatus, now: clock.now });
+
   return {
+    ...filming,
     project,
     sequence,
     frame,

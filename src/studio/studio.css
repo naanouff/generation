@@ -441,6 +441,38 @@ body,
   color: #e06c5a;
 }
 
+/* Pendant qu’on filme, le studio ne répond plus. */
+.studio-shooting {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 60%);
+}
+
+.studio-shooting > div {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  min-width: 340px;
+  padding: 18px;
+  color: #fff;
+  background: #1b222c;
+  border-radius: 8px;
+}
+
+.studio-shooting button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.studio-shooting progress {
+  width: 100%;
+  accent-color: var(--theme-accent-color, #e8a33d);
+}
+
 /* Directeur photo */
 
 .studio-row-buttons {

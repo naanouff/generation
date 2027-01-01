@@ -10,6 +10,7 @@ export function useStudioKeys(studio: StudioState): void {
     const onKey = (event: KeyboardEvent): void => {
       if (isTyping(event)) return;
       const s = latest.current;
+      if (s.shooting) return;
       const command = event.ctrlKey || event.metaKey;
       const key = event.key.toLowerCase();
       if (command && key === 's') {

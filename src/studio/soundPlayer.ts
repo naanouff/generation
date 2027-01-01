@@ -83,6 +83,12 @@ export class SoundPlayer {
     return loading;
   }
 
+  /** Ces fichiers, prêts à mixer. Un son absent manquerait dans le film : mieux vaut le dire. */
+  public async loadAll(files: readonly string[]): Promise<ReadonlyMap<string, AudioBuffer>> {
+    await Promise.all(files.map((file) => this.load(file)));
+    return this.buffers;
+  }
+
   /** À chaque image : ce qui doit s’entendre à cette heure s’entend, et rien d’autre. */
   public follow(spans: readonly SoundSpan[], time: number, playing: boolean): void {
     const { context } = this;
@@ -145,28 +151,7 @@ export class SoundPlayer {
   }
 
   private start(context: AudioContext, buffer: AudioBuffer, { cue, start }: SoundSpan, heard: number): Voice {
-    const into = Math.max(0, heard - start);
-    const when = context.currentTime + Math.max(0, start - heard);
-    const end = when + cue.length - into;
-    const { fadeIn, fadeOut } = soundFades(cue);
-
-    const source = context.createBufferSource();
-    const fade = context.createGain();
-    const volume = context.createGain();
-    source.buffer = buffer;
-    source.loop = cue.loop;
-    source.connect(fade).connect(volume).connect(this.tracks.get(cue.track)!);
-    volume.gain.value = cue.volume;
-    fade.gain.setValueAtTime(fadeAt(cue, into), when);
-    if (into < fadeIn) fade.gain.linearRampToValueAtTime(1, when + fadeIn - into);
-    if (fadeOut > 0) {
-      const falling = end - fadeOut;
-      if (falling > when) fade.gain.setValueAtTime(1, falling);
-      fade.gain.linearRampToValueAtTime(0, end);
-    }
-    source.start(when, soundPosition(cue, into, buffer.duration));
-    source.stop(end);
-    return { source, volume, heard: signature({ cue, start }) };
+    return { ...startCue(context, buffer, { cue, start }, heard, this.tracks.get(cue.track)!), heard: signature({ cue, start }) };
   }
 
   private release(id: string, { source, volume }: Voice): void {
@@ -175,6 +160,32 @@ export class SoundPlayer {
     source.stop(now + RELEASE);
     this.voices.delete(id);
   }
+}
+
+/** Programme un son posé, avec ses fondus et son volume. `heard` est l’heure de la séquence en ce moment. */
+export function startCue(context: BaseAudioContext, buffer: AudioBuffer, { cue, start }: Pick<SoundSpan, 'cue' | 'start'>, heard: number, output: AudioNode): Pick<Voice, 'source' | 'volume'> {
+  const into = Math.max(0, heard - start);
+  const when = context.currentTime + Math.max(0, start - heard);
+  const end = when + cue.length - into;
+  const { fadeIn, fadeOut } = soundFades(cue);
+
+  const source = context.createBufferSource();
+  const fade = context.createGain();
+  const volume = context.createGain();
+  source.buffer = buffer;
+  source.loop = cue.loop;
+  source.connect(fade).connect(volume).connect(output);
+  volume.gain.value = cue.volume;
+  fade.gain.setValueAtTime(fadeAt(cue, into), when);
+  if (into < fadeIn) fade.gain.linearRampToValueAtTime(1, when + fadeIn - into);
+  if (fadeOut > 0) {
+    const falling = end - fadeOut;
+    if (falling > when) fade.gain.setValueAtTime(1, falling);
+    fade.gain.linearRampToValueAtTime(0, end);
+  }
+  source.start(when, soundPosition(cue, into, buffer.duration));
+  source.stop(end);
+  return { source, volume };
 }
 
 /** Tout ce qui oblige à relancer un son ; son volume, lui, se règle pendant qu’il joue. */

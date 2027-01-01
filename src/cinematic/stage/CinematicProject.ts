@@ -13,6 +13,7 @@ import { openColony } from '../../game/step';
 import { ambianceColony, fallPlace, fogLift, sunDirection } from '../ambiance';
 import type { CameraPose, SequenceFrame } from '../evaluate';
 import { focusOnPoint, frameSubject, type Place, type ShotSize, type Subject } from '../framing';
+import { StageClock } from './stageClock';
 import { colourFront, lookOf, NEUTRAL_LOOK } from '../look';
 import { movedBy, type PropPatch } from '../compose';
 import { boxEdges, hitBox, pickBox } from '../pickBox';
@@ -94,7 +95,7 @@ export class CinematicProject extends ValleyProject {
   private hotSpots: readonly EmberSpot[] = [];
   private air: AirPlaces = { floor: 0 };
   private shownSet = '';
-  private drawn: (() => void) | null = null;
+  private readonly drawn = new Set<() => void>();
   /** L’œil du plan, s’il filme : l’acteur qui s’y trouve n’y montre pas sa tête. */
   private shotEye: Vec3 | null = null;
 
@@ -161,12 +162,22 @@ export class CinematicProject extends ValleyProject {
   }
 
   public afterFrameSubmit(): void {
-    this.drawn?.();
+    for (const listener of [...this.drawn]) listener();
   }
 
   /** Prévient à chaque image dessinée, tant que le canvas peut encore se copier. */
-  public onDrawn(listener: (() => void) | null): void {
-    this.drawn = listener;
+  public readonly onDrawn = (listener: () => void): (() => void) => {
+    this.drawn.add(listener);
+    return () => this.drawn.delete(listener);
+  };
+
+  public canvas(): HTMLCanvasElement | null {
+    return (this.stageEngine?.webGPUContext.canvas as HTMLCanvasElement | undefined) ?? null;
+  }
+
+  /** Pour filmer : le moteur avance à la demande, à la taille voulue, jusqu’à ce qu’on le rende. */
+  public takeClock(size: { width: number; height: number }): StageClock {
+    return new StageClock(this.stageEngine!, this.onDrawn, size);
   }
 
   public override update(deltaTime: number, totalTime: number): void {
