@@ -25,12 +25,12 @@ from modelkit import ROOT, TARGETS
 # Who gives each piece, and how many triangles it keeps.
 PIECES = {
     "cheveux-queue": ("awa", "hair", 930),
-    "cheveux-bataille": ("tor", "hair", 1700),
-    "barbe-courte": ("tor", "beard", 800),
+    "cheveux-bataille": ("homme", "hair", 1700),
+    "barbe-courte": ("homme", "beard", 800),
 }
 SEXES = {
     "f": {"skull": "awa", "bones": "corps-f-adulte", "pieces": ["cheveux-queue", "cheveux-bataille"]},
-    "h": {"skull": "tor", "bones": "corps-h-adulte", "pieces": ["cheveux-queue", "cheveux-bataille", "barbe-courte"]},
+    "h": {"skull": "homme", "bones": "corps-h-adulte", "pieces": ["cheveux-queue", "cheveux-bataille", "barbe-courte"]},
 }
 # The picture holds a square for each piece.
 CELL, CLOSE_CELL, COLUMNS = 512, 2048, 2
@@ -212,7 +212,7 @@ def sheet_of(work, cell, close, blender):
 
 
 def main(work, blender):
-    source = {name: dict(np.load(work / f"{name}.npz")) for name in ("awa", "tor")}
+    source = {name: dict(np.load(work / f"{name}.npz")) for name in ("awa", "homme")}
     skulls = {name: Skull(source[name]["skin_points"]) for name in source}
     manifest = {}
     for close, cell in ((False, CELL), (True, CLOSE_CELL)):
@@ -244,7 +244,7 @@ def main(work, blender):
             weights /= weights.sum(1, keepdims=True)
             # Close, the beard smiles with the lips.
             acts = close and "barbe-courte" in who["pieces"]
-            shapes = {str(key): np.concatenate(moves)[:, index].astype(np.float32) for index, key in enumerate(source["tor"]["shapes"])} if acts else None
+            shapes = {str(key): np.concatenate(moves)[:, index].astype(np.float32) for index, key in enumerate(source["homme"]["shapes"])} if acts else None
             name = f"coiffures-{sex}-adulte"
             outfitglb.write(name, target, outfitglb.accessor(target, blob, skin["inverseBindMatrices"]), sheet, np.concatenate(points), np.concatenate(normals),
                             np.concatenate(uvs), joints, weights, np.concatenate(tris), folders=[CLOSE] if close else TARGETS, shapes=shapes, shine=np.zeros(start))

@@ -10,7 +10,7 @@ import type { FaceShape } from '../face';
 export type Mouth = { y: number; half: number };
 const MOUTHS: Readonly<Record<string, Mouth>> = {
   'corps-awa': { y: 1.597, half: 0.04 },
-  'corps-tor': { y: 1.589, half: 0.036 },
+  'corps-tor': { y: 1.612, half: 0.0375 },
   'corps-f-nu': { y: 1.597, half: 0.04 },
   'corps-h-nu': { y: 1.589, half: 0.036 },
 };

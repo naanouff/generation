@@ -1,6 +1,6 @@
 # Références 2D — un nouveau Tor, puis les autres âges
 
-**Statut :** prompts prêts, images à produire par l’auteur  
+**Statut :** le nouveau Tor est dans le jeu et dans le studio, à juger par l’auteur ; les anciens, les adolescents et les enfants restent à produire  
 **Date :** 1er janv. 2027  
 **Tickets :** `AVA-1` et `AVA-4`, dans [avatar.md](../avatar.md#la-suite)  
 **Méthode :** [bases-gros-plan.md](bases-gros-plan.md)
@@ -33,7 +33,7 @@ Comparé à Awa et à l’[illustration de départ](illustrations/01-awa-et-tor.
 
 **Son caractère, proposé.** Il a tout perdu et il avance. Il parle peu, veille sur Awa, et décide quand il le faut. Il doit paraître solide et doux à la fois : ni guerrier, ni mannequin.
 
-**Le Tor actuel n’est pas perdu.** Son crâne reste la base des autres hommes de la vallée. Le nouveau visage n’appartient qu’à Tor.
+**L’ancien Tor n’est pas perdu.** Son crâne reste la base des autres hommes de la vallée : il s’appelle `homme` dans `build-closeup.py`. Le nouveau visage n’appartient qu’à Tor.
 
 ## Comment faire
 
@@ -72,17 +72,33 @@ Les quatre ont une expression légère, bouche fermée, et les épaules nues. Au
 - Réduit à la taille d’un timbre, on le reconnaît encore.
 - On a envie de le suivre.
 
-On peut en mélanger deux : « la mâchoire du 1, les cheveux du 2 ». Préférence d’ici : le **2**, pour un homme en route, avec la carrure du **1**.
+**Choisi par l’auteur le 1er janv. 2027 : le 2, le marcheur.** [Planche reçue](references-assets/ref-tor-v2-choix.jpg). Quatre retouches avant la suite :
 
-Une fois le choix fait, demander le portrait seul. Il sert de modèle à toute la suite. Nom : `ref-tor-v2-portrait`.
+- **Les yeux plus grands.** À côté d’Awa, ils sont encore petits. C’est là que se lit l’émotion.
+- **Plus jeune.** Il paraît trente-cinq ans. Awa et lui ont le même âge.
+- **Le front détendu.** Il fronce déjà les sourcils au repos : la colère ne se verrait plus.
+- **Des mèches pleines.** Les pointes fines casseraient en 3D, et une mèche touche le sourcil.
+
+Demander le portrait seul, dans la même conversation. Il sert de modèle à toute la suite. Nom : `ref-tor-v2-portrait`.
 
 ```text
-Garde seulement la version [numéro]. Refais-la seule, en grand, en buste, de trois quarts. Exactement le même visage, les mêmes cheveux, la même barbe. Fond blanc uni, format carré, aucun texte.
+Je garde la version 2, le marcheur. Refais-le seul, en grand, en buste, de trois quarts, tourné du même côté. On doit le reconnaître tout de suite : même nez long et fort, mêmes pommettes hautes, même mâchoire, mêmes sourcils épais, même barbe courte, mêmes cheveux poussés par le vent vers la gauche de l’image.
+
+Change seulement quatre choses :
+1. Les yeux : nettement plus grands et plus ouverts, presque autant que ceux d’Awa, iris brun chaud entier visible.
+2. L’âge : vingt-cinq ans. Joues un peu moins creuses, peau lisse, aucune ride sur le front.
+3. L’expression : calme et attentive. Front détendu, sourcils droits et non froncés, regard au loin. On lui fait confiance.
+4. Les cheveux : cinq ou six grosses mèches épaisses aux bouts arrondis, sans pointe fine ni mèche isolée. Les deux sourcils sont entièrement dégagés.
+
+Cou et épaules un peu plus solides, comme la version 1. La barbe est une seule masse au contour net, sans poil isolé.
+Même style, même lumière douce. Fond blanc uni, format carré, aucun texte.
 ```
 
 ### Socle
 
-Joindre `ref-tor-v2-portrait`, puis [`ref-awa-tete-face`](references-assets/ref-awa-tete-face.jpg).
+**Portrait reçu et bon pour la suite, 1er janv. 2027.** Les yeux sont plus grands, le front est détendu, et on le reconnaît. Restent des mèches pointues : elles se règlent dans l’image des cheveux.
+
+Joindre [`ref-tor-v2-portrait`](references-assets/ref-tor-v2-portrait.jpg), puis [`ref-awa-tete-face`](references-assets/ref-awa-tete-face.jpg).
 
 ```text
 Je prépare le modèle 3D de Tor, personnage de film d’animation. La première image jointe est Tor : garde exactement son visage, ses proportions et ses couleurs. La seconde montre Awa : elle donne le style, le cadrage et la lumière. Ne reprends pas son visage.
@@ -93,29 +109,40 @@ Fond blanc uni, aucune ombre portée. Lumière douce et égale, sans reflet. Auc
 
 ### Tête
 
+**Face et profil reçus, 1er janv. 2027, prêts pour la 3D :** [face](references-assets/ref-tor-v2-tete-face.jpg), [profil](references-assets/ref-tor-v2-tete-profil.jpg). Les deux s’alignent à 1 % près. Sur le profil, le sourcil et les cils de l’autre œil dépassaient : ils sont effacés ici. Le bas du cou est mal coupé, mais il sera remplacé par celui du corps.
+
+**Modèle en place, 1er janv. 2027 :** `Tor-v2-tete-quad`, 35 414 triangles, fermé et fidèle aux images. Les yeux et la bouche se découpent sans retouche. Les yeux sont agrandis de 12 % (`eyesWider`) : ils étaient plus petits que sur le portrait.
+
 Format carré.
 
 ```text
 Fais ref-tor-v2-tete-face : la tête et le cou de Tor, vus strictement de face, entiers, centrés, avec une marge autour.
 Crâne entièrement chauve et lisse, de la couleur de la peau. Aucune barbe, aucune moustache. Les sourcils restent.
-Garde ce qui le rend reconnaissable : la largeur du visage, la mâchoire, le nez fort, les sourcils épais, les grands yeux.
-Visage au repos et symétrique, sans émotion. Yeux grands ouverts, iris entier visible, regard droit. Bouche fermée, une ligne nette entre les deux lèvres. Paupières et bord des lèvres bien dessinés, en volume. Aucun cil détaché. Les deux oreilles entières, dégagées.
+Garde ce qui le rend reconnaissable : les pommettes hautes, la mâchoire, le nez long et fort, les sourcils épais, les grands yeux.
+Sous la barbe, le menton est franc et la mâchoire nette, sans ombre de barbe ni peau plus foncée. Vingt-cinq ans, peau lisse.
+Visage au repos et symétrique, sans émotion. Les deux sourcils à la même hauteur, presque horizontaux, aucun pli entre eux. Yeux grands ouverts, aussi grands que sur le portrait, iris entier visible, regard droit. Bouche fermée, une ligne nette entre les deux lèvres. Paupières et bord des lèvres bien dessinés, en volume. Aucun cil détaché. Les deux oreilles entières, dégagées.
 Cou nu et solide, coupé net à sa base par une ligne horizontale. Aucune épaule.
 ```
 
 ```text
-Fais ref-tor-v2-tete-profil : la même tête exactement, vue strictement de profil, tournée vers la gauche. Même taille, même hauteur dans l’image. On voit la petite bosse du nez et l’avancée du menton.
+Fais ref-tor-v2-tete-profil : la même tête exactement, vue strictement de profil, tournée vers la gauche. Même taille, même hauteur dans l’image. On voit la ligne forte du nez et l’avancée du menton.
 ```
 
 ### Cheveux
 
-Format carré. Remplacer la phrase entre crochets par la coupe retenue.
+**Face et dos reçus, 1er janv. 2027, :** [face](references-assets/ref-tor-v2-cheveux-face.jpg), [dos](references-assets/ref-tor-v2-cheveux-dos.jpg). Bouts ronds, arrière fermé.
+
+**Modèle en place, 1er janv. 2027 :** `Tor-v2-corps-rigge`, 34 494 triangles, riggé par l’auteur. Il garde ses poids, sauf au talon, rendu au pied. Les bras ont été reculés pour rester dans les manches.
+
+**Modèle en place, 1er janv. 2027 :** `Tor-v2-cheveux-quad`, 19 512 triangles, fermé. L’outil 3D a étiré la nuque et raccourci la coupe d’avant en arrière : la chaîne corrige les deux et dégage l’oreille gauche (réglage `reach`).
+
+Format carré.
 
 ```text
 Fais ref-tor-v2-cheveux-face : seulement les cheveux de Tor, posés sur une tête de mannequin, vus strictement de face.
 Le mannequin a la forme de la tête de Tor. Il est gris clair, mat, lisse, sans yeux, sans bouche, avec deux oreilles simples et un cou court. Aucune barbe.
-[Cheveux bruns épais, en cinq ou six grosses mèches pleines, poussées vers un côté.]
-Les mèches sont collées à la tête, sans trou entre elles. Le front et les deux sourcils restent dégagés. Rien ne descend plus bas que la base du cou.
+Cheveux bruns épais, mi-longs, en cinq ou six grosses mèches pleines aux bouts arrondis, toutes poussées par le vent vers la gauche de l’image, comme sur le portrait. Ils s’arrêtent dans la nuque.
+Les mèches sont collées à la tête, sans trou entre elles. Aucune pointe fine : chaque mèche finit épaisse et ronde, comme de la pâte à modeler. Le front et les deux sourcils restent dégagés. Rien ne descend plus bas que la base du cou.
 Brun moyen uni, sans reflet.
 ```
 
@@ -125,19 +152,26 @@ Fais ref-tor-v2-cheveux-dos : la même coupe exactement, vue strictement de dos.
 
 ### Barbe
 
-Format carré.
+**Face et profil reçus, 1er janv. 2027, prêts pour la 3D :** [face](references-assets/ref-tor-v2-barbe-face.jpg), [profil](references-assets/ref-tor-v2-barbe-profil.jpg).
+
+**Modèle en place, 1er janv. 2027 :** `Tor-v2-barbe-quad`, 19 278 triangles, avec une vraie ouverture pour la bouche. L’outil 3D a rétréci la bouche et écarté les côtés : la chaîne cale la barbe sur le nez, les lèvres, le menton et l’avant de l’oreille (réglage `marks`), la colle à la peau et lui donne le brun des cheveux.
+
+Format carré, dans la même conversation que les cheveux.
 
 ```text
 Fais ref-tor-v2-barbe-face : seulement la barbe de Tor, sur la même tête de mannequin grise, sans aucun cheveu, vue strictement de face.
-Barbe courte, pleine et épaisse, avec sa moustache, en une seule masse au contour net. Quelques larges sillons, aucun poil isolé. La place des deux lèvres reste entièrement libre et creuse. Elle s’arrête au-dessus du milieu du cou.
-Brun moyen uni, sans reflet.
+La même barbe que sur le portrait : courte, pleine et épaisse, avec sa moustache, en une seule masse lisse, comme de la pâte à modeler. Elle suit la mâchoire de près et arrondit à peine le menton. Le bord en haut des joues est net et doux, sans pointes ni poils isolés. Quelques larges sillons seulement.
+La place des deux lèvres est entièrement libre et creuse. Un peu de peau se voit sous la lèvre du bas. La barbe s’arrête sous le menton, le cou est libre. Elle monte en pattes fines jusque devant les oreilles, pour rejoindre les cheveux.
+Exactement le même brun que les cheveux, uni, sans reflet.
 ```
 
 ```text
-Fais ref-tor-v2-barbe-profil : la même barbe exactement, vue strictement de profil, tournée vers la gauche. Même taille, même hauteur. Elle monte rejoindre les cheveux devant l’oreille.
+Fais ref-tor-v2-barbe-profil : la même barbe exactement, vue strictement de profil, tournée vers la gauche. Même taille, même hauteur dans l’image. On voit la patte monter devant l’oreille.
 ```
 
 ### Corps
+
+**Face et dos reçus, 1er janv. 2027, prêts pour la 3D :** [face](references-assets/ref-tor-v2-corps-face.jpg), [dos](references-assets/ref-tor-v2-corps-dos.jpg). Même tête et mêmes hauteurs qu’Awa, cou une fois et demie plus large, épaules et torse plus larges que l’ancien Tor.
 
 Format portrait. Joindre en plus `ref-tor-v2-tete-face` et [`ref-awa-corps-face`](references-assets/ref-awa-corps-face.jpg).
 
@@ -156,7 +190,7 @@ Les pectoraux plats sont voulus : sous la tenue d’hiver, des pectoraux gonflé
 
 ## 2. Ancien et ancienne
 
-**Proposé :** l’ancienne est Awa âgée, l’ancien est Tor âgé. Les mêmes modèles servent aux autres anciens, avec leur morphologie. Commencer par l’ancienne : Awa est déjà prête. L’ancien attend le nouveau Tor.
+**Proposé :** l’ancienne est Awa âgée, l’ancien est Tor âgé. Les mêmes modèles servent aux autres anciens, avec leur morphologie. Commencer par l’ancienne : Awa est déjà prête. Le nouveau Tor est prêt : l’ancien peut suivre.
 
 Les corps actuels sont presque réalistes, avec poils et plis. Ceux des adultes les remplacent. Rien à dessiner pour le corps.
 
@@ -301,7 +335,7 @@ Me montrer les images avant de payer la 3D. Les [réglages 3D](bases-gros-plan.m
 
 | Personnage | Fichiers attendus |
 | ---------- | ----------------- |
-| Tor | `Tor-v2-tete-quad`, `Tor-v2-cheveux-quad`, `Tor-v2-barbe-quad`, `Tor-v2-corps-quad` |
+| Tor | `Tor-v2-tete-quad`, `Tor-v2-cheveux-quad`, `Tor-v2-barbe-quad`, `Tor-v2-corps-rigge` |
 | Ancienne | `Ancienne-tete-quad`, `Ancienne-cheveux-quad` |
 | Ancien | `Ancien-tete-quad`, `Ancien-cheveux-quad`, `Ancien-barbe-quad` |
 | Jeunes | `Adolescent-`, `Adolescente-`, `Garcon-`, `Fille-`, suivis de `tete-quad` et `cheveux-quad` |

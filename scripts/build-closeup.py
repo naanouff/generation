@@ -6,7 +6,7 @@ The version for the game, much lighter, comes from this one (closeup_game.py).
 
 Usage: python scripts/build-closeup.py awa <folder of the models of the author>
 With `--heads <folder>`, it makes the same character without hair, close and for the game, and leaves the hair there for closeup_heads.py.
-Awa comes first: the ponytail of Tor's bald head hangs on her bones.
+Awa comes first: the ponytail of the bald head of the men (`homme`, only with `--heads`) hangs on her bones.
 """
 import importlib.util
 import json
@@ -71,6 +71,52 @@ CHARACTERS = {
     "tor": {
         "target": "corps-h-adulte",
         "file": "corps-tor",
+        "head": "Tor-v2-tete-quad",
+        "body": "Tor-v2-corps-rigge",
+        # The author gave the bones of this body: its skin follows them.
+        "rigged": True,
+        # This tunic has thin straps, and the shoulders stay under them.
+        "tunic": "tenue-ete-h-adulte",
+        "hairModel": "Tor-v2-cheveux-quad",
+        "beardModel": "Tor-v2-barbe-quad",
+        "hand": {"model": "Main-droite-ouverte-v2", "size": 0.285, "wrist": -0.3, "arm": 0.638},
+        "neck": 1.605,
+        "eye": [0.215, 0.26],
+        # The eyes came out smaller than on the portrait.
+        "eyesWider": 1.12,
+        "mouth": [-0.245, 0.17],
+        "face": {"brow": 0.35, "chin": -0.6, "ears": [0.52, 0.33]},
+        "hair": [1.06, 0, 0.124],
+        # The author's tool made this hair too long at the nape and too short from front to back: the height under which it shortens and by how much,
+        # how far back the forehead, the sides and the back go, how much further on the left, whose locks hid the ear, and how close the nape comes to the neck.
+        "reach": {"under": 0.15, "share": 0.75, "front": 0.14, "sides": 0.38, "back": 0.38, "left": 0.12, "nape": 0.85},
+        # The same tool made the mouth of the beard too small and its sides too wide: where its landmarks go on the face, by width, depth and height.
+        "marks": {
+            "x": [[0, 0.32, 0.42, 1], [0, 0.245, 0.315, 0.53]],
+            "y": [[-0.753, 0.75], [-0.72, 0.107]],
+            "z": [[-0.735, -0.35, -0.13, -0.03, 0.73], [-0.665, -0.365, -0.172, -0.112, 0.21]],
+        },
+        # No skin is painted under this height: the cut is closed behind, and the neck would show a brown edge.
+        "scalp": -0.05,
+        "triangles": {"head": 8700, "body": 8200, "hand": 2000, "hair": 5600, "beard": 2000},
+        # As many as a man of the camp with the same pieces.
+        "game": {"skin": 3000, "eyes": 100, "hair": 1700, "beard": 800},
+        "fit": {
+            "size": 0.94, "heights": ([0, 2], [0, 2]), "widths": ([0, 0.12, 0.198, 0.412, 0.6, 0.82], [0, 0.125, 0.213, 0.455, 0.69, 0.91]), "back": -0.018,
+            "depths": ([0, 0.13, 0.3, 0.45, 0.6, 0.85, 1, 1.15, 1.35, 1.42, 1.5, 1.6], [-0.03, -0.018, 0.002, 0, -0.008, 0, -0.002, 0.002, -0.008, -0.022, -0.015, 0]),
+            "shoulders": 0.016, "arms": 0.018,
+            # The author's arms go straight out, those of the game come forward: without this, each finger would lie on the bones of the next one.
+            # Only from the elbow: higher, the arm would go through the sleeve.
+            "wrists": 0.045, "elbows": (0.44, 0.74),
+        },
+        "looks": {
+            "white": (238, 224, 208), "iris": 0.45, "irisOut": 0.1, "irisDark": (62, 32, 20), "irisLight": (150, 86, 44),
+            "lip": (160, 88, 74),
+        },
+    },
+    # The first Tor: no character any more, only the skull, the hair and the beard of the other men.
+    "homme": {
+        "target": "corps-h-adulte",
         "head": "Tor-tete-quad",
         "body": "Tor-corps-rigge",
         # The author gave the bones of this body: its skin follows them.
@@ -89,7 +135,6 @@ CHARACTERS = {
         # The author's hair is open at the back. Rows of locks close it: height of the root, length, count, half turn covered.
         "back": [(-0.06, 0.34, 8, 52), (0.12, 0.42, 10, 74), (0.32, 0.5, 10, 76), (0.52, 0.55, 9, 70), (0.7, 0.55, 8, 62), (0.85, 0.5, 6, 58)],
         "triangles": {"head": 8700, "body": 8200, "hand": 2000, "hair": 3600, "beard": 1950},
-        "game": {"skin": 2380, "eyes": 100, "hair": 1100, "beard": 420},
         "bald": {"file": "corps-h-nu", "triangles": {"skin": 3100, "eyes": 100}},
         # The game's Tor holds his legs further back, his arms lower, and his shoulders and hands further out.
         "fit": {
@@ -189,6 +234,24 @@ def recoloured(chunk, atlas, chosen):
     return np.concatenate([points, points[corners]]), np.concatenate([uvs, np.broadcast_to(uv, (len(corners), 2))]), faces.ravel(), np.concatenate([lip, lip[corners]])
 
 
+def without_stains(skin, atlas, bare):
+    """Once lightened, a few triangles stretch over the brown of other pieces: they take the colour of the nearest clean skin. `bare`: where no brown belongs."""
+    points, uvs, tris, lip = skin
+    faces, size = tris.reshape(-1, 3), atlas.shape[0]
+    at = lambda uv: atlas[tuple((uv[..., axis] * size).astype(int).clip(0, size - 1) for axis in (1, 0))].astype(int).sum(-1)
+    shares = np.array([(a, b, 12 - a - b) for a in range(13) for b in range(13 - a)]) / 12
+    dark = (at(np.einsum("sc,fcx->fsx", shares, uvs[faces])) < 360).any(1)
+    bare = bare(*points[faces].mean(1).T)
+    wrong = np.flatnonzero(dark & bare)
+    sound = np.unique(faces[bare & ~dark])
+    beside = sound[cKDTree(points[sound]).query(points[faces[wrong]].mean(1))[1]]
+    corners = faces[wrong].ravel()
+    faces = faces.copy()
+    faces[wrong] = np.arange(len(corners)).reshape(-1, 3) + len(points)
+    print("stains", len(wrong), "triangles")
+    return np.concatenate([points, points[corners]]), np.concatenate([uvs, np.repeat(uvs[beside], 3, 0)]), faces.ravel(), np.concatenate([lip, lip[corners]])
+
+
 def pixels_over(points, uvs, faces, size):
     """The pixels of some triangles, and the point of the face each one shows."""
     places, spots, depths = [], [], []
@@ -214,15 +277,22 @@ def pixels_over(points, uvs, faces, size):
     return places[first], spots[first]
 
 
-def scalp(picture, points, uvs, tris, colour, wide):
-    """Under the locks added at the back, the skin takes the colour of the hair, down to the nape."""
+def scalp(picture, points, uvs, tris, colour, wide, foot, others):
+    """Under the locks at the back, the skin takes the colour of the hair, down to a height (`foot`). `others`: the corners of the triangles of the other pieces, which keep their colours."""
     pixels, faces = np.asarray(picture).copy(), tris.reshape(-1, 3)
     # Once lightened, a few triangles stretch over other pieces of the atlas: they do not paint.
     sides = lambda spots: np.linalg.norm(spots - np.roll(spots, 1, 1), axis=2)
     spread = (sides(uvs[faces]) / np.maximum(sides(points[faces]), 1e-6)).max(1)
-    places, spots = pixels_over(points, uvs, faces[spread < 1.8 * np.median(spread)], pixels.shape[0])
+    plain = spread < 1.8 * np.median(spread)
+    places, spots = pixels_over(points, uvs, faces[plain], pixels.shape[0])
+    taken = Image.new("L", picture.size)
+    draw = ImageDraw.Draw(taken)
+    for corners in np.concatenate([uvs[faces[~plain]].reshape(-1, 2), *(other.reshape(-1, 2) for other in others)]).reshape(-1, 3, 2) * picture.size[0]:
+        draw.polygon([tuple(spot) for spot in corners], fill=255, outline=255, width=5)
+    free = np.asarray(taken)[places[:, 0], places[:, 1]] == 0
+    places, spots = places[free], spots[free]
     ear = (abs(spots[:, 0]) > wide) & (spots[:, 2] < 0.33)
-    share = face.smooth(spots[:, 1], 0.2, 0.26) * face.smooth(spots[:, 2], -0.3, -0.24)
+    share = face.smooth(spots[:, 1], 0.2, 0.26) * face.smooth(spots[:, 2], foot, foot + 0.06)
     share = np.maximum(share, face.smooth(spots[:, 1], -0.2, -0.1) * face.smooth(spots[:, 2], 0.5, 0.6))
     # In front, only the parting shows the skull.
     share = (np.maximum(share, face.smooth(spots[:, 2], 0.74, 0.79)) * ~ear)[:, None]
@@ -457,6 +527,8 @@ def quaternion(m):
 
 def main(name, models, heads=None):
     who = CHARACTERS[name]
+    if not heads and "file" not in who:
+        raise SystemExit(f"{name} only gives a bald head: add --heads <folder>.")
     with tempfile.TemporaryDirectory() as folder:
         work = Path(os.environ.get("CLOSEUP_WORK", folder))
         if not (work / "parts.npz").exists():
@@ -474,19 +546,24 @@ def main(name, models, heads=None):
         if f"{piece}_uv" in cut_:
             picture = without_specks(picture, down(cut_[f"{piece}_uv"]), cut_[f"{piece}_tris"])
     colour = hair_colour(picture, down(cut_["hair_uv"]))
-    if "back" in who and not heads:
-        picture = scalp(picture, cut_["head_points"], down(cut_["head_uv"]), cut_["head_tris"], colour, who["face"]["ears"][0])
+    if "knot" not in who and not heads:
+        picture = scalp(picture, cut_["head_points"], down(cut_["head_uv"]), cut_["head_tris"], colour, who["face"]["ears"][0], who.get("scalp", -0.3),
+                        [down(cut_[f"{piece}_uv"])[cut_[f"{piece}_tris"]] for piece in ("body", "hand", "hair", "beard") if f"{piece}_uv" in cut_])
     face.paint(picture, who["looks"], eyes, colour)
     pixels = np.asarray(picture)
     skin = (cut_["head_points"], down(cut_["head_uv"]), cut_["head_tris"], cut_["head_lip"])
+    if "scalp" in who and not heads:
+        # The neck and the temples.
+        skin = without_stains(skin, pixels, lambda x, y, z: ((z < -0.1) & (y > -0.35)) | ((abs(x) > 0.43) & (y < 0.15) & (z < 0.75)))
     hair = (cut_["hair_points"], down(cut_["hair_uv"]), cut_["hair_tris"], np.zeros(len(cut_["hair_points"])))
     # The author's pictures have a few holes, black or white: between the locks, on a sideburn, and on the thumb.
     hole = lambda tones: ((tones[..., 0] < tones[..., 2] + 12) | (tones.sum(2) > 480)).any(1)
     hair = recoloured(hair, pixels, hole)
     joints = closeup_hair.joints_of(hair[0], who["tail"]) if "tail" in who else np.zeros((0, 3))
-    added = closeup_hair.strap(hair[0], who["knot"], atlas) if "knot" in who else closeup_hair.back_locks(skin[0], who["back"], atlas)
-    hair = (np.concatenate([hair[0], added[0]]), np.concatenate([hair[1], added[1]]), np.concatenate([hair[2], added[2] + len(hair[0])]),
-            np.zeros(len(hair[0]) + len(added[0])))
+    if "knot" in who or "back" in who:
+        added = closeup_hair.strap(hair[0], who["knot"], atlas) if "knot" in who else closeup_hair.back_locks(skin[0], who["back"], atlas)
+        hair = (np.concatenate([hair[0], added[0]]), np.concatenate([hair[1], added[1]]), np.concatenate([hair[2], added[2] + len(hair[0])]),
+                np.zeros(len(hair[0]) + len(added[0])))
     hand = (cut_["hand_points"], down(cut_["hand_uv"]), cut_["hand_tris"], np.zeros(len(cut_["hand_points"])))
     hand_points, hand_uv, hand_tris, _ = recoloured(hand, pixels, lambda tones: (tones.sum(2) < 200).any(1))
 
@@ -510,6 +587,8 @@ def main(name, models, heads=None):
     chunks.append((hair[0] * size + place, *hair[1:], "Head", still(hair[0])))
     neck = [rim(head_points, chunks[0][1], head_points[:, 2].min()), rim(body_points, down(cut_["body_uv"]), body_points[:, 2].max())]
     points, uv, tris = seam(neck)
+    if "scalp" in who and not heads:
+        points, uv, tris, _ = without_stains((points, uv, tris, np.zeros(len(points))), pixels, lambda x, y, z: z < np.inf)
     chunks.append((points, uv, tris, np.zeros(len(points)), None, still(points)))
     for held, ring, ring_uv, ring_tris, side in hands:
         chunks.append((held, hand_uv, hand_tris.reshape(-1, 3)[:, ::side].ravel(), np.zeros(len(held)), None, still(held)))
@@ -525,7 +604,7 @@ def main(name, models, heads=None):
         top = face.smooth(abs(x), 0.07, 0.12) * (1 - face.smooth(abs(x), 0.33, 0.5)) * face.smooth(z, 1.4, 1.47) * (1 - face.smooth(z, 1.53, 1.56))
         drop = top * fit["shoulders"] + fit.get("arms", 0) * face.smooth(abs(x), 0.12, 0.24) * face.smooth(z, 1.2, 1.35) * (1 - face.smooth(z, 1.52, 1.55))
         deep = np.interp(z, *fit["depths"]) if "depths" in fit else 0
-        ahead = fit.get("wrists", 0) * face.smooth(abs(x), 0.4, 0.66) * face.smooth(z, 1.2, 1.3)
+        ahead = fit.get("wrists", 0) * face.smooth(abs(x), *fit.get("elbows", (0.4, 0.66))) * face.smooth(z, 1.2, 1.3)
         placed = np.stack([x, np.interp(z, *fit["heights"]) - drop, deep - y - fit["back"] + ahead], 1)
         return placed
 
@@ -555,6 +634,13 @@ def main(name, models, heads=None):
     held = skinned(points, tris, target, blob, read, names, author_weights(drawn, models / f"{who['body']}.glb", names) if who.get("rigged") else None)
     if "tunic" in who:
         held[torso] = with_cloth(held[torso], points[torso], who["tunic"], names)
+    if who.get("rigged"):
+        # The author's heel partly follows the shin: under the ankle, all goes to the foot.
+        for side in ("Left", "Right"):
+            leg, foot = names.index(f"{side}Leg"), names.index(f"{side}Foot")
+            given = held[:, leg] * (1 - face.smooth(points[:, 1], 0.05, 0.1))
+            held[:, leg] -= given
+            held[:, foot] += given
     if "wrists" in fit:
         held = closeup_hands.held(points, held, names, {name: np.linalg.inv(stand.reshape(4, 4).T)[:3, 3] for name, stand in zip(names, inverse)})
     weights = np.c_[held, np.zeros((len(points), 2))]
@@ -623,6 +709,8 @@ def main(name, models, heads=None):
     with tempfile.TemporaryDirectory() as folder:
         work = Path(os.environ.get("CLOSEUP_WORK", folder))
         line = fitted(mouth * size + place)
+        # The edges of the triangles go up and down along the lips: painted, this would look like a saw.
+        line[1:-1, 1] = np.convolve(np.pad(line[:, 1], 2, "edge"), np.ones(5) / 5, "valid")[1:-1]
 
         def finished(small, low):
             """By hand: the ears, then the dark line between the lips, which is a fold of the close-up."""
@@ -634,6 +722,7 @@ def main(name, models, heads=None):
                 small = barber.bordered(small, [(low[f"{role}_uv"], low[f"{role}_tris"]) for role in ("skin", "eyes")])
             else:
                 small = clean_ears(small, picture, pieces["skin"], low["skin_points"], low["skin_uv"], faces)
+                small = without_hollows(small, [(low[f"{role}_uv"], low[f"{role}_tris"]) for role in ("hair", "beard") if role in pieces])
             near = np.linalg.norm(low["skin_points"][faces].mean(1) - line.mean(0), axis=1) < 0.07
             pixels = np.asarray(small).copy()
             places, spots = pixels_over(low["skin_points"], low["skin_uv"], faces[near], len(pixels))
@@ -668,6 +757,24 @@ def clean_ears(small, picture, skin, points, uvs, faces):
     pixels[places[wrong, 0], places[wrong, 1]] = tones[sound][beside].mean(1)
     print("ears", wrong.sum(), "pixels of", len(wrong))
     return Image.fromarray(pixels)
+
+
+def without_hollows(small, parts):
+    """Between two locks, the lighter hair shows the black that the close-up hides. It never goes under a dark brown."""
+    mask = Image.new("L", small.size)
+    draw = ImageDraw.Draw(mask)
+    for uvs, tris in parts:
+        for corners in uvs[tris.reshape(-1, 3)] * small.size[0]:
+            draw.polygon([tuple(spot) for spot in corners], fill=255, outline=255, width=3)
+    pixels, hair = np.asarray(small).astype(float), np.asarray(mask) > 0
+    common = np.median(pixels[hair], 0)
+    light = pixels[hair].mean(1) / common.mean()
+    dark = light < 0.72
+    tones = pixels[hair]
+    tones[dark] = common * 0.72
+    pixels[hair] = tones
+    print("hollows", dark.sum(), "pixels of", len(dark))
+    return Image.fromarray(pixels.astype("u1"))
 
 
 def under(points, tunic, seam):

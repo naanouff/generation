@@ -68,7 +68,7 @@ Commande, prompts et budgets : [bases détaillées d’Awa et de Tor](gdd/bases-
 
 ### Fabriquer un gros plan
 
-Awa et Tor sont faits, avec 30 451 et 30 409 triangles et une texture de 4096 chacun. Un modèle se refait depuis les fichiers de l’auteur, en une minute environ :
+Awa et Tor sont faits, avec 30 451 et 33 113 triangles et une texture de 4096 chacun. Tor a été refait le 1er janv. 2027 ; l’ancien, nommé `homme`, ne sert plus qu’au crâne, à la coupe et à la barbe des autres hommes. Dans le jeu, Tor a 5 600 triangles, autant qu’un homme du camp avec barbe et cheveux épais. Un modèle se refait depuis les fichiers de l’auteur, en une à cinq minutes :
 
 ```
 python scripts/build-closeup.py awa <dossier des modèles>
@@ -76,11 +76,11 @@ python scripts/build-closeup.py tor <dossier des modèles>
 
 # Les crânes nus du jeu, puis les coiffures
 python scripts/build-closeup.py awa <dossier des modèles> --heads <dossier de travail>
-python scripts/build-closeup.py tor <dossier des modèles> --heads <dossier de travail>
+python scripts/build-closeup.py homme <dossier des modèles> --heads <dossier de travail>
 python scripts/closeup_heads.py <dossier de travail>
 ```
 
-**Les crânes nus.** Les cheveux ras se peignent en dernier, sur chaque version (`Barber`, dans `closeup_heads.py`). L’oreille se reconnaît à ce qui dépasse du côté du crâne : la peinture en fait le tour. Dans la version du jeu, les plis de l’oreille sont adoucis avant de retirer des triangles, sinon ils se retournent. Awa passe avant Tor : le crâne nu de l’homme lui prend les os de sa queue de cheval.
+**Les crânes nus.** Les cheveux ras se peignent en dernier, sur chaque version (`Barber`, dans `closeup_heads.py`). L’oreille se reconnaît à ce qui dépasse du côté du crâne : la peinture en fait le tour. Dans la version du jeu, les plis de l’oreille sont adoucis avant de retirer des triangles, sinon ils se retournent. Awa passe avant `homme` : le crâne nu de l’homme lui prend les os de sa queue de cheval.
 
 Chaque commande sort les deux versions, le gros plan et celle du jeu. Elles ne peuvent donc plus s’éloigner l’une de l’autre.
 
@@ -88,6 +88,7 @@ Chaque commande sort les deux versions, le gros plan et celle du jeu. Elles ne p
 - `closeup_game.py` et `closeup_game_blender.py` tirent la version du jeu du gros plan : moins de triangles, pas de dents ni de langue, et les couleurs du gros plan repeintes sur une texture de 1024. La ligne des lèvres, qui était un pli, est peinte.
 - `closeup_blender.py` coupe les yeux, la bouche, le cou et les poignets, pose les cheveux et réunit les textures. `closeup_face.py` ajoute yeux, dents et langue, et calcule les huit formes et la part de la mâchoire. `closeup_hair.py` noue la lanière de cuir et place les os de la queue de cheval, ou ajoute les mèches de la nuque. `build-closeup.py` pose le squelette du jeu et porte les réglages de chaque personnage. Un corps riggé par l’auteur (`rigged`) garde ses propres poids.
 - La barbe suit la peau qu’elle couvre : chaque expression la déplace avec la mâchoire et les joues. Les lèvres restent libres. Dessous, la peau rentre de quelques millimètres là où elle percerait les poils : c’est le travail de `closeup_beard.py`, pour les deux versions.
+- L’outil 3D de l’auteur change parfois les proportions d’une coupe ou d’une barbe. `reach` et `marks`, dans les réglages du personnage, les remettent sur la tête.
 - Une coupe ouverte à l’arrière se ferme toute seule : six rangs de mèches, de la même couleur, descendent du sommet à la nuque. Dessous, le crâne est peint de la couleur des cheveux.
 - La main gauche est la droite en miroir. Les deux partagent la même texture.
 - Seuls les yeux brillent. Chaque point du modèle porte sa brillance, `_SHINE` dans le GLB, et le moteur la reçoit dans le rouge de la couleur du point. Peau, cheveux, dents et tenues restent mats.
@@ -173,7 +174,7 @@ L’IK passe après le geste joué : à poids nul, le geste ne change pas. Les d
 
 | Ticket | Contenu | Priorité |
 | ------ | ------- | -------- |
-| `AVA-1` | Awa est retenue. Tor est à refaire : il manque de présence. Prompts prêts, avec leur version âgée : [références des personnages](gdd/references-personnages.md). Travail déjà fait : [liste à cocher](gdd/todo-awa-tor-gros-plan.md), [commande](gdd/bases-gros-plan.md) | P0 |
+| `AVA-1` | Awa est retenue. Tor est refait, à juger par l’auteur. Prompts prêts pour leur version âgée : [références des personnages](gdd/references-personnages.md). Travail déjà fait : [liste à cocher](gdd/todo-awa-tor-gros-plan.md), [commande](gdd/bases-gros-plan.md) | P0 |
 | `AVA-2` | Livré : clés d’expression et de regard dans les [cut scenes](studio.md#faire-jouer-les-acteurs--jeu-). L’intro a un premier jeu, à corriger par l’auteur | P0 |
 | `AVA-6` | Livré : le studio dans `w3dts-editor-ui`, la cible du regard, la hutte et le flou : [détail](#linterface-du-studio) | P0 |
 | `AVA-7` | Les clés des cut scenes ; le regard, les mains et les jambes sont faits : [détail](#lik-prochaine-étape) | P0 |

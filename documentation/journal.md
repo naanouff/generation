@@ -3648,6 +3648,15 @@ Dernière étape de la passe de qualité : les plans 6 et 9.
 - **Lecture.** Le son ne se coupe pas aux changements de plan : après une saccade, l’image le rattrape.
 - **À surveiller.** Le dépôt est public : vérifier la licence d’un son de banque avant de le commiter.
 
+## 2027-01-01 — Le nouveau Tor est monté
+
+L’auteur a livré les quatre pièces du Tor de son choix : tête, cheveux, barbe et corps riggé. Elles forment maintenant le Tor du jeu, du studio et de l’intro.
+
+- **Retouches :** yeux un peu plus grands, oreille gauche dégagée, même brun pour la barbe et les cheveux.
+- **Vérifié :** les tenues d’hiver, d’été et de voyage, la joie, la colère, une main et un pied levés, et les plans 3, 4, 7, 8 et 9 de l’intro.
+- **L’ancien Tor** reste la base des autres hommes de la vallée, sous le nom `homme`.
+- **Décidé ici :** Tor passe de 4 000 à 5 600 triangles dans le jeu. C’est le prix de ses cheveux épais et de sa barbe, et ce que porte déjà un homme du camp avec les mêmes pièces.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

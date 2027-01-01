@@ -23,7 +23,7 @@ const IRISES: Readonly<Record<string, Iris>> = {
   'corps-h-ancien': { x: 0.0466, y: 1.6737, radius: 0.0105 },
   'corps-f-ancienne': { x: 0.0446, y: 1.7135, radius: 0.0105 },
   'corps-awa': { x: 0.0575, y: 1.6885, radius: 0.0188 },
-  'corps-tor': { x: 0.0531, y: 1.699, radius: 0.0155 },
+  'corps-tor': { x: 0.0491, y: 1.7145, radius: 0.0138 },
   'corps-f-nu': { x: 0.0575, y: 1.6885, radius: 0.0188 },
   'corps-h-nu': { x: 0.0531, y: 1.699, radius: 0.0155 },
 };

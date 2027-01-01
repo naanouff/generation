@@ -489,6 +489,8 @@ def lay_hair(hair, head):
     if "knot" in SET:
         size, place = closest(locks[locks[:, 2] > 0.1][::6], SET["hair"], above)
         locks = combed(hair, locks * size + place, above)
+    elif "reach" in SET:
+        locks = reached(locks, above)
     else:
         # Thick locks that stand off the skull: as close as they go would be too close.
         locks = locks * SET["hair"][0] + (0, *SET["hair"][1:])
@@ -499,10 +501,82 @@ def lay_hair(hair, head):
 def lay_beard(beard, head):
     """The beard goes on the jaw the same way. Its inner side touches the skin."""
     above, hairs = height_over(head), points(beard)
-    size, place = closest(hairs[::5], SET["beard"], above)
-    hairs = hairs * size + place
-    raised(hairs, above)
+    if "marks" in SET:
+        hairs = against(beard, on_marks(hairs), above)
+    else:
+        size, place = closest(hairs[::5], SET["beard"], above)
+        hairs = hairs * size + place
+        raised(hairs, above)
     beard.data.vertices.foreach_set("co", hairs.ravel())
+
+
+def reached(locks, above):
+    """Hair whose proportions the author's tool changed: the nape shortens and comes to the neck, and the cut reaches from the forehead to the back."""
+    reach, (size, _, lift) = SET["reach"], SET["hair"]
+    locks = locks.copy()
+    low = locks[:, 2] < reach["under"]
+    locks[low, 2] = reach["under"] + (locks[low, 2] - reach["under"]) * reach["share"]
+    locks = locks * size + (0, 0, lift)
+    x, y, z = locks.T
+    top = reach["front"] + (reach["back"] - reach["front"]) * smooth(y, -0.65, 0.2)
+    side = reach["sides"] + (reach["back"] - reach["sides"]) * smooth(y, -0.3, 0.3)
+    side = side + reach["left"] * smooth(x, 0.25, 0.5) * (1 - smooth(y, -0.05, 0.4))
+    high = smooth(z, 0.25, 0.6)
+    locks[:, 1] += top * high + side * (1 - high)
+    over, _ = above(locks)
+    locks[:, 1] -= smooth(-z, -0.1, 0.45) * smooth(locks[:, 1], 0, 0.35) * reach["nape"] * np.clip(over - 0.06, 0, 0.45)
+    raised(locks, above)
+    return locks
+
+
+def on_marks(hairs):
+    """The landmarks of the beard go on those of the face."""
+    x, y, z = hairs.T
+    marks = SET["marks"]
+    return np.stack([np.sign(x) * np.interp(abs(x), *marks["x"]), np.interp(y, *marks["y"]), np.interp(z, *marks["z"])], 1)
+
+
+def against(beard, hairs, above):
+    """The inner side of the beard comes against the skin, and the outer side follows it."""
+    ends = np.array([edge.vertices[:] for edge in beard.data.edges])
+
+    def facing(way):
+        beard.data.vertices.foreach_set("co", hairs.ravel())
+        beard.data.update()
+        return (np.array([vert.normal for vert in beard.data.vertices]) * way).sum(1)
+
+    def shared(values):
+        """Each point and its neighbours."""
+        total = values.copy()
+        np.add.at(total, ends[:, 0], values[ends[:, 1]])
+        np.add.at(total, ends[:, 1], values[ends[:, 0]])
+        return total
+
+    count = shared(np.ones((len(hairs), 1)))
+    for _ in range(6):
+        over, way = above(hairs)
+        held = (facing(way) < -0.3).astype(float)[:, None]
+        move = (0.002 - over)[:, None] * way * held
+        for _ in range(40):
+            move, held = shared(move) / count, shared(held) / count
+        hairs = hairs + 0.8 * move / np.maximum(held, 1e-6)
+    over, way = above(hairs)
+    thin = (facing(way) > 0.3) & (over < 0.03)
+    hairs[thin] += way[thin] * (0.03 - over[thin])[:, None]
+    return hairs
+
+
+def widened(head, share):
+    """Larger eyes: everything around each one goes away from its middle, less and less up to the brow and the nose."""
+    spots = points(head)
+    moved = spots.copy()
+    for side in (1, -1):
+        seed = (abs(spots[:, 0] - side * SET["eye"][0]) < 0.05) & (abs(spots[:, 2] - SET["eye"][1]) < 0.05) & (spots[:, 1] < -0.2)
+        centre, radius = sphere_of(spots[seed])
+        way = spots - centre
+        far = np.linalg.norm(way, axis=1) / radius
+        moved += way * ((share - 1) * (1 - smooth(far, 1.15, 2)) * (spots[:, 1] < -0.2))[:, None]
+    head.data.vertices.foreach_set("co", moved.ravel())
 
 
 def raised(locks, above):
@@ -567,16 +641,18 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     head, head_picture = load(SET["head"])
     body, body_picture = load(SET["body"])
-    hair, _ = load(SET["hairModel"])
+    hair, hair_picture = load(SET["hairModel"])
     hand, hand_picture = load(SET["hand"]["model"])
     size, place = lay_over(points(head), points(body))
     lay_hand(hand, body)
     if "knot" in SET:
         mirrored(hair)
     lay_hair(hair, head)
-    beard = load(SET["beardModel"])[0] if "beardModel" in SET else None
+    beard, beard_picture = load(SET["beardModel"]) if "beardModel" in SET else (None, None)
     if beard:
         lay_beard(beard, head)
+    if "eyesWider" in SET:
+        widened(head, SET["eyesWider"])
     marks = cut_face(head)
     seam = (SET["neck"] - place[2]) / size
     gap = 0.002
@@ -593,6 +669,11 @@ def main():
     print("TONES", tones)
     body.data.materials[0].node_tree.nodes["gain"].inputs[1].default_value = tuple(tones[0] / tones[1])
     hand.data.materials[0].node_tree.nodes["gain"].inputs[1].default_value = tuple(tones[0] / tones[1] * tones[2] / tones[3])
+
+    if "marks" in SET:
+        # Hair and beard come from two models: one brown for both.
+        every = lambda shape: np.ones(len(shape.data.vertices), bool)
+        beard.data.materials[0].node_tree.nodes["gain"].inputs[1].default_value = tuple(skin_at(hair, hair_picture, every(hair)) / skin_at(beard, beard_picture, every(beard)))
 
     parts = [(head, FACE_DENSITY * size), (body, 1), (hand, 2), (hair, 2 * size)]
     parts += [(beard, 2 * size)] if beard else []
