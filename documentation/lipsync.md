@@ -1,6 +1,6 @@
 # Faire parler les personnages — préparation
 
-**Statut :** proposition du 31 déc. 2026, à relire par l’auteur. La voix est choisie : une banque de syllabes, à confirmer par un essai. La langue, le traducteur et la bouche sont livrés dans le studio d’avatar. Restent la voix et les cut scenes.  
+**Statut :** livré pour l’intro, 1er janv. 2027. Tor dit ses deux phrases dans les cut scenes, avec une voix de synthèse, les lèvres et les sous-titres. Restent la langue qui change (`PAR-7`) et les autres personnages (`PAR-8`).  
 **Tickets :** `PAR-1` à `PAR-8`, plus bas  
 **Voir aussi :** [la langue](gdd/scenario.md#la-langue), [le contrat du visage](avatar.md#le-contrat-du-visage), [le studio de cut scenes](studio.md)
 
@@ -46,6 +46,8 @@ Dans le studio d’avatar, panneau « Parole » : on écrit en français, on app
 **Limites du traducteur.** Il lit mot à mot, avec des règles simples. Il est fait pour des phrases courtes. Une tournure compliquée ou un mot français à double sens peut donner un résultat faux : la ligne mot à mot sert à le voir.
 
 ## Ce qui existait avant
+
+L’état du 31 déc. 2026, avant ce chantier.
 
 | Sujet | État |
 | ----- | ---- |
@@ -181,8 +183,8 @@ Le navigateur ne joue aucun son avant un premier clic. Le jeu devra lancer l’i
 ## 4. Dans les studios
 
 - **Studio d’avatar, un onglet « Parole ».** On tape une phrase, on choisit l’ère, la force et la vitesse. Le personnage la dit, en boucle ou image par image. C’est là que se règlent les bouches.
-- **Studio de cut scenes, une piste « Parole » par acteur.** Une clé porte le moment, la phrase, la force et la vitesse. Un bloc sur la timeline montre sa durée. Une phrase qui dépasse la fin du plan est signalée.
-- **Sous-titres :** la phrase dans la langue, et sa traduction dessous. Ils sortent de la même clé.
+- **Studio de cut scenes, une piste « Voix ».** Livrée, en plus simple que prévu : une réplique est un son posé. Son texte et le moment de chaque lettre sont dans `cinematics/lines.json`, écrit par `scripts/prepare-sounds.py`. Elle peut déborder sur le plan suivant.
+- **Sous-titres :** livrés. La phrase dans la langue, et sa traduction dessous.
 - **Choix de l’ère,** pour entendre la même scène dans une autre langue.
 
 La séquence ne garde que le nom de la phrase, jamais son texte. C’est ce qui permet à la langue de changer sans toucher aux scènes.
@@ -198,7 +200,7 @@ Une étape ne commence que si la précédente est validée.
 | `PAR-3` | **Livré, à relire.** **Le calcul des sons et de la bouche, sans voix.** Onglet « Parole » du studio d’avatar | Tor dit ses deux phrases en silence et on y croit |
 | `PAR-4` | **Livré pour Tor et Awa, en synthèse :** [voix.md](voix.md). L’essai prévu au départ, si besoin : [feuille d’enregistrement](essai-voix.md). **L’essai de la banque.** Les seules syllabes des deux phrases de Tor, dites par une vraie personne et assemblées. À côté, une prise entière pour comparer | L’auteur l’entend sur l’intro et confirme la banque, ou revient sur son choix |
 | `PAR-5` | **Livré, à relire.** **La bouche d’Awa,** même méthode | Comme pour Tor |
-| `PAR-6` | **Les cut scenes :** piste de parole, sous-titres, son | L’intro se joue avec ses deux phrases |
+| `PAR-6` | **Livré.** **Les cut scenes :** piste de parole, sous-titres, son | L’intro se joue avec ses deux phrases |
 | `PAR-7` | **La langue qui change :** règles de son, mots liés aux événements, choix de l’ère | La même scène se joue dans deux ères, sans être touchée |
 | `PAR-8` | **Les autres personnages :** inconnus, enfants, descendants des ères suivantes | Au cas par cas, selon les scènes écrites |
 
@@ -216,8 +218,8 @@ Tor passe avant Awa : il est le seul à parler dans l’intro, et sa barbe est l
 
 ## À surveiller
 
-- **Plan 3 :** Tor parle de trois quarts dos. Sa bouche se verra peu : la phrase tient surtout à la voix et au dos.
-- **Plan 8 :** la phrase est longue pour un plan de 8 secondes, et la caméra s’éloigne du visage de Tor pendant la seconde moitié. Il faudra peut-être allonger le plan ou retarder la caméra. Awa est aussi hors cadre à ce moment, point [déjà relevé](gdd/todo-awa-tor-gros-plan.md#étape-4--retour-dans-les-cut-scenes).
+- **Plan 3 :** Tor parle de trois quarts dos. Sa bouche se voit peu : la phrase tient surtout à la voix et au dos.
+- **Plan 8 :** réglé. Le plan dure 11 secondes, et la caméra revient sur Tor pour sa phrase.
 - **Autres visages :** seuls Awa et Tor ont une bouche ouverte. Les inconnus, la première naissance et chaque ère suivante auront besoin des leurs. Mieux vaut fixer la bouche avant de commander d’autres têtes.
 - **Poids :** les sons se téléchargent avec le jeu. La taille d’une banque est à mesurer dans `PAR-4`.
 

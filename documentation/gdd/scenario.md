@@ -79,7 +79,7 @@ Un seul fichier tant que les chapitres restent courts. Un fichier par ère viend
 
 ## Hors de cette passe
 
-Les chapitres 2 à 9 en entier. Le lexique de la langue. Le studio de cut scenes vit à part : [studio.md](../studio.md).
+Les chapitres 2 à 9 en entier. Le lexique de la langue a son document : [langue.md](langue.md). Le studio de cut scenes vit à part : [studio.md](../studio.md).
 
 ## Chapitres
 

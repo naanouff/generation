@@ -13,7 +13,7 @@ Le jour, un travailleur visible porte l’icône Lucide de son poste, teintée d
 ## État livré
 
 1. **Plus de prisme 3D.** `src/mocup/blockout/activityMarks.ts` a disparu. Les pastilles sont du DOM ancré dans `#hud-agent-marks`.
-2. **Icône et couleur.** [`src/gameView/activityMarks.ts`](../../src/gameView/activityMarks.ts) rend, pour un job, l’icône Lucide et la couleur. `idle`, `sleep` et `hidden` n’ont pas d’icône. Les marques au sol des postes ([`selectionMark.ts`](../../src/mocup/scene/selectionMark.ts)) lisent la même table.
+2. **Icône et couleur.** [`src/gameView/activityMarks.ts`](../../src/gameView/activityMarks.ts) rend, pour un job, l’icône Lucide et la couleur. `idle`, `sleep` et `hidden` n’ont pas d’icône. Les marques au sol des postes, qui lisaient la même table, ont été [retirées depuis](chasse-aliments-statistiques.md).
 3. **Une seule source de libellés.** [`src/gameView/jobLabels.ts`](../../src/gameView/jobLabels.ts) porte `JOB_ICONS` et `JOB_LABELS`. [`icons.ts`](../../src/hud/icons.ts) enregistre `mountain`.
 4. **Action peinte.** [`src/gameView/agentMarks.ts`](../../src/gameView/agentMarks.ts) liste les pastilles et écrit le texte d’action depuis `activity` et `intent`.
 5. **Ancre de tête.** [`src/mocup/scene/agentMarkAnchor.ts`](../../src/mocup/scene/agentMarkAnchor.ts) projette la tête selon `transform.scale`. Un enfant ancre plus bas qu’un adulte.
@@ -48,7 +48,7 @@ flowchart LR
 
 ## 1. Vue pure
 
-[`src/gameView/activityMarks.ts`](../../src/gameView/activityMarks.ts) rend, pour un job, l’icône Lucide, la couleur de poste, et la visibilité. `idle`, `sleep` et `hidden` n’ont pas d’icône. Les marques au sol des postes continuent de lire la couleur.
+[`src/gameView/activityMarks.ts`](../../src/gameView/activityMarks.ts) rend, pour un job, l’icône Lucide, la couleur de poste, et la visibilité. `idle`, `sleep` et `hidden` n’ont pas d’icône.
 
 [`src/gameView/agentMarks.ts`](../../src/gameView/agentMarks.ts) :
 

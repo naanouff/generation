@@ -62,6 +62,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Saisons et végétation](gameplay/saisons-vegetation.md) — passage d’une saison à l’autre, neige, croissance et mort des plantes.
 - [Animaux, pluie et rivière](gameplay/animaux-pluie-riviere.md) — bêtes animées, éclaboussures, flaques, rivière en courbe.
 - [Outils, gestes, glace et vraies ressources](gameplay/outils-glace-ressources.md) — un geste par métier, gué, rivière gelée.
+- [Particules et impacts](gameplay/particules-impacts.md) — moments du jeu et de l’intro qui demandent des particules ; réflexion, chantier pas encore ouvert.
 - [Rapport de saison 3194493506](gameplay/rapport-saison-3194493506.md) — partie gagnée, départ à deux, printemps atteint.
 
 ## Étape 3
@@ -70,7 +71,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [GDD](gdd/gdd.md) — vision, départ, ères, arbre, événements, sources.
 - [Scénario](gdd/scenario.md) — un chapitre par ère ; le néolithique est écrit.
 - [Storyboard](gdd/storyboard.md) — plans des séquences et prompts des croquis ; l’intro d’abord.
-- [Inventaire de l’intro](gdd/assets-intro.md) — modèles, effets, gestes et sons qui manquent pour tourner les dix plans.
+- [Inventaire de l’intro](gdd/assets-intro.md) — modèles, effets, gestes et sons des dix plans : ce qui est fait, ce qui reste.
 
 ## Étape 4
 
@@ -79,13 +80,13 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 
 ## Outils
 
-- [Studio de cut scenes](studio.md) — outil local, hors du jeu publié, pour monter les séquences en temps réel ; `pnpm studio`.
+- [Studio de cut scenes](studio.md) — outil local, hors du jeu publié, pour monter les séquences en temps réel, avec le son, et les exporter en film 4K ou en photo ; `pnpm studio`.
 - [Studio d’avatar](avatar.md) — outil local pour composer les personnages importants et tester leurs émotions ; `pnpm avatar`. Tickets `AVA`.
-- [À faire : Awa et Tor en gros plan](gdd/todo-awa-tor-gros-plan.md) — la liste des modèles à produire et des étapes à cocher, dans l’ordre.
+- [À faire : Awa et Tor en gros plan](gdd/todo-awa-tor-gros-plan.md) — la liste des modèles et des étapes, livrée.
 - [À faire : coiffures et barbes](gdd/todo-coiffures-barbes.md) — huit modèles pour varier les têtes des adultes, avec leurs prompts et leurs triangles.
 - [Bases détaillées et pièces d’avatar](gdd/bases-gros-plan.md) — deux résolutions par personnage, coupes, barbes, visages et cicatrices à combiner : budgets, prompts et réglages 3D.
-- [Faire parler les personnages](lipsync.md) — le lipsync : langue inventée qui évolue, bouche, voix à venir, tickets `PAR`.
-- [Le son](son.md) — banques analysées, manques, esquisse du thème, intro plan par plan, lots `SON`.
+- [Faire parler les personnages](lipsync.md) — le lipsync : langue inventée, bouche, voix de synthèse et sous-titres, livrés pour l’intro ; tickets `PAR`.
+- [Le son](son.md) — banques analysées, manques, thème, intro sonorisée plan par plan, lots `SON`.
 - [La chanson d’Awa et de Tor](gdd/chanson.md) — texte à deux voix pour l’écran titre, dans leur langue, et les voix qui le chantent.
 - [La voix de synthèse](voix.md) — Piper dans le studio d’avatar : installation, licences, limites.
 - [Essai de voix](essai-voix.md) — feuille d’enregistrement des syllabes de Tor.
@@ -112,8 +113,9 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 - [Sprint banque d’animation](gameplay/sprint-banque-animation.md) — tickets `BAN`.
 - [Sprint variété d’abris](gameplay/sprint-variete-abris.md) — tickets `VAB`, code en attente.
 - [Sprint partie qui dure](blocking/sprint-partie-qui-dure.md) — tickets `PQD`, joué par l’auteur.
-- [Sprint arbre et passage](blocking/sprint-arbre-passage.md) — tickets `ARB`, en cours.
-- [Sprint studio de cut scenes](sprint-studio.md) — tickets `STU`, `STU-1` à `STU-6`, `STU-8` à `STU-10` livrés.
+- [Sprint arbre et passage](blocking/sprint-arbre-passage.md) — tickets `ARB`, livré.
+- [Sprint fin du néolithique](blocking/sprint-fin-neolithique.md) — tickets `NEO`, en cours.
+- [Sprint studio de cut scenes](sprint-studio.md) — tickets `STU`, tous livrés sauf `STU-7`.
 - [Analyse du studio](studio-analyse.md) — forces, faiblesses et priorités proposées, le 31 déc. 2026.
 
 ## Cible DA
@@ -139,7 +141,7 @@ Capture de la scène w3dts. Catalogue : [mocup/ingame/](mocup/ingame/README.md).
 
 Étape 3 close, [etape-3.md](etape-3.md). GDD validé : [gdd/gdd.md](gdd/gdd.md).
 
-Étape 4 ouverte, développement en blocking : [etape-4.md](etape-4.md), périmètre retenu. Le studio de cut scenes est livré pour `STU-1` à `STU-6`, `STU-8` à `STU-10`, la composition du décor, son trident et le directeur photo : `pnpm studio`. Premier sprint : [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md) (`PQD`). La partie s’enregistre et se reprend, les années continuent, des enfants naissent et grandissent, la fiche dit leur famille, la vallée compte ses arbres et son gibier, la fin est racontée, `PQD-0` à `PQD-8`. Le lot 2 est livré : le travail ouvre des savoirs, chaque printemps dresse un bilan, et l’objectif de l’ère se suit à l’écran, [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md) (`ARB`). Le lot 3 est ouvert, la pêche est livrée : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md) (`NEO`). Branche `feature/etape-4-blocking`.
+Étape 4 ouverte, développement en blocking : [etape-4.md](etape-4.md), périmètre retenu. Le studio de cut scenes est livré, sauf le trident sur les clés (`STU-7`) : `pnpm studio`. L’intro y est montée en entier, 91 secondes avec ses sons, ses deux répliques et son titre, et s’exporte en film 4K. Le jeu ne la joue pas encore, et il est encore muet. Le studio d’avatar compose les personnages : `pnpm avatar`. Premier sprint : [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md) (`PQD`). La partie s’enregistre et se reprend, les années continuent, des enfants naissent et grandissent, la fiche dit leur famille, la vallée compte ses arbres et son gibier, la fin est racontée, `PQD-0` à `PQD-8`. Le lot 2 est livré : le travail ouvre des savoirs, chaque printemps dresse un bilan, et l’objectif de l’ère se suit à l’écran, [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md) (`ARB`). Le lot 3 est ouvert : la pêche, les graines, le champ, le grenier et les tenues sont livrés ; restent la santé complète et les départs : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md) (`NEO`). Branche `feature/etape-4-blocking`.
 
 Étape 2 validée. Maquette gameplay jouable dans la vallée w3dts, [etape-2.md](etape-2.md). Sprint : [gameplay/sprint-maquette-gameplay.md](gameplay/sprint-maquette-gameplay.md). `MGP-6` : une saison se joue, et l’auteur a envie de relancer. Rapport : [gameplay/rapport-saison-3194493506.md](gameplay/rapport-saison-3194493506.md). L’architecture modulaire et interopérable est livrée ([gameplay/architecture-systemes.md](gameplay/architecture-systemes.md), sprint [gameplay/sprint-architecture-systemes.md](gameplay/sprint-architecture-systemes.md), `MAS`). La sélection dans la vallée est livrée : clic sur un habitant, un bâtiment, un poste ou un gisement, contour d’un pixel d’écran, survol, fiche et action du camp ([gameplay/selection.md](gameplay/selection.md), sprint [gameplay/sprint-selection.md](gameplay/sprint-selection.md), `SEL`). Le modèle de données par contrats et instances est livré ([gameplay/modele-donnees.md](gameplay/modele-donnees.md), sprint [gameplay/sprint-modele-donnees.md](gameplay/sprint-modele-donnees.md), `MOD`). Le placement libre, les gisements quantitatifs et l’entrepôt primitif sont livrés ([gameplay/placement-gisements.md](gameplay/placement-gisements.md), [gameplay/sprint-placement-gisements.md](gameplay/sprint-placement-gisements.md), `PLG`). Le correctif des chutes de performance post-`PLG` est livré ([gameplay/performance-boucle.md](gameplay/performance-boucle.md), [gameplay/sprint-performance-boucle.md](gameplay/sprint-performance-boucle.md), `PFB`). L’orientation 3D sur la carte et l’annulation des chantiers sont livrées ([gameplay/orientation-chantier.md](gameplay/orientation-chantier.md), sprint [gameplay/sprint-orientation-chantier.md](gameplay/sprint-orientation-chantier.md), `OCH`). L’usure des chemins par les habitants est livrée : plus de rubans figés, terre sous les trajets, recul si plus personne ne passe, cache d’herbe et hystérésis ([gameplay/usure-chemins.md](gameplay/usure-chemins.md), sprint [gameplay/sprint-usure-chemins.md](gameplay/sprint-usure-chemins.md), `TCH`). Les correctifs de l’analyse du 28 déc. 2026 sont livrés : Rejouer, ids de bâtiments, chantiers multiples, dilemme, navmesh, sélection par id. Les icônes d’activité au-dessus des habitants sont livrées ([gameplay/icones-activite.md](gameplay/icones-activite.md), sprint [gameplay/sprint-icones-activite.md](gameplay/sprint-icones-activite.md), `ICA`). La banque d’animation, la locomotion à états et l’IK des mains sont livrées : marches et courses retargetées, gestes de cueillette et de bois, hache et panier provisoires ([gameplay/banque-animation.md](gameplay/banque-animation.md), sprint [gameplay/sprint-banque-animation.md](gameplay/sprint-banque-animation.md), `BAN`). Le camp organique est spécifié : tranche Foundation retenue, enveloppe des GLB `r8` vers graphes gproc plus tard, horizons de champs, reboisement, palissades et végétation de saison sous la DA actuelle ([gameplay/camp-organique.md](gameplay/camp-organique.md)). La variété d’abris `VAB` est spécifiée, sprint prêt, code en attente ([gameplay/variete-abris.md](gameplay/variete-abris.md), sprint [gameplay/sprint-variete-abris.md](gameplay/sprint-variete-abris.md)). Toute hutte posée charge encore `r8-h2`. Faim, froid, température ressentie et santé bougent pendant la journée. La santé n’a pas encore sa gestion complète : travail, avarié, diversité, environnement et maladies restent ouverts. Le HUD et l’atelier s’appuient sur Tailwind et des icônes Lucide. La nuit, les habitants logés rentrent dans leur hutte, y compris à x4. Leur marche et leur animation suivent la vitesse de l’horloge. L’icône Lucide du poste dit le travail ; le survol ou la sélection ouvre une mini-fiche. Un chantier se lit comme un fantôme à taille réelle, masqué du bas vers le haut. La pause fige les habitants et la météo. `pnpm dev` ouvre la vallée, le HUD et l’atelier masquable.
 

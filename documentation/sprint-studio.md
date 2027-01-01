@@ -1,6 +1,6 @@
 # Sprint — Studio de cut scenes (`STU`)
 
-**Statut :** ouvert, `STU-7` à faire  
+**Statut :** ouvert, tout est livré sauf `STU-7`  
 **Date :** 2026-12-30  
 **Branche :** `feature/etape-4-blocking`  
 **Outil :** hors des six étapes, au service des cut scenes
@@ -30,6 +30,8 @@ L’intro a ses dix croquis, avec le cadrage, la caméra, les déplacements et l
 | `STU-10` Directeur photo | Étalonnage, effets, profondeur de champ, cadrage et guides de composition, par plan | Moyen | Livré |
 | `STU-11` Sons | Musiques, ambiances et bruitages posés sur la timeline, joués avec l’image | Moyen | Livré |
 | `STU-12` Répliques | Une piste « Voix » : les lèvres et le sous-titre suivent, la musique s’efface | Moyen | Livré |
+| `STU-13` Passages et titre | Fondus entre les plans, titre animé du jeu | Moyen | Livré |
+| `STU-14` Export | Film MP4 en 4K à 60 images par seconde avec le son, photo PNG | Moyen | Livré |
 | `STU-7` Gizmos | Déplacer une clé de caméra ou d’acteur au trident, déjà en place pour les modèles | Petit | À faire |
 
 ```mermaid
@@ -92,6 +94,8 @@ flowchart LR
 | `path` | 6 | Un chemin de terre, des cailloux |
 | `combe` | 7 à 10 | La vallée |
 
+C’est la liste du 30 décembre. Depuis, les plans 7 et 8 ont leur propre décor : [liste à jour](studio.md#6-décors-de-lintro-en-blocking).
+
 **Ambiance par plan.** L’heure du ciel, la météo et la saison se posent à l’entrée du plan.
 
 ## `STU-7` Gizmos
@@ -144,6 +148,39 @@ flowchart LR
 
 Reste à trancher : faire varier l’image pendant un plan, par des clés.
 
+## `STU-11` et `STU-12` Sons et répliques
+
+**Figé.** L’auteur demande de poser musiques et bruitages, puis le mixage et les deux phrases de Tor.
+
+**Proposition.**
+
+| Règle | Choix |
+| ----- | ----- |
+| Où vit un son | Dans le plan où il commence. Il peut déborder sur les suivants |
+| Pistes | Voix, Musique, Ambiance, Bruitages |
+| Pendant une réplique | Musique et ambiance baissent de 6 dB |
+| Sous-titre | Il reste 1,6 s après la voix |
+| Sons de la banque achetée | Hors de Git, refaits par un script |
+
+## `STU-13` Passages et titre
+
+**Figé.** L’auteur demande des transitions et du temps pour le titre. L’animation du logo est la sienne.
+
+**Proposition.** Un passage appartient au plan qui arrive. Le fondu enchaîné garde la dernière image du plan d’avant, immobile. Le titre se dessine avec des morceaux préparés d’avance : il ne coûte rien de mesurable en 4K.
+
+## `STU-14` Export
+
+**Figé.** Un film avec son audio, en 4K et à 60 images par seconde au plus.
+
+**Proposition.**
+
+| Règle | Choix |
+| ----- | ----- |
+| Méthode | Image par image, à l’heure du film : aucune image perdue, même sur une machine lente |
+| Format | MP4 seulement : H.264 par la carte graphique, son AAC. Le WebM passerait par le processeur, bien plus lent |
+| Écriture | Par le studio lui-même, sans paquet de plus, dans `exports/`, hors de Git |
+| Mesure | L’intro entière, 91 s en 4K 60 : 4 min 38 s et 644 Mo |
+
 ## Bilan du 2026-12-30
 
 `STU-1` à `STU-6` sont livrés. L’intro se joue en entier, ses 73 secondes et ses dix plans, avec un premier jet de caméra et d’acteurs. Il reste à la tourner pour de bon dans l’outil, plan par plan, contre les croquis.
@@ -156,14 +193,14 @@ Le code est rangé ainsi :
 
 61 tests couvrent le modèle, le plugin d’enregistrement, l’entrée du build et la séquence de l’intro.
 
-Ce que le studio ne fait pas encore :
+Ce que le studio ne faisait pas encore à cette date :
 
-- **Neige sur les îlots.** Les précipitations ne couvrent que la vallée. Les îlots de montagne n’ont ni flocons ni pluie, seulement le ciel et la lumière du temps choisi.
+- **Neige sur les îlots.** Corrigé depuis : la pluie et la neige suivent le décor du plan.
 - **Mise au point.** Elle n’avait pas d’effet à l’image. Corrigé avec `STU-10`.
-- **Eau du torrent.** La pente du torrent n’a pas d’eau : des rochers, des sapins et la pente.
+- **Eau du torrent.** Faite depuis : bassins, chutes et embruns.
 - **Gizmos.** Une clé se règle à l’inspecteur ou se repose à la souris, pas encore au gizmo (`STU-7`).
 - **Index de la sélection.** Changer le temps d’une clé pouvait sélectionner sa voisine. Corrigé avec `STU-8`.
 
 ## Hors du sprint
 
-Le lecteur dans le jeu, les sous-titres, le son, l’export vidéo, les autres séquences. Consignés dans les [idées](idees.md).
+Le lecteur dans le jeu et les autres séquences. Consignés dans les [idées](idees.md).

@@ -1,6 +1,6 @@
 # Studio de cut scenes
 
-**Statut :** lots 1 à 6 livrés le 30 déc. 2026, composition du décor et trident livrés le 31. Les clés de caméra et d’acteur n’ont pas encore de trident. Suivi : [sprint-studio.md](sprint-studio.md).
+**Statut :** livré, du décor à l’export du film. L’intro s’y joue en entier, avec ses sons, ses deux répliques et son titre. Reste le trident sur les clés de caméra et d’acteur (`STU-7`). Suivi : [sprint-studio.md](sprint-studio.md).
 
 Un outil local pour monter et rejouer en temps réel les cut scenes du jeu. Il est commité dans le dépôt, mais n’est jamais publié avec le jeu. Il sert d’abord à l’intro du [storyboard](gdd/storyboard.md), puis aux scènes de découverte du [scénario](gdd/scenario.md#scènes-à-montrer).
 
@@ -56,7 +56,7 @@ Le panneau est un onglet à côté de l’inspecteur. Il règle l’image du pla
 - **Profondeur** : l’ouverture dose le flou. Le point net vient des clés de caméra, ou suit Awa ou Tor. « Viser dans la vue » le règle d’un clic. Sur une clé, il ne change qu’elle ; entre deux clés, il change tout le plan.
 - **Lumière et couleur** : exposition, contraste, température, teinte, saturation, couleur des ombres et des lumières. Sept ambiances servent de point de départ. Elles ne touchent ni à la profondeur, ni au format.
 - **Air** : la brume froide traîne au sol, dérive et s’écarte du feu. Si le décor a une ouverture, le jour y dessine un rayon. La chaleur fait trembler l’image au-dessus d’un feu qui brûle : elle ne se voit que dans un décor qui a des flammes.
-- **Tison** : la portée, en mètres, de sa lumière orange. Avec une saturation à -1, c’est la seule couleur de l’image : l’ambiance « Tison » règle les deux. La propagation, en secondes, rend la couleur à tout le plan : elle part de la braise et arrive au ciel à la fin du plan.
+- **Tison** : la portée, en mètres, de sa lumière orange. Avec une saturation à -1, c’est la seule couleur de l’image : l’ambiance « Tison » règle les deux. La propagation, en secondes, rend la couleur à tout le plan : elle part de la braise au début du plan, et gagne le ciel au bout de ce temps.
 - **Scintillement** : le tison scintille tout seul, sur tous les plans. L’éclat dépend de l’instant du plan : on le retrouve à chaque lecture. En pause, il se fige.
 - **Couleur du soleil** : dans une image sans couleur, le ciel et ce que le soleil éclaire gardent un peu d’or autour de lui. Les ombres restent grises.
 - **Force du tison** : elle se règle à la tête de lecture, comme un visage. Changer la force pose une clé sur la piste « Tison » de la timeline. À 1, il brûle bien ; près de 0, il reste un point rouge qui n’éclaire plus rien ; à 0, il est mort. Sans clé, il brûle bien pendant tout le plan.
@@ -78,7 +78,7 @@ La pluie et la neige tombent dans tous les décors, sauf à l’intérieur de la
 
 ## Le corps des acteurs
 
-Le geste d’un acteur se choisit à l’inspecteur, clé par clé. Neuf choses s’ajoutent au geste filmé :
+Le geste d’un acteur se choisit à l’inspecteur, clé par clé. Quatorze choses s’ajoutent au geste filmé :
 
 - **Panier** : l’acteur tient le panier du tison à deux mains, contre lui. Les bras se plient d’eux-mêmes jusqu’aux flancs du panier, debout ou en marche. Le panier de cueillette ne sert que dans le jeu.
 - **Hache, et hache avec fagot** (`axe`, `axe-faggot`) : la main droite se ferme sur le manche. Le fagot tient en travers du dos et suit le buste.
@@ -89,10 +89,13 @@ Le geste d’un acteur se choisit à l’inspecteur, clé par clé. Neuf choses 
 - **`Blowing_Ember`** : à genoux, penché sur le panier posé sur les cuisses. Trois souffles, puis un soupir. À jouer avec le panier.
 - **`Feeding_Ember`** : un genou à terre, un fagot de brindilles dans la main gauche. La droite les donne une à une à la braise que porte l’autre.
 - **`Shaping_Stone`** : un genou à terre, un galet dans chaque main. Deux chocs, puis il lève le galet taillé et le regarde. L’avant-bras pivote autour du coude, et la main reste dans son prolongement.
+- **`Gathering_Ember`** : à genoux, l’acteur remue les braises, s’arrête, puis en fait tomber une dans le panier, qui s’allume.
+- **`Holding_Close`** : il serre le panier contre lui.
+- **`Standing_Up`** : assis, il se lève en poussant sur ses genoux. Ses pieds restent plantés.
 - **`Laying_Load`** : à quatre pattes, l’acteur pose la hache de la main droite, puis le fagot de la gauche. Les objets sont ceux du décor : le geste les amène jusqu’à leur place.
 - **`Laying_Basket`** : à genoux, l’acteur pose le tison du décor à deux mains, ouvre les doigts l’un après l’autre, puis ramène les mains.
 
-`Blowing_Ember` et `Feeding_Ember` suivent le minutage du plan 5, depuis le début du geste. Les deux derniers suivent celui du plan 9. Ils ne montrent que des bras : la vue du plan cache la tête, et le corps passe en partie sous le sol. La vue libre le montre.
+`Blowing_Ember` et `Feeding_Ember` suivent le minutage du plan 5, depuis le début du geste. `Gathering_Ember` suit celui du plan 2. Les deux derniers suivent celui du plan 9. Ils ne montrent que des bras : la vue du plan cache la tête, et le corps passe en partie sous le sol. La vue libre le montre.
 
 ## Faire jouer les acteurs : « Jeu »
 
@@ -224,6 +227,10 @@ Un fichier JSON par séquence, dans `cinematics/<id>.sequence.json`. Il porte un
 
 - `format` : `fullscreen` pour l’intro, `pip` pour les scènes en petite fenêtre.
 - `shots[]` : l’identifiant du plan (`intro-01`…), sa durée, son décor, son ambiance (heure, météo, saison), son croquis et sa note.
+- `shots[].entry`, facultatif : le passage depuis le plan d’avant (`dissolve`, `black` ou `white`) et sa durée. Sans lui, la coupe est franche.
+- `shots[].title`, facultatif : la seconde où le titre du jeu s’allume.
+- `shots[].sounds` : les sons qui commencent dans ce plan, avec leur fichier, leur piste, leur instant, leur volume, leurs fondus et leur boucle.
+- `shots[].outfits`, facultatif : la tenue d’un acteur pour ce plan.
 - `fire[]`, dans un plan, facultatif : la force du tison dans le temps, de 0 à 1.
 - `shots[].camera` : les clés de caméra du plan, avec le temps, l’œil, la cible, la focale, la mise au point et l’interpolation.
 - `shots[].look` : l’image du plan. Seuls les réglages qui changent quelque chose y sont ; un plan neutre n’en a pas.
@@ -231,7 +238,7 @@ Un fichier JSON par séquence, dans `cinematics/<id>.sequence.json`. Il porte un
 - `shots[].faces` : les clés de visage, avec le temps, l’expression, sa force, le regard, le point regardé et la durée du passage. Un plan sans clé de visage n’en a pas.
 - `sets` : les décors recomposés, par nom. Chacun donne la liste complète de ses modèles. Un décor absent garde ses modèles d’origine. `tilt`, facultatif, penche un modèle sur le côté, en radians : la hache couchée des plans 3, 5, 9 et 10. Le studio le garde, mais n’a pas encore de champ pour le régler.
 
-Les clés vivent dans leur plan, et leurs temps sont relatifs au plan. Entre deux plans, la coupe est franche : rien n’est interpolé d’un plan au suivant. Un acteur sans clé dans un plan n’y paraît pas.
+Les clés vivent dans leur plan, et leurs temps sont relatifs au plan. Rien n’est interpolé d’un plan au suivant : un passage mêle deux images finies, jamais deux jeux de clés. Un acteur sans clé dans un plan n’y paraît pas.
 
 ## Lots
 
@@ -302,7 +309,14 @@ Les sapins, arbres, buissons et touffes d’herbe plient au vent, comme dans le 
 
 ## Limites
 
-Le détail est dans le [bilan du sprint](sprint-studio.md#bilan-du-2026-12-30). En bref : pas de trident sur les clés de caméra et d’acteur, les gouttes n’éclaboussent le sol que dans la Combe, le torrent n’a pas d’eau. L’image d’un plan ne varie pas pendant le plan, sauf la propagation du tison. Viser un modèle touche sa boîte, pas sa forme exacte.
+Le détail est dans le [bilan du sprint](sprint-studio.md#bilan-du-2026-12-30). En bref :
+
+- pas de trident sur les clés de caméra et d’acteur ;
+- aucun bouton pour ajouter, supprimer ou déplacer un plan, ni pour créer une séquence : cela se fait dans le JSON ;
+- deux acteurs, Awa et Tor ;
+- l’image d’un plan ne varie pas pendant le plan, sauf le tison et sa propagation ;
+- viser un modèle touche sa boîte, pas sa forme exacte ;
+- une réplique nouvelle passe par `scripts/prepare-sounds.py`, pas par le studio.
 
 ### 7. Documentation
 
@@ -319,6 +333,4 @@ Mettre ce document à jour à chaque lot, avec le lancement, les raccourcis et l
 Consignés dans les [idées](idees.md), pour plus tard :
 
 - le lecteur dans le jeu : l’intro en plein écran au lancement, les scènes en petite fenêtre ;
-- les sous-titres, dans la langue inventée et en traduction ;
-- le son et les voix ;
 - les séquences autres que l’intro.

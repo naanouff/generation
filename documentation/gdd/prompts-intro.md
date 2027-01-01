@@ -1,6 +1,6 @@
 # Prompts de l’intro à coller
 
-**Statut :** onze images retenues, les neuf modèles reçus et posés dans l’intro ; trois peaux de sol reçues et posées ; têtes d’Awa et de Tor commandées à part  
+**Statut :** onze images retenues, les neuf modèles reçus et posés dans l’intro ; trois peaux de sol reçues et posées ; têtes d’Awa et de Tor commandées à part, reçues aussi  
 **Date :** 31 déc. 2026  
 **Inventaire :** [assets-intro.md](assets-intro.md)  
 **Passage en 3D :** [modeles-3d-neolithique.md](modeles-3d-neolithique.md#réglages)

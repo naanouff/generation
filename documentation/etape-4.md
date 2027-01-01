@@ -47,6 +47,8 @@ flowchart LR
 
 **Essai de foule, à part.** Afficher 40, puis 300 habitants, et mesurer. Il se fait pendant le lot 1, sans attendre. Il ne livre aucune règle, seulement un nombre de silhouettes tenable (`SC-03`).
 
+**Où on en est, 1er janv. 2027.** Lot 1 joué. Lot 2 livré. Lot 3 ouvert : pêche, graines, champ, grenier et tenues livrés ; restent la santé complète et les départs. Lots 4 et 5 à venir. Suivi : [blocking/](blocking/README.md).
+
 ## Le temps
 
 **Figé.** Une partie complète vise une dizaine d’heures. Les quatre saisons reviennent, courtes. Le premier chapitre va de la fin de l’été au premier printemps, sans changement.
@@ -120,7 +122,7 @@ Le premier critère de la [roadmap](roadmap.md#étape-4--développement-en-block
 
 ## Hors étape
 
-- Assets finaux, UI habillée, son : étape 5.
+- Assets finaux, UI habillée, son du jeu : étape 5. L’intro et son son se préparent à part, dans le [studio](studio.md).
 - Équilibrage fin, difficulté, durée réelle des ères : étape 6. Ici, un chiffre doit seulement permettre de jouer.
 - Agriculture, troupeau, carte qui grandit et tout le village.
 - Générateur de vallées (`SO-23`). La vallée actuelle suffit.

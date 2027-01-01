@@ -1,11 +1,11 @@
 # À faire — Awa et Tor en gros plan
 
-**Statut :** Awa et Tor en gros plan livrés, à valider par l’auteur ; restent les versions du jeu  
+**Statut :** livré. Awa est retenue, Tor a été refait le 1er janv. 2027. Gros plan et version du jeu sont en place, dans l’intro aussi ; les cases vides sont à cocher par l’auteur  
 **Date :** 31 déc. 2026  
 **Ticket :** `AVA-1`, dans [avatar.md](../avatar.md#la-suite)  
 **Détail des prompts et des budgets :** [bases-gros-plan.md](bases-gros-plan.md)
 
-**But :** voir Awa et Tor, très détaillés, jouer les dix expressions dans `pnpm avatar`. Les cut scenes attendent jusque-là.
+**But :** voir Awa et Tor, très détaillés, jouer les dix expressions dans `pnpm avatar`.
 
 **Règle :** on avance étape par étape. Une étape ne commence que si la précédente est validée, pour ne pas payer de modèles inutiles.
 
@@ -146,7 +146,7 @@ Dans `pnpm avatar`, sur Awa, avec « Gros plan » :
 
 **Relevé par l’auteur, 31 déc. 2026.** En jeu, Tor n’avait pas de barbe et ses cheveux étaient bruns ; Awa avait les cheveux courts. C’étaient les anciens corps, partagés par tous les adultes de la vallée.
 
-**Corrigé le même jour, avec l’accord de l’auteur.** Awa et Tor ont leurs propres corps de jeu, tirés du gros plan. Les autres adultes gardent les corps actuels jusqu’à `AVA-3`, sinon tous les hommes auraient la barbe de Tor. Devenus anciens, Awa et Tor prennent encore le corps commun des anciens : leur version âgée reste à faire.
+**Corrigé le même jour, avec l’accord de l’auteur.** Awa et Tor ont leurs propres corps de jeu, tirés du gros plan. Les autres adultes gardent les corps actuels jusqu’à `AVA-3`, sinon tous les hommes auraient la barbe de Tor. Devenus anciens, Awa et Tor prennent encore le corps commun des anciens : leur version âgée est arrivée le 1er janv. 2027 : [références des personnages](references-personnages.md).
 
 ## Étape 4 — Retour dans les cut scenes
 
@@ -154,10 +154,10 @@ Dans `pnpm avatar`, sur Awa, avec « Gros plan » :
 
 ### Ici
 
-- [ ] Mettre les têtes détaillées sur les tenues usées de l’intro, à la place des visages peints
-- [ ] Faire lire aux cut scenes la fiche d’Awa et de Tor : morphologie et tenue
-- [ ] Retirer « Têtes d’essai » du studio de cut scenes
-- [ ] Revoir la force des expressions du premier jeu de l’intro
+- [x] Mettre les têtes détaillées dans l’intro, à la place des visages peints. Awa et Tor y jouent en gros plan entier, avec la tenue de leur fiche ou du plan
+- [x] Faire lire aux cut scenes la fiche d’Awa et de Tor : morphologie et tenue
+- [x] Retirer « Têtes d’essai » du studio de cut scenes
+- [x] Revoir le premier jeu de l’intro : plans 2, 3 et 8 repris le 1er janv. 2027
 
 ### Validation, par l’auteur
 

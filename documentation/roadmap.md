@@ -15,7 +15,7 @@ flowchart TD
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 4, développement en blocking. Spécification : [etape-4.md](etape-4.md). Premier lot joué : la partie qui dure. Deuxième lot ouvert : l’arbre et le passage. Branche `feature/etape-4-blocking`. État courant : [README.md](README.md).
+**Maintenant :** étape 4, développement en blocking. Spécification : [etape-4.md](etape-4.md). Lot 1 joué : la partie qui dure. Lot 2 livré : l’arbre et le passage. Lot 3 ouvert : la fin du néolithique. À côté, l’intro est montée dans le [studio de cut scenes](studio.md). Branche `feature/etape-4-blocking`. État courant : [README.md](README.md).
 
 ## Étape 1 — Définition, spécification, maquette DA
 
@@ -105,13 +105,14 @@ Spécification : [etape-3.md](etape-3.md).
 **Livrables :**
 
 - Spécification : [etape-4.md](etape-4.md). Dossier : [blocking/](blocking/README.md).
-- Premier sprint : [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md) (`PQD`). Deuxième : [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md) (`ARB`).
+- Premier sprint : [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md) (`PQD`). Deuxième : [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md) (`ARB`). Troisième : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md) (`NEO`).
+- Outils locaux, hors du jeu publié : [studio de cut scenes](studio.md), [studio d’avatar](avatar.md).
 - Volumes, timings, caméra, UI fonctionnelle.
 - Systèmes de base en greybox, rendus par w3dts.
 
 **Critère de passage :** une partie blocking se tient, du camp jusqu’à une première tension de saison.
 
-**État :** ouverte. Périmètre retenu. Lot 1 en cours, sauvegarde, années, naissances, âges, lignée, compte de la vallée et fin racontée livrés. Branche `feature/etape-4-blocking`.
+**État :** ouverte. Périmètre retenu. Lots 1 et 2 livrés. Lot 3 ouvert : pêche, graines, champ, grenier et tenues livrés ; restent la santé complète et les départs. Branche `feature/etape-4-blocking`.
 
 ## Étape 5 — Assets 3D / 2D
 

@@ -1,6 +1,6 @@
 # Studio d’avatar
 
-**Statut :** terrain préparé le 31 déc. 2026. Les habitants varient en jeu, le studio marche, les visages sont des essais. Awa et Tor ont leur gros plan et leur corps de jeu, à juger par l’auteur.
+**Statut :** 1er janv. 2027. Les habitants varient en jeu et le studio marche. Tous les adultes et les deux anciens ont leur gros plan, qui joue, et leur corps de jeu. Awa et Tor tournent dans l’intro. Restent les têtes des adolescents et des enfants.
 
 Deux besoins :
 
@@ -124,12 +124,12 @@ Un GLB qui porte ces formes et ces os remplace le visage d’essai sans changer 
 
 ## Le visage d’essai
 
-En attendant, le studio calcule les huit formes et les deux os sur les têtes adultes actuelles. Cela suffit pour régler les expressions, pas pour tourner.
+Quand un gros plan manque, le studio calcule les huit formes et les deux os sur la tête du jeu. Cela suffit pour régler les expressions, pas pour tourner.
 
 - La bouche est peinte : elle s’étire, elle ne s’ouvre pas.
 - Paupières fermées, la peau s’étire et l’ombre peinte se déforme.
 - Les enfants et les adolescents n’ont pas de visage d’essai.
-- Le jeu ne porte pas ces visages. Le studio de cut scenes les fait jouer avec « Têtes d’essai » : [studio.md](studio.md#faire-jouer-les-acteurs--jeu-).
+- Ni le jeu ni les cut scenes ne portent ces visages. Awa et Tor y jouent avec leur gros plan : [studio.md](studio.md#faire-jouer-les-acteurs---jeu-).
 
 ## L’interface du studio
 
@@ -147,7 +147,7 @@ Livré, `AVA-6` : le studio emploie les mêmes paquets que le studio de cut scen
 
 ## L’IK, prochaine étape
 
-Existent déjà : `solveTwoBoneIk` dans `w3dts-animation`, la main gauche sur le manche des outils en jeu (`inhabitantIk.ts`), le regard vers une cible (`gaze.ts`) les mains et les pieds vers la leur (`hands.ts`, `feet.ts`). Le calcul commun aux bras et aux jambes est dans `limb.ts`.
+Existent déjà : `solveTwoBoneIk` dans `w3dts-animation`, la main gauche sur le manche des outils en jeu (`inhabitantIk.ts`), le regard vers une cible (`gaze.ts`), les mains et les pieds vers la leur (`hands.ts`, `feet.ts`). Le calcul commun aux bras et aux jambes est dans `limb.ts`.
 
 Proposition `AVA-7`, dans cet ordre :
 
@@ -175,7 +175,7 @@ L’IK passe après le geste joué : à poids nul, le geste ne change pas. Les d
 | Ticket | Contenu | Priorité |
 | ------ | ------- | -------- |
 | `AVA-1` | Awa est retenue. Tor est refait, à juger par l’auteur. Prompts prêts pour leur version âgée : [références des personnages](gdd/references-personnages.md). Travail déjà fait : [liste à cocher](gdd/todo-awa-tor-gros-plan.md), [commande](gdd/bases-gros-plan.md) | P0 |
-| `AVA-2` | Livré : clés d’expression et de regard dans les [cut scenes](studio.md#faire-jouer-les-acteurs--jeu-). L’intro a un premier jeu, à corriger par l’auteur | P0 |
+| `AVA-2` | Livré : clés d’expression et de regard dans les [cut scenes](studio.md#faire-jouer-les-acteurs---jeu-). Le jeu de l’intro a été repris plan par plan le 1er janv. 2027 | P0 |
 | `AVA-6` | Livré : le studio dans `w3dts-editor-ui`, la cible du regard, la hutte et le flou : [détail](#linterface-du-studio) | P0 |
 | `AVA-7` | Les clés des cut scenes ; le regard, les mains et les jambes sont faits : [détail](#lik-prochaine-étape) | P0 |
 | `AVA-3` | [Pièces à combiner](gdd/bases-gros-plan.md#des-pièces-à-combiner) : coupes, barbes, formes de visage, cicatrices, dans le studio et en jeu. Les coupes et la barbe reçues sont en jeu et retenues. Commande prête : [coiffures et barbes](gdd/todo-coiffures-barbes.md) | P1 |

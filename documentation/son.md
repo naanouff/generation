@@ -1,9 +1,9 @@
 # Le son
 
-**Statut :** préparation, 1er janv. 2027. La mélodie plaît à l’auteur. L’écran titre, joué par de vrais instruments, et la musique de l’intro sont validés. Rien n’est branché dans le jeu ni dans le studio.  
+**Statut :** 1er janv. 2027, `SON-2` livré. La mélodie plaît à l’auteur. L’écran titre, joué par de vrais instruments, et la musique de l’intro sont validés. L’intro est sonorisée et mixée dans le [studio](studio.md#poser-la-musique-et-les-bruits---sons-). Le jeu est encore muet.  
 **À regarder :** [ecran-titre.mp4](son/ecran-titre.mp4) et [intro.mp4](son/intro.mp4), la musique sur les dessins du projet. Le son seul : [ecran-titre.mp3](son/ecran-titre.mp3), [intro.mp3](son/intro.mp3). L’écran titre d’avant, pour comparer : [ecran-titre-maquette.mp4](son/ecran-titre-maquette.mp4).  
 **À écouter :** [la page d’écoute](son/ecoute.html) avec 105 sons des banques.  
-**Liens :** [storyboard de l’intro](gdd/storyboard.md), [la voix de synthèse](voix.md), [la chanson d’Awa et de Tor](gdd/chanson.md)
+**Liens :** [storyboard de l’intro](gdd/storyboard.md), [particules et impacts](gameplay/particules-impacts.md), [la voix de synthèse](voix.md), [la chanson d’Awa et de Tor](gdd/chanson.md)
 
 Cette analyse vient des noms de fichiers, de leurs en-têtes et de mesures : ton, tempo, niveau, couture des boucles. **Claude n’entend pas les sons.** Tout choix ci-dessous est une présélection, à valider à l’oreille.
 
@@ -120,13 +120,15 @@ Les instants viennent de la séquence et du code du studio.
 | 7 | 46 s | Une seule note dans le silence. Quand Tor montre la plaine, à 51,6 s, la quinte s’ouvre avec les voix | Les insectes s’arrêtent net, vent doux | Banque |
 | 8 | 56 s | Les deux chocs de galets jouent la et mi. La flûte saute avec chaque truite. Presque rien après 64,6 s : la place est à Tor | Rivière calme, truites | Banque |
 | 9 | 67 s | Un accord pour chaque objet posé : hache, fagot, tison. Awa fredonne les deux notes | Objets dans l’herbe, cuir | Banque, **à enregistrer** |
-| 10 | 75 s | La couleur revient : tout le camp joue l’air complet. Il se termine dans le jeu, qui commence à 83 s | — | — |
+| 10 | 75 s | La couleur revient : tout le camp joue l’air complet, jusqu’à 91 s. Le titre s’allume à 83 s | — | — |
 
-Trois points à surveiller au montage :
+Ce tableau est le plan de départ. Ce qui a été posé :
 
-- au plan 4, le torrent et la musique sont forts tous les deux : l’un devra céder ;
-- au plan 8, le vrai choc des galets doit tomber exactement sur les notes, ou les remplacer ;
-- les répliques de Tor n’ont pas encore d’instant fixé. La place laissée est une estimation.
+- **112 sons** : une musique, 13 ambiances, 96 bruitages et 2 répliques. Les bruits suivent les instants du code des gestes.
+- **Galets du plan 8.** Chaque coup est fait de trois prises de pierre superposées, sur la note. L’auteur ne les entendait pas avant.
+- **Répliques de Tor.** À 16,95 s au plan 3 et à 63,75 s au plan 8. La musique et l’ambiance baissent alors de moitié.
+- **Mesuré sur le film exporté** : −17,4 LUFS et −1 dB au plus fort, rien ne sature. L’auteur trouve l’ensemble parfait.
+- **Encore provisoires** : les souffles et les cigales, calculés, et l’étoffe qui remplace le cuir et l’osier au plan 9 (`SON-3`).
 
 ## Le jeu
 
@@ -147,11 +149,11 @@ Deux règles :
 - **Premier clic.** Un navigateur reste muet avant un geste du joueur. L’intro devra donc partir d’un bouton.
 - **Format.** Opus. Le MP3 ajoute un blanc aux bords du fichier, qui s’entend dans une boucle.
 - **Poids.** Viser 5 Mo pour le néolithique, chargés après l’image. Le jeu publié télécharge aujourd’hui 20 Mo de modèles.
-- **Studio.** La séquence gagne une piste de sons par plan : un nom, un instant, un volume, un fondu. L’intro et le jeu lisent les mêmes fichiers.
+- **Studio.** Fait : quatre pistes de sons, un panneau et le mixage, [mode d’emploi](studio.md#poser-la-musique-et-les-bruits---sons-). Il emploie le son du navigateur, sans `w3dts-audio`. Le jeu pourra lire les mêmes fichiers.
 
 ## Droits
 
-**Le dépôt GitHub est public.** Y déposer les fichiers des banques reviendrait à les redistribuer. Proposition : un script copie et compresse les sons choisis depuis `J:` vers un dossier ignoré par Git. La compilation se fait déjà sur la machine de l’auteur, donc rien d’autre ne change.
+**Le dépôt GitHub est public.** Y déposer les fichiers des banques reviendrait à les redistribuer. Un script, `scripts/prepare-sounds.py`, copie et compresse donc les sons choisis depuis `J:`. Leurs fichiers, `public/sounds/banque-*`, sont ignorés par Git. La compilation se fait déjà sur la machine de l’auteur, donc rien d’autre ne change.
 
 À vérifier par l’auteur : aucun texte de licence n’accompagne les deux dossiers. Il faut relire celle de l’achat, surtout pour un jeu **web**, où chaque son servi peut être téléchargé. Steam demande aussi de déclarer les contenus faits avec une IA : l’esquisse du thème en est un.
 
@@ -160,10 +162,10 @@ Deux règles :
 | Lot | Contenu | Il est fini quand |
 | --- | ------- | ----------------- |
 | `SON-1` | L’auteur écoute le thème et la présélection | Mélodie retenue le 1er janv. 2027. Écran titre et musique de l’intro validés. Reste la présélection |
-| `SON-2` | Piste de sons dans le studio, montage des dix plans | L’intro se regarde avec le son |
+| `SON-2` | Piste de sons dans le studio, montage des dix plans | **Livré le 1er janv. 2027.** L’intro se regarde avec le son |
 | `SON-3` | Prises de souffle, de cuir et de feuillage | Les plans 2, 5 et 9 n’ont plus de son provisoire |
 | `SON-4` | Ambiance du jeu : heure, saison, météo, feu, rivière | On reconnaît l’hiver les yeux fermés |
 | `SON-5` | Gestes du travail, avec les particules d’impact | On entend la hache toucher l’arbre |
 | `SON-6` | Musique dans le jeu, signature, réglages de volume | Une saison se joue sans lassitude |
 
-L’intro passe d’abord : sa durée est fixée, et elle fait entendre tous les choix en 83 secondes.
+L’intro passe d’abord : sa durée est fixée, et elle fait entendre tous les choix en 91 secondes.

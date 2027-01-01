@@ -1,6 +1,6 @@
 # Storyboard — Tison
 
-**Statut :** intro écrite le 30 déc. 2026, avec caméra, déplacements et didascalies ; 10 croquis sur 10 retenus ; autres séquences à venir  
+**Statut :** intro écrite le 30 déc. 2026, avec caméra, déplacements et didascalies ; 10 croquis sur 10 retenus ; les dix plans sont montés dans le studio, avec le son, les voix et le titre ; autres séquences à venir  
 **Scénario :** [scenario.md](scenario.md)  
 **Images :** [storyboard/](storyboard/)  
 **Ce qui manque pour l’intro :** [assets-intro.md](assets-intro.md)
@@ -78,7 +78,7 @@ Tor, jeune homme adulte, cheveux bruns en bataille, courte barbe, tunique et bot
 
 **Ton de jeu :** retenu. Personne ne pleure, personne ne crie. Le deuil se lit dans les gestes lents et les silences. Les deux ne se parlent que deux fois.
 
-**Parole :** dans la langue inventée, sous-titrée. Les phrases ci-dessous sont la traduction. Le lexique vient plus tard.
+**Parole :** dans la langue inventée, sous-titrée. Les phrases ci-dessous sont la traduction. Leur texte d’origine est dans `cinematics/lines.json`, avec les mots de [la langue](langue.md).
 
 **Couleur :** l’intro est en noir et blanc. Seuls le tison et la lumière qu’il donne sont en couleur. Au plan 10, sa lumière se propage depuis le panier et rend ses couleurs au monde, juste avant que le joueur prenne la main.
 
@@ -95,7 +95,7 @@ Tor, jeune homme adulte, cheveux bruns en bataille, courte barbe, tunique et bot
 | `intro-07` | 10 s | Plan d’ensemble, grue montante | La Combe apparaît, trouvée par hasard |
 | `intro-08` | 11 s | Plan moyen, panoramique qui suit le regard | Tor : « Il y a de l’eau, du bois et de la pierre. On s’arrête ici. » |
 | `intro-09` | 8 s | Plongée 3/4 haute, près du sol, fixe | Ce qu’il leur reste, posé dans l’herbe |
-| `intro-10` | 8 s | Grue arrière jusqu’à la vue de gestion | La cinématique devient le jeu, sans coupe |
+| `intro-10` | 16 s | Grue arrière jusqu’à la vue de gestion | La cinématique devient le jeu, sans coupe |
 
 ### `intro-01` — Le camp de la montagne · 6 s
 
@@ -153,7 +153,7 @@ La braise orange est la seule lumière de l’image. Une flèche montre que la c
 - **Déplacements :** Awa sort de la hutte, à l’arrière-plan à droite. Elle avance jusqu’à Tor et s’arrête à un pas derrière lui.
 - **Jeu :** Tor est immobile, son souffle fait de la buée. Il parle sans se retourner, à voix basse, sans colère : c’est un constat. Awa ne répond pas. Elle serre le panier contre elle, et c’est son accord. Tor se lève.
 - **Son et parole :** vent plus faible, pas dans la neige. Tor : « Un autre hiver ici, et on meurt aussi. »
-- **Transition :** long fondu enchaîné vers la fonte des neiges. Des semaines passent.
+- **Transition :** fondu enchaîné vers la fonte des neiges. Des semaines passent.
 - **Intention :** ils partent sur un constat, pas sur un élan.
 
 Avec les personnages.
@@ -176,7 +176,7 @@ Lumière grise d’hiver. Le camp est vide. Une flèche montre qu’Awa avance v
 - **Déplacements :** ils entrent en haut à droite et descendent en diagonale vers le bas à gauche. Tor ouvre le chemin, Awa suit.
 - **Jeu :** Tor teste chaque pierre avant d’y mettre le pied. Un ruisseau coupe le sentier : on le passe de pierre en pierre. Tor traverse, se retourne et tend la main à Awa. Sur la dernière pierre, elle glisse. Elle ne lâche pas le panier : Tor la soutient par l’avant-bras et l’amène sur la rive. Ils se regardent, soulagés. Puis, sous la pluie, le tison perd sa lumière. Awa le regarde, inquiète.
 - **Son et parole :** le torrent, très fort, et la pluie.
-- **Transition :** coupe.
+- **Transition :** fondu enchaîné vers la halte du soir.
 - **Intention :** Awa et Tor se rapprochent. Le panier passe avant tout, même avant la sécurité d’Awa : c’est Tor qui veille sur elle. Et la pluie étouffe le tison : c’est la raison de la halte du plan 5.
 
 Avec les personnages.
@@ -244,7 +244,7 @@ Herbes sèches au bord du chemin, poussière soulevée par les pas. Une flèche 
 - **Déplacements :** ils sortent de la forêt et s’arrêtent net au bord de la crête.
 - **Jeu :** Tor s’arrête le premier. Ils regardent longtemps. Awa fait un pas de plus que lui, puis Tor lui montre la plaine du bras.
 - **Son et parole :** la forêt se tait, vent doux. Une note seule, puis le thème s’ouvre.
-- **Transition :** coupe vers la berge.
+- **Transition :** fondu enchaîné vers la berge.
 - **Intention :** après la montagne, la vallée doit sembler accueillante. Ils la trouvent par hasard.
 
 Avec les personnages. Joindre aussi [reference-vallee.jpg](illustrations/reference-vallee.jpg).

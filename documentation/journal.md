@@ -3115,7 +3115,7 @@ L’auteur a livré douze images : les corps d’Awa et de Tor, de face et de do
 
 ## 2026-12-31 — Expressions et regards dans les cut scenes
 
-`AVA-2` est livré. Dans le studio, un panneau « Jeu » règle l’expression et le regard d’Awa et de Tor, plan par plan. Un acteur regarde droit devant, la caméra, l’autre ou un point du décor, et sa tête accompagne ses yeux : [studio.md](studio.md#faire-jouer-les-acteurs--jeu-).
+`AVA-2` est livré. Dans le studio, un panneau « Jeu » règle l’expression et le regard d’Awa et de Tor, plan par plan. Un acteur regarde droit devant, la caméra, l’autre ou un point du décor, et sa tête accompagne ses yeux : [studio.md](studio.md#faire-jouer-les-acteurs---jeu-).
 
 - **Le passage finit sur la clé.** Au premier essai il commençait à la clé : on réglait une expression sans la voir.
 - **Les costumes gardent leur visage peint.** Seule leur tête tourne. Des têtes d’essai, en tenue d’hiver, montrent les expressions en attendant les têtes détaillées.
@@ -3548,15 +3548,22 @@ L’auteur demande si les temps de chargement peuvent baisser. Mesures sur sa ma
 - **Résultat.** Le studio s’ouvre en 11 à 13 s. Le jeu publié s’ouvre en 4 à 6 s, et en 11,6 s à 40 Mbit/s.
 - **Contrôle.** L’empreinte de chaque sol et de l’herbe est la même avant et après, au bit près.
 
-## 2027-01-01 — Des adultes plus propres, de près comme de loin
+## 2027-01-01 — Particules : recenser avant d’ouvrir le chantier
 
-L’auteur a montré des taches sur les oreilles des crânes rasés, et demandé des personnages de qualité production.
+L’auteur veut des particules pour rendre les contacts avec le décor plus organiques : on ne sent ni la hache sur l’arbre, ni les pierres que Tor taille dans l’intro.
 
-- **Oreilles et crâne.** Les cheveux ras étaient peints avant la réduction du modèle : le crâne déteignait sur l’oreille. Ils se peignent maintenant en dernier, et font le tour de l’oreille. Le crâne est rond, la ligne des cheveux est douce.
-- **Gros plan pour tous les adultes.** Seuls Awa et Tor en avaient un. Les deux crânes nus ont maintenant le leur, avec un visage qui joue, des dents et une langue. Les coiffures et la barbe aussi. La barbe suit la mâchoire et le sourire.
-- **En jeu.** La coupe en bataille et la barbe ont plus de triangles. Leurs trous noirs et leurs points blancs sont partis.
-- **Vêtements.** Par l’emmanchure de la tunique d’été, on voyait au travers. L’intérieur se voit maintenant.
-- **Reste à faire.** Les enfants, les adolescents et les anciens gardent leur tête d’un seul bloc. Les anciens sont plus réalistes que les autres, et l’adolescent a un œil laiteux. Il faut de nouveaux modèles de l’auteur.
+- **Recensement.** Les moments du jeu et les plans de l’intro sont classés par priorité dans [particules-impacts.md](gameplay/particules-impacts.md), avec une piste technique et un ordre de travail.
+- **Décision.** On documente, rien n’est codé. Le chantier s’ouvrira le moment venu.
+- **Tranché ensuite par l’auteur.** L’arbre tremble à chaque coup de hache, dès le premier lot. Un arbre épuisé tombe vraiment. Le pic garde ses étincelles.
+
+## 2027-01-01 — Préparer le son
+
+L’auteur ouvre la préparation du son, pour le jeu et les cinématiques. Il a les droits de deux banques, et aimerait un thème original.
+
+- **Analyse.** 10 101 bruitages et 505 fichiers de musique. Très bons pour les pas, les outils et les ères suivantes, bons pour la météo. Il manque le souffle, le cuir, le feuillage, le cerf et une longue rivière.
+- **Thème, en proposition.** Le tison devient deux notes, une quinte qui monte. Le même air change d’instruments à chaque ère. Une esquisse suit les plans 7 à 10 de l’intro.
+- **Droits.** Le dépôt est public : les fichiers des banques n’y entrent pas.
+- **Rien n’est branché.** Détail et lots `SON` : [son.md](son.md).
 
 ## 2027-01-01 — La photographie de l’intro
 
@@ -3569,22 +3576,6 @@ L’auteur ouvre une passe sur la qualité des plans : photographie, cadrage, je
 - **Le coût.** Le flou prenait 2 à 4 ms en 4K et faisait passer plusieurs plans sous 60 images par seconde. Il lit maintenant une petite image, préparée une fois : environ 1 ms. Mesuré sur trente instants, le plus lourd tient 63. Le jeu se sert du même flou.
 - **Reste à faire.** Le cadrage (plans 1, 3, 7 et 10), le jeu (plans 2, 3 et 8), puis les finitions (plans 6 et 9).
 
-## 2027-01-01 — Awa reste, Tor est à refaire
-
-- **Décidé par l’auteur.** Awa est parfaite. Tor manque de charisme : il faut le refaire.
-- **Pourquoi.** À côté d’Awa, il a de petits yeux et des traits presque réalistes. Il a aussi perdu la carrure et la barbe épaisse de la première illustration.
-- **Prompts prêts** pour le nouveau Tor, puis les anciens, les adolescents et les enfants : [références des personnages](gdd/references-personnages.md). Une planche de quatre Tor vient d’abord, pour choisir avant de payer la 3D.
-- **Proposé.** Le crâne actuel de Tor reste la base des autres hommes. Les anciens sont Awa et Tor âgés.
-
-## 2027-01-01 — Préparer le son
-
-L’auteur ouvre la préparation du son, pour le jeu et les cinématiques. Il a les droits de deux banques, et aimerait un thème original.
-
-- **Analyse.** 10 101 bruitages et 505 fichiers de musique. Très bons pour les pas, les outils et les ères suivantes, bons pour la météo. Il manque le souffle, le cuir, le feuillage, le cerf et une longue rivière.
-- **Thème, en proposition.** Le tison devient deux notes, une quinte qui monte. Le même air change d’instruments à chaque ère. Une esquisse suit les plans 7 à 10 de l’intro.
-- **Droits.** Le dépôt est public : les fichiers des banques n’y entrent pas.
-- **Rien n’est branché.** Détail et lots `SON` : [son.md](son.md).
-
 ## 2027-01-01 — Un thème qui traverse les ères
 
 L’auteur a écouté l’esquisse : la mélodie va bien avec le vent, le feu et la survie.
@@ -3594,12 +3585,22 @@ L’auteur a écouté l’esquisse : la mélodie va bien avec le vent, le feu et
 - **En jeu, décidé.** Même idée, avec les instruments de l’ère en cours. Les détails viendront plus tard.
 - **Fait.** Deux maquettes, montées sur les dessins du projet : `ecran-titre` (3 min 02) et `intro` (1 min 39). À juger par l’auteur : [son.md](son.md).
 
-## 2027-01-01 — De vrais instruments pour l’écran titre
+## 2027-01-01 — Des adultes plus propres, de près comme de loin
 
-- **Validé.** La musique de l’intro est parfaite : on n’y touche pas.
-- **Demandé.** L’écran titre est magnifique, mais le son reste trop numérique. L’auteur veut des instruments plus purs, plus bruts.
-- **Fait.** 838 enregistrements libres (CC0) téléchargés avec l’accord de l’auteur. L’écran titre est rejoué avec eux : même air, même ordre, même durée. Seul l’espace garde des synthétiseurs. L’ancienne version reste à côté, pour comparer : [son.md](son.md#les-fichiers).
-- **Validé par l’auteur.** Ce son d’instruments est le bon pour l’écran titre.
+L’auteur a montré des taches sur les oreilles des crânes rasés, et demandé des personnages de qualité production.
+
+- **Oreilles et crâne.** Les cheveux ras étaient peints avant la réduction du modèle : le crâne déteignait sur l’oreille. Ils se peignent maintenant en dernier, et font le tour de l’oreille. Le crâne est rond, la ligne des cheveux est douce.
+- **Gros plan pour tous les adultes.** Seuls Awa et Tor en avaient un. Les deux crânes nus ont maintenant le leur, avec un visage qui joue, des dents et une langue. Les coiffures et la barbe aussi. La barbe suit la mâchoire et le sourire.
+- **En jeu.** La coupe en bataille et la barbe ont plus de triangles. Leurs trous noirs et leurs points blancs sont partis.
+- **Vêtements.** Par l’emmanchure de la tunique d’été, on voyait au travers. L’intérieur se voit maintenant.
+- **Reste à faire.** Les enfants, les adolescents et les anciens gardent leur tête d’un seul bloc. Les anciens sont plus réalistes que les autres, et l’adolescent a un œil laiteux. Il faut de nouveaux modèles de l’auteur.
+
+## 2027-01-01 — Awa reste, Tor est à refaire
+
+- **Décidé par l’auteur.** Awa est parfaite. Tor manque de charisme : il faut le refaire.
+- **Pourquoi.** À côté d’Awa, il a de petits yeux et des traits presque réalistes. Il a aussi perdu la carrure et la barbe épaisse de la première illustration.
+- **Prompts prêts** pour le nouveau Tor, puis les anciens, les adolescents et les enfants : [références des personnages](gdd/references-personnages.md). Une planche de quatre Tor vient d’abord, pour choisir avant de payer la 3D.
+- **Proposé.** Le crâne actuel de Tor reste la base des autres hommes. Les anciens sont Awa et Tor âgés.
 
 ## 2027-01-01 — Le cadrage de l’intro
 
@@ -3610,6 +3611,20 @@ Deuxième étape de la passe de qualité : les cadres des plans 1, 3, 7 et 10. L
 - **Plan 7.** La caméra part à 40 cm du sol : la crête cache la plaine. On suit Awa et Tor contre le ciel, puis la caméra monte et la plaine se dévoile.
 - **Plan 10.** Awa et Tor sont derrière le panier, au centre. Ils entrent par le haut du cadre, et ne sont plus coupés par son bord droit.
 - **Reste à faire.** Le jeu (plans 2, 3 et 8), puis les finitions (plans 6 et 9).
+
+## 2027-01-01 — De vrais instruments pour l’écran titre
+
+- **Validé.** La musique de l’intro est parfaite : on n’y touche pas.
+- **Demandé.** L’écran titre est magnifique, mais le son reste trop numérique. L’auteur veut des instruments plus purs, plus bruts.
+- **Fait.** 838 enregistrements libres (CC0) téléchargés avec l’accord de l’auteur. L’écran titre est rejoué avec eux : même air, même ordre, même durée. Seul l’espace garde des synthétiseurs. L’ancienne version reste à côté, pour comparer : [son.md](son.md#les-fichiers).
+- **Validé par l’auteur.** Ce son d’instruments est le bon pour l’écran titre.
+
+## 2027-01-01 — Awa et Tor chantent
+
+- **Idée de l’auteur, à l’essai.** Sur l’écran titre, Awa et Tor chantent à deux voix, dans leur langue : leur histoire, leur descendance, leur héritage.
+- **Fait.** Un premier texte, une strophe par ère, calé sur la mélodie : [chanson.md](gdd/chanson.md). À relire par l’auteur.
+- **Essai chanté.** Les voix du studio sont accordées syllabe par syllabe sur la mélodie. Le résultat sert à juger les mots, pas les voix. L’écran titre validé ne change pas.
+- **Retenu par l’auteur.** « Ça fonctionne. » Voix voulues : Tor très basse, presque sauvage, style Geoff Castellucci. Awa dans le style de Louane. Ce sont des repères pour choisir des chanteurs.
 
 ## 2027-01-01 — Le jeu d’acteur de l’intro
 
@@ -3631,6 +3646,14 @@ Dernière étape de la passe de qualité : les plans 6 et 9.
 - **4K.** Le plan 8 était à la limite des 60 images par seconde. Le reflet dans l’eau se calcule en 32 pas au lieu de 56 : 0,7 ms de gagnées, sans différence visible.
 - **Passe terminée.** Photographie, cadrage, jeu et finitions sont faits.
 
+## 2027-01-01 — Une vraie voix de chant, gratuite
+
+- **Demandé.** Des voix claires et naturelles, sans rien payer.
+- **Écarté.** L’essai gratuit de Synthesizer V : il n’exporte pas le chant, et interdit l’usage commercial.
+- **Fait.** CHiAKi, une voix de chant gratuite qui accepte les jeux vendus si on la cite. Elle chante Awa, et Tor après transformation : [chanson.md](gdd/chanson.md#lessai-chanté).
+- **Jugé par l’auteur.** Awa est parfaite. Tor est trop nasillard.
+- **Refait.** Tor prend le timbre d’une voix d’homme libre, celle de wik_wav (CC BY 4.0). On ne copie pas la voix d’un artiste sans son accord. L’auteur valide ce Tor.
+
 ## 2027-01-01 — La vie dans les plans 3, 4, 7 et 8
 
 - **Plan 3.** La hutte d’Awa a un vrai sol : terre battue, gravier, peaux, un tas de peaux au fond, et un foyer qui meurt. La neige s’arrête au seuil. Le décor dit où est cette pièce (`room`) : ce qu’elle contient ne prend pas la neige, et les pas n’y marquent pas.
@@ -3639,14 +3662,6 @@ Dernière étape de la passe de qualité : les plans 6 et 9.
 - **Plan 8.** Deux canards sur l’eau, au fond, et un lièvre à gauche, qui fait un bond.
 - **Les bêtes.** Une liste par décor (`beasts`), lue dans le temps du plan : en pause ou en reculant, l’image reste la même.
 - **4K.** Toute l’intro reste au-dessus de 60 images par seconde, carte libre : 63 au plus bas, au plan 8.
-
-## 2027-01-01 — Le son dans le studio
-
-- **Panneau « Sons ».** Importer, écouter et poser les fichiers de `public/sounds/`. La musique de l’intro y est, posée dès la première image.
-- **Timeline.** Trois pistes : Musique, Ambiance, Bruitages. Un son se glisse, se raccourcit par ses bords et montre sa force. La timeline s’agrandit, pour caler un bruit.
-- **Fichier.** Chaque plan peut avoir une liste `sounds`. Un son peut déborder sur les plans suivants.
-- **Lecture.** Le son ne se coupe pas aux changements de plan : après une saccade, l’image le rattrape.
-- **À surveiller.** Le dépôt est public : vérifier la licence d’un son de banque avant de le commiter.
 
 ## 2027-01-01 — Le nouveau Tor est monté
 
@@ -3657,38 +3672,19 @@ L’auteur a livré les quatre pièces du Tor de son choix : tête, cheveux, bar
 - **L’ancien Tor** reste la base des autres hommes de la vallée, sous le nom `homme`.
 - **Décidé ici :** Tor passe de 4 000 à 5 600 triangles dans le jeu. C’est le prix de ses cheveux épais et de sa barbe, et ce que porte déjà un homme du camp avec les mêmes pièces.
 
+## 2027-01-01 — Le son dans le studio
+
+- **Panneau « Sons ».** Importer, écouter et poser les fichiers de `public/sounds/`. La musique de l’intro y est, posée dès la première image.
+- **Timeline.** Trois pistes : Musique, Ambiance, Bruitages. Un son se glisse, se raccourcit par ses bords et montre sa force. La timeline s’agrandit, pour caler un bruit.
+- **Fichier.** Chaque plan peut avoir une liste `sounds`. Un son peut déborder sur les plans suivants.
+- **Lecture.** Le son ne se coupe pas aux changements de plan : après une saccade, l’image le rattrape.
+- **À surveiller.** Le dépôt est public : vérifier la licence d’un son de banque avant de le commiter.
+
 ## 2027-01-01 — La tenue de Tor
 
 - **Le défaut.** Aux plans 3 et 4, Tor portait le manteau d’hiver et un bonnet, puis changeait d’habit au plan 5. Le studio choisissait la tenue selon la saison.
 - **Plans 3 et 4.** Tor a sa tenue de voyage, tête nue, comme sur les croquis et dans la suite.
 - **Studio.** La tenue se choisit par plan et par acteur, dans le panneau « Jeu ».
-
-## 2027-01-01 — Les bruits, les voix et le mixage de l’intro
-
-L’auteur demande les bruitages et les ambiances, puis le mixage, et se souvient de dialogues. Il y en a deux, dits par Tor, aux plans 3 et 8.
-
-- **Voix.** Les deux phrases sont posées, avec la voix de synthèse déjà choisie. Nouvelle piste « Voix » : les lèvres et le sous-titre suivent la réplique. Au plan 3, Tor parle de 17 à 19 s, avant de se lever : la fin de sa phrase tombe dans le silence de la musique. Au plan 8, il parle après la deuxième truite, et finit quand la caméra revient sur lui.
-- **Ambiances.** Une douzaine de fonds, de la tempête à la rivière. Les cigales se taisent net quand Tor s’arrête, au plan 7.
-- **Bruitages.** Ils tombent sur les gestes : les instants viennent du code des animations. Pas, glissade, souffles sur la braise, semelle, galets, truites, objets posés.
-- **Mixage.** La musique mène, sauf quand on parle : elle et l’ambiance baissent alors de moitié. Mesuré sur toute l’intro : −3,1 dB au plus fort, rien ne sature. 112 sons, joués à leur place dans Chrome.
-- **Droits.** Les sons de la banque restent hors de Git. `scripts/prepare-sounds.py` les refait depuis `J:`.
-
-**À juger à l’oreille par l’auteur :** le choix des prises et les volumes. Ils ont été réglés par la mesure, pas écoutés. Les souffles et les cigales sont calculés, donc provisoires. Le cuir et l’osier du plan 9 sont remplacés par de l’étoffe.
-
-## 2027-01-01 — Awa et Tor chantent
-
-- **Idée de l’auteur, à l’essai.** Sur l’écran titre, Awa et Tor chantent à deux voix, dans leur langue : leur histoire, leur descendance, leur héritage.
-- **Fait.** Un premier texte, une strophe par ère, calé sur la mélodie : [chanson.md](gdd/chanson.md). À relire par l’auteur.
-- **Essai chanté.** Les voix du studio sont accordées syllabe par syllabe sur la mélodie. Le résultat sert à juger les mots, pas les voix. L’écran titre validé ne change pas.
-- **Retenu par l’auteur.** « Ça fonctionne. » Voix voulues : Tor très basse, presque sauvage, style Geoff Castellucci. Awa dans le style de Louane. Ce sont des repères pour choisir des chanteurs.
-
-## 2027-01-01 — Une vraie voix de chant, gratuite
-
-- **Demandé.** Des voix claires et naturelles, sans rien payer.
-- **Écarté.** L’essai gratuit de Synthesizer V : il n’exporte pas le chant, et interdit l’usage commercial.
-- **Fait.** CHiAKi, une voix de chant gratuite qui accepte les jeux vendus si on la cite. Elle chante Awa, et Tor après transformation : [chanson.md](gdd/chanson.md#lessai-chanté).
-- **Jugé par l’auteur.** Awa est parfaite. Tor est trop nasillard.
-- **Refait.** Tor prend le timbre d’une voix d’homme libre, celle de wik_wav (CC BY 4.0). On ne copie pas la voix d’un artiste sans son accord. L’auteur valide ce Tor.
 
 ## 2027-01-01 — Les visages des anciens
 
@@ -3704,6 +3700,18 @@ Les pièces 3D sont arrivées ensuite. L’ancienne et l’ancien sont montés c
 - Au studio, une femme prend au départ la voix d’Awa, un homme celle de Tor.
 
 Restent les adolescents et les enfants.
+
+## 2027-01-01 — Les bruits, les voix et le mixage de l’intro
+
+L’auteur demande les bruitages et les ambiances, puis le mixage, et se souvient de dialogues. Il y en a deux, dits par Tor, aux plans 3 et 8.
+
+- **Voix.** Les deux phrases sont posées, avec la voix de synthèse déjà choisie. Nouvelle piste « Voix » : les lèvres et le sous-titre suivent la réplique. Au plan 3, Tor parle de 17 à 19 s, avant de se lever : la fin de sa phrase tombe dans le silence de la musique. Au plan 8, il parle après la deuxième truite, et finit quand la caméra revient sur lui.
+- **Ambiances.** Une douzaine de fonds, de la tempête à la rivière. Les cigales se taisent net quand Tor s’arrête, au plan 7.
+- **Bruitages.** Ils tombent sur les gestes : les instants viennent du code des animations. Pas, glissade, souffles sur la braise, semelle, galets, truites, objets posés.
+- **Mixage.** La musique mène, sauf quand on parle : elle et l’ambiance baissent alors de moitié. Mesuré sur toute l’intro : −3,1 dB au plus fort, rien ne sature. 112 sons, joués à leur place dans Chrome.
+- **Droits.** Les sons de la banque restent hors de Git. `scripts/prepare-sounds.py` les refait depuis `J:`.
+
+**À juger à l’oreille par l’auteur :** le choix des prises et les volumes. Ils ont été réglés par la mesure, pas écoutés. Les souffles et les cigales sont calculés, donc provisoires. Le cuir et l’osier du plan 9 sont remplacés par de l’étoffe.
 
 ## 2027-01-01 — Le titre, les transitions et la voix de Tor
 
@@ -3727,6 +3735,15 @@ L’auteur demande un studio photo et vidéo, pour sortir la séquence avec son 
 - **MP4 seulement.** La carte graphique encode le H.264. Le WebM passerait par le processeur, trois à quatre fois plus lentement, sans rien apporter. Le fichier MP4 est écrit par le studio, sans paquet de plus.
 - **Mesuré.** L’intro entière : 91 s, 5 460 images en 4K 60, 644 Mo, fabriquée en 4 min 38 s. Le fichier se relit sans erreur, le son tombe à l’échantillon près, à −17,4 LUFS et −1 dB au plus fort. Quand d’autres programmes occupent la carte graphique, c’est plus long : jusqu’à quatre fois sur un essai.
 
+## 2027-01-01 — La documentation remise à jour
+
+L’auteur demande de mettre à jour toutes les documentations. Les documents vivants ont été relus et comparés au code. Les sprints clos des étapes 1 et 2, le détail du GDD et les listes de prompts n’ont eu qu’un contrôle des liens et une recherche de mots périmés.
+
+- **Ce qui avait vieilli.** Le son, la parole, les têtes et les effets de l’intro étaient encore notés « à faire » à plusieurs endroits. Les lots 2 et 3 de l’étape 4 étaient en retard dans la roadmap et l’index.
+- **Ce qui reste pour l’intro** est maintenant réuni en tête de son [inventaire](gdd/assets-intro.md) : la buée, de vraies prises de souffle, et les éclats de pierre.
+- **Nouveau au backlog.** Ajouter et déplacer des plans dans le studio : le manque relevé par l’[analyse](studio-analyse.md) est toujours là, et il bloque les scènes de découverte.
+- **Liens.** Tous les liens internes sont contrôlés.
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`. L’intro est montée en entier dans le studio, avec ses sons et son titre, et s’exporte en film 4K. Le jeu ne la joue pas encore.

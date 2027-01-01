@@ -6,7 +6,7 @@ Jeu de gestion solo, dans le navigateur. Tu fais évoluer une tribu néolithique
 
 C’est d’abord un jeu pour le plaisir de son auteur. Le rendu 3D passe par [w3dts](https://github.com/naanouff/w3dts), WebGPU requis.
 
-Étape 4 : développement en blocking, lot 1 en cours. `pnpm dev` ouvre la maquette gameplay dans la vallée w3dts. `pnpm studio` ouvre le [studio de cut scenes](documentation/studio.md), un outil local jamais publié avec le jeu. `pnpm avatar` ouvre le [studio d’avatar](documentation/avatar.md), local lui aussi. L’état courant est dans l’[index de documentation](documentation/README.md).
+Étape 4 : développement en blocking, lot 3 en cours : la fin du néolithique. `pnpm dev` ouvre la maquette gameplay dans la vallée w3dts. `pnpm studio` ouvre le [studio de cut scenes](documentation/studio.md), un outil local jamais publié avec le jeu ; l’intro s’y joue en entier et s’exporte en film 4K. `pnpm avatar` ouvre le [studio d’avatar](documentation/avatar.md), local lui aussi. L’état courant est dans l’[index de documentation](documentation/README.md).
 
 ![Maquette w3dts : vue de gestion, jour](documentation/mocup/ingame/01-gestion-jour.jpg)
 
@@ -25,5 +25,8 @@ Captures de la scène w3dts. Catalogue : [documentation/mocup/ingame/](documenta
 - [Étape 3](documentation/etape-3.md)
 - [Étape 4](documentation/etape-4.md)
 - [GDD](documentation/gdd/gdd.md)
+- [Studio de cut scenes](documentation/studio.md)
+- [Studio d’avatar](documentation/avatar.md)
+- [Son](documentation/son.md)
 - [Maquettes](documentation/mocup/README.md)
 - [Contribuer](CONTRIBUTING.md)

@@ -43,6 +43,7 @@ Une partie s’ouvre en fin d’été. Depuis l’étape 4, elle continue après
 - Sauvegarde, liens familiaux, zone de déboisement dessinée : idées consignées, hors de cette passe.
 - Santé complète : travail excessif, nourriture avariée ou trop peu diversifiée, environnement, maladies. Consigné, hors règle figée de cette maquette.
 - Spike d’enveloppe gproc, champs, reboisement, palissades : [camp-organique.md](camp-organique.md). Hors `VAB`, sous la DA actuelle, instancing GPU conservé.
+- Particules et impacts, dans le jeu et dans l’intro : [particules-impacts.md](particules-impacts.md). Recensement consigné, chantier pas encore ouvert.
 - Zone d’habitat peinte, morphing de huttes, kit de pièces, monuments : hors tranche, consignés dans [../idees.md](../idees.md).
 
 ## Rendu

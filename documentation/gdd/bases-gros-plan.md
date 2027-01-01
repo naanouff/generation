@@ -1,6 +1,6 @@
 # Bases détaillées d’Awa et de Tor
 
-**Statut :** Awa et Tor sont en gros plan dans le studio, à juger ; leurs versions du jeu restent à tirer  
+**Statut :** Awa, Tor, les autres adultes et les deux anciens ont leur gros plan et leur version du jeu ; restent les adolescents, les enfants et les [pièces neuves](todo-coiffures-barbes.md)  
 **Date :** 31 déc. 2026  
 **Suite :** Awa est retenue, Tor est refait : [références des personnages](references-personnages.md)  
 **Liste à cocher :** [todo-awa-tor-gros-plan.md](todo-awa-tor-gros-plan.md)  

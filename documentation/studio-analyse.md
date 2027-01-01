@@ -7,6 +7,8 @@
 Le studio : [studio.md](studio.md). Son sprint : [sprint-studio.md](sprint-studio.md).
 
 > **Depuis ce rapport, le 2026-12-31.** `STU-8` corrige les faiblesses 1, 4, 5 et 6, et permet d’ajouter, déplacer et supprimer des modèles 3D. Les priorités 1 et 2 sont faites, la 7 l’est pour les objets posés, pas pour la fumée ni la braise. Le reste du texte décrit la version étudiée.
+>
+> **Au 2027-01-01.** Les tenues, la fumée, la braise, les visages, les regards, le son, les voix, les sous-titres et les passages entre plans sont faits, et les dix plans ont été repris. De ce rapport, il reste surtout : ajouter ou déplacer un plan et glisser une clé dans la timeline (priorité 6), et le trident sur les clés (priorité 8).
 
 ## Verdict
 
