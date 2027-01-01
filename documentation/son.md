@@ -59,7 +59,7 @@ Beaucoup de ces morceaux sont en la mineur, d’après la mesure. Le thème l’
 | Hiver | `Frozen Landscape`, `Very Sparse Piano LOOP` |
 | Le feu qui baisse | `Slow Danger LOOP`, `Drum Danger LOOP` |
 | Fin racontée | `Death STRINGS`, `Melancholy Ambience` |
-| Savoir, palier | Les deux premières notes du thème, plutôt qu’un son de la banque |
+| Savoir, objectif | Deux courtes mélodies [tirées du thème](#deux-signatures--savoir-et-objectif), plutôt qu’un son de la banque |
 
 ## Le thème : une braise de deux notes
 
@@ -70,6 +70,17 @@ Le tison passe d’un foyer à l’autre, puis d’une ère à l’autre. Le th�
 - **À chaque ère, le même air change d’instruments.** À la Lune, on entend toujours les deux notes de la montagne.
 
 Les deux notes seules servent de signature : un savoir ouvert, une naissance, l’ère qui finit. Quand le feu baisse, la deuxième ne vient pas.
+
+### Deux signatures : savoir et objectif
+
+**Validé par l’auteur, 1er janv. 2027.** Le début est le même dans les deux. Le savoir pose la question, l’objectif y répond.
+
+| Moment | Air | Joué par | Durée |
+| ------ | --- | -------- | ----- |
+| [Un savoir s’ouvre](son/savoir.mp3) | La, mi, puis ré, mi, **sol** tenu. L’air reste ouvert : la suite est au joueur | Deux pierres, ocarina, un coup de tambour, flûtes | 3,7 s, puis l’écho |
+| [Un objectif est accompli](son/objectif.mp3) | Le même départ, puis l’air monte jusqu’au **la**, une octave au-dessus de la première note : il est rentré | Tout le camp, avec un roulement de tambour | 7 s, puis l’écho |
+
+Le savoir est plus court et moins fort : il revient plus souvent. Les instruments sont ceux du néolithique. Aux ères suivantes, les mêmes airs pourront prendre les instruments de l’ère. Ces fichiers ne sont pas encore joués par le jeu (`SON-6`).
 
 ### La règle des instruments
 

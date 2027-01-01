@@ -9,6 +9,8 @@ ecran-titre-chante-maquette   the same song by the speaking voices of the studio
 ecran-titre-maquette   the same music, all synthesised: the sketch it grew from.
 intro         the ten shots of the intro, with what a neolithic camp could play: bone flute, voices,
               skin drum, stones, rattles, animal horn, bullroarer.
+savoir        a knowledge opens: the ember, then the start of the tune, left open. Real recordings.
+objectif      a goal is reached: the same start, and the camp brings it home. Real recordings.
 theme-tison   first sketch: shots 7 to 10, then the theme as the game would take it over.
 theme-eres    first sketch: the same eight bars in four eras.
 
@@ -702,7 +704,7 @@ class Orchestra(Score):
             for beat, force in pattern:
                 self.note(name, at + bar * BAR + beat * BEAT, length=length, level=level * force, loose=0.009, **where)
 
-    def mixed(self, tail=1.9):
+    def mixed(self, tail=1.9, fading=3.0):
         """A wooden hall: a few walls first, then a tail that loses its treble before its bass."""
         t = clock(tail)
         noise = instruments.rng.standard_normal((t.size, 2))
@@ -718,7 +720,7 @@ class Orchestra(Score):
         mix = self.dry + signal.fftconvolve(self.wet, room, axes=0)[: len(self.dry)]
         mix = signal.sosfilt(signal.butter(2, 32, "high", fs=RATE, output="sos"), mix, axis=0)
         mix = np.tanh(mix / np.percentile(abs(mix), 99.95) * 0.6)
-        fade = np.clip((len(mix) - np.arange(len(mix))) / (3 * RATE), 0, 1)[:, None]
+        fade = np.clip((len(mix) - np.arange(len(mix))) / (fading * RATE), 0, 1)[:, None]
         return 0.7 * mix / abs(mix).max() * fade
 
 
@@ -836,6 +838,52 @@ def title_band(lead):
     band.note("ocarina", end + 4.0, 69, 1.8, 0.42 * lead, room=0.5)
     band.note("ocarina", end + 6.0, 76, 3.6, 0.42 * lead, room=0.5)
     return band
+
+
+def signature(seconds):
+    """A short piece for the game, by a neolithic camp. Always the same takes, whatever was played before."""
+    instruments.rng = np.random.default_rng(7)
+    instruments.last.clear()
+    return Orchestra(seconds)
+
+
+def knowledge():
+    """A knowledge opens. Two stones strike the ember, la and mi, and the tune starts up and stays open: what comes next is the player's."""
+    band = signature(5.2)
+    for at, length, pitch, level in ((0.15, 0.42, 69, 0.75), (0.6, 0.85, 76, 0.95), (1.5, 0.2, 74, 0.75), (1.725, 0.2, 76, 0.85), (1.95, 1.7, 79, 1.0)):
+        band.note("ocarina", at, pitch, length, level, pan=-0.1, room=0.35, loose=0.005)
+    for at, level in ((0.15, 0.6), (0.6, 0.8)):
+        band.note("stones", at, level=level, pan=-0.4, loose=0.004)
+    band.note("frame drum, soft", 0.6, level=0.5)
+    band.note("frame drum", 1.95, level=0.8)
+    for pitch, pan in ((60, 0.35), (64, 0.2), (67, 0.45)):
+        band.note("recorder", 1.95, pitch, 1.8, 0.3, pan=pan, room=0.35)
+    # It comes back often: softer than a goal.
+    return 0.4 * band.mixed(fading=1.0)
+
+
+def goal():
+    """A goal is reached. The same start, then the tune climbs to the octave of its first note: it is home, and the whole camp is there."""
+    band = signature(8.6)
+    bar, beat, start = 1.5, 0.5, 0.15
+    tune = ((0, 2, 69), (2, 1, 76), (3, 1.5, 79), (4.5, 0.5, 76), (5, 1, 74), (6, 1, 74), (7, 1, 76), (8, 1, 79), (9, 4.6, 81))
+    for at, beats, pitch in tune:
+        level = 0.75 + 0.3 * at / 9
+        band.note("ocarina", start + at * beat, pitch, beats * beat * 0.96, level, pan=-0.1, room=0.35, loose=0.006)
+        band.note("recorder", start + at * beat, pitch - 12, beats * beat * 0.96, (0.45 if at < 9 else 0.25) * level, pan=0.1, room=0.35)
+    for index, chord in enumerate(((60, 64), (60, 64), (62, 67))):
+        for side, pitch in enumerate(chord):
+            band.note("recorder", start + index * bar, pitch, bar * 0.95, 0.2 + 0.05 * index, pan=0.3 + 0.15 * side, room=0.35)
+    for pitch, pan in ((60, 0.4), (64, 0.25)):
+        band.note("recorder", start + 3 * bar, pitch, 2.3, 0.34, pan=pan, room=0.4)
+    # One blow, then two, then a roll that grows, and everybody lands together.
+    for at, level in ((0, 0.8), (3, 0.9), (5, 0.5), (6, 1.0), (7, 0.7), (9, 1.5)):
+        band.note("frame drum", start + at * beat, level=level, loose=0.006)
+    for step in range(8):
+        band.note("frame drum, soft", start + (7 + step / 4) * beat, level=0.35 + 0.08 * step, pan=0.15, loose=0.006)
+    for at, level in ((0, 0.6), (2, 0.8), (4, 0.5), (5, 0.6), (6, 0.6), (7, 0.7), (8, 0.8), (9, 1.0), (10, 0.5), (10.5, 0.4), (11, 0.6)):
+        band.note("stones", start + at * beat, level=level, pan=-0.45, loose=0.006)
+    return band.mixed(fading=1.5)
 
 
 SONG = DOCS / "gdd" / "chanson.md"
@@ -1015,7 +1063,7 @@ FILMS = {
     "ecran-titre-maquette": TITLE_FILM,
     "intro": [(f"gdd/storyboard/intro-{index + 1:02}.jpg", seconds) for index, seconds in enumerate(SHOT_SECONDS)],
 }
-PIECES = {"ecran-titre": real_title, "ecran-titre-chante": sung_title, "ecran-titre-chante-maquette": lambda: sung_title(sing), "ecran-titre-maquette": title, "intro": intro, "theme-tison": theme, "theme-eres": eras}
+PIECES = {"ecran-titre": real_title, "ecran-titre-chante": sung_title, "ecran-titre-chante-maquette": lambda: sung_title(sing), "ecran-titre-maquette": title, "intro": intro, "savoir": knowledge, "objectif": goal, "theme-tison": theme, "theme-eres": eras}
 
 
 if __name__ == "__main__":

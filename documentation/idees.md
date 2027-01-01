@@ -244,6 +244,7 @@ Les idées neuves arrivent ici, dans les mots de l’auteur, sans priorité ni �
 | P1 | UI qui vieillit avec la civilisation | plus tard |
 | P2 | Intention sonore : vent, feu, travail, puis machines | écran titre et musique de l’intro validés, intro sonorisée ; le jeu reste à faire, `SON-4` à `SON-6` — [son.md](son.md) |
 | P2 | Awa et Tor chantent l’écran titre à deux voix, dans leur langue | chanson et voix validées — [gdd/chanson.md](gdd/chanson.md) |
+| P2 | Petites mélodies tirées du thème : savoir débloqué, objectif accompli | validées, à brancher dans le jeu avec `SON-6` — [son.md](son.md#deux-signatures--savoir-et-objectif) |
 | P2 | Son et voix des cut scenes | livré pour l’intro ; restent de vraies prises de souffle, de cuir et de cigales, `SON-3` — [son.md](son.md) |
 
 ## Étape 6 — équilibrage
