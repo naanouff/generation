@@ -207,6 +207,8 @@ export function rebakeValleyNav(
 ): void {
   const key = navObstacleKey(colony);
   runtime.riverFrozen = isRiverFrozen(colony);
+  // Personne à guider, comme dans le studio : le calcul des chemins figerait l’image pour rien.
+  if (colony.people.length === 0) return;
   applyPendingNavBake(world, runtime, key, colony);
   if (key === runtime.obstacleKey && runtime.mesh) {
     if (runtime.bakePending) {

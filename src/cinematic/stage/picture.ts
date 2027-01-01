@@ -19,6 +19,7 @@ const FXAA = '07_FXAA';
 const MIRROR = '04f_CinematicMirror';
 /** Le reflet : sa force, et jusqu’où un rayon va chercher, en mètres. `bend` : combien les rides le brisent, de près puis au loin. */
 const REFLECTION = { strength: 1, reach: 90, bend: [0.3, 0.05] } as const;
+const MIST = '08_CinematicMist';
 const GRADE = '08_CinematicGrade';
 /** Rayon du plus grand flou, en part de la hauteur de l’image. */
 const WIDEST_BLUR = 0.022;
@@ -33,6 +34,7 @@ export function addPicturePasses(graph: RenderGraph): void {
   const image = (name: string, format: GPUTextureFormat, size: number) =>
     graph.registerResource({ type: 'texture', name, format, sizeType: 'relative', width: size, height: size, usage });
   image('glowColor', 'rgba16float', 0.25);
+  image('mistColor', 'rgba16float', 0.5);
   image('smoothLdr', 'rgba8unorm', 1);
   const fxaa = graph.getPass<FullscreenPassConfig>(FXAA)!;
   fxaa.outputs = ['smoothLdr'];
@@ -47,14 +49,26 @@ export function addPicturePasses(graph: RenderGraph): void {
     outputFormat: 'rgba16float',
     shaderPath: '/shaders/post-processing/cinematic_glow.frag.wgsl',
   });
+  const air = { type: 'struct' as const, value: airParams({ floor: 0 }, NEUTRAL_LOOK, 0) };
+  // La brume est douce : la moitié de la résolution lui suffit.
+  add({
+    name: MIST,
+    type: 'fullscreen',
+    useFrameUniforms: true,
+    inputs: ['sceneDepth'],
+    outputs: ['mistColor'],
+    outputFormat: 'rgba16float',
+    shaderPath: '/shaders/post-processing/cinematic_mist.frag.wgsl',
+    uniforms: { air },
+  });
   add({
     name: GRADE,
     type: 'fullscreen',
     useFrameUniforms: true,
-    inputs: ['smoothLdr', 'sceneDepth', 'glowColor'],
+    inputs: ['smoothLdr', 'sceneDepth', 'glowColor', 'mistColor'],
     outputs: ['FINAL_OUTPUT'],
     shaderPath: '/shaders/post-processing/cinematic_grade.frag.wgsl',
-    uniforms: { grade: { type: 'struct', value: gradeParams(NEUTRAL_LOOK, 'free', 0, [0, 1, 0]) }, embers: { type: 'struct', value: emberParams([], NEUTRAL_LOOK, 0, 1) }, air: { type: 'struct', value: airParams({ floor: 0 }, NEUTRAL_LOOK, 0) } },
+    uniforms: { grade: { type: 'struct', value: gradeParams(NEUTRAL_LOOK, 'free', 0, [0, 1, 0]) }, embers: { type: 'struct', value: emberParams([], NEUTRAL_LOOK, 0, 1) }, air },
   });
 }
 
@@ -108,7 +122,8 @@ export function applyEmbers(engine: Engine, spots: readonly EmberSpot[], { look,
 
 /** L’air du décor. Un feu qui faiblit chauffe moins. */
 export function applyAir(engine: Engine, places: AirPlaces, { look, fire }: Picture): void {
-  engine.setPassUniform(GRADE, 'air', airParams(places, look, fire));
+  const air = airParams(places, look, fire);
+  for (const pass of [MIST, GRADE]) engine.setPassUniform(pass, 'air', air);
   engine.togglePass(MIRROR, places.mirror !== undefined);
   if (places.mirror !== undefined) engine.setPassUniform(MIRROR, 'mirror', mirrorParams(places.mirror));
 }

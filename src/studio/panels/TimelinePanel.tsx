@@ -1,7 +1,8 @@
 import { Pause, Play, Redo2, Repeat, Save, SkipBack, SkipForward, Undo2 } from 'lucide-react';
-import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
-import { sequenceDuration, shotStart } from '../../cinematic/evaluate';
-import { ACTOR_IDS } from '../../cinematic/sequence';
+import { useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { locateShot, sequenceDuration, shotStart } from '../../cinematic/evaluate';
+import { ACTOR_IDS, type Sequence } from '../../cinematic/sequence';
+import type { PlayClock } from '../playClock';
 import { keysOf, useStudio, type Track } from '../useStudioState';
 
 const TRACKS: readonly { track: Track; label: string }[] = [
@@ -16,9 +17,35 @@ const TRACKS: readonly { track: Track; label: string }[] = [
   { track: 'fire', label: 'Tison' },
 ];
 
+/** Un élément que l’horloge met à jour elle-même : par React, chaque image retarderait les panneaux qui changent de plan. */
+function useClock<T extends HTMLElement>(clock: PlayClock, write: (element: T, time: number) => void) {
+  const element = useRef<T>(null);
+  useLayoutEffect(() => {
+    const update = (): void => write(element.current!, clock.now());
+    update();
+    return clock.follow(update);
+  });
+  return element;
+}
+
+function PlayTime({ clock, sequence }: { clock: PlayClock; sequence: Sequence }) {
+  const element = useClock<HTMLSpanElement>(clock, (span, time) => {
+    const { shotIndex, local } = locateShot(sequence, time);
+    span.textContent = `${time.toFixed(2)} s / ${sequenceDuration(sequence).toFixed(0)} s · ${sequence.shots[shotIndex]!.id} · ${local.toFixed(2)} s`;
+  });
+  return <span ref={element} className="studio-time" />;
+}
+
+function Playhead({ clock, duration }: { clock: PlayClock; duration: number }) {
+  const element = useClock<HTMLDivElement>(clock, (head, time) => {
+    head.style.left = `${(time / duration) * 100}%`;
+  });
+  return <div ref={element} className="studio-playhead" />;
+}
+
 export function TimelinePanel() {
   const studio = useStudio();
-  const { sequence, frame, time, playing, loopShot, selection, dirty } = studio;
+  const { sequence, frame, clock, playing, loopShot, selection, dirty } = studio;
   const lane = useRef<HTMLDivElement>(null);
   if (!sequence || !frame) return <div className="studio-panel">Chargement de la séquence…</div>;
 
@@ -53,9 +80,7 @@ export function TimelinePanel() {
         <button type="button" className={loopShot ? 'is-on' : ''} onClick={() => studio.setLoopShot(!loopShot)} title="Boucler sur le plan courant">
           <Repeat size={14} />
         </button>
-        <span className="studio-time">
-          {time.toFixed(2)} s / {duration.toFixed(0)} s · {frame.shot.id} · {frame.local.toFixed(2)} s
-        </span>
+        <PlayTime clock={clock} sequence={sequence} />
         <span className="studio-spacer" />
         <button type="button" disabled={!studio.canUndo} onClick={studio.undo} title="Annuler (Ctrl+Z)">
           <Undo2 size={14} />
@@ -112,7 +137,7 @@ export function TimelinePanel() {
               })}
             </div>
           ))}
-          <div className="studio-playhead" style={{ left: share(time) }} />
+          <Playhead clock={clock} duration={duration} />
         </div>
       </div>
     </div>

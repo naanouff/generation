@@ -1,6 +1,8 @@
 import { EditorDock, loadThemeFromStorage, resolveThemeForDom, subscribeResolvedTheme, type ResolvedThemeId } from '@naanouff/w3dts-editor-ui';
 import type { DockviewApi } from 'dockview';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { evaluateSequence } from '../cinematic/evaluate';
 import { advancePlayhead } from '../cinematic/playback';
 import type { CinematicProject } from '../cinematic/stage/CinematicProject';
 import { bootStage } from './bootStage';
@@ -18,6 +20,8 @@ import { FRAME_ASPECT, StudioContext, useStudioState, type StudioState } from '.
 import { useStudioKeys } from './useStudioKeys';
 
 const SEQUENCE_ID = new URLSearchParams(location.search).get('sequence') ?? 'intro';
+/** Avant de répondre à l’auteur, les panneaux se mettent à l’heure de la lecture : une clé se pose là où elle en est. */
+const GESTURES = ['pointerdown', 'click', 'input', 'change', 'keydown', 'drop'] as const;
 const PANELS = ['viewport', 'timeline', 'inspector', 'board', 'decor', 'library', 'photo', 'weather', 'acting'] as const;
 
 const components = {
@@ -80,17 +84,23 @@ export function StudioApp() {
   useEffect(() => {
     let last = performance.now();
     let handle = 0;
+    let told: number | null = null;
     const tick = (now: number): void => {
       const elapsed = Math.min(0.1, (now - last) / 1000);
       last = now;
       const current = latest.current;
-      if (current.sequence && current.playing) {
-        const next = advancePlayhead(current.sequence, current.time, elapsed, current.loopShot);
-        current.setTime(next.time);
+      let { frame } = current;
+      if (current.sequence && current.shown && current.playing) {
+        const next = advancePlayhead(current.sequence, current.clock.now(), elapsed, current.loopShot);
+        current.clock.move(next.time);
+        frame = evaluateSequence(current.shown, next.time);
         if (!next.playing) current.setPlaying(false);
+        // Au changement de plan, les panneaux se redessinent par petits bouts, sans retenir l’image.
+        else if (frame.shotIndex !== told) startTransition(current.catchUp);
+        told = frame.shotIndex;
       }
-      if (current.frame && current.project?.isReady()) {
-        current.project.showFrame(current.frame, {
+      if (frame && current.project?.isReady()) {
+        current.project.showFrame(frame, {
           mode: current.mode,
           aspect: FRAME_ASPECT,
           sets: current.shownSets ?? {},
@@ -106,6 +116,16 @@ export function StudioApp() {
     };
     handle = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(handle);
+  }, []);
+
+  useEffect(() => {
+    const catchUp = (): void => {
+      if (latest.current.playing) flushSync(latest.current.catchUp);
+    };
+    for (const gesture of GESTURES) window.addEventListener(gesture, catchUp, { capture: true });
+    return () => {
+      for (const gesture of GESTURES) window.removeEventListener(gesture, catchUp, { capture: true });
+    };
   }, []);
 
   useStudioKeys(studio);

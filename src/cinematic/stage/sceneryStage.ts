@@ -22,9 +22,12 @@ import { loadUploadedProp, propPlacement } from '../../mocup/blockout/propModels
 import { applyPose, attachEntityToScene, spawnMesh } from '../../mocup/blockout/spawn';
 import { VALLEY_WORLD_SIZE } from '../../mocup/blockout/valleyGraph';
 import type { PropBox } from '../pickBox';
+import type { CameraPose } from '../evaluate';
 import type { Vec3 } from '../sequence';
 import { CINEMATIC_SETS, type CinematicSet } from '../sets';
 import { closeShare, linear, MODELS, SWAYING, type Crowded, type Placed, type Tuft } from '../sets/kit';
+import { inSight, looksSmall, type Standing } from './crowdSight';
+import { farMesh } from './farMesh';
 import { createEarMesh } from './earMesh';
 import { islandGroundMesh, roadMesh, streamMesh, VERTEX_STRIDE } from './islandMesh';
 import { createPebbleMesh } from './pebbleMesh';
@@ -36,6 +39,9 @@ import { FishStage } from './fishStage';
 import { FootprintStage } from './footprintStage';
 import type { Print } from '../footprints';
 import type { StageContext } from './propStage';
+
+/** La part de ses triangles que garde un arbre vu de loin. */
+const FAR_SHARE = 0.5;
 
 type Ground = (setName: string, x: number, z: number) => number;
 /** `heart` : le lit de braises, à plat, vu de dessus. `halo` : sa lueur, vue de côté. */
@@ -109,6 +115,12 @@ export class SceneryStage {
   /** Les petites plantes de chaque décor, et leur nombre vu de tout près. */
   private readonly close: { set: CinematicSet; crowd: InstancedMeshComponent; count: number }[] = [];
 
+  /** Les forêts de chaque décor : seuls les arbres que la caméra voit sont dessinés, les petits avec un modèle allégé. */
+  private readonly forests: { set: CinematicSet; near: InstancedMeshComponent; far: InstancedMeshComponent; packed: Float32Array; standing: Standing[] }[] = [];
+  private readonly farMeshes = new Map<Mesh, Mesh>();
+  private sightKey = '';
+  private matter: Material | null = null;
+
   public constructor(
     private readonly context: StageContext,
     private readonly ground: Ground
@@ -140,6 +152,38 @@ export class SceneryStage {
       const away = vec3.distance(eye, [spot.x, this.heightAt(set, spot.x, spot.z), spot.z]);
       crowd.instanceCount = Math.round(count * closeShare(away));
     }
+  }
+
+  /** Ne dessine des forêts que ce que voit cette caméra. Sans caméra, tout : la vue libre regarde partout. */
+  public watch(setName: string, camera: CameraPose | null, aspect: number): void {
+    const key = camera ? `${setName}|${camera.eye.join()}|${camera.target.join()}|${camera.fov}` : setName;
+    if (key === this.sightKey) return;
+    this.sightKey = key;
+    for (const { set, near, far, packed, standing } of this.forests) {
+      if (set.name !== setName) continue;
+      const seen = camera ? inSight(standing, camera, aspect) : standing.map((_, index) => index);
+      const small = (index: number): boolean => camera !== null && looksSmall(standing[index]!, camera);
+      this.fill(near, packed, seen.filter((index) => !small(index)));
+      this.fill(far, packed, seen.filter(small));
+    }
+  }
+
+  private fill(crowd: InstancedMeshComponent, packed: Float32Array, shown: readonly number[]): void {
+    const poses = new Float32Array(shown.length * MEADOW_SCATTER_STRIDE);
+    shown.forEach((index, rank) => poses.set(packed.subarray(index * MEADOW_SCATTER_STRIDE, (index + 1) * MEADOW_SCATTER_STRIDE), rank * MEADOW_SCATTER_STRIDE));
+    if (shown.length > 0) this.context.device.queue.writeBuffer(crowd.instanceBuffer, 0, poses);
+    crowd.instanceCount = shown.length;
+  }
+
+  /** Allégé une fois par modèle, quel que soit le nombre de décors qui le plantent. */
+  private farMeshOf(mesh: Mesh, name: string): Mesh {
+    let far = this.farMeshes.get(mesh);
+    if (!far) {
+      far = farMesh(mesh, FAR_SHARE, name);
+      this.context.resourceManager.uploadMesh(far);
+      this.farMeshes.set(mesh, far);
+    }
+    return far;
   }
 
   /** Les poissons du décor, à cet instant du plan. */
@@ -194,20 +238,20 @@ export class SceneryStage {
     const solid = (label: string, mesh: Mesh, material: Material): void => {
       spawnMesh(root, world, resourceManager, `set-${name}-${label}`, mesh, material, { x: 0, y: 0, z: 0 });
     };
-    if (island) solid('ground', islandGroundMesh(name, island), island.matter ? this.lookedMaterial('SetMatter', groundGraph(graph)) : matteMaterial(resourceManager, 'SetGround', [1, 1, 1]));
+    if (island) solid('ground', islandGroundMesh(name, island), island.matter ? this.groundMaterial(graph) : matteMaterial(resourceManager, 'SetGround', [1, 1, 1]));
     if (surround) {
       const hole = VALLEY_WORLD_SIZE / 2 - 1;
       const inValley = (x: number, z: number): boolean => Math.max(Math.abs(x), Math.abs(z)) < hole;
       const mesh = islandGroundMesh(name, { ...surround, resolution: SURROUND_RESOLUTION }, inValley);
       solid('surround', mesh, matteMaterial(resourceManager, 'SetGround', [1, 1, 1]));
     }
-    scenery?.roads?.forEach((road, index) => solid(`road-${index}`, roadMesh(`${name}-${index}`, road), this.lookedMaterial('SetMatter', groundGraph(graph))));
-    scenery?.streams?.forEach((stream, index) => solid(`stream-${index}`, streamMesh(`${name}-${index}`, stream), this.lookedMaterial('SetStream', torrentGraph(graph), 0.35)));
+    scenery?.roads?.forEach((road, index) => solid(`road-${index}`, roadMesh(`${name}-${index}`, road), this.groundMaterial(graph)));
+    scenery?.streams?.forEach((stream, index) => solid(`stream-${index}`, streamMesh(`${name}-${index}`, stream), this.lookedMaterial('SetStream', torrentGraph(graph), { roughness: 0.35 })));
     if (scenery?.clearWater) {
       const { level, depth, ...water } = scenery.clearWater;
       // `linear` attend une teinte d’écran : la profondeur est une donnée.
       const surface = islandGroundMesh(`${name}-water`, { ...water, height: () => level, paint: (x, z) => [depth(x, z) ** (1 / 2.2), 0, 0] }, (x, z) => depth(x, z) <= 0);
-      solid('water', surface, this.lookedMaterial('SetRiver', riverGraph(graph), 0.12, true));
+      solid('water', surface, this.lookedMaterial('SetRiver', riverGraph(graph), { roughness: 0.12, tag: 'transparent' }));
     }
     if (scenery?.tufts) {
       const tuft = createGrassTuftMesh();
@@ -264,18 +308,26 @@ export class SceneryStage {
     const { resourceManager, device } = this.context;
     const file = MODELS[model];
     const { parsed, mesh, material } = await loadUploadedProp(resourceManager, device, { id: `studio-outdoor-${file}`, url: `/models/${file}.glb` }, SWAYING[file]);
-    this.crowd(set, model, mesh, material, trees.map((tree) => {
+    const poses = trees.map((tree) => {
       const { x, z } = tree;
       const groundY = this.heightAt(set, x, z) + (tree.lift ?? 0);
       const light = 1 + PALEST * (tree.pale ?? 0);
       return { ...propPlacement({ groundY, minY: parsed.min[1], maxY: parsed.max[1], targetHeight: tree.height, x, z, yaw: tree.yaw }), color: [light, light, light] as const };
-    }), trees.some((tree) => tree.shadow));
+    });
+    const shadow = trees.some((tree) => tree.shadow);
+    const crowd = this.crowd(set, model, mesh, material, poses, shadow);
+    // Un arbre hors du cadre peut y jeter son ombre : ceux-là restent tous.
+    if (!crowd || shadow) return;
+    const far = this.crowd(set, `${model}-far`, this.farMeshOf(mesh, `${file}-far`), material, poses)!;
+    far.instanceCount = 0;
+    const reach = Math.hypot(...[0, 1, 2].map((axis) => Math.max(Math.abs(parsed.min[axis]!), Math.abs(parsed.max[axis]!))));
+    this.forests.push({ set, near: crowd, far, packed: packMeadowScatterInstances(poses), standing: poses.map(({ x, y, z, scale }) => ({ x, y, z, reach: reach * scale })) });
   }
 
   /** Beaucoup de copies d’un même modèle, dessinées d’un coup, sans ombre portée si rien ne la demande. */
-  private crowd(set: CinematicSet, label: string, mesh: Mesh, material: Material, poses: readonly PackedInstancePose[], shadow = false): void {
+  private crowd(set: CinematicSet, label: string, mesh: Mesh, material: Material, poses: readonly PackedInstancePose[], shadow = false): InstancedMeshComponent | null {
     const { roots, world, device } = this.context;
-    if (poses.length === 0) return;
+    if (poses.length === 0) return null;
     const packed = packMeadowScatterInstances(poses);
     const buffer = device.createBuffer({
       label: `set-${set.name}-${label}`,
@@ -289,6 +341,7 @@ export class SceneryStage {
     crowd.castShadow = shadow;
     world.addComponent(node.entityId, crowd);
     if (set.scenery?.closeUp && CLOSE_UP.has(label)) this.close.push({ set, crowd, count: poses.length });
+    return crowd;
   }
 
   private puffs(set: CinematicSet, look: 'camp_smoke_look' | 'camp_spark_look' | 'spray_look', graph: ParticleGraph, maxParticles: number, at: { x: number; y: number; z: number }): void {
@@ -320,9 +373,14 @@ export class SceneryStage {
     return material;
   }
 
-  private lookedMaterial(name: string, graph: ShaderGraph, roughness = 0.92, clear = false): Material {
+  /** Le sol a sa propre passe, après tout le reste : ce que cachent les arbres et l’herbe n’est pas calculé. */
+  private groundMaterial(graph: ShaderGraph): Material {
+    return (this.matter ??= this.lookedMaterial('SetMatter', groundGraph(graph), { tag: 'ground' }));
+  }
+
+  private lookedMaterial(name: string, graph: ShaderGraph, { roughness = 0.92, tag }: { roughness?: number; tag?: 'ground' | 'transparent' } = {}): Material {
     const options = createMatteMaterialOptions(name, [1, 1, 1], graph);
-    const material = new Material({ ...options, roughness, ...(clear && { alphaMode: 'BLEND' as const }), properties: { ...options.properties, roughness, ...(clear && { tag: 'transparent' }) } });
+    const material = new Material({ ...options, roughness, ...(tag === 'transparent' && { alphaMode: 'BLEND' as const }), properties: { ...options.properties, roughness, ...(tag && { tag }) } });
     this.context.resourceManager.uploadMaterial(material);
     return material;
   }

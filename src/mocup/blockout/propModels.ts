@@ -1,4 +1,5 @@
 import { Mesh, type ResourceManager } from '@naanouff/w3dts-core';
+import { isClosed } from './closedMesh';
 import { parsePropGlb, type HutGlbMesh } from './hutGlb';
 import { foliageMaterial, lilyMaterial, outdoorMaterial, propMaterial, type FoliageKind } from './materials';
 import { fetchModelBuffer } from './modelPrefetch';
@@ -73,22 +74,23 @@ async function uploadProp(
   const parsed = await loadPropModel(model.url);
   const mesh = new Mesh(parsed.vertices, parsed.indices, model.id);
   const texture = await uploadGlbTexture(device, parsed.textureImage);
+  const doubleSided = parsed.doubleSided && !isClosed(parsed.vertices, parsed.indices);
   const material =
     surface === 'lily'
-      ? lilyMaterial(resourceManager, `${model.id}-water`, texture, parsed.doubleSided)
+      ? lilyMaterial(resourceManager, `${model.id}-water`, texture, doubleSided)
       : foliage
         ? foliageMaterial(
             resourceManager,
             `${model.id}-wind`,
             texture,
-            parsed.doubleSided,
+            doubleSided,
             foliage,
             parsed.min[1],
             Math.max(parsed.max[1] - parsed.min[1], 1e-5)
           )
         : surface === 'sheltered'
-          ? propMaterial(resourceManager, model.id, texture, parsed.doubleSided)
-          : outdoorMaterial(resourceManager, model.id, texture, parsed.doubleSided);
+          ? propMaterial(resourceManager, model.id, texture, doubleSided)
+          : outdoorMaterial(resourceManager, model.id, texture, doubleSided);
   return { parsed, mesh, material };
 }
 

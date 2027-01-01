@@ -3500,6 +3500,19 @@ L’herbe rase du plan 9 dessinait un disque dans la prairie quand la caméra du
 - **Bord.** L’herbe rase et ses pâquerettes se raréfient peu à peu entre les hautes herbes, sur deux mètres de plus.
 - **Distance.** Les petites plantes s’en vont quand la caméra s’éloigne (`closeUp` du décor). Tout est là jusqu’à 1,2 m, il n’en reste rien à 6 m. Celles du bord partent d’abord, un peu au hasard.
 
+## 2026-12-31 — L’intro à 60 images par seconde en 4K
+
+L’auteur trouve l’intro conforme et demande une passe d’optimisation : 60 images par seconde au minimum sur sa machine (RTX 3070 Ti), en 4K. L’image ne doit pas changer.
+
+- **Mesure.** Avant, en 2560×1440 et à l’arrêt sur une image, les plans 4 et 7 tombaient à 41 et 47. En lecture, le plan 4 tombait à 29. Après, en 3840×2160, le moment le plus lourd tient 69, et la lecture ne descend pas sous 70 de moyenne par plan.
+- **Sol.** La neige, la terre et les pierres se calculaient trois fois par point, pour la pente. Tout se calcule maintenant d’un coup, et seulement pour ce qui se voit. Le sol se dessine après le reste : ce qui est caché ne coûte plus rien.
+- **Faces cachées.** Les arbres, les buissons et les gros rochers sont des volumes fermés, mais leur fichier demandait de dessiner aussi l’intérieur. Le chargeur le voit et ne le fait plus. Le jeu y gagne aussi. Les modèles ouverts, comme les huttes, gardent leurs deux faces.
+- **Forêts.** Seuls les arbres du cadre sont dessinés, les plus proches d’abord. Les petits ont moitié moins de triangles. Les points de couture restent en place : sans eux, un trait noir apparaissait sur les feuillages.
+- **Brume.** Celle de la hutte se calcule à la moitié de la résolution, comme le brouillard du jeu. Elle a aussi moins de grain.
+- **Lecture.** Le studio redessinait tous ses panneaux à chaque image. Seuls le chrono et le curseur suivent maintenant la lecture. Les panneaux se mettent à l’heure au changement de plan, à l’arrêt et avant chaque geste.
+- **Gel.** L’image se figeait près de 0,3 s à l’entrée du plan 4 : la vallée recalculait les chemins de ses habitants, alors que le studio n’en a pas.
+- **Limite.** À 70 images par seconde sur un écran à 100 Hz, une image reste affichée tantôt 10 ms, tantôt 20 ms. Il reste de rares à-coups isolés, de 40 à 55 ms.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

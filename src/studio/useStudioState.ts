@@ -24,6 +24,7 @@ import { ACTOR_IDS, type ActorId, type Ambiance, type FaceKey, type Sequence, ty
 import { setProps } from '../cinematic/sets';
 import type { CameraMode, CinematicProject } from '../cinematic/stage/CinematicProject';
 import type { Guide } from './guides';
+import { PlayClock } from './playClock';
 import { importModel as sendModel, loadCatalog, saveSequence } from './sequenceClient';
 
 export type FaceTrack = `${ActorId}-face`;
@@ -55,8 +56,25 @@ const DEFAULT_FOCUS = 10;
 
 export function useStudioState(project: CinematicProject | null) {
   const [history, setHistory] = useState<History<Sequence> | null>(null);
-  const [time, setTime] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [clock] = useState(() => new PlayClock());
+  /** L’heure que montrent les panneaux. Pendant la lecture, elle retarde sur l’horloge. */
+  const [time, setShownTime] = useState(0);
+  const [playing, setRunning] = useState(false);
+  const setTime = useCallback(
+    (next: number) => {
+      clock.move(next);
+      setShownTime(next);
+    },
+    [clock]
+  );
+  const catchUp = useCallback(() => setShownTime(clock.now()), [clock]);
+  const setPlaying = useCallback(
+    (next: boolean) => {
+      setRunning(next);
+      catchUp();
+    },
+    [catchUp]
+  );
   const [loopShot, setLoopShot] = useState(false);
   const [mode, setMode] = useState<CameraMode>('shot');
   const [placing, setPlacing] = useState<Placing>(null);
@@ -352,6 +370,8 @@ export function useStudioState(project: CinematicProject | null) {
     canUndo: (history?.past.length ?? 0) > 0,
     canRedo: (history?.future.length ?? 0) > 0,
     time,
+    clock,
+    catchUp,
     playing,
     loopShot,
     mode,
@@ -361,6 +381,7 @@ export function useStudioState(project: CinematicProject | null) {
     catalog,
     setCatalog,
     prop,
+    shown,
     shownSets: shown?.sets ?? null,
     status,
     open,

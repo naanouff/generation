@@ -41,9 +41,12 @@ struct EmberParams {
 @group(1) @binding(1) var imageTex: texture_2d<f32>;
 @group(1) @binding(2) var depthTex: texture_depth_2d;
 @group(1) @binding(3) var glowTex: texture_2d<f32>;
-@group(1) @binding(4) var<uniform> grade: GradeParams;
-@group(1) @binding(5) var<uniform> embers: EmberParams;
-@group(1) @binding(6) var<uniform> air: AirParams;
+@group(1) @binding(4) var mistTex: texture_2d<f32>;
+@group(1) @binding(5) var<uniform> grade: GradeParams;
+@group(1) @binding(6) var<uniform> embers: EmberParams;
+@group(1) @binding(7) var<uniform> air: AirParams;
+
+#include "../shared/valley_half_res.wgsl"
 
 const LUMA = vec3<f32>(0.2126, 0.7152, 0.0722);
 
@@ -68,12 +71,27 @@ struct EmberLight {
     edge: f32,
 };
 
-fn look_at(uv: vec2<f32>) -> Seen {
-    let depth = textureLoad(depthTex, vec2<i32>(floor(uv * vec2<f32>(textureDimensions(depthTex)))), 0);
-    let raw = frame.inverseViewProjectionMatrix * vec4<f32>(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, min(depth, 0.99999), 1.0);
-    let toward = raw.xyz / raw.w - frame.cameraPosition;
-    let far = length(toward);
-    return Seen(toward / far, far, depth >= 0.99999);
+/** The half resolution mist of cinematic_mist.frag.wgsl, read without spilling over the edges of things. */
+fn mist_at(uv: vec2<f32>) -> vec4<f32> {
+    let full_dim = vec2<f32>(textureDimensions(depthTex));
+    let half_dim = vec2<f32>(textureDimensions(mistTex));
+    let here = valley_view_distance(vec2<i32>(floor(uv * full_dim)));
+    let at = uv * half_dim - 0.5;
+    let last = vec2<i32>(half_dim) - 1;
+    let share = fract(at);
+    var mist = vec4<f32>(0.0);
+    var weights = 0.0;
+    for (var y = 0; y <= 1; y++) {
+        for (var x = 0; x <= 1; x++) {
+            let texel = clamp(vec2<i32>(floor(at)) + vec2<i32>(x, y), vec2<i32>(0), last);
+            let there = valley_view_distance(valley_source_pixel(texel, half_dim, full_dim));
+            let near = mix(1.0 - share, share, vec2<f32>(f32(x), f32(y)));
+            let weight = near.x * near.y * valley_same_surface(here, there) + 1e-5;
+            mist += textureLoad(mistTex, texel, 0) * weight;
+            weights += weight;
+        }
+    }
+    return mist / weights;
 }
 
 fn ember_light(at: Seen) -> EmberLight {
@@ -148,7 +166,7 @@ fn fs_main(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
     let halo = clamp(textureSampleLevel(glowTex, s, uv, 0.0).rgb * grade.glow, vec3<f32>(0.0), vec3<f32>(1.0));
     color = 1.0 - (1.0 - color) * (1.0 - halo);
     if (air.mist > 0.0) {
-        let mist = cold_mist(seen, hash(vec3<f32>(floor(uv * dim), 7.0)));
+        let mist = mist_at(uv);
         // Flames shine through: greyed, they would lose their gold.
         color = mix(color * (1.0 - mist.a) + mist.rgb, color, smoothstep(0.45, 0.75, color.r - color.b));
     }

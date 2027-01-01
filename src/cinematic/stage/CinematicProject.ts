@@ -203,6 +203,7 @@ export class CinematicProject extends ValleyProject {
     this.layProps(frame);
     this.scenery?.tread(frame.shot.set, ACTOR_IDS.flatMap((id, seed) => stepsBehind(frame.shot.actors[id], frame.actors[id]?.distance ?? 0, seed)));
     this.scenery?.swim(frame.shot.set, frame.local);
+    this.scenery?.watch(frame.shot.set, options.mode === 'shot' ? frame.camera : null, options.aspect);
     if (frame.camera) this.scenery?.thin(frame.shot.set, frame.camera.eye);
     const placed = setProps(options.sets, frame.shot.set);
     this.hotSpots = this.scenery?.hotSpots(frame.shot.set, this.props?.boxes(frame.shot.set) ?? [], (id) => placed.find((prop) => prop.id === id)?.model) ?? [];
