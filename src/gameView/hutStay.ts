@@ -64,12 +64,14 @@ export function nightStay(input: {
   x: number;
   z: number;
   indoor: boolean;
+  /** Il reste à l’abri, même en plein jour. */
+  sheltered?: boolean;
   home?: { x: number; z: number; yaw: number };
 }): NightStay {
   const outside = { visible: true, indoor: false, destination: null, crossing: false, emerge: null };
   if (input.hutIndex === null) return outside;
   const home = input.home ?? CAMP.shelters[input.hutIndex] ?? CAMP.shelters[0]!;
-  if (isWorkHour(input.hour)) {
+  if (isWorkHour(input.hour) && !input.sheltered) {
     return input.indoor ? { ...outside, emerge: hutDoorFromHome(home, input.hutSlot, input.hutIndex) } : outside;
   }
   // La règle du jeu les tient au chaud chez eux toute la nuit : passé minuit, l’image la rejoint,

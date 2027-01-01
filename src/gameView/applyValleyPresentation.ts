@@ -63,6 +63,7 @@ export function applyValleyPresentation(
     const home = homeIndex !== null ? view.homes[homeIndex] : undefined;
     const stay = nightStay({
       hour: view.hour,
+      sheltered: view.huddled,
       hutIndex: homeIndex,
       hutSlot: person.hutSlot,
       x: transform?.position[0] ?? 0,

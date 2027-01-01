@@ -15,6 +15,7 @@ import { structureDef } from '../game/model/structures';
 import { isClothed } from '../game/systems/clothing';
 import { knows } from '../game/systems/knowledge';
 import { selectHarvestTarget } from '../game/systems/harvesting';
+import { isHuddled } from '../game/systems/lowFire';
 import { selectPrey } from '../game/systems/hunting';
 import type { InhabitantBody, InhabitantDress } from '../mocup/layout';
 import { bodyOf } from './inhabitantBody';
@@ -58,6 +59,8 @@ export type PersonView = {
 export type AnimalView = AnimalPose & { id: string; kind: AnimalKind; goal: { x: number; z: number } };
 
 export type ColonyView = {
+  /** Tous restent dans la grande hutte, même en plein jour. */
+  huddled: boolean;
   animals: AnimalView[];
   hour: number;
   weather: WeatherView;
@@ -73,7 +76,8 @@ export type ColonyView = {
 };
 
 export function colonyView(colony: Colony): ColonyView {
-  const work = isWorkHour(colony.hour) && colony.outcome === 'playing';
+  const huddled = isHuddled(colony);
+  const work = isWorkHour(colony.hour) && colony.outcome === 'playing' && !huddled;
   const sites = colony.structures
     .filter((structure) => structure.state === 'site')
     .map((structure) => {
@@ -88,6 +92,7 @@ export function colonyView(colony: Colony): ColonyView {
       };
     });
   return {
+    huddled,
     animals: colony.animals.flatMap((animal) => {
       const pose = animalPose(colony, animal);
       return pose ? [{ id: animal.id, kind: animal.kind, ...pose, goal: animalStop(colony, animal) }] : [];

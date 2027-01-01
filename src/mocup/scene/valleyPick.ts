@@ -197,7 +197,13 @@ function buildingPickVolume(
   if (target.kind === 'hut') {
     const hut = standingHousing(colony)[target.index];
     if (!hut) return null;
-    return { x: hut.position.x, z: hut.position.z, half: HUT_PICK_HALF, height: HUT_PICK_HEIGHT };
+    const big = hut.kind !== 'hut';
+    return {
+      x: hut.position.x,
+      z: hut.position.z,
+      half: big ? draftFootprintRadius(hut.kind) * 0.8 : HUT_PICK_HALF,
+      height: big ? draftAnchorHeight(hut.kind) : HUT_PICK_HEIGHT,
+    };
   }
   if (target.kind === 'site') {
     const site = structureById(colony, target.id);

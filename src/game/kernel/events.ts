@@ -38,6 +38,10 @@ export type DomainEvent =
   | { type: 'personStays'; personId: string; day: number }
   | { type: 'personLeft'; personId: string; day: number }
   | { type: 'personDied'; personId: string; day: number; hour: number }
+  /** Le coup de froid de demain ne pose pas sa question : le bois risque de manquer. */
+  | { type: 'coldComing'; day: number }
+  | { type: 'bankFelled'; trees: number; wood: number; day: number }
+  | { type: 'commonHutRaised'; structureId: string; day: number }
   | { type: 'dilemmaAnnounced'; eventId: string; day: number }
   | { type: 'buildingCompleted'; kind: string; day: number; hour: number }
   | { type: 'vegetationChanged'; kind: ResourceNodeKind; change: VegetationChange; count: number; day: number }

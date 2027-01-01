@@ -1,6 +1,6 @@
 # Sprint — La fin du néolithique (`NEO`)
 
-**Statut :** ouvert, `NEO-1` à `NEO-4` livrés, partie de l’auteur corrigée en deux passes  
+**Statut :** ouvert, `NEO-1` à `NEO-7` livrés, les trois derniers à juger par l’auteur en jouant  
 **Date :** 2026-12-30  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 3
@@ -29,7 +29,7 @@ L’objectif de 4 habitants se tient, puis le jeu n’a plus rien à demander. C
 | `NEO-4` Tenues qui se voient et s’usent | Le corps vêtu, l’usure, la chaleur par matière | `SN-16` | Petit | **Livré** |
 | `NEO-5` Santé complète | Fatigue, repas variés, trois maladies, soin | `SN-15` | Gros | Livré en trois temps, à juger en jouant |
 | `NEO-6` Départs | On quitte une vie trop dure, après un avertissement | `SN-14` | Petit | Livré, à juger en jouant |
-| `NEO-7` Le feu qui baisse | La crise de l’ère, ses deux options et leur trace | `SO-17`, `SO-18`, `SN-24` | Moyen | Proposé, avancé du lot 4 |
+| `NEO-7` Le feu qui baisse | La crise de l’ère, ses deux options et leur trace | `SO-17`, `SO-18`, `SN-24` | Moyen | Livré, à juger en jouant |
 | `NEO-8` Finitions | Ce qui manque encore à l’écran, et les lignes de récit | `SN-13`, `SN-17`, `SN-23` | Moyen | Proposé |
 
 ```mermaid
@@ -496,7 +496,7 @@ Ces joueurs simulés ne répondent pas à l’avertissement. Un vrai joueur devr
 
 ## `NEO-7` Le feu qui baisse
 
-**Proposé, avancé du lot 4.** La crise majeure de l’ère. [GDD](../gdd/gdd.md#néolithique--le-feu-qui-baisse), [récit](../gdd/scenario.md#crise).
+**Livré, à juger par l’auteur en jouant.** Avancé du lot 4. La crise majeure de l’ère. [GDD](../gdd/gdd.md#néolithique--le-feu-qui-baisse), [récit](../gdd/scenario.md#crise).
 
 **Figé.** En plein coup de froid, le bois manque. Deux options, toutes deux coûteuses. Le coût est annoncé avant le choix. La trace se voit, et reste.
 
@@ -515,6 +515,28 @@ Ces joueurs simulés ne répondent pas à l’avertissement. Un vrai joueur devr
 - Sur la berge, les arbres abattus se comptent dans la vallée, comme les autres coupes.
 
 **Fini quand** (figé, lot 4) : la berge nue se voit encore l’année suivante.
+
+**Livré.**
+
+- La veille du froid, une nouvelle dit le bois qui reste et celui qu’il faut. À l’an 3, personne ne sait quand ce froid finira.
+- La question met la partie en pause. Sous chaque choix, son prix et sa trace, avec les vrais nombres de la partie.
+- **La berge.** 17 arbres en face du camp deviennent des souches. Le bois rentre, dans la limite du stock. Chaque personne en âge de travailler prend froid +15 et fatigue +20.
+- **La hutte.** Chacun reste dans la grande hutte, jour et nuit, tant que dure le froid. Le feu brûle au quart. Le soin continue, le reste s’arrête : les vivres baissent, **l’eau aussi**. Chacun retrouve ensuite son métier.
+- Si la berge n’a plus assez de bois, ou si personne n’a la force d’y aller, ce choix est grisé et le dit.
+- La grande hutte ne loge personne le reste du temps et ne se bâtit pas. Une souche se clique, mais ne se coupe pas.
+- Le journal, les moments forts et la sauvegarde gardent la crise. Une partie d’avant se reprend telle quelle.
+
+**Mesuré**, 40 parties simulées par ligne, état 6 jours après la question :
+
+| Choix | Habitants perdus | Santé moyenne | Vivres |
+| - | - | - | - |
+| Berge, froid +25 (premier réglage) | 7, et deux parties finies | 52 | 20 → 18 |
+| **Berge, froid +15 (retenu)** | 1 | 65 | 20 → 18 |
+| **Hutte** | 0 | 86 | 20 → 10 |
+
+La question s’est posée dans 32 parties sur 40. Les autres s’étaient arrêtées avant. Elle est venue presque toujours à l’an 2.
+
+**À juger en jouant** : la hutte paraît le choix le plus sûr pour un petit camp. Un camp nombreux y perd plus de vivres et d’eau : avec six personnes, l’eau a manqué avant la fin du froid.
 
 ## `NEO-8` Finitions de l’ère
 

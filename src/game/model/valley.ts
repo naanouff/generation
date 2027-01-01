@@ -51,6 +51,8 @@ export type ValleyDescription = {
   readonly ford: WorldPoint & { readonly halfLength: number; readonly waterDepth: number };
   readonly camp: {
     readonly fire: WorldPoint;
+    /** Où se dresse la grande hutte, si le camp s’y est serré. */
+    readonly commonHut: WorldPoint;
     readonly huts: readonly (WorldPoint & { readonly yaw: number })[];
     readonly posts: Readonly<Record<Job, WorldPoint>>;
     readonly woodStock: WorldPoint;
@@ -209,6 +211,7 @@ export const VALLEY: ValleyDescription = {
   ford: { x: -9.8, z: -4, halfLength: 1.5, waterDepth: 0.09 },
   camp: {
     fire: { x: 0, z: 0 },
+    commonHut: { x: 5, z: -9 },
     huts: [
       { x: -4.2, z: -2.4, yaw: 0.4 },
       { x: 4.6, z: -1.8, yaw: -0.5 },

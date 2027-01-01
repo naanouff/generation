@@ -14,6 +14,8 @@ export type ColonyModifiers = {
   outdoorTempOffsetC: number;
   weatherOverride: WeatherOverride | null;
   fireWoodFactor: number;
+  /** Le feu passe la nuit avec le bois qu’il y a. */
+  fireKept: boolean;
   blockedJobs: Set<Job>;
   unlockedJobs: Set<Job>;
   housingPlaces: number;
@@ -24,6 +26,7 @@ export type PartialColonyModifiers = {
   outdoorTempOffsetC?: number;
   weatherOverride?: WeatherOverride | null;
   fireWoodFactor?: number;
+  fireKept?: boolean;
   blockedJobs?: ReadonlySet<Job> | Iterable<Job>;
   unlockedJobs?: ReadonlySet<Job> | Iterable<Job>;
   housingPlaces?: number;
@@ -37,6 +40,7 @@ export function emptyModifiers(): ColonyModifiers {
     outdoorTempOffsetC: 0,
     weatherOverride: null,
     fireWoodFactor: 1,
+    fireKept: false,
     blockedJobs: new Set(),
     unlockedJobs: new Set(BASE_JOBS),
     housingPlaces: 0,
@@ -68,6 +72,7 @@ function applyPartial(target: ColonyModifiers, extra: PartialColonyModifiers): v
     target.weatherOverride = extra.weatherOverride;
   }
   if (extra.fireWoodFactor !== undefined) target.fireWoodFactor *= extra.fireWoodFactor;
+  if (extra.fireKept) target.fireKept = true;
   if (extra.blockedJobs) {
     for (const job of extra.blockedJobs) target.blockedJobs.add(job);
   }

@@ -40,8 +40,8 @@ const SEASON_ICONS = {
   spring: 'flower-2',
 } as const;
 
-const CHOICE_ICONS: Record<string, string> = { ration: 'wheat', hold: 'flame', welcome: 'users', share: 'utensils', leave: 'footprints' };
-const DILEMMA_ICONS: Record<string, string> = { coldSnap: 'snowflake', visitors: 'users' };
+const CHOICE_ICONS: Record<string, string> = { ration: 'wheat', hold: 'flame', welcome: 'users', share: 'utensils', leave: 'footprints', fell: 'axe', huddle: 'house' };
+const DILEMMA_ICONS: Record<string, string> = { coldSnap: 'snowflake', visitors: 'users', lowFire: 'flame' };
 
 /** Ces réserves partagent leur place : leur part ne se compare pas à une capacité. */
 const SHARED_STORES: ReadonlySet<ResourceId> = new Set([...FOOD_IDS, ...HIDE_IDS]);
@@ -361,14 +361,14 @@ function paintDraftActions(
 
 function dilemmaButton(
   eventId: string,
-  { choiceId, label, blocked }: NonNullable<HudView['activeDilemma']>['choices'][number],
+  { choiceId, label, note, blocked }: NonNullable<HudView['activeDilemma']>['choices'][number],
   onCommand: (command: GameCommand) => void
 ): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'hud-btn gap-1.5 px-3';
+  button.className = note ? 'hud-btn hud-choice' : 'hud-btn gap-1.5 px-3';
   button.disabled = blocked;
-  button.innerHTML = `${iconMarkup(CHOICE_ICONS[choiceId] ?? 'flame')}<span>${label}</span>`;
+  button.innerHTML = `${iconMarkup(CHOICE_ICONS[choiceId] ?? 'flame')}<span>${label}${note ? `<small>${note}</small>` : ''}</span>`;
   button.addEventListener('click', () => onCommand({ type: 'eventChoice', eventId, choiceId }));
   return button;
 }

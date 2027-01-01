@@ -1,8 +1,22 @@
 import { BALANCE } from '../balance';
 import { seasonStart, yearOf } from '../clock';
 import type { Colony } from '../colony';
+import type { EventSink } from '../kernel/events';
 import type { PartialColonyModifiers } from '../kernel/modifiers';
+import { JOBS } from '../model/inhabitants';
 import { rngInt, rollFor } from '../rng';
+import {
+  asksAboutCold,
+  canFellBank,
+  coldFireFactor,
+  coldSnapEnd,
+  coldSnapIsOn,
+  isHuddled,
+  lowFireDue,
+  lowFireNotes,
+  lowFireOf,
+  lowFireText,
+} from './lowFire';
 import { canShareMeal, freePlaces, roomForVisitors, visitDay, visitorsOf } from './visitors';
 
 export type EventChoiceDef = {
@@ -21,9 +35,13 @@ export type EventDef = {
   choices: readonly EventChoiceDef[];
   startDay: (colony: Colony) => number;
   announceDay: (colony: Colony) => number;
+  /** Quand le jour ne suffit pas à dire si la question se pose. */
+  due?: (colony: Colony) => boolean;
   isActive: (colony: Colony) => boolean;
   contributeModifiers: (colony: Colony) => PartialColonyModifiers;
   dilemmaText: (colony: Colony) => string;
+  /** Ce que chaque choix coûte et laisse, dit avant de choisir. */
+  choiceNotes?: (colony: Colony) => Readonly<Record<string, string>>;
   /** Les choix que le camp ne peut pas faire maintenant. La question dit pourquoi. */
   blockedChoices?: (colony: Colony) => readonly string[];
   /** Les choix qui n’apporteraient plus rien : ils ne se proposent pas. */
@@ -38,9 +56,8 @@ export const coldSnapEvent: EventDef = {
   ],
   startDay: (colony) => colony.coldSnap.startDay,
   announceDay: (colony) => colony.coldSnap.startDay - 1,
-  isActive: (colony) =>
-    colony.day >= colony.coldSnap.startDay &&
-    colony.day < coldSnapEnd(colony),
+  due: (colony) => colony.day === colony.coldSnap.startDay - 1 && asksAboutCold(colony),
+  isActive: (colony) => coldSnapIsOn(colony),
   contributeModifiers: (colony) => {
     if (!coldSnapEvent.isActive(colony)) {
       return rationContribution(colony);
@@ -48,7 +65,7 @@ export const coldSnapEvent: EventDef = {
     return {
       outdoorTempOffsetC: -(isFirstWinter(colony) ? BALANCE.coldSnapDropC : BALANCE.laterColdSnapDropC),
       weatherOverride: 'snow',
-      fireWoodFactor: BALANCE.coldSnapFireFactor,
+      fireWoodFactor: coldFireFactor(colony),
       blockedJobs: new Set(['hunting']),
       ...rationContribution(colony),
     };
@@ -67,8 +84,8 @@ export const visitorsEvent: EventDef = {
     { id: 'share', label: 'Partager un repas' },
     { id: 'leave', label: 'Laisser partir' },
   ],
-  startDay: visitDay,
-  announceDay: visitDay,
+  startDay: (colony) => visitDay(colony),
+  announceDay: (colony) => visitDay(colony),
   isActive: () => false,
   contributeModifiers: () => ({}),
   blockedChoices: (colony) => [
@@ -87,7 +104,28 @@ export const visitorsEvent: EventDef = {
   },
 };
 
-const BASE_EVENT_DEFS: EventDef[] = [coldSnapEvent, visitorsEvent];
+/** La crise de l’ère. Le jour où elle se pose, et la réponse, restent notés toute la partie. */
+export const lowFireEvent: EventDef = {
+  id: 'lowFire',
+  choices: [
+    { id: 'fell', label: 'Abattre les arbres de la berge' },
+    { id: 'huddle', label: 'Se serrer dans une seule hutte' },
+  ],
+  startDay: () => 0,
+  announceDay: () => 0,
+  due: (colony) => lowFireDue(colony),
+  isActive: (colony) => lowFireOf(colony) !== null && coldSnapIsOn(colony),
+  contributeModifiers: (colony) => {
+    if (!lowFireOf(colony)?.choice || !coldSnapIsOn(colony)) return {};
+    if (!isHuddled(colony)) return { fireKept: true };
+    return { fireKept: true, fireWoodFactor: BALANCE.huddledFireFactor, blockedJobs: JOBS.filter((job) => job !== 'care') };
+  },
+  blockedChoices: (colony) => (canFellBank(colony) ? [] : ['fell']),
+  choiceNotes: (colony) => lowFireNotes(colony),
+  dilemmaText: (colony) => lowFireText(colony),
+};
+
+const BASE_EVENT_DEFS: EventDef[] = [coldSnapEvent, visitorsEvent, lowFireEvent];
 
 export let EVENT_DEFS: EventDef[] = [...BASE_EVENT_DEFS];
 
@@ -149,13 +187,16 @@ export function pendingDilemma(colony: Colony): EventDef | null {
 
 export function announceDueEvents(
   colony: Colony,
-  emit: (event: { type: 'dilemmaAnnounced'; eventId: string; day: number }) => void
+  emit: EventSink['emit']
 ): Colony {
-  let next = colony;
+  let next = rollWinter(colony);
+  if (colony.day === colony.coldSnap.startDay - 1 && !colony.coldSnap.announced && !asksAboutCold(colony)) {
+    emit({ type: 'coldComing', day: colony.day });
+  }
   for (const def of EVENT_DEFS) {
     const runtime = eventRuntime(next, def.id);
-    if (runtime.announced || next.day !== def.announceDay(next)) continue;
-    next = withEventRuntime(next, def.id, { ...runtime, announced: true });
+    if (runtime.announced || !(def.due ? def.due(next) : next.day === def.announceDay(next))) continue;
+    next = withEventRuntime(next, def.id, { ...runtime, startDay: runtime.startDay || next.day, announced: true });
     next = { ...next, paused: true, pauseReason: 'event' };
     emit({ type: 'dilemmaAnnounced', eventId: def.id, day: next.day });
   }
@@ -186,6 +227,7 @@ export function contributeEventModifiers(colony: Colony): PartialColonyModifiers
   let outdoorTempOffsetC = 0;
   let weatherOverride: PartialColonyModifiers['weatherOverride'];
   let fireWoodFactor = 1;
+  let fireKept = false;
   const blockedJobs = new Set<import('../colony').Job>();
   let rationPlan: PartialColonyModifiers['rationPlan'];
 
@@ -194,13 +236,14 @@ export function contributeEventModifiers(colony: Colony): PartialColonyModifiers
     outdoorTempOffsetC += extra.outdoorTempOffsetC ?? 0;
     if (extra.weatherOverride) weatherOverride = extra.weatherOverride;
     if (extra.fireWoodFactor !== undefined) fireWoodFactor *= extra.fireWoodFactor;
+    if (extra.fireKept) fireKept = true;
     if (extra.blockedJobs) {
       for (const job of extra.blockedJobs) blockedJobs.add(job);
     }
     if (extra.rationPlan) rationPlan = extra.rationPlan;
   }
 
-  return { outdoorTempOffsetC, weatherOverride, fireWoodFactor, blockedJobs, rationPlan };
+  return { outdoorTempOffsetC, weatherOverride, fireWoodFactor, fireKept, blockedJobs, rationPlan };
 }
 
 export function startColdSnapDay(colony: Colony): number {
@@ -209,16 +252,16 @@ export function startColdSnapDay(colony: Colony): number {
 
 /** Au premier jour d’une année, le coup de froid de l’hiver à venir est tiré et les questions se reposent. */
 export function openYear(colony: Colony): Colony {
-  const winter = seasonStart(yearOf(colony.day), 'winter')!;
-  const { laterColdSnapFirstOffset: first, laterColdSnapLastOffset: last } = BALANCE;
-  const offset = first + Math.floor(rollFor(colony.seed, `coldSnap:${yearOf(colony.day)}`) * (last - first + 1));
-  const next = withEventRuntime(colony, 'coldSnap', { startDay: winter + offset, announced: false, choice: null });
-  return withEventRuntime(next, 'visitors', { startDay: visitDay(next), announced: false, choice: null });
+  return withEventRuntime(rollWinter(colony), 'visitors', { startDay: visitDay(colony), announced: false, choice: null });
 }
 
-/** Le premier jour sans coup de froid. */
-function coldSnapEnd({ coldSnap }: Colony): number {
-  return coldSnap.startDay + BALANCE.coldSnapDays;
+/** Tire le coup de froid de l’année. Un froid qui déborde sur le printemps se finit d’abord. */
+function rollWinter(colony: Colony): Colony {
+  const year = yearOf(colony.day);
+  if (yearOf(colony.coldSnap.startDay) >= year || coldSnapIsOn(colony)) return colony;
+  const { laterColdSnapFirstOffset: first, laterColdSnapLastOffset: last } = BALANCE;
+  const offset = first + Math.floor(rollFor(colony.seed, `coldSnap:${year}`) * (last - first + 1));
+  return withEventRuntime(colony, 'coldSnap', { startDay: seasonStart(year, 'winter')! + offset, announced: false, choice: null });
 }
 
 function isFirstWinter({ coldSnap }: Colony): boolean {

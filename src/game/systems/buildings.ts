@@ -66,8 +66,8 @@ export type ConstructionObstacle = 'closed' | 'knowledge' | 'built' | 'land' | '
 export function constructionObstacle(colony: Colony, kind: string): ConstructionObstacle | null {
   const def = structureDef(kind);
   if (!def || !isConstructibleArchetype(def) || colony.outcome !== 'playing') return 'closed';
-  const { cost, rations = 0, maxCount, knowledge, gift, on, after, sows, seasons } = def.constructible;
-  if (gift) return 'closed';
+  const { cost, rations = 0, maxCount, knowledge, gift, fromChoice, on, after, sows, seasons } = def.constructible;
+  if (gift || fromChoice) return 'closed';
   if (knowledge && !knows(colony, knowledge)) return 'knowledge';
   if (maxCount !== null && colony.structures.filter((structure) => structure.kind === kind).length >= maxCount) return 'built';
   if (on && !groundWork(colony, on)) return 'land';

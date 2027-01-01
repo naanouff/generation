@@ -4,6 +4,7 @@ import type { DomainEvent, StockReason, VegetationChange } from '../game/kernel/
 import type { GameCommand } from '../game/kernel/system';
 import { ANIMAL_DEFS } from '../game/model/animals';
 import { resourceNodeDef } from '../game/model/resourceNodes';
+import { lowFireNewsOf } from './lowFireLabels';
 import { constructionObstacle } from '../game/systems/buildings';
 import { FOOD_IDS, HIDE_IDS, rationsIn, RESOURCE_IDS, type ResourceId, type Stocks } from '../game/model/resources';
 import { structureDef } from '../game/model/structures';
@@ -210,6 +211,8 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
           const season = seasonForDay(event.day + 1);
           if (season !== seasonForDay(event.day)) add(after, 'info', `Saison : ${seasonAndYear(event.day + 1)}`);
         }
+        const crisis = lowFireNewsOf(after, event);
+        if (crisis) add(after, 'info', `${crisis.title}. ${crisis.lines.join(' ')}`);
         if (event.type === 'dilemmaAnnounced') {
           const def = EVENT_DEFS.find((entry) => entry.id === event.eventId);
           if (def) add(after, 'info', def.dilemmaText(after));

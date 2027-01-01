@@ -1,5 +1,5 @@
 import { BALANCE } from '../game/balance';
-import { isWorkHour, seasonForDay, type Season } from '../game/clock';
+import { isWorkHour, seasonForDay, yearOf, type Season } from '../game/clock';
 import {
   JOBS,
   standingHousing,
@@ -16,6 +16,7 @@ import { RESOURCE_IDS, type ResourceAmounts, type ResourceId } from '../game/mod
 import { nodeIsHarvestable, resourceNodeDef, type ResourceNodeInstance } from '../game/model/resourceNodes';
 import { structureDef } from '../game/model/structures';
 import { fireWoodCost } from '../game/production';
+import { COMMON_HUT, isHuddled, lowFireOf } from '../game/systems/lowFire';
 import { animalPose, type AnimalPose } from '../game/systems/wildlife';
 import { dietLine } from './dietLabels';
 import { colonyView } from './colonyView';
@@ -74,6 +75,8 @@ export type InspectView =
   | {
       kind: 'hut';
       index: number;
+      /** L’année où l’on s’est serré dans la grande hutte, ou null pour une hutte où l’on dort. */
+      sharedIn: number | null;
       standing: boolean;
       places: number;
       occupants: string[];
@@ -172,7 +175,7 @@ export function selectInspectView(colony: Colony, target: SelectionTarget): Insp
 function agentSelectable(colony: Colony, id: string): boolean {
   const person = colony.people.find((entry) => entry.id === id);
   if (!person?.alive) return false;
-  if (!isWorkHour(colony.hour) && hutIndexOf(colony, person) !== null) return false;
+  if ((!isWorkHour(colony.hour) || isHuddled(colony)) && hutIndexOf(colony, person) !== null) return false;
   return true;
 }
 
@@ -240,6 +243,7 @@ function inspectHut(colony: Colony, index: number): InspectView {
   return {
     kind: 'hut',
     index,
+    sharedIn: hut?.kind === COMMON_HUT ? yearOf(lowFireOf(colony)?.day ?? colony.day) : null,
     standing: true,
     places: def?.housing?.capacity ?? BALANCE.hutPlaces,
     occupants: colony.people
@@ -325,7 +329,7 @@ function inspectNode(colony: Colony, id: string): InspectView | null {
     maxAmount: Math.round(def.maxAmount * node.growth * 10) / 10,
     resource: def.resource,
     hint: nodeHint(node, season),
-    canPrioritize: plantStage(node) !== 'shoot' || nodeIsHarvestable(node, season),
+    canPrioritize: node.kind !== 'stump' && (plantStage(node) !== 'shoot' || nodeIsHarvestable(node, season)),
   };
 }
 
@@ -349,6 +353,7 @@ function nodeLabel(node: ResourceNodeInstance): string {
 function nodeHint(node: ResourceNodeInstance, season: Season): string {
   const { kind } = node;
   const stage = plantStage(node);
+  if (kind === 'stump') return 'Abattu l’hiver où le feu baissait. Rien n’y repousse.';
   if (stage === 'dead') return kind.includes('tree') ? 'bois sec, tombera bientôt' : 'gelé';
   if (stage === 'shoot' || stage === 'young') {
     const grown = `taille ${Math.round(node.growth * 100)} %`;

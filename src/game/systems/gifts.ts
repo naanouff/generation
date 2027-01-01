@@ -60,9 +60,14 @@ function moveIntoWater(
 }
 
 /** Le premier endroit libre en s’écartant du point voulu : le joueur a pu bâtir dessus. */
-function freePose(colony: Colony, kind: string, { near, yaw }: Gift): PlacementPose | null {
+export function freePose(
+  colony: Colony,
+  kind: string,
+  { near, yaw }: Pick<Gift, 'near' | 'yaw'>,
+  reach = SEARCH_REACH
+): PlacementPose | null {
   const terrain = placementTerrain();
-  for (let radius = 0; radius <= SEARCH_REACH; radius += SEARCH_STEP) {
+  for (let radius = 0; radius <= reach; radius += SEARCH_STEP) {
     for (let turn = 0; turn < (radius === 0 ? 1 : SEARCH_TURNS); turn += 1) {
       const angle = (turn / SEARCH_TURNS) * Math.PI * 2;
       const x = near.x + Math.cos(angle) * radius;

@@ -160,6 +160,16 @@ export const BALANCE = {
   laterColdSnapLastOffset: 3,
   laterColdSnapDropC: 12,
   coldSnapFireFactor: 2,
+  /** « Le feu qui baisse » : possible dès l’an 2, certaine au plus tard à l’an 3. */
+  lowFireFirstYear: 2,
+  lowFireLastYear: 3,
+  /** Jours de froid qui restent au moins après la question. */
+  lowFireColdDays: 2,
+  huddledFireFactor: 0.25,
+  bankFellingCold: 15,
+  bankFellingFatigue: 20,
+  /** Un arbre de la berge se tient à cette distance du milieu de la rivière, en mètres. */
+  bankReach: 12.5,
   rationedIntake: 0.6,
   rationHungerRise: 10,
   failSurvivors: 2,

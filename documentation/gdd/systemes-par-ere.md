@@ -54,7 +54,7 @@ Les systèmes encore incomplets dont le plus de lignes dépendent :
 | Système | Attendu par | État |
 | ------- | ----------- | ---- |
 | `SO-17` Moteur de crises | 15 lignes | **Partiel** |
-| `SO-18` Mémoire des choix | 13 lignes | **À faire** |
+| `SO-18` Mémoire des choix | 13 lignes | **Partiel** |
 | `SN-20` Recettes et chaînes | 11 lignes | **Existe** |
 | `SO-15` Passage d’ère | 10 lignes | **Partiel** |
 | `SI-05` Choix de la voie | 10 lignes | **À faire** |
@@ -124,7 +124,7 @@ Ce qui porte toutes les ères. Rien d’autre ne tient sans les lignes de priori
 | `SO-15` | Passage d’ère | Palier de population, durée tenue, reprise si le palier retombe, ouvrage d’ouverture | Les huit passages | Moteur | `SO-11`, `SO-14` | Moyen | 1 | **Partiel** |
 | `SO-16` | Saut de générations | Nouveaux habitants, lignée, ouvrages gardés, réserve de départ, court récit | Les huit passages | Moteur | `SO-15`, `SO-18`, `SO-20`, `SN-12` | Gros | 1 | **À faire** |
 | `SO-17` | Moteur de crises | Annonce, pause, deux options, coût annoncé avant le choix | Les neuf crises | Moteur | `SO-11` | Moyen | 1 | **Partiel** |
-| `SO-18` | Mémoire des choix | Une trace reste, traverse le saut, et change un coût ou un risque plus tard | Les neuf crises | Moteur | `SO-17` | Moyen | 1 | **À faire** |
+| `SO-18` | Mémoire des choix | Une trace reste, traverse le saut, et change un coût ou un risque plus tard | Les neuf crises | Moteur | `SO-17` | Moyen | 1 | **Partiel** |
 | `SO-19` | Bonus d’ère en trois étapes | Avancer, échouer, recommencer dans l’ère, garder l’effet | Les neuf bonus | Moteur | `SO-14` | Moyen | 2 | **À faire** |
 | `SO-20` | Ruines et réemploi | Un ouvrage remplacé reste, se voit et rend une part de sa matière | Toutes les ères | Moteur | `SN-03` | Moyen | 1 | **À faire** |
 | `SO-21` | Paliers de bâtiment | Améliorer sur place : isolation, taille, rendement | Logements et ateliers | Extension | `SN-03`, `SO-14` | Moyen | 2 | **À faire** |
@@ -161,7 +161,7 @@ La maquette joue déjà la survie. Restent la famille qui grandit, l’arbre, et
 | `SN-21` | Domestication | Obtenir, garder un hiver, faire naître. Chaque étape peut échouer | Chien | Extension | `SO-19`, `SN-05` | Moyen | 2 | **À faire** |
 | `SN-22` | Les morts du camp | Un mort se pose près du camp. Sa tombe garde son nom | Mémoire du lieu | Extension | `SN-12` | Petit | 2 | **À faire** |
 | `SN-23` | Ouvrage : champ et grenier | Une terre défrichée, des graines, le premier grenier | Champ et grenier | Contenu | `SO-15`, `SN-09`, `SN-13`, `SN-17` | Petit | 1 | **Existe** |
-| `SN-24` | Crise : le feu qui baisse | Abattre la berge, ou se serrer dans une hutte | Crise majeure | Contenu | `SO-18`, `SN-07` | Petit | 1 | **À faire** |
+| `SN-24` | Crise : le feu qui baisse | Abattre la berge, ou se serrer dans une hutte | Crise majeure | Contenu | `SO-18`, `SN-07` | Petit | 1 | **Livré**, à juger en jouant |
 | `SN-25` | Crise courte : gibier parti | Une saison sans prises | Tension | Contenu | `SO-17`, `SN-19` | Petit | 3 | **À faire** |
 
 ## 3. Village agricole

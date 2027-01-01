@@ -17,7 +17,8 @@ export function createGiftReveal(): GiftReveal {
   let settled = false;
   return {
     share(id, kind, now) {
-      if (!structureDef(kind)?.constructible?.gift) return 1;
+      const contract = structureDef(kind)?.constructible;
+      if (!contract?.gift && !contract?.fromChoice) return 1;
       const since = seen.get(id) ?? (settled ? now : -Infinity);
       seen.set(id, since);
       return riseAt((now - since) / RISE_MS);

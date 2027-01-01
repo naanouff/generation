@@ -113,6 +113,12 @@ const NODE_MODELS: Record<ResourceNodeKind, VisualSpec> = {
     height: 0.2,
     castShadow: false,
   },
+  stump: {
+    url: '/models/r8-v15-souche.glb',
+    id: 'r8-v15',
+    height: 0.45,
+    castShadow: true,
+  },
 };
 
 /** Tant qu’il grandit, un feuillu a la silhouette grêle d’un jeune arbre. */
@@ -463,7 +469,7 @@ function ownHue(node: NodeEntry): number {
 function nodeVisible(node: NodeEntry, season: Season): boolean {
   const { kind, remaining } = node;
   if (kind === 'mushroom_patch') return remaining > 0 && (season === 'autumn' || node.diedOn !== null);
-  if (kind === 'berry_bush') return true;
+  if (kind === 'berry_bush' || kind === 'stump') return true;
   return remaining > 0;
 }
 

@@ -73,6 +73,12 @@ export function highlightsOf(colony: Colony, events: readonly DomainEvent[], pas
         add(icon, title, lines[0]!);
         break;
       }
+      case 'bankFelled':
+        add('axe', 'Le feu qui baisse', 'Le camp a abattu la berge pour garder son feu. Elle est restée nue.');
+        break;
+      case 'commonHutRaised':
+        add('house', 'Le feu qui baisse', 'Le camp s’est serré dans une seule hutte pour garder son feu. Elle est toujours là.');
+        break;
       case 'eraEnded': {
         const { icon, title, lines } = eraNews(colony);
         add(icon, title, lines[0]!);

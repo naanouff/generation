@@ -96,7 +96,7 @@ export type HudMilestoneView = { title: string; hint: string; reached: boolean; 
 export type HudDilemmaView = {
   eventId: string;
   text: string;
-  choices: Array<{ choiceId: string; label: string; blocked: boolean }>;
+  choices: Array<{ choiceId: string; label: string; note: string | null; blocked: boolean }>;
 };
 
 export type HudView = {
@@ -183,7 +183,7 @@ export function selectHudView(colony: Colony): HudView {
     // Un ouvrage au savoir encore fermé n’est pas montré : le découvrir fait partie de la récompense.
     buildings: Object.values(STRUCTURE_DEFS)
       .filter(isConstructibleArchetype)
-      .filter(({ constructible: { gift, knowledge } }) => !gift && (!knowledge || knows(colony, knowledge)))
+      .filter(({ constructible: { gift, fromChoice, knowledge } }) => !gift && !fromChoice && (!knowledge || knows(colony, knowledge)))
       .map((def) => buildingView(colony, def, stocks)),
     activeDilemma: dilemma
       ? {
@@ -192,6 +192,7 @@ export function selectHudView(colony: Colony): HudView {
           choices: offeredChoices(dilemma, colony).map((choice) => ({
             choiceId: choice.id,
             label: choice.label,
+            note: dilemma.choiceNotes?.(colony)[choice.id] ?? null,
             blocked: dilemma.blockedChoices?.(colony).includes(choice.id) ?? false,
           })),
         }

@@ -45,6 +45,7 @@ export function inspectStructureKey(view: InspectView): string {
 export function inspectTitleText(view: InspectView): string {
   if (view.kind === 'agent') return view.name;
   if (view.kind === 'animal') return view.label;
+  if (view.kind === 'hut' && view.sharedIn !== null) return 'Grande hutte';
   if (view.kind === 'hut') return view.standing ? `Hutte ${view.index + 1}` : 'Emplacement de hutte';
   if (view.kind === 'building') return structureLabel(view.building).name;
   if (view.kind === 'site') return `Chantier · ${structureLabel(view.building).name}`;
@@ -69,6 +70,10 @@ export function inspectLines(view: InspectView): string[] {
   }
   if (view.kind === 'animal') return animalLines(view);
   if (view.kind === 'hut') {
+    if (view.sharedIn !== null) {
+      const sheltered = view.occupants.length > 0 ? [`À l’abri du froid : ${view.occupants.join(', ')}`] : [];
+      return [`Tout le camp s’y est serré l’hiver de l’an ${view.sharedIn}`, ...sheltered, 'Le reste du temps, chacun dort dans sa hutte'];
+    }
     if (!view.standing) return [`${view.woodCost} bois · ${view.points} pts`];
     return [
       `${view.occupants.length} / ${view.places} places`,
@@ -85,6 +90,7 @@ export function inspectLines(view: InspectView): string[] {
     return reserved;
   }
   if (view.kind === 'node') {
+    if (view.maxAmount === 0) return [view.hint];
     return [`${formatQty(view.remaining)} / ${view.maxAmount} · ${view.label}`, view.hint];
   }
   if (view.job === 'care') return [peopleCount(view.assigned), careLabel(view) || 'aucun malade'];

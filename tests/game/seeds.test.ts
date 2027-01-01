@@ -46,7 +46,7 @@ describe('the first seeds', () => {
 
   it('cannot be had with an empty store', () => {
     const asked = visited(camp(2, BALANCE.sharedMealRations - 1));
-    expect(selectHudView(asked).activeDilemma!.choices).toContainEqual({ choiceId: 'share', label: 'Partager un repas', blocked: true });
+    expect(selectHudView(asked).activeDilemma!.choices).toContainEqual({ choiceId: 'share', label: 'Partager un repas', note: null, blocked: true });
     expect(pendingDilemma(answerDilemma(asked, 'share'))?.id).toBe('visitors');
   });
 

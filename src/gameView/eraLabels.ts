@@ -52,12 +52,12 @@ export function eraNews(colony: Colony): News {
   };
 }
 
-/** Les ouvrages bâtis, sans les ateliers offerts par un savoir. */
+/** Les ouvrages bâtis, sans les ateliers offerts par un savoir ni la hutte d’un choix. */
 function worksOf({ structures }: Colony): string[] {
   const counts = new Map<string, number>();
   for (const { kind, state } of structures) {
     const contract = structureDef(kind)?.constructible;
-    if (state !== 'standing' || !contract || contract.gift) continue;
+    if (state !== 'standing' || !contract || contract.gift || contract.fromChoice) continue;
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
   }
   return [...counts].map(([kind, count]) => `${structureLabel(kind).name}${count > 1 ? ` × ${count}` : ''}`);

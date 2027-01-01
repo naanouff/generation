@@ -6,6 +6,7 @@ import {
   isWorkshopArchetype,
   structureDef,
 } from './model/structures';
+import { COMMON_HUT, isHuddled } from './systems/lowFire';
 import { emptyStocks, RESOURCE_IDS, type ResourceId, type Stocks } from './model/resources';
 
 export function stocksOf(colony: Colony): Stocks {
@@ -239,6 +240,8 @@ export function withConstructionSite(
 
 export function homeAssignmentOf(colony: Colony, personId: string): StructureInstance | null {
   const homes = standingHousing(colony);
+  const shared = isHuddled(colony) ? homes.find(({ kind }) => kind === COMMON_HUT) : undefined;
+  if (shared) return shared;
   let remaining = homes.map((home) => structureDef(home.kind)?.housing?.capacity ?? 0);
   for (const person of colony.people) {
     if (!person.alive) continue;
@@ -259,10 +262,12 @@ export function housingPlacesOf(colony: Colony): number {
 }
 
 export function standingHousing(colony: Colony): StructureInstance[] {
-  return standingStructures(colony).filter((structure) => {
+  const homes = standingStructures(colony).filter((structure) => {
     const def = structureDef(structure.kind);
     return def ? isHousingArchetype(def) : false;
   });
+  // La grande hutte passe après : les huttes gardent leur numéro.
+  return [...homes.filter(({ kind }) => kind !== COMMON_HUT), ...homes.filter(({ kind }) => kind === COMMON_HUT)];
 }
 
 export function unlockedWorkshopJobs(colony: Colony): string[] {

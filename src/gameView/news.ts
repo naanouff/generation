@@ -7,6 +7,7 @@ import type { DayFlows } from './journal';
 import { eraNews, granaryNews } from './eraLabels';
 import { leftNews, staysNews, thinksOfLeavingNews } from './departureLabels';
 import { KNOWLEDGE_LABELS } from './knowledgeLabels';
+import { lowFireNewsOf } from './lowFireLabels';
 import { milestoneNews } from './milestoneLabels';
 import { fieldHint, SEEDS_NEWS } from './seedLabels';
 import { structureLabel } from './structureLabels';
@@ -40,6 +41,8 @@ export function newsOf(colony: Colony, events: readonly DomainEvent[], days: rea
     if (event.type === 'personStays') news.push(staysNews(colony.people, event.personId));
     if (event.type === 'personLeft') news.push(leftNews(colony.people, event.personId));
     if (event.type === 'milestoneMoved') news.push(milestoneNews(colony, event.change));
+    const crisis = lowFireNewsOf(colony, event);
+    if (crisis) news.push(crisis);
     if (event.type === 'eraEnded') news.push(eraNews(colony));
     if (event.type === 'daySettled' && yearOf(event.day + 1) !== yearOf(event.day)) {
       news.push(yearNews(colony, yearOf(event.day), events, days));

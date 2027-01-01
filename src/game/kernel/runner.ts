@@ -26,6 +26,7 @@ import { restOvernight, tireFromWork } from '../systems/fatigue';
 import { careFromWork, fallIll, keepPosts, runIllness } from '../systems/illness';
 import { stepDepartures } from '../systems/departures';
 import { returnOutfits, wearDownOutfits, wearOutfits } from '../systems/clothing';
+import { isHuddled, settleLowFire } from '../systems/lowFire';
 import { giveWorkshops } from '../systems/gifts';
 import { openKnowledge } from '../systems/knowledge';
 import { announceEraEnd } from '../systems/era';
@@ -127,34 +128,38 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
   const before = clockOf(colony);
   const after = tickClock(before, deltaSeconds);
   const hours = (after.day - before.day) * 24 + (after.hour - before.hour);
-  const settled = moveStocks(colony, (current) => settleVisitors(current, queue.emit), 'share', queue.emit);
+  const welcomed = moveStocks(colony, (current) => settleVisitors(current, queue.emit), 'share', queue.emit);
+  const settled = moveStocks(welcomed, (current) => settleLowFire(current, queue.emit), 'harvest', queue.emit);
+  const workDays = workHoursBetween(before, after) / workDayHours();
+  // Serrés dans la hutte, seuls ceux qui soignent ont à faire.
+  const outdoorDays = isHuddled(settled) ? 0 : workDays;
   let next = applyNeedsForHours(settled, hours);
   next = moveStocks(
     next,
     (current) =>
-      advanceConstruction(current, workHoursBetween(before, after) / workDayHours(), assignedYield(current, 'building')),
+      advanceConstruction(current, outdoorDays, assignedYield(current, 'building')),
     'harvest',
     queue.emit
   );
   next = moveStocks(
     next,
-    (current) => stepHarvesting(current, workHoursBetween(before, after) / workDayHours()),
+    (current) => stepHarvesting(current, outdoorDays),
     'harvest',
     queue.emit
   );
   next = moveStocks(
     next,
-    (current) => stepHunting(current, workHoursBetween(before, after) / workDayHours(), queue.emit),
+    (current) => stepHunting(current, outdoorDays, queue.emit),
     'hunt',
     queue.emit
   );
   next = moveStocks(
     next,
-    (current) => stepWorkshops(current, workHoursBetween(before, after) / workDayHours()),
+    (current) => stepWorkshops(current, outdoorDays),
     'workshop',
     queue.emit
   );
-  next = careFromWork(tireFromWork(next, workHoursBetween(before, after) / workDayHours()), workHoursBetween(before, after) / workDayHours());
+  next = careFromWork(tireFromWork(next, outdoorDays), workDays);
   next = giveWorkshops(openKnowledge(next, queue.emit), queue.emit);
   emitDeaths(colony, next, queue.emit);
   for (const site of colony.structures.filter((structure) => structure.state === 'site')) {
@@ -233,7 +238,7 @@ function finishDay(colony: Colony, emit: Emit = () => undefined): Colony {
   next = moveStocks(
     next,
     (current) => {
-      const burned = burnFire(current, modifiers.fireWoodFactor);
+      const burned = burnFire(current, modifiers.fireWoodFactor, modifiers.fireKept);
       fireLit = burned.fireLit;
       return burned.colony;
     },

@@ -173,11 +173,12 @@ export function spoilFood(colony: Colony): Colony {
   };
 }
 
-export function burnFire(colony: Colony, fireWoodFactor: number): { colony: Colony; fireLit: boolean } {
+export function burnFire(colony: Colony, fireWoodFactor: number, kept = false): { colony: Colony; fireLit: boolean } {
   const fire = fireOf(colony);
   if (!fire) return { colony, fireLit: false };
   const fuel = (structureDef(fire.kind)?.heatSource?.fuelResource ?? 'wood') as ResourceId;
-  const cost = fireWoodCost(seasonForDay(colony.day), false) * fireWoodFactor;
+  const wanted = fireWoodCost(seasonForDay(colony.day), false) * fireWoodFactor;
+  const cost = kept ? Math.min(wanted, stocksOf(colony)[fuel]) : wanted;
   if (stocksOf(colony)[fuel] + 1e-9 < cost) {
     return { colony: withFireLit(colony, false), fireLit: false };
   }

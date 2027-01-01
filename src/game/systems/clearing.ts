@@ -23,7 +23,7 @@ export function clearPlants(colony: Colony, site: StructureInstance, from: numbe
   const under = plantsUnder(colony, site.kind, site.position).sort((left, right) =>
     awayFrom(left) - awayFrom(right)
   );
-  return (done ? under : under.slice(0, steps)).reduce(fell, colony);
+  return (done ? under : under.slice(0, steps)).reduce(fellPlant, colony);
 }
 
 /** Les plantes que l’ouvrage `kind` abattrait à cet endroit. */
@@ -39,7 +39,7 @@ function clearsUnder({ kind, position }: Pick<StructureInstance, 'kind' | 'posit
 }
 
 /** Ce qui se récolte va à la réserve, dans la limite de sa place. */
-function fell(colony: Colony, node: ResourceNodeInstance): Colony {
+export function fellPlant(colony: Colony, node: ResourceNodeInstance): Colony {
   const { resource } = resourceNodeDef(node.kind);
   let next: Colony = {
     ...colony,

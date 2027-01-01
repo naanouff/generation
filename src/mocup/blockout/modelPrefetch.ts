@@ -2,6 +2,7 @@ const cache = new Map<string, Promise<ArrayBuffer>>();
 
 const CAMP_MODEL_URLS = [
   '/models/r8-h2-hutte-fond.glb',
+  '/models/r8-h4-grande-hutte.glb',
   '/models/r8-f1-foyer.glb',
   '/models/r8-s5-sechoir.glb',
   '/models/r8-s10-reserves.glb',
@@ -28,6 +29,7 @@ const CAMP_MODEL_URLS = [
   '/models/animal-sanglier.glb',
   '/models/animal-truite.glb',
   '/models/r8-v1-arbre.glb',
+  '/models/r8-v15-souche.glb',
   '/models/r8-v16-jeune-arbre.glb',
   '/models/r8-v17-pousse.glb',
   '/models/r8-v8-sapin.glb',

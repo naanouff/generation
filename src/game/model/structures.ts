@@ -18,6 +18,8 @@ export interface ConstructibleContract {
   readonly knowledge?: KnowledgeId;
   /** Le savoir qui l’offre : il se dresse seul près de ce point, et ne se bâtit pas. Sans `yaw`, il regarde le camp. */
   readonly gift?: { readonly from: KnowledgeId; readonly near: WorldPoint; readonly yaw?: number };
+  /** Il naît d’un choix du joueur : il ne se bâtit pas. */
+  readonly fromChoice?: true;
   /** Un ouvrage aux pieds dans l’eau : à quelle distance du milieu de la rivière il se tient. */
   readonly inWater?: { readonly from: number; readonly to: number };
   /** Une terre ouverte : le chantier abat les plantes dessous, et on y marche. */
@@ -130,6 +132,21 @@ const BASE_STRUCTURE_DEFS: Record<string, StructureArchetype> = {
     },
     housing: {
       capacity: BALANCE.hutPlaces,
+      heatBonusC: BALANCE.hutWarmthC,
+    },
+  },
+  /** On s’y serre le temps d’un grand froid. Le reste de l’année, chacun dort dans sa hutte. */
+  common_hut: {
+    kind: 'common_hut',
+    constructible: {
+      cost: {},
+      buildPoints: 0,
+      maxCount: 1,
+      footprintRadius: 3.5,
+      fromChoice: true,
+    },
+    housing: {
+      capacity: 0,
       heatBonusC: BALANCE.hutWarmthC,
     },
   },
