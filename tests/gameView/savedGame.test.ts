@@ -214,6 +214,31 @@ describe('saved game', () => {
     expect(read.colony.usedOutfits).toEqual([]);
   });
 
+  it('opens a game from before the highlights with none to tell, then keeps the new ones', () => {
+    const run = played(3);
+    const storage = memoryStorage();
+    writeGame(storage, run.colony, run.journal, '');
+    const saved = JSON.parse(storage.getItem(SAVE_KEY)!);
+    const { highlights: _highlights, ...journal } = saved.journal;
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 15, journal }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.journal.highlights).toEqual([]);
+    const told = { day: 2, icon: 'sprout', title: 'Un sac de graines', text: 'Des gens de passage l’ont laissé au camp.' };
+    writeGame(storage, run.colony, createJournal(read.colony, { ...read.journal, highlights: [told] }), '');
+    expect(readGame(storage)).toMatchObject({ status: 'ready', journal: { highlights: [told] } });
+  });
+
+  it('opens a game from before fatigue with everyone rested', () => {
+    const { storage } = savedRun(played(3));
+    const saved = JSON.parse(storage.getItem(SAVE_KEY)!);
+    const people = saved.colony.people.map(({ fatigue: _, ...person }: Record<string, unknown>) => person);
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 11, colony: { ...saved.colony, people } }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.people.map(({ fatigue }) => fatigue)).toEqual([0, 0]);
+  });
+
   it('opens a game from before departures with nobody about to leave', () => {
     const { storage } = savedRun(played(3));
     const saved = JSON.parse(storage.getItem(SAVE_KEY)!);

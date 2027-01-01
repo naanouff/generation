@@ -311,6 +311,18 @@ export class ValleyProject extends LitAbstractProject {
     this.guest?.update();
   }
 
+  private readonly drawn = new Set<() => void>();
+
+  public afterFrameSubmit(): void {
+    for (const listener of [...this.drawn]) listener();
+  }
+
+  /** Prévient à chaque image dessinée, tant que le canvas peut encore se copier. */
+  public readonly onDrawn = (listener: () => void): (() => void) => {
+    this.drawn.add(listener);
+    return () => this.drawn.delete(listener);
+  };
+
   public receive(guest: ValleyGuest | null): void {
     this.guest = guest;
   }

@@ -1,3 +1,4 @@
+import { onGameKey } from '../typing';
 import type { HudKnowledgeView, HudMilestoneView, HudStepView } from './hudView';
 import { iconMarkup, paintIcons } from './icons';
 
@@ -21,8 +22,8 @@ export function mountKnowledgePanel(): KnowledgePanel {
   setOpen(true);
   toggle.addEventListener('click', () => setOpen(panel.hidden));
   required<HTMLButtonElement>('#hud-knowledge-close').addEventListener('click', () => setOpen(false));
-  window.addEventListener('keydown', (event) => {
-    if (event.target instanceof HTMLInputElement || event.ctrlKey || event.metaKey) return;
+  onGameKey((event) => {
+    if (event.ctrlKey || event.metaKey) return;
     if (event.key === 'k' || event.key === 'K') setOpen(panel.hidden);
   });
 

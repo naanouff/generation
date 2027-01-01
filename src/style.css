@@ -1,5 +1,6 @@
 /* Sans cela, Tailwind lit tout le dépôt, modèles 3D compris : dix secondes et plus avant le premier style. */
 @import "tailwindcss" source(none);
+@import "./hud/home.css";
 @source "../index.html";
 @source "./**/*.ts";
 

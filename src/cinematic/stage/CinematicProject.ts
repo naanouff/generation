@@ -44,7 +44,6 @@ export class CinematicProject extends ValleyProject {
   private readonly setGrounds = startGrounds(Object.values(CINEMATIC_SETS));
   private stage: CinematicStage | null = null;
   private gizmo: MoveGizmo | null = null;
-  private readonly drawn = new Set<() => void>();
 
   protected override async initializeScene(params: ProjectLoadParams): Promise<void> {
     await super.initializeScene(params);
@@ -68,16 +67,6 @@ export class CinematicProject extends ValleyProject {
   public async mountStage(): Promise<void> {
     this.stage = await CinematicStage.mount(this, this.setGrounds);
   }
-
-  public afterFrameSubmit(): void {
-    for (const listener of [...this.drawn]) listener();
-  }
-
-  /** Prévient à chaque image dessinée, tant que le canvas peut encore se copier. */
-  public readonly onDrawn = (listener: () => void): (() => void) => {
-    this.drawn.add(listener);
-    return () => this.drawn.delete(listener);
-  };
 
   public canvas(): HTMLCanvasElement | null {
     return (this.stageEngine?.webGPUContext.canvas as HTMLCanvasElement | undefined) ?? null;

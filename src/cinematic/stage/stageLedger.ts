@@ -83,7 +83,7 @@ export class StageLedger {
   }
 }
 
-function descendants(world: World, entity: number): number[] {
+export function descendants(world: World, entity: number): number[] {
   const children = world.getComponent(entity, HierarchyComponent)?.children ?? [];
   return [entity, ...children.flatMap((child) => descendants(world, child))];
 }

@@ -2,7 +2,7 @@ import { Pause, Play, Redo2, Repeat, Save, SkipBack, SkipForward, Undo2, Volume2
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { locateShot, sequenceDuration, shotStart } from '../../cinematic/evaluate';
 import { ACTOR_IDS, type Sequence } from '../../cinematic/sequence';
-import type { PlayClock } from '../playClock';
+import type { PlayClock } from '../../cinematic/player/playClock';
 import { keysOf, useStudio, type Track } from '../useStudioState';
 import { SoundLabels, SoundLanes } from './SoundTracks';
 

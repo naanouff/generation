@@ -16,7 +16,7 @@ import {
   upsertCameraKey,
 } from '../cinematic/edit';
 import { evaluateSequence, sequenceDuration, shotStart, type SequenceFrame } from '../cinematic/evaluate';
-import { focusOnPoint, type Place, type ShotSize } from '../cinematic/framing';
+import { focusOnPoint, FRAME_ASPECT, type Place, type ShotSize } from '../cinematic/framing';
 import { createHistory, markSaved, pushHistory, redoHistory, undoHistory, type History } from '../cinematic/history';
 import type { Look } from '../cinematic/look';
 import { MODEL_CATALOG, modelLabel, type CatalogModel } from '../cinematic/modelCatalog';
@@ -26,9 +26,9 @@ import { useFilm } from './film/useFilm';
 import { addSound, duplicateSound, removeSound, soundLabel, soundSpans, type SoundSpan } from '../cinematic/sounds';
 import type { CameraMode, CinematicProject } from '../cinematic/stage/CinematicProject';
 import type { Guide } from './guides';
-import { PlayClock } from './playClock';
-import { importModel as sendModel, importSound as sendSound, loadCatalog, loadSoundFiles, readSound, saveSequence } from './sequenceClient';
-import { SoundPlayer } from './soundPlayer';
+import { PlayClock } from '../cinematic/player/playClock';
+import { importModel as sendModel, importSound as sendSound, loadCatalog, loadSoundFiles, saveSequence } from './sequenceClient';
+import { readSound, SoundPlayer } from '../cinematic/player/soundPlayer';
 
 export type FaceTrack = `${ActorId}-face`;
 export type Track = 'camera' | 'fire' | ActorId | FaceTrack;
@@ -50,9 +50,6 @@ export type Selection = { shotIndex: number; track: Track; index: number } | nul
 
 /** Ce que fera le prochain clic dans la vue : poser un acteur, un modèle, choisir ce qui est net ou ce que regarde un acteur. */
 export type Placing = { actor: ActorId } | { model: CatalogModel } | { focus: true } | { gaze: ActorId } | null;
-
-/** Le cadre des cinématiques. */
-export const FRAME_ASPECT = 16 / 9;
 
 /** La vue libre n’a pas de mise au point : une clé posée sans clé voisine prend celle-ci, en mètres. */
 const DEFAULT_FOCUS = 10;

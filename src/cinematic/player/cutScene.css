@@ -1,0 +1,40 @@
+/* Une scène se joue : l’image prend le cadre voulu par l’auteur, le reste de la page s’efface. */
+body.is-cut-scene {
+  background: #000;
+}
+
+body.is-cut-scene #game-hud,
+body.is-cut-scene #frame-debug {
+  display: none;
+}
+
+body.is-cut-scene #viewport,
+.cut-scene {
+  position: fixed;
+  inset: 0;
+  width: min(100vw, 100vh * 16 / 9);
+  height: min(100vh, 100vw * 9 / 16);
+  margin: auto;
+}
+
+.cut-scene {
+  z-index: 50;
+}
+
+.cut-scene-skip {
+  position: absolute;
+  right: 3%;
+  bottom: 4%;
+  padding: 0.5rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.cut-scene-skip:is(:hover, :focus-visible) {
+  background: rgb(0 0 0 / 80%);
+  outline: 2px solid #fff;
+}

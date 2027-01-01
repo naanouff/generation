@@ -1,3 +1,4 @@
+import { onGameKey } from '../typing';
 import type { GameCommand } from '../game/step';
 import { BALANCE } from '../game/balance';
 import type { Colony } from '../game/colony';
@@ -121,8 +122,7 @@ export function mountGameHud(
     pausedHint.blur();
   });
 
-  window.addEventListener('keydown', (event) => {
-    if (event.target instanceof HTMLInputElement) return;
+  onGameKey((event) => {
     if (event.code === 'Space') {
       event.preventDefault();
       onCommand({ type: 'togglePause' });
@@ -281,10 +281,9 @@ export function mountGameHud(
   };
 }
 
-export function bindGameHudEvents(onCommand: (command: GameCommand) => void): void {
-  required<HTMLButtonElement>('#hud-replay').addEventListener('click', () => {
-    onCommand({ type: 'restart' });
-  });
+export function bindGameHudEvents({ onReplay, onHome }: { onReplay: () => void; onHome: () => void }): void {
+  required<HTMLButtonElement>('#hud-replay').addEventListener('click', onReplay);
+  for (const id of ['#hud-report-home', '#atelier-home']) required<HTMLButtonElement>(id).addEventListener('click', onHome);
 }
 
 function personRow(person: HudView['people'][number]): HTMLElement {

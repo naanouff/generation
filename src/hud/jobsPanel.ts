@@ -1,3 +1,4 @@
+import { onGameKey } from '../typing';
 import { BALANCE } from '../game/balance';
 import type { Job } from '../game/colony';
 import type { GameCommand } from '../game/step';
@@ -37,8 +38,8 @@ export function mountJobsPanel(onCommand: (command: GameCommand) => void): JobsP
   setOpen(true);
   toggle.addEventListener('click', () => setOpen(panel.hidden));
   required<HTMLButtonElement>('#hud-jobs-close').addEventListener('click', () => setOpen(false));
-  window.addEventListener('keydown', (event) => {
-    if (event.target instanceof HTMLInputElement || event.ctrlKey || event.metaKey) return;
+  onGameKey((event) => {
+    if (event.ctrlKey || event.metaKey) return;
     if (event.key === 'm' || event.key === 'M') setOpen(panel.hidden);
   });
 

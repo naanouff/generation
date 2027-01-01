@@ -1,0 +1,32 @@
+/* La nuit entre l’intro et le premier matin, par-dessus toute la fenêtre. */
+.cut-night {
+  position: fixed;
+  inset: 0;
+  z-index: 51;
+}
+
+.cut-night-veil {
+  position: absolute;
+  inset: 0;
+  background: #04060d;
+}
+
+.cut-night-day {
+  position: absolute;
+  inset: 46% 0 auto;
+  margin: 0;
+  color: #f4e2b8;
+  font-weight: 600;
+  font-size: clamp(1.5rem, 3vw, 3rem);
+  text-align: center;
+}
+
+/* L’interface attend le jour, puis paraît en fondu. */
+#game-hud,
+#frame-debug {
+  transition: opacity 0.7s ease-out;
+}
+
+body.is-dawn :is(#game-hud, #frame-debug) {
+  opacity: 0;
+}

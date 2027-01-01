@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import type { Sequence } from '../../cinematic/sequence';
 import { soundSpans } from '../../cinematic/sounds';
 import type { CinematicProject } from '../../cinematic/stage/CinematicProject';
-import type { SoundPlayer } from '../soundPlayer';
+import type { SoundPlayer } from '../../cinematic/player/soundPlayer';
 import { EXPORTS_FOLDER, exportName } from './exportStore';
 import { shootFilm, shootPhoto, type PictureSize } from './filmer';
 

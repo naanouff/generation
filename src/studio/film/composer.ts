@@ -2,8 +2,8 @@ import { locateShot } from '../../cinematic/evaluate';
 import { subtitleAt } from '../../cinematic/lines';
 import type { Sequence } from '../../cinematic/sequence';
 import { shotToKeep, titleAt, veilAt } from '../../cinematic/transitions';
-import { createTitlePainter, glowFilter } from '../title/titleDrawing';
-import { LOGO_SIZE } from '../title/logoShapes';
+import { createTitlePainter, glowFilter } from '../../cinematic/player/title/titleDrawing';
+import { LOGO_SIZE } from '../../cinematic/player/title/logoShapes';
 
 /** Les mêmes places que dans `studio.css` : le film montre ce que montre la vue du plan. */
 const TITLE = { left: 0.22, top: 0.07, width: 0.56 };

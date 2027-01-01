@@ -1,5 +1,5 @@
-import { SOUND_TRACKS, type SoundCue, type SoundTrack } from '../cinematic/sequence';
-import { duckAt, DUCKED, fadeAt, soundFades, soundPosition, type SoundSpan } from '../cinematic/sounds';
+import { SOUND_TRACKS, type SoundCue, type SoundTrack } from '../sequence';
+import { duckAt, DUCKED, fadeAt, soundFades, soundPosition, type SoundSpan } from '../sounds';
 
 /** Un fichier prêt : sa durée, et sa force au fil du temps pour le dessiner. */
 export type SoundFile = { duration: number; peaks: Float32Array };
@@ -14,6 +14,12 @@ const RELEASE = 0.02;
 /** Un volume qui suit l’image avance par marches : on les arrondit, en secondes. */
 const GLIDE = 0.03;
 export const PEAKS_PER_SECOND = 100;
+
+export async function readSound(file: string): Promise<ArrayBuffer> {
+  const response = await fetch(`/sounds/${file}`);
+  if (!response.ok) throw new Error(`« ${file} » est introuvable (${response.status}).`);
+  return response.arrayBuffer();
+}
 
 /** Joue les sons posés en suivant la tête de lecture. Muet en pause et tant que l’auteur n’a pas cliqué : le navigateur l’exige. */
 export class SoundPlayer {
@@ -126,6 +132,18 @@ export class SoundPlayer {
   public hush(): void {
     for (const [id, voice] of this.voices) this.release(id, voice);
     this.anchor = null;
+  }
+
+  /** Rend la sortie audio et les sons décodés. */
+  public close(): void {
+    this.stopListening();
+    this.hush();
+    void this.context?.close();
+    this.context = null;
+    this.master = null;
+    this.tracks.clear();
+    this.buffers.clear();
+    this.files.clear();
   }
 
   /** Fait entendre un fichier seul, avant de le poser. */

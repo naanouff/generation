@@ -1,3 +1,4 @@
+import { onGameKey } from '../typing';
 import type { Colony } from '../game/colony';
 import type { Journal } from '../gameView/journal';
 import { CHART_DAYS, selectStats, type StatDay, type StatsView, type StatTopic } from '../gameView/stats';
@@ -40,8 +41,8 @@ export function mountStatsPanel(onOpen: () => void): StatsPanel {
 
   toggle.addEventListener('click', () => setOpen(panel.hidden));
   required<HTMLButtonElement>('#hud-stats-close').addEventListener('click', () => setOpen(false));
-  window.addEventListener('keydown', (event) => {
-    if (event.target instanceof HTMLInputElement || event.ctrlKey || event.metaKey) return;
+  onGameKey((event) => {
+    if (event.ctrlKey || event.metaKey) return;
     if (event.key === 't' || event.key === 'T') setOpen(panel.hidden);
   });
 

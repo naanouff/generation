@@ -1,3 +1,4 @@
+import { onGameKey } from '../typing';
 import { iconMarkup, paintIcons } from '../hud/icons';
 import { setTip } from '../hud/tooltip';
 import { formatSkyHour, type LightMode } from './lighting';
@@ -132,9 +133,8 @@ export function mountAtelierPanel(
     handlers.onCamera('management');
   });
 
-  window.addEventListener('keydown', (event) => {
+  onGameKey((event) => {
     if (event.key !== 'h' && event.key !== 'H') return;
-    if (event.target instanceof HTMLInputElement) return;
     emit({ panelOpen: panel.hidden });
   });
 

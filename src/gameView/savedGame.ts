@@ -13,7 +13,7 @@ import { EMPTY_VALLEY_YEAR } from '../game/systems/valleyTally';
 import type { Journal, JournalState } from './journal';
 
 /** À augmenter dès qu’une partie d’hier ne se lirait plus telle quelle. */
-export const SAVE_FORMAT = 15;
+export const SAVE_FORMAT = 16;
 export const SAVE_KEY = 'tison.save';
 
 const HIDE_PILE_RADIUS = 0.8;
@@ -78,7 +78,13 @@ export function hasBegun(colony: Colony, journal: Journal): boolean {
 }
 
 function upgraded(saved: unknown): unknown {
-  return withDepartures(withIllness(withMeals(withFatigue(withOutfits(withSeeds(withSewingShelter(withFishing(withHides(withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved))))))))))))));
+  return withHighlights(withDepartures(withIllness(withMeals(withFatigue(withOutfits(withSeeds(withSewingShelter(withFishing(withHides(withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved)))))))))))))));
+}
+
+/** Format 15 : les moments forts ne se notaient pas. Le récit part de la reprise. */
+function withHighlights(saved: unknown): unknown {
+  if (!isRecord(saved) || saved.format !== 15 || !isRecord(saved.journal)) return saved;
+  return { ...saved, format: 16, journal: { ...saved.journal, highlights: [] } };
 }
 
 /** Format 14 : personne ne quittait le camp. */
@@ -283,6 +289,7 @@ function isJournalState(value: unknown): value is JournalState {
   return (
     everyItem(value.entries, (entry) => typeof entry.text === 'string' && Array.isArray(entry.details)) &&
     everyItem(value.days, (day) => typeof day.day === 'number' && isRecord(day.flows)) &&
+    everyItem(value.highlights, (told) => typeof told.day === 'number' && [told.icon, told.title, told.text].every((text) => typeof text === 'string')) &&
     isRecord(tally) &&
     Array.isArray(tally.opening) &&
     isRecord(tally.flows) &&

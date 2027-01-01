@@ -1,5 +1,6 @@
 import { InstancedMeshComponent, isEntityEffectivelyVisible, RenderableComponent, Scene, setEntityLocallyVisible, type World } from '@naanouff/w3dts-core';
 import { ParticleEmitterComponent } from '@naanouff/w3dts-particles';
+import { descendants } from './stageLedger';
 
 /** La vallée du jeu : elle sert de décor à la combe, et se cache pour les autres. */
 export const VALLEY_ROOT = 'valley';
@@ -37,6 +38,18 @@ export class SetRoots {
   public show(names: readonly string[]): void {
     for (const [name, { entityId }] of this.roots) setEntityLocallyVisible(this.world, entityId, names.includes(name));
     this.settle();
+  }
+
+  /** La scène s’en va sans attendre la fin de son chargement : rien d’elle ne se voit plus, et la vallée n’est pas touchée. */
+  public vanish(): void {
+    const { world } = this;
+    for (const entity of descendants(world, this.scene.entityId)) {
+      const mesh = world.getComponent(entity, RenderableComponent);
+      if (mesh) mesh.visible = false;
+      const smoke = world.getComponent(entity, ParticleEmitterComponent);
+      if (smoke) smoke.enabled = false;
+      world.removeComponent(entity, InstancedMeshComponent);
+    }
   }
 
   /** À chaque image : ce qui finit de charger dans un décor caché se cache aussi. */

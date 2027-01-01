@@ -14,16 +14,18 @@ function orbitOf(engine: Engine): OrbitalCameraController | null {
   return controller instanceof OrbitalCameraController ? controller : null;
 }
 
-/** Lève les bornes du jeu le temps d’une cut scene. Rend de quoi les remettre. */
+/** Lève les bornes du jeu le temps d’une cut scene. Rend de quoi les remettre, avec la vue d’avant. */
 export function freeShotCamera(engine: Engine): () => void {
   const controller = orbitOf(engine);
   if (!controller) return () => undefined;
   const { minDistance, maxDistance } = controller;
+  const before = readFreeCamera(engine);
   Object.assign(controller, { minDistance: STUDIO_DISTANCE.min, maxDistance: STUDIO_DISTANCE.max });
   controller.setFarFloor(STUDIO_SIGHT);
   return () => {
     Object.assign(controller, { minDistance, maxDistance });
     controller.setFarFloor(0);
+    if (before) applyShotCamera(engine, { ...before, focus: 0 });
   };
 }
 

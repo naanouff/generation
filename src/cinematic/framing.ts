@@ -1,6 +1,9 @@
 import type { CameraPose } from './evaluate';
 import type { Vec3 } from './sequence';
 
+/** Le cadre de toutes les scènes, dans le studio comme dans le jeu. */
+export const FRAME_ASPECT = 16 / 9;
+
 /** Les valeurs de plan : la part du corps qui remplit l’image, des pieds (0) au sommet de la tête (1). */
 export const SHOT_SIZES = [
   { id: 'close', label: 'Gros plan', from: 0.78, to: 1.05 },

@@ -152,11 +152,14 @@ export class SceneryStage {
   ) {}
 
   /** Tout se pose au chargement : changer de plan ne fige pas l’image. */
-  public async build(sets: readonly CinematicSet[] = Object.values(CINEMATIC_SETS), grounds: Grounds = startGrounds(sets)): Promise<void> {
+  public async build(sets: readonly CinematicSet[] = Object.values(CINEMATIC_SETS), grounds: Grounds = startGrounds(sets), skip?: AbortSignal): Promise<void> {
     this.quad = PrimitiveFactory.createQuad();
     this.context.resourceManager.uploadMesh(this.quad);
     const graph = await loadPbrGraph();
-    for (const set of sets) await this.dress(set, graph, grounds);
+    for (const set of sets) {
+      skip?.throwIfAborted();
+      await this.dress(set, graph, grounds);
+    }
     this.footprints = new FootprintStage(this.context);
     const fish = new FishStage(this.context);
     await fish.build(sets);

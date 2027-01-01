@@ -88,6 +88,10 @@ export class CinematicStage implements ValleyGuest {
   /** De quoi défaire, dans l’ordre inverse du montage. */
   private readonly undo: (() => void)[] = [];
 
+  /** Tient tant qu’une scène est montée. */
+  private static leaving: Promise<void> | null = null;
+  private onGone: () => void = () => undefined;
+
   private constructor(private readonly valley: ValleyProject) {
     const { engine, env, handles } = valley.grounds();
     this.engine = engine;
@@ -105,10 +109,35 @@ export class CinematicStage implements ValleyGuest {
     this.props = new PropStage(this.context(), ground);
   }
 
-  /** `grounds` : les sols des décors, s’ils se calculent déjà. */
-  public static async mount(valley: ValleyProject, grounds: Grounds = startGrounds(Object.values(CINEMATIC_SETS))): Promise<CinematicStage> {
+  /** `grounds` : les sols des décors, s’ils se calculent déjà. `skip` : le joueur n’attend plus la scène, elle s’en va sans toucher à sa partie. */
+  public static async mount(valley: ValleyProject, grounds: Grounds = startGrounds(Object.values(CINEMATIC_SETS)), skip?: AbortSignal): Promise<CinematicStage> {
+    // Deux scènes partageraient leurs matières : la suivante attend que la précédente ait tout rendu.
+    while (CinematicStage.leaving) await CinematicStage.leaving;
+    skip?.throwIfAborted();
     const stage = new CinematicStage(valley);
-    await stage.build(grounds);
+    let free = (): void => undefined;
+    CinematicStage.leaving = new Promise((resolve) => (free = resolve));
+    stage.onGone = () => {
+      CinematicStage.leaving = null;
+      free();
+    };
+    let building = true;
+    // Ce qui finit de charger après coup se cache aussi, jusqu’au démontage.
+    const vanish = (): void => {
+      if (!building) return;
+      stage.roots.vanish();
+      requestAnimationFrame(vanish);
+    };
+    skip?.addEventListener('abort', vanish, { once: true });
+    try {
+      await stage.build(grounds, skip);
+      building = false;
+    } catch (error) {
+      // Un modèle illisible ne laisse pas la vallée à moitié montée.
+      await stage.unmount();
+      building = false;
+      throw error;
+    }
     return stage;
   }
 
@@ -117,12 +146,12 @@ export class CinematicStage implements ValleyGuest {
     return { scene: this.root, roots, world, resourceManager: this.ledger.resourceManager, device: this.ledger.device };
   }
 
-  private async build(grounds: Grounds): Promise<void> {
+  private async build(grounds: Grounds, skip?: AbortSignal): Promise<void> {
     const { engine, valley, world, scenery } = this;
     const context = this.context();
     const sets = Object.values(CINEMATIC_SETS);
     this.undo.push(keepModelsSince());
-    await scenery.build(sets, grounds);
+    await scenery.build(sets, grounds, skip);
     await this.props.sync({}, '', new Set());
     scenery.wet(sets, (name, around, reach) => this.props.rained(name, around, reach));
     const spawn = await loadStageCharacters(context, this.field, context.resourceManager, context.device, Object.values(ACTOR_BODIES), { forms: bodyForms });
@@ -133,6 +162,8 @@ export class CinematicStage implements ValleyGuest {
       this.actors.set(id, await createCastActor(context, entity, id));
     }
     await prepareParticleEmitters(valley.grounds().params);
+    skip?.throwIfAborted();
+    // À partir d’ici, tout se fait d’un trait : la scène prend la vallée, ou n’y a rien touché.
     this.undo.push(
       engine.scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
         animation(world, deltaTime, totalTime);
@@ -148,10 +179,20 @@ export class CinematicStage implements ValleyGuest {
       }),
       installHairTails(engine.scheduler)
     );
+    const { weather } = this.env.settings;
+    const { hour } = this.env.clock;
+    this.undo.push(() => {
+      valley.setWeather(weather);
+      // Sans fondu : le joueur retrouve son temps, pas celui du plan interrompu.
+      settleValleyWeather(this.env);
+      // Un temps déjà posé ne se réapplique pas de lui-même : la neige du plan tomberait sur la partie.
+      applyValleyWeather(this.env);
+      valley.setSkyHour(hour);
+    });
     valley.setCameraGuided(false);
     this.undo.push(() => valley.setCameraGuided(true), freeShotCamera(engine), () => applyValleyShadowCascades(engine.renderer));
     Object.assign(engine.renderer, STAGE_CSM);
-    this.undo.push(swapPicturePasses(engine));
+    this.undo.push(swapPicturePasses(engine), () => this.giveBack());
     valley.receive(this);
   }
 
@@ -162,6 +203,20 @@ export class CinematicStage implements ValleyGuest {
 
   /** Rend la vallée au jeu, telle qu’elle était. La partie qui suit repose son ciel, sa saison et son temps d’elle-même. */
   public async unmount(): Promise<void> {
+    try {
+      for (const step of this.undo.splice(0).reverse()) step();
+      this.ledger.clear(this.world, this.root);
+      // Le moteur a encore en main l’image qu’il prépare : la carte se libère deux images plus tard.
+      await nextFrame();
+      await nextFrame();
+      await this.engine.webGPUContext.device.queue.onSubmittedWorkDone();
+      this.ledger.release();
+    } finally {
+      this.onGone();
+    }
+  }
+
+  private giveBack(): void {
     const { valley, env } = this;
     valley.receive(null);
     this.roots.show([VALLEY_ROOT]);
@@ -169,13 +224,6 @@ export class CinematicStage implements ValleyGuest {
     const { x, z } = CAMP.fire;
     env.weatherPrecip?.moveTo({ x, y: sampleValleyHeight(this.field, x, z), z });
     valley.setCyclePaused(false);
-    for (const step of this.undo.splice(0).reverse()) step();
-    this.ledger.clear(this.world, this.root);
-    // Le moteur a encore en main l’image qu’il prépare : la carte se libère deux images plus tard.
-    await nextFrame();
-    await nextFrame();
-    await this.engine.webGPUContext.device.queue.onSubmittedWorkDone();
-    this.ledger.release();
   }
 
   /** Les clips que l’acteur sait jouer. */
@@ -240,6 +288,12 @@ export class CinematicStage implements ValleyGuest {
       sun: sunDirection(frame.shot.ambiance.hour),
     };
     return camera;
+  }
+
+  /** Le ciel continue après la dernière image du plan, sans reposer la vallée. */
+  public passTime(hour: number): void {
+    this.valley.setSkyHour(hour);
+    this.picture = { ...this.picture, sun: sunDirection(hour) };
   }
 
   /** Ce qu’un acteur pose au sol descend avec ses mains, jusqu’à la place que lui donne la séquence. */

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CORE, LETTERS, MIDDLE_FLAME, OUTER_FLAME, STONES } from '../../src/studio/title/logoShapes';
-import { embersAt, fireAt, flameAt, lettersAt, stoneAt } from '../../src/studio/title/titleMotion';
+import { CORE, LETTERS, MIDDLE_FLAME, OUTER_FLAME, STONES } from '../../src/cinematic/player/title/logoShapes';
+import { embersAt, fireAt, flameAt, lettersAt, stoneAt } from '../../src/cinematic/player/title/titleMotion';
 
 const FLAME = { start: 0.5, length: 1.6, sway: 0.03, period: 3 };
 

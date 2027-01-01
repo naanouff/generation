@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addSound, soundSpans, updateSound } from '../../src/cinematic/sounds';
 import type { Sequence } from '../../src/cinematic/sequence';
-import { peaksOf, SoundPlayer } from '../../src/studio/soundPlayer';
+import { peaksOf, SoundPlayer } from '../../src/cinematic/player/soundPlayer';
 import { sequenceFixture } from './sequenceFixture';
 
 type Started = { when: number; offset: number; stops: number[] };
@@ -83,6 +83,18 @@ describe('sound player', () => {
     play(3);
     expect(started[0]!.stops).toHaveLength(2);
     expect(started[1]!.offset).toBe(2);
+  });
+
+  it('gives its memory back once closed', async () => {
+    const { context, player, play, started } = await ready(placed(1));
+    play(2);
+    const close = vi.fn(async () => undefined);
+    Object.assign(context, { close });
+    player.close();
+    expect(close).toHaveBeenCalledOnce();
+    expect(player.sounding()).toBe(false);
+    play(2);
+    expect(started).toHaveLength(1);
   });
 
   it('goes quiet on pause', async () => {

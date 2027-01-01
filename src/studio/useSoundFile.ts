@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { SoundFile } from './soundPlayer';
+import type { SoundFile } from '../cinematic/player/soundPlayer';
 import { useStudio } from './useStudioState';
 
 /** Un fichier son et sa courbe : rien tant qu’il se charge, `missing` s’il est illisible ou absent. */

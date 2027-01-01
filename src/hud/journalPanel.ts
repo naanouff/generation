@@ -1,3 +1,4 @@
+import { onGameKey } from '../typing';
 import type { Colony } from '../game/colony';
 import { clockLabel, journalText, type Journal, type JournalEntry } from '../gameView/journal';
 
@@ -103,8 +104,8 @@ export function mountJournalPanel(storage: JournalStorage, onOpen: () => void): 
     link.click();
     URL.revokeObjectURL(link.href);
   });
-  window.addEventListener('keydown', (event) => {
-    if (event.target instanceof HTMLInputElement || event.ctrlKey || event.metaKey) return;
+  onGameKey((event) => {
+    if (event.ctrlKey || event.metaKey) return;
     if (event.key === 'j' || event.key === 'J') setOpen(panel.hidden);
   });
 

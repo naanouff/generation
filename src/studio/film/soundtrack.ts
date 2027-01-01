@@ -1,6 +1,6 @@
 import { SOUND_TRACKS } from '../../cinematic/sequence';
 import { duckAt, DUCKED, type SoundSpan } from '../../cinematic/sounds';
-import { startCue } from '../soundPlayer';
+import { startCue } from '../../cinematic/player/soundPlayer';
 import { AAC_FRAME, type AudioTrack, type Sample } from './mp4';
 
 const RATE = 48_000;

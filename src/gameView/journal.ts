@@ -24,6 +24,7 @@ import { EXHAUSTED_EFFECT } from './fatigueLabels';
 import { JOB_LABELS } from './jobLabels';
 import { ending } from './ending';
 import { KNOWLEDGE_LABELS } from './knowledgeLabels';
+import { highlightsOf, type Highlight } from './highlights';
 import type { News } from './news';
 import { milestoneNews } from './milestoneLabels';
 import { arrivalLine, birthLine, birthMissedLine, CAUSE_LABELS, clothedLine, growthLine, outfitReturnedLine, outfitThinLine, outfitWornOutLine } from './peopleLabels';
@@ -58,6 +59,8 @@ export type JournalState = {
   entries: JournalEntry[];
   days: { day: number; flows: Record<string, number> }[];
   tally: DayTally;
+  /** Les moments forts, pour l’accueil. */
+  highlights: Highlight[];
 };
 
 /** Ce qui est entré et sorti des stocks pendant un jour soldé. */
@@ -109,6 +112,7 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
   const entries: JournalEntry[] = [...(saved?.entries ?? [])];
   const settled = [...(saved?.days ?? [])];
   const days = settled.map(dayFlows);
+  const highlights = [...(saved?.highlights ?? [])];
   let tally = saved?.tally ?? openTally(colony);
 
   const add = (at: Colony, kind: JournalKind, text: string, details: string[] = []): void => {
@@ -127,7 +131,7 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
     entries,
     days,
     warn: (at, text) => add(at, 'warning', text),
-    state: () => ({ entries, days: settled, tally }),
+    state: () => ({ entries, days: settled, tally, highlights }),
     recordCommand(command, before, after) {
       const line = commandLine(command, before, after);
       if (line) add(before, line.kind, line.text);
@@ -138,6 +142,7 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
     recordStep(before, after, events) {
       if (before === after) return;
       sample(tally, before, after);
+      highlights.push(...highlightsOf(after, events, highlights));
       for (const event of events) {
         if (event.type === 'stockMoved') {
           addFlow(tally, event.resource, event.reason, event.amount);

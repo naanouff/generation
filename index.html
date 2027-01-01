@@ -8,35 +8,121 @@
     <!-- Lue avant tout affichage : importée par le code, elle n’arriverait qu’après lui. -->
     <style>
       html {
-        background: #f4e2b8;
+        background: #0d0907;
       }
     </style>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body class="bg-sky text-ink">
     <canvas id="viewport"></canvas>
-    <div id="loading" class="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-6 bg-parchment p-6 text-ink">
-      <img src="/brand/tison-mark-transparent.svg" alt="" width="112" class="w-28" />
-      <p class="m-0 text-3xl font-bold">Tison</p>
-      <div
-        class="h-1.5 w-[min(17.5rem,70vw)] overflow-hidden rounded-full bg-ink/15"
-        role="progressbar"
-        aria-label="Chargement"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow="0"
-      >
-        <div id="loading-bar" class="h-full rounded-full bg-use transition-[width] duration-300" style="width: 0%"></div>
+    <div id="loading">
+      <div id="loading-ember" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <svg viewBox="0 0 70 44" aria-hidden="true">
+          <defs>
+            <radialGradient id="ember-heat" cx="46%" cy="52%" r="58%">
+              <stop offset="0" stop-color="#ff9a33" />
+              <stop offset="0.45" stop-color="#e35619" />
+              <stop offset="1" stop-color="#7d1f0c" />
+            </radialGradient>
+            <radialGradient id="ember-core">
+              <stop offset="0" stop-color="#ffe6a3" />
+              <stop offset="0.5" stop-color="#ffb13d" stop-opacity="0.75" />
+              <stop offset="1" stop-color="#f27219" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <path fill="#2a1c15" d="M4 27 9 17 17 13 22 6 33 8 41 3 52 8 57 15 66 20 64 30 55 34 50 41 38 39 29 43 19 37 11 37Z" />
+          <path class="ember-heat" fill="url(#ember-heat)" d="M4 27 9 17 17 13 22 6 33 8 41 3 52 8 57 15 66 20 64 30 55 34 50 41 38 39 29 43 19 37 11 37Z" />
+          <path fill="none" stroke="#2a1410" stroke-width="1.3" stroke-linejoin="round" d="M9 17 16 21 15 28 11 37M16 21 24 18 22 6M24 18 29 23 27 31 15 28M27 31 29 43M29 23 38 20 41 3M38 20 45 25 42 33 27 31M42 33 50 41M45 25 54 22 57 15M54 22 55 34" />
+          <ellipse class="ember-core" cx="32" cy="23" rx="24" ry="14" fill="url(#ember-core)" />
+        </svg>
       </div>
-      <p class="m-0 text-sm" id="loading-text">La vallée se prépare…</p>
-      <div id="resume" hidden class="flex max-w-sm flex-col items-center gap-3 text-center">
-        <p id="resume-text" class="m-0 text-sm" aria-live="polite"></p>
-        <div class="flex flex-wrap justify-center gap-2">
-          <button id="resume-first" type="button" class="hud-btn bg-ink! px-4 text-sm text-parchment!"></button>
-          <button id="resume-second" type="button" class="hud-btn bg-ink/10! px-4 text-sm"></button>
-        </div>
+      <div class="loading-words">
+        <p><span id="loading-text">La vallée se prépare…</span> <span id="loading-percent" class="tabular-nums">0 %</span></p>
+        <button id="loading-breath" type="button" hidden>Souffler sur la braise</button>
+        <button id="loading-skip" type="button" hidden>Passer l’intro</button>
       </div>
-      <p data-version class="absolute bottom-4 m-0 text-xs tabular-nums opacity-70"></p>
+      <p data-version class="tabular-nums"></p>
+    </div>
+    <div id="home" hidden data-state="open">
+      <div class="home-painting" role="img" aria-label="Awa et Tor arrivent dans la vallée, avec la braise"></div>
+      <canvas id="home-title" hidden aria-hidden="true"></canvas>
+      <div class="home-blocks">
+        <header class="home-panel home-top">
+          <img id="home-logo" src="/brand/tison-logo.svg" alt="Tison" width="600" height="300" />
+          <nav aria-label="Menu principal">
+            <button type="button" data-home-tab="play" aria-current="page">Jouer</button>
+            <button type="button" data-home-tab="settings">Réglages</button>
+            <button type="button" data-home-tab="credits">Crédits</button>
+          </nav>
+        </header>
+        <main class="home-play" data-home-page="play">
+          <div class="home-modes">
+            <section class="home-panel home-mode" style="--view: url('/home/solo.jpg')">
+              <h2>Solo</h2>
+              <p id="home-run" aria-live="polite"></p>
+              <div class="home-row">
+                <button id="home-first" type="button" class="home-go"></button>
+                <button id="home-second" type="button" class="home-other"></button>
+              </div>
+            </section>
+            <section id="home-multiplayer" class="home-panel home-mode" aria-disabled="true" style="--view: url('/home/multijoueur.jpg')">
+              <h2>Multijoueur</h2>
+              <p>Pas encore disponible</p>
+            </section>
+          </div>
+          <section id="home-events" class="home-panel">
+            <div class="home-head"><h3>Derniers événements</h3><span class="home-quiet">Votre camp</span></div>
+            <ul id="home-events-list" class="hud-scroll" tabindex="0" aria-label="Derniers événements"></ul>
+            <p id="home-events-none" hidden>Rien de marquant encore. Les naissances, les arrivées, les savoirs et les ouvrages de votre camp se liront ici.</p>
+          </section>
+          <section id="home-news" class="home-panel">
+            <div class="home-head"><h3>Nouveautés</h3><span id="home-news-version" class="home-quiet"></span></div>
+            <div class="home-body" aria-live="polite">
+              <h2 id="home-news-title"></h2>
+              <ul id="home-news-lines"></ul>
+              <div><button id="home-news-more" type="button" class="home-other">Lire la suite</button></div>
+              <div class="home-pages">
+                <button id="home-news-newer" type="button" class="home-icon" aria-label="Version plus récente"><i data-lucide="chevron-left" class="size-full"></i></button>
+                <span id="home-news-dots" aria-hidden="true"></span>
+                <button id="home-news-older" type="button" class="home-icon" aria-label="Version plus ancienne"><i data-lucide="chevron-right" class="size-full"></i></button>
+              </div>
+            </div>
+          </section>
+        </main>
+        <main class="home-panel home-page hud-scroll" data-home-page="settings" hidden>
+          <div class="home-head"><h2>Réglages</h2></div>
+          <div class="home-body">
+            <label class="home-switch">Son de l’accueil et de l’introduction<input id="home-sound-check" type="checkbox" class="hud-check" /></label>
+            <label class="home-switch">Plein écran<input id="home-fullscreen-check" type="checkbox" class="hud-check" /></label>
+            <p class="home-quiet">La caméra, l’ambiance et les graphismes se règlent pendant la partie, avec la touche H.</p>
+          </div>
+        </main>
+        <main class="home-panel home-page hud-scroll" data-home-page="credits" hidden>
+          <div class="home-head"><h2>Crédits</h2></div>
+          <div class="home-body">
+            <div><h3>La chanson</h3>
+              <p lang="en">Vocal: CHiAKi (DiffSinger)</p>
+              <p lang="en">Guide Vocal: CHiAKi (DiffSinger)</p></div>
+            <div><h3>La voix de Tor</h3>
+              <p>wik_wav, Lem singing corpus, CC BY 4.0, voix modifiée</p></div>
+            <div><h3>Les instruments</h3>
+              <p>VCSL et VSCO 2 CE, Versilian Studios, CC0</p></div>
+            <div><h3>Les icônes</h3><p>Lucide, licence ISC</p></div>
+          </div>
+        </main>
+        <footer class="home-foot">
+          <span data-version class="home-panel home-quiet tabular-nums"></span>
+          <span class="home-panel home-row">
+            <button id="home-sound" type="button" class="home-icon" aria-label="Couper le son"></button>
+            <button id="home-fullscreen" type="button" class="home-icon" aria-label="Plein écran"><i data-lucide="maximize" class="size-full"></i></button>
+          </span>
+        </footer>
+      </div>
+      <dialog id="home-note" class="home-panel" aria-labelledby="home-note-title">
+        <div class="home-head"><h2 id="home-note-title"></h2><span id="home-note-version" class="home-quiet"></span></div>
+        <div id="home-note-body" class="home-body"></div>
+        <div class="home-body"><div><button id="home-note-close" type="button" class="home-go">Fermer</button></div></div>
+      </dialog>
     </div>
     <div id="game-hud" hidden class="pointer-events-none fixed inset-0 z-10 flex flex-col gap-3 p-4">
       <!-- Sous tous les panneaux : ces pastilles suivent les habitants dans la vallée. -->
@@ -214,6 +300,9 @@
           <aside id="atelier-panel" hidden class="pointer-events-auto min-h-0 hud-scroll rounded-2xl bg-parchment/95 shadow-lg p-3">
             <header class="mb-1 flex items-center justify-between gap-2">
               <h2 class="hud-title mb-0"><i data-lucide="settings" class="size-4" aria-hidden="true"></i>Réglages</h2>
+              <button id="atelier-home" type="button" class="hud-btn ml-auto gap-1.5 px-3 text-xs">
+                <i data-lucide="house" class="size-4" aria-hidden="true"></i>Retour à l’accueil
+              </button>
               <button id="atelier-hide" type="button" class="hud-btn" data-tip="Fermer" aria-label="Fermer les réglages">
                 <i data-lucide="x" class="size-4" aria-hidden="true"></i>
               </button>
@@ -425,6 +514,10 @@
           <button id="hud-replay" type="button" class="hud-btn gap-1.5 px-3">
             <i data-lucide="rotate-ccw" class="size-4" aria-hidden="true"></i>
             Rejouer
+          </button>
+          <button id="hud-report-home" type="button" class="hud-btn gap-1.5 px-3">
+            <i data-lucide="house" class="size-4" aria-hidden="true"></i>
+            Accueil
           </button>
           <button id="hud-report-journal" type="button" class="hud-btn gap-1.5 px-3">
             <i data-lucide="scroll-text" class="size-4" aria-hidden="true"></i>

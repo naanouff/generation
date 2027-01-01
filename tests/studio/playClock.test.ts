@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PlayClock } from '../../src/studio/playClock';
+import { PlayClock } from '../../src/cinematic/player/playClock';
 
 describe('play clock', () => {
   it('tells its followers the new time, and stays quiet when nothing moves', () => {

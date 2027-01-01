@@ -1,7 +1,7 @@
 import { InstancedMeshComponent, RenderableComponent, Scene, SceneNode, World } from '@naanouff/w3dts-core';
 import { ParticleEmitterComponent } from '@naanouff/w3dts-particles';
 import { describe, expect, it } from 'vitest';
-import { SetRoots } from '../../src/cinematic/stage/setRoots';
+import { SetRoots, VALLEY_ROOT } from '../../src/cinematic/stage/setRoots';
 
 function stage() {
   const world = new World();
@@ -44,6 +44,20 @@ describe('set roots', () => {
     const late = { mesh: mesh('path'), crowd: crowd('path') };
     roots.settle();
     expect([late.mesh.component.visible, drawn(late.crowd.entity)]).toEqual([false, false]);
+  });
+
+  it('vanishes at once when given up, without touching the valley', () => {
+    const { world, roots, mesh, crowd, smoke, drawn } = stage();
+    const valley = new Scene(world);
+    const tree = new SceneNode('tree', world);
+    valley.add(tree);
+    const kept = new RenderableComponent({} as never, {} as never, true);
+    world.addComponent(tree.entityId, kept);
+    roots.adopt(VALLEY_ROOT, valley);
+    const gone = { mesh: mesh('path'), crowd: crowd('path'), smoke: smoke('path') };
+    roots.vanish();
+    expect([gone.mesh.component.visible, drawn(gone.crowd.entity), gone.smoke.component.enabled]).toEqual([false, false, false]);
+    expect(kept.visible).toBe(true);
   });
 
   it('leaves off a smoke that was off before its set was hidden', () => {

@@ -4,7 +4,7 @@ import { sequenceDuration, shotStart } from '../../cinematic/evaluate';
 import { SOUND_TRACKS, type Sequence, type SoundCue } from '../../cinematic/sequence';
 import { fadeAt, moveSound, snapTime, soundLabel, soundPosition, soundRows, trimSound, type SoundEdge, type SoundSpan } from '../../cinematic/sounds';
 import { SOUND_DRAG_TYPE } from '../modelDrag';
-import { PEAKS_PER_SECOND, type SoundFile } from '../soundPlayer';
+import { PEAKS_PER_SECOND, type SoundFile } from '../../cinematic/player/soundPlayer';
 import { TRACK_LABELS } from '../soundTracks';
 import { useSoundFile } from '../useSoundFile';
 import { useStudio } from '../useStudioState';

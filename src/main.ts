@@ -6,35 +6,37 @@ import { ValleyProject } from './mocup/ValleyProject';
 import { mountAtelierPanel } from './mocup/atelierPanel';
 import { scriptMemory, type FrameSource } from './mocup/frameDebug';
 import { trackGpuMemory } from './mocup/gpuMemory';
-import type { Colony } from './game/colony';
-import { createGame, dispatchCommand, openColony, stepGame, type GameCommand } from './game/step';
+import { dispatchCommand, openColony, stepGame, type GameCommand } from './game/step';
 import { createJournal } from './gameView/journal';
-import { eraseGame, hasBegun, readGame, resumeColony, writeGame } from './gameView/savedGame';
+import { eraseGame, hasBegun, readGame, resumeColony, writeGame, type SaveRead } from './gameView/savedGame';
 import { newsOf } from './gameView/news';
-import { colonyView } from './gameView/colonyView';
-import { selectAgentMarks } from './gameView/agentMarks';
+import { openLaunch, stepLaunch, type LaunchEvent } from './gameView/launchFlow';
 import { isTargetSelectable, type SelectionTarget } from './gameView/selection';
 import { draftCheck } from './gameView/placementLabels';
 import { createDraftController, type BuildCommand } from './gameView/draftController';
 import { structureDef } from './game/model/structures';
 import { placementTerrain, validateStructurePlacement } from './game/systems/placement';
-import { paintAgentMarks } from './hud/agentMarksHud';
 import { bindGameHudEvents, mountGameHud } from './hud/gameHud';
 import { mountNewsCard } from './hud/newsCard';
 import { mountStatsPanel } from './hud/statsPanel';
 import { mountJournalPanel } from './hud/journalPanel';
 import { mountLoadingScreen } from './hud/loadingScreen';
-import { askResume } from './hud/resumeChoice';
+import { createIntroLaunch } from './introLaunch';
+import { mountHome } from './hud/homeScreen';
+import { mountHomeSound } from './hud/homeSound';
 import { mountTooltip } from './hud/tooltip';
 import { paintIcons } from './hud/icons';
 import { prefetchCampModels } from './mocup/blockout/modelPrefetch';
 import { createWarmup, type Warmup } from './mocup/warmup';
+import { paintColonyAgentMarks } from './mocup/agentMarksOverlay';
+import { bindValleySelection } from './mocup/valleySelection';
 import {
   loadMockupSettings,
   saveMockupSettings,
   type MockupSettings,
 } from './mocup/mockupSettings';
 import { paintVersion } from './version';
+import { wakeGameKeys } from './typing';
 import { WEBGPU_MISSING_MESSAGE, isWebGpuAvailable } from './webgpu';
 
 const emptyLoader: IModelLoaderService = {
@@ -55,24 +57,32 @@ async function boot(): Promise<void> {
   paintVersion(document, __APP_VERSION__, __APP_BUILD__);
 
   if (!isWebGpuAvailable()) {
-    document.querySelector<HTMLElement>('#loading')?.setAttribute('hidden', '');
-    status.hidden = false;
-    status.textContent = WEBGPU_MISSING_MESSAGE;
+    mountLoadingScreen().hide();
+    mountHome(mountHomeSound(localStorage), () => undefined).show(readGame(localStorage), WEBGPU_MISSING_MESSAGE);
     canvas.hidden = true;
     debug.hidden = true;
     return;
   }
 
   const loading = mountLoadingScreen();
+  wakeGameKeys(false);
   // La question se pose pendant le chargement : la vallée se prépare derrière elle.
   const saved = readGame(localStorage);
   let colony = saved.status === 'ready' ? resumeColony(saved.colony) : openColony(Date.now() >>> 0);
   let journal = createJournal(colony, saved.status === 'ready' ? saved.journal : undefined);
-  let choosing = saved.status !== 'none';
-  let abandoned = false;
-  askResume(saved, (answer) => {
-    choosing = false;
-    abandoned = answer === 'new';
+  let launch = openLaunch({ savedRun: saved.status === 'ready' });
+  // Le reste de la page n’est pas encore là : un choix fait tôt attend.
+  const early: LaunchEvent[] = [];
+  let send = (event: LaunchEvent): void => void early.push(event);
+  const homeSound = mountHomeSound(localStorage);
+  const home = mountHome(homeSound, (answer) => {
+    loading.show();
+    send(answer === 'resume' ? 'resume' : 'newGame');
+  });
+  loading.offerBreath(() => {
+    loading.hide();
+    home.light(saved, () => send('menuShown'));
+    homeSound.enter();
   });
   const modelsReady = prefetchCampModels((share) => loading.progress(share * MODELS_SHARE));
   // Une panne de réseau se signale plus bas, à l’attente des modèles.
@@ -173,34 +183,46 @@ async function boot(): Promise<void> {
 
   const news = mountNewsCard((place) => project.lookAt(place));
   let warmup: Warmup | null = createWarmup();
-  const startOver = (fresh: Colony): void => {
-    colony = fresh;
+  const startOver = (): void => {
+    colony = openColony(Date.now() >>> 0);
     journal = createJournal(colony);
+    selected = null;
+    draftInput.cancel();
     project.freshenGround();
     news.clear();
     warmup = createWarmup();
-    loading.show();
   };
   if (saved.status === 'ready') {
     journalPanel.resume(journal);
     if (saved.trails) project.restoreGroundTrails(saved.trails);
   }
+  let introPlaying = false;
+  const intro = createIntroLaunch(project, canvas, loading);
+  /** Seul le ciel vit la nuit : à cette heure-là, la partie enverrait Awa et Tor se coucher. */
+  const showMorning = (hour: number): void => {
+    project.followColony({ ...colony, paused: false });
+    project.setSkyHour(hour);
+  };
+  const openOnIntro = async (): Promise<void> => {
+    introPlaying = true;
+    await intro.play({ muted: homeSound.muted(), morning: { hour: colony.hour, show: showMorning } });
+    introPlaying = false;
+    send('introOver');
+  };
   let warnedUnsaved = false;
   const keepGame = (): void => {
-    // Tant que le joueur n’a pas choisi, la partie enregistrée reste la sienne.
-    if (choosing || abandoned) return;
+    // Hors d’une partie, celle qui est enregistrée reste celle du joueur.
+    if (launch.stage !== 'game') return;
     if (colony.outcome !== 'playing') return eraseGame(localStorage);
     if (!hasBegun(colony, journal) || writeGame(localStorage, colony, journal, project.groundTrails()) || warnedUnsaved) return;
     warnedUnsaved = true;
     journal.warn(colony, 'Ce navigateur refuse d’enregistrer la partie : elle sera perdue à la fermeture');
   };
   const dispatch = (command: GameCommand): void => {
-    if (warmup) return;
+    if (warmup || launch.stage !== 'game') return;
     const before = colony;
     colony = dispatchCommand(before, command).colony;
-    if (command.type === 'restart') {
-      startOver(colony);
-    } else journal.recordCommand(command, before, colony);
+    journal.recordCommand(command, before, colony);
   };
   let selected: SelectionTarget | null = null;
   let hovered: SelectionTarget | null = null;
@@ -247,11 +269,50 @@ async function boot(): Promise<void> {
     draftInput,
     applyBuild
   );
-  bindGameHudEvents(dispatch);
+  const gameHud = document.querySelector<HTMLElement>('#game-hud')!;
+  /** La partie en main : elle vaut mieux que la sauvegarde, que le navigateur a pu refuser. */
+  const currentRun = (): SaveRead =>
+    colony.outcome === 'playing' && hasBegun(colony, journal)
+      ? { status: 'ready', colony, journal: journal.state(), trails: null }
+      : { status: 'none' };
+  send = (event) => {
+    const next = stepLaunch(launch, event);
+    launch = next.launch;
+    // Derrière l’accueil et l’intro, le clavier ne doit rien atteindre.
+    gameHud.inert = launch.stage !== 'game';
+    wakeGameKeys(!gameHud.inert);
+    switch (next.effect) {
+      case 'clearValley':
+        loading.show();
+        return startOver();
+      case 'prepareIntro':
+        return intro.prepare();
+      case 'playIntro':
+        loading.show();
+        return void openOnIntro();
+      case 'openNewGame':
+        eraseGame(localStorage);
+        return loading.hide();
+      case 'enterGame':
+        return loading.hide();
+      case 'showHome':
+        homeSound.enter();
+        return home.show(currentRun());
+    }
+  };
+  gameHud.inert = true;
+  for (const event of early) send(event);
+  const goHome = (): void => {
+    keepGame();
+    colony = resumeColony(colony);
+    send('goHome');
+  };
+  bindGameHudEvents({ onReplay: () => send('newGame'), onHome: goHome });
   // Fermer l’onglet, changer d’application ou recharger : la partie se range à chaque fois.
   window.addEventListener('pagehide', keepGame);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') keepGame();
+    homeSound.hide(document.hidden);
+    if (document.hidden) keepGame();
   });
   paintIcons(document);
   mountTooltip();
@@ -261,26 +322,28 @@ async function boot(): Promise<void> {
   let lastTick = performance.now();
   const follow = (): void => {
     const now = performance.now();
-    if (project.hasGuest()) {
+    if (introPlaying || project.hasGuest()) {
       // Une cut scene tient la vallée : le temps de la partie attend.
       lastTick = now;
       requestAnimationFrame(follow);
       return;
-    }
-    if (abandoned) {
-      abandoned = false;
-      eraseGame(localStorage);
-      if (saved.status === 'ready') startOver(openColony(Date.now() >>> 0));
     }
     if (warmup) {
       const seconds = (now - lastTick) / 1000;
       lastTick = now;
       // Derrière le rideau la scène tourne sans que la partie avance : chacun y prend sa pose avant la pause.
       project.followColony({ ...colony, paused: false });
-      if (!choosing && warmup.tick(project.isSceneSettled(), seconds)) {
+      if (warmup.tick(project.isSceneSettled(), seconds)) {
         warmup = null;
-        loading.hide();
+        loading.progress(1);
+        send('valleyReady');
       }
+      requestAnimationFrame(follow);
+      return;
+    }
+    if (launch.stage !== 'game') {
+      lastTick = now;
+      project.followColony(colony);
       requestAnimationFrame(follow);
       return;
     }
@@ -329,192 +392,10 @@ async function boot(): Promise<void> {
   follow();
 }
 
-function paintColonyAgentMarks(
-  canvas: HTMLCanvasElement,
-  bounds: DOMRect,
-  colony: ReturnType<typeof createGame>,
-  selected: SelectionTarget | null,
-  hovered: SelectionTarget | null,
-  project: ValleyProject
-): void {
-  const root = document.querySelector<HTMLElement>('#hud-agent-marks');
-  if (!root) return;
-  const projected = project.projectAgentMarkAnchors(canvas, colony);
-  const anchors = new Map<string, { x: number; y: number } | null>();
-  for (const [id, point] of projected) {
-    anchors.set(id, point ? { x: point.x + bounds.left, y: point.y + bounds.top } : null);
-  }
-  const view = colonyView(colony);
-  const shown = project.shownAgents();
-  const marks = selectAgentMarks(
-    colony.people.map((person, index) => ({
-      id: person.id,
-      name: person.name,
-      shown: shown[index] ?? false,
-      view: view.people[index]!,
-    })),
-    hovered,
-    selected
-  );
-  paintAgentMarks(root, marks, anchors);
-}
-
-function bindValleySelection(
-  canvas: HTMLCanvasElement,
-  colonyOf: () => ReturnType<typeof createGame>,
-  project: ValleyProject,
-  onSelect: (target: SelectionTarget | null) => void,
-  onHover: (target: SelectionTarget | null) => void,
-  draftInput: ReturnType<typeof createDraftController>,
-  applyBuild: (command: BuildCommand | null) => void
-): { resolveHover: () => void } {
-  let start: { x: number; y: number } | null = null;
-  let hoverPoint: { x: number; y: number } | null = null;
-  let hoverDirty = false;
-  const groundOf = (event: PointerEvent): { x: number; z: number } | null =>
-    project.raycastGround(canvas, project.clickPoint(canvas, event));
-  const draftPlaneOf = (
-    event: PointerEvent,
-    draft: NonNullable<ReturnType<typeof draftInput.draft>>
-  ): { x: number; z: number } | null =>
-    project.raycastDraftPlane(canvas, draft, project.clickPoint(canvas, event));
-
-  const releaseDrag = (pointerId?: number): void => {
-    project.setCameraOrbitLocked(false);
-    if (pointerId !== undefined && canvas.hasPointerCapture(pointerId)) {
-      canvas.releasePointerCapture(pointerId);
-    }
-  };
-
-  window.addEventListener(
-    'pointerdown',
-    (event) => {
-      if (event.button !== 0 || event.target !== canvas) return;
-      start = { x: event.clientX, y: event.clientY };
-      const draft = draftInput.draft();
-      const hitPoint = draft?.pinned
-        ? (draftPlaneOf(event, draft) ?? groundOf(event))
-        : groundOf(event);
-      let result = draftInput.pointerDown(hitPoint);
-      if (
-        !result.capture &&
-        draft?.pinned &&
-        project.hitDraftBody(canvas, draft, project.clickPoint(canvas, event))
-      ) {
-        result = draftInput.pointerDown({ x: draft.x, z: draft.z });
-      }
-      if (!result.capture) return;
-      project.setCameraOrbitLocked(true);
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      try {
-        canvas.setPointerCapture(event.pointerId);
-      } catch {
-        // Synthetic DOM pointer events may not carry an active OS pointer id.
-      }
-    },
-    true
-  );
-  window.addEventListener(
-    'mousedown',
-    (event) => {
-      if (event.button !== 0 || !draftInput.dragging()) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    },
-    true
-  );
-  window.addEventListener(
-    'touchstart',
-    (event) => {
-      if (!draftInput.dragging()) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    },
-    { capture: true, passive: false }
-  );
-  window.addEventListener('pointerup', (event) => {
-    if (event.button !== 0 || !start) return;
-    const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
-    start = null;
-    releaseDrag(event.pointerId);
-    if (draftInput.draft()) {
-      const result = draftInput.pointerUp(groundOf(event), dx, dy);
-      applyBuild(result.command);
-      return;
-    }
-    if (event.target !== canvas || Math.hypot(dx, dy) > 6) return;
-    onSelect(project.pickAt(canvas, colonyOf(), project.clickPoint(canvas, event)));
-  });
-  window.addEventListener('pointercancel', (event) => {
-    start = null;
-    draftInput.pointerUp(null, 99, 99);
-    releaseDrag(event.pointerId);
-  });
-  window.addEventListener('blur', () => {
-    start = null;
-    draftInput.pointerUp(null, 99, 99);
-    releaseDrag();
-  });
-  window.addEventListener('pointermove', (event) => {
-    const draft = draftInput.draft();
-    if (draft) {
-      if (!draft.pinned && event.buttons !== 0) return;
-      const point =
-        draftInput.dragging() === 'rotate'
-          ? (draftPlaneOf(event, draft) ?? groundOf(event))
-          : groundOf(event);
-      draftInput.pointerMove(point);
-      return;
-    }
-    if (event.target !== canvas || event.buttons !== 0) return;
-    hoverPoint = { x: event.clientX, y: event.clientY };
-    hoverDirty = true;
-  });
-  window.addEventListener('keydown', (event) => {
-    if (event.target instanceof HTMLInputElement) return;
-    const draft = draftInput.draft();
-    const valid = draft
-      ? validateStructurePlacement(colonyOf(), placementTerrain(), draft.kind, draft).ok
-      : false;
-    if (event.key === 'Escape' || ((event.key === 'r' || event.key === 'R' || event.key === 'Enter') && draft)) {
-      event.preventDefault();
-    }
-    const result = draftInput.key(event.key, valid);
-    applyBuild(result.command);
-    if (result.deselect) onSelect(null);
-  });
-  canvas.addEventListener('contextmenu', (event) => {
-    if (!draftInput.draft()) return;
-    event.preventDefault();
-    draftInput.cancel();
-  });
-  canvas.addEventListener('pointerleave', () => {
-    hoverPoint = null;
-    hoverDirty = false;
-    onHover(null);
-  });
-
-  return {
-    resolveHover() {
-      if (draftInput.draft() || !hoverDirty || !hoverPoint) return;
-      hoverDirty = false;
-      const bounds = canvas.getBoundingClientRect();
-      onHover(
-        project.pickAt(canvas, colonyOf(), {
-          x: hoverPoint.x - bounds.left,
-          y: hoverPoint.y - bounds.top,
-        })
-      );
-    },
-  };
-}
-
 void boot().catch((error: unknown) => {
   const status = document.querySelector<HTMLElement>('#status');
   if (!status) return;
-  document.querySelector<HTMLElement>('#loading')?.setAttribute('hidden', '');
+  for (const cover of document.querySelectorAll<HTMLElement>('#loading, #home')) cover.hidden = true;
   status.hidden = false;
   status.textContent = error instanceof Error ? error.message : 'La maquette n’a pas pu démarrer.';
 });

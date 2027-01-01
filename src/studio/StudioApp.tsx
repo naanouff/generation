@@ -3,7 +3,8 @@ import type { DockviewApi } from 'dockview';
 import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { evaluateSequence } from '../cinematic/evaluate';
-import { advancePlayhead } from '../cinematic/playback';
+import { FRAME_ASPECT } from '../cinematic/framing';
+import { advancePlayhead, elapsedFrame } from '../cinematic/playback';
 import type { CinematicProject } from '../cinematic/stage/CinematicProject';
 import { bootStage } from './bootStage';
 import { ActingPanel } from './panels/ActingPanel';
@@ -19,7 +20,7 @@ import { TimelinePanel } from './panels/TimelinePanel';
 import { ViewportPanel } from './panels/ViewportPanel';
 import { WeatherPanel } from './panels/WeatherPanel';
 import { loadCatalog, loadSequence, loadSoundFiles } from './sequenceClient';
-import { FRAME_ASPECT, StudioContext, useStudioState, type StudioState } from './useStudioState';
+import { StudioContext, useStudioState, type StudioState } from './useStudioState';
 import { useStudioKeys } from './useStudioKeys';
 
 const SEQUENCE_ID = new URLSearchParams(location.search).get('sequence') ?? 'intro';
@@ -97,8 +98,7 @@ export function StudioApp() {
     let told: number | null = null;
     const tick = (now: number): void => {
       const current = latest.current;
-      // Le son n’attend pas : après une saccade, l’image le rattrape.
-      const elapsed = Math.min(current.sounds.sounding() ? 1 : 0.1, (now - last) / 1000);
+      const elapsed = elapsedFrame(last, now, current.sounds.sounding());
       last = now;
       handle = requestAnimationFrame(tick);
       if (current.shooting) return;

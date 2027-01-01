@@ -2,7 +2,7 @@ import { parseSequence, serializeSequence, type Sequence } from '../cinematic/se
 import { catalogWith, isPropName, modelNameOf, type CatalogModel } from '../cinematic/modelCatalog';
 import { parsePropGlb } from '../mocup/blockout/hutGlb';
 import { soundFileOf } from '../cinematic/sounds';
-import { decodeSound } from './soundPlayer';
+import { decodeSound } from '../cinematic/player/soundPlayer';
 import { MODELS_ROUTE, SEQUENCE_ROUTE, SOUNDS_ROUTE } from './sequenceStore';
 
 export async function loadSequence(id: string): Promise<Sequence> {
@@ -40,12 +40,6 @@ export async function loadSoundFiles(): Promise<string[]> {
   const response = await fetch(SOUNDS_ROUTE);
   if (!response.ok) throw new Error(`Le dossier des sons est illisible (${response.status}).`);
   return (await response.json()) as string[];
-}
-
-export async function readSound(file: string): Promise<ArrayBuffer> {
-  const response = await fetch(`/sounds/${file}`);
-  if (!response.ok) throw new Error(`« ${file} » est introuvable (${response.status}).`);
-  return response.arrayBuffer();
 }
 
 /** Copie un fichier dans `public/sounds/`, si le navigateur sait le lire. Rend son nom. */
