@@ -68,18 +68,22 @@ def strap(locks, knot, atlas):
     return np.concatenate(points), np.concatenate(uvs), np.concatenate(tris)
 
 
-def joints_of(locks, heights):
+# How far back the ponytail begins: before, it is held by the head.
+BEHIND = (0.36, 0.48)
+
+
+def joints_of(locks, heights, behind=BEHIND):
     """The joints of the ponytail, along its middle."""
-    behind = locks[locks[:, 1] > 0.45]
+    behind = locks[locks[:, 1] > behind[1] - 0.03]
     middle = [behind[abs(behind[:, 2] - height) < 0.05][:, 1] for height in heights]
     return np.array([[0, (some.min() + some.max()) / 2, height] for some, height in zip(middle, heights)])
 
 
-def hold_of(spots, joints):
+def hold_of(spots, joints, behind=BEHIND):
     """How much the head, then each bone of the ponytail, holds each point."""
     top, step = joints[0, 2], joints[0, 2] - joints[1, 2]
     along = np.where(spots[:, 2] > top, (top - spots[:, 2]) / step, np.interp(-spots[:, 2], -joints[:, 2], np.arange(len(joints))))
-    steps = [face.smooth(along, 0, 0.4) * face.smooth(spots[:, 1], 0.36, 0.48)]
+    steps = [face.smooth(along, 0, 0.4) * face.smooth(spots[:, 1], *behind)]
     steps += [face.smooth(along, i - 0.45, i + 0.45) * steps[0] for i in range(1, len(joints) - 1)]
     steps.append(np.zeros(len(spots)))
     return np.stack([1 - steps[0], *(a - b for a, b in zip(steps, steps[1:]))], 1)

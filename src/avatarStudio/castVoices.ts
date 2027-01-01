@@ -7,6 +7,6 @@ const AWA: VoiceSettings = { voice: 'es_ES-sharvard-medium#F', pitch: 1.05, spee
 
 /** La voix de départ d’un personnage, selon son corps. Si elle manque sur ce poste, la première installée la remplace. */
 export function voiceOf(body: string | undefined, installed: readonly string[]): VoiceSettings {
-  const wanted = body === 'corps-awa' ? AWA : TOR;
+  const wanted = body === 'corps-awa' || body?.startsWith('corps-f-') ? AWA : TOR;
   return installed.includes(wanted.voice) ? wanted : { ...wanted, voice: installed[0] ?? '' };
 }

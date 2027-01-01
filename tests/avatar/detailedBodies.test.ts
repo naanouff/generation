@@ -34,8 +34,8 @@ describe('the two resolutions of a body', () => {
     expect(() => checkSharedSkeleton('corps-f-adulte', game, { ...game, jointIndices })).toThrow(wrong);
   });
 
-  it('has a close version of every adult', () => {
-    for (const file of ['corps-awa', 'corps-tor', 'corps-f-nu', 'corps-h-nu']) expect(detailedBodyUrl(file)).not.toBeNull();
+  it('has a close version of every adult and elder', () => {
+    for (const file of ['corps-awa', 'corps-tor', 'corps-f-nu', 'corps-h-nu', 'corps-f-ancienne', 'corps-h-ancien']) expect(detailedBodyUrl(file)).not.toBeNull();
   });
 
   it('only lists bodies of the game', () => {
@@ -48,8 +48,9 @@ describe.each([...DETAILED_BODIES])('the game version of %s', (file) => {
   const game = readBody(file);
 
   it('is light, and has none of what only a close-up shows', () => {
-    // Tor a des cheveux épais et une barbe : autant de triangles qu’un homme du camp avec les mêmes pièces.
-    expect(game.indexCount / 3).toBeLessThanOrEqual(file === 'corps-tor' ? 5600 : 4000);
+    // Tor et l’ancien ont des cheveux épais et une barbe : autant de triangles qu’un homme du camp avec les mêmes pièces. L’ancienne a sa tresse.
+    const most: Partial<Record<string, number>> = { 'corps-tor': 5600, 'corps-h-ancien': 5600, 'corps-f-ancienne': 4400 };
+    expect(game.indexCount / 3).toBeLessThanOrEqual(most[file] ?? 4000);
     expect(game.morphs.size).toBe(0);
     expect(game.jointIndices.some((node) => [...EYE_BONES, 'Tail1'].includes(game.nodes[node]!.name as never))).toBe(false);
   });
@@ -159,7 +160,7 @@ describe.each([...DETAILED_BODIES])('the close version of %s', (file) => {
     expect(Math.max(...heights)).toBeLessThan(1.68);
   });
 
-  it.runIf(file === 'corps-awa')('keeps the whole ponytail in sight over every outfit', () => {
+  it.runIf(['corps-awa', 'corps-f-ancienne'].includes(file))('keeps the whole ponytail or braid in sight over every outfit', () => {
     const skin = new DataView(close.skinVertexData);
     const tail = (vertex: number) => {
       let share = 0;
@@ -177,7 +178,7 @@ describe.each([...DETAILED_BODIES])('the close version of %s', (file) => {
   });
 
   it('hides the skin under the straps of the summer tunic, but not the shoulder beside them', () => {
-    const tunic = readBody(['corps-awa', 'corps-f-nu'].includes(file) ? 'tenue-ete-f-adulte' : 'tenue-ete-h-adulte');
+    const tunic = readBody(['corps-awa', 'corps-f-nu', 'corps-f-ancienne'].includes(file) ? 'tenue-ete-f-adulte' : 'tenue-ete-h-adulte');
     const seen = new Set(sleevelessIndices(close, tunic));
     const shoulder = (from: number, to: number) =>
       [...new Set(close.indices)].filter((vertex) => {

@@ -3690,6 +3690,21 @@ L’auteur demande les bruitages et les ambiances, puis le mixage, et se souvien
 - **Jugé par l’auteur.** Awa est parfaite. Tor est trop nasillard.
 - **Refait.** Tor prend le timbre d’une voix d’homme libre, celle de wik_wav (CC BY 4.0). On ne copie pas la voix d’un artiste sans son accord. L’auteur valide ce Tor.
 
+## 2027-01-01 — Les visages des anciens
+
+L’auteur a livré les images des deux anciens. Les têtes, face et profil, sont prêtes pour la 3D ; le sourcil et l’œil du fond ont été effacés des profils.
+
+Les cheveux et la barbe ont suivi, en pièces seules sur le mannequin gris. La tresse de l’ancienne est retouchée pour que la face et le dos s’accordent.
+
+Les pièces 3D sont arrivées ensuite. L’ancienne et l’ancien sont montés comme le nouveau Tor, en gros plan et en version du jeu, sur les corps d’Awa et de Tor.
+
+- Ils ont les émotions, la mâchoire et les yeux d’Awa et de Tor. La tresse se balance.
+- Leurs cheveux, peints en brun, deviennent gris dans le script. Ce gris est un peu chaud : la lumière froide du jour rendait un gris pur tout bleu.
+- Ils sont plus légers qu’avant dans le jeu : 4 369 et 5 599 triangles au lieu de 7 548 et 7 380.
+- Au studio, une femme prend au départ la voix d’Awa, un homme celle de Tor.
+
+Restent les adolescents et les enfants.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

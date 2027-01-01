@@ -132,8 +132,8 @@ Lots 1 à 18, au complet. « Prêt » : le modèle attend son système, il n’e
 
 | Modèle | Triangles | Poids en jeu | État |
 | --- | --- | --- | --- |
-| Ancien | 7 380 | 685 Ko | **En jeu**, dès qu’un homme devient ancien |
-| Ancienne | 7 548 | 623 Ko | **En jeu**, de même pour une femme |
+| Ancien | 5 599 | 548 Ko | **En jeu**, dès qu’un homme devient ancien |
+| Ancienne | 4 369 | 464 Ko | **En jeu**, de même pour une femme |
 | Habits du voyageur | 4 464 | 509 Ko | **En jeu**, sur l’homme adulte accueilli |
 | Habits de la voyageuse | 4 646 | 520 Ko | **En jeu**, sur la femme adulte accueillie |
 

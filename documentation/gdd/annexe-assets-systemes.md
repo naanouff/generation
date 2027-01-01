@@ -141,7 +141,7 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | ----- | ------ | ---- | ---------------- |
 | Homme et femme adultes | Tous les métiers | **Existe** | `corps-h-adulte.glb`, `corps-f-adulte.glb` |
 | Adolescents, enfants | Famille, naissances | **Existe** | Quatre corps. Chacun change avec l’âge |
-| Anciens | Vieillesse, mémoire | **Partiel** | `corps-h-ancien.glb`, `corps-f-ancienne.glb`, de l’auteur, en jeu. Même pas que les adultes |
+| Anciens | Vieillesse, mémoire | **Partiel** | `corps-h-ancien.glb`, `corps-f-ancienne.glb`, de l’auteur, refaits le 1er janv. 2027, en jeu et en gros plan. Même pas que les adultes |
 | Visages et coiffures variés | Reconnaître la lignée | **À faire** | — |
 | Vêtements d’ère | Neuf garde-robes, tenues de métier | **Partiel** | Tenues de peau d’hiver et d’été, toutes de l’auteur. Les enfants en ont une seule. Rien pour les autres ères |
 | Marche, course, virage, attente, sommeil | Vie du camp | **Existe** | `anim-banque.glb`, `anim-metiers.glb` |

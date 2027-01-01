@@ -4,7 +4,7 @@ Blender cuts the face and paints the atlas (closeup_blender.py). Then the eyes, 
 of the face are added (closeup_face.py), and everything goes on the skeleton of the game.
 The version for the game, much lighter, comes from this one (closeup_game.py).
 
-Usage: python scripts/build-closeup.py awa <folder of the models of the author>
+Usage: python scripts/build-closeup.py awa|tor|ancienne|ancien <folder of the models of the author>
 With `--heads <folder>`, it makes the same character without hair, close and for the game, and leaves the hair there for closeup_heads.py.
 Awa comes first: the ponytail of the bald head of the men (`homme`, only with `--heads`) hangs on her bones.
 """
@@ -149,7 +149,62 @@ CHARACTERS = {
             "lip": (160, 88, 74),
         },
     },
+    # An elder takes the body and the hand of an adult (`like`). None: what is not taken.
+    "ancienne": {
+        "like": "awa",
+        "file": "corps-f-ancienne",
+        "head": "Ancienne-tete-quad",
+        "hairModel": "Ancienne-cheveux-quad",
+        "eye": [0.275, 0.17],
+        "mouth": [-0.222, 0.178],
+        "straight": 8,
+        "face": {"brow": 0.338, "chin": -0.44, "ears": [0.5, 0.33]},
+        "knot": None,
+        # How the cut is laid: see `shaped` and `settled` in closeup_blender.py.
+        "cut": {"size": [1.09, 1.25, 0.94], "place": [0, 0.05, 0.07], "hang": [[-0.85, -0.35, -0.05], [0.5, 0.27, 0]], "off": [[-0.3, -0.1, 0.2], [0.3, 0.05, 0.02]]},
+        # A braid, held by the head down to the nape.
+        "tail": [-0.3, -0.48, -0.66, -0.82],
+        "behind": [0, 0.1],
+        "scalp": -0.1,
+        "crown": 0.9,
+        "grey": (172, 156, 140),
+        "triangles": {"head": 10500, "body": 5500, "hand": 2000, "hair": 6500},
+        "game": {"skin": 2950, "eyes": 120, "hair": 1300},
+    },
+    "ancien": {
+        "like": "tor",
+        "file": "corps-h-ancien",
+        "head": "Ancien-tete-quad",
+        "hairModel": "Ancien-cheveux-quad",
+        "beardModel": "Ancien-barbe-quad",
+        "eye": [0.225, 0.27],
+        "eyesWider": None,
+        "mouth": [-0.214, 0.196],
+        "straight": 8,
+        "face": {"brow": 0.37, "chin": -0.56, "ears": [0.54, 0.33]},
+        "reach": None,
+        "cut": {
+            "size": [1.06, 1.2, 0.843], "place": [0, 0.17, 0.25], "sides": [[-0.6, -0.42, -0.15, 0.29], [-0.34, -0.17, 0, 0.3]], "upto": [0.2, 0.9],
+            "off": [[-0.5, -0.1, 0.3], [0.2, 0.07, 0.02]],
+        },
+        "marks": {
+            "x": [[0, 0.34, 0.42, 0.865], [0, 0.225, 0.285, 0.56]],
+            "y": [[-0.486, 0.492], [-0.76, 0.05]],
+            "z": [[-1, -0.35, -0.243, -0.1, 0.09, 1], [-0.8, -0.33, -0.275, -0.175, -0.085, 0.15]],
+            "off": [[-0.62, -0.5], [0.5, 0.004]],
+        },
+        "crown": 0.92,
+        "grey": (168, 152, 136),
+        "game": {"skin": 3000, "eyes": 160, "hair": 1700, "beard": 740},
+    },
 }
+
+
+def settings_of(name):
+    """The settings of a character, over those of the one it looks like."""
+    own = CHARACTERS[name]
+    whole = {**CHARACTERS[own["like"]], **own} if "like" in own else own
+    return {key: value for key, value in whole.items() if value is not None}
 
 
 def cut(who, models, work):
@@ -177,7 +232,7 @@ def face_parts(cut_, out, atlas):
     parts.append((*face.teeth(mouth, 1, atlas), 2, "Head"))
     parts.append((*face.teeth(mouth, -1, atlas), -2, "Head"))
     parts.append((*face.tongue(mouth, atlas), -2, "Head"))
-    return parts, eyes, mouth
+    return [parts[i] if i < 4 else (face.kept_in(parts[i][0], cut_["head_points"], mouth, i >= 6), *parts[i][1:]) for i in range(len(parts))], eyes, mouth
 
 
 def without_void(picture):
@@ -201,6 +256,23 @@ def without_specks(picture, uvs, tris):
     pixels[specks] = pixels[tuple(beside)][specks]
     print("specks", specks.sum(), "of", hair.sum(), "darkest", np.percentile(bright[hair], [0.1, 1, 5, 50]))
     return Image.fromarray(pixels)
+
+
+def greyed(picture, pieces, tone):
+    """The hair of an elder. The author paints it brown, like the others: it turns grey here, with its lights and its shadows.
+    The tone is a little warm: the cold light of the day would turn a plain grey blue."""
+    pixels, mask = np.asarray(picture).astype(float), Image.new("L", picture.size)
+    draw = ImageDraw.Draw(mask)
+    for uvs, tris in pieces:
+        for corners in uvs[tris.reshape(-1, 3)] * picture.size[0]:
+            draw.polygon([tuple(spot) for spot in corners], fill=255, outline=255, width=5)
+    hair = binary_dilation(np.asarray(mask) > 0, iterations=6)
+    light = pixels[hair].mean(1)
+    light /= np.median(light)
+    # On grey, the painted lights would look like metal.
+    light = np.where(light > 1, 1 + (light - 1) * 0.35, 1 + (light - 1) * 0.8)
+    pixels[hair] = light[:, None] * np.array(tone)
+    return Image.fromarray(pixels.clip(0, 255).astype("u1"))
 
 
 def hair_colour(picture, uvs):
@@ -277,8 +349,8 @@ def pixels_over(points, uvs, faces, size):
     return places[first], spots[first]
 
 
-def scalp(picture, points, uvs, tris, colour, wide, foot, others):
-    """Under the locks at the back, the skin takes the colour of the hair, down to a height (`foot`). `others`: the corners of the triangles of the other pieces, which keep their colours."""
+def scalp(picture, points, uvs, tris, colour, wide, foot, crown, others):
+    """Under the locks at the back, the skin takes the colour of the hair, down to a height (`foot`), and in front over another one (`crown`). `others`: the corners of the triangles of the other pieces, which keep their colours."""
     pixels, faces = np.asarray(picture).copy(), tris.reshape(-1, 3)
     # Once lightened, a few triangles stretch over other pieces of the atlas: they do not paint.
     sides = lambda spots: np.linalg.norm(spots - np.roll(spots, 1, 1), axis=2)
@@ -295,7 +367,7 @@ def scalp(picture, points, uvs, tris, colour, wide, foot, others):
     share = face.smooth(spots[:, 1], 0.2, 0.26) * face.smooth(spots[:, 2], foot, foot + 0.06)
     share = np.maximum(share, face.smooth(spots[:, 1], -0.2, -0.1) * face.smooth(spots[:, 2], 0.5, 0.6))
     # In front, only the parting shows the skull.
-    share = (np.maximum(share, face.smooth(spots[:, 2], 0.74, 0.79)) * ~ear)[:, None]
+    share = (np.maximum(share, face.smooth(spots[:, 2], crown, crown + 0.05)) * ~ear)[:, None]
     tones = pixels[places[:, 0], places[:, 1]]
     pixels[places[:, 0], places[:, 1]] = tones * (1 - share) + np.array(colour) * 0.72 * share
     return Image.fromarray(pixels)
@@ -526,7 +598,7 @@ def quaternion(m):
 
 
 def main(name, models, heads=None):
-    who = CHARACTERS[name]
+    who = settings_of(name)
     if not heads and "file" not in who:
         raise SystemExit(f"{name} only gives a bald head: add --heads <folder>.")
     with tempfile.TemporaryDirectory() as folder:
@@ -547,7 +619,7 @@ def main(name, models, heads=None):
             picture = without_specks(picture, down(cut_[f"{piece}_uv"]), cut_[f"{piece}_tris"])
     colour = hair_colour(picture, down(cut_["hair_uv"]))
     if "knot" not in who and not heads:
-        picture = scalp(picture, cut_["head_points"], down(cut_["head_uv"]), cut_["head_tris"], colour, who["face"]["ears"][0], who.get("scalp", -0.3),
+        picture = scalp(picture, cut_["head_points"], down(cut_["head_uv"]), cut_["head_tris"], tuple(tone / 0.8 for tone in who["grey"]) if "grey" in who else colour, who["face"]["ears"][0], who.get("scalp", -0.3), who.get("crown", 0.74),
                         [down(cut_[f"{piece}_uv"])[cut_[f"{piece}_tris"]] for piece in ("body", "hand", "hair", "beard") if f"{piece}_uv" in cut_])
     face.paint(picture, who["looks"], eyes, colour)
     pixels = np.asarray(picture)
@@ -559,7 +631,8 @@ def main(name, models, heads=None):
     # The author's pictures have a few holes, black or white: between the locks, on a sideburn, and on the thumb.
     hole = lambda tones: ((tones[..., 0] < tones[..., 2] + 12) | (tones.sum(2) > 480)).any(1)
     hair = recoloured(hair, pixels, hole)
-    joints = closeup_hair.joints_of(hair[0], who["tail"]) if "tail" in who else np.zeros((0, 3))
+    behind = who.get("behind", closeup_hair.BEHIND)
+    joints = closeup_hair.joints_of(hair[0], who["tail"], behind) if "tail" in who else np.zeros((0, 3))
     if "knot" in who or "back" in who:
         added = closeup_hair.strap(hair[0], who["knot"], atlas) if "knot" in who else closeup_hair.back_locks(skin[0], who["back"], atlas)
         hair = (np.concatenate([hair[0], added[0]]), np.concatenate([hair[1], added[1]]), np.concatenate([hair[2], added[2] + len(hair[0])]),
@@ -580,6 +653,8 @@ def main(name, models, heads=None):
         parts.append((*hairs, "Head"))
         chunks.append((hairs[0] * size + place, *hairs[1:], "Head", followed(hairs[0], skin[0], skin[3], chunks[0][5])))
         jaws.append(followed(hairs[0], skin[0], skin[3], {"jaw": jaws[0][:, None]})["jaw"][:, 0])
+    if "grey" in who:
+        picture = greyed(picture, [(down(cut_[f"{piece}_uv"]), cut_[f"{piece}_tris"]) for piece in ("hair", "beard") if f"{piece}_uv" in cut_], who["grey"])
     head_points, body_points = close_necks(chunks[0][0], cut_["body_points"])
     chunks[0] = (head_points, *chunks[0][1:])
     body_points, hands = with_hands(body_points, down(cut_["body_uv"]), hand_points, hand_uv)
@@ -660,7 +735,7 @@ def main(name, models, heads=None):
         locks = range(starts[len(parts) + 2], starts[len(parts) + 3])
         bones = ["Head", *(f"Tail{i + 1}" for i in range(len(joints) - 1))]
         weights[locks] = 0
-        weights[np.ix_(locks, [names.index(bone) for bone in bones])] = closeup_hair.hold_of(hair[0], joints)
+        weights[np.ix_(locks, [names.index(bone) for bone in bones])] = closeup_hair.hold_of(hair[0], joints, behind)
     bone = {name: names.index(name) for name in ("Head", "Jaw", "Tongue")}
     for share, start, end in zip(jaws, starts, starts[1:]):
         weights[start:end, bone["Jaw"]] = weights[start:end, bone["Head"]] * share

@@ -1,6 +1,6 @@
 # Références 2D — un nouveau Tor, puis les autres âges
 
-**Statut :** le nouveau Tor est dans le jeu et dans le studio, à juger par l’auteur ; les anciens, les adolescents et les enfants restent à produire  
+**Statut :** le nouveau Tor est dans le jeu et dans le studio, à juger par l’auteur ; l’ancienne et l’ancien aussi ; les adolescents et les enfants restent à produire  
 **Date :** 1er janv. 2027  
 **Tickets :** `AVA-1` et `AVA-4`, dans [avatar.md](../avatar.md#la-suite)  
 **Méthode :** [bases-gros-plan.md](bases-gros-plan.md)
@@ -192,6 +192,8 @@ Les pectoraux plats sont voulus : sous la tenue d’hiver, des pectoraux gonflé
 
 **Proposé :** l’ancienne est Awa âgée, l’ancien est Tor âgé. Les mêmes modèles servent aux autres anciens, avec leur morphologie. Commencer par l’ancienne : Awa est déjà prête. Le nouveau Tor est prêt : l’ancien peut suivre.
 
+**Fait le 1er janv. 2027 :** les pièces 3D sont reçues et montées. L’ancienne et l’ancien sont dans le jeu et dans le studio, à juger par l’auteur.
+
 Les corps actuels sont presque réalistes, avec poils et plis. Ceux des adultes les remplacent. Rien à dessiner pour le corps.
 
 ### Socle
@@ -222,9 +224,25 @@ Après chaque face, en changeant le nom :
 Fais ref-ancienne-tete-profil : la même tête exactement, vue strictement de profil, tournée vers la gauche. Même taille, même hauteur dans l’image.
 ```
 
+**Reçues le 1er janv. 2027, prêtes pour la 3D :** ancienne [face](references-assets/ref-ancienne-tete-face.jpg) et [profil](references-assets/ref-ancienne-tete-profil.jpg), ancien [face](references-assets/ref-ancien-tete-face.jpg) et [profil](references-assets/ref-ancien-tete-profil.jpg). Haut du crâne et menton tombent à la même hauteur sur les deux vues. Sur les profils, le sourcil et l’œil du fond, qui dépassaient, sont effacés.
+
 ### Cheveux et barbe
 
-Utiliser le [socle des cheveux](#socle-des-cheveux). Le brun est voulu : le jeu les grise.
+**Pièces reçues le 1er janv. 2027, prêtes pour la 3D :** tresse de l’ancienne, [face](references-assets/ref-ancienne-cheveux-face.jpg) et [dos](references-assets/ref-ancienne-cheveux-dos.jpg) ; cheveux de l’ancien, [face](references-assets/ref-ancien-cheveux-face.jpg) et [dos](references-assets/ref-ancien-cheveux-dos.jpg) ; barbe de l’ancien, [face](references-assets/ref-ancien-barbe-face.jpg) et [profil](references-assets/ref-ancien-barbe-profil.jpg).
+
+La tresse est retouchée : de face, elle partait sur le côté, mais de dos elle est au milieu. Elle est donc effacée de la face, car le cou la cache. De dos, le cadre la coupait : elle finit maintenant en pointe.
+
+**Ce qui a marché, à refaire pour les autres âges.** L’image d’un personnage coiffé ([ancienne](references-assets/ref-ancienne-portrait.jpg), [ancien](references-assets/ref-ancien-portrait-cheveux.jpg), [barbe](references-assets/ref-ancien-portrait-barbe.jpg)) se convertit en pièce seule. Joindre [`ref-awa-cheveux-face`](references-assets/ref-awa-cheveux-face.jpg), puis cette image, et coller :
+
+```text
+La seconde image montre une coupe de cheveux ou une barbe. Refais exactement la même, même forme, même place, même taille dans l’image, mais seule, comme pièce 3D de film d’animation. La première image donne le style et le mannequin : ne reprends pas sa coupe.
+Remplace la tête par un mannequin gris clair, mat, lisse, sans yeux, sans sourcils, sans bouche, sans rides, avec deux oreilles simples et un cou court, de la même forme que la tête de la seconde image.
+Transforme les cheveux en grosses masses pleines et douces, collées à la tête, séparées par quelques sillons larges. Aucune mèche fine, aucun cheveu isolé, aucun duvet au bord.
+Brun moyen uni, sans reflet, sans gris. Aucun bijou.
+Vue strictement de face. Fond blanc uni, aucune ombre portée. Lumière douce et égale. Aucun trait de contour, aucun texte. Format carré.
+```
+
+Les prompts de départ, pour mémoire. Utiliser le [socle des cheveux](#socle-des-cheveux). Le brun est voulu : le jeu les grise.
 
 ```text
 Fais ref-ancienne-cheveux-face, de face : cheveux de femme âgée tirés en arrière, raie au milieu, une seule tresse épaisse et courte derrière la nuque.

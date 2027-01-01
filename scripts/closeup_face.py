@@ -247,6 +247,20 @@ def tongue(mouth, atlas):
     return np.stack([u * wide, y, z], -1).reshape(-1, 3), uv, sheet(rows, cols)
 
 
+def kept_in(points, skin, mouth, whole):
+    """Under thin lips, the chin goes in: what the mouth holds stays behind the skin. `whole`: the piece moves in one block."""
+    front = skin[(skin[:, 1] < -0.3) & (abs(skin[:, 2] - mouth[:, 2].mean()) < 0.25)]
+    far = np.linalg.norm(points[:, None, [0, 2]] - front[None, :, [0, 2]], axis=2)
+    near = np.argpartition(far, 4, 1)[:, :4]
+    covered = np.take_along_axis(far, near, 1).max(1) < 0.04
+    depth = front[:, 1][near].max(1)
+    # The lips and the bag share their line.
+    away = smooth(abs(points[:, 2] - curve_of(mouth, points[:, 0])[1]), 0.002, 0.03)
+    short = np.maximum(depth + 0.014 - points[:, 1], 0) * away * covered
+    print("KEPT IN", short.max().round(4))
+    return points + np.c_[np.zeros(len(points)), np.full(len(points), short.max()) if whole else short, np.zeros(len(points))]
+
+
 def tongue_hold(points):
     """Where the tongue turns, and how far each of its points goes: the tip whole, the root not at all."""
     front, back = points[:, 1].min(), points[:, 1].max()

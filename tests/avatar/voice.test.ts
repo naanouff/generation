@@ -22,12 +22,14 @@ describe('the voice of the avatar studio', () => {
     expect(voicesOf('solo', '{"speaker_id_map":{}}')).toEqual(['solo']);
   });
 
-  it('gives Awa and Tor a voice of their own, or the first one installed', () => {
+  it('gives the voice of Awa to women and the voice of Tor to men, or the first one installed', () => {
     const [awa, tor] = ['corps-awa', 'corps-tor'].map((body) => voiceOf(body, []));
     expect([awa!.voice, tor!.voice]).toEqual(['', '']);
     const installed = ['es_MX-ald-medium', 'es_ES-davefx-medium', 'es_ES-sharvard-medium#F'];
     expect(voiceOf('corps-tor', installed).voice).toBe('es_ES-davefx-medium');
     expect(voiceOf('corps-awa', installed).voice).toBe('es_ES-sharvard-medium#F');
+    expect(voiceOf('corps-f-ancienne', installed).voice).toBe('es_ES-sharvard-medium#F');
+    expect(voiceOf('corps-h-ancien', installed).voice).toBe('es_ES-davefx-medium');
     expect(voiceOf('corps-awa', ['one']).voice).toBe('one');
   });
 

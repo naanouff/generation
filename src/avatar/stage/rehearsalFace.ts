@@ -11,6 +11,8 @@ export type Mouth = { y: number; half: number };
 const MOUTHS: Readonly<Record<string, Mouth>> = {
   'corps-awa': { y: 1.597, half: 0.04 },
   'corps-tor': { y: 1.612, half: 0.0375 },
+  'corps-f-ancienne': { y: 1.598, half: 0.0415 },
+  'corps-h-ancien': { y: 1.616, half: 0.043 },
   'corps-f-nu': { y: 1.597, half: 0.04 },
   'corps-h-nu': { y: 1.589, half: 0.036 },
 };

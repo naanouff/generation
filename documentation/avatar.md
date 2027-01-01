@@ -40,7 +40,7 @@ Un avatar tient en cinq réglages : peau, cheveux, roux, yeux, taille. Il se cal
 - **Coiffure et barbe des adultes** (`hairdo.ts`, tirage dans `build.ts`), retenues par l’auteur le 1er janv. 2027. La graine tire une coupe, queue ou bataille. Un homme peut aussi être rasé, et porter une barbe ou une barbe de trois jours. Ces adultes ont le corps d’Awa ou de Tor au crâne nu (`corps-f-nu`, `corps-h-nu`), en jeu et au studio. Cheveux et barbe forment un seul maillage par-dessus (`hairdresser.ts`), partagé entre ceux qui ont la même coiffure. Sous un bonnet, ce qui dépasse le bord est retiré. En gros plan, la barbe suit aussi la mâchoire et les lèvres, et la queue de cheval se balance.
 - **Au studio**, la coupe et la barbe se [choisissent](#morphologie-et-tenue).
 - **Anciens corps adultes :** plus personne ne les montre. `corps-h-adulte` reste chargé pour son attente qui respire. `corps-f-adulte` ne sert plus qu’aux scripts et aux tests.
-- **Limite :** deux coupes et une barbe seulement. Les enfants, les adolescents et les anciens gardent leur tête d’un seul bloc. La suite est dans [coiffures et barbes](gdd/todo-coiffures-barbes.md).
+- **Limite :** deux coupes et une barbe seulement. Les enfants et les adolescents gardent leur tête d’un seul bloc. Les anciens gardent toujours leur coiffure : une tresse pour elle, une longue barbe pour lui. La suite est dans [coiffures et barbes](gdd/todo-coiffures-barbes.md).
 
 ## Morphologie et tenue
 
@@ -61,14 +61,14 @@ Repris de l’éditeur d’avatar w3dts de l’auteur : des formes nommées qui 
 - Le gros plan se range dans `public/models/gros-plan/`, sous le nom du corps du jeu. Il s’inscrit dans `DETAILED_BODIES`, dans `src/mocup/blockout/detailedBodies.ts`.
 - Seuls les deux studios le chargent. Le jeu ne le télécharge jamais.
 - Il garde les os du jeu, dans le même ordre, avec les yeux à la fin. Les gestes et les tenues marchent donc sans changement. Un squelette différent est refusé, et l’os fautif est nommé.
-- Tous les adultes ont leur gros plan : Awa, Tor et les deux crânes nus. Les enfants, les adolescents et les anciens n’en ont pas.
+- Tous les adultes et les deux anciens ont leur gros plan. Les enfants et les adolescents n’en ont pas.
 - Tant qu’un gros plan manque, le corps du jeu le remplace, avec le visage d’essai.
 
 Commande, prompts et budgets : [bases détaillées d’Awa et de Tor](gdd/bases-gros-plan.md).
 
 ### Fabriquer un gros plan
 
-Awa et Tor sont faits, avec 30 451 et 33 113 triangles et une texture de 4096 chacun. Tor a été refait le 1er janv. 2027 ; l’ancien, nommé `homme`, ne sert plus qu’au crâne, à la coupe et à la barbe des autres hommes. Dans le jeu, Tor a 5 600 triangles, autant qu’un homme du camp avec barbe et cheveux épais. Un modèle se refait depuis les fichiers de l’auteur, en une à cinq minutes :
+Awa et Tor sont faits, avec 30 451 et 33 113 triangles et une texture de 4096 chacun. Tor a été refait le 1er janv. 2027 ; l’ancien, nommé `homme`, ne sert plus qu’au crâne, à la coupe et à la barbe des autres hommes. Dans le jeu, Tor a 5 600 triangles, autant qu’un homme du camp avec barbe et cheveux épais. L’ancienne et l’ancien prennent les corps d’Awa et de Tor, avec leur propre tête ridée : 31 046 et 33 050 triangles en gros plan, 4 369 et 5 599 dans le jeu. L’auteur peint leurs cheveux en brun ; le script les passe au gris, un peu chaud, car la lumière froide du jour bleuit un gris pur. Un modèle se refait depuis les fichiers de l’auteur, en une à cinq minutes :
 
 ```
 python scripts/build-closeup.py awa <dossier des modèles>
@@ -128,7 +128,7 @@ En attendant, le studio calcule les huit formes et les deux os sur les têtes ad
 
 - La bouche est peinte : elle s’étire, elle ne s’ouvre pas.
 - Paupières fermées, la peau s’étire et l’ombre peinte se déforme.
-- Les enfants, les adolescents et les anciens n’ont pas de visage d’essai.
+- Les enfants et les adolescents n’ont pas de visage d’essai.
 - Le jeu ne porte pas ces visages. Le studio de cut scenes les fait jouer avec « Têtes d’essai » : [studio.md](studio.md#faire-jouer-les-acteurs--jeu-).
 
 ## L’interface du studio
@@ -180,4 +180,4 @@ L’IK passe après le geste joué : à poids nul, le geste ne change pas. Les d
 | `AVA-7` | Les clés des cut scenes ; le regard, les mains et les jambes sont faits : [détail](#lik-prochaine-étape) | P0 |
 | `AVA-3` | [Pièces à combiner](gdd/bases-gros-plan.md#des-pièces-à-combiner) : coupes, barbes, formes de visage, cicatrices, dans le studio et en jeu. Les coupes et la barbe reçues sont en jeu et retenues. Commande prête : [coiffures et barbes](gdd/todo-coiffures-barbes.md) | P1 |
 | `AVA-5` | Livré : carrures, visages, couleur des yeux et des tenues chez les [habitants du jeu](#les-habitants-du-jeu) | P1 |
-| `AVA-4` | Têtes des anciens, des adolescents et des enfants, avec des cheveux à part. Prompts prêts : [références des personnages](gdd/references-personnages.md) | P1 |
+| `AVA-4` | Anciens faits le 1er janv. 2027. Restent les têtes des adolescents et des enfants, avec des cheveux à part. Prompts prêts : [références des personnages](gdd/references-personnages.md) | P1 |

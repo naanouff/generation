@@ -185,5 +185,5 @@ Le mannequin gris peut rester ou non dans le modèle : il est retiré ici. Dépo
 
 ## Plus tard
 
-- **Enfants, adolescents, anciens.** Ils gardent leur tête d’un seul bloc. Il leur faut d’abord un crâne nu à eux, un par corps, donc six modèles de plus. Prompts prêts : [références des personnages](references-personnages.md).
+- **Enfants et adolescents.** Ils gardent leur tête d’un seul bloc. Il leur faut d’abord un crâne nu à eux, un par corps, donc quatre modèles de plus. Les anciens ont le leur depuis le 1er janv. 2027, mais une seule coiffure chacun. Prompts prêts : [références des personnages](references-personnages.md).
 - **Bandeau, épingle d’os, cicatrices.** Après les coupes.

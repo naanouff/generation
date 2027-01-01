@@ -51,6 +51,7 @@ def load(name):
     shape.vertex_groups.clear()
     shape.data.transform(stand)
     shape.matrix_world.identity()
+    face_outward(shape)
     shape.name = name
     wear(shape, picture)
     return shape, picture
@@ -72,6 +73,17 @@ def in_quads(shape):
     bm.to_mesh(shape.data)
     bm.free()
     return shape
+
+
+def face_outward(shape):
+    """Some models of the author come inside out: seen from outside, each face would show its back."""
+    bm = bmesh.new()
+    bm.from_mesh(shape.data)
+    if bm.calc_volume(signed=True) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+        bm.to_mesh(shape.data)
+        print("TURNED", shape.name)
+    bm.free()
 
 
 def wear(shape, picture):
@@ -180,7 +192,8 @@ def lip_line(bm, spots, crease):
             break
         for edge in bm.verts[index].link_edges:
             other = edge.other_vert(bm.verts[index]).index
-            cost = done + edge.calc_length() * np.exp(4 * crease[other])
+            # `straight`: where two creases run side by side, the line does not jump from one to the other.
+            cost = done + (edge.calc_length() + SET.get("straight", 0) * abs(spots[index][2] - spots[other][2])) * np.exp(4 * crease[other])
             if cost < best.get(other, 1e9):
                 best[other], before[other] = cost, index
                 heapq.heappush(heap, (cost, other))
@@ -489,6 +502,8 @@ def lay_hair(hair, head):
     if "knot" in SET:
         size, place = closest(locks[locks[:, 2] > 0.1][::6], SET["hair"], above)
         locks = combed(hair, locks * size + place, above)
+    elif "cut" in SET:
+        locks = settled(hair, shaped(locks, SET["cut"]), above, SET["cut"])
     elif "reach" in SET:
         locks = reached(locks, above)
     else:
@@ -501,7 +516,9 @@ def lay_hair(hair, head):
 def lay_beard(beard, head):
     """The beard goes on the jaw the same way. Its inner side touches the skin."""
     above, hairs = height_over(head), points(beard)
-    if "marks" in SET:
+    if "marks" in SET and "off" in SET["marks"]:
+        hairs = settled(beard, on_marks(hairs), above, SET["marks"])
+    elif "marks" in SET:
         hairs = against(beard, on_marks(hairs), above)
     else:
         size, place = closest(hairs[::5], SET["beard"], above)
@@ -527,6 +544,64 @@ def reached(locks, above):
     locks[:, 1] -= smooth(-z, -0.1, 0.45) * smooth(locks[:, 1], 0, 0.35) * reach["nape"] * np.clip(over - 0.06, 0, 0.45)
     raised(locks, above)
     return locks
+
+
+def shaped(locks, cut):
+    """Each axis takes its own size, for the author's tool flattens the depth. `hang` sends the tail behind the neck, `sides` slides what hangs before the ears."""
+    locks = locks * cut["size"] + cut["place"]
+    if "hang" in cut:
+        locks[:, 1] += np.interp(locks[:, 2], *cut["hang"])
+    if "sides" in cut:
+        share = smooth(abs(locks[:, 0]), 0.25, 0.48) * (1 - smooth(locks[:, 2], *cut["upto"]))
+        locks[:, 1] += share * (np.interp(locks[:, 1], *cut["sides"]) - locks[:, 1])
+    return locks
+
+
+def settled(shape, locks, above, cut):
+    """The inner side of the hair comes out of the skin, and no further from it than `off`, by height. In front it touches the forehead. The outer side follows."""
+    ends = np.array([edge.vertices[:] for edge in shape.data.edges])
+
+    def facing(way):
+        shape.data.vertices.foreach_set("co", locks.ravel())
+        shape.data.update()
+        return (np.array([vert.normal for vert in shape.data.vertices]) * way).sum(1)
+
+    def shared(values):
+        """Each point and its neighbours."""
+        total = values.copy()
+        np.add.at(total, ends[:, 0], values[ends[:, 1]])
+        np.add.at(total, ends[:, 1], values[ends[:, 0]])
+        return total
+
+    def by_parts(points_):
+        return (slice(start, start + 1000) for start in range(0, len(points_), 1000))
+
+    inner = np.flatnonzero(facing(above(locks)[1]) < -0.3)
+    pull = np.empty((len(locks), len(inner)), np.float32)
+    for part in by_parts(locks):
+        gap = ((locks[part, None] - locks[inner][None]) ** 2).sum(2)
+        pull[part] = np.exp((gap.min(1, keepdims=True) - gap) / 0.1**2)
+    pull /= pull.sum(1, keepdims=True)
+    for _ in range(8):
+        over, way = above(locks[inner])
+        most = 0.006 + (np.interp(locks[inner, 2], *cut["off"]) - 0.006) * smooth(locks[inner, 1], -0.45, -0.1)
+        move = np.where(over < 0.004, 0.004 - over, np.minimum(most - over, 0))
+        locks = locks + 0.8 * pull @ (move[:, None] * way)
+    # Where the two sides crossed, the outer one goes back over the inner one.
+    over, way = above(locks)
+    outer = np.setdiff1d(np.flatnonzero(facing(way) > 0.2), inner)
+    lift = np.zeros((len(locks), 1))
+    for part in by_parts(outer):
+        mine = outer[part]
+        gap = locks[mine][:, None] - locks[inner][None]
+        along = (gap * way[mine][:, None]).sum(2)
+        beside = np.sqrt(np.maximum((gap**2).sum(2) - along**2, 0))
+        under = np.where((beside < 0.03) & (abs(along) < 0.15), over[inner][None], -1).max(1)
+        lift[mine, 0] = np.maximum(under + 0.015 - over[mine], 0)
+    spread, count = lift, shared(np.ones((len(locks), 1)))
+    for _ in range(4):
+        spread = np.maximum(shared(spread) / count, lift)
+    return locks + way * spread
 
 
 def on_marks(hairs):
