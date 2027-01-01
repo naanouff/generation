@@ -2,6 +2,7 @@
 
 **Statut :** Awa et Tor sont en gros plan dans le studio, à juger ; leurs versions du jeu restent à tirer  
 **Date :** 31 déc. 2026  
+**Suite :** Awa est retenue, Tor est à refaire : [références des personnages](references-personnages.md)  
 **Liste à cocher :** [todo-awa-tor-gros-plan.md](todo-awa-tor-gros-plan.md)  
 **Contrat du visage :** [avatar.md](../avatar.md#le-contrat-du-visage)
 

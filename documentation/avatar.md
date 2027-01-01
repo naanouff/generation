@@ -173,10 +173,10 @@ L’IK passe après le geste joué : à poids nul, le geste ne change pas. Les d
 
 | Ticket | Contenu | Priorité |
 | ------ | ------- | -------- |
-| `AVA-1` | Awa et Tor livrés en gros plan et en jeu, à juger par l’auteur. Reste leur version âgée : [liste à cocher](gdd/todo-awa-tor-gros-plan.md), [commande](gdd/bases-gros-plan.md) | P0 |
+| `AVA-1` | Awa est retenue. Tor est à refaire : il manque de présence. Prompts prêts, avec leur version âgée : [références des personnages](gdd/references-personnages.md). Travail déjà fait : [liste à cocher](gdd/todo-awa-tor-gros-plan.md), [commande](gdd/bases-gros-plan.md) | P0 |
 | `AVA-2` | Livré : clés d’expression et de regard dans les [cut scenes](studio.md#faire-jouer-les-acteurs--jeu-). L’intro a un premier jeu, à corriger par l’auteur | P0 |
 | `AVA-6` | Livré : le studio dans `w3dts-editor-ui`, la cible du regard, la hutte et le flou : [détail](#linterface-du-studio) | P0 |
 | `AVA-7` | Les clés des cut scenes ; le regard, les mains et les jambes sont faits : [détail](#lik-prochaine-étape) | P0 |
 | `AVA-3` | [Pièces à combiner](gdd/bases-gros-plan.md#des-pièces-à-combiner) : coupes, barbes, formes de visage, cicatrices, dans le studio et en jeu. Les coupes et la barbe reçues sont en jeu et retenues. Commande prête : [coiffures et barbes](gdd/todo-coiffures-barbes.md) | P1 |
 | `AVA-5` | Livré : carrures, visages, couleur des yeux et des tenues chez les [habitants du jeu](#les-habitants-du-jeu) | P1 |
-| `AVA-4` | Visages des autres âges, si une scène en a besoin | P2 |
+| `AVA-4` | Têtes des anciens, des adolescents et des enfants, avec des cheveux à part. Prompts prêts : [références des personnages](gdd/references-personnages.md) | P1 |

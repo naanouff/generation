@@ -3569,6 +3569,13 @@ L’auteur ouvre une passe sur la qualité des plans : photographie, cadrage, je
 - **Le coût.** Le flou prenait 2 à 4 ms en 4K et faisait passer plusieurs plans sous 60 images par seconde. Il lit maintenant une petite image, préparée une fois : environ 1 ms. Mesuré sur trente instants, le plus lourd tient 63. Le jeu se sert du même flou.
 - **Reste à faire.** Le cadrage (plans 1, 3, 7 et 10), le jeu (plans 2, 3 et 8), puis les finitions (plans 6 et 9).
 
+## 2027-01-01 — Awa reste, Tor est à refaire
+
+- **Décidé par l’auteur.** Awa est parfaite. Tor manque de charisme : il faut le refaire.
+- **Pourquoi.** À côté d’Awa, il a de petits yeux et des traits presque réalistes. Il a aussi perdu la carrure et la barbe épaisse de la première illustration.
+- **Prompts prêts** pour le nouveau Tor, puis les anciens, les adolescents et les enfants : [références des personnages](gdd/references-personnages.md). Une planche de quatre Tor vient d’abord, pour choisir avant de payer la 3D.
+- **Proposé.** Le crâne actuel de Tor reste la base des autres hommes. Les anciens sont Awa et Tor âgés.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.
