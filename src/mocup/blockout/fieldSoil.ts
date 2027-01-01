@@ -6,16 +6,22 @@ import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 /** L’image montre dix sillons : posée sur 4 m, un sillon fait 40 cm. */
 const IMAGE_METRES = 4;
-const FURROW = 0.4;
+export const FURROW = 0.4;
 /** Où tombe la crête dans un sillon de l’image. */
 const CREST = 0.12;
 const RIDGE = 0.045;
 const LIFT = 0.06;
 const RADIUS = BALANCE.clearedLandRadius - 0.35;
+export const FIELD_RADIUS = RADIUS;
 const WOBBLE = 0.14;
 const ROW = 0.1;
 const COLUMNS = 24;
 const SHARES = 8;
+
+/** La crête d’un sillon, dans la largeur de la vallée. */
+export function furrowCrest(row: number): number {
+  return (row + CREST) * FURROW;
+}
 
 /** La part du champ déjà semée, par huitièmes : le sol ne se refait pas à chaque image. */
 export function sownShare({ kind, state, buildPoints = 0 }: StructureInstance): number {
@@ -57,7 +63,7 @@ export function fieldSoilMesh(field: ValleyHeightfield, { x, z }: { x: number; z
 }
 
 /** Un bord un peu irrégulier, tracé à la main plutôt qu’au compas. */
-function edgeAt(dx: number, dz: number): number {
+export function edgeAt(dx: number, dz: number): number {
   const angle = Math.atan2(dx, dz);
   return RADIUS + (Math.sin(angle * 3 + 0.8) * 0.6 + Math.sin(angle * 7) * 0.4) * WOBBLE;
 }

@@ -23,12 +23,31 @@ export function clearPlants(colony: Colony, site: StructureInstance, from: numbe
   const under = plantsUnder(colony, site.kind, site.position).sort((left, right) =>
     awayFrom(left) - awayFrom(right)
   );
-  return (done ? under : under.slice(0, steps)).reduce(fellPlant, colony);
+  return (done ? under : under.slice(0, steps)).reduce((next, plant) => {
+    const felled = fellPlant(next, plant);
+    return isTree(plant.kind) ? { ...felled, resourceNodes: [...felled.resourceNodes, stumpOf(plant)] } : felled;
+  }, colony);
+}
+
+/** Ce qui reste d’un arbre abattu. */
+export function stumpOf(tree: ResourceNodeInstance): ResourceNodeInstance {
+  return { ...tree, kind: 'stump', remaining: 0, growth: 1, diedOn: null };
+}
+
+/** Une souche tient tant que la terre où l’arbre poussait reste défrichée. */
+export function keepsStump(colony: Colony, { position }: ResourceNodeInstance): boolean {
+  return onClearedGround(colony, { kind: 'fir_tree', position });
+}
+
+/** On ne sème pas entre les souches : elles s’arrachent au premier sillon. */
+export function pullStumps(colony: Colony): Colony {
+  const resourceNodes = colony.resourceNodes.filter((node) => node.kind !== 'stump' || !keepsStump(colony, node));
+  return resourceNodes.length === colony.resourceNodes.length ? colony : { ...colony, resourceNodes };
 }
 
 /** Les plantes que l’ouvrage `kind` abattrait à cet endroit. */
 export function plantsUnder(colony: Colony, kind: string, { x, z }: { x: number; z: number }): ResourceNodeInstance[] {
-  return colony.resourceNodes.filter((node) => clearsUnder({ kind, position: { x, z } }, node));
+  return colony.resourceNodes.filter((node) => node.kind !== 'stump' && clearsUnder({ kind, position: { x, z } }, node));
 }
 
 function clearsUnder({ kind, position }: Pick<StructureInstance, 'kind' | 'position'>, node: Pick<ResourceNodeInstance, 'kind' | 'position'>): boolean {

@@ -57,6 +57,8 @@ import {
 } from './scene/valleyPick';
 import { landRingOf } from '../gameView/landRing';
 import { syncLandStakes } from './scene/landStakes';
+import { createRoadFolk } from '../gameView/roadFolk';
+import { syncSeedSack } from './scene/seedSack';
 import { syncSownField } from './scene/sownField';
 import { draftHelperGroundY } from './blockout/draftHelper';
 import { sampleValleyHeight } from './blockout/valleyHeight';
@@ -124,6 +126,7 @@ export class ValleyProject extends LitAbstractProject {
   private navRuntime: ValleyNavRuntime | null = null;
   protected scene: ValleySceneHandles | null = null;
   private indoor = new Map<string, boolean>();
+  private readonly roadFolk = createRoadFolk();
   private selected: SelectionTarget | null = null;
   private hovered: SelectionTarget | null = null;
   private presentedVisible: boolean[] = [];
@@ -367,6 +370,7 @@ export class ValleyProject extends LitAbstractProject {
           ghost: this.scene.campGhost,
           draftHelper: this.scene.draftHelper,
           indoor: this.indoor,
+          roadFolk: this.roadFolk,
           navRuntime: this.navRuntime,
           resourceManager: this.env.resourceManager,
           weatherPrecip: this.scene.weatherPrecip,
@@ -384,7 +388,8 @@ export class ValleyProject extends LitAbstractProject {
       );
       this.presentedVisible = followed.visible;
     }
-    syncSownField(this.scene.sownField, this.scene.world, this.env.resourceManager, this.scene.field, colony.structures);
+    syncSownField(this.scene.sownField, this.scene.world, this.env.resourceManager, this.scene.field, colony);
+    syncSeedSack(this.scene.seedSack, this.scene.world, colony);
     syncLandStakes(
       this.scene.landStakes,
       this.scene.world,

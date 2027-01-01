@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
+import { seasonStart } from '../../src/game/clock';
 import { assignJob, stocksOf, type Colony } from '../../src/game/colony';
 import { advanceConstruction, startConstruction } from '../../src/game/construction';
 import { resourceNodeDef, type ResourceNodeInstance } from '../../src/game/model/resourceNodes';
@@ -67,7 +68,7 @@ describe('clearing the land', () => {
   it('fells the trees inside one after the other, keeps their wood and counts them', () => {
     const trees = [node('fir_tree', 'near', 12, 13), node('broadleaf_tree', 'far', 12, 15), node('fir_tree', 'outside', 12, 18)];
     const started = startConstruction({ ...camp(trees), priorityNodeId: 'near' }, 'cleared_land', spot);
-    const ids = (colony: Colony): string[] => colony.resourceNodes.map(({ id }) => id);
+    const ids = (colony: Colony): string[] => colony.resourceNodes.filter(({ kind }) => kind !== 'stump').map(({ id }) => id);
     const first = days({ ...started, assignments: started.assignments }, 0.3);
     expect(ids(first)).toEqual(['far', 'outside']);
     expect(first.priorityNodeId).toBeNull();
@@ -77,6 +78,21 @@ describe('clearing the land', () => {
     // The pile holds 45, and 25 were there: what does not fit is lost, and does not count as work.
     expect(stocksOf(done).wood).toBe(BALANCE.woodPileCapacity);
     expect(done.knowledge.work.wood - started.knowledge.work.wood).toBe(BALANCE.woodPileCapacity - stocksOf(started).wood);
+  });
+
+  it('leaves stumps, pulled out when the field is sown or gone when the clearing is given up', () => {
+    const stumps = (colony: Colony): string[] => colony.resourceNodes.filter(({ kind }) => kind === 'stump').map(({ id }) => id);
+    const started = startConstruction(camp([node('fir_tree', 'near', 12, 13), node('broadleaf_tree', 'edge', 12, 16.9), node('berry_bush', 'bush', 11, 12)]), 'cleared_land', spot);
+    const done = days(started, 4);
+    expect(stumps(done)).toEqual(['near', 'edge']);
+    expect(stumps(growVegetation(done))).toEqual(['near', 'edge']);
+    expect(draftNote(done, { kind: 'cleared_land', ...spot, pinned: true })).toBe('Aucune plante à perdre ici');
+    const sowing = startConstruction({ ...done, day: seasonStart(2, 'spring')!, seedsOn: 1 }, 'sown_field', spot);
+    expect(stumps(sowing)).toHaveLength(2);
+    const sown = days(sowing, 3);
+    expect(stumps(sown)).toEqual([]);
+    expect(sown.structures.find(({ kind }) => kind === 'sown_field')).toMatchObject({ state: 'standing', sownOn: sown.day });
+    expect(stumps(growVegetation({ ...done, structures: camp().structures }))).toEqual([]);
   });
 
   it('says beforehand which plants would be lost for good', () => {

@@ -12,6 +12,8 @@ export type StructureInstance = {
   readonly state: StructureState;
   readonly buildPoints?: number;
   readonly lit?: boolean;
+  /** Le jour où le champ a fini d’être semé. */
+  readonly sownOn?: number;
   readonly stored?: Partial<ResourceAmounts>;
   /** La nourriture prise à l’ouverture du chantier : l’annuler rend ce que personne n’a encore mangé. */
   readonly fed?: Partial<ResourceAmounts>;

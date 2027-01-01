@@ -33,7 +33,7 @@ import { leavingLabel } from '../gameView/departureLabels';
 import { illnessTitle } from '../gameView/illnessLabels';
 import { freeWorkerCount, jobStaffing, type JobStaffing } from '../gameView/jobStaffing';
 import { CRAFT_LABELS, KNOWLEDGE_LABELS } from '../gameView/knowledgeLabels';
-import { milestoneHint, MILESTONE_TITLE } from '../gameView/milestoneLabels';
+import { milestoneHint, milestoneStory, MILESTONE_TITLE } from '../gameView/milestoneLabels';
 import { seasonAndYear } from '../gameView/seasonLabels';
 
 export type HudPersonView = {
@@ -91,7 +91,7 @@ export type HudKnowledgeView = {
 
 export type HudStepView = { label: string; done: number; needed: number };
 
-export type HudMilestoneView = { title: string; hint: string; reached: boolean; steps: HudStepView[] };
+export type HudMilestoneView = { title: string; story: string | null; hint: string; reached: boolean; steps: HudStepView[] };
 
 export type HudDilemmaView = {
   eventId: string;
@@ -219,6 +219,7 @@ function milestoneView(colony: Colony): HudMilestoneView {
   const { people, peopleNeeded, heldDays, daysNeeded, reachedOn } = milestoneOf(colony);
   return {
     title: MILESTONE_TITLE,
+    story: milestoneStory(colony),
     hint: milestoneHint(colony),
     reached: reachedOn !== null,
     steps: [
@@ -230,7 +231,7 @@ function milestoneView(colony: Colony): HudMilestoneView {
 
 function granaryView(colony: Colony): HudMilestoneView {
   const steps = granarySteps(colony);
-  return { title: GRANARY_TITLE, hint: granaryHint(colony), reached: steps.done === steps.needed, steps: [steps] };
+  return { title: GRANARY_TITLE, story: null, hint: granaryHint(colony), reached: steps.done === steps.needed, steps: [steps] };
 }
 
 function buildingView(colony: Colony, def: ConstructibleArchetype, stocks: Stocks): HudBuildingView {

@@ -147,7 +147,7 @@ Ce qui peut mal tourner, tout au long du chapitre : la faim, la soif, le froid, 
 
 #### Savoirs et objectifs
 
-Proposition. Chaque carte du jeu garde son texte de règle : le travail fait, ce qui s’ouvre. Une ligne de récit la précède, dite dans la langue et traduite. Les textes de règle actuels sont dans [`knowledgeLabels.ts`](../../src/gameView/knowledgeLabels.ts). Rien ne se code ici.
+Proposition. Chaque carte du jeu garde son texte de règle : le travail fait, ce qui s’ouvre. Une ligne de récit la précède, dite dans la langue et traduite. Les textes de règle actuels sont dans [`knowledgeLabels.ts`](../../src/gameView/knowledgeLabels.ts). Ces lignes sont dans le jeu depuis [`NEO-8`](../blocking/sprint-fin-neolithique.md#neo-8-finitions-de-lère), en français seulement, sauf celle du chien : [`storyLines.ts`](../../src/gameView/storyLines.ts). Un test vérifie que les deux textes sont les mêmes.
 
 **Ce qu’ils ont descendu de la montagne.** Les savoirs connus au départ ne s’ouvrent pas : ils sont la mémoire du groupe mort.
 

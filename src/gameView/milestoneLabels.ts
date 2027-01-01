@@ -6,6 +6,7 @@ import { couplesOf } from '../game/systems/lineage';
 import { freePlaces } from '../game/systems/visitors';
 import { milestoneOf } from '../game/systems/milestone';
 import type { News } from './news';
+import { GOAL_STORY, MILESTONE_STORIES } from './storyLines';
 
 const { milestonePeople, milestoneYears } = BALANCE;
 const YEARS = milestoneYears === 1 ? 'une année' : `${milestoneYears} années`;
@@ -23,22 +24,30 @@ export function milestoneHint(colony: Colony): string {
   return `Au printemps, un enfant naît si vous avez ${BALANCE.birthRations} rations et une place. ${visit}`;
 }
 
+/** Le pourquoi de l’objectif, tant que le camp n’a pas commencé à le tenir. */
+export function milestoneStory(colony: Colony): string | null {
+  const { people, reachedOn } = milestoneOf(colony);
+  return reachedOn === null && people < milestonePeople ? GOAL_STORY : null;
+}
+
 export function milestoneNews(colony: Colony, change: MilestoneChange): News {
   const { people, daysNeeded } = milestoneOf(colony);
   if (change === 'started') {
     return {
       icon: 'users',
       title: `Vous êtes ${people} au camp`,
+      story: MILESTONE_STORIES.started,
       lines: [`Tenez ainsi ${daysNeeded} jours. Le compte se suit sous Objectif.`],
     };
   }
   if (change === 'lost') {
-    return { icon: 'users', title: `Plus que ${people} au camp`, lines: [`Le compte repartira de zéro quand vous serez ${milestonePeople}.`] };
+    return { icon: 'users', title: `Plus que ${people} au camp`, story: MILESTONE_STORIES.lost, lines: [`Le compte repartira de zéro quand vous serez ${milestonePeople}.`] };
   }
   const names = colony.people.filter(({ alive }) => alive).map(({ name }) => name);
   return {
     icon: 'trophy',
     title: `Objectif tenu : ${MILESTONE_TITLE}`,
+    story: MILESTONE_STORIES.reached,
     lines: [`Au camp : ${names.join(', ')}.`, standingCount(colony, 'granary') > 0 ? 'Le grenier est déjà debout.' : 'Il reste à bâtir le grenier. Voyez Objectif.'],
   };
 }

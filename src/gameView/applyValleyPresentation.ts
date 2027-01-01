@@ -1,5 +1,5 @@
 import { TransformComponent, type World } from '@naanouff/w3dts-core';
-import type { ColonyView } from './colonyView';
+import type { ColonyView, PersonIntent } from './colonyView';
 import type { GroundPoint } from './jobPosts';
 import { nightStay, sleepSpot } from './hutStay';
 import { campWorkSpot } from '../mocup/blockout/valleyNavMesh';
@@ -13,6 +13,9 @@ import { InhabitantIkComponent } from '../mocup/blockout/inhabitantIk';
 import { wearOutfit } from '../mocup/blockout/inhabitantOutfit';
 import { carryTravelLoad } from '../mocup/blockout/travelLoads';
 import { showInhabitantTool, toolFor } from '../mocup/blockout/inhabitantTools';
+
+/** À cette distance du bord, on ne le voit plus. */
+const EDGE_REACH = 1.5;
 
 export type ValleyPresentationHandles = {
   world: World;
@@ -49,7 +52,7 @@ export function applyValleyPresentation(
       return;
     }
     const scale = characterSize(handles.world, entity, person.body);
-    if (!person.visible) {
+    if (!person.visible || reachedTheEdge(handles.world, entity, person.intent)) {
       handles.indoor.delete(person.id);
       setEntityVisible(handles.world, entity, false, scale);
       drives.set(entity, hiddenDrive(person));
@@ -122,6 +125,13 @@ export function applyValleyPresentation(
   return { drives, visible };
 }
 
+/** Au bout du chemin, qui s’en va sort de la vallée. */
+function reachedTheEdge(world: World, entity: number, intent: PersonIntent): boolean {
+  if (intent.kind !== 'road' || !intent.leaving) return false;
+  const at = world.getComponent(entity, TransformComponent)?.position;
+  return at !== undefined && Math.hypot(at[0] - intent.place.x, at[2] - intent.place.z) < EDGE_REACH;
+}
+
 function showDriveTool(world: World, entity: number, drive: InhabitantDrive, polished: boolean): void {
   const ik = world.getComponent(entity, InhabitantIkComponent);
   if (!ik) return;
@@ -185,7 +195,7 @@ function workPlace(
 ): GroundPoint {
   if (intent.kind === 'node') return handles.nodePoint?.(intent.id) ?? view.rally;
   if (intent.kind === 'site' && view.site) return { x: view.site.x, z: view.site.z };
-  if (intent.kind === 'post' || intent.kind === 'prey') return intent.place;
+  if (intent.kind === 'post' || intent.kind === 'prey' || intent.kind === 'road') return intent.place;
   return view.rally;
 }
 

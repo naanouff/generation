@@ -2,7 +2,8 @@ import type { ResourceManager, World } from '@naanouff/w3dts-core';
 import type { Colony } from '../../game/colony';
 import { applyValleyPresentation } from '../../gameView/applyValleyPresentation';
 import type { BuildDraft } from '../../gameView/buildPlacement';
-import { colonyView, type ColonyView } from '../../gameView/colonyView';
+import { colonyView, walkerView, type ColonyView } from '../../gameView/colonyView';
+import type { RoadFolk } from '../../gameView/roadFolk';
 import type { SeasonLook } from '../../gameView/seasonLook';
 import type { CampGhostHandle } from '../blockout/campGhost';
 import { restingBodies, syncInhabitantBodies, type InhabitantBodies } from '../blockout/inhabitants';
@@ -32,6 +33,7 @@ export type ColonySceneHandles = {
   ghost: CampGhostHandle;
   draftHelper: DraftHelperHandle;
   indoor: Map<string, boolean>;
+  roadFolk: RoadFolk;
   navRuntime: ValleyNavRuntime;
   resourceManager: ResourceManager;
   weatherPrecip: WeatherPrecipHandle | null;
@@ -66,7 +68,11 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
     handles.field,
     colony
   );
-  syncInhabitantBodies(handles.world, handles.inhabitantBodies, colony.people, colony.seed);
+  const walkers = handles.roadFolk(colony);
+  const starts = new Map(walkers.map(({ person, from }) => [person.id, from]));
+  // Après les habitants : le reste du jeu lit les corps dans l’ordre du camp.
+  const everyone = [...colony.people, ...walkers.map(({ person }) => person)];
+  syncInhabitantBodies(handles.world, handles.inhabitantBodies, everyone, colony.seed, (id) => starts.get(id));
   const presented = applyValleyPresentation(
     {
       world: handles.world,
@@ -81,7 +87,7 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
       },
       nodeKind: (id) => colony.resourceNodes.find((entry) => entry.id === id)?.kind ?? null,
     },
-    view
+    { ...view, people: [...view.people, ...walkers.map(walkerView)] }
   );
   syncStockPiles(handles.stockPiles, handles.device, handles.field, colony.structures);
   const river = { pace: colony.paused ? 0 : colony.speed, riverFrozen: handles.navRuntime.riverFrozen };

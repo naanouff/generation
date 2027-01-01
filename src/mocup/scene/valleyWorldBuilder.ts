@@ -21,6 +21,7 @@ import { spawnSelectionOutlines, type SelectionOutlineHandle } from './selection
 import { spawnResourceNodes, type ResourceNodeSceneHandle } from './resourceNodeScene';
 import { createDynamicStructures, type DynamicStructureHandle } from './dynamicStructures';
 import { spawnStockPiles, type StockPileHandle } from './stockPiles';
+import { spawnSeedSack, type SeedSackHandle } from './seedSack';
 import { spawnSownField, type SownFieldHandle } from './sownField';
 import { spawnLandStakes, type LandStakesHandle } from './landStakes';
 import { spawnRiverFish, type RiverFishHandle } from './riverFishScene';
@@ -44,6 +45,7 @@ export type ValleySceneHandles = {
   riverLife: RiverLifeHandle;
   stockPiles: StockPileHandle;
   sownField: SownFieldHandle;
+  seedSack: SeedSackHandle;
   campGhost: CampGhostHandle;
   draftHelper: DraftHelperHandle;
   selectionOutlines: SelectionOutlineHandle;
@@ -136,6 +138,7 @@ export async function buildValleyWorld(
     params.engine.webGPUContext.device
   );
   const sownField = await spawnSownField(valley, params.world, params.resourceManager, params.engine.webGPUContext.device, field);
+  const seedSack = await spawnSeedSack(valley, params.world, params.resourceManager, params.engine.webGPUContext.device, field);
   const campGhost = await spawnCampGhosts(valley, params.world, params.resourceManager, field);
   const draftHelper = spawnDraftHelper(valley, params.world, params.resourceManager, field);
   const inhabitantBodies = await buildInhabitants(
@@ -181,6 +184,7 @@ export async function buildValleyWorld(
     },
     stockPiles,
     sownField,
+    seedSack,
     campGhost,
     draftHelper,
     selectionOutlines,

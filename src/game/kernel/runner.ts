@@ -20,7 +20,7 @@ import {
 import { advanceConstruction, cancelConstruction, startConstruction } from '../systems/buildings';
 import { refreshSeasonalNodes, regrowNodes, stepHarvesting } from '../systems/harvesting';
 import { returnAnimals, stepHunting } from '../systems/hunting';
-import { announceDueEvents, applyEventChoice, openYear, pendingDilemma } from '../systems/events';
+import { announceDueEvents, announceHourlyEvents, applyEventChoice, openYear, pendingDilemma } from '../systems/events';
 import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../systems/needs';
 import { restOvernight, tireFromWork } from '../systems/fatigue';
 import { careFromWork, fallIll, keepPosts, runIllness } from '../systems/illness';
@@ -196,6 +196,7 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     next = announceDueEvents(next, queue.emit);
     if (next.outcome !== 'playing') break;
   }
+  if (next.outcome === 'playing') next = announceHourlyEvents(next, queue.emit);
   announceMilestone(colony, next, queue.emit);
   announceEraEnd(colony, next, queue.emit);
   return { colony: next, events: queue.events };

@@ -49,6 +49,8 @@ export type ValleyDescription = {
   };
   /** Haut-fond où l’on traverse à pied, face à la forêt de l’autre rive. */
   readonly ford: WorldPoint & { readonly halfLength: number; readonly waterDepth: number };
+  /** Par où l’on entre dans la vallée à pied, et par où l’on en repart. */
+  readonly road: WorldPoint;
   readonly camp: {
     readonly fire: WorldPoint;
     /** Où se dresse la grande hutte, si le camp s’y est serré. */
@@ -58,6 +60,8 @@ export type ValleyDescription = {
     readonly woodStock: WorldPoint;
     readonly foodStock: WorldPoint;
     readonly stoneStock: WorldPoint;
+    /** Où le sac de graines attend, contre les vivres. */
+    readonly seedSack: WorldPoint;
     readonly waterStock: WorldPoint;
     readonly hideStock: WorldPoint;
   };
@@ -209,6 +213,7 @@ export const VALLEY: ValleyDescription = {
     waterDownstream: 1.92,
   },
   ford: { x: -9.8, z: -4, halfLength: 1.5, waterDepth: 0.09 },
+  road: { x: 7, z: -28 },
   camp: {
     fire: { x: 0, z: 0 },
     commonHut: { x: 5, z: -9 },
@@ -232,6 +237,7 @@ export const VALLEY: ValleyDescription = {
     },
     woodStock: { x: -2.6, z: 2.2 },
     foodStock: { x: 2.8, z: 2.4 },
+    seedSack: { x: 3.5, z: 1.7 },
     stoneStock: { x: 0.2, z: 3.4 },
     waterStock: { x: 4.9, z: 3.6 },
     hideStock: { x: -1.6, z: -4.2 },

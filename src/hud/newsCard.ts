@@ -23,7 +23,7 @@ export function mountNewsCard(lookAt: (place: NonNullable<News['place']>) => voi
     title.innerHTML = `${iconMarkup(news.icon)}<span></span>`;
     title.querySelector('span')!.textContent = news.title;
     see.hidden = !news.place;
-    text.replaceChildren(...news.lines.map((line) => inspectLine(line)));
+    text.replaceChildren(...(news.story ? [storyLine(news.story)] : []), ...news.lines.map((line) => inspectLine(line)));
     paintIcons(title);
   };
 
@@ -51,6 +51,13 @@ export function mountNewsCard(lookAt: (place: NonNullable<News['place']>) => voi
       paint();
     },
   };
+}
+
+function storyLine(story: string): HTMLElement {
+  const line = document.createElement('p');
+  line.className = 'hud-story';
+  line.textContent = story;
+  return line;
 }
 
 function required<T extends HTMLElement>(selector: string): T {

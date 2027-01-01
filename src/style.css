@@ -206,6 +206,13 @@ body[data-tod='night'] {
   opacity: 0.45;
 }
 
+/* Une ligne de récit, avant la règle. */
+.hud-story {
+  margin: 0.15rem 0 0.4rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+
 /* Un choix qui dit son prix : le nom, puis ce qu’il coûte et ce qu’il laisse. */
 .hud-choice {
   display: flex;

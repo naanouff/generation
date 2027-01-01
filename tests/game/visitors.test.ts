@@ -16,7 +16,7 @@ const camp = (year: number, huts = 2, vegetable = 20, seed = 3): Colony => ({
   ...withStocks(withStandingHuts(createColony(seed), huts), { vegetable, water: 12 }),
   day: firstDayOfYear(year),
 });
-const visited = (colony: Colony): Colony => announceDueEvents({ ...colony, day: visitDay(colony) }, () => undefined);
+const visited = (colony: Colony): Colony => announceDueEvents({ ...colony, day: visitDay(colony), hour: BALANCE.visitHour }, () => undefined);
 const step = (colony: Colony) => stepGame(colony, 0.1);
 
 describe('people passing by', () => {

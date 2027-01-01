@@ -41,10 +41,11 @@ export function mountKnowledgePanel(): KnowledgePanel {
   };
 }
 
-function milestoneMarkup({ title, hint, reached, steps }: HudMilestoneView, index: number): string {
+function milestoneMarkup({ title, story, hint, reached, steps }: HudMilestoneView, index: number): string {
   return `
     <div>
     <div class="flex items-center gap-1.5 font-medium">${iconMarkup(index === 0 ? 'users' : 'wheat')}<span class="flex-1">${title}</span>${reached ? iconMarkup('check') : ''}</div>
+    ${story ? `<p class="hud-story">${story}</p>` : ''}
     ${reached ? '' : stepsMarkup(title, steps)}
     <p class="m-0 mt-1 text-ink/75">${hint}</p>
     </div>

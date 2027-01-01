@@ -6,7 +6,7 @@ import { growthRate, isTree, plantLife } from '../model/plants';
 import { resourceNodeDef, type ResourceNodeInstance, type ResourceNodeKind } from '../model/resourceNodes';
 import { createValleyResourceNodes } from '../model/valleyNodesPreset';
 import { rollFor } from '../rng';
-import { onClearedGround } from './clearing';
+import { keepsStump, onClearedGround } from './clearing';
 import { isBareBank } from './lowFire';
 import { countInValley } from './valleyTally';
 
@@ -21,6 +21,8 @@ export function growVegetation(colony: Colony, emit: EventSink['emit'] = () => u
   };
 
   const living = colony.resourceNodes.flatMap((node): ResourceNodeInstance[] => {
+    // Un défrichage abandonné : la souche s’en va, et la place peut regermer.
+    if (node.kind === 'stump' && !isBareBank(colony, node) && !keepsStump(colony, node)) return [];
     const plant = plantLife(node.kind);
     if (!plant) return [node];
     if (node.diedOn !== null) {

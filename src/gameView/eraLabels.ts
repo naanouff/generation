@@ -6,6 +6,7 @@ import { milestoneOf } from '../game/systems/milestone';
 import type { News } from './news';
 import { ofPeople } from './peopleLabels';
 import { fieldHint } from './seedLabels';
+import { ERA_STORY, GRANARY_STORY } from './storyLines';
 import { structureLabel } from './structureLabels';
 
 export const GRANARY_TITLE = 'Un grenier sur poteaux';
@@ -31,7 +32,7 @@ export function granaryHint(colony: Colony): string {
 export function granaryNews(colony: Colony): News {
   const granary = colony.structures.find(({ kind }) => kind === 'granary');
   const waiting = milestoneOf(colony).reachedOn === null ? ['Il reste à tenir le nombre d’habitants. Voyez Objectif.'] : [];
-  return { icon: 'wheat', title: 'Votre premier grenier', lines: [granaryHint(colony), ...waiting], ...(granary && { place: granary.position }) };
+  return { icon: 'wheat', title: 'Votre premier grenier', story: GRANARY_STORY, lines: [granaryHint(colony), ...waiting], ...(granary && { place: granary.position }) };
 }
 
 /** Ce que le panneau dit une fois l’ère finie. */
@@ -43,6 +44,7 @@ export function eraNews(colony: Colony): News {
   return {
     icon: 'trophy',
     title: 'Le Néolithique s’achève',
+    story: ERA_STORY,
     lines: [
       `Le camp ${ofPeople(founders)} a ${years} an${years > 1 ? 's' : ''}.`,
       `Ont vécu ici : ${colony.people.map(({ name }) => name).join(', ')}.`,

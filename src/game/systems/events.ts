@@ -35,6 +35,8 @@ export type EventDef = {
   choices: readonly EventChoiceDef[];
   startDay: (colony: Colony) => number;
   announceDay: (colony: Colony) => number;
+  /** L’heure où la question se pose, ce jour-là. Sans elle, au lever du jour. */
+  announceHour?: number;
   /** Quand le jour ne suffit pas à dire si la question se pose. */
   due?: (colony: Colony) => boolean;
   isActive: (colony: Colony) => boolean;
@@ -86,6 +88,7 @@ export const visitorsEvent: EventDef = {
   ],
   startDay: (colony) => visitDay(colony),
   announceDay: (colony) => visitDay(colony),
+  announceHour: BALANCE.visitHour,
   isActive: () => false,
   contributeModifiers: () => ({}),
   blockedChoices: (colony) => [
@@ -193,14 +196,32 @@ export function announceDueEvents(
   if (colony.day === colony.coldSnap.startDay - 1 && !colony.coldSnap.announced && !asksAboutCold(colony)) {
     emit({ type: 'coldComing', day: colony.day });
   }
-  for (const def of EVENT_DEFS) {
-    const runtime = eventRuntime(next, def.id);
-    if (runtime.announced || !(def.due ? def.due(next) : next.day === def.announceDay(next))) continue;
-    next = withEventRuntime(next, def.id, { ...runtime, startDay: runtime.startDay || next.day, announced: true });
-    next = { ...next, paused: true, pauseReason: 'event' };
-    emit({ type: 'dilemmaAnnounced', eventId: def.id, day: next.day });
-  }
+  for (const def of EVENT_DEFS) next = announce(next, def, emit);
   return next;
+}
+
+/** Les questions qui attendent une heure de la journée. */
+export function announceHourlyEvents(colony: Colony, emit: EventSink['emit']): Colony {
+  return EVENT_DEFS.filter(({ announceHour }) => announceHour !== undefined).reduce((next, def) => announce(next, def, emit), colony);
+}
+
+function announce(colony: Colony, def: EventDef, emit: EventSink['emit']): Colony {
+  const runtime = eventRuntime(colony, def.id);
+  if (runtime.announced || !isDue(colony, def)) return colony;
+  emit({ type: 'dilemmaAnnounced', eventId: def.id, day: colony.day });
+  return {
+    ...withEventRuntime(colony, def.id, { ...runtime, startDay: runtime.startDay || colony.day, announced: true }),
+    paused: true,
+    pauseReason: 'event',
+  };
+}
+
+function isDue(colony: Colony, def: EventDef): boolean {
+  if (def.due) return def.due(colony);
+  const day = def.announceDay(colony);
+  if (def.announceHour === undefined) return colony.day === day;
+  // Un grand pas de temps peut sauter l’heure : la question se pose alors au matin suivant.
+  return (colony.day === day && colony.hour >= def.announceHour) || (day > 0 && colony.day === day + 1);
 }
 
 /** Les réponses que la question propose aujourd’hui. */

@@ -353,7 +353,7 @@ function nodeLabel(node: ResourceNodeInstance): string {
 function nodeHint(node: ResourceNodeInstance, season: Season): string {
   const { kind } = node;
   const stage = plantStage(node);
-  if (kind === 'stump') return 'Abattu l’hiver où le feu baissait. Rien n’y repousse.';
+  if (kind === 'stump') return node.farBank ? 'Abattu l’hiver où le feu baissait. Rien n’y repousse.' : 'Abattu pour ouvrir la terre. Elle s’arrachera en semant.';
   if (stage === 'dead') return kind.includes('tree') ? 'bois sec, tombera bientôt' : 'gelé';
   if (stage === 'shoot' || stage === 'young') {
     const grown = `taille ${Math.round(node.growth * 100)} %`;

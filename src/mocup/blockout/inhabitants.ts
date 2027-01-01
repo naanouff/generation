@@ -54,8 +54,8 @@ export function createInhabitantBodies(spawn: SpawnBody): InhabitantBodies {
   return { entities: [], held: new Map(), resting: [], spawn, seed: null };
 }
 
-/** Chacun porte le corps de son âge. Qui grandit en change sur place, qui meurt rend le sien. */
-export function syncInhabitantBodies(world: World, bodies: InhabitantBodies, people: readonly Person[], seed: number): void {
+/** `startOf` place un nouveau venu ailleurs qu’au feu. Chacun porte le corps de son âge. Qui grandit en change sur place, qui meurt rend le sien. */
+export function syncInhabitantBodies(world: World, bodies: InhabitantBodies, people: readonly Person[], seed: number, startOf?: (id: string) => { x: number; z: number } | undefined): void {
   const renewed = bodies.seed !== seed;
   bodies.seed = seed;
   const living = new Set(people.filter((person) => person.alive).map((person) => person.id));
@@ -67,7 +67,7 @@ export function syncInhabitantBodies(world: World, bodies: InhabitantBodies, peo
   bodies.entities.length = people.length;
   people.forEach((person, index) => {
     const before = bodies.held.get(person.id)?.entity;
-    const entity = person.alive ? bodyFor(world, bodies, person, index) : undefined;
+    const entity = person.alive ? bodyFor(world, bodies, person, index, startOf?.(person.id)) : undefined;
     bodies.entities[index] = entity;
     if (entity === undefined || (!renewed && entity === before)) return;
     const hairdo = hairdoOf(person, seed);
@@ -83,12 +83,12 @@ export function restingBodies(bodies: InhabitantBodies): number[] {
   return bodies.resting.map(({ entity }) => entity);
 }
 
-function bodyFor(world: World, bodies: InhabitantBodies, person: Person, index: number): number {
+function bodyFor(world: World, bodies: InhabitantBodies, person: Person, index: number, start?: { x: number; z: number }): number {
   const body = bodyOf(person);
   const held = bodies.held.get(person.id);
   if (held?.body === body) return held.entity;
   const from = held ?? (person.parents ? bodies.held.get(person.parents.mother) : undefined);
-  const place = startPlace(index);
+  const place = start ? { ...start, yaw: 0 } : startPlace(index);
   const waiting = bodies.resting.findIndex((entry) => entry.body === body);
   const entity = waiting >= 0 ? bodies.resting.splice(waiting, 1)[0]!.entity : bodies.spawn(body, place);
   if (from) standWhere(world, entity, from.entity);

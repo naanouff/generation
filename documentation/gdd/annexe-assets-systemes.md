@@ -229,7 +229,7 @@ La première colonne reprend les nœuds de l’[arbre](gdd.md#7-arbre-des-techno
 | Peaux | Cadre à peaux, atelier de couture, tenues de peau | **Partiel** | `r8-s12-atelier-couture.glb` et cadre plein ou vide, `r8-s11-cadre-peaux.glb` et `r8-s22-cadre-peaux-vide.glb`, de l’auteur, en jeu. Bobine `r8-s36-bobine.glb` à l’atelier. Six `tenue-peau-*.glb` de l’auteur, en jeu ; quatre `tenue-ete-*.glb` pour la fin d’été. Les anciens portent celles des adultes. Tas de peaux de l’auteur, en jeu, dans `r8-s10-reserves.glb`. `r8-s17-tas-peaux.glb` prêt, hors scène |
 | Pêche | Poste de berge, canne, nasse, poisson | **Partiel** | Canne de l’auteur `r8-o4-canne-peche.glb`. Truite pêchée dans `r8-s10-reserves.glb`. `r8-s16-poste-peche.glb` en jeu, offert par le savoir. Nasse `r8-s35-nasse.glb` posée dessus. `r8-s18-tas-os.glb` prêt, hors scène |
 | Chien | Loup, chien, niche | **À faire** | — |
-| Champ et grenier | Champ labouré, grenier sur poteaux | **Partiel** | `r8-s13-grenier.glb` et champ labouré en jeu. `r8-s14-sac-graines.glb` et `r8-s15-jarre-graines.glb` prêts, hors scène |
+| Champ et grenier | Champ labouré, grenier sur poteaux | **Partiel** | `r8-s13-grenier.glb`, `r8-s14-sac-graines.glb` et champ labouré en jeu, tiges provisoires. `r8-s15-jarre-graines.glb` prêt, hors scène |
 
 ### 3.2 Village agricole
 

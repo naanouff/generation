@@ -19,6 +19,7 @@ import { isHuddled } from '../game/systems/lowFire';
 import { selectPrey } from '../game/systems/hunting';
 import type { InhabitantBody, InhabitantDress } from '../mocup/layout';
 import { bodyOf } from './inhabitantBody';
+import type { Walker } from './roadFolk';
 import { animalPose, animalStop, type AnimalPose } from '../game/systems/wildlife';
 
 /** Le chasseur bande son arc dans les dernières heures de piste : le temps d’un tir animé. */
@@ -38,6 +39,8 @@ export type PersonIntent =
   | { kind: 'prey'; place: { x: number; z: number }; aiming: boolean }
   | { kind: 'fire' }
   | { kind: 'hut'; hutIndex: number }
+  /** En chemin. `leaving` : il disparaît une fois au bout. */
+  | { kind: 'road'; place: { x: number; z: number }; leaving: boolean }
   | { kind: 'wander' };
 
 export type PersonView = {
@@ -195,6 +198,23 @@ function personView(colony: Colony, person: Person, work: boolean): PersonView {
     intent: { kind: 'wander' },
     health: person.health,
     dress: dressOf(colony, person),
+  };
+}
+
+/** Quelqu’un qui marche vers le feu, ou vers le bord de la vallée, sans être du camp. */
+export function walkerView({ person, way, to }: Walker): PersonView {
+  return {
+    id: person.id,
+    body: bodyOf(person),
+    visible: true,
+    job: null,
+    hutIndex: null,
+    hutSlot: 0,
+    activity: 'idle',
+    intent: { kind: 'road', place: to, leaving: way === 'leaving' },
+    health: person.health,
+    dress: 'everyday',
+    loaded: true,
   };
 }
 

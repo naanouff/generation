@@ -7,7 +7,7 @@ import { nodeIsHarvestable, type ResourceNodeInstance } from '../model/resourceN
 import { structureDef } from '../model/structures';
 import { VALLEY } from '../model/valley';
 import { issueStructureId } from './buildings';
-import { fellPlant } from './clearing';
+import { fellPlant, stumpOf } from './clearing';
 import { freePose } from './gifts';
 
 /** La crise de l’ère : en plein coup de froid, le bois manque. Abattre la berge, ou se serrer dans une hutte. */
@@ -104,7 +104,7 @@ function fellBank(colony: Colony, emit: EventSink['emit']): Colony {
   const workers = new Set(livingWorkers(colony).map(({ id }) => id));
   const before = stocksOf(colony).wood;
   const felled = trees.reduce(fellPlant, colony);
-  const stumps = trees.map((tree): ResourceNodeInstance => ({ ...tree, kind: 'stump', remaining: 0, growth: 1, diedOn: null }));
+  const stumps = trees.map(stumpOf);
   emit({ type: 'bankFelled', trees: trees.length, wood: stocksOf(felled).wood - before, day: colony.day });
   return {
     ...felled,

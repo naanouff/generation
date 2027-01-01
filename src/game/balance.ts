@@ -186,6 +186,8 @@ export const BALANCE = {
   elderYearsMax: 4,
   visitorsFirstYear: 2,
   visitFirstOffset: 2,
+  /** Ils marchent toute la matinée depuis le bord de la vallée, et demandent une fois au feu. */
+  visitHour: 12,
   visitLastOffset: 5,
   visitorRations: 5,
   sharedMealRations: 5,

@@ -1,6 +1,6 @@
 # Sprint — La fin du néolithique (`NEO`)
 
-**Statut :** ouvert, `NEO-1` à `NEO-7` livrés, les trois derniers à juger par l’auteur en jouant  
+**Statut :** ouvert, `NEO-1` à `NEO-8` livrés, les quatre derniers à juger par l’auteur en jouant  
 **Date :** 2026-12-30  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4, lot 3
@@ -30,7 +30,7 @@ L’objectif de 4 habitants se tient, puis le jeu n’a plus rien à demander. C
 | `NEO-5` Santé complète | Fatigue, repas variés, trois maladies, soin | `SN-15` | Gros | Livré en trois temps, à juger en jouant |
 | `NEO-6` Départs | On quitte une vie trop dure, après un avertissement | `SN-14` | Petit | Livré, à juger en jouant |
 | `NEO-7` Le feu qui baisse | La crise de l’ère, ses deux options et leur trace | `SO-17`, `SO-18`, `SN-24` | Moyen | Livré, à juger en jouant |
-| `NEO-8` Finitions | Ce qui manque encore à l’écran, et les lignes de récit | `SN-13`, `SN-17`, `SN-23` | Moyen | Proposé |
+| `NEO-8` Finitions | Ce qui manque encore à l’écran, et les lignes de récit | `SN-13`, `SN-17`, `SN-23` | Moyen | Livré, à juger en jouant |
 
 ```mermaid
 flowchart LR
@@ -260,7 +260,7 @@ Contrôlé dans le jeu avec une sauvegarde au format 9 : question, repas partag�
 - **À l’écran** : les sillons gagnent un huitième du champ à la fois, sur l’image de terre labourée de l’auteur. On marche dans le champ. Le grenier est le modèle de l’auteur.
 - **Objectif** montre les deux conditions, chacune avec son conseil. Une nouvelle dit le champ semé, une autre le grenier bâti, puis la carte de fin d’ère. Le journal la garde.
 - `SAVE_FORMAT` reste à 10 : rien ne change de forme. Une partie en cours sème dès qu’elle a sa terre et ses graines.
-- **Pas encore** : le champ reste nu, sans pousse, et le sac de graines ne se voit pas au camp.
+- **Depuis [`NEO-8`](#neo-8-finitions-de-lère)** : le champ porte ses tiges, et le sac de graines se voit au camp.
 - Règles : [`buildings.ts`](../../src/game/systems/buildings.ts), [`seeds.ts`](../../src/game/systems/seeds.ts) et [`era.ts`](../../src/game/systems/era.ts).
 
 **Simulation, 24 graines, huit années, un joueur ordinaire qui pêche et défriche loin des plantes à manger :**
@@ -492,7 +492,7 @@ Retenu par l’auteur : jamais Awa ni Tor, et jamais une fin de partie. Le reste
 
 Ces joueurs simulés ne répondent pas à l’avertissement. Un vrai joueur devrait en garder davantage.
 
-**À juger en jouant** : les 3 jours suffisent-ils ? Celui qui part disparaît pendant la nuit : on ne le voit pas s’éloigner.
+**À juger en jouant** : les 3 jours suffisent-ils ? Depuis `NEO-8`, celui qui part s’éloigne à pied au matin.
 
 ## `NEO-7` Le feu qui baisse
 
@@ -540,7 +540,7 @@ La question s’est posée dans 32 parties sur 40. Les autres s’étaient arrê
 
 ## `NEO-8` Finitions de l’ère
 
-Relevé des « pas encore » de ce sprint. Tous les modèles nécessaires sont déjà reçus.
+**Livré, à juger par l’auteur en jouant.** Relevé des « pas encore » de ce sprint.
 
 | Manque | Ce qu’on fait |
 | ------ | ------------- |
@@ -551,6 +551,19 @@ Relevé des « pas encore » de ce sprint. Tous les modèles nécessaires sont d
 | Les cartes disent la règle, pas l’histoire | Les lignes de récit du [scénario](../gdd/scenario.md#savoirs-et-objectifs), au-dessus du texte de règle |
 
 Le poisson au bout de la ligne peut attendre.
+
+**Livré.**
+
+- **Le champ.** Des pousses au printemps, des épis en été, des tiges blondes en automne, des chaumes sous la neige. Semé en automne, il passe son premier hiver en herbe. Sans moisson, les grains tombés relèvent au printemps. Sa fiche dit où il en est, et qu’il ne donne pas de récolte. Aucun modèle de céréale n’était reçu : les brins sont une forme provisoire, tracée par le jeu, en attendant `V-01`.
+- **Le sac.** Contre les vivres, jusqu’au premier jour de semis. « Aller voir » y mène.
+- **Les souches.** Chaque arbre abattu par le défrichage en laisse une. Elles s’arrachent au premier sillon. Celles de la berge restent. Une coupe ordinaire n’en laisse pas.
+- **Les gens de passage.** Ils entrent à 7 h par le bord amont de la vallée et marchent jusqu’au feu. **La question se pose à midi**, plus à minuit. Refusés, ils repartent par le même chemin. Accueillis, ils restent sur place, avec le même corps.
+- **Les départs.** Un habitant qui quitte le camp s’éloigne de la même façon, le lendemain matin.
+- **Les lignes de récit.** Onze, reprises mot pour mot du scénario, en italique au-dessus de la règle. Un test compare les deux textes. Elles ne sont qu’en français : la langue du camp n’est pas affichée.
+
+**Choix fait ici.** La ligne du champ et du grenier se dit quand la terre et les graines sont réunies, dans l’ordre où elles viennent. Dite plus tôt, elle parlerait de ce que le joueur n’a pas.
+
+**À juger en jouant** : la couleur et la hauteur des tiges, et la pause de midi le jour des visiteurs.
 
 ## Ce que le code permet déjà
 

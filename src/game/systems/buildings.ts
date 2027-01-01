@@ -22,7 +22,7 @@ import {
   structureDef,
   type StructureArchetype,
 } from '../model/structures';
-import { clearPlants } from './clearing';
+import { clearPlants, pullStumps } from './clearing';
 import { knows } from './knowledge';
 import { takeRations } from './needs';
 import { groundWork, placementTerrain, validateStructurePlacement } from './placement';
@@ -174,7 +174,8 @@ export function advanceConstruction(colony: Colony, dayFraction = 1, yieldSum = 
   const required = def?.constructible?.buildPoints ?? 0;
   const before = site.buildPoints ?? 0;
   const points = before + yieldSum * BALANCE.buildPointPerYield * dayFraction;
-  const ground = def?.constructible?.clearsGround ? clearPlants(colony, site, before, points, required) : colony;
+  const cleared = def?.constructible?.clearsGround ? clearPlants(colony, site, before, points, required) : colony;
+  const ground = def?.constructible?.sows && points > 0 ? pullStumps(cleared) : cleared;
   if (points + 1e-9 < required) {
     return replaceStructure(ground, { ...site, buildPoints: points });
   }
@@ -184,6 +185,7 @@ export function advanceConstruction(colony: Colony, dayFraction = 1, yieldSum = 
     state: 'standing',
     buildPoints: undefined,
     ...(def?.heatSource ? { lit: true } : {}),
+    ...(def?.constructible?.sows ? { sownOn: colony.day } : {}),
   });
 }
 

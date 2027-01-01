@@ -3,13 +3,15 @@ import type { Colony } from '../game/colony';
 import type { DomainEvent } from '../game/kernel/events';
 import type { KnowledgeId } from '../game/model/knowledge';
 import { FOOD_IDS, RESOURCE_DEFS } from '../game/model/resources';
+import { hasSeeds } from '../game/systems/seeds';
 import type { DayFlows } from './journal';
 import { eraNews, granaryNews } from './eraLabels';
 import { leftNews, staysNews, thinksOfLeavingNews } from './departureLabels';
 import { KNOWLEDGE_LABELS } from './knowledgeLabels';
 import { lowFireNewsOf } from './lowFireLabels';
 import { milestoneNews } from './milestoneLabels';
-import { fieldHint, SEEDS_NEWS } from './seedLabels';
+import { fieldHint, NO_HARVEST, seedsNews } from './seedLabels';
+import { FIRST_FIELD_STORY, KNOWLEDGE_STORIES, SOWN_STORY } from './storyLines';
 import { structureLabel } from './structureLabels';
 import { arrivalLine, birthLine, birthMissedLine, growthLine } from './peopleLabels';
 
@@ -17,6 +19,8 @@ import { arrivalLine, birthLine, birthMissedLine, growthLine } from './peopleLab
 export type News = {
   icon: string;
   title: string;
+  /** Ce que le moment change dans l’histoire, avant le texte de règle. */
+  story?: string;
   lines: string[];
   /** Où aller le voir dans la vallée. */
   place?: { x: number; z: number };
@@ -30,11 +34,11 @@ export function newsOf(colony: Colony, events: readonly DomainEvent[], days: rea
     if (event.type === 'knowledgeOpened') {
       const { name, icon, gain, earned } = KNOWLEDGE_LABELS[event.id];
       const gift = giftOf(colony, events, event.id);
-      news.push({ icon, title: `Savoir ouvert : ${name}`, lines: [`${earned}.`, ...(gift ? [gift.line] : []), `${gain}.`], ...(gift && { place: gift.place }) });
+      news.push({ icon, title: `Savoir ouvert : ${name}`, story: KNOWLEDGE_STORIES[event.id], lines: [`${earned}.`, ...(gift ? [gift.line] : []), `${gain}.`], ...(gift && { place: gift.place }) });
     }
-    if (event.type === 'seedsReceived') news.push(SEEDS_NEWS);
+    if (event.type === 'seedsReceived') news.push(seedsNews(colony));
     if (event.type === 'buildingCompleted' && event.kind === 'cleared_land') news.push(landNews(colony));
-    if (event.type === 'buildingCompleted' && event.kind === 'sown_field') news.push(fieldNews(colony));
+    if (event.type === 'buildingCompleted' && event.kind === 'sown_field') news.push(fieldNews());
     if (event.type === 'buildingCompleted' && event.kind === 'granary') news.push(granaryNews(colony));
     if (event.type === 'personArrived') arrivals.push(`${arrivalLine(colony.people, event.personId)}.`);
     if (event.type === 'personThinksOfLeaving') news.push(thinksOfLeavingNews(colony.people, event.personId));
@@ -82,12 +86,13 @@ function landNews(colony: Colony): News {
   return {
     icon: 'shovel',
     title: 'Une terre est défrichée',
+    ...(hasSeeds(colony) && { story: FIRST_FIELD_STORY }),
     lines: ['Plus rien n’y repousse.', fieldHint(colony)],
   };
 }
 
-function fieldNews(colony: Colony): News {
-  return { icon: 'sprout', title: 'Votre premier champ', lines: [fieldHint(colony), 'Vous pouvez maintenant bâtir le grenier.'] };
+function fieldNews(): News {
+  return { icon: 'sprout', title: 'Votre premier champ', story: SOWN_STORY, lines: [NO_HARVEST, 'Vous pouvez maintenant bâtir le grenier.'] };
 }
 
 function yearNews(colony: Colony, year: number, events: readonly DomainEvent[], days: readonly DayFlows[]): News {

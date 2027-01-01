@@ -1,6 +1,6 @@
 # Chantier — Finir le néolithique et ouvrir le jeu (`NEO`, `OUV`)
 
-**Statut :** en cours. `OUV-0` à `OUV-5`, `NEO-5` à `NEO-7` sont livrés  
+**Statut :** en cours. `OUV-0` à `OUV-5`, `NEO-5` à `NEO-8` sont livrés  
 **Date :** 2027-01-01  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4. L’accueil et l’intro sont avancés de l’étape 5, à la demande de l’auteur
@@ -36,7 +36,7 @@ Une première partie se vit d’un trait : on allume le tison, l’intro se joue
 | 7 | `OUV-4` ✅ | L’intro au début d’une partie, et le raccord avec le jeu | Moyen |
 | 8 | `OUV-5` ✅ | Volumes, sous-titres, crédits | Petit |
 | 9 | `NEO-7` | Crise « Le feu qui baisse ». **Livrée**, à juger en jouant | Moyen |
-| 10 | `NEO-8` | Finitions de l’ère et lignes de récit | Moyen |
+| 10 | `NEO-8` | Finitions de l’ère et lignes de récit. **Livrées**, à juger en jouant | Moyen |
 | 11 | `OUV-6` | Poids, droits, mise en ligne | Petit |
 | — | Partie de l’auteur | Une ère entière, depuis l’accueil | — |
 
