@@ -3,7 +3,7 @@
 **Statut :** préparation, 1er janv. 2027. La mélodie plaît à l’auteur. L’écran titre, joué par de vrais instruments, et la musique de l’intro sont validés. Rien n’est branché dans le jeu ni dans le studio.  
 **À regarder :** [ecran-titre.mp4](son/ecran-titre.mp4) et [intro.mp4](son/intro.mp4), la musique sur les dessins du projet. Le son seul : [ecran-titre.mp3](son/ecran-titre.mp3), [intro.mp3](son/intro.mp3). L’écran titre d’avant, pour comparer : [ecran-titre-maquette.mp4](son/ecran-titre-maquette.mp4).  
 **À écouter :** [la page d’écoute](son/ecoute.html) avec 105 sons des banques.  
-**Liens :** [storyboard de l’intro](gdd/storyboard.md), [la voix de synthèse](voix.md)
+**Liens :** [storyboard de l’intro](gdd/storyboard.md), [la voix de synthèse](voix.md), [la chanson d’Awa et de Tor](gdd/chanson.md)
 
 Cette analyse vient des noms de fichiers, de leurs en-têtes et de mesures : ton, tempo, niveau, couture des boucles. **Claude n’entend pas les sons.** Tout choix ci-dessous est une présélection, à valider à l’oreille.
 

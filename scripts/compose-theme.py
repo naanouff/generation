@@ -4,6 +4,8 @@
 
 ecran-titre   the title screen: the same tune through nine eras, each one adding its instruments. Played by
               real recordings: run fetch-instruments.py first. Only space is synthesised, as it should be.
+ecran-titre-chante   the title screen, sung by Awa and Tor: the words are read in documentation/gdd/chanson.md.
+ecran-titre-chante-maquette   the same song by the speaking voices of the studio: the sketch it grew from.
 ecran-titre-maquette   the same music, all synthesised: the sketch it grew from.
 intro         the ten shots of the intro, with what a neolithic camp could play: bone flute, voices,
               skin drum, stones, rattles, animal horn, bullroarer.
@@ -14,6 +16,7 @@ No name: the title screen. Each goes to documentation/son as an mp3; the titles 
 Needs numpy, scipy, and ffmpeg (on the PATH, or through the imageio-ffmpeg package).
 """
 
+import re
 import shutil
 import subprocess
 import sys
@@ -22,10 +25,12 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from scipy import signal
+from scipy import ndimage, signal
 from scipy.io import wavfile
 
 import instruments
+import lender
+import sing
 
 RATE = 44100
 BAR = 2.0
@@ -662,10 +667,18 @@ def intro():
 class Orchestra(Score):
     """Real players in one room. They breathe together, and nobody is exactly on the beat."""
 
+    lead = 1.0
+    """How loud the tune is played. Lower when someone sings it."""
+
+    @staticmethod
+    def leaning(at):
+        """The whole group leans forward and back over a phrase."""
+        return 0.05 * np.sin(2 * np.pi * (at - OPENING) / (4 * BAR))
+
     def note(self, name, at, pitch=0, length=3.0, level=1.0, pan=0.0, room=0.22, cents=0.0, loose=0.011):
         sound, lead = instruments.play(name, pitch, length, cents)
-        # The whole group leans forward and back over a phrase; each player is a little early or late.
-        at += 0.05 * np.sin(2 * np.pi * (at - OPENING) / (4 * BAR)) + instruments.rng.normal(0, loose)
+        # Each player is a little early or late.
+        at += self.leaning(at) + instruments.rng.normal(0, loose)
         start = max(0, int((at - lead) * RATE))
         sound = sound[: len(self.dry) - start]
         sound = level * instruments.rng.uniform(0.88, 1.1) * sound * np.array([min(1, 1 - pan), min(1, 1 + pan)])
@@ -676,7 +689,7 @@ class Orchestra(Score):
         """A tune with a shape: each half swells, then lets go; the long notes lead."""
         for bar, beat, beats, pitch in tune:
             swell = 0.8 + 0.3 * np.sin(np.pi * ((bar % 4) + beat / 3) / 4)
-            self.note(name, at + bar * BAR + beat * BEAT, pitch + shift, beats * BEAT * held, level * swell * (1.0 if beats >= 1 else 0.85), **where)
+            self.note(name, at + bar * BAR + beat * BEAT, pitch + shift, beats * BEAT * held, self.lead * level * swell * (1.0 if beats >= 1 else 0.85), **where)
 
     def hold(self, name, chords, at, level, voices=(1, 2, 3), shift=0, **where):
         for bar, chord in enumerate(chords):
@@ -800,11 +813,16 @@ def real_space(band, at, tune, chords, level):
 REAL_ERAS = (real_neolithic, real_village, real_metals, real_iron, real_city, real_middle_ages, real_modern, real_industry, real_space)
 
 
-def real_title():
+def real_title(lead=1.0):
     """The title screen, by real instruments. Same tune, same order, same length as the sketch."""
+    return title_band(lead).mixed()
+
+
+def title_band(lead):
     band = Orchestra(OPENING + 10 * ERA_SECONDS + 14)
-    band.note("ocarina", 0.6, 69, 2.6, 0.34, room=0.5)
-    band.note("ocarina", 3.6, 76, 3.4, 0.42, room=0.5)
+    band.lead = lead
+    band.note("ocarina", 0.6, 69, 2.6, 0.34 * lead, room=0.5)
+    band.note("ocarina", 3.6, 76, 3.4, 0.42 * lead, room=0.5)
     for era in range(len(REAL_ERAS)):
         at = OPENING + era * ERA_SECONDS
         tune, chords = (RISE, RISE_CHORDS) if era in (2, 4, 6) else (THEME, THEME_CHORDS)
@@ -815,8 +833,124 @@ def real_title():
     end = OPENING + 10 * ERA_SECONDS
     for name, pitch, level in (("basses", 33, 0.5), ("cellos", 45, 0.5), ("cellos", 52, 0.4), ("violas", 57, 0.4), ("violins", 64, 0.35), ("violins", 69, 0.35), ("timpani", 45, 0.8), ("church bell", 57, 0.35)):
         band.note(name, end, pitch, 2.2, level, room=0.5)
-    band.note("ocarina", end + 4.0, 69, 1.8, 0.42, room=0.5)
-    band.note("ocarina", end + 6.0, 76, 3.6, 0.42, room=0.5)
+    band.note("ocarina", end + 4.0, 69, 1.8, 0.42 * lead, room=0.5)
+    band.note("ocarina", end + 6.0, 76, 3.6, 0.42 * lead, room=0.5)
+    return band
+
+
+SONG = DOCS / "gdd" / "chanson.md"
+# Each one sings where they speak: Awa an octave under the tune as written, Tor two.
+REGISTER = {"Awa": -12, "Tor": -24}
+
+
+def song():
+    """The verses of the page: for each one, its title, who tells its two lines, and the lines with their meaning."""
+    found = []
+    for verse in re.split(r"^### ", SONG.read_text(encoding="utf8"), flags=re.M)[1:]:
+        who = re.findall("Awa|Tor", re.search(r"^\*\*(.+)\*\*$", verse, re.M)[1])
+        lines = re.findall(r"^\| ([A-Z][a-z /]+?) \| (.+?) \|$", verse, re.M)
+        lines = [(text, meaning) for text, meaning in lines if "/" in text]
+        if len(lines) != 2:
+            raise ValueError(f"{verse[:40]}: two lines are needed")
+        together = " et " in re.search(r"^\*\*(.+)\*\*$", verse, re.M)[1]
+        found.append((verse.split("\n")[0].split(" — ")[0], [who, who] if together else [[who[0]], [who[-1]]], lines))
+    return found
+
+
+def syllables(text):
+    """What is sung in each bar."""
+    return [["".join(part) for word in bar.lower().split() for part in re.findall(r"([ptkmnlrsw]?)([aeiou])([nlr](?![aeiou]))?", word)] for bar in text.split("/")]
+
+
+def fitted(text, tune):
+    """Give each syllable its notes. In a bar with a note to spare, one syllable slides over two; a long last note is said twice."""
+    sung = []
+    bars = sorted({bar for bar, *_ in tune})
+    for bar, parts in zip(bars, syllables(text), strict=True):
+        notes = [(bar * BAR + beat * BEAT, (bar * BAR + (beat + beats) * BEAT), pitch) for at, beat, beats, pitch in tune if at == bar]
+        if len(notes) == 1:
+            start, stop, pitch = notes[0]
+            # Time to breathe before the next line.
+            notes = [(start, stop - 0.22, pitch)] if len(parts) == 1 else [(start, start + 2 * BEAT, pitch), (start + 2 * BEAT, stop - 0.16, pitch)]
+        groups = [[note] for note in notes]
+        if len(parts) == len(notes) - 1:
+            # The longest note stays alone; of equal ones, the first two are joined.
+            groups = [notes[:2], notes[2:]] if notes[0][1] - notes[0][0] < 2 * BEAT - 0.01 else [notes[:1], notes[1:]]
+        if len(groups) != len(parts):
+            raise ValueError(f"{text}: {len(parts)} syllables for {len(notes)} notes in bar {bar + 1}")
+        sung += zip(parts, groups)
+    return sung
+
+
+def under(tune, chords):
+    """A second voice below the tune: a note of the chord on the beat, a third on the way."""
+    scale = {0, 2, 4, 5, 7, 9, 11}
+    found = []
+    for bar, beat, beats, pitch in tune:
+        held = {note % 12 for note in chords[bar]} if beats >= 1 else scale
+        found.append((bar, beat, beats, next(note for note in range(pitch - 3, pitch - 12, -1) if note % 12 in held)))
+    return found
+
+
+def sung_title(choir=lender):
+    """Awa and Tor sing over the title screen, and the instruments leave them the tune. `choir`: who lends them a voice."""
+    band = title_band(0.4)
+    parts = []
+
+    def part(singer, text, notes, at, level, softness=0.0):
+        """`notes` as written in the tune; everybody breathes with the orchestra."""
+        shift = REGISTER[singer]
+        # The singer needs the time of a breath and of a consonant before the first beat.
+        early = 0.7
+        moved = [(syllable, [(a - notes[0][1][0][0] + early, b - notes[0][1][0][0] + early, pitch + shift) for a, b, pitch in group]) for syllable, group in notes]
+        start = at + notes[0][1][0][0]
+        sound = choir.sing(singer, text.replace(" /", "") + ".", tuple(moved), softness)
+        parts.append((singer, start + band.leaning(start) - early, sound, level))
+
+    part("Tor", "Awa", [("a", [(0, 0.9, 69)]), ("wa", [(0.9, 2.5, 69)])], 0.6, 0.75, 0.6)
+    part("Awa", "Tor", [("tor", [(0, 3.0, 76)])], 3.6, 0.75, 0.6)
+    for era, (_, tellers, lines) in enumerate(song()):
+        at = OPENING + era * ERA_SECONDS
+        tune, chords = (RISE, RISE_CHORDS) if era in (2, 4, 6, 9) else (THEME, THEME_CHORDS)
+        soft = {0: 0.35, 8: 0.6}.get(era, 0.1)
+        for half, (text, _) in enumerate(lines):
+            notes = [note for note in tune if note[0] // 4 == half]
+            for singer in tellers[half]:
+                second = era == 9 and singer == "Tor"
+                part(singer, text, fitted(text, under(notes, chords) if second else notes), at, 0.6 if era == 8 else 0.85 if second else 1.0, soft)
+            if len(tellers[half]) > 1:
+                continue
+            other = "Tor" if tellers[half] == ["Awa"] else "Awa"
+            if half == 0:
+                # The ember answers, and comes up to the note that is held.
+                top = notes[-1][3]
+                rise = (71, 74, 76) if top == 76 else (74, 76, 79)
+                steps = [(part_, [(3 * BAR + i * BEAT, 3 * BAR + (i + 1) * BEAT - (0.16 if i == 2 else 0), pitch)]) for i, (part_, pitch) in enumerate(zip(("tu", "ka", "li"), rise))]
+                part(other, "Tukali", steps, at, 0.7, 0.4)
+            else:
+                word = text.split("/")[-1].strip()
+                last = [(bar, beat, beats, 72 if pitch == 69 else 71) for bar, beat, beats, pitch in notes if bar == 7]
+                part(other, word.capitalize(), fitted(word, last), at, 0.75, 0.3)
+    end = OPENING + 10 * ERA_SECONDS
+    for singer in ("Awa", "Tor"):
+        part(singer, "Min", [("min", [(0, 1.5, 69)])], end + 4.0, 0.7, 0.8)
+        part(singer, "Ino", [("i", [(0, 0.9, 76)]), ("no", [(0.9, 3.0, 76)])], end + 6.0, 0.7, 0.8)
+
+    speech = signal.butter(2, [250, 4000], "band", fs=RATE, output="sos")
+    played = ndimage.uniform_filter1d(signal.sosfilt(speech, band.dry.mean(1)) ** 2, 8 * RATE)
+    for singer, at, sound, level in parts:
+        start = int(at * RATE)
+        if start < 0:
+            sound, start = sound[-start:], 0
+        heard = signal.sosfilt(speech, sound)
+        strength = np.sqrt((heard[abs(heard) > 0.05 * abs(heard).max()] ** 2).mean())
+        # Above the band, whatever the era plays, and never lost in the silence of the first notes.
+        wanted = level * max(2.1 * np.sqrt(played[start : start + len(sound)].mean()), 0.035)
+        sound = wanted / strength * sound[: len(band.dry) - start]
+        placed = sound[:, None] * ((1.0, 0.8) if singer == "Awa" else (0.8, 1.0))
+        band.dry[start : start + len(sound)] += placed
+        band.wet[start : start + len(sound)] += 0.3 * placed
+    sung_title.parts = parts
     return band.mixed()
 
 
@@ -851,15 +985,42 @@ def save(name, mix, film=()):
 ERA_PICTURES = ("mocup/ingame/14-nuit-automne", *(f"gdd/illustrations/{name}" for name in ("10-village", "11-metaux", "12-fer", "13-cite", "14-moyen-age", "15-moderne", "16-industriel", "50-colonie-lunaire", "50-colonie-lunaire", "44-tison")))
 SHOT_SECONDS = (6, 8, 7, 12, 8, 5, 10, 11, 8, 24)
 TITLE_FILM = [(f"{name}.jpg", {0: OPENING + ERA_SECONDS, 10: 14}.get(index, ERA_SECONDS)) for index, name in enumerate(ERA_PICTURES)]
+
+
+def sung_film(folder):
+    """The pictures of the title screen, with the words that are sung and what they mean."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    shown = [(0, "Tor : Awa…", "", 3.4), (0, "Awa : Tor…", "", OPENING - 3.4)]
+    for era, (_, tellers, lines) in enumerate(song()):
+        shown += [(era, f"{' et '.join(who)} : {text.replace(' /', '')}", meaning, 4 * BAR) for who, (text, meaning) in zip(tellers, lines)]
+    shown += [(10, "", "", 3.8), (10, "Awa et Tor : Min…  ino.", "Nous…  ici.", 10.2)]
+    film = []
+    for index, (picture, sung, meaning, seconds) in enumerate(shown):
+        image = Image.new("RGB", (1280, 720))
+        drawing = Image.open(DOCS / TITLE_FILM[picture][0]).convert("RGB")
+        drawing.thumbnail((1280, 720))
+        image.paste(drawing, ((1280 - drawing.width) // 2, (720 - drawing.height) // 2))
+        pen = ImageDraw.Draw(image)
+        for text, size, y, colour in ((sung, 40, 600, "#ffd9a0"), (meaning, 30, 654, "white")):
+            pen.text((640, y), text, font=ImageFont.truetype("arial.ttf", size), fill=colour, anchor="mm", stroke_width=4, stroke_fill="black")
+        path = folder / f"{index:02}.png"
+        image.save(path)
+        film.append((path, seconds))
+    return film
+
+
 FILMS = {
     "ecran-titre": TITLE_FILM,
     "ecran-titre-maquette": TITLE_FILM,
     "intro": [(f"gdd/storyboard/intro-{index + 1:02}.jpg", seconds) for index, seconds in enumerate(SHOT_SECONDS)],
 }
-PIECES = {"ecran-titre": real_title, "ecran-titre-maquette": title, "intro": intro, "theme-tison": theme, "theme-eres": eras}
+PIECES = {"ecran-titre": real_title, "ecran-titre-chante": sung_title, "ecran-titre-chante-maquette": lambda: sung_title(sing), "ecran-titre-maquette": title, "intro": intro, "theme-tison": theme, "theme-eres": eras}
 
 
 if __name__ == "__main__":
     for piece in sys.argv[1:] or ("ecran-titre",):
         rng = np.random.default_rng(4)
-        save(piece, PIECES[piece](), FILMS.get(piece, ()))
+        with tempfile.TemporaryDirectory() as folder:
+            film = sung_film(Path(folder)) if "chante" in piece else FILMS.get(piece, ())
+            save(piece, PIECES[piece](), film)

@@ -3675,6 +3675,21 @@ L’auteur demande les bruitages et les ambiances, puis le mixage, et se souvien
 
 **À juger à l’oreille par l’auteur :** le choix des prises et les volumes. Ils ont été réglés par la mesure, pas écoutés. Les souffles et les cigales sont calculés, donc provisoires. Le cuir et l’osier du plan 9 sont remplacés par de l’étoffe.
 
+## 2027-01-01 — Awa et Tor chantent
+
+- **Idée de l’auteur, à l’essai.** Sur l’écran titre, Awa et Tor chantent à deux voix, dans leur langue : leur histoire, leur descendance, leur héritage.
+- **Fait.** Un premier texte, une strophe par ère, calé sur la mélodie : [chanson.md](gdd/chanson.md). À relire par l’auteur.
+- **Essai chanté.** Les voix du studio sont accordées syllabe par syllabe sur la mélodie. Le résultat sert à juger les mots, pas les voix. L’écran titre validé ne change pas.
+- **Retenu par l’auteur.** « Ça fonctionne. » Voix voulues : Tor très basse, presque sauvage, style Geoff Castellucci. Awa dans le style de Louane. Ce sont des repères pour choisir des chanteurs.
+
+## 2027-01-01 — Une vraie voix de chant, gratuite
+
+- **Demandé.** Des voix claires et naturelles, sans rien payer.
+- **Écarté.** L’essai gratuit de Synthesizer V : il n’exporte pas le chant, et interdit l’usage commercial.
+- **Fait.** CHiAKi, une voix de chant gratuite qui accepte les jeux vendus si on la cite. Elle chante Awa, et Tor après transformation : [chanson.md](gdd/chanson.md#lessai-chanté).
+- **Jugé par l’auteur.** Awa est parfaite. Tor est trop nasillard.
+- **Refait.** Tor prend le timbre d’une voix d’homme libre, celle de wik_wav (CC BY 4.0). On ne copie pas la voix d’un artiste sans son accord. L’auteur valide ce Tor.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

@@ -241,6 +241,7 @@ Les idées neuves arrivent ici, dans les mots de l’auteur, sans priorité ni �
 | P1 | Habitants GLB : six corps types skinnés, même squelette, vêtements d’ère par-dessus, métier lisible, budget web | plus tard — proposition ouverte ; test homme adulte reçu, hors maquette, [mocup/models/README.md](mocup/models/README.md) |
 | P1 | UI qui vieillit avec la civilisation | plus tard |
 | P2 | Intention sonore : vent, feu, travail, puis machines | préparée, écran titre et musique de l’intro validés — [son.md](son.md) |
+| P2 | Awa et Tor chantent l’écran titre à deux voix, dans leur langue | chanson et voix validées — [gdd/chanson.md](gdd/chanson.md) |
 | P2 | Son et voix des cut scenes | préparé plan par plan pour l’intro — [son.md](son.md) |
 
 ## Étape 6 — équilibrage
