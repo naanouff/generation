@@ -2,7 +2,7 @@
 
 ![Logo Tison](../public/brand/tison-logo.svg)
 
-Index de la documentation du projet.
+Index de la documentation du projet. À voir d’abord : [l’introduction du jeu, sur YouTube](https://www.youtube.com/watch?v=HPQYHcGASlA).
 
 ![Maquette w3dts : vue de gestion, jour](mocup/ingame/01-gestion-jour.jpg)
 

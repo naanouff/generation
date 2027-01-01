@@ -19,7 +19,7 @@ Le GDD dit le jeu entier : du couple néolithique jusqu’à la colonie lunaire.
 
 - [gdd.md](gdd.md) — vision, départ, lore, ères, objectifs, arbre, événements, sources, mode à deux nommé sans détail.
 - [scenario.md](scenario.md) — un chapitre de scénario par ère ; le néolithique est écrit.
-- [storyboard.md](storyboard.md) — découpage plan par plan des séquences, prompts des croquis ; l’intro d’abord. Montage : [studio.md](../studio.md).
+- [storyboard.md](storyboard.md) — découpage plan par plan des séquences, prompts des croquis ; l’intro d’abord, [à voir sur YouTube](https://www.youtube.com/watch?v=HPQYHcGASlA). Montage : [studio.md](../studio.md).
 - [assets-intro.md](assets-intro.md) — inventaire de ce qui manque pour tourner l’intro.
 - [prompts-intro.md](prompts-intro.md) — prompts des illustrations et triangles des modèles de l’intro.
 
