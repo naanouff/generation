@@ -3622,6 +3622,15 @@ Troisième étape de la passe de qualité : Awa et Tor racontent quelque chose d
 - **Pas fait.** Au plan 2, Awa ne rabat pas la peau sur le panier : elle fait partie du modèle et ne bouge pas.
 - **Reste à faire.** Les finitions (plans 6 et 9).
 
+## 2027-01-01 — Les finitions de l’intro
+
+Dernière étape de la passe de qualité : les plans 6 et 9.
+
+- **Plan 6.** La caméra cadre plus bas : on voit surtout les bottes et le bas des habits. La semelle droite de Tor se décolle : elle pend quand le pied se lève, et le sol la referme (`solePlay.ts`). Chaque pas lève un peu de poussière, qui retombe dans le cadre vide (`dust.ts`). Le décor le demande avec `wornWay`.
+- **Plan 9.** La main de Tor arrive avec la hache dès les premiers instants. Vue de tout près, la braise a moins de lueur : on voit les charbons au fond du panier. Sa lueur revient quand la caméra s’éloigne, au plan 10.
+- **4K.** Le plan 8 était à la limite des 60 images par seconde. Le reflet dans l’eau se calcule en 32 pas au lieu de 56 : 0,7 ms de gagnées, sans différence visible.
+- **Passe terminée.** Photographie, cadrage, jeu et finitions sont faits.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

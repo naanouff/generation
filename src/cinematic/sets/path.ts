@@ -87,6 +87,7 @@ export const PATH: CinematicSet = {
     ]),
   },
   scenery: {
+    wornWay: true,
     tufts: [
       ...growTufts(45, 5200, { x: [-14, 14], z: [-16, -1] }, [0.25, 0.7], STRAW, (x, z) => smoothstep(0.12, 0.5, offTrail(x, z)) * smoothstep(0.3, 0.55, roughNoise(x * 0.7, z * 0.7))),
       // La lisière : une herbe courte et serrée, jusqu’au bord du talus.

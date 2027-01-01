@@ -24,6 +24,7 @@ import { gatherEmber } from './gatherPlay';
 import { LAYS, layDown, type LayPlay } from './layPlay';
 import { risePlay, standUp } from './legPlay';
 import { createPebbleMesh } from './pebbleMesh';
+import { createSoleMesh, looseSole } from './solePlay';
 import { shapeStone } from './stonePlay';
 import type { StageContext } from './propStage';
 import type { EmberSpot } from './sceneryStage';
@@ -75,6 +76,9 @@ export type StageActor = {
   /** Un galet dans chaque main. */
   hammer: SceneNode | null;
   core: SceneNode | null;
+  /** La semelle qui se décolle, et si le décor est celui du long voyage. */
+  sole: SceneNode | null;
+  worn: boolean;
 };
 
 /** Un personnage de la distribution, tel que le studio d’avatar l’a réglé. */
@@ -102,6 +106,10 @@ export async function createCastActor(context: StageContext, entity: number, id:
   };
   actor.hammer = pebble('percuteur', [0.68, 0.66, 0.62]);
   actor.core = pebble('galet', [0.86, 0.83, 0.76]);
+  if (id === 'tor') {
+    actor.sole = spawnMesh(scene, world, resourceManager, 'tor-semelle', createSoleMesh(), matteMaterial(resourceManager, 'SetSole', [1, 1, 1]), { x: 0, y: 0, z: 0 });
+    applyMeshVisibility(world, actor.sole, false);
+  }
   return actor;
 }
 
@@ -127,6 +135,8 @@ export function createStageActor(world: World, entity: number, body: InhabitantB
     gathered: null,
     hammer: null,
     core: null,
+    sole: null,
+    worn: false,
   };
 }
 
@@ -189,6 +199,9 @@ export function driveStageActor(
   showCarry(world, actor, pose.carry);
 }
 
+/** Le clip de marche que joue cet acteur à cet instant. */
+export const strideOf = (actor: StageActor, { clip, walking }: Pick<ActorPose, 'clip' | 'walking'>): string => clipOf(actor, { clip, walking, time: 0, weight: 1 });
+
 /** Un acteur qui se déplace garde l’allure choisie si c’en est une, sinon il marche. */
 function clipOf(actor: StageActor, { clip, walking }: ActorGesture): string {
   if (isPlayed(clip)) return walking ? actor.walkClip : PLAYED[clip];
@@ -241,6 +254,11 @@ export function playBody(world: World, actor: StageActor, boxOf: (model: string)
     if (!node) continue;
     applyMeshVisibility(world, node, stones !== null);
     if (stones) placeHeld(world, node, stones[name], STONES[name]);
+  }
+  const sole = actor.sole && actor.worn && actor.onStage ? looseSole(world, actor.entity) : null;
+  if (actor.sole) {
+    applyMeshVisibility(world, actor.sole, sole !== null);
+    if (sole) placeHeld(world, actor.sole, sole, 1);
   }
   if (holdsAxe(actor.carry)) closeHand(world, actor.entity, -1);
   carryFaggot(world, actor);

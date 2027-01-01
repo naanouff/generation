@@ -31,7 +31,7 @@ struct WaveParams {
 
 #include "../shared/cinematic_functions.wgsl"
 
-const STEPS: i32 = 56;
+const STEPS: i32 = 32;
 const REFINE: i32 = 6;
 const SKY_DEPTH: f32 = 0.99999;
 

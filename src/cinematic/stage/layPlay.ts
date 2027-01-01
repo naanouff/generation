@@ -37,12 +37,12 @@ const ASIDE = { up: 0.36, back: 0.5 };
 /** Tor pose la hache, puis le fagot. Awa pose le tison en dernier, et garde un moment les mains autour. */
 export const LAYS = {
   Laying_Load: [
-    // La pierre, plus lourde, touche avant le manche.
-    { model: MODELS.axe, side: -1, brought: { up: 0.42, back: 0.3 }, dip: 0.3, half: 0.26, leaves: ASIDE, from: 0.1, touch: 1.3, down: 1.65, release: 1.85, away: 3 },
-    { model: MODELS.faggot, side: 1, brought: { up: 0.4, back: 0.55 }, dip: 0.24, half: 0.22, leaves: ASIDE, from: 1.6, touch: 2.75, down: 3.05, release: 3.3, away: 4.5 },
+    // Le plan s’ouvre sur la main déjà à l’image. La pierre, plus lourde, touche avant le manche.
+    { model: MODELS.axe, side: -1, brought: { up: 0.42, back: 0.3 }, dip: 0.3, half: 0.26, leaves: ASIDE, from: -1.15, touch: 0.75, down: 1.1, release: 1.3, away: 2.4 },
+    { model: MODELS.faggot, side: 1, brought: { up: 0.4, back: 0.55 }, dip: 0.24, half: 0.22, leaves: ASIDE, from: 1.15, touch: 2.3, down: 2.6, release: 2.85, away: 4.05 },
   ],
   // Elle ramène les mains contre elle : il ne reste que le tison à l’image.
-  Laying_Basket: [{ model: MODELS.emberBasket, brought: { up: 0.16, back: 0.75 }, dip: 0.09, half: 0.13, leaves: { up: 0.2, back: 0.9 }, from: 3.3, touch: 4.7, down: 5, release: 6.1, away: 7.5 }],
+  Laying_Basket: [{ model: MODELS.emberBasket, brought: { up: 0.16, back: 0.75 }, dip: 0.09, half: 0.13, leaves: { up: 0.2, back: 0.9 }, from: 2.9, touch: 4.35, down: 4.65, release: 6, away: 7.4 }],
 } as const satisfies Record<string, readonly Lay[]>;
 export type LayPlay = keyof typeof LAYS;
 

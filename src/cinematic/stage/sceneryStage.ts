@@ -23,9 +23,10 @@ import { applyPose, attachEntityToScene, spawnMesh } from '../../mocup/blockout/
 import { VALLEY_WORLD_SIZE } from '../../mocup/blockout/valleyGraph';
 import type { PropBox } from '../pickBox';
 import type { CameraPose } from '../evaluate';
-import type { Vec3 } from '../sequence';
+import type { Strike } from '../dust';
+import { ACTOR_IDS, type Vec3 } from '../sequence';
 import { CINEMATIC_SETS, type CinematicSet } from '../sets';
-import { closeShare, linear, MODELS, SWAYING, type Crowded, type Placed, type Tuft } from '../sets/kit';
+import { closeShare, linear, mix, MODELS, smoothstep, SWAYING, type Crowded, type Placed, type Tuft } from '../sets/kit';
 import { inSight, looksSmall, type Standing } from './crowdSight';
 import { farMesh } from './farMesh';
 import { createEarMesh } from './earMesh';
@@ -108,11 +109,29 @@ const SPRAY = particleFlowGraph('cascade-spray', 'spray', [
   particleNode('out', 'ParticleOutput'),
 ]);
 
+/** La poussière d’un pas : elle s’élève un peu, s’étale et retombe. */
+const DUST = particleFlowGraph('step-dust', 'dust', [
+  particleNode('emit', 'EmitPoint', { rate: 70, speed: 0.13, life: 2.6, spread: 0.24, lateral: 0.8 }),
+  particleNode('integrate', 'IntegrateEuler'),
+  particleNode('fall', 'ForceConstant', { ax: 0.1, ay: -0.1, az: 0 }),
+  particleNode('kill', 'KillByAge', { maxAge: 2.6 }),
+  particleNode('life', FIRE_LIFE_NODE, { startSize: 0.07, endSize: 0.42 }),
+  particleNode('billboard', 'BillboardOutput'),
+  particleNode('out', 'ParticleOutput'),
+]);
+const DUST_COUNT = 60;
+/** Un pas ne lève de la poussière qu’un instant, en secondes. Ensuite, l’émetteur attend sous terre. */
+const DUST_PUFF = 0.16;
+const BURIED = -6;
+/** Vue de tout près, une braise se cacherait derrière sa propre lueur. En mètres, puis ce qu’il reste de sa lueur et de sa lumière. */
+const CLOSE_EMBER = { near: 0.8, far: 1.5, glow: 0.5, light: 0.5 };
+
 /** Ce qui habille les décors sans se choisir : sols, eau, herbe, lointains, fumées et braises. Chaque chose pend à la racine de son décor, qui la montre ou la cache. */
 export class SceneryStage {
   private embers: Ember[] = [];
   private footprints!: FootprintStage;
   private fish: FishStage | null = null;
+  private readonly dust = new Map<string, SceneNode[]>();
   private quad!: Mesh;
   /** Les petites plantes de chaque décor, et leur nombre vu de tout près. */
   private readonly close: { set: CinematicSet; crowd: InstancedMeshComponent; count: number }[] = [];
@@ -193,6 +212,15 @@ export class SceneryStage {
     this.fish?.show(setName, time);
   }
 
+  /** La poussière des derniers pas, un par acteur. */
+  public raiseDust(setName: string, strikes: readonly (Strike | null)[]): void {
+    this.dust.get(setName)?.forEach((node, index) => {
+      const strike = strikes[index];
+      const raised = strike && strike.age < DUST_PUFF;
+      applyPose(this.context.world, node, raised ? { x: strike.x, y: this.ground(setName, strike.x, strike.z) + 0.03, z: strike.z } : { x: 0, y: BURIED, z: 0 });
+    });
+  }
+
   /** Où sont les braises des modèles posés. */
   public hotSpots(setName: string, boxes: Iterable<readonly [string, PropBox]>, modelOf: (id: string) => string | undefined): EmberSpot[] {
     const glowing = CINEMATIC_SETS[setName]?.scenery?.glowing ?? [];
@@ -225,19 +253,22 @@ export class SceneryStage {
     };
   }
 
-  /** Une lueur sur chaque braise, plus ou moins vive selon `fire`, de 0 à 1. */
-  public glow(spots: readonly EmberSpot[], fire: number): void {
+  /** Une lueur sur chaque braise, plus ou moins vive selon `fire`, de 0 à 1. `eye` : la caméra du plan. */
+  public glow(spots: readonly EmberSpot[], fire: number, eye: Vec3 | null = null): void {
     const span = fireSpan(fire);
     this.embers.forEach(({ light, lamp, heart, halo }, index) => {
       const spot = spots[index];
-      light.intensity = spot ? EMBER_LIGHT * fire : 0;
+      const { near, far } = CLOSE_EMBER;
+      const away = spot && eye ? smoothstep(near, far, vec3.distance(eye, spot.at)) : 1;
+      light.intensity = spot ? EMBER_LIGHT * fire * mix(CLOSE_EMBER.light, 1, away) : 0;
+      const wide = span * mix(CLOSE_EMBER.glow, 1, away);
       for (const node of [heart, halo]) applyMeshVisibility(this.context.world, node, spot !== undefined && fire > 0, false);
       if (!spot) return;
       const { at: [x, top, z], width } = spot;
       vec3.copy(lamp.position, spot.lamp ?? [x, top + 0.25, z]);
       lamp.updateLocalTransform();
-      applyPose(this.context.world, heart, { x, y: top - width * 0.12, z, pitch: -Math.PI / 2, scale: [width * 0.95 * span, width * 0.95 * span, 1] });
-      applyPose(this.context.world, halo, { x, y: top, z, scale: [width * 1.3 * span, width * 1.3 * span, 1] });
+      applyPose(this.context.world, heart, { x, y: top - width * 0.12, z, pitch: -Math.PI / 2, scale: [width * 0.95 * wide, width * 0.95 * wide, 1] });
+      applyPose(this.context.world, halo, { x, y: top, z, scale: [width * 1.3 * wide, width * 1.3 * wide, 1] });
     });
   }
 
@@ -295,6 +326,7 @@ export class SceneryStage {
       this.puffs(set, 'camp_smoke_look', HEARTH_SMOKE, CAMP_FIRE_SMOKE_COUNT, { ...at, y: at.y + size * 0.9 });
       this.puffs(set, 'camp_spark_look', HEARTH_SPARKS, CAMP_FIRE_SPARK_COUNT, { ...at, y: at.y + size * 0.5 });
     }
+    if (scenery?.wornWay) this.dust.set(name, ACTOR_IDS.map(() => this.puffs(set, 'dust_look', DUST, DUST_COUNT, { x: 0, y: BURIED, z: 0 })));
     for (const at of scenery?.sprays ?? []) this.puffs(set, 'spray_look', SPRAY, SPRAY_COUNT, at);
   }
 
@@ -351,9 +383,9 @@ export class SceneryStage {
     return crowd;
   }
 
-  private puffs(set: CinematicSet, look: 'camp_smoke_look' | 'storm_smoke_look' | 'camp_spark_look' | 'spray_look', graph: ParticleGraph, maxParticles: number, at: { x: number; y: number; z: number }): void {
+  private puffs(set: CinematicSet, look: 'camp_smoke_look' | 'storm_smoke_look' | 'camp_spark_look' | 'spray_look' | 'dust_look', graph: ParticleGraph, maxParticles: number, at: { x: number; y: number; z: number }): SceneNode {
     const { roots, world } = this.context;
-    spawnParticleEmitter(roots.of(set.name), world, `set-${set.name}-${look}`, this.quad, this.lookMaterial(look), graph, { ...at, maxParticles });
+    return spawnParticleEmitter(roots.of(set.name), world, `set-${set.name}-${look}`, this.quad, this.lookMaterial(look), graph, { ...at, maxParticles }).node;
   }
 
   private ember(index: number): Ember {

@@ -26,11 +26,12 @@ import { GazeComponent, installGaze, type GazeAim } from '../../avatar/stage/gaz
 import { loadStageCharacters } from '../../avatar/stage/stageCharacters';
 import { showFaceShapes } from '../../mocup/blockout/avatarFace';
 import { wearOutfit } from '../../mocup/blockout/inhabitantOutfit';
-import { ACTOR_BODIES, carriedEmber, createCastActor, driveStageActor, gathersEmber, hideOwnHead, isLay, playBody, playHelp, type StageActor } from './actors';
+import { ACTOR_BODIES, carriedEmber, createCastActor, driveStageActor, gathersEmber, hideOwnHead, isLay, playBody, playHelp, strideOf, type StageActor } from './actors';
 import { dressOf, wearCostume } from './costumes';
 import { LAYS, layShift } from './layPlay';
 import { MoveGizmo, type GizmoListener } from './moveGizmo';
 import { twinkle } from '../fireTrack';
+import { lastStrike } from '../dust';
 import { MODELS } from '../sets/kit';
 import { stepsBehind } from '../footprints';
 import { startGrounds } from './groundCrew';
@@ -169,7 +170,7 @@ export class CinematicProject extends ValleyProject {
     const carried = [...this.actors.values()].flatMap((actor) => carriedEmber(world, actor) ?? []);
     const spots = [...carried, ...this.hotSpots];
     const fire = twinkle(this.picture.fire, this.picture.time);
-    this.scenery.glow(spots, fire);
+    this.scenery.glow(spots, fire, this.shotEye);
     applyEmbers(this.stageEngine, spots, { ...this.picture, fire });
     applyAir(this.stageEngine, this.air, this.picture);
   }
@@ -206,6 +207,10 @@ export class CinematicProject extends ValleyProject {
     this.shotEye = options.mode === 'shot' ? (frame.camera?.eye ?? null) : null;
     this.layProps(frame);
     this.scenery?.tread(frame.shot.set, ACTOR_IDS.flatMap((id, seed) => stepsBehind(frame.shot.actors[id], frame.actors[id]?.distance ?? 0, seed)));
+    this.scenery?.raiseDust(frame.shot.set, ACTOR_IDS.map((id) => {
+      const [pose, actor] = [frame.actors[id], this.actors.get(id)];
+      return pose && actor ? lastStrike(pose, strideOf(actor, pose)) : null;
+    }));
     this.scenery?.swim(frame.shot.set, frame.local);
     this.scenery?.watch(frame.shot.set, options.mode === 'shot' ? frame.camera : null, options.aspect);
     if (frame.camera) this.scenery?.thin(frame.shot.set, frame.camera.eye);
@@ -228,6 +233,7 @@ export class CinematicProject extends ValleyProject {
     for (const id of ACTOR_IDS) {
       const actor = this.actors.get(id);
       if (!actor) continue;
+      actor.worn = CINEMATIC_SETS[frame.shot.set]?.scenery?.wornWay ?? false;
       driveStageActor(this.scene.world, actor, frame.actors[id], footing);
       this.playFace(frame, id, options.paintedCostumes);
     }

@@ -113,6 +113,16 @@ fn spray_look(uv: vec2<f32>, life: vec4<f32>, time: f32) -> vec4<f32> {
     return vec4<f32>(vec3<f32>(0.90, 0.95, 0.98) * dot(sun, vec3<f32>(0.3333)), (mist + drop * 0.85) * fade);
 }
 
+// Dry earth raised by a step: soft, pale, and thinner as it spreads. life.x: age from 0 to 1. life.y: seed.
+fn dust_look(uv: vec2<f32>, life: vec4<f32>, time: f32) -> vec4<f32> {
+    let centred = (uv - vec2<f32>(0.5)) * 2.0;
+    let billow = stream_noise(centred * 2.1 + vec2<f32>(life.y * 41.0, life.y * 17.0 + life.x * 0.8));
+    let body = smoothstep(0.1, 0.9, 1.0 - length(centred) + (billow - 0.5) * 0.7) * (1.0 - smoothstep(0.75, 1.0, length(centred)));
+    let sun = clamp(frame.lightColor, vec3<f32>(0.0), vec3<f32>(1.0));
+    let fade = smoothstep(0.0, 0.08, life.x) * pow(1.0 - life.x, 1.3);
+    return vec4<f32>(vec3<f32>(0.86, 0.78, 0.64) * dot(sun, vec3<f32>(0.3333)), body * fade * 0.32);
+}
+
 // ---- Ground of a set, seen from close up.
 // uv.x: snow. uv.y: stones, from bare turf to gravel; below zero, how much haze veils it. data.rgb: colour.
 
