@@ -3536,7 +3536,7 @@ L’auteur garde les têtes de l’essai pour de bon.
 
 - **Fait.** Le studio d’avatar montre aussi les corps au crâne nu, avec une coiffure. Elle suit la morphologie réglée. Les cinématiques ne changent pas : elles ne filment qu’Awa et Tor.
 - **Anciens corps adultes.** Plus personne ne les montre. Les fichiers restent : celui de l’homme donne l’attente qui respire, celui de la femme sert aux scripts et aux tests.
-- **Limite.** Au studio, la coiffure ne se choisit pas encore.
+- **Ensuite, à la demande de l’auteur.** Le studio propose une liste « Coupe » et, pour les hommes, une liste « Barbe ». Le choix s’enregistre dans la fiche du personnage. Les pièces à venir s’y ajouteront.
 
 ## État après ces échanges
 

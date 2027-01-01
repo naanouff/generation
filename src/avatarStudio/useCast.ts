@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { castId, FOUNDERS, type CastMember } from '../avatar/cast';
 import type { Cast } from '../avatar/cast';
+import { usualHairdo } from '../avatar/hairdo';
 import { PLAIN_SHAPE } from '../avatar/shape';
 import { PLAIN_AVATAR } from '../avatar/traits';
 import { createHistory, markSaved, pushHistory, redoHistory, undoHistory, type History } from '../cinematic/history';
@@ -32,7 +33,7 @@ export function useCast(report: (message: string) => void) {
   const add = (): void => {
     const name = 'Nouveau';
     const id = castId(name, cast);
-    const model = member ?? { body: 'corps-f-adulte', avatar: PLAIN_AVATAR, shape: PLAIN_SHAPE, outfit: 'bare' };
+    const model = member ?? { body: 'corps-f-adulte', avatar: PLAIN_AVATAR, shape: PLAIN_SHAPE, outfit: 'bare', hairdo: usualHairdo('corps-f-adulte') };
     commit([...cast, { ...model, id, name }]);
     setChosen(id);
   };

@@ -168,6 +168,7 @@ export function useAvatarStudioState() {
     speaking,
     canSpeak: !stage || !body || stage.canSpeak(body, close),
     hasFace: !stage || !body || stage.hasFaceForms(body),
+    takesHairdo: !stage || !body || stage.takesHairdo(body),
     toggleTarget: (): void => {
       if (!stage || !body) return;
       if (acting.target) change({ target: null, pulled: acting.pulled === 'gaze' ? null : acting.pulled });

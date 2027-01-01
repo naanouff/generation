@@ -37,8 +37,8 @@ Un avatar tient en cinq réglages : peau, cheveux, roux, yeux, taille. Il se cal
 - **Tenue :** elle suit la carrure. Huit teintes de peau de bête, plus ou moins claires. La fourrure blanche ne bleuit jamais.
 - **Awa et Tor** portent la morphologie de leur fiche, et leurs tenues comme l’auteur les a peintes.
 - **Coût, mesuré à 100 habitants le 31 déc. 2026 :** pas d’écart visible, environ 70 images par seconde avec et 67 sans. La mémoire de la carte passe de 988 à 1 032 Mo.
-- **Coiffure et barbe des adultes** (`hairdo.ts`), retenues par l’auteur le 1er janv. 2027. La graine tire une coupe, queue ou bataille. Un homme peut aussi être rasé, et porter une barbe ou une barbe de trois jours. Ces adultes ont le corps d’Awa ou de Tor au crâne nu (`corps-f-nu`, `corps-h-nu`), en jeu et au studio. Cheveux et barbe forment un seul maillage par-dessus (`hairdresser.ts`), partagé entre ceux qui ont la même coiffure. Sous un bonnet, ce qui dépasse le bord est retiré.
-- **Au studio**, la coiffure ne se choisit pas encore : queue pour une femme, bataille pour un homme. Elle suit les réglages de morphologie.
+- **Coiffure et barbe des adultes** (`hairdo.ts`, tirage dans `build.ts`), retenues par l’auteur le 1er janv. 2027. La graine tire une coupe, queue ou bataille. Un homme peut aussi être rasé, et porter une barbe ou une barbe de trois jours. Ces adultes ont le corps d’Awa ou de Tor au crâne nu (`corps-f-nu`, `corps-h-nu`), en jeu et au studio. Cheveux et barbe forment un seul maillage par-dessus (`hairdresser.ts`), partagé entre ceux qui ont la même coiffure. Sous un bonnet, ce qui dépasse le bord est retiré.
+- **Au studio**, la coupe et la barbe se [choisissent](#morphologie-et-tenue).
 - **Anciens corps adultes :** plus personne ne les montre. `corps-h-adulte` reste chargé pour son attente qui respire. `corps-f-adulte` ne sert plus qu’aux scripts et aux tests.
 - **Limite :** deux coupes et une barbe seulement. Les enfants, les adolescents et les anciens gardent leur tête d’un seul bloc. La suite est dans [coiffures et barbes](gdd/todo-coiffures-barbes.md).
 
@@ -50,6 +50,7 @@ Repris de l’éditeur d’avatar w3dts de l’auteur : des formes nommées qui 
 - **Visage, adultes seulement :** mâchoire, joues, menton, nez. Les expressions jouent par-dessus.
 - **Vêtements :** chaque point du vêtement prend ce que la peau voisine a bougé. La coupe ne change pas.
 - **Tenue :** sans vêtement, hiver, été, voyage. Le studio ne propose que les tenues taillées pour le corps. Changer de corps retire une tenue qui ne va plus.
+- **Coiffure, adultes seulement :** une liste « Coupe » (queue basse, en bataille, crâne rasé) et, pour un homme, une liste « Barbe » (aucune, trois jours, courte). Le choix s’enregistre dans la fiche, sous `hairdo`. Une fiche sans choix prend la queue pour une femme, la bataille pour un homme. Passer d’une femme à un homme remet cette coiffure. Awa et Tor gardent les cheveux de leur modèle.
 - **Limites :** ces formes sont calculées, pas sculptées. Une vraie forme ronde ou carrée attend les [bases détaillées](gdd/bases-gros-plan.md). La lumière sur la peau ne suit pas la déformation.
 - **Cut scenes :** Awa et Tor y portent la morphologie et la tenue de leur fiche. Sans tenue, ils prennent celle d’hiver. Le jeu lit leur morphologie, pas leur tenue : il les habille selon ce que la colonie a cousu.
 

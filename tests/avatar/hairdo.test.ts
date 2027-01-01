@@ -1,6 +1,8 @@
 import { Mesh, RenderableComponent, SkinnedMeshComponent, World } from '@naanouff/w3dts-core';
 import { describe, expect, it } from 'vitest';
-import { hairdoOf, SHAVED, type Hairdo } from '../../src/avatar/hairdo';
+import { CAST } from '../../src/avatar/avatar';
+import { hairdoOf } from '../../src/avatar/build';
+import { SHAVED, type Hairdo } from '../../src/avatar/hairdo';
 import { createHairdresser, markStubble, pieceSpans } from '../../src/mocup/blockout/hairdresser';
 import { InhabitantOutfitComponent, outfitSilhouette, wearHairdo, wearOutfit } from '../../src/mocup/blockout/inhabitantOutfit';
 import type { SkinnedGlbMesh } from '../../src/mocup/blockout/skinnedGlb';
@@ -15,10 +17,10 @@ const sew = (shape: Pick<SkinnedGlbMesh, 'vertices' | 'indices' | 'skinVertexDat
 const heights = ({ vertices, indices }: Mesh) => [...indices].map((vertex) => vertices[vertex * 20 + 1]!);
 
 describe('the hairdo of a person', () => {
-  it('is the same each time, and leaves Awa and Tor to the author', () => {
+  it('is the same each time, and comes from the sheet for the cast', () => {
     for (const one of people('man')) expect(hairdoOf(one, 3)).toEqual(hairdoOf(one, 3));
-    expect(hairdoOf({ id: 'awa', sex: 'woman' }, 3)).toBe(SHAVED);
-    expect(hairdoOf({ id: 'tor', sex: 'man' }, 3)).toBe(SHAVED);
+    expect(hairdoOf({ id: 'awa', sex: 'woman' }, 3)).toBe(CAST.get('awa')!.hairdo);
+    expect(hairdoOf({ id: 'tor', sex: 'man' }, 3)).toBe(CAST.get('tor')!.hairdo);
   });
 
   it('gives beards and shaved heads to men only', () => {

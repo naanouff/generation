@@ -6,8 +6,7 @@ import {
 } from '@naanouff/w3dts-core';
 import { quat, vec3 } from 'gl-matrix';
 import { avatarOf } from '../../avatar/avatar';
-import { buildOf, hideOf } from '../../avatar/build';
-import { hairdoOf } from '../../avatar/hairdo';
+import { buildOf, hairdoOf, hideOf } from '../../avatar/build';
 import { bodyForms } from '../../avatar/stage/bodyForms';
 import type { Person } from '../../game/colony';
 import { sleepSpot } from '../../gameView/hutStay';

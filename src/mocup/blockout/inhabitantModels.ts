@@ -134,6 +134,11 @@ export function bodyFileOf(body: InhabitantBody): string {
   return wardrobeOf(body).body;
 }
 
+/** Vrai pour un corps au crâne nu : sa coupe et sa barbe se choisissent. */
+export function takesHairdo(body: InhabitantBody): boolean {
+  return wardrobeOf(body).hair !== undefined;
+}
+
 export function assembleCharacterClips(
   nativeClips: readonly SkinnedGlbClip[],
   retargetedIdle: SkinnedGlbClip,

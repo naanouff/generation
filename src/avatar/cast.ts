@@ -1,4 +1,5 @@
 import { INHABITANT_BODIES, type InhabitantBody } from '../mocup/layout';
+import { BEARDS, HAIRCUTS, mayGrowBeard, usualHairdo, type Hairdo } from './hairdo';
 import { OUTFITS, type Outfit } from './outfit';
 import { FORMS, PLAIN_SHAPE, type Shape } from './shape';
 import { LOWEST_AVATAR, TRAITS, type Avatar } from './traits';
@@ -6,7 +7,7 @@ import { LOWEST_AVATAR, TRAITS, type Avatar } from './traits';
 export const CAST_VERSION = 1;
 
 /** Un personnage important : son visage est choisi, pas tiré au sort. */
-export type CastMember = { id: string; name: string; body: InhabitantBody; avatar: Avatar; shape: Shape; outfit: Outfit };
+export type CastMember = { id: string; name: string; body: InhabitantBody; avatar: Avatar; shape: Shape; outfit: Outfit; hairdo: Hairdo };
 export type Cast = readonly CastMember[];
 export type CastResult = { ok: true; cast: Cast } | { ok: false; error: string };
 
@@ -22,7 +23,7 @@ export function parseCast(value: unknown): CastResult {
   const cast: CastMember[] = [];
   for (const [index, person] of (raw.people as Record<string, unknown>[]).entries()) {
     const where = `personnage ${index + 1}`;
-    const { id, name, body, avatar, shape = {}, outfit = 'bare' } = person ?? {};
+    const { id, name, body, avatar, shape = {}, outfit = 'bare', hairdo } = person ?? {};
     if (typeof id !== 'string' || !ID.test(id)) return refuse(`${where} : identifiant invalide`);
     if (cast.some((other) => other.id === id)) return refuse(`${where} : ${id} existe déjà`);
     if (typeof name !== 'string' || name.trim() === '') return refuse(`${where} : nom attendu`);
@@ -37,6 +38,12 @@ export function parseCast(value: unknown): CastResult {
     const bent = FORMS.find((form) => !(Math.abs(Number(forms[form])) <= 1));
     if (bent) return refuse(`${where} : ${bent} hors limites`);
     if (!OUTFITS.includes(outfit as Outfit)) return refuse(`${where} : tenue inconnue`);
+    // Une fiche d’avant les coiffures reste bonne : elle prend la plus courante.
+    const hair: Hairdo = { ...usualHairdo(body as InhabitantBody), ...(hairdo as Partial<Hairdo> | undefined) };
+    if (hair.cut !== null && !HAIRCUTS.includes(hair.cut)) return refuse(`${where} : coupe inconnue`);
+    if (hair.beard !== null && !BEARDS.includes(hair.beard)) return refuse(`${where} : barbe inconnue`);
+    if (!(hair.stubble >= 0 && hair.stubble <= 1)) return refuse(`${where} : barbe de trois jours hors limites`);
+    if ((hair.beard || hair.stubble) && !mayGrowBeard(body as InhabitantBody)) return refuse(`${where} : barbe réservée aux hommes`);
     cast.push({
       id,
       name: name.trim(),
@@ -44,6 +51,7 @@ export function parseCast(value: unknown): CastResult {
       avatar: kept,
       shape: Object.fromEntries(FORMS.map((form) => [form, Number(forms[form])])) as Shape,
       outfit: outfit as Outfit,
+      hairdo: { cut: hair.cut, beard: hair.beard, stubble: hair.stubble },
     });
   }
   const missing = FOUNDERS.find((id) => !cast.some((person) => person.id === id));

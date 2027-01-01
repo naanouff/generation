@@ -90,7 +90,8 @@ Ce sont les nombres tenus par Awa et Tor. Ils laissent le corps du jeu à 4 000 
 
 ### Ici
 
-- [ ] Ajuster chaque pièce, la ranger au studio dans deux nouvelles listes : « Coupe » et « Barbe »
+- [x] Ouvrir au studio les listes « Coupe » et « Barbe », avec les pièces déjà reçues
+- [ ] Ajuster chaque pièce et l’ajouter à ces listes
 - [ ] Les ajouter au tirage de la graine, qui existe. La barbe est réservée aux hommes adultes
 
 ## Ce qu’une pièce doit respecter

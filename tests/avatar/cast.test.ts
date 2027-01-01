@@ -31,6 +31,11 @@ describe('the cast', () => {
     expect(refusal(file([...cast, { ...cast[0], id: 'nia', avatar: undefined }]))).toContain('skin');
     expect(refusal(file([...cast, { ...cast[0], id: 'nia', shape: { nose: 3 } }]))).toContain('nose');
     expect(refusal(file([...cast, { ...cast[0], id: 'nia', outfit: 'armure' }]))).toContain('tenue');
+    const woman = { ...cast[0], id: 'nia', body: 'corps-f-adulte' };
+    expect(refusal(file([...cast, { ...woman, hairdo: { cut: 'iroquoise' } }]))).toContain('coupe');
+    expect(refusal(file([...cast, { ...woman, body: 'corps-h-adulte', hairdo: { beard: 'tressée' } }]))).toContain('barbe');
+    expect(refusal(file([...cast, { ...woman, hairdo: { beard: 'barbe-courte' } }]))).toContain('hommes');
+    expect(refusal(file([...cast, { ...woman, body: 'corps-h-adulte', hairdo: { stubble: 2 } }]))).toContain('limites');
     expect(refusal(null)).not.toBe('');
   });
 
@@ -38,6 +43,18 @@ describe('the cast', () => {
     const { shape: _shape, outfit: _outfit, ...old } = cast[0]!;
     const parsed = parseCast(file([old, cast[1]]));
     expect(parsed.ok && parsed.cast[0]).toMatchObject({ shape: PLAIN_SHAPE, outfit: 'bare' });
+  });
+
+  it('keeps the hairdo of a sheet, and gives the usual one to an older sheet', () => {
+    const man = { ...cast[1]!, id: 'oru', body: 'corps-h-adulte' as const };
+    const chosen = { cut: null, beard: 'barbe-courte' as const, stubble: 0 };
+    const read = (people: Cast) => {
+      const parsed = parseCast(JSON.parse(serializeCast(people)));
+      return parsed.ok && parsed.cast.at(-1)!.hairdo;
+    };
+    expect(read([...cast, { ...man, hairdo: chosen }])).toEqual(chosen);
+    const { hairdo: _hairdo, ...old } = man;
+    expect(read([...cast, old as typeof man])).toEqual({ cut: 'cheveux-bataille', beard: null, stubble: 0 });
   });
 
   it('finds a free identifier from the name', () => {

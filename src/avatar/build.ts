@@ -1,6 +1,7 @@
 import type { Person } from '../game/colony';
 import { rollFor } from '../game/rng';
 import { CAST, type Tint } from './avatar';
+import type { Haircut, Hairdo } from './hairdo';
 import { PLAIN_SHAPE, type Shape } from './shape';
 
 const build = (shape: Partial<Shape>): Shape => ({ ...PLAIN_SHAPE, ...shape });
@@ -57,4 +58,36 @@ export function hideOf({ id }: Pick<Person, 'id'>, seed: number): Tint {
   const [r, g, b] = HIDES[Math.floor(rollFor(seed, `${id}:hide`) * HIDES.length)]!;
   const light = 0.85 + 0.3 * rollFor(seed, `${id}:hide:light`);
   return [r * light, g * light, b * light];
+}
+
+/** Chaque coupe et sa part. */
+const CUTS: Readonly<Record<Person['sex'], readonly (readonly [Haircut | null, number])[]>> = {
+  woman: [
+    ['cheveux-queue', 0.65],
+    ['cheveux-bataille', 0.35],
+  ],
+  man: [
+    ['cheveux-bataille', 0.5],
+    ['cheveux-queue', 0.25],
+    [null, 0.25],
+  ],
+};
+const BEARDED = 0.4;
+const STUBBLED = 0.25;
+
+/** La coiffure d’une personne, la même toute la partie. Celle d’un personnage de la distribution est sur sa fiche. */
+export function hairdoOf({ id, sex }: Pick<Person, 'id' | 'sex'>, seed: number): Hairdo {
+  const cast = CAST.get(id);
+  if (cast) return cast.hairdo;
+  const cut = pick(CUTS[sex], rollFor(seed, `${id}:hair`));
+  if (sex === 'woman') return { cut, beard: null, stubble: 0 };
+  const chin = rollFor(seed, `${id}:beard`);
+  if (chin < BEARDED) return { cut, beard: 'barbe-courte', stubble: 0 };
+  return { cut, beard: null, stubble: chin < BEARDED + STUBBLED ? 0.5 + 0.5 * rollFor(seed, `${id}:stubble`) : 0 };
+}
+
+function pick<T>(shares: readonly (readonly [T, number])[], roll: number): T {
+  let left = roll;
+  for (const [choice, share] of shares) if ((left -= share) < 0) return choice;
+  return shares[shares.length - 1]![0];
 }

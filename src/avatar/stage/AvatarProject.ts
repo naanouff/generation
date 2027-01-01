@@ -13,14 +13,13 @@ import { AvatarFaceComponent, showFaceShapes } from '../../mocup/blockout/avatar
 import { wearAvatar } from '../../mocup/blockout/avatarBody';
 import { installHairTails } from '../../mocup/blockout/hairTail';
 import { wearShape } from '../../mocup/blockout/bodyShape';
-import { bodyFileOf, characterScaleForModel, loadCharacterSpawner, MALE_IDLE_CLIP } from '../../mocup/blockout/inhabitantModels';
+import { bodyFileOf, characterScaleForModel, loadCharacterSpawner, MALE_IDLE_CLIP, takesHairdo } from '../../mocup/blockout/inhabitantModels';
 import { wearHairdo, wearOutfit } from '../../mocup/blockout/inhabitantOutfit';
 import { INHABITANT_BODIES, type InhabitantBody } from '../../mocup/layout';
 import { ValleyProject } from '../../mocup/ValleyProject';
 import type { CastMember } from '../cast';
 import type { Gaze } from '../face';
 import type { Feet } from '../feet';
-import { USUAL_HAIRDOS } from '../hairdo';
 import type { Hands } from '../hands';
 import { wornAs } from '../outfit';
 import { portraitLens } from '../portrait';
@@ -41,7 +40,7 @@ export type AvatarView = 'face' | 'profile' | 'body';
 export type Pulled = 'gaze' | `${Side}Hand` | `${Side}Foot`;
 
 export type AvatarShown = {
-  member: Pick<CastMember, 'body' | 'avatar' | 'shape' | 'outfit'>;
+  member: Pick<CastMember, 'body' | 'avatar' | 'shape' | 'outfit' | 'hairdo'>;
   weights: readonly number[];
   gaze: Gaze;
   /** Le point regardé : la tête et le cou suivent. Sans lui, seuls les yeux tournent, selon `gaze`. */
@@ -169,9 +168,9 @@ export class AvatarProject extends ValleyProject {
     const current = this.actorOf(worn.body, shown.close);
     this.shownBody = member.body;
     for (const actor of this.actors.values()) if (actor !== current) driveStageActor(world, actor, null, hutGround);
-    wearAvatar(world, current.entity, member.avatar);
+    wearAvatar(world, current.entity, member.avatar, member.hairdo.stubble);
     wearOutfit(world, current.entity, worn.dress);
-    wearHairdo(world, current.entity, USUAL_HAIRDOS[worn.body.startsWith('corps-f') ? 'woman' : 'man']);
+    wearHairdo(world, current.entity, member.hairdo);
     // Après la tenue et la coiffure : toutes deux se mettent à la morphologie.
     wearShape(world, current.entity, member.shape);
     const time = shown.breathing ? seconds : 0;
@@ -226,6 +225,11 @@ export class AvatarProject extends ValleyProject {
   /** Vrai si le nez, la mâchoire et le reste se règlent sur cette tête. */
   public hasFaceForms(body: InhabitantBody): boolean {
     return canRehearse(bodyFileOf(body));
+  }
+
+  /** Vrai si ce corps a le crâne nu : les autres ont leurs cheveux dans leur modèle. */
+  public takesHairdo(body: InhabitantBody): boolean {
+    return takesHairdo(body);
   }
 
   /** La hauteur montrée, en mètres. */

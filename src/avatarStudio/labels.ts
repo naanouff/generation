@@ -1,5 +1,6 @@
 import type { Expression, FaceControl } from '../avatar/face';
 import type { Avatar } from '../avatar/traits';
+import type { Beard, Haircut } from '../avatar/hairdo';
 import type { Outfit } from '../avatar/outfit';
 import type { Form } from '../avatar/shape';
 import type { InhabitantBody } from '../mocup/layout';
@@ -36,6 +37,18 @@ export const FORM_LABELS: Record<Form, { name: string; low: string; high: string
   cheeks: { name: 'Joues', low: 'creuses', high: 'rondes' },
   chin: { name: 'Menton', low: 'court', high: 'long' },
   nose: { name: 'Nez', low: 'petit', high: 'grand' },
+};
+
+export const HAIRCUT_LABELS: Record<Haircut | 'shaved', string> = {
+  'cheveux-queue': 'Queue basse',
+  'cheveux-bataille': 'En bataille',
+  shaved: 'Crâne rasé',
+};
+
+export const BEARD_LABELS: Record<Beard | 'none' | 'stubble', string> = {
+  none: 'Aucune',
+  stubble: 'Trois jours',
+  'barbe-courte': 'Courte',
 };
 
 export const OUTFIT_LABELS: Record<Outfit, string> = {
