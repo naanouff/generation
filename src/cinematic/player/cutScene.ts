@@ -1,3 +1,4 @@
+import { loudnessOf, trackLevels, type AudioSettings } from '../../audioSettings';
 import type { ValleyProject } from '../../mocup/ValleyProject';
 import { evaluateSequence, sequenceDuration, shotStart, type SequenceFrame } from '../evaluate';
 import { FRAME_ASPECT } from '../framing';
@@ -16,8 +17,8 @@ import './cutScene.css';
 const LONGEST_REHEARSAL = 120;
 
 export type PlayOptions = {
-  /** Le joueur a coupé le son. */
-  muted: boolean;
+  /** Les volumes et les sous-titres du joueur. */
+  audio: AudioSettings;
   /** Lève le rideau. */
   onReady: () => void;
   /** La partie sur laquelle la nuit s’ouvre. */
@@ -104,17 +105,18 @@ function stageOptions(sequence: Sequence): StageOptions {
   return { mode: 'shot', aspect: FRAME_ASPECT, sets: sequence.sets, hidden: new Set(), raw: false, paintedCostumes: false };
 }
 
-async function playSequence(valley: ValleyProject, canvas: HTMLCanvasElement, { sequence, stage, sounds, gameView }: ReadyIntro, night: NightLayer, skip: AbortSignal, { muted, onReady }: PlayOptions): Promise<PlayEnd> {
+async function playSequence(valley: ValleyProject, canvas: HTMLCanvasElement, { sequence, stage, sounds, gameView }: ReadyIntro, night: NightLayer, skip: AbortSignal, { audio, onReady }: PlayOptions): Promise<PlayEnd> {
   const options = stageOptions(sequence);
   const undo: (() => void)[] = [];
   // Le clic qui demande la partie vient d’avoir lieu : le navigateur accorde le son.
   sounds.wake();
-  sounds.mix(muted ? 0 : 1, new Set());
+  const mix = (share: number): void => sounds.mix(loudnessOf(audio) * share, new Set(), trackLevels(audio));
+  mix(1);
   try {
     undo.push(frameScene());
     const host = Object.assign(document.createElement('div'), { className: 'cut-scene' });
     document.body.append(host);
-    const overlay = mountPictureOverlay(host);
+    const overlay = mountPictureOverlay(host, audio);
     undo.push(() => host.remove());
     // Le cadre vient de changer de taille : les premières images se dessinent derrière le rideau.
     await settleFrames(valley, () => stage.showFrame(evaluateSequence(sequence, 0), options), skip);
@@ -130,7 +132,8 @@ async function playSequence(valley: ValleyProject, canvas: HTMLCanvasElement, { 
         shown = time;
         stage.showFrame(frame, options);
         overlay.draw(sequence, time);
-        if (time > end) fallNight(stage, valley, frame, time - end, gameView, night);
+        // La musique s’éteint avec le jour.
+        if (time > end) mix(1 - fallNight(stage, valley, frame, time - end, gameView, night));
       },
     });
     const onHide = (): void => player.pause(document.hidden);
@@ -152,12 +155,13 @@ async function playSequence(valley: ValleyProject, canvas: HTMLCanvasElement, { 
   }
 }
 
-/** Le soleil se couche pendant que la caméra part vers la vue du jeu. */
-function fallNight(stage: CinematicStage, valley: ValleyProject, frame: SequenceFrame, seconds: number, to: GameView | null, night: NightLayer): void {
+/** Le soleil se couche pendant que la caméra part vers la vue du jeu. Rend la part du noir. */
+function fallNight(stage: CinematicStage, valley: ValleyProject, frame: SequenceFrame, seconds: number, to: GameView | null, night: NightLayer): number {
   const { hour, dark, glide } = duskAt(seconds, frame.shot.ambiance.hour);
   stage.passTime(hour);
   if (frame.camera && to) applyShotCamera(valley.grounds().engine, glideView(frame.camera, to, glide));
   night.darken(dark);
+  return dark;
 }
 
 /** « Passer » paraît au premier mouvement de souris. */

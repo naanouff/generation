@@ -34,6 +34,7 @@ export class SoundPlayer {
   private sample: AudioBufferSourceNode | null = null;
   private loudness = 1;
   private muted: ReadonlySet<SoundTrack> = new Set();
+  private levels: Partial<Record<SoundTrack, number>> = {};
   /** Ce que la voix laisse aux pistes qui s’effacent devant elle. */
   private ducked = 1;
 
@@ -54,23 +55,24 @@ export class SoundPlayer {
         gain.connect(this.master);
         this.tracks.set(track, gain);
       }
-      this.mix(this.loudness, this.muted);
+      this.mix(this.loudness, this.muted, this.levels);
     }
     void this.context.resume();
     return this.context;
   }
 
-  /** Le volume d’écoute et les pistes coupées : des aides, jamais enregistrées. */
-  public mix(loudness: number, muted: ReadonlySet<SoundTrack>): void {
+  /** Le volume d’écoute, les pistes coupées et le volume de chacune : ils ne changent rien à la séquence. */
+  public mix(loudness: number, muted: ReadonlySet<SoundTrack>, levels: Partial<Record<SoundTrack, number>> = {}): void {
     this.loudness = loudness;
     this.muted = muted;
+    this.levels = levels;
     if (this.master) this.master.gain.value = loudness;
     for (const [track, gain] of this.tracks) gain.gain.value = this.levelOf(track);
   }
 
   private levelOf(track: SoundTrack): number {
     if (this.muted.has(track)) return 0;
-    return DUCKED.includes(track) ? this.ducked : 1;
+    return (this.levels[track] ?? 1) * (DUCKED.includes(track) ? this.ducked : 1);
   }
 
   public load(file: string): Promise<SoundFile> {
@@ -107,7 +109,7 @@ export class SoundPlayer {
       this.anchor = time - now;
     }
     const heard = this.anchor + now;
-    const ducked = this.muted.has('voice') ? 1 : duckAt(spans, heard);
+    const ducked = this.muted.has('voice') || this.levels.voice === 0 ? 1 : duckAt(spans, heard);
     if (ducked !== this.ducked) {
       this.ducked = ducked;
       for (const track of DUCKED) this.tracks.get(track)!.gain.setTargetAtTime(this.levelOf(track), now, GLIDE);

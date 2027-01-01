@@ -184,6 +184,28 @@ body[data-tod='night'] {
   accent-color: var(--color-ink);
 }
 
+/* Une ligne par réglage : son nom, sa valeur, puis la réglette dessous. */
+.audio-controls {
+  display: grid;
+  gap: 0.6em;
+}
+
+.audio-controls label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  cursor: pointer;
+}
+
+.audio-controls .hud-range {
+  grid-column: span 2;
+  width: 100%;
+}
+
+.audio-controls .hud-range:disabled {
+  opacity: 0.45;
+}
+
 .hud-progress {
   display: block;
   width: 100%;

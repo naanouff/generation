@@ -92,7 +92,7 @@
         <main class="home-panel home-page hud-scroll" data-home-page="settings" hidden>
           <div class="home-head"><h2>Réglages</h2></div>
           <div class="home-body">
-            <label class="home-switch">Son de l’accueil et de l’introduction<input id="home-sound-check" type="checkbox" class="hud-check" /></label>
+            <div id="home-audio"></div>
             <label class="home-switch">Plein écran<input id="home-fullscreen-check" type="checkbox" class="hud-check" /></label>
             <p class="home-quiet">La caméra, l’ambiance et les graphismes se règlent pendant la partie, avec la touche H.</p>
           </div>
@@ -359,6 +359,13 @@
                 <i data-lucide="snowflake" class="size-4" aria-hidden="true"></i>Neige
               </button>
             </div>
+            </div>
+          </details>
+            <details name="settings" class="hud-section">
+            <summary><i data-lucide="volume-2" class="size-4 shrink-0" aria-hidden="true"></i>Son</summary>
+            <div class="flex flex-col gap-2 pb-3 text-xs">
+              <div id="atelier-audio"></div>
+              <p class="text-ink/80">La partie est encore muette : ces réglages valent pour l’accueil et l’introduction.</p>
             </div>
           </details>
             <details name="settings" class="hud-section">

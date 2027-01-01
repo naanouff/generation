@@ -1,7 +1,9 @@
+import type { AudioStore } from '../audioSettings';
 import { livingPeople } from '../game/colony';
 import type { Highlight } from '../gameView/highlights';
 import type { SaveRead } from '../gameView/savedGame';
 import { seasonAndYear } from '../gameView/seasonLabels';
+import { mountAudioControls } from './audioControls';
 import type { HomeSound } from './homeSound';
 import { mountHomeTitle } from './homeTitle';
 import { iconMarkup, paintIcons } from './icons';
@@ -37,7 +39,7 @@ export function latestHighlights(read: SaveRead): Highlight[] {
   return read.status === 'ready' ? read.journal.highlights.slice(-MOST_HIGHLIGHTS).reverse() : [];
 }
 
-export function mountHome(sound: HomeSound, onAnswer: (answer: HomeAnswer) => void): Home {
+export function mountHome(sound: HomeSound, audio: AudioStore, onAnswer: (answer: HomeAnswer) => void): Home {
   const root = required('#home');
   const text = required('#home-run');
   const buttons = [required('#home-first'), required('#home-second')] as const;
@@ -46,7 +48,7 @@ export function mountHome(sound: HomeSound, onAnswer: (answer: HomeAnswer) => vo
   const title = mountHomeTitle(required('#home-title') as HTMLCanvasElement, required('#home-logo'));
   const tabs = mountTabs(root);
   mountReleaseNews(root);
-  mountSoundSwitch(sound);
+  mountSoundSwitch(audio);
   mountFullscreenSwitch();
   paintIcons(root);
 
@@ -136,24 +138,18 @@ function mountTabs(root: HTMLElement): { open: (name: string) => void } {
   return { open };
 }
 
-/** Le bouton du bas et la case des réglages disent la même chose. */
-function mountSoundSwitch(sound: HomeSound): void {
+/** Le bouton du bas et les réglages disent la même chose. */
+function mountSoundSwitch(audio: AudioStore): void {
   const button = required('#home-sound');
-  const check = required('#home-sound-check') as HTMLInputElement;
-  const set = (muted: boolean): void => {
-    sound.mute(muted);
-    paint();
-  };
-  const paint = (): void => {
-    const muted = sound.muted();
-    check.checked = !muted;
+  const paint = ({ muted }: { muted: boolean }): void => {
     button.setAttribute('aria-label', muted ? 'Remettre le son' : 'Couper le son');
     button.innerHTML = iconMarkup(muted ? 'volume-x' : 'volume-2', 'size-full');
     paintIcons(button);
   };
-  button.onclick = () => set(!sound.muted());
-  check.onchange = () => set(!check.checked);
-  paint();
+  button.onclick = () => audio.change({ muted: !audio.get().muted });
+  audio.onChange(paint);
+  paint(audio.get());
+  mountAudioControls(required('#home-audio'), audio);
 }
 
 function mountFullscreenSwitch(): void {

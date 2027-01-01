@@ -23,6 +23,8 @@ import { mountJournalPanel } from './hud/journalPanel';
 import { mountLoadingScreen } from './hud/loadingScreen';
 import { createIntroLaunch } from './introLaunch';
 import { mountHome } from './hud/homeScreen';
+import { createAudioStore } from './audioSettings';
+import { mountAudioControls } from './hud/audioControls';
 import { mountHomeSound } from './hud/homeSound';
 import { mountTooltip } from './hud/tooltip';
 import { paintIcons } from './hud/icons';
@@ -56,9 +58,10 @@ async function boot(): Promise<void> {
   if (!canvas || !status || !debug) return;
   paintVersion(document, __APP_VERSION__, __APP_BUILD__);
 
+  const audio = createAudioStore(localStorage);
   if (!isWebGpuAvailable()) {
     mountLoadingScreen().hide();
-    mountHome(mountHomeSound(localStorage), () => undefined).show(readGame(localStorage), WEBGPU_MISSING_MESSAGE);
+    mountHome(mountHomeSound(audio), audio, () => undefined).show(readGame(localStorage), WEBGPU_MISSING_MESSAGE);
     canvas.hidden = true;
     debug.hidden = true;
     return;
@@ -74,8 +77,9 @@ async function boot(): Promise<void> {
   // Le reste de la page n’est pas encore là : un choix fait tôt attend.
   const early: LaunchEvent[] = [];
   let send = (event: LaunchEvent): void => void early.push(event);
-  const homeSound = mountHomeSound(localStorage);
-  const home = mountHome(homeSound, (answer) => {
+  const homeSound = mountHomeSound(audio);
+  mountAudioControls(document.querySelector<HTMLElement>('#atelier-audio')!, audio);
+  const home = mountHome(homeSound, audio, (answer) => {
     loading.show();
     send(answer === 'resume' ? 'resume' : 'newGame');
   });
@@ -205,7 +209,7 @@ async function boot(): Promise<void> {
   };
   const openOnIntro = async (): Promise<void> => {
     introPlaying = true;
-    await intro.play({ muted: homeSound.muted(), morning: { hour: colony.hour, show: showMorning } });
+    await intro.play({ audio: audio.get(), morning: { hour: colony.hour, show: showMorning } });
     introPlaying = false;
     send('introOver');
   };

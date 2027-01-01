@@ -1,3 +1,4 @@
+import type { AudioSettings } from './audioSettings';
 import type { FirstMorning } from './cinematic/player/dawn';
 import type { ReadyIntro } from './cinematic/player/cutScene';
 import type { LoadingScreen } from './hud/loadingScreen';
@@ -6,7 +7,7 @@ import type { ValleyProject } from './mocup/ValleyProject';
 export type IntroLaunch = {
   /** D’avance, pendant que le joueur est au menu. Rien ne se télécharge avant. */
   prepare: () => void;
-  play: (options: { muted: boolean; morning: FirstMorning }) => Promise<void>;
+  play: (options: { audio: AudioSettings; morning: FirstMorning }) => Promise<void>;
 };
 
 /** Prépare et joue l’intro. Elle se charge à part : une partie reprise ne la télécharge jamais. */
@@ -24,7 +25,7 @@ export function createIntroLaunch(valley: ValleyProject, canvas: HTMLCanvasEleme
     prepare() {
       waiting ??= prepare();
     },
-    async play({ muted, morning }) {
+    async play({ audio, morning }) {
       const { skip, intro } = waiting ?? prepare();
       waiting = null;
       const onKey = (event: KeyboardEvent): void => {
@@ -34,7 +35,7 @@ export function createIntroLaunch(valley: ValleyProject, canvas: HTMLCanvasEleme
       loading.offerSkip(() => skip.abort());
       try {
         const { playIntro } = await load();
-        await playIntro(valley, canvas, intro, skip, { muted, morning, onReady: loading.hide });
+        await playIntro(valley, canvas, intro, skip, { audio, morning, onReady: loading.hide });
       } catch (error) {
         console.error(error);
       }

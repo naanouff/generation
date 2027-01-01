@@ -1,6 +1,6 @@
 # Chantier — Finir le néolithique et ouvrir le jeu (`NEO`, `OUV`)
 
-**Statut :** en cours. `OUV-0` à `OUV-4`, `NEO-5` et `NEO-6` sont livrés  
+**Statut :** en cours. `OUV-0` à `OUV-5`, `NEO-5` et `NEO-6` sont livrés  
 **Date :** 2027-01-01  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4. L’accueil et l’intro sont avancés de l’étape 5, à la demande de l’auteur
@@ -34,7 +34,7 @@ Une première partie se vit d’un trait : on allume le tison, l’intro se joue
 | 5 | `OUV-2` ✅ | Enchaînement accueil, intro, partie | Petit |
 | 6 | `OUV-3` ✅ | Nouvel écran d’accueil | Moyen |
 | 7 | `OUV-4` ✅ | L’intro au début d’une partie, et le raccord avec le jeu | Moyen |
-| 8 | `OUV-5` | Volumes, sous-titres, crédits | Petit |
+| 8 | `OUV-5` ✅ | Volumes, sous-titres, crédits | Petit |
 | 9 | `NEO-7` | Crise « Le feu qui baisse » | Moyen |
 | 10 | `NEO-8` | Finitions de l’ère et lignes de récit | Moyen |
 | 11 | `OUV-6` | Poids, droits, mise en ligne | Petit |
@@ -148,7 +148,7 @@ flowchart LR
 - **La chanson chantée** se joue une fois par visite. Aucun son n’est demandé avant le geste du joueur. Le son coupé le reste à la visite suivante, et vaut aussi pour l’intro.
 - **Les derniers événements** : naissances, accueils, départs, morts, savoirs, objectifs, et le premier ouvrage de chaque sorte. Les 30 derniers se lisent. Une partie commencée avant ce jour n’en montre aucun au début : la sauvegarde passe au format 16 et le récit part de la reprise.
 - **Les notes de version** sont dans [releaseNotes.ts](../../src/releaseNotes.ts). La note 0.4.0 s’affiche « Prochaine version » tant que le jeu est en 0.2.0.
-- **Réglages** ne contient que le son et le plein écran ; les volumes viennent dans `OUV-5`. **Crédits** est déjà complet pour la chanson, les voix et les instruments.
+- **Réglages** contient le son et le plein écran ; `OUV-5` y a ajouté les volumes. **Crédits** est déjà complet pour la chanson, les voix et les instruments.
 
 **Corrigé au passage :** derrière l’accueil et l’intro, la partie captait encore Échap, Espace et les flèches. Une seule règle fait taire toutes ses touches, dans [typing.ts](../../src/typing.ts).
 
@@ -221,6 +221,15 @@ La structure est validée. Les textes de la maquette sont des exemples.
 
 ## `OUV-5` Réglages et crédits
 
+**Statut : livré, 1er janv. 2027, à juger par l’auteur.**
+
+- **Les mêmes commandes** dans Réglages, sur l’accueil, et dans le panneau des réglages de la partie (touche H, « Son ») : son allumé ou non, quatre volumes, sous-titres.
+- **Bruits** règle ensemble les fonds (vent, rivière, feu) et les effets (pas, souffle).
+- Un changement s’entend tout de suite sur l’accueil. L’intro prend les réglages au moment où elle part.
+- Ils se gardent d’une visite à l’autre, à part de la partie : effacer une partie ne les touche pas.
+- La musique de l’intro s’éteint maintenant avec le jour, au lieu d’être coupée.
+- **La partie est encore muette.** Le panneau le dit. Ses sons à venir (`SON-4`) n’auront qu’à suivre les mêmes volumes.
+
 - Volumes : général, musique, bruits, voix. Sous-titres : oui ou non. Gardés d’une visite à l’autre, à côté des réglages actuels.
 - Ces réglages s’ouvrent depuis l’accueil et depuis la partie.
 - **Crédits obligatoires** (faits dans `OUV-3`). La chanson demande deux citations : « Vocal: CHiAKi (DiffSinger) », « Guide Vocal: CHiAKi (DiffSinger) » pour Tor, et « wik_wav, Lem singing corpus, CC BY 4.0, voix modifiée » ([droits](../gdd/chanson.md#lessai-chanté)).
@@ -228,7 +237,7 @@ La structure est validée. Les textes de la maquette sont des exemples.
 ## `OUV-6` Poids, droits, mise en ligne
 
 - **Poids.** La musique de l’intro passe en Opus ; la chanson l’est depuis `OUV-3` (2,7 Mo). Une partie reprise ne télécharge rien de l’intro : un test ou un relevé du réseau le prouve.
-- **Droits, à régler par l’auteur avant la mise en ligne.** L’intro et la chanson emploient des sons de la banque achetée. Un jeu web sert ses sons en clair : n’importe qui peut les télécharger. Il faut relire la licence d’achat. Si elle l’interdit, ces sons se remplacent par des prises libres, et le reste du chantier ne change pas.
+- **Droits, à régler par l’auteur avant la mise en ligne.** L’intro et la chanson emploient des sons de la banque achetée. Un jeu web sert ses sons en clair : n’importe qui peut les télécharger. Ils sont hors du dépôt : une copie neuve du projet se construit sans eux, et l’intro comme l’accueil y perdent leurs bruits. Il faut relire la licence d’achat. Si elle l’interdit, ces sons se remplacent par des prises libres, et le reste du chantier ne change pas.
 - La version passe à `0.4.0`, qui suit l’étape.
 
 ## Après le chantier

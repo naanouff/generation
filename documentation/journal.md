@@ -3841,6 +3841,11 @@ Chiffres et détails : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithiq
 - L’intro se prépare pendant que le joueur est au menu, sauf s’il a une partie enregistrée.
 - Passer l’intro pendant la tempête ne laisse plus la neige tomber sur la partie. Détail : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-4-lintro-au-début-dune-partie).
 
+## 2027-01-01 — Les volumes et les sous-titres
+
+- `OUV-5` est livré : son, quatre volumes et sous-titres, les mêmes commandes sur l’accueil et dans la partie. Détail : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-5-réglages-et-crédits).
+- À régler dans `OUV-6` : les bruits achetés sont hors du dépôt, donc absents d’une copie neuve du projet.
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. La santé complète et les départs sont livrés. L’auteur les juge en jouant. Le nouvel écran d’accueil et le raccord de l’intro avec le jeu sont livrés ; viennent ensuite les volumes et les sous-titres. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`. L’intro est montée en entier dans le studio, avec ses sons et son titre, et s’exporte en film 4K. Une nouvelle partie la joue avant de s’ouvrir.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. La santé complète et les départs sont livrés. L’auteur les juge en jouant. Le nouvel écran d’accueil et le raccord de l’intro avec le jeu sont livrés, avec les volumes et les sous-titres ; viennent ensuite les derniers `NEO`. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`. L’intro est montée en entier dans le studio, avec ses sons et son titre, et s’exporte en film 4K. Une nouvelle partie la joue avant de s’ouvrir.

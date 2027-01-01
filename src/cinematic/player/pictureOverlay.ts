@@ -13,7 +13,7 @@ export type PictureOverlay = {
   remove: () => void;
 };
 
-export function mountPictureOverlay(host: HTMLElement): PictureOverlay {
+export function mountPictureOverlay(host: HTMLElement, { subtitles = true }: { subtitles?: boolean } = {}): PictureOverlay {
   const root = part('div', 'picture-overlay');
   const kept = part('canvas', 'picture-veil');
   const veil = part('div', 'picture-veil');
@@ -45,7 +45,7 @@ export function mountPictureOverlay(host: HTMLElement): PictureOverlay {
       fade(title, written?.amount ?? 0);
       if (written) title.style.filter = glowFilter(paintTitle(written.into), title.clientWidth);
 
-      const line = subtitleAt(sequence, time);
+      const line = subtitles ? subtitleAt(sequence, time) : null;
       subtitle.hidden = !line;
       if (!line || spoken.textContent === line.text) return;
       spoken.textContent = line.text;

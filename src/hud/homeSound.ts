@@ -1,5 +1,7 @@
+import { loudnessOf, type AudioSettings, type AudioStore } from '../audioSettings';
+
 /** La part d’un lecteur audio dont l’accueil se sert. */
-export type Tune = Pick<HTMLAudioElement, 'loop' | 'volume' | 'muted' | 'pause'> & {
+export type Tune = Pick<HTMLAudioElement, 'loop' | 'volume' | 'pause'> & {
   play: () => Promise<void>;
   onended: ((...args: never[]) => unknown) | null;
 };
@@ -8,44 +10,33 @@ export type HomeSound = {
   /** Depuis un geste du joueur : le navigateur refuse le son avant. */
   enter: () => void;
   leave: () => void;
-  mute: (muted: boolean) => void;
-  muted: () => boolean;
   /** La page passe derrière une autre, ou revient. */
   hide: (hidden: boolean) => void;
 };
 
-type ChoiceStorage = Pick<Storage, 'getItem' | 'setItem'>;
+type Track = { file: string; volume: number; kind: 'music' | 'noise' };
 
-const MUTED_KEY = 'tison.muted';
-const SONG = { file: 'ecran-titre.opus', volume: 0.8 };
-const AMBIENCE = [
-  { file: 'banque-foyer.opus', volume: 0.35 },
-  { file: 'banque-vent-doux.opus', volume: 0.3 },
+const SONG: Track = { file: 'ecran-titre.opus', volume: 0.8, kind: 'music' };
+const AMBIENCE: readonly Track[] = [
+  { file: 'banque-foyer.opus', volume: 0.35, kind: 'noise' },
+  { file: 'banque-vent-doux.opus', volume: 0.3, kind: 'noise' },
 ];
 const FADE_STEP_MS = 50;
 const FADE_STEPS = 24;
 
-export function readMuted(storage: ChoiceStorage): boolean {
-  try {
-    return storage.getItem(MUTED_KEY) === 'yes';
-  } catch {
-    return false;
-  }
+function volumeOf({ volume, kind }: Track, settings: AudioSettings): number {
+  return volume * settings[kind] * loudnessOf(settings);
 }
 
 /** La chanson, une seule fois par visite, puis le feu et le vent : la musique reste rare. */
-export function mountHomeSound(
-  storage: ChoiceStorage,
-  open: (file: string) => Tune = (file) => new Audio(`/sounds/${file}`)
-): HomeSound {
-  let muted = readMuted(storage);
+export function mountHomeSound(audio: AudioStore, open: (file: string) => Tune = (file) => new Audio(`/sounds/${file}`)): HomeSound {
   let sung = false;
-  let playing: Tune[] = [];
+  let playing: { tune: Tune; track: Track }[] = [];
 
-  const start = ({ file, volume }: { file: string; volume: number }, loop: boolean): Tune => {
-    const tune = open(file);
-    Object.assign(tune, { volume, loop, muted });
-    playing.push(tune);
+  const start = (track: Track, loop: boolean): Tune => {
+    const tune = open(track.file);
+    Object.assign(tune, { volume: volumeOf(track, audio.get()), loop });
+    playing.push({ tune, track });
     run(tune);
     return tune;
   };
@@ -53,7 +44,7 @@ export function mountHomeSound(
     playing = [];
     for (const noise of AMBIENCE) start(noise, true);
   };
-  const fadeOut = (tune: Tune): void => {
+  const fadeOut = ({ tune }: { tune: Tune }): void => {
     const step = tune.volume / FADE_STEPS;
     tune.onended = null;
     const timer = setInterval(() => {
@@ -63,6 +54,9 @@ export function mountHomeSound(
       tune.pause();
     }, FADE_STEP_MS);
   };
+  audio.onChange((settings) => {
+    for (const { tune, track } of playing) tune.volume = volumeOf(track, settings);
+  });
 
   return {
     enter() {
@@ -75,18 +69,8 @@ export function mountHomeSound(
       playing.forEach(fadeOut);
       playing = [];
     },
-    mute(next) {
-      muted = next;
-      for (const tune of playing) tune.muted = muted;
-      try {
-        storage.setItem(MUTED_KEY, muted ? 'yes' : 'no');
-      } catch {
-        // Le choix vaut au moins pour cette visite.
-      }
-    },
-    muted: () => muted,
     hide(hidden) {
-      for (const tune of playing) {
+      for (const { tune } of playing) {
         if (hidden) tune.pause();
         else run(tune);
       }

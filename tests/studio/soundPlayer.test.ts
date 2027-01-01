@@ -120,6 +120,22 @@ describe('sound player', () => {
     expect(gains.slice(0, 5).map(({ gain }) => gain.value)).toEqual([0.5, 1, 1, 0, 1]);
   });
 
+  it('gives each track the volume the player chose, still lowered under a voice', async () => {
+    const sequence = placed(1);
+    const { gains, play, player } = await ready(updateSound(sequence, 's-1', { track: 'voice' }));
+    player.mix(1, new Set(), { music: 0.4, voice: 0.8 });
+    expect(gains.slice(1, 5).map(({ gain }) => gain.value)).toEqual([0.8, 0.4, 1, 1]);
+    play(2);
+    expect(gains[2]!.gain.setTargetAtTime.mock.calls[0]?.[0]).toBeCloseTo(0.2);
+  });
+
+  it('keeps the music up when the player turned the voices off', async () => {
+    const { gains, play, player } = await ready(updateSound(placed(1), 's-1', { track: 'voice' }));
+    player.mix(1, new Set(), { voice: 0 });
+    play(2);
+    expect(gains[2]!.gain.setTargetAtTime).not.toHaveBeenCalled();
+  });
+
   it('lowers the music and the ambience under a voice, not the noises', async () => {
     const sequence = placed(1);
     const { gains, play } = await ready(updateSound(sequence, 's-1', { track: 'voice' }));
