@@ -220,6 +220,132 @@ body,
   pointer-events: none;
 }
 
+/* Agrandie, la timeline défile sous ses étiquettes. */
+.studio-scroller {
+  flex: 1;
+  min-width: 0;
+  overflow: auto hidden;
+  /* La moitié d’un losange, à chaque bout. */
+  padding: 0 8px;
+}
+
+.studio-slider {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.studio-slider input {
+  width: 80px;
+  accent-color: var(--theme-accent-color, #e8a33d);
+}
+
+/* Sons */
+
+.studio-labels .studio-sound-label {
+  display: flex;
+  justify-content: space-between;
+}
+
+.studio-panel .studio-sound-label button {
+  align-self: flex-start;
+  margin-top: 3px;
+  padding: 3px;
+  border-color: transparent;
+  background: none;
+}
+
+.studio-panel .studio-clip {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  display: block;
+  overflow: hidden;
+  box-sizing: border-box;
+  min-width: 4px;
+  padding: 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--clip) 22%, transparent);
+  border-color: var(--clip);
+  cursor: grab;
+  touch-action: none;
+}
+
+.studio-clip.is-music {
+  --clip: #b48ae0;
+}
+
+.studio-clip.is-ambience {
+  --clip: #5fae8b;
+}
+
+.studio-clip.is-sfx {
+  --clip: #6aa5dc;
+}
+
+.studio-panel .studio-clip.is-missing {
+  --clip: #e06c5a;
+
+  border-style: dashed;
+}
+
+.studio-panel .studio-clip.is-on {
+  border-color: var(--theme-accent-color, #e8a33d);
+}
+
+.studio-clip svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: color-mix(in srgb, var(--clip) 70%, transparent);
+}
+
+.studio-clip-name {
+  position: absolute;
+  inset: 0 6px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 20px;
+  text-align: left;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.studio-clip-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(7px, 25%);
+  cursor: ew-resize;
+}
+
+.studio-clip-edge.is-start {
+  left: 0;
+}
+
+.studio-clip-edge.is-end {
+  right: 0;
+}
+
+.studio-volume {
+  grid-template-columns: 110px 1fr 44px;
+}
+
+.studio-sounds {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.studio-sound {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  cursor: grab;
+}
+
 /* Inspecteur */
 
 .studio-inspector section {

@@ -10,9 +10,11 @@ import { avatarVoice } from './src/avatarStudio/voicePlugin';
 import {
   handleModelRequest,
   handleSequenceRequest,
+  handleSoundRequest,
   MODELS_ROUTE,
   SEQUENCE_ROUTE,
-  type ModelFiles,
+  SOUNDS_ROUTE,
+  type AssetFiles,
   type SequenceFiles,
   type StoreResponse,
 } from './src/studio/sequenceStore';
@@ -22,6 +24,8 @@ import { formatBuild } from './src/version';
 const SEQUENCES_DIR = fileURLToPath(new URL('./cinematics/', import.meta.url));
 
 const MODELS_DIR = fileURLToPath(new URL('./public/models/', import.meta.url));
+
+const SOUNDS_DIR = fileURLToPath(new URL('./public/sounds/', import.meta.url));
 
 const sequenceFiles: SequenceFiles = {
   async read(name) {
@@ -44,20 +48,20 @@ const sequenceFiles: SequenceFiles = {
   },
 };
 
-const modelFiles: ModelFiles = {
-  list: () => readdir(MODELS_DIR),
+const assetFiles = (directory: string): AssetFiles => ({
+  list: () => readdir(directory),
   async add(name, bytes) {
     try {
-      await writeFile(MODELS_DIR + name, bytes, { flag: 'wx' });
+      await writeFile(directory + name, bytes, { flag: 'wx' });
       return true;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'EEXIST') return false;
       throw error;
     }
   },
-};
+});
 
-/** Le studio lit et écrit les séquences du dépôt, et y ajoute des modèles. Le serveur de dev seul s’en sert : le jeu publié n’a pas ces routes. */
+/** Le studio lit et écrit les séquences du dépôt, et y ajoute des modèles et des sons. Le serveur de dev seul s’en sert : le jeu publié n’a pas ces routes. */
 function studioSequences(): Plugin {
   return {
     name: 'tison-studio-sequences',
@@ -78,7 +82,8 @@ function studioSequences(): Plugin {
         });
       };
       serve(SEQUENCE_ROUTE, (method, url, body) => handleSequenceRequest(sequenceFiles, method, url, body.toString('utf8')));
-      serve(MODELS_ROUTE, (method, url, body) => handleModelRequest(modelFiles, method, url, body));
+      serve(MODELS_ROUTE, (method, url, body) => handleModelRequest(assetFiles(MODELS_DIR), method, url, body));
+      serve(SOUNDS_ROUTE, (method, url, body) => handleSoundRequest(assetFiles(SOUNDS_DIR), method, url, body));
     },
   };
 }

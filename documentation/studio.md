@@ -13,11 +13,12 @@ Un outil local pour monter et rejouer en temps réel les cut scenes du jeu. Il e
 | Espace | Lire ou arrêter |
 | V | Passer de la vue du plan à la vue libre, et retour |
 | K | La vue libre devient une clé de caméra, à la tête de lecture |
-| Suppr | Supprimer la clé ou le modèle sélectionné |
+| Suppr | Supprimer la clé, le modèle ou le son sélectionné |
 | R, Maj+R | Tourner le modèle sélectionné de 15°, dans un sens ou dans l’autre |
 | G | Suivre le terrain, ou garder l’altitude, quand on déplace un modèle |
 | B | Montrer l’image brute, sans les réglages du directeur photo, ou y revenir |
-| Ctrl+D | Dupliquer le modèle sélectionné |
+| Ctrl+D | Dupliquer le modèle ou le son sélectionné |
+| Ctrl + molette | Agrandir la timeline, sous le curseur |
 | Échap | Arrêter la pose en cours, puis désélectionner |
 | Page précédente, Page suivante | Plan précédent, plan suivant |
 | Ctrl+Z, Ctrl+Y | Annuler, rétablir |
@@ -106,6 +107,25 @@ Chaque acteur a une piste « Visage » dans la timeline. Une clé s’y choisit,
 Awa et Tor jouent en version gros plan : le visage et les yeux bougent. Leur teint, leur morphologie et leur tenue viennent de leur fiche du [studio d’avatar](avatar.md). Une fiche sans tenue donne le manteau d’hiver, et la tenue de voyage dans les plans d’été.
 
 « Anciennes tenues usées » remet les costumes d’avant, au visage peint, pour comparer. Ce choix ne s’enregistre pas.
+
+## Poser la musique et les bruits : « Sons »
+
+Le panneau est un onglet à côté du croquis. Il liste les sons de `public/sounds/`.
+
+- **Importer** : le bouton, ou déposer des fichiers sur le panneau. Formats : MP3, Ogg, Opus, WAV et FLAC. Le nom passe en minuscules, chiffres et tirets, et aucun fichier n’est écrasé.
+- **Écouter** : le triangle joue le fichier seul, sans le poser.
+- **Poser** : glisser le son sur une piste de la timeline, ou « Poser » à la tête de lecture. Dans ce cas, un fichier de 30 secondes ou plus va sur « Musique », les autres sur « Bruitages ».
+
+La timeline a trois pistes de son : Musique, Ambiance et Bruitages. Chaque son y montre sa force, avec son volume et ses fondus. Deux sons en même temps prennent deux lignes.
+
+- **Déplacer** : glisser le son. Il s’accroche aux coupes, à la tête de lecture et aux autres sons ; Maj le libère.
+- **Raccourcir** : tirer un bord. Ce qu’on entend ne glisse pas dans le temps.
+- **Régler** : l’inspecteur donne la piste, le volume (jusqu’à 200 %), les fondus et la boucle. Le volume s’entend pendant qu’on le règle.
+- **Écoute** : le haut-parleur d’une piste la coupe, et le curseur à côté du zoom règle le volume général. Ces choix ne s’enregistrent pas.
+
+Un son appartient au plan où il commence : si un plan d’avant change de durée, le son suit le sien. Il peut déborder sur les plans suivants, et une seule musique peut donc couvrir toute l’intro. En pause, rien ne sonne.
+
+**Le dépôt est public.** Un son commité dans `public/sounds/` peut être téléchargé par tous. Avant de commiter un son d’une banque achetée, vérifier que sa licence le permet.
 
 ## Ce qui est figé
 

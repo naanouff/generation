@@ -130,6 +130,7 @@ export function setShotDuration(sequence: Sequence, shotIndex: number, duration:
     actors: shorten(shot.actors, length),
     faces: shorten(shot.faces, length),
     fire: shot.fire.map((key) => ({ ...key, t: clamp(key.t, length) })),
+    sounds: shot.sounds.map((cue) => ({ ...cue, t: clamp(cue.t, length) })),
   }));
 }
 

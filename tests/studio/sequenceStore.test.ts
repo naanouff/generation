@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { serializeSequence } from '../../src/cinematic/sequence';
-import { handleModelRequest, handleSequenceRequest, type SequenceFiles } from '../../src/studio/sequenceStore';
+import { handleModelRequest, handleSequenceRequest, handleSoundRequest, type SequenceFiles } from '../../src/studio/sequenceStore';
 import { sequenceFixture } from './sequenceFixture';
 
 function memoryFiles(initial: Record<string, string> = {}): SequenceFiles & { files: Map<string, string> } {
@@ -76,5 +76,27 @@ describe('model store', () => {
     expect((await handleModelRequest(files, 'PUT', '/__studio/models/menhir', new Uint8Array(8))).status).toBe(422);
     expect((await handleModelRequest(files, 'PUT', '/__studio/models/../menhir', glb)).status).toBe(400);
     expect((await handleModelRequest(files, 'PUT', '/__studio/models/corps-f-geant', glb)).status).toBe(400);
+  });
+});
+
+describe('sound store', () => {
+  const wav = new TextEncoder().encode('RIFF....');
+  const folder = (names: string[]) => ({
+    list: async () => [...names],
+    add: async (name: string) => !names.includes(name) && names.push(name) > 0,
+  });
+
+  it('adds a sound once and lists only the sounds', async () => {
+    const files = folder(['intro.mp3', 'lisez-moi.txt']);
+    expect((await handleSoundRequest(files, 'PUT', '/__studio/sounds/hache.wav', wav)).status).toBe(200);
+    expect((await handleSoundRequest(files, 'PUT', '/__studio/sounds/hache.wav', wav)).status).toBe(409);
+    expect(JSON.parse((await handleSoundRequest(files, 'GET', '/__studio/sounds', wav)).body)).toEqual(['hache.wav', 'intro.mp3']);
+  });
+
+  it('refuses other files and paths outside the folder', async () => {
+    const files = folder([]);
+    expect((await handleSoundRequest(files, 'PUT', '/__studio/sounds/hache.wav', new Uint8Array(8))).status).toBe(422);
+    expect((await handleSoundRequest(files, 'PUT', '/__studio/sounds/../hache.wav', wav)).status).toBe(400);
+    expect((await handleSoundRequest(files, 'PUT', '/__studio/sounds/hache.js', wav)).status).toBe(400);
   });
 });

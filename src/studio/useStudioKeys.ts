@@ -23,7 +23,7 @@ export function useStudioKeys(studio: StudioState): void {
         s.redo();
       } else if (command && key === 'd') {
         event.preventDefault();
-        s.duplicateProp();
+        s.duplicateSelected();
       } else if (command) {
         return;
       } else if (event.code === 'Space') {

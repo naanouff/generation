@@ -3,9 +3,13 @@ import { Copy, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { modelLabel } from '../../cinematic/modelCatalog';
 import { keyIndexAfter, setShotDuration, updateActorKey, updateCameraKey, updateFaceKey, updateFireKey, updateShot } from '../../cinematic/edit';
-import { CARRIES, EASES, type ActorId, type ActorKey, type CameraKey, type SetProp, type Shot, type Vec3 } from '../../cinematic/sequence';
+import { CARRIES, EASES, LOUDEST, SOUND_TRACKS, type ActorId, type ActorKey, type CameraKey, type SetProp, type Shot, type SoundTrack, type Vec3 } from '../../cinematic/sequence';
 import { CINEMATIC_SETS } from '../../cinematic/sets';
+import { moveSound, soundLabel, updateSound, type SoundPatch, type SoundSpan } from '../../cinematic/sounds';
+import { TRACK_LABELS } from '../soundTracks';
+import { useSoundFile } from '../useSoundFile';
 import { faceOf, keysOf, useStudio, type StudioState } from '../useStudioState';
+import { LiveInput } from './fields';
 
 const SET_OPTIONS = Object.values(CINEMATIC_SETS).map((set) => ({ value: set.name, label: set.label }));
 const DEGREES = 180 / Math.PI;
@@ -126,11 +130,58 @@ function PropSection({ studio, shot, prop }: { studio: StudioState; shot: Shot; 
         />
       </Field>
       <p className="studio-hint">Glisser pour déplacer, Maj + glisser ou R pour tourner.</p>
-      <button type="button" onClick={studio.duplicateProp} title="Dupliquer (Ctrl+D)">
+      <button type="button" onClick={studio.duplicateSelected} title="Dupliquer (Ctrl+D)">
         <Copy size={14} /> Dupliquer
       </button>
       <button type="button" className="studio-danger" onClick={studio.removeSelected} title="Supprimer le modèle (Suppr)">
         <Trash2 size={14} /> Supprimer le modèle
+      </button>
+    </section>
+  );
+}
+
+function SoundSection({ studio, span }: { studio: StudioState; span: SoundSpan }) {
+  const { cue } = span;
+  const file = useSoundFile(cue.file);
+  const fileDuration = file && file !== 'missing' ? file.duration : Infinity;
+  const patch = (change: SoundPatch): void => studio.edit((current) => updateSound(current, cue.id, change, fileDuration));
+  const seconds = (value: number): number => Number(value.toFixed(2));
+  return (
+    <section>
+      <h3>{soundLabel(cue.file)}</h3>
+      {file === 'missing' && <p className="studio-hint">Fichier absent ou illisible : public/sounds/{cue.file}</p>}
+      <Field label="Piste">
+        <ThemedSelect value={cue.track} options={SOUND_TRACKS.map((track) => ({ value: track, label: TRACK_LABELS[track] }))} onChange={(track) => patch({ track: track as SoundTrack })} />
+      </Field>
+      <div className="studio-dial studio-volume">
+        <span>Volume</span>
+        <LiveInput
+          type="range"
+          value={String(cue.volume)}
+          min={0}
+          max={LOUDEST}
+          step={0.05}
+          label="Volume"
+          onPreview={(value) => studio.previewEdit((current) => updateSound(current, cue.id, { volume: Number(value) }, fileDuration))}
+          onCommit={(value) => studio.commitEdit((current) => updateSound(current, cue.id, { volume: Number(value) }, fileDuration))}
+        />
+        <output>{Math.round(cue.volume * 100)} %</output>
+      </div>
+      <NumberField label="Début (s)" value={seconds(span.start)} min={0} onCommit={(start) => studio.edit((current) => moveSound(current, cue.id, start))} />
+      <NumberField label="Durée (s)" value={seconds(cue.length)} min={0.05} onCommit={(length) => patch({ length })} />
+      <NumberField label="Sauté au début (s)" value={seconds(cue.offset)} min={0} onCommit={(offset) => patch({ offset })} />
+      <NumberField label="Fondu d’entrée (s)" value={seconds(cue.fadeIn)} min={0} onCommit={(fadeIn) => patch({ fadeIn })} />
+      <NumberField label="Fondu de sortie (s)" value={seconds(cue.fadeOut)} min={0} onCommit={(fadeOut) => patch({ fadeOut })} />
+      <label className="studio-field">
+        <span>En boucle</span>
+        <input type="checkbox" checked={cue.loop} onChange={(event) => patch({ loop: event.target.checked })} />
+      </label>
+      <p className="studio-hint">Glisser le son sur la timeline pour le déplacer, tirer un bord pour le raccourcir. En boucle, tirer le bord droit le prolonge.</p>
+      <button type="button" onClick={studio.duplicateSelected} title="Dupliquer (Ctrl+D)">
+        <Copy size={14} /> Dupliquer
+      </button>
+      <button type="button" className="studio-danger" onClick={studio.removeSelected} title="Enlever le son (Suppr)">
+        <Trash2 size={14} /> Enlever le son
       </button>
     </section>
   );
@@ -176,9 +227,10 @@ function FireKeySection({ studio, shot, shotIndex, index }: { studio: StudioStat
 }
 
 function KeySection({ studio, shot, shotIndex }: { studio: StudioState; shot: Shot; shotIndex: number }) {
-  const { selection, prop } = studio;
+  const { selection, prop, sound } = studio;
+  if (sound) return <SoundSection studio={studio} span={sound} />;
   if (prop) return <PropSection studio={studio} shot={shot} prop={prop} />;
-  if (!selection) return <p className="studio-hint">Cliquer un losange de la timeline pour éditer une clé, ou un modèle dans la vue pour le déplacer.</p>;
+  if (!selection) return <p className="studio-hint">Cliquer un losange de la timeline pour éditer une clé, un son pour le régler, ou un modèle dans la vue pour le déplacer.</p>;
   const { index } = selection;
   const face = faceOf(selection.track);
   if (face) return <FaceKeySection studio={studio} shot={shot} shotIndex={shotIndex} actor={face} index={index} />;

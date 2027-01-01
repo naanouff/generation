@@ -12,17 +12,18 @@ import { BoardPanel } from './panels/BoardPanel';
 import { LibraryPanel } from './panels/LibraryPanel';
 import { InspectorPanel } from './panels/InspectorPanel';
 import { PhotoPanel } from './panels/PhotoPanel';
+import { SoundPanel } from './panels/SoundPanel';
 import { TimelinePanel } from './panels/TimelinePanel';
 import { ViewportPanel } from './panels/ViewportPanel';
 import { WeatherPanel } from './panels/WeatherPanel';
-import { loadCatalog, loadSequence } from './sequenceClient';
+import { loadCatalog, loadSequence, loadSoundFiles } from './sequenceClient';
 import { FRAME_ASPECT, StudioContext, useStudioState, type StudioState } from './useStudioState';
 import { useStudioKeys } from './useStudioKeys';
 
 const SEQUENCE_ID = new URLSearchParams(location.search).get('sequence') ?? 'intro';
 /** Avant de répondre à l’auteur, les panneaux se mettent à l’heure de la lecture : une clé se pose là où elle en est. */
 const GESTURES = ['pointerdown', 'click', 'input', 'change', 'keydown', 'drop'] as const;
-const PANELS = ['viewport', 'timeline', 'inspector', 'board', 'decor', 'library', 'photo', 'weather', 'acting'] as const;
+const PANELS = ['viewport', 'timeline', 'inspector', 'board', 'decor', 'library', 'photo', 'weather', 'acting', 'sounds'] as const;
 
 const components = {
   viewport: ViewportPanel,
@@ -34,6 +35,7 @@ const components = {
   photo: PhotoPanel,
   weather: WeatherPanel,
   acting: ActingPanel,
+  sounds: SoundPanel,
 };
 
 function buildDefaultLayout(api: DockviewApi): void {
@@ -44,8 +46,9 @@ function buildDefaultLayout(api: DockviewApi): void {
   api.addPanel({ id: 'weather', component: 'weather', title: 'Heure et météo', inactive: true, position: { referencePanel: 'inspector', direction: 'within' } });
   api.addPanel({ id: 'acting', component: 'acting', title: 'Jeu', inactive: true, position: { referencePanel: 'inspector', direction: 'within' } });
   api.addPanel({ id: 'board', component: 'board', title: 'Croquis', position: { referencePanel: 'inspector', direction: 'below' } });
-  api.addPanel({ id: 'timeline', component: 'timeline', title: 'Timeline', position: { referencePanel: 'viewport', direction: 'below' }, initialHeight: 300 });
+  api.addPanel({ id: 'timeline', component: 'timeline', title: 'Timeline', position: { referencePanel: 'viewport', direction: 'below' }, initialHeight: 360 });
   api.addPanel({ id: 'library', component: 'library', title: 'Ressources', inactive: true, position: { referencePanel: 'timeline', direction: 'within' } });
+  api.addPanel({ id: 'sounds', component: 'sounds', title: 'Sons', inactive: true, position: { referencePanel: 'board', direction: 'within' } });
 }
 
 export function StudioApp() {
@@ -61,12 +64,15 @@ export function StudioApp() {
 
   useEffect(() => {
     let cancelled = false;
-    const { open, setCatalog, setStatus } = latest.current;
+    const { open, setCatalog, setSoundFiles, setStatus } = latest.current;
     loadSequence(SEQUENCE_ID)
       .then((sequence) => !cancelled && open(sequence))
       .catch((error: unknown) => setStatus(String(error instanceof Error ? error.message : error)));
     loadCatalog()
       .then((catalog) => !cancelled && setCatalog(catalog))
+      .catch((error: unknown) => console.error(error));
+    loadSoundFiles()
+      .then((files) => !cancelled && setSoundFiles(files))
       .catch((error: unknown) => console.error(error));
     bootStage(canvas, (share) => setStatus(`Chargement des modèles… ${Math.round(share * 100)} %`))
       .then((booted) => {
@@ -86,9 +92,10 @@ export function StudioApp() {
     let handle = 0;
     let told: number | null = null;
     const tick = (now: number): void => {
-      const elapsed = Math.min(0.1, (now - last) / 1000);
-      last = now;
       const current = latest.current;
+      // Le son n’attend pas : après une saccade, l’image le rattrape.
+      const elapsed = Math.min(current.sounds.sounding() ? 1 : 0.1, (now - last) / 1000);
+      last = now;
       let { frame } = current;
       if (current.sequence && current.shown && current.playing) {
         const next = advancePlayhead(current.sequence, current.clock.now(), elapsed, current.loopShot);
@@ -99,6 +106,7 @@ export function StudioApp() {
         else if (frame.shotIndex !== told) startTransition(current.catchUp);
         told = frame.shotIndex;
       }
+      current.sounds.follow(current.spans, current.clock.now(), current.playing);
       if (frame && current.project?.isReady()) {
         current.project.showFrame(frame, {
           mode: current.mode,
@@ -128,6 +136,15 @@ export function StudioApp() {
     };
   }, []);
 
+  // Une page cachée ne dessine plus : ses sons continueraient seuls.
+  useEffect(() => {
+    const onHide = (): void => {
+      if (document.hidden) latest.current.sounds.hush();
+    };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, []);
+
   useStudioKeys(studio);
 
   useEffect(() => {
@@ -143,7 +160,7 @@ export function StudioApp() {
       <EditorDock
         resolvedTheme={theme}
         components={components}
-        storageKey="tison.studio.layout.v7"
+        storageKey="tison.studio.layout.v8"
         requiredPanelIds={PANELS}
         buildDefaultLayout={buildDefaultLayout}
         header={

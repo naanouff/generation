@@ -28,6 +28,7 @@ L’intro a ses dix croquis, avec le cadrage, la caméra, les déplacements et l
 | `STU-8` Décor à composer | Ajouter, déplacer, tourner, supprimer des modèles 3D ; pose en pause juste, sélection stable, avertissement avant de quitter | Moyen | Livré |
 | `STU-9` Trident et bibliothèque | Trident sur les modèles, suivi du terrain, panneaux Ressources et Décor repris de w3dts studio | Moyen | Livré |
 | `STU-10` Directeur photo | Étalonnage, effets, profondeur de champ, cadrage et guides de composition, par plan | Moyen | Livré |
+| `STU-11` Sons | Musiques, ambiances et bruitages posés sur la timeline, joués avec l’image | Moyen | Livré |
 | `STU-7` Gizmos | Déplacer une clé de caméra ou d’acteur au trident, déjà en place pour les modèles | Petit | À faire |
 
 ```mermaid

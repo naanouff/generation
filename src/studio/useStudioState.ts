@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { addProp, removeProp, updateProp, type PropPatch } from '../cinematic/compose';
 import {
   actorKeyAt,
@@ -20,12 +20,14 @@ import { focusOnPoint, type Place, type ShotSize } from '../cinematic/framing';
 import { createHistory, markSaved, pushHistory, redoHistory, undoHistory, type History } from '../cinematic/history';
 import type { Look } from '../cinematic/look';
 import { MODEL_CATALOG, modelLabel, type CatalogModel } from '../cinematic/modelCatalog';
-import { ACTOR_IDS, type ActorId, type Ambiance, type FaceKey, type Sequence, type SetProp, type Shot, type Vec3 } from '../cinematic/sequence';
+import { ACTOR_IDS, type ActorId, type Ambiance, type FaceKey, type Sequence, type SetProp, type Shot, type SoundTrack, type Vec3 } from '../cinematic/sequence';
 import { setProps } from '../cinematic/sets';
+import { addSound, duplicateSound, removeSound, soundLabel, soundSpans, type SoundSpan } from '../cinematic/sounds';
 import type { CameraMode, CinematicProject } from '../cinematic/stage/CinematicProject';
 import type { Guide } from './guides';
 import { PlayClock } from './playClock';
-import { importModel as sendModel, loadCatalog, saveSequence } from './sequenceClient';
+import { importModel as sendModel, importSound as sendSound, loadCatalog, loadSoundFiles, readSound, saveSequence } from './sequenceClient';
+import { SoundPlayer } from './soundPlayer';
 
 export type FaceTrack = `${ActorId}-face`;
 export type Track = 'camera' | 'fire' | ActorId | FaceTrack;
@@ -68,19 +70,29 @@ export function useStudioState(project: CinematicProject | null) {
     [clock]
   );
   const catchUp = useCallback(() => setShownTime(clock.now()), [clock]);
+  const [sounds] = useState(() => new SoundPlayer(readSound));
   const setPlaying = useCallback(
     (next: boolean) => {
+      if (next) {
+        sounds.stopListening();
+        sounds.wake();
+      }
       setRunning(next);
       catchUp();
     },
-    [catchUp]
+    [catchUp, sounds]
   );
   const [loopShot, setLoopShot] = useState(false);
   const [mode, setMode] = useState<CameraMode>('shot');
   const [placing, setPlacing] = useState<Placing>(null);
   const [picked, setPicked] = useState<Selection>(null);
   const [pickedProp, setPickedProp] = useState<string | null>(null);
-  /** Un geste en cours sur un modèle ou un réglage d’image : montré tout de suite, une seule étape d’annulation au relâcher. */
+  const [pickedSound, setPickedSound] = useState<string | null>(null);
+  const [soundFiles, setSoundFiles] = useState<readonly string[]>([]);
+  /** Le volume d’écoute et les pistes coupées : des aides, jamais enregistrées. */
+  const [loudness, setLoudness] = useState(1);
+  const [muted, setMuted] = useState<ReadonlySet<SoundTrack>>(new Set());
+  /** Un geste en cours sur un modèle, un son ou un réglage d’image : montré tout de suite, une seule étape d’annulation au relâcher. */
   const [draft, setDraft] = useState<Sequence | null>(null);
   const [catalog, setCatalog] = useState<readonly CatalogModel[]>(MODEL_CATALOG);
   /** Un modèle tiré garde sa hauteur au-dessus du sol, au lieu de son altitude. */
@@ -104,15 +116,33 @@ export function useStudioState(project: CinematicProject | null) {
   const props: readonly SetProp[] = shown ? setProps(shown.sets, setName) : [];
   const prop = props.find(({ id }) => id === pickedProp) ?? null;
 
-  /** Une clé ou un modèle, jamais les deux : Suppr n’a qu’une cible. */
+  const spans: readonly SoundSpan[] = useMemo(() => (shown ? soundSpans(shown) : []), [shown]);
+  const sound = spans.find(({ cue }) => cue.id === pickedSound) ?? null;
+
+  /** Une clé, un modèle ou un son, jamais deux à la fois : Suppr n’a qu’une cible. */
   const setSelection = useCallback((next: Selection) => {
     setPicked(next);
     setPickedProp(null);
+    setPickedSound(null);
   }, []);
   const selectProp = useCallback((id: string | null) => {
     setPicked(null);
     setPickedProp(id);
+    setPickedSound(null);
   }, []);
+  const selectSound = useCallback((id: string | null) => {
+    setPicked(null);
+    setPickedProp(null);
+    setPickedSound(id);
+  }, []);
+
+  useEffect(() => sounds.mix(loudness, muted), [sounds, loudness, muted]);
+  const placedFiles = [...new Set(spans.map(({ cue }) => cue.file))].sort().join(' ');
+  useEffect(() => {
+    for (const file of placedFiles.split(' ').filter(Boolean)) {
+      sounds.load(file).catch(() => setStatus(`Son illisible ou absent : public/sounds/${file}`));
+    }
+  }, [sounds, placedFiles]);
 
   const hideProps = useCallback(
     (ids: readonly string[], hide: boolean) =>
@@ -217,6 +247,34 @@ export function useStudioState(project: CinematicProject | null) {
     }
   }, []);
 
+  const importSound = useCallback(async (file: File) => {
+    try {
+      const name = await sendSound(file);
+      setSoundFiles(await loadSoundFiles());
+      setStatus(`Importé : public/sounds/${name}`);
+    } catch (error) {
+      setStatus(`« ${file.name} » refusé : ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }, []);
+
+  const current = useRef(sequence);
+  current.current = sequence;
+  const placeSound = useCallback(
+    async (file: string, at: number, track?: SoundTrack) => {
+      try {
+        const { duration } = await sounds.load(file);
+        if (!current.current) return;
+        const added = addSound(current.current, { file, duration, at, track });
+        edit(() => added.sequence);
+        selectSound(added.id);
+        setStatus(`Son posé : ${soundLabel(file)}`);
+      } catch {
+        setStatus(`Son illisible ou absent : public/sounds/${file}`);
+      }
+    },
+    [sounds, edit, selectSound]
+  );
+
   const patchProp = useCallback(
     (patch: PropPatch) => {
       if (prop) edit((current) => updateProp(current, setName, prop.id, patch));
@@ -232,6 +290,20 @@ export function useStudioState(project: CinematicProject | null) {
     [sequence]
   );
   const dropDraft = useCallback(() => setDraft(null), []);
+  /** Un geste sur un son : montré, et entendu si la lecture tourne, puis écrit au relâcher. */
+  const previewEdit = useCallback(
+    (change: (current: Sequence) => Sequence) => {
+      if (sequence) setDraft(change(sequence));
+    },
+    [sequence]
+  );
+  const commitEdit = useCallback(
+    (change: (current: Sequence) => Sequence) => {
+      edit(change);
+      setDraft(null);
+    },
+    [edit]
+  );
   const commitProp = useCallback(
     (inSet: string, id: string, patch: PropPatch) => {
       edit((current) => updateProp(current, inSet, id, patch));
@@ -335,16 +407,29 @@ export function useStudioState(project: CinematicProject | null) {
     [project, frame, edit]
   );
 
-  const duplicateProp = useCallback(() => {
+  const duplicateSelected = useCallback(() => {
+    if (sequence && sound) {
+      const added = duplicateSound(sequence, sound.cue.id);
+      edit(() => added.sequence);
+      selectSound(added.id);
+      setStatus(`Copié : ${soundLabel(sound.cue.file)}`);
+      return;
+    }
     if (!sequence || !prop) return;
     const { id: _source, ...copy } = prop;
     const added = addProp(sequence, setName, { ...copy, x: copy.x + 1 });
     edit(() => added.sequence);
     selectProp(added.id);
     setStatus(`Copié : ${modelLabel(prop.model)}`);
-  }, [sequence, prop, setName, edit, selectProp]);
+  }, [sequence, prop, sound, setName, edit, selectProp, selectSound]);
 
   const removeSelected = useCallback(() => {
+    if (sound) {
+      edit((current) => removeSound(current, sound.cue.id));
+      selectSound(null);
+      setStatus(`Son enlevé : ${soundLabel(sound.cue.file)}`);
+      return;
+    }
     if (prop) {
       edit((current) => removeProp(current, setName, prop.id));
       selectProp(null);
@@ -360,7 +445,7 @@ export function useStudioState(project: CinematicProject | null) {
       return track === 'camera' ? removeCameraKey(current, shotIndex, index) : removeActorKey(current, shotIndex, track as ActorId, index);
     });
     setSelection(null);
-  }, [selection, prop, setName, edit, setSelection, selectProp]);
+  }, [selection, prop, sound, setName, edit, setSelection, selectProp, selectSound]);
 
   return {
     project,
@@ -432,7 +517,21 @@ export function useStudioState(project: CinematicProject | null) {
     commitAmbiance,
     focusAt,
     frameActor,
-    duplicateProp,
+    duplicateSelected,
+    sounds,
+    spans,
+    sound,
+    selectSound,
+    soundFiles,
+    setSoundFiles,
+    importSound,
+    placeSound,
+    previewEdit,
+    commitEdit,
+    loudness,
+    setLoudness,
+    muted,
+    setMuted,
     removeSelected,
   };
 }

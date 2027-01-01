@@ -3640,6 +3640,14 @@ Dernière étape de la passe de qualité : les plans 6 et 9.
 - **Les bêtes.** Une liste par décor (`beasts`), lue dans le temps du plan : en pause ou en reculant, l’image reste la même.
 - **4K.** Toute l’intro reste au-dessus de 60 images par seconde, carte libre : 63 au plus bas, au plan 8.
 
+## 2027-01-01 — Le son dans le studio
+
+- **Panneau « Sons ».** Importer, écouter et poser les fichiers de `public/sounds/`. La musique de l’intro y est, prête à poser.
+- **Timeline.** Trois pistes : Musique, Ambiance, Bruitages. Un son se glisse, se raccourcit par ses bords et montre sa force. La timeline s’agrandit, pour caler un bruit.
+- **Fichier.** Chaque plan peut avoir une liste `sounds`. Un son peut déborder sur les plans suivants.
+- **Lecture.** Le son ne se coupe pas aux changements de plan : après une saccade, l’image le rattrape.
+- **À surveiller.** Le dépôt est public : vérifier la licence d’un son de banque avant de le commiter.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

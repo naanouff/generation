@@ -10,6 +10,8 @@ export const CARRIES = ['none', 'basket', 'axe', 'axe-faggot'] as const;
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 /** Ce que regarde un acteur : devant lui, la caméra du plan, l’autre acteur ou un point du décor. */
 export const GAZES = ['ahead', 'camera', 'partner', 'point'] as const;
+/** Les pistes de son : chacune se coupe à part. */
+export const SOUND_TRACKS = ['music', 'ambience', 'sfx'] as const;
 export const FORMATS = ['fullscreen', 'pip'] as const;
 
 export type Vec3 = readonly [number, number, number];
@@ -18,6 +20,7 @@ export type ActorId = (typeof ACTOR_IDS)[number];
 export type Carry = (typeof CARRIES)[number];
 export type Season = (typeof SEASONS)[number];
 export type GazeTarget = (typeof GAZES)[number];
+export type SoundTrack = (typeof SOUND_TRACKS)[number];
 export type SequenceFormat = (typeof FORMATS)[number];
 
 /** L’interpolation se lit sur la clé de départ du segment. */
@@ -57,6 +60,27 @@ export type FaceKey = {
 /** La force du tison, de 0 à 1. Elle passe en douceur d’une clé à la suivante. */
 export type FireKey = { t: number; strength: number };
 
+/** Un son posé. Il part dans son plan, et peut déborder sur les suivants : une musique couvre alors toute la séquence. */
+export type SoundCue = {
+  /** Unique dans la séquence. */
+  id: string;
+  /** Son fichier dans `public/sounds/`, avec l’extension. */
+  file: string;
+  track: SoundTrack;
+  /** Secondes depuis le début du plan. */
+  t: number;
+  /** Secondes sautées au début du fichier. */
+  offset: number;
+  /** Secondes entendues. */
+  length: number;
+  /** De 0 à 2 ; à 1, le fichier tel quel. */
+  volume: number;
+  fadeIn: number;
+  fadeOut: number;
+  /** Le fichier recommence jusqu’au bout de `length`. */
+  loop: boolean;
+};
+
 export type Ambiance = { hour: number; weather: WeatherMode; season: Season };
 
 /** Les temps des clés sont relatifs au plan : rien ne s’interpole d’un plan au suivant. */
@@ -75,6 +99,7 @@ export type Shot = {
   faces: Record<ActorId, FaceKey[]>;
   /** La vie du tison. Sans clé, il brûle bien pendant tout le plan. */
   fire: FireKey[];
+  sounds: SoundCue[];
 };
 
 /** Un modèle posé dans un décor. */
@@ -109,6 +134,10 @@ export type ParseResult = { ok: true; sequence: Sequence } | { ok: false; error:
 /** Minuscules, chiffres et tirets : un nom qui ne sort jamais de son dossier. */
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+/** Un nom de fichier son, sans chemin : lui aussi reste dans son dossier. */
+export const SOUND_FILE = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:mp3|ogg|opus|wav|flac)$/;
+export const LOUDEST = 2;
+
 class Invalid extends Error {}
 
 export function parseSequence(value: unknown): ParseResult {
@@ -125,9 +154,9 @@ export function serializeSequence(sequence: Sequence): string {
   return `${JSON.stringify(Object.keys(sets).length > 0 ? { ...rest, sets } : rest, null, 2)}\n`;
 }
 
-/** Un plan sans jeu de visage, ou au tison égal, n’en dit rien dans le fichier. */
-function compactShot({ faces, fire, ...rest }: Shot): object {
-  const shot = fire.length > 0 ? { ...rest, fire } : rest;
+/** Un plan sans jeu de visage, sans son, ou au tison égal, n’en dit rien dans le fichier. */
+function compactShot({ faces, fire, sounds, ...rest }: Shot): object {
+  const shot = { ...rest, ...(fire.length > 0 ? { fire } : {}), ...(sounds.length > 0 ? { sounds } : {}) };
   const played = Object.entries(faces).filter(([, keys]) => keys.length > 0);
   return played.length > 0 ? { ...shot, faces: Object.fromEntries(played) } : shot;
 }
@@ -137,6 +166,8 @@ function readSequence(value: unknown): Sequence {
   if (raw.version !== SEQUENCE_VERSION) throw new Invalid(`Version inconnue : ${String(raw.version)}`);
   const shots = list(raw.shots, 'plans').map((shot, index) => readShot(shot, `plan ${index + 1}`));
   if (shots.length === 0) throw new Invalid('La séquence n’a aucun plan');
+  const sounds = shots.flatMap((shot) => shot.sounds.map(({ id }) => id));
+  if (new Set(sounds).size < sounds.length) throw new Invalid('Deux sons ont le même identifiant');
   return {
     version: SEQUENCE_VERSION,
     id: slug(raw.id, 'identifiant'),
@@ -209,6 +240,7 @@ function readShot(value: unknown, where: string): Shot {
     >,
     faces: Object.fromEntries(ACTOR_IDS.map((id) => [id, keysOf(faces[id], readFaceKey, `visage ${id}`)])) as Record<ActorId, FaceKey[]>,
     fire: keysOf(raw.fire, readFireKey, 'tison'),
+    sounds: keysOf(raw.sounds, readSound, 'son'),
   };
 }
 
@@ -260,6 +292,34 @@ function readActorKey(value: unknown, where: string): ActorKey {
 function readFireKey(value: unknown, where: string): FireKey {
   const raw = record(value, where);
   return { t: number(raw.t, `${where}, temps`), strength: readStrength(raw.strength, where) };
+}
+
+function readSound(value: unknown, where: string): SoundCue {
+  const raw = record(value, where);
+  const atLeast = (key: 'offset' | 'fadeIn' | 'fadeOut', name: string): number => {
+    const seconds = number(raw[key], `${where}, ${name}`);
+    if (seconds < 0) throw new Invalid(`${where}, ${name} : ne peut pas être négatif`);
+    return seconds;
+  };
+  const file = text(raw.file, `${where}, fichier`);
+  if (!SOUND_FILE.test(file)) throw new Invalid(`${where} : « ${file} » n’est pas un fichier son`);
+  const length = number(raw.length, `${where}, durée`);
+  if (length <= 0) throw new Invalid(`${where} : la durée doit être positive`);
+  const volume = number(raw.volume, `${where}, volume`);
+  if (volume < 0 || volume > LOUDEST) throw new Invalid(`${where} : le volume va de 0 à ${LOUDEST}`);
+  if (typeof raw.loop !== 'boolean') throw new Invalid(`${where} : la boucle vaut vrai ou faux`);
+  return {
+    id: slug(raw.id, `${where}, identifiant`),
+    file,
+    track: oneOf(raw.track, SOUND_TRACKS, `${where}, piste`),
+    t: number(raw.t, `${where}, temps`),
+    offset: atLeast('offset', 'décalage'),
+    length,
+    volume,
+    fadeIn: atLeast('fadeIn', 'fondu d’entrée'),
+    fadeOut: atLeast('fadeOut', 'fondu de sortie'),
+    loop: raw.loop,
+  };
 }
 
 function readStrength(value: unknown, where: string): number {

@@ -1,8 +1,9 @@
 import { isPropName } from '../cinematic/modelCatalog';
-import { parseSequence, serializeSequence, SLUG } from '../cinematic/sequence';
+import { parseSequence, serializeSequence, SLUG, SOUND_FILE } from '../cinematic/sequence';
 
 export const SEQUENCE_ROUTE = '/__studio/sequences';
 export const MODELS_ROUTE = '/__studio/models';
+export const SOUNDS_ROUTE = '/__studio/sounds';
 const SUFFIX = '.sequence.json';
 
 /** Les fichiers d’un dossier de séquences : le plugin Vite y branche le disque, les tests une mémoire. */
@@ -12,15 +13,15 @@ export type SequenceFiles = {
   list(): Promise<string[]>;
 };
 
-/** Le dossier des modèles. `add` refuse d’écraser un fichier et répond alors faux. */
-export type ModelFiles = {
+/** Le dossier des modèles, ou celui des sons. `add` refuse d’écraser un fichier et répond alors faux. */
+export type AssetFiles = {
   list(): Promise<string[]>;
   add(name: string, bytes: Uint8Array): Promise<boolean>;
 };
 
 const GLB_MAGIC = 'glTF';
 
-export async function handleModelRequest(files: ModelFiles, method: string, url: string, body: Uint8Array): Promise<StoreResponse> {
+export async function handleModelRequest(files: AssetFiles, method: string, url: string, body: Uint8Array): Promise<StoreResponse> {
   const path = url.split('?')[0]!;
   if (path === MODELS_ROUTE && method === 'GET') return { status: 200, body: JSON.stringify((await files.list()).sort()) };
   const model = path.slice(MODELS_ROUTE.length + 1);
@@ -29,6 +30,25 @@ export async function handleModelRequest(files: ModelFiles, method: string, url:
   if (String.fromCharCode(...body.subarray(0, 4)) !== GLB_MAGIC) return { status: 422, body: 'Ce fichier n’est pas un GLB' };
   if (!(await files.add(`${model}.glb`, body))) return { status: 409, body: `Un modèle « ${model} » existe déjà` };
   return { status: 200, body: 'Importé' };
+}
+
+export async function handleSoundRequest(files: AssetFiles, method: string, url: string, body: Uint8Array): Promise<StoreResponse> {
+  const path = url.split('?')[0]!;
+  if (path === SOUNDS_ROUTE && method === 'GET') {
+    return { status: 200, body: JSON.stringify((await files.list()).filter((name) => SOUND_FILE.test(name)).sort()) };
+  }
+  const file = path.slice(SOUNDS_ROUTE.length + 1);
+  if (!path.startsWith(`${SOUNDS_ROUTE}/`) || !SOUND_FILE.test(file)) return { status: 400, body: 'Nom de son invalide' };
+  if (method !== 'PUT') return { status: 405, body: 'Méthode refusée' };
+  if (!looksLikeSound(body)) return { status: 422, body: 'Ce fichier n’est pas un son' };
+  if (!(await files.add(file, body))) return { status: 409, body: `Un son « ${file} » existe déjà` };
+  return { status: 200, body: 'Importé' };
+}
+
+/** WAV, Ogg et Opus, FLAC, MP3 avec ou sans étiquette. */
+function looksLikeSound(bytes: Uint8Array): boolean {
+  const head = String.fromCharCode(...bytes.subarray(0, 4));
+  return head === 'RIFF' || head === 'OggS' || head === 'fLaC' || head.startsWith('ID3') || (bytes[0] === 0xff && (bytes[1]! & 0xe0) === 0xe0);
 }
 
 export type StoreResponse = { status: number; body: string };
