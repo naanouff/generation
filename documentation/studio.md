@@ -207,6 +207,7 @@ Trois couches, une raison de changer chacune :
 - `src/cinematic/` : le modèle de séquence, pur, sans w3dts, testé en TDD. Le jeu pourra le lire plus tard.
 - `src/cinematic/stage/` : la mise en scène w3dts. Elle charge le décor du plan et applique la caméra et les poses données par le modèle.
 - `src/studio/` : l’interface React. Elle édite la séquence et ne calcule rien.
+- `src/cinematic/player/` : ce qui joue une séquence, sans React : le son, le titre, les fondus et les sous-titres. Le jeu et le studio s’en servent.
 
 ```mermaid
 flowchart LR

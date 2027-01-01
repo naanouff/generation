@@ -3807,6 +3807,40 @@ Chiffres et détails : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithiq
 
 `NEO-5` est codé en entier. L’auteur le juge en jouant. Chiffres et détails : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-5-santé-complète).
 
+## 2027-01-01 — Les départs
+
+- **Livré.** Un adulte dont la santé reste sous 40 pendant 6 jours pense à partir, et s’en va 3 jours plus tard. Jamais Awa, Tor, ni le parent d’un enfant.
+- **Règle corrigée.** Un jour où la santé remonte ne compte pas. Telle qu’écrite, la règle faisait partir des gens déjà en train de guérir, quoi que fasse le joueur.
+- **Mesuré.** Aucun départ dans un camp bien tenu, et aucune partie perdue de plus.
+
+`NEO-5` et `NEO-6` attendent que l’auteur joue. Détails : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-6-départs).
+
+## 2027-01-01 — L’intro se joue dans le jeu
+
+- `OUV-1` est livré : le lecteur de séquence sort du studio, qui relit le même. Détail et mesures : [sprint-ouverture.md](blocking/sprint-ouverture.md).
+- Le jeu ne lance pas encore l’intro de lui-même. Elle s’essaie avec `?intro` à la fin de l’adresse.
+- Une scène interrompue rend au joueur la vue et le ciel qu’il avait.
+
+## 2027-01-01 — L’accueil, l’intro et la partie s’enchaînent
+
+- `OUV-2` est livré. Le jeu s’ouvre toujours sur l’accueil. Une nouvelle partie joue l’intro, une reprise jamais. `?intro` n’existe plus.
+- L’ancienne partie ne s’efface qu’à l’ouverture de la nouvelle.
+- « Passer » est avancé d’`OUV-4`, car un téléchargement bloqué retenait le joueur.
+- L’accueil garde son ancien aspect : sa refonte est `OUV-3`. Détail : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-2-enchaînement).
+
+## 2027-01-01 — Le nouvel accueil
+
+- `OUV-3` est livré, à juger par l’auteur. Une braise rougit pendant le chargement, le joueur souffle, le titre s’allume et la chanson commence. Le menu paraît sur l’image d’Awa et Tor.
+- La chanson chantée se joue une fois par visite, puis le feu et le vent. C’est un choix par défaut, l’auteur peut préférer la version sans voix.
+- La sauvegarde garde les moments forts : format 16. Une ancienne partie se reprend, son récit part de la reprise.
+- Les touches de la partie se taisent derrière l’accueil et l’intro. Détail : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-3-écran-daccueil).
+
+## 2027-01-01 — Une nuit passe entre l’intro et la partie
+
+- `OUV-4` est livré, à juger par l’auteur. Le soir tombe, « Jour 1 » s’écrit dans le noir, l’aube se lève sur la vue du jeu.
+- L’intro se prépare pendant que le joueur est au menu, sauf s’il a une partie enregistrée.
+- Passer l’intro pendant la tempête ne laisse plus la neige tomber sur la partie. Détail : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-4-lintro-au-début-dune-partie).
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. La santé complète est livrée : fatigue, repas variés, maladies et soin. Suivent les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`. L’intro est montée en entier dans le studio, avec ses sons et son titre, et s’exporte en film 4K. Le jeu ne la joue pas encore.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. La santé complète et les départs sont livrés. L’auteur les juge en jouant. Le nouvel écran d’accueil et le raccord de l’intro avec le jeu sont livrés ; viennent ensuite les volumes et les sous-titres. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`. L’intro est montée en entier dans le studio, avec ses sons et son titre, et s’exporte en film 4K. Une nouvelle partie la joue avant de s’ouvrir.

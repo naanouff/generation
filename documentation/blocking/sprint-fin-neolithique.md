@@ -28,7 +28,7 @@ L’objectif de 4 habitants se tient, puis le jeu n’a plus rien à demander. C
 | `NEO-3` Champ et grenier | L’ouvrage qui ferme l’ère, sa carte et son récit | `SN-23` | Petit | **Livré** |
 | `NEO-4` Tenues qui se voient et s’usent | Le corps vêtu, l’usure, la chaleur par matière | `SN-16` | Petit | **Livré** |
 | `NEO-5` Santé complète | Fatigue, repas variés, trois maladies, soin | `SN-15` | Gros | Livré en trois temps, à juger en jouant |
-| `NEO-6` Départs | On quitte une vie trop dure, après un avertissement | `SN-14` | Petit | À faire |
+| `NEO-6` Départs | On quitte une vie trop dure, après un avertissement | `SN-14` | Petit | Livré, à juger en jouant |
 | `NEO-7` Le feu qui baisse | La crise de l’ère, ses deux options et leur trace | `SO-17`, `SO-18`, `SN-24` | Moyen | Proposé, avancé du lot 4 |
 | `NEO-8` Finitions | Ce qui manque encore à l’écran, et les lignes de récit | `SN-13`, `SN-17`, `SN-23` | Moyen | Proposé |
 
@@ -468,6 +468,31 @@ Retenu par l’auteur : jamais Awa ni Tor, et jamais une fin de partie. Le reste
 - S’il part, le journal le note. Sa fiche et sa famille restent connues. Le compte des 4 habitants le retire.
 - Awa et Tor ne partent jamais. Un parent d’enfant non plus.
 - **Un départ ne termine jamais la partie.** Elle se perd aujourd’hui sous 2 habitants : personne ne part si le camp tomberait à 1.
+
+**Livré, chiffres en proposition.** Le compte se fait chaque nuit, pour chaque adulte.
+
+- **Ajouté au plan : un jour où la santé remonte ne compte pas.** Sans cela, le joueur n’avait aucune chance. Les gens prévenus mangeaient déjà à leur faim, mais on regagne 2,5 à 5 points par jour : impossible de repasser 40 en 3 jours.
+- Le compte s’arrête alors sans s’effacer. Il repart de zéro à 40 de santé.
+- Avec un seul aliment, la santé ne remonte pas : le compte continue.
+- Un malade ne part pas. Le compte reprend à sa guérison.
+- Il emporte sa tenue. Son poste va à quelqu’un de libre, sinon il se ferme.
+- **Écran** : une carte dit qui, pourquoi, dans combien de jours et quoi faire. Des traces de pas rouges le signalent dans la liste. Sa fiche donne le décompte. Le journal note l’avertissement, le départ, ou le fait qu’il reste.
+- Ensuite, la liste et la famille le disent « parti », pas « mort ». Le récit de fin aussi.
+- `SAVE_FORMAT` passe à 15.
+- Code : [`departures.ts`](../../src/game/systems/departures.ts), [`departureLabels.ts`](../../src/gameView/departureLabels.ts).
+
+**Simulation, 24 graines, huit années.**
+
+| Joueur | Prévenus | Partis | Parties perdues, sans puis avec les départs |
+| --- | --- | --- | --- |
+| Prévoyant | 1 | 0 | 0, puis 0 |
+| Peu de gens à la nourriture | 0 | 0 | 1, puis 1 |
+| Un seul aliment | 11 | 7 | 5, puis 5 |
+| Un seul aliment et peu de gens à la nourriture | 24 | 23 | 13, puis 10 |
+
+Ces joueurs simulés ne répondent pas à l’avertissement. Un vrai joueur devrait en garder davantage.
+
+**À juger en jouant** : les 3 jours suffisent-ils ? Celui qui part disparaît pendant la nuit : on ne le voit pas s’éloigner.
 
 ## `NEO-7` Le feu qui baisse
 

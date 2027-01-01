@@ -167,5 +167,5 @@ On ne copie pas la voix de ces deux artistes par IA sans leur accord.
 
 ## À décider
 
-- Si l’écran titre du jeu joue cette version chantée ou la version sans voix.
+- Si l’écran titre du jeu garde la version chantée, jouée depuis `OUV-3`, ou prend la version sans voix.
 - Le grain de Tor, et l’octave plus bas sur quelques mots, si l’auteur en a envie plus tard.

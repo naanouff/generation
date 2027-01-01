@@ -17,6 +17,7 @@ Les idées neuves arrivent ici, dans les mots de l’auteur, sans priorité ni �
 | Reçue le | Idée | À préciser |
 | -------- | ---- | ---------- |
 | 2026-12-31 | Avatars HQ dans les cinématiques : gestion des expressions, des IK, du lipsync… | Expressions, regard, lipsync et voix livrés dans l’intro — [studio.md](studio.md), [lipsync.md](lipsync.md). Restent les clés d’IK, `AVA-7` — [avatar.md](avatar.md) |
+| 2027-01-01 | Un lexique avec des hyperliens (definition tooltip), pour expliquer des mots comme « langueur » | Les mots à expliquer, et les textes où ils deviennent des liens : cartes, fiches, journal. L’infobulle existe déjà : [`tooltip.ts`](../src/hud/tooltip.ts). À ne pas confondre avec le lexique de la langue inventée |
 
 ## Étape 1 — maquette DA validée
 

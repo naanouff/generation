@@ -1,6 +1,6 @@
 # Chantier — Finir le néolithique et ouvrir le jeu (`NEO`, `OUV`)
 
-**Statut :** proposé, rien n’est codé  
+**Statut :** en cours. `OUV-0` à `OUV-4`, `NEO-5` et `NEO-6` sont livrés  
 **Date :** 2027-01-01  
 **Branche :** `feature/etape-4-blocking`  
 **Étape :** 4. L’accueil et l’intro sont avancés de l’étape 5, à la demande de l’auteur
@@ -28,12 +28,12 @@ Une première partie se vit d’un trait : on allume le tison, l’intro se joue
 | ----- | ------ | ------- | ------ |
 | 1 | `OUV-0` ✅ | Essai : la scène de l’intro se monte dans la vallée du jeu, puis s’en va | Moyen |
 | 2 | `NEO-5` | Santé complète, en trois temps jouables. **Livré**, à juger en jouant | Gros |
-| 3 | `NEO-6` | Départs | Petit |
+| 3 | `NEO-6` | Départs. **Livré**, à juger en jouant | Petit |
 | — | Partie de l’auteur | Juger la santé avant d’y ajouter une crise | — |
-| 4 | `OUV-1` | Lecteur de séquence, sorti du studio | Moyen |
-| 5 | `OUV-2` | Enchaînement accueil, intro, partie | Petit |
-| 6 | `OUV-3` | Nouvel écran d’accueil | Moyen |
-| 7 | `OUV-4` | L’intro au début d’une partie, et le raccord avec le jeu | Moyen |
+| 4 | `OUV-1` ✅ | Lecteur de séquence, sorti du studio | Moyen |
+| 5 | `OUV-2` ✅ | Enchaînement accueil, intro, partie | Petit |
+| 6 | `OUV-3` ✅ | Nouvel écran d’accueil | Moyen |
+| 7 | `OUV-4` ✅ | L’intro au début d’une partie, et le raccord avec le jeu | Moyen |
 | 8 | `OUV-5` | Volumes, sous-titres, crédits | Petit |
 | 9 | `NEO-7` | Crise « Le feu qui baisse » | Moyen |
 | 10 | `NEO-8` | Finitions de l’ère et lignes de récit | Moyen |
@@ -84,27 +84,36 @@ L’intro coûte donc environ 8 s et 14 Mo de plus. Seule une nouvelle partie do
 - Mémoire graphique : stable après sept montages de suite, sans erreur de la carte.
 - Image : même vallée avant et après, à l’œil. Les habitants reviennent à leur place de départ, ce qui convient à une nouvelle partie.
 - Démontage : 0,1 s, l’image la plus longue dure 50 ms.
-- Montage : 9 s, dont **un blocage d’une seconde**. Il doit donc se faire derrière l’écran de chargement, jamais à vue. C’est à tenir dans `OUV-2`.
+- Montage : 9 s, dont **un blocage d’une seconde**. Il se fait donc derrière l’écran de chargement, jamais à vue.
 
 **Ce qui reste.** Chaque montage laisse environ 18 Mo de mémoire ordinaire : le moteur garde une trace de toute forme déjà dessinée, dans son regroupement des dessins (`scene-batching`). Sans gêne pour une intro par partie ; la vraie correction est dans w3dts.
 
-**Dans le code.** [`CinematicStage`](../../src/cinematic/stage/CinematicStage.ts) se monte et se démonte. [`StageLedger`](../../src/cinematic/stage/stageLedger.ts) note tout ce qu’elle charge et le reprend. `CinematicProject` garde le trident et les repères du studio. Le jeu ne lance pas encore l’intro : c’est `OUV-1` et `OUV-2`.
+**Dans le code.** [`CinematicStage`](../../src/cinematic/stage/CinematicStage.ts) se monte et se démonte. [`StageLedger`](../../src/cinematic/stage/stageLedger.ts) note tout ce qu’elle charge et le reprend. `CinematicProject` garde le trident et les repères du studio.
 
 ## `OUV-1` Lecteur de séquence
 
-Le lecteur n’existe que dans le studio, mêlé à ses panneaux React. Le jeu n’a pas React.
+**Statut : livré, 1er janv. 2027.** L’intro se joue dans le jeu, sans React. Échap la passe.
 
-- Le son ([`soundPlayer.ts`](../../src/studio/soundPlayer.ts)), le titre ([`title/`](../../src/studio/title/)), les fondus et les sous-titres passent dans un dossier commun. Le studio les relit de là : une seule version.
-- Le jeu publié ne doit pas embarquer `w3dts-editor`, un paquet de développement. Fait avec `OUV-0` : seuls les fichiers du studio l’importent, et un test y veille.
-- La séquence se lit aujourd’hui par une route du serveur de dev. Le jeu publié l’embarque.
-- Après une saccade, l’image rattrape le son, comme dans le studio. Page cachée : image et son s’arrêtent, et repartent ensemble.
-- Un son absent ou un modèle qui ne charge pas n’empêche jamais de jouer : l’intro se passe, la partie s’ouvre.
+- **Une seule version.** Le son, le titre, les fondus et les sous-titres vivent dans [`src/cinematic/player/`](../../src/cinematic/player/). Le studio les relit de là.
+- **Le jeu publié embarque la séquence**, sans le serveur de dev ni les paquets de l’éditeur. Un test y veille. La scène ne se charge que si elle se joue : environ 180 Ko de code et de données, hors modèles et sons.
+- **Le cadre est celui du studio**, 16/9. Un écran d’une autre forme montre des bandes noires.
+- **Après une saccade, l’image rattrape le son**, d’une seconde au plus. Page cachée : image et son s’arrêtent, et repartent ensemble.
+- **Une panne n’empêche jamais de jouer.** Un son absent manque, et l’intro se joue. Un modèle de la scène qui ne charge pas : l’intro se passe, la partie s’ouvre.
+- **Chaque plan se montre une fois derrière l’écran de chargement.** Ses shaders se préparent là, et non à sa coupe.
+
+**Mesures**, sur la version publiée, à 1960 × 1049 : 91,04 s pour 91 s prévues, environ 100 images par seconde. Une seule image au-dessus de 50 ms : la première, au lever du rideau (60 ms).
+
+**Corrigé au passage.** Une scène interrompue laissait au jeu sa caméra, son champ et quelques secondes de son ciel. Elle rend maintenant ceux qu’elle a trouvés.
+
+**Ce qui reste.**
+
+- La fin de l’intro coupait net vers la vue du jeu. `OUV-4` a fait le raccord.
 
 Les scènes en petite fenêtre se serviront du même lecteur. Elles restent hors chantier.
 
 ## `OUV-2` Enchaînement
 
-[`main.ts`](../../src/main.ts) dépasse 500 lignes et tient à la fois le chargement, la reprise et la partie. Les états sortent dans un module sans 3D, donc testable.
+**Statut : livré, 1er janv. 2027.** Le jeu s’ouvre sur l’accueil, même sans partie. Une nouvelle partie joue l’intro, une reprise jamais.
 
 ```mermaid
 flowchart LR
@@ -115,15 +124,37 @@ flowchart LR
   Partie -->|Retour à l’accueil| Accueil
 ```
 
-- **L’ancienne partie ne s’efface qu’à l’ouverture de la nouvelle.** Aujourd’hui, elle s’efface dès la confirmation. Fermer l’onglet pendant l’intro la perdrait.
-- Le temps du jeu n’avance ni à l’accueil ni pendant l’intro.
-- Perdre sa partie ramène à l’accueil, après la fin racontée.
+- **L’ancienne partie ne s’efface qu’à l’ouverture de la nouvelle.** Fermer l’onglet pendant l’intro ne la perd pas.
+- **Le temps du jeu n’avance ni à l’accueil ni pendant l’intro.** Les raccourcis du jeu n’y répondent pas non plus.
+- **On revient à l’accueil** par les réglages, ou par le bilan de fin, à côté de « Rejouer ». Le retour enregistre la partie. Une partie finie ne se reprend pas.
+- **« Rejouer » joue aussi l’intro.**
+- **L’intro se passe à tout moment**, même pendant sa préparation : Échap, ou un bouton. Un téléchargement bloqué ne retient donc plus le joueur. C’était prévu dans `OUV-4`.
+
+**Contrôlé** sur la version publiée, dans le navigateur : première partie, reprise, retour à l’accueil, nouvelle partie confirmée, page rechargée pendant l’intro, partie perdue, téléchargement bloqué puis passé. Après une intro passée, la mémoire graphique revient à 1 071 Mo, comme après une intro jouée.
+
+**Corrigé au passage.** Relancer l’intro pendant que la précédente se défaisait donnait un écran noir et des erreurs de la carte graphique. La seconde attend maintenant la première.
+
+**Dans le code.** [`launchFlow.ts`](../../src/gameView/launchFlow.ts) tient les états, sans 3D, avec ses tests. [`main.ts`](../../src/main.ts) applique ce qu’il demande.
 
 ## `OUV-3` Écran d’accueil
 
-Aujourd’hui : un fond crème, l’emblème, une barre de chargement et deux boutons. Il ne montre ni le jeu, ni son histoire.
+**Statut : livré, 1er janv. 2027, à juger par l’auteur.** La braise, le titre qui s’allume, la chanson, puis le menu sur l’image peinte.
 
-**Proposition : allumer le tison.**
+**Ce qui a été choisi en le faisant, et que l’auteur peut changer :**
+
+- **Le bouton « Souffler sur la braise » est là tout de suite**, même si la vallée charge encore. Qui choisit de jouer avant la fin retrouve la braise et son pourcentage.
+- **Le titre se trace en 3,6 secondes**, puis rejoint la barre. Un clic ou une touche l’abrège.
+- **Revenir d’une partie montre le menu directement**, sans braise ni chanson : le feu et le vent seulement.
+- **La chanson chantée** se joue une fois par visite. Aucun son n’est demandé avant le geste du joueur. Le son coupé le reste à la visite suivante, et vaut aussi pour l’intro.
+- **Les derniers événements** : naissances, accueils, départs, morts, savoirs, objectifs, et le premier ouvrage de chaque sorte. Les 30 derniers se lisent. Une partie commencée avant ce jour n’en montre aucun au début : la sauvegarde passe au format 16 et le récit part de la reprise.
+- **Les notes de version** sont dans [releaseNotes.ts](../../src/releaseNotes.ts). La note 0.4.0 s’affiche « Prochaine version » tant que le jeu est en 0.2.0.
+- **Réglages** ne contient que le son et le plein écran ; les volumes viennent dans `OUV-5`. **Crédits** est déjà complet pour la chanson, les voix et les instruments.
+
+**Corrigé au passage :** derrière l’accueil et l’intro, la partie captait encore Échap, Espace et les flèches. Une seule règle fait taire toutes ses touches, dans [typing.ts](../../src/typing.ts).
+
+**Vérifié dans la version publiée :** première visite, partie de 9 habitants reprise en un clic après le souffle, nouvelle partie demandée deux fois, retour depuis la partie, clavier seul, fenêtre étroite, mouvement réduit, absence de WebGPU. Le titre s’anime sans saccade une fois la vallée chargée ; il n’a pas été mesuré pendant le chargement. Le son n’a pas été écouté : c’est à l’oreille de l’auteur.
+
+**Ce qui était proposé : allumer le tison.**
 
 1. **Le noir, et une braise.** Elle rougit à mesure que la vallée charge. C’est la barre de chargement. Un pourcentage discret la double, lisible par un lecteur d’écran.
 2. **« Souffler sur la braise ».** Le joueur clique. Le feu prend et le titre s’allume : c’est l’animation de l’auteur, déjà faite pour le plan 10. La chanson commence. Un navigateur interdit le son avant un clic : ce geste règle la question sans bouton « Activer le son ».
@@ -148,7 +179,7 @@ Aujourd’hui : un fond crème, l’emblème, une barre de chargement et deux bo
 - **Awa et Tor restent visibles** entre les événements et les nouveautés. Sur un écran d’une autre forme, le cadrage de l’image les garde dans cet espace.
 - **Sans partie**, le bloc des événements disparaît et Solo ne propose que Nouvelle partie.
 - **Les événements** viennent du journal, déjà enregistré avec la partie. Il contient aussi les ordres et les bilans de chaque jour : il faut trier, et marquer les moments forts. Une partie déjà commencée peut en montrer moins.
-- **Les notes de version** n’existent pas encore. Elles s’écrivent à la main, en français simple, dans un fichier du dépôt embarqué avec le jeu. Un test vérifie que la version publiée a sa note.
+- **Les notes de version** s’écrivent à la main, en français simple, dans un fichier du dépôt embarqué avec le jeu. Un test vérifie que la version publiée a sa note.
 
 - Tout se fait au clavier et à la souris. Le contraste du texte tient sur une vallée enneigée comme de nuit.
 - Le système demande moins d’animations : la caméra reste fixe et le titre paraît allumé.
@@ -159,32 +190,44 @@ La structure est validée. Les textes de la maquette sont des exemples.
 
 ## `OUV-4` L’intro au début d’une partie
 
+**Statut : livré, 1er janv. 2027, à juger par l’auteur.** Une nuit passe entre la fin de l’intro et le premier matin.
+
+- **Le soir, 4,5 secondes.** Le titre s’est effacé. Le soleil se couche, Awa et Tor vivent encore, et la caméra part vers la vue du jeu en tournant autour du camp.
+- **Le noir, environ une seconde et demie**, avec « Jour 1 ». Il cache l’échange des modèles, le départ des objets et la fin du cadre 16/9. Il dure plus longtemps sur une machine lente, quatre secondes au plus après l’échange.
+- **L’aube, 4,5 secondes**, de 5 h à 7 h. La caméra finit son trajet exactement sur la vue du jeu, puis l’interface paraît en fondu. La partie est en pause, comme avant.
+- **Passer** marche aussi pendant la nuit.
+- **L’intro se prépare pendant que le joueur est au menu**, s’il n’a pas de partie enregistrée. Sur la machine d’essai, la préparation prend une vingtaine de secondes ; restée finie d’avance, elle ne fait plus attendre. Qui a déjà une partie ne télécharge rien d’avance : il attend derrière la braise, et peut passer.
+
+**Corrigé au passage :** passer l’intro pendant la tempête laissait la neige tomber sur la partie, en plein été.
+
+**Ce qui reste visible :** l’ancien décor est vide, sans tuniques, hache ni panier au matin, et Awa et Tor sont en slip. Le noir le cache sans l’expliquer.
+
 - **Figé par l’auteur, 1er janv. 2027.** Elle ne se joue que sur une nouvelle partie, jamais sur une reprise. En plein écran (figé, storyboard).
 - « Rejouer », dans une partie, ouvre aussi une nouvelle partie : l’intro se joue.
-- **Passer** : Échap, ou un bouton qui paraît au premier mouvement de souris. Passer mène au même premier matin.
+- **Passer** (fait dans `OUV-2`) : Échap, ou un bouton qui paraît au premier mouvement de souris. Passer mène au même premier matin.
 - La scène de l’intro se monte pendant que le joueur est à l’accueil sans partie, ou dès qu’il choisit Nouvelle partie. Si elle n’est pas prête, la braise couve jusqu’à ce qu’elle le soit.
 
-**Le raccord n’existe pas encore.** La fin du plan 10 et le début du jeu ne montrent pas la même chose :
+**Pourquoi une nuit.** La fin du plan 10 et le début du jeu ne montrent pas la même chose :
 
 | | Fin de l’intro | Début du jeu |
 | - | -------------- | ------------ |
 | Heure | 18 h 30, été | 7 h, fin d’été |
 | Caméra | De face, plus haute | De côté (54°), plus basse |
-| Champ de la caméra | 54° | À vérifier |
+| Champ de la caméra | 54° | 54° |
 | Awa et Tor | À côté de leurs affaires, modèles de gros plan | Ailleurs au camp, modèles du jeu, en slip |
 | Au sol | Tuniques, hache, fagot, panier | Rien |
 
-**Proposition : une nuit passe.** Le titre s’efface, le soleil se couche, la nuit défile en quelques secondes pendant que la caméra glisse vers la vue du jeu, puis le matin se lève : « Jour 1 ». L’obscurité cache l’échange des modèles et le départ des objets. L’image ne se coupe jamais, et le récit tient : le joueur arrive au premier matin.
+**Ce qui était proposé : une nuit passe.** Le titre s’efface, le soleil se couche, la nuit défile en quelques secondes pendant que la caméra glisse vers la vue du jeu, puis le matin se lève : « Jour 1 ». L’obscurité cache l’échange des modèles et le départ des objets. L’image ne se coupe jamais, et le récit tient : le joueur arrive au premier matin.
 
 ## `OUV-5` Réglages et crédits
 
 - Volumes : général, musique, bruits, voix. Sous-titres : oui ou non. Gardés d’une visite à l’autre, à côté des réglages actuels.
 - Ces réglages s’ouvrent depuis l’accueil et depuis la partie.
-- **Crédits obligatoires.** La chanson demande deux citations : « Vocal: CHiAKi (DiffSinger) », « Guide Vocal: CHiAKi (DiffSinger) » pour Tor, et « wik_wav, Lem singing corpus, CC BY 4.0, voix modifiée » ([droits](../gdd/chanson.md#lessai-chanté)).
+- **Crédits obligatoires** (faits dans `OUV-3`). La chanson demande deux citations : « Vocal: CHiAKi (DiffSinger) », « Guide Vocal: CHiAKi (DiffSinger) » pour Tor, et « wik_wav, Lem singing corpus, CC BY 4.0, voix modifiée » ([droits](../gdd/chanson.md#lessai-chanté)).
 
 ## `OUV-6` Poids, droits, mise en ligne
 
-- **Poids.** La musique de l’intro et la chanson passent en Opus. Une partie reprise ne télécharge rien de l’intro : un test ou un relevé du réseau le prouve.
+- **Poids.** La musique de l’intro passe en Opus ; la chanson l’est depuis `OUV-3` (2,7 Mo). Une partie reprise ne télécharge rien de l’intro : un test ou un relevé du réseau le prouve.
 - **Droits, à régler par l’auteur avant la mise en ligne.** L’intro et la chanson emploient des sons de la banque achetée. Un jeu web sert ses sons en clair : n’importe qui peut les télécharger. Il faut relire la licence d’achat. Si elle l’interdit, ces sons se remplacent par des prises libres, et le reste du chantier ne change pas.
 - La version passe à `0.4.0`, qui suit l’étape.
 

@@ -151,7 +151,7 @@ La maquette joue déjà la survie. Restent la famille qui grandit, l’arbre, et
 | `SN-11` | Âges de la vie | Grandir, travailler, vieillir, mourir | Toutes les ères | Extension | `SO-11`, `SN-01` | Moyen | 1 | **Existe** |
 | `SN-12` | Lignée | Parents et enfants connus. Un descendant d’Awa et Tor se reconnaît | Saut, Le tison | Moteur | `SN-10`, `SN-11` | Moyen | 1 | **Existe** |
 | `SN-13` | Accueil de gens de passage | Une venue certaine. Les nourrir et les loger, ou non. Ils laissent des graines ou des bêtes | Champ et grenier | Moteur | `SO-11`, `SN-01` | Moyen | 1 | **Partiel** |
-| `SN-14` | Départs | On quitte une vie trop dure | Exode, palier perdu | Extension | `SN-15` | Petit | 1 | **À faire** |
+| `SN-14` | Départs | On quitte une vie trop dure | Exode, palier perdu | Extension | `SN-15` | Petit | 1 | **Livré**, à juger en jouant |
 | `SN-15` | Santé complète | Travail excessif, avarié, diversité, maladies nommées, soin | Toutes les crises de santé | Extension | `SN-02`, `SN-06` | Gros | 1 | **Livré**, à juger en jouant |
 | `SN-16` | Vêtements | Une tenue par personne. La chaleur suit la matière. Elle s’use en 3 ans | Peaux | Extension | `SN-05`, `SN-20` | Petit | 1 | **Existe** |
 | `SN-17` | Défrichage | Couper et dessoucher pour ouvrir une terre | Pierre polie, Champ et grenier | Extension | `SN-04`, `SO-14` | Petit | 1 | **Existe** |
