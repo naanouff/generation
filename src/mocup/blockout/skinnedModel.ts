@@ -117,7 +117,8 @@ export function spawnWornModel(
 ): SceneNode {
   const node = new SceneNode(name, target.world);
   body.meshNode.add(node);
-  dressNode(target, name, node, model, body.nodes, tinted);
+  // Par une emmanchure ou un col ouvert, on voit l’intérieur du vêtement : il a deux faces.
+  dressNode(target, name, node, { ...model, parsed: { ...model.parsed, doubleSided: true } }, body.nodes, tinted);
   return node;
 }
 

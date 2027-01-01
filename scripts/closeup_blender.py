@@ -406,7 +406,10 @@ def face_freedom(spots):
     face = front * (1 - smooth(spots[:, 2], 0.42, 0.6)) * smooth(spots[:, 2], chin - 0.11, chin + 0.02)
     ears = smooth(abs(spots[:, 0]), 0.5, 0.56) * 0.4
     free = np.clip(1 - face - ears, 0, 1) * smooth(spots[:, 2], spots[:, 2].min() + 1e-3, spots[:, 2].min() + 0.12)
-    return np.where(free < 0.3, 0, free)
+    if SET.get("bare"):
+        # No hair hides this skull: it stays round.
+        free *= 1 - 0.7 * smooth(spots[:, 2], -0.35, 0)
+    return np.where(free < (0.05 if SET.get("bare") else 0.3), 0, free)
 
 
 def body_freedom(spots):

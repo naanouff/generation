@@ -40,6 +40,8 @@ describe('the hairdo of a person', () => {
 describe.each([
   ['corps-f-nu', 'coiffures-f-adulte'],
   ['corps-h-nu', 'coiffures-h-adulte'],
+  ['gros-plan/corps-f-nu', 'gros-plan/coiffures-f-adulte'],
+  ['gros-plan/corps-h-nu', 'gros-plan/coiffures-h-adulte'],
 ])('the hair made for %s', (bodyName, hairName) => {
   const body = readBody(bodyName);
   const hair = readBody(hairName);
@@ -51,9 +53,51 @@ describe.each([
   });
 
   it('is cut into pieces that cover the whole file', () => {
-    const spans = Object.values(pieceSpans(hairName)!);
+    const [file, folder] = hairName.split('/').reverse() as [string, string?];
+    const spans = Object.values(pieceSpans(file, folder !== undefined)!);
     expect(spans.reduce((sum, { indices }) => sum + indices[1], 0)).toBe(hair.indices.length);
     expect(spans.reduce((sum, { vertices }) => sum + vertices[1], 0)).toBe(hair.vertexCount);
+  });
+});
+
+describe('the close hair', () => {
+  const held = (file: string, piece: string, bone: RegExp) => {
+    const hair = readBody(`gros-plan/${file}`);
+    const skin = new DataView(hair.skinVertexData);
+    const [first, count] = pieceSpans(file, true)![piece]!.vertices as [number, number];
+    let share = 0;
+    for (let slot = first * 32; slot < (first + count) * 32; slot += 32)
+      for (let at = slot; at < slot + 16; at += 4) if (bone.test(hair.nodes[hair.jointIndices[skin.getUint32(at, true)]!]!.name)) share += skin.getFloat32(at + 16, true);
+    return share / count;
+  };
+
+  it.each(['coiffures-f-adulte', 'coiffures-h-adulte'])('lets the ponytail of %s swing, and nothing else', (file) => {
+    expect(held(file, 'cheveux-queue', /^Tail/)).toBeGreaterThan(0.1);
+    expect(held(file, 'cheveux-bataille', /^Tail/)).toBe(0);
+  });
+
+  it('opens the beard with the mouth', () => {
+    expect(held('coiffures-h-adulte', 'barbe-courte', /^Jaw$/)).toBeGreaterThan(0.2);
+  });
+
+  it('smiles with the beard, and leaves the hair still', () => {
+    const { morphs } = readBody('gros-plan/coiffures-h-adulte');
+    const pieces = pieceSpans('coiffures-h-adulte', true)!;
+    const farthest = (piece: string) => {
+      const [first, count] = pieces[piece]!.vertices as [number, number];
+      return morphs.get('smile')!.subarray(first * 3, (first + count) * 3).reduce((most, value) => Math.max(most, Math.abs(value)), 0);
+    };
+    expect(farthest('barbe-courte')).toBeGreaterThan(0.003);
+    expect(farthest('cheveux-bataille')).toBe(0);
+  });
+
+  it('keeps the place of each point, where the face finds its shapes', () => {
+    const hair = readBody('gros-plan/coiffures-h-adulte');
+    const pieces = pieceSpans('coiffures-h-adulte', true)!;
+    const mesh = createHairdresser(hair, pieces, sew)({ cut: null, beard: 'barbe-courte', stubble: 0 }, null)!;
+    expect(mesh.vertices).toBe(hair.vertices);
+    expect(mesh.indices.length).toBe(pieces['barbe-courte']!.indices[1]);
+    expect(Math.min(...mesh.indices)).toBeGreaterThanOrEqual(pieces['barbe-courte']!.vertices[0]!);
   });
 });
 
@@ -123,8 +167,8 @@ describe('a body and its hair', () => {
 });
 
 describe('the stubble', () => {
-  const stubbled = (name: string) => {
-    const { vertices, vertexCount } = markStubble(name, readBody(name));
+  const stubbled = (name: string, file = name) => {
+    const { vertices, vertexCount } = markStubble(name, readBody(file));
     return Array.from({ length: vertexCount }, (_, vertex) => vertex * 20).filter((at) => vertices[at + 16]! > 1.5).map((at) => [vertices[at]!, vertices[at + 1]!, vertices[at + 2]!]);
   };
 
@@ -135,6 +179,7 @@ describe('the stubble', () => {
       expect(y).toBeGreaterThan(1.48);
       expect(y).toBeLessThan(1.7);
     }
+    expect(stubbled('corps-h-nu-gros-plan', 'gros-plan/corps-h-nu').length).toBeGreaterThan(jaw.length);
     expect(stubbled('corps-f-nu')).toEqual([]);
     expect(stubbled('corps-tor')).toEqual([]);
   });

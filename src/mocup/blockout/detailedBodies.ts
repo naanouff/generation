@@ -5,10 +5,15 @@ import type { SkinnedGlbMesh } from './skinnedGlb';
  * Les corps qui ont une version de gros plan, dans `public/models/gros-plan/`.
  * Le jeu ne la charge jamais : elle sert aux cut scenes et au studio d’avatar.
  */
-export const DETAILED_BODIES: ReadonlySet<string> = new Set<string>(['corps-awa', 'corps-tor']);
+export const DETAILED_BODIES: ReadonlySet<string> = new Set<string>(['corps-awa', 'corps-tor', 'corps-f-nu', 'corps-h-nu']);
 
 export function detailedBodyUrl(file: string, detailed: ReadonlySet<string> = DETAILED_BODIES): string | null {
-  return detailed.has(file) ? `/models/gros-plan/${file}.glb` : null;
+  return detailed.has(file) ? closeUrl(file) : null;
+}
+
+/** Où est la version de gros plan d’un modèle. */
+export function closeUrl(file: string): string {
+  return `/models/gros-plan/${file}.glb`;
 }
 
 /**

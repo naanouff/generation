@@ -8,7 +8,7 @@ const SKIN_BYTES = 32;
 /** Le rouge d’un sommet : 0 pour un œil mouillé, 1 pour la peau, jusqu’à 2 là où une barbe de trois jours peut pousser. */
 const DULL = 16;
 
-type SkinnedShape = Pick<SkinnedGlbMesh, 'vertices' | 'indices' | 'skinVertexData'>;
+type SkinnedShape = Pick<SkinnedGlbMesh, 'vertices' | 'indices' | 'skinVertexData'> & Partial<Pick<SkinnedGlbMesh, 'morphs'>>;
 /** Le début et la longueur d’une pièce dans son fichier. */
 type Span = { readonly vertices: readonly number[]; readonly indices: readonly number[] };
 export type PieceSpans = Readonly<Record<string, Span>>;
@@ -17,8 +17,8 @@ export type PieceSpans = Readonly<Record<string, Span>>;
 export type Hairdresser = (hairdo: Hairdo, brim: number | null) => Mesh | null;
 
 /** Où est chaque pièce dans un fichier de coiffures. `scripts/closeup_heads.py` écrit cette table avec les modèles. */
-export function pieceSpans(file: string): PieceSpans | null {
-  return (files as Readonly<Record<string, PieceSpans>>)[file] ?? null;
+export function pieceSpans(file: string, close = false): PieceSpans | null {
+  return (files as Readonly<Record<string, PieceSpans>>)[close ? `${file}-gros-plan` : file] ?? null;
 }
 
 /**
@@ -32,14 +32,30 @@ export function createHairdresser(hair: SkinnedShape, spans: PieceSpans, sew: (s
     const known = made.get(key);
     if (known !== undefined) return known;
     const chosen = [cut, beard].flatMap((piece) => (piece ? [spans[piece]!] : []));
-    const shape = gathered(hair, chosen, brim ?? Infinity);
+    const shape = (hair.morphs?.size ? chosenIn : gathered)(hair, chosen, brim ?? Infinity);
     const mesh = shape.indices.length > 0 ? sew(shape) : null;
     made.set(key, mesh);
     return mesh;
   };
 }
 
-/** Les pièces choisies, mises bout à bout. Ce qui dépasse le bord du bonnet est enlevé : cela le percerait. */
+/** Une barbe qui joue garde tous les sommets de son fichier : le shader y retrouve les formes du visage par leur rang. */
+function chosenIn(hair: SkinnedShape, spans: readonly Span[], brim: number): SkinnedShape {
+  return { ...hair, indices: Uint32Array.from(spans.flatMap((span) => keptFaces(hair, span, brim))) };
+}
+
+/** Les triangles d’une pièce, sans ceux qui dépassent le bord du bonnet : ils le perceraient. */
+function keptFaces(hair: SkinnedShape, span: Span, brim: number): number[] {
+  const [corner, corners] = span.indices as [number, number];
+  const kept: number[] = [];
+  for (let at = corner; at < corner + corners; at += 3) {
+    const face = hair.indices.subarray(at, at + 3);
+    if (face.every((vertex) => hair.vertices[vertex * VERTEX_FLOATS + 1]! <= brim)) kept.push(...face);
+  }
+  return kept;
+}
+
+/** Les pièces choisies, mises bout à bout. */
 function gathered(hair: SkinnedShape, spans: readonly Span[], brim: number): SkinnedShape {
   const total = spans.reduce((sum, { vertices }) => sum + vertices[1]!, 0);
   const vertices = new Float32Array(total * VERTEX_FLOATS);
@@ -50,11 +66,7 @@ function gathered(hair: SkinnedShape, spans: readonly Span[], brim: number): Ski
     const [first, count] = span.vertices as [number, number];
     vertices.set(hair.vertices.subarray(first * VERTEX_FLOATS, (first + count) * VERTEX_FLOATS), start * VERTEX_FLOATS);
     skin.set(new Uint8Array(hair.skinVertexData, first * SKIN_BYTES, count * SKIN_BYTES), start * SKIN_BYTES);
-    const [corner, corners] = span.indices as [number, number];
-    for (let at = corner; at < corner + corners; at += 3) {
-      const face = hair.indices.subarray(at, at + 3);
-      if (face.every((vertex) => hair.vertices[vertex * VERTEX_FLOATS + 1]! <= brim)) indices.push(...[...face].map((vertex) => vertex - first + start));
-    }
+    for (const vertex of keptFaces(hair, span, brim)) indices.push(vertex - first + start);
     start += count;
   }
   return { vertices, indices: Uint32Array.from(indices), skinVertexData: skin.buffer };
@@ -67,7 +79,7 @@ const JAWS: Readonly<Record<string, { mouth: number; lip: number; low: number; b
 
 /** Dit au shader où assombrir la peau pour une barbe de trois jours. */
 export function markStubble(id: string, body: SkinnedGlbMesh): SkinnedGlbMesh {
-  const jaw = JAWS[id];
+  const jaw = JAWS[id.replace(/-gros-plan$/, '')];
   if (!jaw) return body;
   const vertices = body.vertices.slice();
   for (let at = 0; at < vertices.length; at += VERTEX_FLOATS) {

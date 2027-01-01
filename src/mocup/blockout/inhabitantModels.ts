@@ -9,8 +9,9 @@ import { groundSleepClip, kneelClip, sitClip } from './sleepClip';
 import { retargetClip, retargetIdleClip } from './retargetIdleClip';
 import { parseAnimBanque, parseSkinnedGlb, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
 import { AvatarComponent, statureOf } from './avatarBody';
+import { AvatarFaceComponent } from './avatarFace';
 import { BodyShapeComponent } from './bodyShape';
-import { checkSharedSkeleton, detailedBodyUrl } from './detailedBodies';
+import { checkSharedSkeleton, closeUrl, detailedBodyUrl } from './detailedBodies';
 import { InhabitantLookComponent } from './inhabitantLook';
 import { InhabitantIkComponent } from './inhabitantIk';
 import { LegBonesComponent, type LegBones } from './legBones';
@@ -200,8 +201,8 @@ export async function loadCharacterSpawner(
   { detailed = false, reshape, forms, tailored = false }: CharacterOptions = {}
 ): Promise<(body: InhabitantBody, place: { x: number; z: number; yaw: number }) => number> {
   const files = new Map<string, Promise<SkinnedModel>>();
-  const load = (id: string): Promise<SkinnedModel> => {
-    const file = files.get(id) ?? loadSkinnedModel(resourceManager, device, { id, url: `/models/${id}.glb` }, reshape);
+  const load = (id: string, url = `/models/${id}.glb`): Promise<SkinnedModel> => {
+    const file = files.get(id) ?? loadSkinnedModel(resourceManager, device, { id, url }, reshape);
     files.set(id, file);
     return file;
   };
@@ -210,10 +211,8 @@ export async function loadCharacterSpawner(
     const game = await load(file);
     const url = detailed ? detailedBodyUrl(file) : null;
     if (!url) return game;
-    const id = `${file}-gros-plan`;
-    const shown = files.get(id) ?? loadSkinnedModel(resourceManager, device, { id, url }, reshape);
-    files.set(id, shown);
-    checkSharedSkeleton(file, game.parsed, (await shown).parsed);
+    const shown = await load(`${file}-gros-plan`, url);
+    checkSharedSkeleton(file, game.parsed, shown.parsed);
     return shown;
   };
   const idleSource = parseSkinnedGlb(await fetchModelBuffer(`/models/${IDLE_SOURCE}.glb`));
@@ -255,14 +254,14 @@ export async function loadCharacterSpawner(
 
   /** Une coiffure se coud la première fois qu’on la porte. Elle suit alors la morphologie du corps, s’il en a une à régler. */
   const loadHair = async (file: string, shape: BodyShapeComponent | null): Promise<NonNullable<CharacterModel['hair']>> => {
-    const model = await load(file);
+    const model = await (detailed ? load(`${file}-gros-plan`, closeUrl(file)) : load(file));
     const join: Hair['join'] = (joined) => skinnedMesh(resourceManager, file, joined);
     const sew: Hair['join'] = (pieces) => {
       const mesh = join(pieces);
       shape?.follow(mesh);
       return mesh;
     };
-    return { model, join, dress: createHairdresser(model.parsed, pieceSpans(file)!, sew) };
+    return { model, join, dress: createHairdresser(model.parsed, pieceSpans(file, detailed)!, sew) };
   };
 
   for (const body of bodies) {
@@ -357,6 +356,7 @@ function spawnSkinnedAdult(
     summer: summer ? dressed(summer, 'ete') : winter,
   };
   const hair: Hair | null = hairModel && { ...hairModel, entity: spawnWornModel(target, `${name}-cheveux`, hairModel.model, spawned, true).entityId };
+  if (hair) world.getComponent(root.entityId, AvatarFaceComponent)?.followers.push(hair.entity);
   world.addComponent(root.entityId, new InhabitantOutfitComponent(spawned.meshNode.entityId, looks, tailor, hair));
   wearOutfit(world, root.entityId, 'everyday');
   const { material } = world.getComponent(spawned.meshNode.entityId, RenderableComponent)!;

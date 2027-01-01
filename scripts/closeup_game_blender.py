@@ -67,8 +67,11 @@ def lightened(name, high):
         tree.insert(spot, index)
     tree.balance()
     group = shape.vertex_groups.new(name="free")
-    for index, spot in enumerate(spots.reshape(-1, 3)):
-        group.add([index], float(HIGH[f"{name}_free"][tree.find(spot)[1]]), "REPLACE")
+    near = [tree.find(spot)[1] for spot in spots.reshape(-1, 3)]
+    for index, source in enumerate(near):
+        group.add([index], float(HIGH[f"{name}_free"][source]), "REPLACE")
+    if f"{name}_ears" in HIGH:
+        calmed(shape, HIGH[f"{name}_ears"][near])
     # The weights shift the count: a few tries land on it.
     wanted, now = SET["triangles"][name], len(shape.data.polygons)
     ratio, best = wanted / now, None
@@ -92,6 +95,21 @@ def lightened(name, high):
     return shape
 
 
+def calmed(shape, share):
+    """The small folds go and the size stays: lightened, a fold would turn over. `share`: where, from 0 to 1, for each point."""
+    edges, spots = np.empty(len(shape.data.edges) * 2, int), np.empty(len(shape.data.vertices) * 3)
+    shape.data.edges.foreach_get("vertices", edges)
+    shape.data.vertices.foreach_get("co", spots)
+    spots, (a, b) = spots.reshape(-1, 3), edges.reshape(-1, 2).T
+    count = np.maximum(np.bincount(np.r_[a, b], minlength=len(spots)), 1)[:, None]
+    for push in (0.5, -0.52) * 12:
+        beside = np.zeros_like(spots)
+        np.add.at(beside, a, spots[b])
+        np.add.at(beside, b, spots[a])
+        spots = spots + push * share[:, None] * (beside / count - spots)
+    shape.data.vertices.foreach_set("co", spots.ravel())
+
+
 def unfolded(shapes):
     """One new unfolding for all. The face gets more pixels than the rest."""
     for name, shape in shapes.items():
@@ -101,7 +119,7 @@ def unfolded(shapes):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.context.scene.tool_settings.use_uv_select_sync = True
-    bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0, scale_to_bounds=False)
+    bpy.ops.uv.smart_project(angle_limit=SET.get("fold", 1.15), island_margin=0, scale_to_bounds=False)
     bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.average_islands_scale()
     bpy.ops.object.mode_set(mode="OBJECT")
@@ -154,7 +172,7 @@ def baked(highs, lows):
     scene = bpy.context.scene
     scene.render.engine, scene.cycles.samples = "CYCLES", 4
     bake = scene.render.bake
-    bake.margin, bake.use_clear, bake.use_selected_to_active, bake.cage_extrusion, bake.max_ray_distance = 3, False, True, 0.015, 0.06
+    bake.margin, bake.use_clear, bake.use_selected_to_active, bake.cage_extrusion, bake.max_ray_distance = 3, False, True, SET.get("near", 0.015), 4 * SET.get("near", 0.015)
     # The margin stays under the gap between two pieces of the unfolding. closeup_game.py fills what stays clear.
     scene.view_settings.view_transform = "Standard"
     for name, low in lows.items():

@@ -2,7 +2,7 @@ import { MorphWeightsComponent, TransformComponent, World } from '@naanouff/w3dt
 import { quat, vec3 } from 'gl-matrix';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { FACE_CONTROLS, FACE_SHAPES, GAZE_AHEAD } from '../../src/avatar/face';
-import { attachFace, packFaceShapes, showFace, showFaceShapes } from '../../src/mocup/blockout/avatarFace';
+import { AvatarFaceComponent, attachFace, packFaceShapes, showFace, showFaceShapes } from '../../src/mocup/blockout/avatarFace';
 import { parseSkinnedGlb } from '../../src/mocup/blockout/skinnedGlb';
 import { readBody, withFaceShapes } from '../bodyFixtures';
 
@@ -45,9 +45,13 @@ describe('a face that acts', () => {
     for (const eye of [left, right]) world.addComponent(eye, new TransformComponent());
     const parsed = { morphs: new Map([['smile', new Float32Array(3)]]), nodes: [node('LeftEye'), node('RightEye')] };
     attachFace(world, root, mesh, parsed, [{ entityId: left }, { entityId: right }]);
+    const beard = world.createEntity();
+    world.addComponent(beard, new MorphWeightsComponent(device, 8, 8));
+    world.getComponent(root, AvatarFaceComponent)!.followers.push(beard);
 
     showFace(world, root, { mood: { happy: 1 }, gaze: { yaw: 0.3, pitch: 0.2 }, blink: 0 });
     expect(world.getComponent(mesh, MorphWeightsComponent)!.weights[FACE_SHAPES.indexOf('smile')]).toBeCloseTo(0.9);
+    expect(world.getComponent(beard, MorphWeightsComponent)!.weights[FACE_SHAPES.indexOf('smile')]).toBeCloseTo(0.9);
     const look = vec3.transformQuat(vec3.create(), [0, 0, 1], world.getComponent(right, TransformComponent)!.rotation);
     expect(look[0]).toBeGreaterThan(0.2);
     expect(look[1]).toBeGreaterThan(0.1);

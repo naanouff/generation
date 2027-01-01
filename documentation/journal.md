@@ -3548,6 +3548,16 @@ L’auteur demande si les temps de chargement peuvent baisser. Mesures sur sa ma
 - **Résultat.** Le studio s’ouvre en 11 à 13 s. Le jeu publié s’ouvre en 4 à 6 s, et en 11,6 s à 40 Mbit/s.
 - **Contrôle.** L’empreinte de chaque sol et de l’herbe est la même avant et après, au bit près.
 
+## 2027-01-01 — Des adultes plus propres, de près comme de loin
+
+L’auteur a montré des taches sur les oreilles des crânes rasés, et demandé des personnages de qualité production.
+
+- **Oreilles et crâne.** Les cheveux ras étaient peints avant la réduction du modèle : le crâne déteignait sur l’oreille. Ils se peignent maintenant en dernier, et font le tour de l’oreille. Le crâne est rond, la ligne des cheveux est douce.
+- **Gros plan pour tous les adultes.** Seuls Awa et Tor en avaient un. Les deux crânes nus ont maintenant le leur, avec un visage qui joue, des dents et une langue. Les coiffures et la barbe aussi. La barbe suit la mâchoire et le sourire.
+- **En jeu.** La coupe en bataille et la barbe ont plus de triangles. Leurs trous noirs et leurs points blancs sont partis.
+- **Vêtements.** Par l’emmanchure de la tunique d’été, on voyait au travers. L’intérieur se voit maintenant.
+- **Reste à faire.** Les enfants, les adolescents et les anciens gardent leur tête d’un seul bloc. Les anciens sont plus réalistes que les autres, et l’adolescent a un œil laiteux. Il faut de nouveaux modèles de l’auteur.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

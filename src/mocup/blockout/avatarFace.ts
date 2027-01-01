@@ -16,6 +16,9 @@ export class AvatarFaceComponent {
     /** Vide sur un visage d’essai, dont la bouche est peinte. */
     public readonly mouth: readonly MouthBone[] = []
   ) {}
+
+  /** Ce qui bouge avec la peau du visage : la barbe. */
+  public readonly followers: number[] = [];
 }
 
 /** Range les formes du modèle dans l’ordre du contrat. Une forme absente ne bouge rien. */
@@ -63,7 +66,9 @@ export function showFace(world: World, root: number, pose: FacePose): void {
 export function showFaceShapes(world: World, root: number, weights: readonly number[], gaze: Gaze): void {
   const face = world.getComponent(root, AvatarFaceComponent);
   if (!face) return;
-  world.getComponent(face.mesh, MorphWeightsComponent)?.weights.set(weights.slice(0, FACE_SHAPES.length));
+  for (const mesh of [face.mesh, ...face.followers]) {
+    world.getComponent(mesh, MorphWeightsComponent)?.weights.set(weights.slice(0, FACE_SHAPES.length));
+  }
   for (const { entity, rest, control, turn } of face.mouth) {
     turnBone(world, entity, rest, quat.setAxisAngle(quat.create(), [1, 0, 0], turn * weights[control]!));
   }

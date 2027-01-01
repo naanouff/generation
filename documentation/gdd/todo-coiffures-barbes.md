@@ -39,11 +39,11 @@ L’ordre met d’abord ce qui change le plus une silhouette vue de loin. On peu
 
 | Pièce | Livrés par l’auteur | Gros plan, après réduction | Jeu, après réduction |
 | ----- | ------------------- | -------------------------- | -------------------- |
-| Coupe de femme | 20 000 | 5 000 | 900 |
-| Coupe d’homme | 20 000 | 3 500 | 1 100 |
-| Barbe | 20 000 | 1 500 à 2 000 | 400 |
+| Coupe de femme | 20 000 | 6 000 | 900 |
+| Coupe d’homme | 20 000 | 6 000 | 1 700 |
+| Barbe | 20 000 | 2 000 | 800 |
 
-Ce sont les nombres tenus par Awa et Tor. Ils laissent le corps du jeu à 4 000 triangles, cheveux compris.
+Ce sont les nombres des trois pièces reçues. Le corps nu du jeu compte 3 100 à 3 200 triangles, et la coiffure s’y ajoute.
 
 ## Étape 1 — Essai sans rien payer
 
@@ -56,6 +56,7 @@ Ce sont les nombres tenus par Awa et Tor. Ils laissent le corps du jeu à 4 000 
 - [x] Mesurer à 100 habitants. Cheveux et barbe tiennent en un seul dessin par personne : 65 images par seconde au lieu de 68, et 18 Mo de plus
 - [x] Peindre le crâne rasé et la barbe de trois jours
 - [x] Faire suivre la pièce quand la carrure change les joues ou la mâchoire
+- [x] Sortir les deux crânes nus et les coiffures en gros plan, avec un visage qui joue
 - [x] Vérifier le bonnet : en hiver, le haut des cheveux est retiré sous le bord
 
 **Appris :** une coupe s’ajuste au crâne de l’autre sexe. Chaque pièce sert donc aux hommes et aux femmes. La queue d’Awa va déjà aux hommes : `cheveux-h-queue` n’est plus utile, sauf pour une queue plus courte.

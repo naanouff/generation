@@ -37,7 +37,7 @@ Un avatar tient en cinq réglages : peau, cheveux, roux, yeux, taille. Il se cal
 - **Tenue :** elle suit la carrure. Huit teintes de peau de bête, plus ou moins claires. La fourrure blanche ne bleuit jamais.
 - **Awa et Tor** portent la morphologie de leur fiche, et leurs tenues comme l’auteur les a peintes.
 - **Coût, mesuré à 100 habitants le 31 déc. 2026 :** pas d’écart visible, environ 70 images par seconde avec et 67 sans. La mémoire de la carte passe de 988 à 1 032 Mo.
-- **Coiffure et barbe des adultes** (`hairdo.ts`, tirage dans `build.ts`), retenues par l’auteur le 1er janv. 2027. La graine tire une coupe, queue ou bataille. Un homme peut aussi être rasé, et porter une barbe ou une barbe de trois jours. Ces adultes ont le corps d’Awa ou de Tor au crâne nu (`corps-f-nu`, `corps-h-nu`), en jeu et au studio. Cheveux et barbe forment un seul maillage par-dessus (`hairdresser.ts`), partagé entre ceux qui ont la même coiffure. Sous un bonnet, ce qui dépasse le bord est retiré.
+- **Coiffure et barbe des adultes** (`hairdo.ts`, tirage dans `build.ts`), retenues par l’auteur le 1er janv. 2027. La graine tire une coupe, queue ou bataille. Un homme peut aussi être rasé, et porter une barbe ou une barbe de trois jours. Ces adultes ont le corps d’Awa ou de Tor au crâne nu (`corps-f-nu`, `corps-h-nu`), en jeu et au studio. Cheveux et barbe forment un seul maillage par-dessus (`hairdresser.ts`), partagé entre ceux qui ont la même coiffure. Sous un bonnet, ce qui dépasse le bord est retiré. En gros plan, la barbe suit aussi la mâchoire et les lèvres, et la queue de cheval se balance.
 - **Au studio**, la coupe et la barbe se [choisissent](#morphologie-et-tenue).
 - **Anciens corps adultes :** plus personne ne les montre. `corps-h-adulte` reste chargé pour son attente qui respire. `corps-f-adulte` ne sert plus qu’aux scripts et aux tests.
 - **Limite :** deux coupes et une barbe seulement. Les enfants, les adolescents et les anciens gardent leur tête d’un seul bloc. La suite est dans [coiffures et barbes](gdd/todo-coiffures-barbes.md).
@@ -61,6 +61,7 @@ Repris de l’éditeur d’avatar w3dts de l’auteur : des formes nommées qui 
 - Le gros plan se range dans `public/models/gros-plan/`, sous le nom du corps du jeu. Il s’inscrit dans `DETAILED_BODIES`, dans `src/mocup/blockout/detailedBodies.ts`.
 - Seuls les deux studios le chargent. Le jeu ne le télécharge jamais.
 - Il garde les os du jeu, dans le même ordre, avec les yeux à la fin. Les gestes et les tenues marchent donc sans changement. Un squelette différent est refusé, et l’os fautif est nommé.
+- Tous les adultes ont leur gros plan : Awa, Tor et les deux crânes nus. Les enfants, les adolescents et les anciens n’en ont pas.
 - Tant qu’un gros plan manque, le corps du jeu le remplace, avec le visage d’essai.
 
 Commande, prompts et budgets : [bases détaillées d’Awa et de Tor](gdd/bases-gros-plan.md).
@@ -78,6 +79,8 @@ python scripts/build-closeup.py awa <dossier des modèles> --heads <dossier de t
 python scripts/build-closeup.py tor <dossier des modèles> --heads <dossier de travail>
 python scripts/closeup_heads.py <dossier de travail>
 ```
+
+**Les crânes nus.** Les cheveux ras se peignent en dernier, sur chaque version (`Barber`, dans `closeup_heads.py`). L’oreille se reconnaît à ce qui dépasse du côté du crâne : la peinture en fait le tour. Dans la version du jeu, les plis de l’oreille sont adoucis avant de retirer des triangles, sinon ils se retournent. Awa passe avant Tor : le crâne nu de l’homme lui prend les os de sa queue de cheval.
 
 Chaque commande sort les deux versions, le gros plan et celle du jeu. Elles ne peuvent donc plus s’éloigner l’une de l’autre.
 
