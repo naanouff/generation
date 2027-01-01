@@ -289,7 +289,7 @@ const FORD: readonly Placed[] = [...STONES, LANDING].map(({ x, z }, index) => {
 const AROUND = { x: 1, z: 7.5 };
 const DROPS: readonly Vec3[] = (() => {
   const random = seeded(33);
-  return Array.from({ length: 3600 }, (): Vec3 => {
+  return Array.from({ length: 1400 }, (): Vec3 => {
     const [away, turn] = [17 * random() ** 0.8, random() * 2 * Math.PI];
     const [x, z] = [AROUND.x + away * Math.cos(turn), AROUND.z + away * Math.sin(turn)];
     const { away: aside, y, half } = atBrook(x, z);
