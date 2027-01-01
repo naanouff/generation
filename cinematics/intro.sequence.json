@@ -19,7 +19,7 @@
         "contrast": 0.95,
         "saturation": -1,
         "vignette": 0.3,
-        "ember": 1.2
+        "ember": 2.6
       },
       "camera": [
         {
@@ -41,17 +41,17 @@
         {
           "t": 6,
           "eye": [
-            -4,
-            17,
+            -2.5,
+            17.5,
             42
           ],
           "target": [
-            -3.8,
-            6.4,
-            -7
+            1,
+            4.6,
+            3
           ],
-          "fov": 43,
-          "focus": 42,
+          "fov": 36,
+          "focus": 38,
           "ease": "linear"
         }
       ],
@@ -200,7 +200,7 @@
             14.6
           ],
           "target": [
-            -2.4,
+            -4.6,
             1.5,
             2
           ],
@@ -228,7 +228,16 @@
       "actors": {
         "awa": [
           {
-            "t": 1.5,
+            "t": 0.9,
+            "x": 5.0,
+            "z": 5.8,
+            "yaw": -0.45,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 2.6,
             "x": 3.6,
             "z": 7.3,
             "yaw": -0.45,
@@ -237,7 +246,7 @@
             "ease": "linear"
           },
           {
-            "t": 5,
+            "t": 5.6,
             "x": 2.1,
             "z": 10.4,
             "yaw": -0.67,
@@ -1126,33 +1135,33 @@
         {
           "t": 0,
           "eye": [
-            0.5,
-            19.9,
-            5.6
+            0.4,
+            18.62,
+            6.6
           ],
           "target": [
-            -0.4,
-            19.5,
+            -0.1,
+            21.2,
             -10
           ],
           "fov": 45,
-          "focus": 5,
+          "focus": 4,
           "ease": "smooth"
         },
         {
-          "t": 2.4,
+          "t": 2.2,
           "eye": [
-            0.5,
-            19.9,
-            5.6
+            0.4,
+            18.66,
+            6.6
           ],
           "target": [
-            -0.4,
-            19.2,
+            -0.15,
+            20.9,
             -10
           ],
           "fov": 45,
-          "focus": 7,
+          "focus": 6.5,
           "ease": "smooth"
         },
         {
@@ -1695,9 +1704,9 @@
         "awa": [
           {
             "t": 0,
-            "x": 3.9,
-            "z": 4.6,
-            "yaw": -2.4,
+            "x": 1.35,
+            "z": 4.3,
+            "yaw": 0.4,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "none",
             "ease": "linear"
@@ -1706,9 +1715,9 @@
         "tor": [
           {
             "t": 0,
-            "x": 4.9,
-            "z": 5,
-            "yaw": -1.9,
+            "x": 2.8,
+            "z": 4.2,
+            "yaw": -0.35,
             "clip": "Short_Breathe_and_Look_Around",
             "carry": "none",
             "ease": "linear"

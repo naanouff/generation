@@ -107,6 +107,7 @@ Tor, jeune homme adulte, cheveux bruns en bataille, courte barbe, tunique et bot
 - **Jeu :** —
 - **Son et parole :** vent fort, corne lointaine. La musique de chaque plan est dans [son.md](../son.md#lintro-plan-par-plan).
 - **Transition :** coupe franche vers l’intérieur sombre.
+- **Lumière :** la lueur orange du dernier feu sort par la porte de cette hutte. C’est la seule couleur du plan.
 - **Intention :** le spectateur compte les fumées. Il n’y en a qu’une.
 
 Socle seul.
@@ -239,7 +240,7 @@ Herbes sèches au bord du chemin, poussière soulevée par les pas. Une flèche 
 ![intro-07](storyboard/intro-07.jpg)
 
 - **Cadrage :** plan d’ensemble très large, depuis une crête. Awa et Tor sont de dos au premier plan, au bord du vide. En contrebas, une grande plaine habitable remplit le cadre : la rivière, le gué, la source, la forêt.
-- **Caméra :** grue montante. Elle part derrière eux, à hauteur de tête, puis s’élève au-dessus d’eux et révèle toute la vallée. C’est le plan le plus ample de l’intro.
+- **Caméra :** grue montante. Elle part derrière eux, au ras de l’herbe : la crête cache la plaine, on ne voit qu’eux et le ciel. Quand ils s’arrêtent, elle s’élève au-dessus d’eux et révèle toute la vallée. C’est le plan le plus ample de l’intro.
 - **Déplacements :** ils sortent de la forêt et s’arrêtent net au bord de la crête.
 - **Jeu :** Tor s’arrête le premier. Ils regardent longtemps. Awa fait un pas de plus que lui, puis Tor lui montre la plaine du bras.
 - **Son et parole :** la forêt se tait, vent doux. Une note seule, puis le thème s’ouvre.

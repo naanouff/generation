@@ -87,7 +87,7 @@ export class CinematicProject extends ValleyProject {
   private readonly baseColony = openColony(1);
   private ambianceKey = '';
   private picture: Picture = { look: NEUTRAL_LOOK, mode: 'free', focus: 1, time: 0, front: 0, fire: 1, sun: [0, 1, 0] };
-  /** Les braises des modèles posés dans le décor du plan. */
+  /** Les braises des modèles posés dans le décor du plan, et les feux derrière les portes. */
   private hotSpots: readonly EmberSpot[] = [];
   private air: AirPlaces = { floor: 0 };
   private shownSet = '';
@@ -209,7 +209,10 @@ export class CinematicProject extends ValleyProject {
     this.scenery?.watch(frame.shot.set, options.mode === 'shot' ? frame.camera : null, options.aspect);
     if (frame.camera) this.scenery?.thin(frame.shot.set, frame.camera.eye);
     const placed = setProps(options.sets, frame.shot.set);
-    this.hotSpots = this.scenery?.hotSpots(frame.shot.set, this.props?.boxes(frame.shot.set) ?? [], (id) => placed.find((prop) => prop.id === id)?.model) ?? [];
+    this.hotSpots = [
+      ...(this.scenery?.hotSpots(frame.shot.set, this.props?.boxes(frame.shot.set) ?? [], (id) => placed.find((prop) => prop.id === id)?.model) ?? []),
+      ...(this.scenery?.doorways(frame.shot.set, frame.shot.id) ?? []),
+    ];
     this.air = this.scenery?.air(frame.shot.set, frame.camera?.eye ?? [0, 0, 0]) ?? { floor: 0 };
     if (options.outlined) this.outline(frame.shot.set, options.outlined, OUTLINE_COLOR);
     if (options.hovered && options.hovered !== options.outlined) this.outline(frame.shot.set, options.hovered, HOVER_COLOR);

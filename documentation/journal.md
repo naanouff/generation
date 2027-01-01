@@ -3601,6 +3601,16 @@ L’auteur a écouté l’esquisse : la mélodie va bien avec le vent, le feu et
 - **Fait.** 838 enregistrements libres (CC0) téléchargés avec l’accord de l’auteur. L’écran titre est rejoué avec eux : même air, même ordre, même durée. Seul l’espace garde des synthétiseurs. L’ancienne version reste à côté, pour comparer : [son.md](son.md#les-fichiers).
 - **Validé par l’auteur.** Ce son d’instruments est le bon pour l’écran titre.
 
+## 2027-01-01 — Le cadrage de l’intro
+
+Deuxième étape de la passe de qualité : les cadres des plans 1, 3, 7 et 10. L’auteur demande que la lumière du feu sorte par la porte de la hutte au plan 1.
+
+- **Plan 1.** La porte de la hutte d’Awa luit, et c’est la seule couleur du plan. Le décor le dit avec `doorways` : un feu caché, pour un seul plan. Au plan 3, Awa a pris la braise, la porte est noire. La caméra finit plus serrée, entre le rocher et les sapins. Trois sapins cachaient la hutte, ils sont écartés. La fumée est plus épaisse et plus sombre que la neige.
+- **Plan 3.** La caméra part sur les huttes éteintes. Awa part du fond de sa hutte et passe la porte au moment où la caméra arrive. La hutte est un peu plus haute, car le linteau coupait sa tête.
+- **Plan 7.** La caméra part à 40 cm du sol : la crête cache la plaine. On suit Awa et Tor contre le ciel, puis la caméra monte et la plaine se dévoile.
+- **Plan 10.** Awa et Tor sont derrière le panier, au centre. Ils entrent par le haut du cadre, et ne sont plus coupés par son bord droit.
+- **Reste à faire.** Le jeu (plans 2, 3 et 8), puis les finitions (plans 6 et 9).
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`.

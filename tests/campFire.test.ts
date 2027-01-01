@@ -97,7 +97,7 @@ describe('campfire particles', () => {
   });
 
   it('shades flame, sparks and smoke with their own look, wired to age and time', () => {
-    for (const look of ['camp_flame_look', 'camp_spark_look', 'camp_smoke_look'] as const) {
+    for (const look of ['camp_flame_look', 'camp_spark_look', 'camp_smoke_look', 'storm_smoke_look'] as const) {
       const graph = particleLookGraph(look);
       const node = graph.nodes.find((entry) => entry.type === 'CustomFunction');
 

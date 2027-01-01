@@ -21,7 +21,7 @@ export const VALLEY_SHADER_FUNCTIONS: Readonly<Record<string, readonly string[]>
     'valley_puddle_normal',
     'valley_puddle_roughness',
   ],
-  camp_fire_functions: ['camp_flame_look', 'camp_spark_look', 'camp_smoke_look'],
+  camp_fire_functions: ['camp_flame_look', 'camp_spark_look', 'camp_smoke_look', 'storm_smoke_look'],
   weather_fall_functions: ['weather_fall_look', 'weather_splash_look'],
   valley_heat_functions: ['valley_heat_albedo', 'valley_heat_glow'],
   avatar_functions: ['avatar_look', 'avatar_roughness', 'avatar_glint'],

@@ -75,6 +75,21 @@ describe('intro sequence', () => {
     expect(awa.every(({ carry }) => carry === 'basket')).toBe(true);
   });
 
+  it('lights the last hut of the camp until Awa takes its fire away', () => {
+    const lit = intro().shots.filter(({ id, set }) => cinematicSet(set)!.scenery?.doorways?.some(({ shot }) => shot === id));
+    expect(lit.map(({ id }) => id)).toEqual(['intro-01']);
+  });
+
+  it('hides the plain behind the crest, then reveals it as the camera rises', () => {
+    const { camera, set } = intro().shots[6]!;
+    const ground = (x: number, z: number): number => setGroundAt(cinematicSet(set)!, x, z)!;
+    const ford = [-22, ground(-22, -58.5), -58.5] as const;
+    const clear = ([x, y, z]: readonly [number, number, number]): boolean =>
+      Array.from({ length: 200 }, (_, step) => step / 200).every((share) => y + (ford[1] + 0.5 - y) * share > ground(x + (ford[0] - x) * share, z + (ford[2] - z) * share));
+    expect(clear(camera[0]!.eye)).toBe(false);
+    expect(clear(camera.at(-1)!.eye)).toBe(true);
+  });
+
   it('only places models that exist', () => {
     const { shots, sets } = intro();
     for (const { set } of shots) {

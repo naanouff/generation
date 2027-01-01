@@ -26,8 +26,8 @@ function mound(x: number, z: number, [atX, atZ, top, spread]: readonly [number, 
   return top * Math.exp(-((x - atX) ** 2 + (z - atZ) ** 2) / spread);
 }
 
-/** La seule piste du camp : celle d’Awa, de sa porte à Tor. La tempête a recouvert les autres. */
-const TRACK: readonly (readonly [number, number])[] = [[3.6, 7.3], [2.1, 10.4]];
+/** La seule piste du camp : celle d’Awa, du fond de sa hutte à Tor. La tempête a recouvert les autres. */
+const TRACK: readonly (readonly [number, number])[] = [[5, 5.8], [3.6, 7.3], [2.1, 10.4]];
 
 /** Le point le plus proche sur une piste : sa distance, et les mètres parcourus jusqu’à lui. */
 function onTrack(x: number, z: number, track: readonly (readonly [number, number])[]): { aside: number; along: number } {
@@ -85,7 +85,7 @@ function paint(x: number, z: number): Rgb {
 /** Trois huttes ont cédé sous l’hiver. Celle d’Awa, la plus grande, tient encore et fume. */
 const AWA_HUT = { x: 5.2, z: 5.6 };
 const HUTS: readonly Placed[] = [
-  { model: 'hut2', ...AWA_HUT, yaw: -0.75, height: 3.4 },
+  { model: 'hut2', ...AWA_HUT, yaw: -0.75, height: 4 },
   { model: 'hut1', x: -9.5, z: -2.5, yaw: 1.1, height: 2.6 },
   { model: 'hut3', x: 1.2, z: -8.5, yaw: 0.1, height: 2.6 },
   { model: 'fallenHut', x: -4.2, z: -8.2, yaw: 0.6, height: 2.1 },
@@ -125,10 +125,10 @@ const FOREGROUND: readonly Placed[] = [
   { model: 'fir', x: -12.8, z: 22, yaw: 2.1, height: 8.5 },
   { model: 'fir', x: -11.8, z: 19, yaw: 4, height: 6.9 },
   { model: 'fir', x: -11, z: 16, yaw: 5.2, height: 6 },
-  { model: 'fir', x: 7.1, z: 22, yaw: 0.2, height: 10 },
+  { model: 'fir', x: 9.2, z: 22, yaw: 0.2, height: 10 },
   { model: 'fir', x: 7.8, z: 16, yaw: 3.2, height: 6.9 },
-  { model: 'fir', x: 4, z: 21, yaw: 1.3, height: 8 },
-  { model: 'fir', x: 1.9, z: 20, yaw: 5, height: 5.2 },
+  { model: 'fir', x: 6, z: 20.5, yaw: 1.3, height: 8 },
+  { model: 'fir', x: 3.6, z: 21.5, yaw: 5, height: 5.2 },
   { model: 'fir', x: 0.7, z: 21.4, yaw: 2.6, height: 4.8 },
   { model: 'fir', x: -1.1, z: 23, yaw: 0.9, height: 5 },
   { model: 'fir', x: 13, z: 17, yaw: 4.4, height: 8 },
@@ -171,7 +171,9 @@ export const MOUNTAIN_CAMP: CinematicSet = {
       if (trodden < 0.8 || Math.hypot(x - 0.35, z - 11) < 0.9 || HUTS.some((hut) => Math.hypot(x - hut.x, z - hut.z) < hut.height * 0.8)) return 0;
       return smoothstep(0.55, 0.68, roughNoise(x * 0.7 + 5, z * 0.7));
     }),
-    smokes: [{ ...AWA_HUT, lift: 3.4, blown: true }],
+    smokes: [{ ...AWA_HUT, lift: 4, blown: true }],
+    // Le dernier feu du camp. Au plan 3, Awa l’a emporté : la porte est noire.
+    doorways: [{ x: 3.95, z: 6.95, lift: 0.9, width: 1.5, shot: 'intro-01' }],
     prints: true,
     forest: scatter(13, 150, 'fir', { x: [-85, 85], z: [-125, -20] }, [6, 11], (x, z) => flank(x, z) > (z < -55 ? 3 : 12) && roughNoise(x * 0.05, z * 0.05) > 0.45 && offRock(x, z, WALLS)),
   },

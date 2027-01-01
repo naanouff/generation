@@ -133,6 +133,8 @@ export type Scenery = {
   smokes?: readonly { x: number; z: number; lift: number; blown?: boolean }[];
   /** Les feux qui brûlent encore : flammes, étincelles et fumée. `size` : la hauteur des flammes, en mètres. */
   fires?: readonly { x: number; z: number; size: number }[];
+  /** Un feu qu’on ne voit pas : sa lueur passe par une porte, `lift` mètres au-dessus du sol, pendant un seul plan. `width` : la largeur de l’ouverture. */
+  doorways?: readonly { x: number; z: number; lift: number; width: number; shot: string }[];
   /** Le jour froid qui entre par une ouverture : de `from`, en hauteur, à `to`, au sol. `radius` : sa largeur au sol. On ne le voit que dans la brume. */
   beam?: { from: Vec3; to: Vec3; radius: number };
   /** Les modèles qui portent une braise. */

@@ -42,7 +42,7 @@ describe('ground details of the close shots', () => {
     const shot = read.sequence.shots.find(({ id }) => id === 'intro-03')!;
     const at = (id: 'awa' | 'tor', local: number) => stepsBehind(shot.actors[id], evaluateActor(shot.actors[id], local)!.distance, 0);
     expect(MOUNTAIN_CAMP.scenery!.prints).toBe(true);
-    expect([at('tor', 7).length, at('awa', 1.5).length]).toEqual([0, 0]);
+    expect([at('tor', 7).length, at('awa', 0.9).length]).toEqual([0, 0]);
     expect(at('awa', 3).length).toBeGreaterThan(0);
     const walked = at('awa', 7);
     expect(walked.length).toBeGreaterThan(at('awa', 3).length);

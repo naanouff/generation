@@ -64,13 +64,14 @@ const TUFT_SPREAD = 3;
 /** De combien l’air éclaircit l’arbre le plus lointain. */
 const PALEST = 5;
 const SPRAY_COUNT = 160;
-/** La fumée d’une hutte dans la tempête : elle file avec la neige, sans monter. */
+const BLOWN_SMOKE_COUNT = 140;
+/** La fumée d’une hutte dans la tempête : elle monte un peu, puis le vent la couche. Épaisse, pour se voir de loin sur la neige. */
 const BLOWN_SMOKE = particleFlowGraph('blown-smoke', 'smoke', [
-  particleNode('emit', 'EmitPoint', { rate: 14, speed: 0.7, life: 2.4, spread: 0.12, lateral: 0.3 }),
+  particleNode('emit', 'EmitPoint', { rate: 44, speed: 2.2, life: 3, spread: 0.12, lateral: 0.2 }),
   particleNode('integrate', 'IntegrateEuler'),
-  particleNode('wind', 'ForceConstant', { ax: 4.2, ay: -0.25, az: 0.5 }),
-  particleNode('kill', 'KillByAge', { maxAge: 2.4 }),
-  particleNode('life', FIRE_LIFE_NODE, { startSize: 0.35, endSize: 2 }),
+  particleNode('wind', 'ForceConstant', { ax: 2.2, ay: -0.3, az: 0.3 }),
+  particleNode('kill', 'KillByAge', { maxAge: 3 }),
+  particleNode('life', FIRE_LIFE_NODE, { startSize: 0.9, endSize: 3.4 }),
   particleNode('billboard', 'BillboardOutput'),
   particleNode('out', 'ParticleOutput'),
 ]);
@@ -200,6 +201,14 @@ export class SceneryStage {
       .map(([, { position: [x, y, z], min, max, scale }]) => ({ at: [x, y + max[1] * scale, z], width: (max[0] - min[0]) * scale }));
   }
 
+  /** Les feux cachés derrière une porte, pendant ce plan. */
+  public doorways(setName: string, shot: string): EmberSpot[] {
+    const set = CINEMATIC_SETS[setName];
+    return (set?.scenery?.doorways ?? [])
+      .filter((door) => door.shot === shot)
+      .map(({ x, z, lift, width }) => ({ at: [x, this.heightAt(set!, x, z) + lift, z], width }));
+  }
+
   /** Ce qui change l’air du décor. Le sol se prend sous l’œil : la brume suit une pente. */
   public air(setName: string, [eyeX, , eyeZ]: Vec3): AirPlaces {
     const set = CINEMATIC_SETS[setName];
@@ -274,7 +283,8 @@ export class SceneryStage {
       await this.forest(set, model, scenery!.forest!.filter((tree) => tree.model === model));
     }
     for (const { x, z, lift, blown } of scenery?.smokes ?? []) {
-      this.puffs(set, 'camp_smoke_look', blown ? BLOWN_SMOKE : campFireGraphs().smoke, CAMP_FIRE_SMOKE_COUNT, { x, y: this.heightAt(set, x, z) + lift, z });
+      const [look, graph, count] = blown ? (['storm_smoke_look', BLOWN_SMOKE, BLOWN_SMOKE_COUNT] as const) : (['camp_smoke_look', campFireGraphs().smoke, CAMP_FIRE_SMOKE_COUNT] as const);
+      this.puffs(set, look, graph, count, { x, y: this.heightAt(set, x, z) + lift, z });
     }
     for (const { x, z, size } of scenery?.fires ?? []) {
       const at = { x, y: this.heightAt(set, x, z), z };
@@ -341,7 +351,7 @@ export class SceneryStage {
     return crowd;
   }
 
-  private puffs(set: CinematicSet, look: 'camp_smoke_look' | 'camp_spark_look' | 'spray_look', graph: ParticleGraph, maxParticles: number, at: { x: number; y: number; z: number }): void {
+  private puffs(set: CinematicSet, look: 'camp_smoke_look' | 'storm_smoke_look' | 'camp_spark_look' | 'spray_look', graph: ParticleGraph, maxParticles: number, at: { x: number; y: number; z: number }): void {
     const { roots, world } = this.context;
     spawnParticleEmitter(roots.of(set.name), world, `set-${set.name}-${look}`, this.quad, this.lookMaterial(look), graph, { ...at, maxParticles });
   }
