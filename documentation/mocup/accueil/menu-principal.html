@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tison — maquette du menu principal</title>
+<style>
+  /* Couleurs, coins et police du HUD : src/style.css. */
+  :root { --parchment: #f4e2b8; --ink: #3b2a1a; --use: #c4501f; --u: clamp(8px, min(1vw, 1.78vh), 24px); }
+  * { box-sizing: border-box; margin: 0; }
+  body { display: flow-root; min-height: 100vh; font: calc(var(--u) * 0.95)/1.4 ui-sans-serif, system-ui, sans-serif; color: var(--ink);
+    background: #9ec9e8 url(fond-menu.jpg) center / cover fixed; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--use); outline-offset: 2px; }
+  .panel { background: color-mix(in srgb, var(--parchment) 95%, transparent); border-radius: calc(var(--u) * 1.1); box-shadow: 0 10px 24px rgb(40 25 10 / 22%); overflow: hidden; }
+  header { position: relative; display: flex; align-items: center; gap: calc(var(--u) * 2); margin: calc(var(--u) * 2.6) calc(var(--u) * 2) 0; padding: 0 calc(var(--u) * 1.5) 0 calc(var(--u) * 15); height: calc(var(--u) * 4); overflow: visible !important; }
+  header img { position: absolute; left: calc(var(--u) * 0.5); top: 50%; translate: 0 -50%; width: calc(var(--u) * 13.5); border-radius: calc(var(--u) * 1.1); box-shadow: 0 6px 16px rgb(40 25 10 / 20%); }
+  nav { display: flex; gap: calc(var(--u) * 0.6); }
+  nav button { background: none; padding: calc(var(--u) * 0.5) calc(var(--u) * 1.4); border-radius: 99px; font-weight: 600; font-size: 1.1em; }
+  nav [aria-current] { background: var(--ink); color: var(--parchment); }
+  main { display: grid; grid-template-columns: 24fr 30fr 18fr 24fr; gap: calc(var(--u) * 1.3); height: calc(var(--u) * 37); margin: calc(var(--u) * 2.6) calc(var(--u) * 2) 0; }
+  .left { display: grid; grid-template-rows: 1fr 1fr; gap: inherit; min-height: 0; }
+  .mode { position: relative; display: flex; flex-direction: column; justify-content: end; gap: calc(var(--u) * 0.6); padding: calc(var(--u) * 1.2); }
+  .mode::before { content: ''; position: absolute; inset: 0 0 auto; height: 47%; background: var(--view) center 62% / cover; }
+  .mode > * { position: relative; }
+  h2 { font-size: 1.75em; line-height: 1.1; }
+  h3 { font-size: 1.05em; }
+  .row { display: flex; gap: calc(var(--u) * 0.6); flex-wrap: wrap; }
+  .go, .other { border-radius: 99px; padding: calc(var(--u) * 0.55) calc(var(--u) * 1.3); font-weight: 600; }
+  .go { background: var(--use); color: #fff; }
+  .other { background: rgb(59 42 26 / 10%); }
+  .soon { filter: grayscale(1); color: rgb(59 42 26 / 70%); }
+  .soon::before { opacity: .45; }
+  .news, .events { display: flex; flex-direction: column; min-height: 0; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: calc(var(--u) * 1) calc(var(--u) * 1.3); border-bottom: 1px solid rgb(59 42 26 / 14%); }
+  ul { list-style: none; padding: 0; }
+  .events ul { overflow-y: auto; flex: 1; scrollbar-width: thin; scrollbar-color: rgb(59 42 26 / 45%) transparent; }
+  .events li { display: grid; grid-template-columns: auto 1fr auto; gap: calc(var(--u) * 1); align-items: center; padding: calc(var(--u) * 1.05) calc(var(--u) * 1.3); border-bottom: 1px solid rgb(59 42 26 / 10%); }
+  .round { display: grid; place-items: center; width: calc(var(--u) * 3.4); aspect-ratio: 1; border-radius: 50%; background: rgb(59 42 26 / 9%); color: var(--use); }
+  .round svg { width: 52%; height: 52%; }
+  time, .quiet { font-size: .88em; opacity: .8; }
+  .news { grid-column: 4; align-self: start; }
+  .news .body { padding: calc(var(--u) * 1.2) calc(var(--u) * 1.3); display: grid; gap: calc(var(--u) * .8); }
+  .news .body li { padding-left: 1.1em; text-indent: -1.1em; margin-top: .35em; }
+  .news .body li::before { content: '•'; color: var(--use); display: inline-block; width: 1.1em; text-indent: 0; }
+  .pages { display: flex; align-items: center; justify-content: space-between; }
+  .dots { display: flex; gap: .5em; }
+  .dots i { width: .55em; height: .55em; border-radius: 50%; background: rgb(59 42 26 / 25%); }
+  .dots i:first-child { background: var(--use); }
+  .icon { display: inline-grid; place-items: center; width: calc(var(--u) * 2.6); aspect-ratio: 1; border-radius: 50%; background: rgb(59 42 26 / 10%); }
+  .icon svg { width: 55%; height: 55%; }
+  footer { position: fixed; inset: auto calc(var(--u) * 2) calc(var(--u) * 1.4); display: flex; justify-content: space-between; align-items: end; }
+  footer > * { padding: calc(var(--u) * .5) calc(var(--u) * 1); }
+  /* Sans partie enregistrée : pas d’événements à montrer, la vallée prend leur place. */
+  .vide .events, .vide .saved, body:not(.vide) .fresh { display: none; }
+</style>
+</head>
+<body>
+<header class="panel">
+  <img src="../../../public/brand/tison-logo.svg" alt="Tison" />
+  <nav aria-label="Menu principal">
+    <button aria-current="page">Jouer</button><button>Réglages</button><button>Crédits</button>
+  </nav>
+</header>
+<main>
+  <div class="left">
+    <section class="panel mode" style="--view: url(../ingame/03-camp-jour.jpg)">
+      <h2>Solo</h2>
+      <p class="saved">Automne, an 4 · 7 habitants</p>
+      <p class="fresh">Awa, Tor, et une braise à garder.</p>
+      <div class="row saved"><button class="go">Reprendre</button><button class="other">Nouvelle partie</button></div>
+      <div class="row fresh"><button class="go">Nouvelle partie</button></div>
+    </section>
+    <section class="panel mode soon" aria-disabled="true" style="--view: url(../ingame/05-riviere.jpg)">
+      <h2>Multijoueur</h2>
+      <p>Pas encore disponible</p>
+    </section>
+  </div>
+  <section class="panel events">
+    <div class="top"><h3>Derniers événements</h3><span class="quiet">Votre camp</span></div>
+    <ul tabindex="0" aria-label="Derniers événements">
+      <li><span class="round"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4"/><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/></svg></span><div><b>Champ semé</b><p>La terre défrichée porte ses premières graines.</p></div><time>Automne, an 4</time></li>
+      <li><span class="round"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg></span><div><b>Deux personnes accueillies</b><p>Sira et Bran rejoignent le camp.</p></div><time>Fin d’été, an 4</time></li>
+      <li><span class="round"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M15 12h.01"/><path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/><path d="M9 12h.01"/></svg></span><div><b>Une naissance</b><p>Lina, fille d’Awa et de Tor.</p></div><time>Printemps, an 4</time></li>
+      <li><span class="round"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6s6.06 2.54 7 6c-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/><path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/><path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/></svg></span><div><b>Nouveau savoir : Pêche</b><p>Le camp sait pêcher dans la rivière.</p></div><time>Hiver, an 3</time></li>
+      <li><span class="round"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"/></svg></span><div><b>Première tenue de peau</b><p>Awa passera l’hiver au chaud.</p></div><time>Automne, an 3</time></li>
+      <li><span class="round"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 12-8.381 8.38a1 1 0 0 1-3.001-3L11 9"/><path d="M15 15.5a.5.5 0 0 0 .5.5A6.5 6.5 0 0 0 22 9.5a.5.5 0 0 0-.5-.5h-1.672a2 2 0 0 1-1.414-.586l-5.062-5.062a1.205 1.205 0 0 0-1.704 0L9.352 5.648a1.205 1.205 0 0 0 0 1.704l5.062 5.062A2 2 0 0 1 15 13.828z"/></svg></span><div><b>Nouveau savoir : Pierre polie</b><p>Plus de bois et de pierre par journée.</p></div><time>Fin d’été, an 2</time></li>
+    </ul>
+  </section>
+  <section class="panel news">
+    <div class="top"><h3>Nouveautés</h3><time>Version 0.4.0</time></div>
+    <div class="body">
+      <h2>Le tison s’allume</h2>
+      <ul><li>L’introduction ouvre chaque nouvelle partie.</li><li>Un menu principal, avec Awa et Tor.</li><li>La fatigue et les maladies entrent au camp.</li></ul>
+      <div><button class="other">Lire la suite</button></div>
+      <div class="pages"><button class="icon" aria-label="Version plus récente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><span class="dots"><i></i><i></i><i></i></span><button class="icon" aria-label="Version plus ancienne"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <span class="panel quiet">Version 0.4.0 · build 230</span>
+  <span class="panel row"><button class="icon" aria-label="Couper le son"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg></button><button class="icon" aria-label="Plein écran"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button></span>
+</footer>
+<script>
+  // « ?vide » montre l’accueil d’un joueur sans partie.
+  if (new URLSearchParams(location.search).has('vide')) document.body.classList.add('vide');
+</script>
+</body>
+</html>

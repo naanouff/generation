@@ -3744,6 +3744,19 @@ L’auteur demande de mettre à jour toutes les documentations. Les documents vi
 - **Nouveau au backlog.** Ajouter et déplacer des plans dans le studio : le manque relevé par l’[analyse](studio-analyse.md) est toujours là, et il bloque les scènes de découverte.
 - **Liens.** Tous les liens internes sont contrôlés.
 
+## 2027-01-01 — Le prochain chantier
+
+L’auteur demande de préparer la fin du néolithique, l’entrée de l’intro dans le jeu et la refonte de l’accueil. Le plan est écrit, rien n’est codé : [blocking/sprint-ouverture.md](blocking/sprint-ouverture.md) (`OUV`), et `NEO-5` à `NEO-8` dans le [sprint du néolithique](blocking/sprint-fin-neolithique.md).
+
+- **D’abord un essai.** Changer de projet vide le moteur, et la vallée met 5 s à revenir. L’intro doit donc se monter dans la vallée du jeu, puis s’en aller.
+- **Le raccord manque.** L’intro finit un soir, le jeu commence un matin, avec une autre caméra. Proposition : une nuit défile entre les deux.
+- **Décidé par l’auteur.** L’intro ne se joue que sur une nouvelle partie, jamais sur une reprise.
+- **Accueil proposé.** Une braise à allumer d’un clic, le titre, la chanson, puis le menu.
+- **Menu principal.** L’auteur veut la structure de celui d’Age of Empires IV, dans la DA de Tison : Multijoueur en gris, pas de défi du jour, les nouveautés deviennent les notes de version. Structure validée sur maquette : [menu-principal.html](mocup/accueil/menu-principal.html).
+- **Fond du menu.** L’auteur préfère un artwork du néolithique, qui ne dévoile rien de la suite, à la vallée en direct. Image validée : [fond-menu.jpg](mocup/accueil/fond-menu.jpg), tirée de `01-awa-et-tor`.
+- **Défaut trouvé dans le plan de la santé.** La fatigue telle qu’écrite aurait coupé de moitié le travail d’Awa et Tor dès le premier automne. Corrigé en proposition.
+- **À régler par l’auteur.** La licence de la banque de sons, avant de mettre l’intro en ligne.
+
 ## 2027-01-01 — L’intro et les captures dans le README
 
 Demande : inclure la vidéo dans le README, et refaire les captures ingame, trop anciennes.
@@ -3761,6 +3774,39 @@ L’auteur demande, à partir du thème, une petite mélodie pour un savoir déb
 
 **Validées par l’auteur** à l’écoute. Détails : [son.md](son.md#deux-signatures--savoir-et-objectif).
 
+## 2027-01-01 — L’intro se monte dans le jeu, et s’en va
+
+L’auteur lance le chantier. Premier pas, l’essai technique `OUV-0` : **réussi**, donc un seul projet, sans coupe entre l’intro et la partie.
+
+- **Mesuré en 4K.** Les dix plans dépassent 60 images par seconde en moyenne. Après l’intro, la mémoire graphique revient à 1,2 % près.
+- **Contrainte trouvée.** Le montage bloque l’image une seconde : il se fera derrière l’écran de chargement.
+- **Défaut du moteur, à corriger dans w3dts.** Il garde une trace de toute forme déjà dessinée. Contourné ici.
+
+Chiffres et détails : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-0-essai-technique).
+
+## 2027-01-01 — La fatigue, premier temps de la santé
+
+- **Livré.** À partir de l’an 2, travailler fatigue. Chaque nuit, le jeu fait tourner : ceux qui restent sans métier sont les plus fatigués.
+- **Chiffres baissés.** Simulés, ceux du plan perdaient les 24 parties d’un joueur qui ignore la fatigue. Une journée coûte + 5 au lieu de + 6, et l’épuisé rend un tiers de moins au lieu de la moitié.
+- **À surveiller.** Un joueur simulé qui envoie peu de gens à la nourriture perd quatre fois plus d’habitants qu’avant. L’auteur juge en jouant.
+
+Chiffres et détails : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-5-santé-complète).
+
+## 2027-01-01 — Les repas variés, deuxième temps de la santé
+
+- **Livré.** À partir de l’an 2, le camp qui mange trois aliments en 6 jours guérit plus vite. Avec un seul, la santé ne remonte plus.
+- **Un seul aliment ne tue pas.** Il compense juste la faim de la journée. Sans cela, un joueur simulé qui ne rapporte qu’un aliment perdait 252 habitants sur 24 parties, contre 10.
+
+Chiffres et détails : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-5-santé-complète).
+
+## 2027-01-01 — Les maladies et le soin, troisième temps de la santé
+
+- **Livré.** Fièvre, mal de ventre et langueur, à partir de l’an 2. Un malade reste couché près du feu. Le métier Soin s’ouvre au premier malade.
+- **Le poste n’est pas perdu.** Si personne ne peut le reprendre, le malade le retrouve guéri.
+- **Mesuré.** Un joueur ordinaire perd 1 partie sur 24. Un camp bien tenu n’y perd presque rien.
+
+`NEO-5` est codé en entier. L’auteur le juge en jouant. Chiffres et détails : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-5-santé-complète).
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. Suivent la santé complète et les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`. L’intro est montée en entier dans le studio, avec ses sons et son titre, et s’exporte en film 4K. Le jeu ne la joue pas encore.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. La santé complète est livrée : fatigue, repas variés, maladies et soin. Suivent les départs. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`. L’intro est montée en entier dans le studio, avec ses sons et son titre, et s’exporte en film 4K. Le jeu ne la joue pas encore.

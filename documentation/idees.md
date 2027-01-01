@@ -230,7 +230,9 @@ Les idées neuves arrivent ici, dans les mots de l’auteur, sans priorité ni �
 | P1 | Compositeur d’avatar : habitants tous différents, visages qui jouent des émotions pour les cut scenes | livré pour les adultes et les anciens, avec `pnpm avatar` ; restent les adolescents, les enfants et les pièces à combiner — [avatar.md](avatar.md) |
 | P2 | Studio : gizmos pour déplacer une clé, neige et pluie sur les îlots de montagne, image qui varie pendant un plan, eau du torrent | pluie, neige et torrent faits ; restent `STU-7` et l’image qui varie pendant un plan — [sprint studio](sprint-studio.md#bilan-du-2026-12-30) |
 | P1 | Particules aux impacts et aux contacts avec le décor : hache, pic, maillet, pas, eau, et gestes de l’intro | plus tard — recensement et piste technique consignés, [gameplay/particules-impacts.md](gameplay/particules-impacts.md) |
-| P2 | Lecteur de cut scenes dans le jeu : l’intro en plein écran au lancement, les scènes en petite fenêtre | plus tard — après le studio, [studio.md](studio.md#hors-de-ce-plan) |
+| P0 | L’intro jouée dans le jeu, en plein écran, au début d’une partie | proposé, `OUV-0` à `OUV-4` — [blocking/sprint-ouverture.md](blocking/sprint-ouverture.md) |
+| P0 | Refaire l’écran d’accueil : une braise à allumer, le titre chanté, le menu sur une image peinte | proposé, `OUV-3` — [blocking/sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-3-écran-daccueil) |
+| P2 | Les autres cut scenes en petite fenêtre sur le jeu | plus tard — après l’intro, avec le même lecteur |
 | P2 | Sous-titres des cut scenes, dans la langue inventée et en traduction | livrés dans le studio — [studio.md](studio.md#les-répliques) |
 | P2 | Export vidéo d’une séquence depuis le studio | livré : film MP4 en 4K 60 avec le son, et photo — [studio.md](studio.md#sortir-un-film-ou-une-photo---exporter-) |
 | P1 | Studio : ajouter, dupliquer ou déplacer un plan, créer une séquence, glisser les clés dans la timeline | ouvert — nécessaire pour les scènes de découverte, [studio-analyse.md](studio-analyse.md#priorités-proposées) |

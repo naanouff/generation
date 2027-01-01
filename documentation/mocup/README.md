@@ -4,6 +4,12 @@ Dossier des maquettes de l’étape 1. La maquette gameplay de l’étape 2 vit 
 
 Cadrage : [../cadrage.md](../cadrage.md). Roadmap : [../roadmap.md](../roadmap.md). Spécification d’étape 1 : [../etape-1.md](../etape-1.md). Spécification d’étape 2 : [../etape-2.md](../etape-2.md). Spécification d’étape 3 : [../etape-3.md](../etape-3.md). GDD : [../gdd/gdd.md](../gdd/gdd.md). État courant : [../README.md](../README.md).
 
+## Étape 4 — menu principal
+
+![Menu principal](accueil/menu-principal.jpg)
+
+[accueil/menu-principal.html](accueil/menu-principal.html) — structure validée le 1er janv. 2027, textes d’exemple. Plan : [../blocking/sprint-ouverture.md](../blocking/sprint-ouverture.md#ouv-3-écran-daccueil).
+
 ## Étape 1 — maquette DA
 
 La maquette s’ouvre avec `pnpm dev`. Paquets : `@naanouff/w3dts-core` `0.0.39`, terrain `0.0.29`, logger `0.0.24`, input `0.0.23`, particles `0.1.6`, navmesh `0.0.21`, ai-agents `0.0.22`, animation `0.0.16`. Pour en changer : [moteur.md](moteur.md).

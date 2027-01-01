@@ -27,8 +27,10 @@ L’objectif de 4 habitants se tient, puis le jeu n’a plus rien à demander. C
 | `NEO-2` Graines et terre défrichée | Les gens de passage laissent des graines. On ouvre une terre | `SN-13`, `SN-17` | Moyen | **Livré** |
 | `NEO-3` Champ et grenier | L’ouvrage qui ferme l’ère, sa carte et son récit | `SN-23` | Petit | **Livré** |
 | `NEO-4` Tenues qui se voient et s’usent | Le corps vêtu, l’usure, la chaleur par matière | `SN-16` | Petit | **Livré** |
-| `NEO-5` Santé complète | Fatigue, repas variés, trois maladies, soin | `SN-15` | Gros | À faire |
+| `NEO-5` Santé complète | Fatigue, repas variés, trois maladies, soin | `SN-15` | Gros | Livré en trois temps, à juger en jouant |
 | `NEO-6` Départs | On quitte une vie trop dure, après un avertissement | `SN-14` | Petit | À faire |
+| `NEO-7` Le feu qui baisse | La crise de l’ère, ses deux options et leur trace | `SO-17`, `SO-18`, `SN-24` | Moyen | Proposé, avancé du lot 4 |
+| `NEO-8` Finitions | Ce qui manque encore à l’écran, et les lignes de récit | `SN-13`, `SN-17`, `SN-23` | Moyen | Proposé |
 
 ```mermaid
 flowchart LR
@@ -41,6 +43,8 @@ flowchart LR
 **L’ordre, retenu par l’auteur.** Ce qui récompense d’abord, ce qui pèse ensuite. L’auteur a demandé de la récompense, et le grenier donne un but dès le troisième palier. La santé vient après la pêche : on ne peut pas demander des repas variés avant d’offrir un aliment de plus.
 
 Une partie peut se jouer après `NEO-3`, avant que la santé ne durcisse la vie.
+
+**La suite**, `NEO-5` à `NEO-8`, avance avec l’accueil et l’intro dans un seul chantier. L’ordre est dans [sprint-ouverture.md](sprint-ouverture.md#lordre).
 
 ## `NEO-1` Pêche
 
@@ -328,13 +332,75 @@ C’est le plus gros palier. Il touche l’équilibre de toute la partie. Il se 
 
 | Règle | Proposition |
 | ----- | ----------- |
-| Une journée de travail | + 6 |
+| Une journée de travail | + 5 (+ 6 au départ) |
 | Une journée sans métier | − 30 |
-| Au-dessus de 60 | Le travail rend moitié moins, comme avec la faim |
+| Une nuit sans faim, ni soif, ni froid | − 4 |
+| Au-dessus de 60 | Le travail rend un tiers de moins (moitié au départ) |
+| Première année | Aucune fatigue |
 
 Le joueur donne un nombre de gens par métier, jamais un nom. Il ne peut donc pas envoyer quelqu’un se reposer. **Retenu par l’auteur :** quand quelqu’un est sans métier, le jeu fait tourner, et c’est le plus fatigué qui se repose. Garder une personne libre devient un vrai choix.
 
+**Livré, chiffres en proposition.**
+
+- **Règle** : la fatigue suit les heures travaillées. Un enfant ne se fatigue pas. Avec la faim ou la soif, les pertes ne s’ajoutent pas : seule la moitié compte.
+- **Relève** : elle se fait à minuit, pendant que le camp dort. Les plus fatigués restent sans métier, les autres gardent leur poste.
+- **En journée** : changer un poste ne déplace plus que les gens qu’il faut. Un poste ouvert va au plus reposé, un poste fermé libère le plus fatigué.
+- **Écran** : un lit et un chiffre dans la liste, rouge au-dessus de 60. La fiche dit ce que la fatigue coûte. Le journal l’écrit. À partir de 45, si tout le monde a un métier, le panneau Métiers conseille de libérer quelqu’un.
+- `SAVE_FORMAT` passe à 12. Une partie en cours repart avec des gens reposés.
+- Code : [`fatigue.ts`](../../src/game/systems/fatigue.ts), et `syncJobs`, `rotateJobs` dans [`colony.ts`](../../src/game/colony.ts).
+
+**Simulation, 24 graines, huit années.** « Attentif » laisse une personne libre dès que quelqu’un passe 45. « Ignore » ne laisse jamais personne libre exprès.
+
+| Joueur | Fatigue | Parties perdues | Morts en tout | Rations au printemps |
+| --- | --- | --- | --- | --- |
+| Ordinaire | Aucune | 0 | 18 | 17,9 |
+| Ordinaire, attentif | + 5, un tiers | 1 | 79 | 17,4 |
+| Ordinaire, ignore | + 5, un tiers | 2 | 72 | 13,0 |
+| Ordinaire, ignore | + 6, moitié | 24 | 67 | 5,9 |
+| Prévoyant | Aucune | 0 | 5 | 45,8 |
+| Prévoyant, attentif | + 5, un tiers | 0 | 5 | 43,7 |
+| Prévoyant, ignore | + 5, un tiers | 0 | 15 | 34,5 |
+
+- **Les chiffres de départ étaient trop durs.** Le joueur qui ignore la fatigue perdait ses 24 parties. D’où + 5 et un tiers.
+- **Le critère est tenu** : au plus 2 parties perdues sur 24, pour un maximum de une sur dix.
+- **Mais le joueur ordinaire compte quatre fois plus de morts**, presque toutes de faim, même sans personne d’épuisé. Il n’envoie jamais plus de deux personnes à la nourriture, quelle que soit la taille du camp, et n’a plus de marge. Le joueur « prévoyant », ajouté pour vérifier, en envoie selon le nombre de bouches : chez lui, la fatigue ne coûte presque rien.
+
+**À juger en jouant** : la relève se comprend-elle ? Le conseil arrive-t-il assez tôt ? La fatigue fait-elle mourir de faim un camp bien tenu ?
+
 **2. Repas variés.** Le jeu compte les aliments différents mangés sur 6 jours. À partir de 3, la santé remonte plus vite. Avec un seul, elle ne remonte plus. Le séché compte pour un aliment ; il faut donc que l’hiver reste tenable avec lui.
+
+**Livré, chiffres en proposition.**
+
+| Aliments sur 6 jours | Santé rendue chaque nuit |
+| --- | --- |
+| 3 ou plus | 7,5 |
+| 2 | 5, comme avant |
+| 1 | 2,5 : ce qu’enlève la faim ordinaire d’une journée. La santé ne remonte pas, et ne baisse pas |
+
+- **Le camp mange ensemble.** Le compte est le même pour tous. Un aliment compte s’il fait au moins un dixième du repas.
+- **Première année** : aucun effet. Il faut aussi 6 soirs notés avant qu’un seul aliment pénalise.
+- **Inchangé** : on mange toujours d’abord ce qui se gâte le plus vite. Une réserve variée ne fait donc pas un repas varié le soir même.
+- **Écran** : l’infobulle du garde-manger donne les aliments mangés et leur effet. Il passe au rouge avec un seul aliment, et le journal l’écrit. La fiche d’un habitant dit l’effet.
+- `SAVE_FORMAT` passe à 13. Une partie en cours commence son compte à la reprise.
+- Code : [`diet.ts`](../../src/game/systems/diet.ts), [`dietLabels.ts`](../../src/gameView/dietLabels.ts).
+
+**Simulation, 24 graines, huit années**, avec la fatigue et des gens qui se reposent. « Un seul travail » ne rapporte qu’un aliment à la fois : la cueillette, puis la pêche.
+
+| Joueur | Règle | Parties perdues | Morts en tout | Santé la plus basse de l’hiver |
+| --- | --- | --- | --- | --- |
+| Prévoyant | Sans | 0 | 5 | 85 |
+| Prévoyant | Avec | 0 | 4 | 88 |
+| Peu de gens à la nourriture | Sans | 0 | 11 | 83 |
+| Peu de gens à la nourriture | Avec | 0 | 10 | 87 |
+| Un seul travail | Sans | 1 | 7 | 78 |
+| Un seul travail | Avec | 1 | 10 | 68 |
+| Un seul travail | Aucune santé rendue | 5 | 252 | 45 |
+
+- **L’hiver reste tenable** : le séché s’ajoute aux autres aliments, et le joueur prévoyant en mange trois ou plus 9 jours d’hiver sur 10.
+- **« Ne remonte plus » ne veut pas dire « rien ».** La faim de chaque journée use un peu la santé. Ne rien rendre tuait à petit feu : 252 morts.
+- « Peu de gens à la nourriture » n’est pas le joueur ordinaire mesuré pour la fatigue : sa dernière personne libre pêche ou cueille, au lieu de tailler la pierre. Les morts des deux tableaux ne se comparent pas.
+
+**À juger en jouant** : voit-on pourquoi la santé stagne ? Varier les métiers de nourriture devient-il un vrai choix ?
 
 **3. Maladies et soin.** Un malade ne travaille pas et perd de la santé.
 
@@ -349,6 +415,50 @@ Le joueur donne un nombre de gens par métier, jamais un nom. Il ne peut donc pa
 - La fiche nomme la maladie et sa cause. Le journal aussi. Une mort garde sa cause.
 - Aucune maladie la première année : la première saison ne change pas (figé, maquette).
 
+**Livré, chiffres en proposition.** Le tirage se fait chaque nuit, pour chacun.
+
+| Maladie | Quand on risque | Chance par nuit |
+| --- | --- | --- |
+| Fièvre | Froid à 50 ou plus | 10 % |
+| Fièvre | Fatigue au-dessus de 60 | 10 %, en plus du froid |
+| Mal de ventre | Au moins 0,25 ration gâtée par habitant dans la nuit | 8 % |
+| Langueur | Un seul aliment depuis 6 jours | 4 % |
+
+- **Malade** : il ne travaille pas et reste couché près du feu. La nuit ne lui rend que ce que la faim ordinaire enlève.
+- **Après** : il n’attrape rien pendant 6 jours.
+- **Poste** : quelqu’un de libre le remplace. Sinon le poste se ferme, et le malade le retrouve guéri.
+- **Soin** : le métier s’ouvre au premier malade, et reste. Il se compte à l’heure. Les plus faibles passent d’abord. Un ancien soigne aussi bien qu’un adulte.
+- **Écran** : un visage triste et rouge dans la liste et au-dessus du malade. La fiche dit le mal, sa cause et qui soigne. Le panneau Métiers dit combien sont soignés. Le journal écrit chaque maladie et chaque guérison.
+- `SAVE_FORMAT` passe à 14. Une partie en cours repart sans malade.
+- Code : [`illness.ts`](../../src/game/systems/illness.ts), [`illnessLabels.ts`](../../src/gameView/illnessLabels.ts).
+
+**Simulation, 24 graines, huit années**, mêmes joueurs que pour les repas.
+
+| Joueur | Maladies | Parties perdues | Morts en tout | Santé la plus basse de l’hiver |
+| --- | --- | --- | --- | --- |
+| Prévoyant | Sans | 0 | 4 | 88 |
+| Prévoyant | Avec | 0 | 4 | 87 |
+| Peu de gens à la nourriture | Sans | 0 | 10 | 87 |
+| Peu de gens à la nourriture | Avec | 1 | 14 | 87 |
+| Peu de gens à la nourriture | Avec, sans jamais soigner | 2 | 17 | 86 |
+| Un seul travail | Sans | 1 | 10 | 68 |
+| Un seul travail | Avec | 5 | 22 | 63 |
+| Un seul travail | Avec, sans jamais soigner | 4 | 52 | 54 |
+
+- **Le critère est tenu** pour un joueur ordinaire : 1 partie perdue sur 24, pour un maximum de une sur dix.
+- **Un seul aliment se paie** : ce joueur perd 5 parties sur 24. C’est voulu, mais à surveiller.
+- **Le soin compte surtout dans un camp fragile.** Un camp bien tenu a moins d’un jour de maladie par an.
+- **Chiffres baissés** : la langueur était à 8 %, elle revenait sans cesse. Le mal de ventre demandait 0,4 ration gâtée, il ne venait presque jamais.
+
+**À juger en jouant** : les maladies sont-elles assez rares ? Le Soin vaut-il une personne ? Le geste de qui soigne est provisoire : il se penche, comme pour ramasser.
+
+**Réglé avant de coder**, relu le 1er janv. 2027 :
+
+- **La fatigue casserait la première saison.** À + 6 par journée, un habitant passe 60 au onzième jour de travail. Awa et Tor travaillent tous les jours et personne ne les relaie : leur travail tomberait de moitié dès l’automne. **Proposition :** la fatigue commence à l’an 2, et une nuit au chaud, le ventre plein, en rend 4. Un camp bien tenu se fatigue alors trois fois moins vite.
+- **« Environnement »** est figé dans le GDD, mais aucun des trois temps ne le traite. **Proposition :** dans cette ère, c’est le froid et la chaleur, qui existent déjà. Rien à ajouter.
+- **Qui se repose.** Aujourd’hui, `syncJobs` donne les postes aux meilleurs travailleurs d’abord, dans un ordre fixe. Le plus fatigué doit passer en dernier, et le tour ne change qu’au matin : sinon les gens changeraient de poste en pleine journée.
+- Chaque temps augmente `SAVE_FORMAT` s’il ajoute une donnée, avec son test de reprise.
+
 ## `NEO-6` Départs
 
 **Figé.** On quitte une vie trop dure.
@@ -358,6 +468,42 @@ Retenu par l’auteur : jamais Awa ni Tor, et jamais une fin de partie. Le reste
 - S’il part, le journal le note. Sa fiche et sa famille restent connues. Le compte des 4 habitants le retire.
 - Awa et Tor ne partent jamais. Un parent d’enfant non plus.
 - **Un départ ne termine jamais la partie.** Elle se perd aujourd’hui sous 2 habitants : personne ne part si le camp tomberait à 1.
+
+## `NEO-7` Le feu qui baisse
+
+**Proposé, avancé du lot 4.** La crise majeure de l’ère. [GDD](../gdd/gdd.md#néolithique--le-feu-qui-baisse), [récit](../gdd/scenario.md#crise).
+
+**Figé.** En plein coup de froid, le bois manque. Deux options, toutes deux coûteuses. Le coût est annoncé avant le choix. La trace se voit, et reste.
+
+| | Abattre les arbres de la berge | Se serrer dans une seule hutte |
+| - | - | - |
+| Tout de suite (figé) | Le feu tient, le travail continue. Des heures dehors, dans le grand froid | Le bois dure. Plus personne ne travaille, les vivres baissent |
+| Trace (figé) | Une berge nue | Une grande hutte commune, une berge boisée |
+| À l’écran (proposition) | Les arbres de la berge tombent, des souches restent, rien n’y repousse | La grande hutte se dresse au camp. Son modèle existe, `N-32` |
+
+**Propositions.**
+
+- **Quand.** Au premier coup de froid, dès l’an 2, où la réserve de bois ne couvre pas les nuits qui restent. Au plus tard à l’an 3, le froid dure assez pour la vider : un joueur prévoyant vit aussi sa crise. En simulation, l’ère finit en l’an 4.
+- **Une seule fois par partie.** Cet hiver-là, elle remplace la question « Rationner ou tenir ».
+- **Dans les deux cas, le feu passe la nuit** (récit). Personne ne meurt du choix le jour même.
+- **Mémoire.** La partie garde la crise, l’option et le jour. Le saut et l’âge du fer liront cette donnée plus tard : rien de plus ne se code ici.
+- Sur la berge, les arbres abattus se comptent dans la vallée, comme les autres coupes.
+
+**Fini quand** (figé, lot 4) : la berge nue se voit encore l’année suivante.
+
+## `NEO-8` Finitions de l’ère
+
+Relevé des « pas encore » de ce sprint. Tous les modèles nécessaires sont déjà reçus.
+
+| Manque | Ce qu’on fait |
+| ------ | ------------- |
+| Le champ semé reste nu | Des pousses, puis des tiges qui sèchent, selon la saison. Toujours pas de récolte, et le jeu le dit |
+| Le sac de graines ne se voit pas | Posé près des réserves, jusqu’au semis |
+| Une coupe ne laisse rien | Une souche, sur la terre défrichée puis sur la berge |
+| Les gens de passage paraissent d’un coup | Ils arrivent à pied du bord de la vallée, et repartent de même |
+| Les cartes disent la règle, pas l’histoire | Les lignes de récit du [scénario](../gdd/scenario.md#savoirs-et-objectifs), au-dessus du texte de règle |
+
+Le poisson au bout de la ligne peut attendre.
 
 ## Ce que le code permet déjà
 
@@ -388,6 +534,8 @@ Lu le 30 déc. 2026.
 | `NEO-4` | Le corps vêtu, l’état de la tenue sur la fiche et dans la liste |
 | `NEO-5` | Fatigue et maladie sur la fiche et dans la liste, le métier Soin |
 | `NEO-6` | Une carte d’avertissement, le départ au journal |
+| `NEO-7` | La crise en pause, deux options, leur coût, puis leur trace dans la vallée |
+| `NEO-8` | Champ, souches, sac, arrivées à pied, lignes de récit |
 
 Tout est en formes provisoires, déjà listées dans les [assets du néolithique](../gdd/assets-par-ere.md#1-néolithique) : `N-19`, `N-20`, `N-22`, `N-26`, `N-27`, `N-28`.
 
@@ -407,6 +555,10 @@ Chaque palier commence par un test qui échoue, en anglais.
 - no illness strikes in the first year ;
 - a carer shortens an illness, and an ill person does not work ;
 - a departure is announced first, is not a death, and never ends the game ;
+- fatigue leaves the first year unchanged, and rest turns only at dawn ;
+- the crisis strikes once, no later than the third year, even with a full wood pile ;
+- both crisis options keep the fire through the night, and both cost something ;
+- the felled bank stays bare the following year, and after a save ;
 - a plot says beforehand which plants would be lost ;
 - a save from format 7 resumes, and each new state survives a save.
 
@@ -429,7 +581,7 @@ Chaque palier se simule avec le joueur ordinaire des lots 1 et 2, avant et aprè
 
 - Moissonner, moudre, élever, passer au village : ère suivante.
 - Chien, équilibre du gibier, tombes : après les cinq lots.
-- Crise « Le feu qui baisse » : lot 4. Saut de générations : lot 5.
+- Saut de générations : lot 5.
 - Contagion, maladies de métier, bien-être : ères suivantes.
 
 ## Tranché par l’auteur

@@ -15,7 +15,7 @@ flowchart TD
   E1 --> E2 --> E3 --> E4 --> E5 --> E6
 ```
 
-**Maintenant :** étape 4, développement en blocking. Spécification : [etape-4.md](etape-4.md). Lot 1 joué : la partie qui dure. Lot 2 livré : l’arbre et le passage. Lot 3 ouvert : la fin du néolithique. À côté, l’intro est montée dans le [studio de cut scenes](studio.md). Branche `feature/etape-4-blocking`. État courant : [README.md](README.md).
+**Maintenant :** étape 4, développement en blocking. Spécification : [etape-4.md](etape-4.md). Lot 1 joué : la partie qui dure. Lot 2 livré : l’arbre et le passage. Lot 3 ouvert : la fin du néolithique. À côté, l’intro est montée dans le [studio de cut scenes](studio.md). Prochain chantier proposé : finir l’ère, jouer l’intro dans le jeu et refaire l’accueil, [blocking/sprint-ouverture.md](blocking/sprint-ouverture.md). Branche `feature/etape-4-blocking`. État courant : [README.md](README.md).
 
 ## Étape 1 — Définition, spécification, maquette DA
 
