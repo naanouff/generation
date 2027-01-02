@@ -2,6 +2,8 @@ import { HOOK_SHARE } from '../mocup/blockout/fishClip';
 
 /** Les gestes dont le contact s’entend et se voit. */
 export type Gesture = 'axe' | 'pick' | 'mallet' | 'pluck' | 'uproot' | 'draw' | 'hook';
+/** Tout ce qui s’entend et se voit : les gestes, l’arbre qui touche le sol et le rocher qui s’effrite. */
+export type Shock = Gesture | 'fall' | 'crumble';
 
 /** Un contact dans un clip : son instant, en secondes ou en part du clip, et sa force de 0 à 1. */
 type Contact = { at: number; strength: number };

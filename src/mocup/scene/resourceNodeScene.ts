@@ -15,6 +15,7 @@ import { ownShare, seasonLookAt, type SeasonLook } from '../../gameView/seasonLo
 import { MEADOW_SCATTER_STRIDE, packMeadowScatterInstances, type PackedInstancePose } from '../blockout/meadowScatter';
 import { loadUploadedProp, propPlacement } from '../blockout/propModels';
 import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
+import { createDepartures, type Departures } from './departingNodes';
 import { stepped } from './seasonScene';
 
 const INSTANCE_BUFFER_USAGE =
@@ -56,6 +57,8 @@ export type ResourceNodeSceneHandle = {
   props: Map<string, LoadedProp>;
   inFlightProps: Map<string, Promise<LoadedProp>>;
   inFlightBatches: Map<string, Promise<ResourceNodeBatch>>;
+  /** Les arbres qui tombent et les rochers qui s’effritent : la partie ne les a plus, l’écran les garde un instant. */
+  departures: Departures;
   appliedSignature: string;
   syncSeq: number;
   pendingSyncs: number;
@@ -178,6 +181,7 @@ export async function spawnResourceNodes(
     props: new Map(),
     inFlightProps: new Map(),
     inFlightBatches: new Map(),
+    departures: createDepartures(),
     appliedSignature: '',
     syncSeq: 0,
     pendingSyncs: 0,
@@ -214,7 +218,7 @@ export async function syncResourceNodes(
     resourceManager,
     device,
     field,
-    colony.resourceNodes,
+    handle.departures.drawn(colony),
     seasonForDay(colony.day),
     look
   );
@@ -467,7 +471,7 @@ function broadleafSpec(growth: number): VisualSpec {
   return growth < SHOOT_UNTIL ? TREE_SHOOT : YOUNG_TREE;
 }
 
-function sizeOf(node: NodeEntry): number {
+export function sizeOf(node: Pick<NodeEntry, 'growth' | 'scale'>): number {
   return (node.scale ?? 1) * (SMALLEST + (1 - SMALLEST) * node.growth);
 }
 

@@ -1,19 +1,19 @@
 import { loudnessOf, type AudioSettings, type AudioStore } from '../audioSettings';
 import { readSound } from '../soundPack';
-import type { Gesture } from './gestures';
+import type { Shock } from './gestures';
 import { computedTake } from './noises';
 import { WORK_TAKES } from './workTakes';
 
 /** D’où l’on écoute : l’œil de la caméra, et sa droite au sol. */
 export type Ear = { x: number; y: number; z: number; right: { x: number; z: number } };
-export type Strike = { gesture: Gesture; x: number; y: number; z: number; strength: number };
+export type Strike = { gesture: Shock; x: number; y: number; z: number; strength: number };
 export type WorkSounds = {
   /** À l’entrée dans la partie, après un geste du joueur : le navigateur refuse le son avant. */
   prepare: () => void;
   strike: (strike: Strike, ear: Ear) => void;
 };
 
-const VOLUMES: Record<Gesture, number> = { axe: 0.9, pick: 0.75, mallet: 0.7, pluck: 0.35, uproot: 0.5, draw: 0.5, hook: 0.45 };
+const VOLUMES: Record<Shock, number> = { axe: 0.9, pick: 0.75, mallet: 0.7, pluck: 0.35, uproot: 0.5, draw: 0.5, hook: 0.45, fall: 1, crumble: 0.8 };
 const COMPUTED_TAKES = 4;
 /** À cette distance, un geste a perdu la moitié de sa force. */
 const HALF_DISTANCE = 18;
@@ -36,14 +36,14 @@ export function createWorkSounds(
   let context: AudioContext | null = null;
   let bus: GainNode | null = null;
   let voices = 0;
-  const takes = new Map<Gesture, AudioBuffer[]>();
-  const last = new Map<Gesture, { take: number; at: number }>();
+  const takes = new Map<Shock, AudioBuffer[]>();
+  const last = new Map<Shock, { take: number; at: number }>();
   const level = (settings: AudioSettings): number => settings.noise * loudnessOf(settings);
   audio.onChange((settings) => {
     if (bus) bus.gain.value = level(settings);
   });
 
-  const load = async (from: AudioContext, gesture: Gesture): Promise<void> => {
+  const load = async (from: AudioContext, gesture: Shock): Promise<void> => {
     const bank = await Promise.all(
       WORK_TAKES[gesture].map((file) => read(file).then((bytes) => from.decodeAudioData(bytes)).catch(() => null))
     );
@@ -63,7 +63,7 @@ export function createWorkSounds(
       bus = context.createGain();
       bus.gain.value = level(audio.get());
       bus.connect(context.destination);
-      for (const gesture of Object.keys(WORK_TAKES) as Gesture[]) void load(context, gesture);
+      for (const gesture of Object.keys(WORK_TAKES) as Shock[]) void load(context, gesture);
     },
     strike({ gesture, x, y, z, strength }, ear) {
       const choices = takes.get(gesture);
@@ -95,7 +95,7 @@ export function createWorkSounds(
   };
 }
 
-function computed(context: AudioContext, gesture: Gesture, take: number): AudioBuffer {
+function computed(context: AudioContext, gesture: Shock, take: number): AudioBuffer {
   const sound = computedTake(gesture, take, context.sampleRate);
   const buffer = context.createBuffer(1, sound.length, context.sampleRate);
   buffer.copyToChannel(sound, 0);

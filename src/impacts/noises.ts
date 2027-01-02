@@ -1,4 +1,4 @@
-import type { Gesture } from './gestures';
+import type { Shock } from './gestures';
 
 /** Une note qui s’éteint : hauteur en hertz, force, durée en secondes. `to` : où elle glisse. */
 type Ring = { hertz: number; share: number; fade: number; at?: number; to?: number };
@@ -10,7 +10,7 @@ const PEAK = 0.5;
 const CLOSING_SECONDS = 0.02;
 
 /** Provisoires, comme les souffles de l’intro : ils jouent tant que les prises de la banque manquent. */
-const RECIPES: Record<Gesture, (roll: () => number) => Recipe> = {
+const RECIPES: Record<Shock, (roll: () => number) => Recipe> = {
   axe: (roll) => ({
     seconds: 0.4,
     rings: [
@@ -61,6 +61,26 @@ const RECIPES: Record<Gesture, (roll: () => number) => Recipe> = {
   }),
   draw: (roll) => splash(roll, 7),
   hook: (roll) => splash(roll, 4),
+  // Les branches craquent, puis le tronc cogne.
+  fall: (roll) => ({
+    seconds: 1.1,
+    rings: [
+      { hertz: 62, share: 1, fade: 0.14, at: 0.08 },
+      { hertz: 145, share: 0.5, fade: 0.07, at: 0.08 },
+    ],
+    hisses: [
+      { low: 300, high: 2600, share: 0.8, fade: 0.16, rise: 0.05 },
+      ...several(9, () => ({ low: 1200, high: 5200, share: 0.3, fade: 0.012, at: roll() * 0.5 })),
+    ],
+  }),
+  crumble: (roll) => ({
+    seconds: 0.9,
+    rings: [{ hertz: 88, share: 0.7, fade: 0.08 }],
+    hisses: [
+      { low: 200, high: 1500, share: 0.6, fade: 0.15, rise: 0.01 },
+      ...several(12, () => ({ low: 900, high: 4200, share: 0.45, fade: 0.014, at: roll() * 0.55 })),
+    ],
+  }),
 };
 
 /** Une éclaboussure : un souffle, puis des bulles dont la note monte. */
@@ -76,7 +96,7 @@ function splash(roll: () => number, bubbles: number): Recipe {
 }
 
 /** Une prise calculée, en mono. Même geste et même numéro : même son. */
-export function computedTake(gesture: Gesture, take: number, rate: number): Float32Array<ArrayBuffer> {
+export function computedTake(gesture: Shock, take: number, rate: number): Float32Array<ArrayBuffer> {
   const roll = rolls(take * 7919 + gesture.length * 104729 + gesture.charCodeAt(0));
   const { seconds, rings, hisses } = RECIPES[gesture](roll);
   const sound = new Float32Array(Math.round(seconds * rate));

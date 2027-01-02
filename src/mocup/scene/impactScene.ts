@@ -26,8 +26,9 @@ import { WATER_SURFACE_LIFT } from '../blockout/riverIce';
 import { sampleRiverWaterHeight } from '../blockout/valleyElevation';
 import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
 import type { InhabitantDrive } from '../navRuntime';
-import type { ResourceNodeSceneHandle } from './resourceNodeScene';
-import { createTreeShakes } from './treeShake';
+import { isRock, type Departed } from './departingNodes';
+import { sizeOf, type ResourceNodeSceneHandle } from './resourceNodeScene';
+import { createTreeShakes, writeLeaning } from './treeShake';
 
 /** À cent habitants, les plus anciens contacts laissent la place. */
 export const MAX_IMPACTS = 20;
@@ -41,6 +42,8 @@ const MAX_BLADE_GAP = 0.6;
 const WATER_AHEAD: Partial<Record<Gesture, number>> = { draw: 0.5, hook: 1.7 };
 /** Plus loin, ce n’est plus la rivière qu’on puise, mais un puits. */
 const WATER_REACH = 3;
+/** La hauteur d’un arbre adulte. */
+const TREE_METERS = 3.2;
 /** Ce que le dessin lit dans la quatrième valeur de l’instance, avec l’opacité. Le moteur la borne à 1 : tout y tient en tiers. */
 const LOOK_CODE: Record<GrainLook, number> = { soft: 0, solid: 1, spark: 2 };
 
@@ -105,10 +108,21 @@ export function spawnImpactScene(
         live.push({ impact, age: 0 });
         if (impact.gesture !== 'axe') continue;
         const tree = nearestTree(frame.colony, impact);
-        if (tree) shakes.strike(tree.position, { x: -impact.toward.x, z: -impact.toward.z }, impact.strength);
+        if (!tree) continue;
+        const away = { x: -impact.toward.x, z: -impact.toward.z };
+        shakes.strike(tree.position, away, impact.strength);
+        nodes.departures.struck(tree.position, away);
       }
       live = live.filter(({ age }) => age < IMPACT_SECONDS).slice(-MAX_IMPACTS);
       shakes.step(device, nodes, frame.seconds);
+      const { falling, departed } = nodes.departures.step(frame.seconds);
+      for (const fall of falling) writeLeaning(device, nodes, fall);
+      for (const departure of departed) {
+        const shocks = shocksOf(departure, field, frame.colony);
+        live.push(...shocks.map((impact) => ({ impact, age: 0 })));
+        // Un arbre touche le sol sur toute sa longueur, mais ne fait qu’un bruit.
+        struck.push(shocks[0]!);
+      }
 
       const grains = live.flatMap(({ impact, age }) => grainsAt(impact, age)).slice(0, MAX_GRAINS);
       if (grains.length > 0) {
@@ -121,6 +135,7 @@ export function spawnImpactScene(
     clear() {
       live = [];
       workers.clear();
+      nodes.departures.clear();
       instanced.instanceCount = count = 0;
     },
   };
@@ -210,6 +225,32 @@ function impactOf(
   const { position, growth } = tree;
   // Juste sous la cime : plus haut, les feuilles qui tombent se perdraient dans les autres.
   return { ...impact, crown: { ...position, y: sampleValleyHeight(field, position.x, position.z) + 0.5 + 1.1 * growth, color } };
+}
+
+/** Le nuage du rocher, ou ceux que l’arbre soulève le long de son tronc, le milieu d’abord. */
+export function shocksOf({ node, away }: Departed, field: ValleyHeightfield, colony: Pick<Colony, 'day' | 'hour'>): Impact[] {
+  const look = seasonLookAt(colony.day, colony.hour);
+  const rock = isRock(node.kind);
+  const color = rock ? null : crownColor(node, look);
+  const length = rock ? 0 : TREE_METERS * sizeOf(node);
+  return (rock ? [0] : [0.6, 0.3, 0.9]).map((share) => {
+    const [x, z] = [node.position.x + away.x * length * share, node.position.z + away.z * length * share];
+    const ground = sampleValleyHeight(field, x, z);
+    strikes = (strikes + 1) % 997;
+    return {
+      gesture: rock ? 'crumble' : 'fall',
+      x,
+      y: ground + (rock ? 0.35 : 0.25),
+      z,
+      ground,
+      toward: away,
+      strength: rock ? 1 : Math.max(0.4, sizeOf(node)),
+      seed: strikes,
+      snowy: look.snow > 0.5,
+      // Le tronc nu est au pied : les feuilles volent du reste.
+      ...(color && share > 0.5 ? { crown: { x, y: ground + 1.1, z, color } } : {}),
+    };
+  });
 }
 
 /** Ce qu’un coup fait tomber de la cime. */

@@ -1,4 +1,4 @@
-import type { Gesture } from './gestures';
+import type { Shock } from './gestures';
 
 export type Color = readonly [number, number, number];
 /** `soft` : poussière et embruns. `solid` : copeau, éclat, feuille, goutte. `spark` : brille même la nuit. */
@@ -7,7 +7,7 @@ export type Grain = { x: number; y: number; z: number; size: number; roll: numbe
 
 /** Un contact dans la vallée. `toward` : vers qui frappe, là où les éclats sautent. */
 export type Impact = {
-  gesture: Gesture;
+  gesture: Shock;
   x: number;
   y: number;
   z: number;
@@ -47,7 +47,7 @@ const SNOW: Color = [0.93, 0.95, 0.99];
 const ALL_ROUND = Math.PI;
 const GRAVITY = 9.8;
 
-const SPRAYS: Record<Gesture, readonly Spray[]> = {
+const SPRAYS: Record<Shock, readonly Spray[]> = {
   axe: [
     { look: 'solid', count: 11, colors: WOOD, size: [0.05, 0.1], life: [0.9, 1.6], out: [0.7, 2.2], up: [0.8, 2.6], spread: 1.1 },
     { look: 'soft', count: 2, colors: WOOD, size: [0.25, 0.4], life: [0.4, 0.7], out: [0.1, 0.5], up: [0, 0.2], spread: ALL_ROUND },
@@ -69,6 +69,14 @@ const SPRAYS: Record<Gesture, readonly Spray[]> = {
   draw: [
     { look: 'solid', count: 9, colors: WATER, size: [0.03, 0.06], life: [0.5, 0.9], out: [0.3, 1], up: [1, 2.2], spread: ALL_ROUND, onGround: true },
     { look: 'soft', count: 2, colors: WATER, size: [0.3, 0.5], life: [0.4, 0.7], out: [0.1, 0.4], up: [0.1, 0.4], spread: ALL_ROUND, onGround: true },
+  ],
+  fall: [
+    { look: 'soft', count: 6, colors: DUST, size: [0.7, 1.3], life: [0.9, 1.7], out: [0.6, 1.8], up: [0.05, 0.4], spread: ALL_ROUND, onGround: true, onEarth: true },
+    { look: 'solid', count: 5, colors: WOOD, size: [0.04, 0.09], life: [0.8, 1.4], out: [0.6, 1.8], up: [1.2, 2.8], spread: ALL_ROUND },
+  ],
+  crumble: [
+    { look: 'soft', count: 18, colors: [[0.5, 0.48, 0.45], [0.4, 0.385, 0.36]], size: [1.2, 2], life: [0.9, 1.9], out: [0.4, 3.2], up: [0.1, 0.7], spread: ALL_ROUND, onGround: true },
+    { look: 'solid', count: 12, colors: STONE, size: [0.05, 0.12], life: [0.9, 1.6], out: [0.6, 2.2], up: [0.8, 2.6], spread: ALL_ROUND },
   ],
   hook: [{ look: 'solid', count: 10, colors: WATER, size: [0.03, 0.065], life: [0.5, 1], out: [0.2, 0.9], up: [1.4, 2.8], spread: ALL_ROUND, onGround: true }],
 };
