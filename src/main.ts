@@ -8,7 +8,8 @@ import { scriptMemory, type FrameSource } from './mocup/frameDebug';
 import { trackGpuMemory } from './mocup/gpuMemory';
 import { dispatchCommand, openColony, stepGame, type GameCommand } from './game/step';
 import { createJournal } from './gameView/journal';
-import { eraseGame, hasBegun, readGame, resumeColony, writeGame, type SaveRead } from './gameView/savedGame';
+import { createJournalKeeper } from './gameView/journalKeeper';
+import { eraseGame, hasBegun, readGame, resumeColony, type SaveRead } from './gameView/savedGame';
 import { newsOf } from './gameView/news';
 import { openLaunch, stepLaunch, type LaunchEvent } from './gameView/launchFlow';
 import { isTargetSelectable, type SelectionTarget } from './gameView/selection';
@@ -24,12 +25,15 @@ import { mountLoadingScreen } from './hud/loadingScreen';
 import { createIntroLaunch } from './introLaunch';
 import { mountHome } from './hud/homeScreen';
 import { createAudioStore } from './audioSettings';
+import { safeStorage } from './safeStorage';
+import { showGpuLost, watchGpuLoss } from './gpuLost';
 import { mountAudioControls } from './hud/audioControls';
 import { mountHomeSound } from './hud/homeSound';
 import { createWorkSounds } from './impacts/workSounds';
 import { mountTooltip } from './hud/tooltip';
 import { paintIcons } from './hud/icons';
-import { prefetchCampModels } from './mocup/blockout/modelPrefetch';
+import { prefetchModels } from './mocup/blockout/modelPrefetch';
+import { lateModelUrls, runBodies, runModelUrls } from './mocup/scene/runModels';
 import { createWarmup, type Warmup } from './mocup/warmup';
 import { paintColonyAgentMarks } from './mocup/agentMarksOverlay';
 import { bindValleySelection } from './mocup/valleySelection';
@@ -59,10 +63,11 @@ async function boot(): Promise<void> {
   if (!canvas || !status || !debug) return;
   paintVersion(document, __APP_VERSION__, __APP_BUILD__);
 
-  const audio = createAudioStore(localStorage);
+  const { storage, lasting } = safeStorage();
+  const audio = createAudioStore(storage);
   if (!isWebGpuAvailable()) {
     mountLoadingScreen().hide();
-    mountHome(mountHomeSound(audio), audio, () => undefined).show(readGame(localStorage), WEBGPU_MISSING_MESSAGE);
+    mountHome(mountHomeSound(audio), audio, () => undefined, lasting).show(readGame(storage), WEBGPU_MISSING_MESSAGE);
     canvas.hidden = true;
     debug.hidden = true;
     return;
@@ -71,7 +76,7 @@ async function boot(): Promise<void> {
   const loading = mountLoadingScreen();
   wakeGameKeys(false);
   // La question se pose pendant le chargement : la vallée se prépare derrière elle.
-  const saved = readGame(localStorage);
+  const saved = readGame(storage);
   let colony = saved.status === 'ready' ? resumeColony(saved.colony) : openColony(Date.now() >>> 0);
   let journal = createJournal(colony, saved.status === 'ready' ? saved.journal : undefined);
   let launch = openLaunch({ savedRun: saved.status === 'ready' });
@@ -83,13 +88,14 @@ async function boot(): Promise<void> {
   const home = mountHome(homeSound, audio, (answer) => {
     loading.show();
     send(answer === 'resume' ? 'resume' : 'newGame');
-  });
+  }, lasting);
   loading.offerBreath(() => {
     loading.hide();
     home.light(saved, () => send('menuShown'));
     homeSound.enter();
   });
-  const modelsReady = prefetchCampModels((share) => loading.progress(share * MODELS_SHARE));
+  const late = lateModelUrls(colony);
+  const modelsReady = prefetchModels(runModelUrls(colony), (share) => loading.progress(share * MODELS_SHARE));
   // Une panne de réseau se signale plus bas, à l’attente des modèles.
   modelsReady.catch(() => undefined);
 
@@ -102,6 +108,7 @@ async function boot(): Promise<void> {
     .addPreComputeSystemFactory((context) => createParticleSystem({ device: context.device }))
     .build();
   const project = new ValleyProject();
+  project.expectBodies(runBodies(colony));
   engine.director.register(project);
   await modelsReady;
   await engine.start('ValleyProject');
@@ -114,19 +121,21 @@ async function boot(): Promise<void> {
   );
   engine.setInputTarget(canvas);
 
-  let settings = loadMockupSettings(localStorage);
+  let settings = loadMockupSettings(storage);
   project.applyMockupSettings(settings);
 
   const persist = (next: MockupSettings): void => {
     settings = next;
-    saveMockupSettings(settings, localStorage);
+    saveMockupSettings(settings, storage);
     panel.sync(settings, project);
   };
 
-  const journalPanel = mountJournalPanel(localStorage, () => {
+  const journalPanel = mountJournalPanel(storage, () => {
     statsPanel.setOpen(false);
     if (settings.panelOpen) persist({ ...settings, panelOpen: false });
   });
+
+  const keeper = createJournalKeeper(storage);
 
   const statsPanel = mountStatsPanel(() => {
     journalPanel.setOpen(false);
@@ -198,7 +207,7 @@ async function boot(): Promise<void> {
     warmup = createWarmup();
   };
   if (saved.status === 'ready') {
-    journalPanel.resume(journal);
+    keeper.resume(journal);
     if (saved.trails) project.restoreGroundTrails(saved.trails);
   }
   let introPlaying = false;
@@ -214,14 +223,26 @@ async function boot(): Promise<void> {
     introPlaying = false;
     send('introOver');
   };
-  let warnedUnsaved = false;
+  let warnedUnsaved = !lasting;
+  let warnedNoText = false;
   const keepGame = (): void => {
     // Hors d’une partie, celle qui est enregistrée reste celle du joueur.
     if (launch.stage !== 'game') return;
-    if (colony.outcome !== 'playing') return eraseGame(localStorage);
-    if (!hasBegun(colony, journal) || writeGame(localStorage, colony, journal, project.groundTrails()) || warnedUnsaved) return;
-    warnedUnsaved = true;
-    journal.warn(colony, 'Ce navigateur refuse d’enregistrer la partie : elle sera perdue à la fermeture');
+    if (colony.outcome !== 'playing') {
+      eraseGame(storage);
+      keeper.keepText(colony, journal);
+      return;
+    }
+    if (!hasBegun(colony, journal)) return;
+    const result = keeper.keepGame(colony, journal, project.groundTrails());
+    if (result === 'refused' && !warnedUnsaved) {
+      warnedUnsaved = true;
+      journal.warn(colony, 'Ce navigateur refuse d’enregistrer la partie : elle sera perdue à la fermeture');
+    }
+    if (result === 'gameOnly' && !warnedNoText) {
+      warnedNoText = true;
+      journal.warn(colony, 'Le stockage du navigateur est plein : la partie est gardée, mais pas son journal en texte. Téléchargez-le pour le garder');
+    }
   };
   const workSounds = createWorkSounds(audio);
   // Derrière le rideau ou l’accueil, la scène tourne sans que la partie se joue : personne ne l’entend.
@@ -301,7 +322,7 @@ async function boot(): Promise<void> {
         loading.show();
         return void openOnIntro();
       case 'openNewGame':
-        eraseGame(localStorage);
+        eraseGame(storage);
         workSounds.prepare();
         return loading.hide();
       case 'enterGame':
@@ -326,13 +347,36 @@ async function boot(): Promise<void> {
     homeSound.hide(document.hidden);
     if (document.hidden) keepGame();
   });
+  let gpuLost = false;
+  watchGpuLoss(GPUManager.instance.device, () => {
+    keepGame();
+    gpuLost = true;
+    gameHud.inert = true;
+    wakeGameKeys(false);
+    project.stopNav();
+    showGpuLost(!warnedUnsaved);
+  });
   paintIcons(document);
   mountTooltip();
   hud.sync(colony);
   project.followColony(colony);
 
+  let lateAsked = false;
+  /** Un corps à la fois, et jamais pendant une cut scene : le chargement de fond ne saccade pas l’image. */
+  const betweenShots = async (): Promise<void> => {
+    do await new Promise((resolve) => setTimeout(resolve, 200));
+    while (introPlaying || project.hasGuest());
+  };
+  const loadLate = (): void => {
+    if (lateAsked) return;
+    lateAsked = true;
+    // Ce qui manque encore se chargera quand la partie le demandera.
+    project.loadLate(late, betweenShots).catch((error) => console.warn('Chargement de fond interrompu', error));
+  };
+
   let lastTick = performance.now();
   const follow = (): void => {
+    if (gpuLost) return;
     const now = performance.now();
     if (introPlaying || project.hasGuest()) {
       // Une cut scene tient la vallée : le temps de la partie attend.
@@ -349,6 +393,7 @@ async function boot(): Promise<void> {
         warmup = null;
         loading.progress(1);
         send('valleyReady');
+        loadLate();
       }
       requestAnimationFrame(follow);
       return;
@@ -361,10 +406,11 @@ async function boot(): Promise<void> {
     }
     const step = stepGame(colony, Math.min(0.1, (now - lastTick) / 1000));
     journal.recordStep(colony, step.colony, step.events);
+    const over = colony.outcome === 'playing' && step.colony.outcome !== 'playing';
     colony = step.colony;
     if (colony.outcome === 'playing') news.tell(newsOf(colony, step.events, journal.days));
     else news.clear();
-    if (step.events.some((event) => event.type === 'daySettled')) keepGame();
+    if (over || step.events.some((event) => event.type === 'daySettled')) keepGame();
     lastTick = now;
     selectionInput.resolveHover();
     if (selected && !isTargetSelectable(colony, selected)) selected = null;
@@ -386,6 +432,7 @@ async function boot(): Promise<void> {
     // Avant que le HUD n’écrive dans la page : lire les tailles après lui referait toute la mise en page.
     paintColonyAgentMarks(canvas, bounds, colony, selected, hovered, project);
     hud.sync(colony, selected, draftView, anchor);
+    keeper.follow(journal);
     journalPanel.sync(journal, colony);
     statsPanel.sync(journal, colony);
     project.followColony(colony);

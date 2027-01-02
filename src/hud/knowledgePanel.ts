@@ -1,6 +1,7 @@
 import { onGameKey } from '../typing';
 import type { HudKnowledgeView, HudMilestoneView, HudStepView } from './hudView';
 import { iconMarkup, paintIcons } from './icons';
+import { sameView } from './sameView';
 
 export type KnowledgePanel = { sync: (goals: readonly HudMilestoneView[], over: string | null, knowledge: readonly HudKnowledgeView[]) => void };
 
@@ -11,7 +12,7 @@ export function mountKnowledgePanel(): KnowledgePanel {
   const goal = required<HTMLElement>('#hud-milestone');
   const list = required<HTMLElement>('#hud-knowledge');
   const more = required<HTMLElement>('#hud-knowledge-more');
-  let paintedKey = '';
+  let painted: unknown = null;
 
   const setOpen = (open: boolean): void => {
     panel.hidden = !open;
@@ -29,9 +30,9 @@ export function mountKnowledgePanel(): KnowledgePanel {
 
   return {
     sync(goals, over, knowledge) {
-      const key = JSON.stringify([goals, over, knowledge]);
-      if (key === paintedKey) return;
-      paintedKey = key;
+      const asked = [goals, over, knowledge];
+      if (sameView(asked, painted)) return;
+      painted = asked;
       list.replaceChildren(...knowledge.map(knowledgeRow));
       more.hidden = knowledge.some(({ openedOn }) => openedOn === null);
       goal.innerHTML = goals.map(milestoneMarkup).join('') + (over ? `<p class="m-0 font-medium">${over}</p>` : '');

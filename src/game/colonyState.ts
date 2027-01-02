@@ -1,3 +1,4 @@
+import { perColony } from './kernel/perColony';
 import type { Colony, ConstructionSite } from './colony';
 import { createCampStructures, type StructureInstance } from './model/campPreset';
 import {
@@ -239,20 +240,22 @@ export function withConstructionSite(
 }
 
 export function homeAssignmentOf(colony: Colony, personId: string): StructureInstance | null {
+  return homesByPerson(colony).get(personId) ?? null;
+}
+
+/** Chacun prend la première place libre, dans l’ordre du camp. */
+const homesByPerson = perColony((colony): ReadonlyMap<string, StructureInstance> => {
   const homes = standingHousing(colony);
   const shared = isHuddled(colony) ? homes.find(({ kind }) => kind === COMMON_HUT) : undefined;
-  if (shared) return shared;
-  let remaining = homes.map((home) => structureDef(home.kind)?.housing?.capacity ?? 0);
-  for (const person of colony.people) {
-    if (!person.alive) continue;
-    const homeIndex = remaining.findIndex((places) => places > 0);
-    if (person.id === personId) {
-      return homeIndex >= 0 ? homes[homeIndex]! : null;
-    }
-    if (homeIndex >= 0) remaining[homeIndex]! -= 1;
-  }
-  return null;
-}
+  if (shared) return new Map(colony.people.map(({ id }) => [id, shared]));
+  const assigned = new Map<string, StructureInstance>();
+  const places = homes.flatMap((home) => Array.from({ length: structureDef(home.kind)?.housing?.capacity ?? 0 }, () => home));
+  colony.people.filter(({ alive }) => alive).forEach(({ id }, index) => {
+    const home = places[index];
+    if (home) assigned.set(id, home);
+  });
+  return assigned;
+});
 
 export function housingPlacesOf(colony: Colony): number {
   return standingHousing(colony).reduce(

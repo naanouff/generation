@@ -2,7 +2,7 @@ import { Mesh, type ResourceManager } from '@naanouff/w3dts-core';
 import { quat } from 'gl-matrix';
 import { parsePropGlb } from './hutGlb';
 import { propMaterial } from './materials';
-import { fetchModelBuffer } from './modelPrefetch';
+import { fetchModelBuffer, releaseModelBuffer } from './modelPrefetch';
 import { uploadGlbTexture } from './uploadGlbTexture';
 
 export const TOOL_NAMES = ['axe', 'pick', 'mallet', 'basket', 'jar', 'bow', 'rod', 'polishedAxe', 'scraper', 'needle'] as const;
@@ -88,6 +88,7 @@ export async function loadPropModel(
   const mesh = new Mesh(shape.vertices, shape.indices, name);
   resourceManager.uploadMesh(mesh);
   const texture = await uploadGlbTexture(device, shape.textureImage);
+  releaseModelBuffer(url);
   return { mesh, material: propMaterial(resourceManager, name, texture, false) };
 }
 

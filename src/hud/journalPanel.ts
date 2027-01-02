@@ -1,42 +1,14 @@
 import { onGameKey } from '../typing';
 import type { Colony } from '../game/colony';
 import { clockLabel, journalText, type Journal, type JournalEntry } from '../gameView/journal';
-
-const CURRENT_KEY = 'tison.journal.current';
-const PREVIOUS_KEY = 'tison.journal.previous';
-
-type JournalStorage = Pick<Storage, 'getItem' | 'setItem'>;
+import { previousJournal } from '../gameView/journalKeeper';
 
 export type JournalPanel = {
   sync: (journal: Journal, colony: Colony) => void;
-  /** Une partie reprise continue son journal : la précédente reste la précédente. */
-  resume: (journal: Journal) => void;
   setOpen: (open: boolean) => void;
 };
 
-/** A new run starts: the last one stays readable, even after a page reload. */
-export function archiveJournal(storage: JournalStorage): void {
-  const last = storage.getItem(CURRENT_KEY);
-  if (last) write(storage, PREVIOUS_KEY, last);
-}
-
-export function saveJournal(storage: JournalStorage, text: string): void {
-  write(storage, CURRENT_KEY, text);
-}
-
-function write(storage: JournalStorage, key: string, text: string): void {
-  try {
-    storage.setItem(key, text);
-  } catch {
-    // A full or closed storage must not stop the game: the journal stays readable in memory.
-  }
-}
-
-export function previousJournal(storage: JournalStorage): string | null {
-  return storage.getItem(PREVIOUS_KEY);
-}
-
-export function mountJournalPanel(storage: JournalStorage, onOpen: () => void): JournalPanel {
+export function mountJournalPanel(storage: Pick<Storage, 'getItem'>, onOpen: () => void): JournalPanel {
   const panel = required<HTMLElement>('#hud-journal');
   const toggle = required<HTMLButtonElement>('#hud-journal-toggle');
   const list = required<HTMLElement>('#hud-journal-list');
@@ -44,18 +16,19 @@ export function mountJournalPanel(storage: JournalStorage, onOpen: () => void): 
   const tabs = [...panel.querySelectorAll<HTMLButtonElement>('[data-journal]')];
   let shown: 'current' | 'previous' = 'current';
   let live: { journal: Journal; colony: Colony } | null = null;
-  let savedJournal: Journal | null = null;
-  let savedCount = 0;
-  let paintedKey = '';
+  let painted: { shown: 'current' | 'previous'; journal: Journal; count: number; last: JournalEntry | undefined } | null = null;
 
   const text = (): string =>
     shown === 'previous' ? (previousJournal(storage) ?? '') : live ? journalText(live.journal, live.colony) : '';
 
   const paint = (): void => {
     if (panel.hidden || !live) return;
-    const key = `${shown}:${live.colony.seed}:${live.journal.entries.length}`;
-    if (key === paintedKey) return;
-    paintedKey = key;
+    const { journal } = live;
+    const count = journal.entries.length;
+    // Un bilan qui arrive peut en effacer autant : le nombre seul ne dit pas tout.
+    const last = journal.entries.at(-1);
+    if (painted?.shown === shown && painted.journal === journal && painted.count === count && painted.last === last) return;
+    painted = { shown, journal, count, last };
     for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.journal === shown));
     list.replaceChildren(
       ...(shown === 'current'
@@ -111,17 +84,8 @@ export function mountJournalPanel(storage: JournalStorage, onOpen: () => void): 
 
   return {
     setOpen,
-    resume(journal) {
-      savedJournal = journal;
-    },
     sync(journal, colony) {
       live = { journal, colony };
-      if (journal !== savedJournal || journal.entries.length !== savedCount) {
-        if (journal !== savedJournal) archiveJournal(storage);
-        savedJournal = journal;
-        savedCount = journal.entries.length;
-        saveJournal(storage, journalText(journal, colony));
-      }
       paint();
     },
   };

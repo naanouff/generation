@@ -9,6 +9,7 @@ import { returnAnimals } from '../../src/game/systems/hunting';
 import { growVegetation } from '../../src/game/systems/vegetation';
 import { valleyYear } from '../../src/game/systems/valleyTally';
 import { createJournal } from '../../src/gameView/journal';
+import { coldSnapOf } from '../../src/game/systems/lowFire';
 
 const NOTHING = { treesFelled: 0, treesSprouted: 0, treesDied: 0, gameKilled: 0, gameReturned: 0 };
 
@@ -29,8 +30,7 @@ function worked(days: number, seed = 5): Colony {
       people: colony.people.map((person) => ({ ...person, health: 100, hunger: 0, thirst: 0, cold: 0 })),
       paused: false,
       speed: 1,
-      coldSnap: { ...colony.coldSnap, announced: true, choice: 'hold' },
-      events: { coldSnap: { ...colony.coldSnap, announced: true, choice: 'hold' } },
+      events: { coldSnap: { ...coldSnapOf(colony), announced: true, choice: 'hold' } },
     };
     colony = stepGame(colony, 2).colony;
   }

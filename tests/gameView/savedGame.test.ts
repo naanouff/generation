@@ -59,6 +59,17 @@ describe('saved game', () => {
     expect(dispatchCommand(resumed, { type: 'speed', speed: 1 }).colony.paused).toBe(true);
   });
 
+  it('reads a saved game paused at speed zero as paused at normal speed', () => {
+    const run = played(11);
+    const storage = memoryStorage();
+    writeGame(storage, { ...run.colony, paused: true, speed: 0 } as unknown as Colony, run.journal, '');
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    const resumed = resumeColony(read.colony);
+    expect(resumed.paused).toBe(true);
+    expect(resumed.speed).toBe(1);
+  });
+
   it('keeps the paths, and still reads a game stored before they were kept', () => {
     const run = played(3);
     const storage = memoryStorage();
@@ -227,6 +238,18 @@ describe('saved game', () => {
     const told = { day: 2, icon: 'sprout', title: 'Un sac de graines', text: 'Des gens de passage l’ont laissé au camp.' };
     writeGame(storage, run.colony, createJournal(read.colony, { ...read.journal, highlights: [told] }), '');
     expect(readGame(storage)).toMatchObject({ status: 'ready', journal: { highlights: [told] } });
+  });
+
+  it('reads a format 16 save and keeps its cold snap', () => {
+    const { storage } = savedRun(played(3));
+    const saved = JSON.parse(storage.getItem(SAVE_KEY)!);
+    const coldSnap = { startDay: 20, announced: true, choice: 'ration' };
+    const { coldSnap: _, ...events } = saved.colony.events;
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...saved, format: 16, colony: { ...saved.colony, coldSnap, events } }));
+    const read = readGame(storage);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.colony.events.coldSnap).toEqual(coldSnap);
+    expect(read.colony).not.toHaveProperty('coldSnap');
   });
 
   it('opens a game from before fatigue with everyone rested', () => {

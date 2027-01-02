@@ -59,7 +59,8 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
     colony,
     handles.seasonLook
   );
-  void syncDynamicStructures(
+  // Un ouvrage que le réseau refuse se redemande à l’image suivante.
+  syncDynamicStructures(
     handles.dynamicStructures,
     handles.scene,
     handles.world,
@@ -67,7 +68,7 @@ export function followColonyScene(handles: ColonySceneHandles, colony: Colony, v
     handles.device,
     handles.field,
     colony
-  );
+  ).catch(() => undefined);
   const walkers = handles.roadFolk(colony);
   const starts = new Map(walkers.map(({ person, from }) => [person.id, from]));
   // Après les habitants : le reste du jeu lit les corps dans l’ordre du camp.

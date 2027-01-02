@@ -13,7 +13,7 @@ import { EMPTY_VALLEY_YEAR } from '../game/systems/valleyTally';
 import type { Journal, JournalState } from './journal';
 
 /** À augmenter dès qu’une partie d’hier ne se lirait plus telle quelle. */
-export const SAVE_FORMAT = 16;
+export const SAVE_FORMAT = 17;
 export const SAVE_KEY = 'tison.save';
 
 const HIDE_PILE_RADIUS = 0.8;
@@ -21,7 +21,7 @@ const HIDE_PILE_RADIUS = 0.8;
 /** Jusqu’au format 10, la tenue se lisait à sa seule chaleur. */
 type OldPerson = Person & { clothingWarmthC?: number };
 
-type SaveStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+export type SaveStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 export type SaveRead =
   | { status: 'none' }
@@ -67,9 +67,9 @@ export function eraseGame(storage: SaveStorage): void {
   }
 }
 
-/** Une partie reprend en pause, comme elle s’ouvre. */
+/** Une partie reprend en pause, comme elle s’ouvre. Une ancienne partie pouvait garder la pause comme une vitesse nulle. */
 export function resumeColony(colony: Colony): Colony {
-  return { ...colony, paused: true };
+  return { ...colony, paused: true, speed: colony.speed || 1 };
 }
 
 /** Une vallée ouverte puis refermée sans y toucher ne mérite pas de question au retour. */
@@ -78,7 +78,14 @@ export function hasBegun(colony: Colony, journal: Journal): boolean {
 }
 
 function upgraded(saved: unknown): unknown {
-  return withHighlights(withDepartures(withIllness(withMeals(withFatigue(withOutfits(withSeeds(withSewingShelter(withFishing(withHides(withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved)))))))))))))));
+  return withOneColdSnap(withHighlights(withDepartures(withIllness(withMeals(withFatigue(withOutfits(withSeeds(withSewingShelter(withFishing(withHides(withWounds(withKnowledge(withDeathDays(withValley(withFamilies(saved))))))))))))))));
+}
+
+/** Format 16 : le coup de froid se gardait deux fois. Celui de la colonie faisait foi. */
+function withOneColdSnap(saved: unknown): unknown {
+  if (!isRecord(saved) || saved.format !== 16 || !isRecord(saved.colony) || !isRecord(saved.colony.events)) return saved;
+  const { events, coldSnap = events.coldSnap, ...colony } = saved.colony as Record<string, unknown> & { events: Record<string, unknown> };
+  return { ...saved, format: 17, colony: { ...colony, events: { ...events, coldSnap } } };
 }
 
 /** Format 15 : les moments forts ne se notaient pas. Le récit part de la reprise. */

@@ -1,8 +1,10 @@
 import { onGameKey } from '../typing';
 import type { GameCommand } from '../game/step';
 import { BALANCE } from '../game/balance';
+import type { GameSpeed } from '../game/clock';
 import type { Colony } from '../game/colony';
 import { FOOD_IDS, HIDE_IDS, RESOURCE_IDS, type ResourceId } from '../game/model/resources';
+import { coldHurts, hungerSlows, thirstSlows } from '../game/systems/needs';
 import { ageLabel } from '../gameView/peopleLabels';
 import { JOB_ICONS, JOB_LABELS } from '../gameView/jobLabels';
 import { foodTip } from '../gameView/resourceLabels';
@@ -10,6 +12,9 @@ import { selectInspectView, type SelectionTarget } from '../gameView/selection';
 import { iconMarkup, paintIcons } from './icons';
 import { mountJobsPanel } from './jobsPanel';
 import { mountKnowledgePanel } from './knowledgePanel';
+import { createKeyedRows } from './keyedRows';
+import { writeTip } from './tooltip';
+import { createChangeGate } from '../changeGate';
 import { paintBuildBar } from './buildBar';
 import { selectHudView, type HudView } from './hudView';
 import { draftNote } from '../gameView/draftNote';
@@ -90,7 +95,8 @@ export function mountGameHud(
 
   root.hidden = false;
   paintIcons(root);
-  let lastPeople = '';
+  const personRows = createKeyedRows(people, { idOf: ({ id }: PersonView) => id, signOf: personSign, create: personRow });
+  const gate = createChangeGate();
   let lastBuild = '';
   let lastSeason: string | null = null;
   let lastDilemma = '';
@@ -113,7 +119,10 @@ export function mountGameHud(
 
   root.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((button) => {
     button.addEventListener('click', () => {
-      onCommand({ type: 'speed', speed: Number(button.dataset.speed) as 0 | 1 | 2 | 4 });
+      const speed = Number(button.dataset.speed) as 0 | GameSpeed;
+      onCommand(speed === 0 ? { type: 'togglePause' } : { type: 'speed', speed });
+      // Sans quoi Espace agirait deux fois : sur le jeu, puis sur le bouton.
+      button.blur();
     });
   });
 
@@ -134,6 +143,7 @@ export function mountGameHud(
 
   return {
     sync(colony, selection = null, draft = null, draftAnchor = null) {
+      if (!gate.changed(colony, selection, draft, draftAnchor?.x, draftAnchor?.y)) return;
       const view = selectHudView(colony);
       // Le libellé porte aussi l’année : la même saison peut revenir un an plus tôt, dans une partie neuve.
       if (view.seasonLabel !== lastSeason) {
@@ -162,7 +172,7 @@ export function mountGameHud(
       setText(temp, tempLabel, lastTemp, (value) => {
         lastTemp = value;
       });
-      temp.parentElement?.setAttribute('data-tip', `Dehors ${Math.round(view.outdoorTempC)} °C`);
+      writeTip(temp.parentElement, `Dehors ${Math.round(view.outdoorTempC)} °C`);
       for (const [id, node] of stocks) {
         const shared = SHARED_STORES.has(id);
         const amount = view.stocks[id];
@@ -188,8 +198,8 @@ export function mountGameHud(
       setText(pantry, pantryLabel, lastPantry, (value) => {
         lastPantry = value;
       });
-      pantry.parentElement?.setAttribute(
-        'data-tip',
+      writeTip(
+        pantry.parentElement,
         `Garde-manger ${pantryLabel}, soit ${formatQty(view.pantry.rations)} rations : une par adulte et par jour${view.pantry.mealsTip ? `. ${view.pantry.mealsTip}` : ''}`
       );
       pantry.parentElement?.classList.toggle('hud-alert', view.pantry.singleFood);
@@ -208,18 +218,7 @@ export function mountGameHud(
       jobs.sync(view.jobs, view.freeWorkers, view.restAdvice);
       knowledge.sync([view.milestone, view.granary], view.eraOver, view.knowledge);
 
-      const peopleKey = view.people
-        .map((person) =>
-          person.alive
-            ? `${person.id}:${person.age}:${Math.round(person.hunger)}:${Math.round(person.thirst)}:${Math.round(person.cold)}:${Math.round(person.health)}:${person.fatigue === null ? '' : Math.round(person.fatigue)}:${Math.round(person.feltTempC)}:${person.job}:${person.illness}:${person.leaving}:${person.clothed}:${person.outfitThin}`
-            : `${person.id}:${person.left ? 'left' : 'dead'}`
-        )
-        .join('|');
-      if (peopleKey !== lastPeople) {
-        lastPeople = peopleKey;
-        people.replaceChildren(...view.people.map((person) => personRow(person)));
-        paintIcons(people);
-      }
+      personRows.sync(view.people);
 
       const draftHud = buildDraftHud(draft);
       const buildKey = `${draftHud.activeKind}:${view.buildings.map((building) => `${building.kind}:${building.obstacle}:${building.lacksWood}:${building.lacksStone}:${building.lacksRations}`).join('|')}`;
@@ -286,19 +285,43 @@ export function bindGameHudEvents({ onReplay, onHome }: { onReplay: () => void; 
   for (const id of ['#hud-report-home', '#atelier-home']) required<HTMLButtonElement>(id).addEventListener('click', onHome);
 }
 
-function personRow(person: HudView['people'][number]): HTMLElement {
+type PersonView = HudView['people'][number];
+
+/** Ce que la ligne montre : une jauge se lit à l’unité, pas à la virgule. */
+export function personSign(person: PersonView): string {
+  if (!person.alive) return `${person.name}:${person.left ? 'left' : 'dead'}`;
+  const { name, age, hunger, thirst, cold, health, fatigue, feltTempC, job, illness, leaving, clothed, outfitThin } = person;
+  const gauges = [hunger, thirst, cold, health, fatigue, feltTempC].map((value) => (value === null ? '' : Math.round(value)));
+  return [name, age, ...gauges, job, illness, leaving, clothed, outfitThin].join(':');
+}
+
+function personRow(person: PersonView): HTMLElement {
   const row = document.createElement('li');
   row.className = 'rounded-xl bg-ink/5 px-2 py-1.5';
   if (!person.alive) {
-    row.innerHTML = `<span class="inline-flex items-center gap-1">${iconMarkup(person.left ? 'footprints' : 'skull')}<span>${person.name}</span></span>`;
     row.dataset.tip = `${person.name} · ${person.left ? 'a quitté le camp' : 'mort'}`;
-    return row;
+  } else {
+    row.dataset.tip = `${person.name} · ${ageLabel(person)} · ${occupation(person)}`;
   }
-  const job = person.illness ?? (person.job ? JOB_LABELS[person.job] : 'camp');
-  row.dataset.tip = `${person.name} · ${ageLabel(person)} · ${job}`;
-  row.innerHTML = `
+  row.innerHTML = personMarkup(person);
+  row.querySelector('[data-name]')!.textContent = person.name;
+  paintIcons(row);
+  return row;
+}
+
+function occupation(person: HudView['people'][number]): string {
+  return person.illness ?? (person.job ? JOB_LABELS[person.job] : 'camp');
+}
+
+/** La ligne sans le nom : il vient de la sauvegarde, et s’écrit en texte. */
+export function personMarkup(person: HudView['people'][number]): string {
+  if (!person.alive) {
+    return `<span class="inline-flex items-center gap-1">${iconMarkup(person.left ? 'footprints' : 'skull')}<span data-name></span></span>`;
+  }
+  const job = occupation(person);
+  return `
     <div class="flex items-center justify-between gap-2">
-      <span class="flex-1 font-medium">${person.name}</span>
+      <span class="flex-1 font-medium" data-name></span>
       ${person.fatigue === null ? '' : needGauge('Fatigue', 'bed', person.fatigue, person.fatigue > BALANCE.fatigueYieldThreshold)}
       ${person.leaving ? leavingMark(person.leaving) : ''}
       ${person.clothed ? outfitMark(person.outfitThin) : ''}
@@ -307,14 +330,13 @@ function personRow(person: HudView['people'][number]): HTMLElement {
       </span>
     </div>
     <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink/80">
-      ${needGauge('Faim', 'utensils', person.hunger, person.hunger > ALERT_LEVEL)}
-      ${needGauge('Soif', 'droplet', person.thirst, person.thirst > ALERT_LEVEL)}
-      ${needGauge('Froid', 'snowflake', person.cold, person.cold > ALERT_LEVEL)}
+      ${needGauge('Faim', 'utensils', person.hunger, hungerSlows(person))}
+      ${needGauge('Soif', 'droplet', person.thirst, thirstSlows(person))}
+      ${needGauge('Froid', 'snowflake', person.cold, coldHurts(person))}
       ${needGauge('Santé', 'heart', person.health, person.health <= ALERT_LEVEL)}
       <span class="inline-flex items-center gap-0.5" data-tip="Température ressentie"><span class="sr-only">Température ressentie</span>${iconMarkup('thermometer', 'size-3.5')}${Math.round(person.feltTempC)}°</span>
     </div>
   `;
-  return row;
 }
 
 function leavingMark(label: string): string {

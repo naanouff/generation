@@ -1,7 +1,7 @@
 import { RenderableComponent, type Mesh, type ResourceManager, type Scene, type SceneNode, type World } from '@naanouff/w3dts-core';
 import type { FormDeltas } from '../../avatar/shape';
 import type { InhabitantBody, InhabitantLayout } from '../layout';
-import { SLEEP_CLIP } from '../../gameView/inhabitantClip';
+import { FISH_CLIP, KNEEL_CLIP, SIT_CLIP, SLEEP_CLIP } from '../../gameView/inhabitantClip';
 import { isStrideClip } from './locomotionPlayback';
 import { fishClip } from './fishClip';
 import { aboveGround } from './aboveGround';
@@ -20,10 +20,11 @@ import { bareIndices, SLEEVE_DEPTH, sleevelessIndices, InhabitantOutfitComponent
 import { spawnInhabitantTools } from './inhabitantTools';
 import { createTailor, type Tailor } from './tailor';
 import { loadToolModels, type ToolModels } from './toolModels';
-import { loadTravelLoads, spawnTravelLoad } from './travelLoads';
+import { lazyClip } from './lazyClip';
+import { loadTravelLoads, spawnTravelLoad, travelLoadUrls, type TravelLoadModels } from './travelLoads';
 import { closeLoop, loopWorkClip } from './workClips';
 import { applyPose } from './spawn';
-import { fetchModelBuffer } from './modelPrefetch';
+import { fetchModelBuffer, RETRY_MS } from './modelPrefetch';
 import { loadSkinnedModel, skinnedMesh, spawnSkinnedModel, spawnWornModel, type Reshape, type SkinnedModel } from './skinnedModel';
 import { sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
@@ -65,6 +66,8 @@ type CharacterModel = {
   shape: BodyShapeComponent | null;
   tailor: Tailor | null;
   hair: ({ model: SkinnedModel } & Pick<Hair, 'dress' | 'join'>) | null;
+  /** Ce qu’un voyageur porte sur lui. */
+  loads: TravelLoadModels | null;
 };
 
 /** Le corps, les tenues de peau et les habits de voyage de chacun. Tous partagent les mêmes os. */
@@ -130,6 +133,13 @@ function wardrobeOf(body: InhabitantBody): Wardrobe {
   );
 }
 
+/** Tous les fichiers qu’il faut pour poser un corps. */
+export function bodyModelUrls(body: InhabitantBody): string[] {
+  const { body: file, hair, hides, summer, travel } = wardrobeOf(body);
+  const files = [file, hair, hides, summer, travel].filter((name) => name !== undefined);
+  return [...files.map((name) => `/models/${name}.glb`), ...travelLoadUrls(body)];
+}
+
 /** Le modèle que montre un corps, sans ses vêtements. */
 export function bodyFileOf(body: InhabitantBody): string {
   return wardrobeOf(body).body;
@@ -190,6 +200,17 @@ export type CharacterOptions = {
   tailored?: boolean;
 };
 
+type Place = { x: number; z: number; yaw: number };
+
+/** Les corps d’une vallée, chargés quand on les demande. */
+export type CharacterCrowd = {
+  /** Charge un corps et ses tenues, une seule fois. */
+  prepare(body: InhabitantBody): Promise<void>;
+  ready(body: InhabitantBody): boolean;
+  /** Pose un corps déjà chargé. */
+  spawn(body: InhabitantBody, place: Place): number;
+};
+
 /** Charge les corps demandés et leurs gestes. Ensuite, en poser un ne demande plus d’attendre. */
 export async function loadCharacterSpawner(
   scene: Scene,
@@ -198,12 +219,27 @@ export async function loadCharacterSpawner(
   device: GPUDevice,
   field: ValleyHeightfield,
   bodies: readonly InhabitantBody[],
+  options?: CharacterOptions
+): Promise<CharacterCrowd['spawn']> {
+  const crowd = await openCharacterCrowd(scene, world, resourceManager, device, field, options);
+  for (const body of bodies) await crowd.prepare(body);
+  return crowd.spawn;
+}
+
+/** Charge ce que tous les corps partagent : les gestes et les outils. */
+export async function openCharacterCrowd(
+  scene: Scene,
+  world: World,
+  resourceManager: ResourceManager,
+  device: GPUDevice,
+  field: ValleyHeightfield,
   { detailed = false, reshape, forms, tailored = false }: CharacterOptions = {}
-): Promise<(body: InhabitantBody, place: { x: number; z: number; yaw: number }) => number> {
+): Promise<CharacterCrowd> {
   const files = new Map<string, Promise<SkinnedModel>>();
   const load = (id: string, url = `/models/${id}.glb`): Promise<SkinnedModel> => {
     const file = files.get(id) ?? loadSkinnedModel(resourceManager, device, { id, url }, reshape);
     files.set(id, file);
+    file.catch(() => files.delete(id));
     return file;
   };
   /** Le corps montré : le gros plan s’il est demandé et s’il existe, celui du jeu sinon. */
@@ -221,7 +257,7 @@ export async function loadCharacterSpawner(
   const workBank = parseAnimBanque(await fetchModelBuffer(WORK_BANK_URL));
   const sceneBanks = await Promise.all(SCENE_BANK_URLS.map(async (url) => parseAnimBanque(await fetchModelBuffer(url))));
   const tools = await loadToolModels(resourceManager, device);
-  const travelLoads = await loadTravelLoads(resourceManager, device);
+  let travelLoads: Promise<TravelLoadModels> | null = null;
   const models = new Map<InhabitantBody, CharacterModel>();
   const clipsByFile = new Map<string, SkinnedGlbClip[]>();
 
@@ -230,23 +266,29 @@ export async function loadCharacterSpawner(
     if (known) return known;
     const { nodes } = loaded.parsed;
     const idleClip = retargetIdleClip(idleSource.nodes, maleIdle, nodes);
-    const bankClips = bank.clips.map((clip) => {
-      const fitted = retargetClip(bank.nodes, clip, nodes, {
-        dropHipsRotation: TURN_CLIPS.has(clip.name),
-      });
-      return isStrideClip(clip.name) ? closeLoop(fitted) : fitted;
-    });
-    const tradeClips = workBank.clips.map((clip) => {
-      const fitted = retargetClip(workBank.nodes, clip, nodes);
-      return clip.name === SLEEP_CLIP ? groundSleepClip(fitted, nodes) : loopWorkClip(fitted, nodes);
-    });
+    const bankClips = bank.clips.map((clip) =>
+      lazyClip(clip.name, () => {
+        const fitted = retargetClip(bank.nodes, clip, nodes, {
+          dropHipsRotation: TURN_CLIPS.has(clip.name),
+        });
+        return isStrideClip(clip.name) ? closeLoop(fitted) : fitted;
+      })
+    );
+    const tradeClips = workBank.clips.map((clip) =>
+      lazyClip(clip.name, () => {
+        const fitted = retargetClip(workBank.nodes, clip, nodes);
+        return clip.name === SLEEP_CLIP ? groundSleepClip(fitted, nodes) : loopWorkClip(fitted, nodes);
+      })
+    );
     const clips = assembleCharacterClips(loaded.parsed.clips, idleClip, [
       ...bankClips,
       ...tradeClips,
-      sitClip(clipNamed(tradeClips, SLEEP_CLIP), nodes),
-      kneelClip(clipNamed(bankClips, 'Pull_Radish')),
-      fishClip(idleClip, nodes),
-      ...sceneBanks.flatMap((bank) => bank.clips.map((clip) => aboveGround(retargetClip(bank.nodes, clip, nodes), nodes))),
+      lazyClip(SIT_CLIP, () => sitClip(clipNamed(tradeClips, SLEEP_CLIP), nodes)),
+      lazyClip(KNEEL_CLIP, () => kneelClip(clipNamed(bankClips, 'Pull_Radish'))),
+      lazyClip(FISH_CLIP, () => fishClip(idleClip, nodes)),
+      ...sceneBanks.flatMap(({ nodes: source, clips }) =>
+        clips.map((clip) => lazyClip(clip.name, () => aboveGround(retargetClip(source, clip, nodes), nodes)))
+      ),
     ]);
     clipsByFile.set(file, clips);
     return clips;
@@ -264,7 +306,7 @@ export async function loadCharacterSpawner(
     return { model, join, dress: createHairdresser(model.parsed, pieceSpans(file, detailed)!, sew) };
   };
 
-  for (const body of bodies) {
+  const dress = async (body: InhabitantBody): Promise<void> => {
     const wardrobe = wardrobeOf(body);
     const file = wardrobe.body;
     const loaded = await loadShown(file);
@@ -294,12 +336,25 @@ export async function loadCharacterSpawner(
           )
         : null;
     const hair = wardrobe.hair ? await loadHair(wardrobe.hair, shape) : null;
-    models.set(body, { loaded, clips: clipsFor(file, await load(file)), hides, summer, travel, travelsDaily: wardrobe.travelsDaily ?? false, shape, tailor, hair });
-  }
+    const loads = travelLoadUrls(body).length > 0 ? await (travelLoads ??= loadTravelLoads(resourceManager, device)) : null;
+    models.set(body, { loaded, clips: clipsFor(file, await load(file)), hides, summer, travel, travelsDaily: wardrobe.travelsDaily ?? false, shape, tailor, hair, loads });
+  };
+
+  const preparing = new Map<InhabitantBody, Promise<void>>();
+  const prepare = (body: InhabitantBody): Promise<void> => {
+    const task = preparing.get(body) ?? dress(body);
+    if (!preparing.has(body)) {
+      preparing.set(body, task);
+      // Refusé par le réseau : le jeu le redemande à chaque image, le chargement attend un peu.
+      task.catch(() => setTimeout(() => preparing.delete(body), RETRY_MS));
+    }
+    return task;
+  };
 
   let serial = 0;
-  return (body, place) => {
-    const model = models.get(body)!;
+  const spawn = (body: InhabitantBody, place: Place): number => {
+    const model = models.get(body);
+    if (!model) throw new Error(`Le corps ${body} n’est pas chargé.`);
     const { loaded } = model;
     const pose = characterPlacement({
       groundY: sampleValleyHeight(field, place.x, place.z),
@@ -312,9 +367,10 @@ export async function loadCharacterSpawner(
     serial += 1;
     const { root, nodes } = spawnSkinnedAdult(scene, world, resourceManager, device, name, model, pose, MALE_IDLE_CLIP, tools);
     if (model.shape) world.addComponent(root, model.shape);
-    spawnTravelLoad(scene, world, travelLoads, body, { name, root, nodes, skeleton: loaded.parsed });
+    if (model.loads) spawnTravelLoad(scene, world, model.loads, body, { name, root, nodes, skeleton: loaded.parsed });
     return root;
   };
+  return { prepare, ready: (body) => models.has(body), spawn };
 }
 
 function idleClipFrom(clips: SkinnedGlbClip[], name: string): SkinnedGlbClip {

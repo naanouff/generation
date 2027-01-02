@@ -5,6 +5,11 @@ import {
   draftActionsVisible,
   siteCancelCommand,
 } from '../../src/hud/draftHud';
+import { openColony } from '../../src/game/kernel/runner';
+import { personMarkup, personSign } from '../../src/hud/gameHud';
+import { createKeyedRows } from '../../src/hud/keyedRows';
+import { sameView } from '../../src/hud/sameView';
+import { selectHudView, type HudView } from '../../src/hud/hudView';
 import { inspectLines, inspectStructureKey, inspectTitleText } from '../../src/hud/inspectHud';
 
 describe('construction draft hud state', () => {
@@ -69,4 +74,87 @@ describe('construction draft hud state', () => {
     expect(inspectLines({ ...warehouse, storage: { capacity: 120, kept } })).toEqual(['Garde 52.5 / 120', 'Bois : 40', 'Pierre : 12.5']);
     expect(inspectLines({ ...warehouse, storage: { capacity: 120, kept: [] } })).toEqual(['Garde 0 / 120', 'Vide']);
   });
+
+  it('writes an inhabitant name as text, not as markup', () => {
+    const name = '<img src=x onerror=alert(1)>';
+    const colony = openColony(1);
+    const people = colony.people.map((person, index) => ({ ...person, name, alive: index > 0 }));
+    for (const person of selectHudView({ ...colony, people }).people) {
+      const markup = personMarkup(person);
+      expect(markup).toContain('data-name');
+      expect(markup).not.toContain(name);
+    }
+  });
+
+  it("keeps the other rows untouched when one inhabitant's gauge changes", () => {
+    const { list, created, replaced, rows } = peopleList();
+    const [first, second] = selectHudView(openColony(1)).people;
+    rows.sync([first!, second!]);
+    expect(list).toHaveLength(2);
+    const kept = list[1];
+
+    rows.sync([{ ...first!, hunger: first!.hunger + 5 }, { ...second!, hunger: second!.hunger + 0.01 }]);
+    expect(created).toEqual([first!.id, second!.id, first!.id]);
+    expect(replaced).toEqual([first!.id]);
+    expect(list[1]).toBe(kept);
+  });
+
+  it('does not touch the DOM when the colony is unchanged', () => {
+    const { created, painted, rows } = peopleList();
+    const colony = openColony(1);
+    rows.sync(selectHudView(colony).people);
+    rows.sync(selectHudView(colony).people);
+    expect(created).toHaveLength(2);
+    expect(painted()).toBe(1);
+  });
+
+  it('adds a newcomer without rewriting the others', () => {
+    const { list, created, rows } = peopleList();
+    const [first, second] = selectHudView(openColony(1)).people;
+    rows.sync([first!]);
+    const kept = list[0];
+    rows.sync([first!, second!]);
+    expect(list[0]).toBe(kept);
+    expect(created).toHaveLength(2);
+  });
+
+  it('compares two views by what they say', () => {
+    expect(sameView([{ steps: [{ done: 1 }] }, null], [{ steps: [{ done: 1 }] }, null])).toBe(true);
+    expect(sameView([{ steps: [{ done: 1 }] }, null], [{ steps: [{ done: 2 }] }, null])).toBe(false);
+    expect(sameView([1], [1, 2])).toBe(false);
+  });
 });
+
+type FakeRow = { id: string; replaceWith: (next: FakeRow) => void };
+
+/** Une liste de page réduite à ce que les lignes lui demandent. */
+function peopleList() {
+  const list: FakeRow[] = [];
+  const created: string[] = [];
+  const replaced: string[] = [];
+  let paints = 0;
+  const rows = createKeyedRows<HudView['people'][number], FakeRow>(
+    {
+      replaceChildren(...next) {
+        paints += 1;
+        list.splice(0, list.length, ...next);
+      },
+    },
+    {
+      idOf: ({ id }) => id,
+      signOf: personSign,
+      create({ id }) {
+        created.push(id);
+        const row: FakeRow = {
+          id,
+          replaceWith(next) {
+            replaced.push(id);
+            list[list.indexOf(row)] = next;
+          },
+        };
+        return row;
+      },
+    }
+  );
+  return { list, created, replaced, rows, painted: () => paints };
+}

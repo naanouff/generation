@@ -26,6 +26,8 @@ const OPENING_MS = 1600;
 /** Au-delà, l’histoire se relit dans le journal de la partie. */
 const MOST_HIGHLIGHTS = 30;
 
+const NOT_KEPT = 'Ce navigateur bloque le stockage : la partie ne sera pas gardée.';
+
 /** Ce que le joueur lit avant de choisir. */
 export function runText(read: SaveRead): string {
   if (read.status === 'none') return 'Awa, Tor, et une braise à garder.';
@@ -39,7 +41,7 @@ export function latestHighlights(read: SaveRead): Highlight[] {
   return read.status === 'ready' ? read.journal.highlights.slice(-MOST_HIGHLIGHTS).reverse() : [];
 }
 
-export function mountHome(sound: HomeSound, audio: AudioStore, onAnswer: (answer: HomeAnswer) => void): Home {
+export function mountHome(sound: HomeSound, audio: AudioStore, onAnswer: (answer: HomeAnswer) => void, lasting = true): Home {
   const root = required('#home');
   const text = required('#home-run');
   const buttons = [required('#home-first'), required('#home-second')] as const;
@@ -59,7 +61,7 @@ export function mountHome(sound: HomeSound, audio: AudioStore, onAnswer: (answer
   };
   /** Le premier choix est celui qui ne fait rien perdre : il prend le clavier. */
   const ask = (line: string, choices: readonly Choice[]): void => {
-    text.textContent = line;
+    text.textContent = lasting ? line : `${line} ${NOT_KEPT}`;
     buttons.forEach((button, index) => {
       const choice = choices[index];
       button.hidden = !choice;

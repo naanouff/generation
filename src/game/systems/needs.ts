@@ -23,13 +23,35 @@ export function dailyRationNeed(person: Person, colony?: Colony): number {
   return AGE_CLASS_DEFS[person.age].dailyRation;
 }
 
+type Needs = Pick<Person, 'hunger' | 'thirst' | 'cold'>;
+
+/** À partir d’ici, la faim coupe le travail en deux. */
+export function hungerSlows({ hunger }: Pick<Needs, 'hunger'>): boolean {
+  return hunger > BALANCE.hungerYieldThreshold;
+}
+
+export function thirstSlows({ thirst }: Pick<Needs, 'thirst'>): boolean {
+  return thirst > BALANCE.thirstYieldThreshold;
+}
+
+/** À partir d’ici, la faim prend de la santé chaque jour. */
+export function hungerHurts({ hunger }: Pick<Needs, 'hunger'>): boolean {
+  return hunger >= BALANCE.hungerHealthThreshold;
+}
+
+export function thirstHurts({ thirst }: Pick<Needs, 'thirst'>): boolean {
+  return thirst >= BALANCE.thirstHealthThreshold;
+}
+
+export function coldHurts({ cold }: Pick<Needs, 'cold'>): boolean {
+  return cold > BALANCE.coldHealthThreshold;
+}
+
 export function workYield(person: Person): number {
   if (!person.alive) return 0;
   const age = AGE_CLASS_DEFS[person.age];
   if (!age.canWork || person.illness) return 0;
-  const weakened =
-    person.hunger > BALANCE.hungerYieldThreshold || person.thirst > BALANCE.thirstYieldThreshold;
-  if (weakened) return age.workYield / 2;
+  if (hungerSlows(person) || thirstSlows(person)) return age.workYield / 2;
   return isExhausted(person) ? age.workYield * BALANCE.fatigueYieldFactor : age.workYield;
 }
 
@@ -71,7 +93,7 @@ function applyNeedsStep(colony: Colony, hours: number): Colony['people'] {
         ? clampNeed(person.cold + deficit * BALANCE.coldPerDegree * dayFraction)
         : clampNeed(person.cold - BALANCE.coldRecover * dayFraction);
     const hunger = person.hunger;
-    const lethal = hunger >= BALANCE.hungerHealthThreshold || cold > BALANCE.coldHealthThreshold;
+    const lethal = hungerHurts(person) || coldHurts({ cold });
     const wearPerPoint = lethal ? 0 : (BALANCE.healthRecover / BALANCE.hungerWhenStarving) * dayFraction;
     const heat = Math.max(0, felt - BALANCE.heatStressC) * BALANCE.heatHealthPerDegree * dayFraction;
     return hurt({ ...person, hunger, cold }, { hunger: hunger * wearPerPoint, cold: cold * wearPerPoint, heat }, colony.day);
@@ -141,9 +163,9 @@ export function tickHealth(colony: Colony): Colony {
       if (!person.alive) return person;
       if (isAtEase(person)) return healed(person, person.illness ? Math.min(healing, BALANCE.healthRecoverSingle) : healing);
       return hurt(person, {
-        hunger: person.hunger >= BALANCE.hungerHealthThreshold ? BALANCE.hungerHealthLoss : 0,
-        thirst: person.thirst >= BALANCE.thirstHealthThreshold ? BALANCE.thirstHealthLoss : 0,
-        cold: person.cold > BALANCE.coldHealthThreshold ? BALANCE.coldHealthLoss : 0,
+        hunger: hungerHurts(person) ? BALANCE.hungerHealthLoss : 0,
+        thirst: thirstHurts(person) ? BALANCE.thirstHealthLoss : 0,
+        cold: coldHurts(person) ? BALANCE.coldHealthLoss : 0,
       }, colony.day);
     }),
   };

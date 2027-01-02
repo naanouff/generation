@@ -6,6 +6,7 @@ import { startConstruction } from '../../src/game/construction';
 import { setPlacementTerrain } from '../../src/game/systems/placement';
 import { applyCommand, openColony, tickGame } from '../../src/game/step';
 import { createSettledColony, createSettledGame } from '../support/settledCamp';
+import { coldSnapOf } from '../../src/game/systems/lowFire';
 
 describe('simulation kernel', () => {
   it('emits personDied and pauses with death when a tick kills an inhabitant', () => {
@@ -28,7 +29,7 @@ describe('simulation kernel', () => {
 
   it('emits dilemmaAnnounced and pauses with event when the cold snap is announced', () => {
     const start = createSettledGame(7);
-    const announceDay = start.coldSnap.startDay - 1;
+    const announceDay = coldSnapOf(start).startDay - 1;
     const colony = { ...start, day: announceDay - 1 };
     const hoursToAnnounce = (announceDay - colony.day) * 24 + (24 - colony.hour);
     const seconds = GAME_DAY_SECONDS * (hoursToAnnounce / 24);
@@ -38,7 +39,7 @@ describe('simulation kernel', () => {
     expect(result.events.some((event) => event.type === 'dilemmaAnnounced' && event.eventId === 'coldSnap')).toBe(
       true
     );
-    expect(result.colony.coldSnap.announced).toBe(true);
+    expect(coldSnapOf(result.colony).announced).toBe(true);
     expect(result.colony.paused).toBe(true);
     expect(result.colony.pauseReason).toBe('event');
   });
@@ -73,7 +74,7 @@ describe('simulation kernel', () => {
     const restarted = dispatchCommand({ ...colony, day: 12 }, { type: 'restart', seed: 7 }).colony;
 
     expect(restarted.seed).toBe(7);
-    expect(restarted.coldSnap.startDay).toBe(colony.coldSnap.startDay);
+    expect(coldSnapOf(restarted).startDay).toBe(coldSnapOf(colony).startDay);
   });
 
   it('emits buildingCompleted when the first of two open sites stands', () => {
@@ -111,7 +112,7 @@ describe('simulation kernel', () => {
       ...createSettledColony(7),
       paused: true,
       pauseReason: 'event' as const,
-      coldSnap: { startDay: 8, announced: true, choice: null },
+      events: { coldSnap: { startDay: 8, announced: true, choice: null } },
     };
 
     const result = dispatchCommand(colony, { type: 'speed', speed: 4 });
@@ -125,10 +126,10 @@ describe('simulation kernel', () => {
     let colony = createSettledColony(7);
     colony = {
       ...colony,
-      day: colony.coldSnap.startDay - 1,
+      day: coldSnapOf(colony).startDay - 1,
       paused: true,
       pauseReason: 'event',
-      coldSnap: { ...colony.coldSnap, announced: true, choice: null },
+      events: { ...colony.events, coldSnap: { ...coldSnapOf(colony), announced: true, choice: null } },
     };
 
     const result = dispatchCommand(colony, {
@@ -137,8 +138,36 @@ describe('simulation kernel', () => {
       choiceId: 'ration',
     });
 
-    expect(result.colony.coldSnap.choice).toBe('ration');
+    expect(coldSnapOf(result.colony).choice).toBe('ration');
     expect(result.colony.paused).toBe(false);
     expect(result.colony.pauseReason).toBeNull();
+  });
+
+  it('resumes at the previous speed when the pause is toggled off after the pause button', () => {
+    const running = dispatchCommand(createSettledGame(7), { type: 'speed', speed: 4 }).colony;
+    const paused = dispatchCommand(running, { type: 'speed', speed: 0 }).colony;
+    const resumed = dispatchCommand(paused, { type: 'togglePause' }).colony;
+
+    expect(resumed.paused).toBe(false);
+    expect(resumed.speed).toBe(4);
+    expect(stepGame(resumed, 1).colony.hour).toBeGreaterThan(resumed.hour);
+  });
+
+  it('keeps the speed when pausing', () => {
+    const running = dispatchCommand(createSettledGame(7), { type: 'speed', speed: 2 }).colony;
+
+    for (const command of [{ type: 'speed', speed: 0 }, { type: 'togglePause' }] as const) {
+      const paused = dispatchCommand(running, command).colony;
+      expect(paused.paused).toBe(true);
+      expect(paused.speed).toBe(2);
+    }
+  });
+
+  it('returns the same colony when the clock does not advance', () => {
+    const running = createSettledGame(7);
+    const paused = { ...running, paused: true };
+    expect(stepGame(paused, 1)).toEqual({ colony: paused, events: [] });
+    expect(stepGame(paused, 1).colony).toBe(paused);
+    expect(stepGame({ ...running, paused: false }, 0).events).toEqual([]);
   });
 });

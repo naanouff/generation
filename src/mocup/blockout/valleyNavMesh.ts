@@ -155,7 +155,12 @@ export function adoptCampNavBake(bake: CampNavMeshBake, colony: Colony): void {
   adoptBake(bake);
 }
 
+let lastKey: { nodes: Colony['resourceNodes']; structures: Colony['structures']; frozen: boolean; key: string } | null = null;
+
 export function navObstacleKey(colony: Colony): string {
+  const { resourceNodes, structures } = colony;
+  const frozen = isRiverFrozen(colony);
+  if (lastKey?.nodes === resourceNodes && lastKey.structures === structures && lastKey.frozen === frozen) return lastKey.key;
   const nodes = colony.resourceNodes
     .filter(blocksTheWay)
     .map((node) => node.id)
@@ -164,7 +169,9 @@ export function navObstacleKey(colony: Colony): string {
     .filter((structure) => structure.state === 'standing' || structure.state === 'site')
     .map((structure) => structure.id)
     .join(',');
-  return `${nodes}|${builds}|${isRiverFrozen(colony) ? 'ice' : 'water'}`;
+  const key = `${nodes}|${builds}|${frozen ? 'ice' : 'water'}`;
+  lastKey = { nodes: resourceNodes, structures, frozen, key };
+  return key;
 }
 
 function activateObstacles(colony?: Colony): void {

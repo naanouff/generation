@@ -8,10 +8,9 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import { constructionFillHeight, siteGhostPose } from '../../gameView/siteGhost';
-import { parsePropGlb } from './hutGlb';
 import { ghostMaterial, setConstructionGhostFill, setGhostDraftTint } from './materials';
 import { applyMeshVisibility } from './meshVisibility';
-import { fetchModelBuffer } from './modelPrefetch';
+import { loadPropShape } from './propModels';
 import { applyPose, spawnMesh } from './spawn';
 import {
   modelledStructureKinds,
@@ -37,6 +36,8 @@ type SiteGhost = { id: string; kind: string; progress: number; x: number; z: num
 export type CampGhostHandle = {
   drafts: Map<string, SceneNode>;
   siteGhosts: Map<string, SceneNode>;
+  /** Prépare tous les fantômes : le premier placement n’attend plus. */
+  loadAll: () => Promise<void>;
   setSites: (sites: readonly SiteGhost[]) => void;
   setDraft: (
     draft: { kind: string; x: number; z: number; yaw: number; valid: boolean } | null,
@@ -44,20 +45,34 @@ export type CampGhostHandle = {
   ) => void;
 };
 
-export async function spawnCampGhosts(
+export function spawnCampGhosts(
   scene: Scene,
   world: World,
   resourceManager: ResourceManager,
   field: ValleyHeightfield
-): Promise<CampGhostHandle> {
+): CampGhostHandle {
   const drafts = new Map<string, GhostProp>();
   const pools = new Map<string, GhostProp[]>();
-  for (const kind of modelledStructureKinds()) {
-    const model = structureModel(kind)!;
-    const draft = await spawnGhost(scene, world, resourceManager, field, `${kind}DraftGhost`, model);
+  const draftNodes = new Map<string, SceneNode>();
+  const loading = new Map<string, Promise<void>>();
+  const spawnKind = async (kind: string): Promise<void> => {
+    const draft = await spawnGhost(scene, world, resourceManager, field, `${kind}DraftGhost`, structureModel(kind)!);
     drafts.set(kind, draft);
+    draftNodes.set(kind, draft.node);
     pools.set(kind, [cloneGhost(scene, world, resourceManager, field, draft, `${kind}SiteGhost0`)]);
-  }
+  };
+  const load = (kind: string): Promise<void> => {
+    const task = loading.get(kind) ?? spawnKind(kind);
+    if (!loading.has(kind)) {
+      loading.set(kind, task);
+      task.catch(() => loading.delete(kind));
+    }
+    return task;
+  };
+  /** Demandé avant son arrivée, un fantôme paraît dès qu’il est là. */
+  const ask = (kind: string): void => {
+    if (structureModel(kind) && !drafts.has(kind)) load(kind).catch(() => undefined);
+  };
   const siteGhosts = new Map<string, SceneNode>();
 
   const ghostAt = (pool: GhostProp[], kind: string, index: number): GhostProp => {
@@ -70,8 +85,11 @@ export async function spawnCampGhosts(
   };
 
   return {
-    drafts: new Map([...drafts].map(([kind, ghost]) => [kind, ghost.node])),
+    drafts: draftNodes,
     siteGhosts,
+    async loadAll() {
+      for (const kind of modelledStructureKinds()) await load(kind);
+    },
     setSites(sites) {
       for (const pool of pools.values()) {
         for (const ghost of pool) setGhostVisible(world, ghost, false);
@@ -79,6 +97,7 @@ export async function spawnCampGhosts(
       siteGhosts.clear();
       const used = new Map<string, number>();
       for (const site of sites) {
+        ask(site.kind);
         const pool = pools.get(site.kind);
         if (!pool) continue;
         const index = used.get(site.kind) ?? 0;
@@ -90,6 +109,7 @@ export async function spawnCampGhosts(
       }
     },
     setDraft(draft, draftField) {
+      if (draft) ask(draft.kind);
       for (const [kind, ghost] of drafts) {
         syncDraftGhost(world, resourceManager, draftField, ghost, draft, kind);
       }
@@ -145,7 +165,7 @@ async function spawnGhost(
   name: string,
   model: StructureModel
 ): Promise<GhostProp> {
-  const parsed = parsePropGlb(await fetchModelBuffer(model.url));
+  const parsed = await loadPropShape(resourceManager, model.url);
   const mesh = new Mesh(parsed.vertices, parsed.indices, `${name}-mesh`);
   const material = ghostMaterial(resourceManager, name, [0.96, 0.88, 0.7], 0.46);
   const groundY = sampleValleyHeight(field, 0, 0);

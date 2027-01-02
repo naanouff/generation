@@ -186,7 +186,9 @@ describe('selection outline proxy visibility', () => {
       device: {} as GPUDevice,
       field,
       ghosts: { siteGhosts: new Map() },
-      dynamicStructures: { nodes: new Map(), inFlight: new Map(), applied: new Map(), reveal: createGiftReveal() },
+      dynamicStructures: { nodes: new Map(), inFlight: new Map(),
+      latest: null,
+      shown: null, applied: new Map(), reveal: createGiftReveal() },
     });
     const base = { ...createSettledColony(1), hour: 10 };
     const position = { x: 9, z: 6 };
@@ -244,7 +246,9 @@ describe('selection outline proxy visibility', () => {
       device: {} as GPUDevice,
       field: bakeValley(),
       ghosts: { siteGhosts },
-      dynamicStructures: { nodes: dynamicNodes, inFlight: new Map(), applied: new Map(), reveal: createGiftReveal() },
+      dynamicStructures: { nodes: dynamicNodes, inFlight: new Map(),
+      latest: null,
+      shown: null, applied: new Map(), reveal: createGiftReveal() },
     });
     const base = { ...createSettledColony(1), hour: 10 };
     const colonyWith = (state: 'site' | 'standing') => ({

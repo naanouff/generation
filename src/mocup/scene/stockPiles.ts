@@ -11,7 +11,7 @@ import { structureDef } from '../../game/model/structures';
 import { parsePartsGlb } from '../blockout/hutGlb';
 import { outdoorMaterial } from '../blockout/materials';
 import { MEADOW_SCATTER_STRIDE, packMeadowScatterInstances, type PackedInstancePose } from '../blockout/meadowScatter';
-import { fetchModelBuffer } from '../blockout/modelPrefetch';
+import { fetchModelBuffer, releaseModelBuffer } from '../blockout/modelPrefetch';
 import {
   FIREWOOD_DISTANCE,
   FIREWOOD_RADIUS,
@@ -36,6 +36,8 @@ const PIECE_CAPACITY = 64;
 export type StockPileHandle = {
   pieces: Map<StockPiece, { instanced: InstancedMeshComponent; buffer: GPUBuffer; capacity: number; poses: PackedInstancePose[] }>;
   signature: string;
+  /** Les ouvrages à l’écran : même référence, rien à relire. */
+  structures?: Colony['structures'];
 };
 
 export async function spawnStockPiles(
@@ -46,6 +48,7 @@ export async function spawnStockPiles(
 ): Promise<StockPileHandle> {
   const parts = parsePartsGlb(await fetchModelBuffer(STOCK_MODEL_URL));
   const texture = await uploadGlbTexture(device, parts[0]!.mesh.textureImage);
+  releaseModelBuffer(STOCK_MODEL_URL);
   const material = outdoorMaterial(resourceManager, 'r8-s10', texture, false);
   const pieces: StockPileHandle['pieces'] = new Map();
   for (const piece of STOCK_PIECES) {
@@ -79,6 +82,8 @@ export function syncStockPiles(
   field: ValleyHeightfield,
   structures: Colony['structures']
 ): void {
+  if (structures === handle.structures) return;
+  handle.structures = structures;
   const signature = stockSignature(structures);
   if (signature === handle.signature) return;
   handle.signature = signature;

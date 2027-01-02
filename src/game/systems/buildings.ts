@@ -13,6 +13,7 @@ import {
   unlockedWorkshopJobs,
 } from '../colonyState';
 import type { PartialColonyModifiers } from '../kernel/modifiers';
+import type { StructureInstance } from '../model/campPreset';
 import { FOOD_IDS, rationsIn, type ResourceAmounts, type ResourceId } from '../model/resources';
 import {
   isConstructibleArchetype,
@@ -130,15 +131,23 @@ export function cancelConstruction(colony: Colony, siteId?: string): Colony {
     ...colony,
     structures: colony.structures.filter((structure) => structure.id !== site.id),
   };
-  for (const [resource, amount] of Object.entries(def.constructible.cost) as Array<[ResourceId, number]>) {
+  for (const [resource, amount] of Object.entries(siteRefund(site)) as Array<[ResourceId, number]>) {
     next = addStock(next, resource, amount);
   }
-  // Le chantier mange à mesure qu’il avance : le reste revient au camp.
-  const uneaten = 1 - (site.buildPoints ?? 0) / def.constructible.buildPoints;
-  for (const [resource, amount] of Object.entries(site.fed ?? {}) as Array<[ResourceId, number]>) {
-    next = addStock(next, resource, amount * uneaten);
-  }
   return next;
+}
+
+/** Ce qu’un chantier annulé rend au camp. Le surplus d’un stock plein se perd : le journal le dit. */
+export function siteRefund(site: StructureInstance): Partial<Record<ResourceId, number>> {
+  const contract = structureDef(site.kind)?.constructible;
+  if (!contract) return {};
+  const refund: Partial<Record<ResourceId, number>> = { ...contract.cost };
+  // Le chantier mange à mesure qu’il avance : le reste revient au camp.
+  const uneaten = 1 - (site.buildPoints ?? 0) / contract.buildPoints;
+  for (const [resource, amount] of Object.entries(site.fed ?? {}) as Array<[ResourceId, number]>) {
+    refund[resource] = (refund[resource] ?? 0) + amount * uneaten;
+  }
+  return refund;
 }
 
 export function issueStructureId(

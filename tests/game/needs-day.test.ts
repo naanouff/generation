@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
 import { GAME_DAY_SECONDS } from '../../src/game/clock';
-import { assignJob, fireLitOf, stocksOf, withFireLit, withStocks } from '../../src/game/colony';
+import { assignJob, fireLitOf, homeAssignmentOf, standingHousing, stocksOf, type Colony, withFireLit, withStocks } from '../../src/game/colony';
 import { resolveDay, tickGame } from '../../src/game/step';
+import { structureDef } from '../../src/game/model/structures';
 import { createSettledGame } from '../support/settledCamp';
 
 describe('inhabitant stats after a day', () => {
@@ -113,5 +114,32 @@ describe('inhabitant stats after a day', () => {
 
     expect(game.day).toBe(2);
     expect(game.people.every((person) => person.health > beforeRest)).toBe(true);
+  });
+
+  it('gives the same day with a hundred inhabitants, with and without the shared context', () => {
+    const base = createSettledGame(4);
+    const people = Array.from({ length: 100 }, (_, index) => {
+      const model = base.people[index % base.people.length]!;
+      return { ...model, id: `habitant-${index}`, alive: index % 9 !== 0 };
+    });
+    const huts = [1, 2, 3].map((index) => ({ id: `hut:extra-${index}`, kind: 'hut', position: { x: 20 + index, z: 20 }, yaw: 0, state: 'standing' as const }));
+    const crowd = { ...base, people, structures: [...base.structures, ...huts] };
+
+    // La place de chacun, cherchée une à une comme avant la table.
+    const homes = standingHousing(crowd);
+    const places = homes.map((home) => structureDef(home.kind)!.housing!.capacity);
+    for (const person of people) {
+      const index = person.alive ? places.findIndex((left) => left > 0) : -1;
+      expect(homeAssignmentOf(crowd, person.id)).toBe(homes[index] ?? null);
+      if (index >= 0) places[index]! -= 1;
+    }
+
+    // Une copie ne partage rien avec l’original : tout s’y recalcule.
+    const play = (fresh: boolean) => {
+      let colony: Colony = crowd;
+      for (let step = 0; step < 40; step += 1) colony = tickGame(fresh ? structuredClone(colony) : colony, GAME_DAY_SECONDS / 30);
+      return colony;
+    };
+    expect(play(false)).toEqual(play(true));
   });
 });

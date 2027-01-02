@@ -9,6 +9,7 @@ import { refreshSeasonalNodes } from '../../src/game/systems/harvesting';
 import { gatheringYield } from '../../src/game/systems/production';
 import { deathDay } from '../../src/game/systems/vegetation';
 import { answerDilemma } from '../support/answerDilemma';
+import { coldSnapOf } from '../../src/game/systems/lowFire';
 
 const YEAR = 4 * BALANCE.seasonDays;
 
@@ -73,7 +74,7 @@ describe('years that go on', () => {
     expect(first.every((day) => seasonForDay(day) === 'winter')).toBe(true);
     expect([1, 2, 3, 4].map((year) => first.filter((day) => yearOf(day) === year).length)).toEqual([3, 3, 3, 3]);
 
-    const during = (day: number): Colony => ({ ...createGame(4), day, coldSnap: { startDay: day, announced: true, choice: 'hold' } });
+    const during = (day: number): Colony => ({ ...createGame(4), day, events: { coldSnap: { startDay: day, announced: true, choice: 'hold' } } });
     expect(resolveModifiers(during(20)).outdoorTempOffsetC).toBe(-BALANCE.coldSnapDropC);
     expect(resolveModifiers(during(seasonStart(3, 'winter')!)).outdoorTempOffsetC).toBe(-BALANCE.laterColdSnapDropC);
 
@@ -88,7 +89,7 @@ describe('years that go on', () => {
   it('asks again at each cold snap', () => {
     const days = keepAlive(createGame(4), seasonStart(3, 'spring')!);
     const second = [...days.values()].find((colony) => yearOf(colony.day) === 2 && seasonForDay(colony.day) === 'winter');
-    expect(second!.coldSnap.startDay).toBeGreaterThan(seasonStart(2, 'winter')!);
+    expect(coldSnapOf(second!).startDay).toBeGreaterThan(seasonStart(2, 'winter')!);
   });
 
   it('lets some old trees die in every year', () => {

@@ -27,7 +27,14 @@ export type CampNavPlanner = {
     destination?: NavPathPoint | null
   ) => number;
   drain: () => CampNavPlanReply[];
+  /** Arrête le calcul : la scène qui l’employait n’est plus là. */
+  stop?: () => void;
 };
+
+type CampNavError = { type: 'error'; requestId: number | null; message: string };
+
+/** Ce que le client emploie d’un worker. */
+export type CampNavWorker = Pick<Worker, 'postMessage' | 'terminate' | 'addEventListener'>;
 
 export function acceptCampNavPlan(
   expectedRequestId: number | undefined,
@@ -63,7 +70,7 @@ export function createCampNavPlanQueue(): {
 export function createCampNavPlanner(): CampNavPlanner {
   if (typeof Worker === 'function') {
     try {
-      return createWorkerCampNavPlanner();
+      return createWorkerCampNavPlanner(new Worker(new URL('./navWorker.ts', import.meta.url), { type: 'module' }));
     } catch {
       return createSyncCampNavPlanner();
     }
@@ -110,22 +117,45 @@ function createSyncCampNavPlanner(): CampNavPlanner {
   };
 }
 
-function createWorkerCampNavPlanner(): CampNavPlanner {
+export function createWorkerCampNavPlanner(worker: CampNavWorker): CampNavPlanner {
   const queue = createCampNavPlanQueue();
-  const worker = new Worker(new URL('./navWorker.ts', import.meta.url), { type: 'module' });
+  const told = new Set<string>();
+  /** Les trajets demandés, puis ceux qui ont échoué : le même calcul échouerait encore. */
+  const asked = new Map<number, string>();
+  const failed = new Set<string>();
+  const tell = (cause: string): void => {
+    if (told.has(cause)) return;
+    told.add(cause);
+    console.error(`Calcul des chemins : ${cause}`);
+  };
   let nextRequestId = 1;
   let baked: CampNavBakeReply | null = null;
 
-  worker.addEventListener('message', (event: MessageEvent<CampNavPlanReply | ({ type: 'bake' } & CampNavBakeReply)>) => {
-    if ('type' in event.data && event.data.type === 'bake') {
-      baked = { key: event.data.key, bake: event.data.bake };
+  worker.addEventListener('message', (event: MessageEvent<CampNavPlanReply | CampNavError | ({ type: 'bake' } & CampNavBakeReply)>) => {
+    const reply = event.data;
+    if (!('type' in reply)) {
+      asked.delete(reply.requestId);
+      queue.push(reply);
       return;
     }
-    queue.push(event.data as CampNavPlanReply);
+    if (reply.type === 'bake') {
+      baked = { key: reply.key, bake: reply.bake };
+      failed.clear();
+      return;
+    }
+    tell(reply.message);
+    if (reply.requestId === null) return;
+    const trip = asked.get(reply.requestId);
+    asked.delete(reply.requestId);
+    if (trip) failed.add(trip);
   });
+  worker.addEventListener('error', (event: ErrorEvent) => tell(event.message || 'le worker ne répond pas'));
+  worker.addEventListener('messageerror', () => tell('réponse illisible du worker'));
 
   return {
+    stop: () => worker.terminate(),
     start(bake) {
+      failed.clear();
       worker.postMessage({
         type: 'init',
         vertices: bake.vertices,
@@ -144,6 +174,10 @@ function createWorkerCampNavPlanner(): CampNavPlanner {
       const requestId = nextRequestId;
       nextRequestId += 1;
       queue.expect(entity, requestId);
+      // Une flânerie tire un autre but à chaque fois : seul un trajet précis se reconnaît.
+      const trip = destination ? `${entity}:${start.join()}>${destination.join()}` : null;
+      if (trip && failed.has(trip)) return requestId;
+      if (trip) asked.set(requestId, trip);
       worker.postMessage({
         type: 'plan',
         requestId,

@@ -2,17 +2,18 @@ import { seasonForDay, isWorkHour, yearOf } from '../game/clock';
 import { JOBS, stocksOf, storageCapacityOf, fireOf, type Colony, type HealthCause, type HealthToll, type Job, type Person } from '../game/colony';
 import type { DomainEvent, StockReason, VegetationChange } from '../game/kernel/events';
 import type { GameCommand } from '../game/kernel/system';
+import type { StructureInstance } from '../game/model/campPreset';
 import { ANIMAL_DEFS } from '../game/model/animals';
 import { resourceNodeDef } from '../game/model/resourceNodes';
 import { lowFireNewsOf } from './lowFireLabels';
-import { constructionObstacle } from '../game/systems/buildings';
+import { constructionObstacle, siteRefund } from '../game/systems/buildings';
 import { FOOD_IDS, HIDE_IDS, rationsIn, RESOURCE_IDS, type ResourceId, type Stocks } from '../game/model/resources';
 import { structureDef } from '../game/model/structures';
 import { outdoorTempC } from '../game/systems/climate';
 import { EVENT_DEFS } from '../game/systems/events';
 import { knows } from '../game/systems/knowledge';
 import { isExhausted } from '../game/systems/fatigue';
-import { dailyWaterNeed, deathCause, lacksWater, mainHealthCause } from '../game/systems/needs';
+import { coldHurts, dailyWaterNeed, deathCause, hungerHurts, hungerSlows, lacksWater, mainHealthCause, thirstHurts, thirstSlows } from '../game/systems/needs';
 import { placementTerrain, validateStructurePlacement } from '../game/systems/placement';
 import { feltTempC } from '../game/systems/thermal';
 import { valleyYear } from '../game/systems/valleyTally';
@@ -96,17 +97,21 @@ const STOCK_LINES: ReadonlyArray<{ label: string; ids: readonly ResourceId[] }> 
   { label: 'pierre', ids: ['stone'] },
 ];
 
-type NeedThreshold = { need: 'hunger' | 'thirst' | 'cold'; at: number; effect: string };
+type NeedThreshold = { need: 'hunger' | 'thirst' | 'cold'; reached: (person: Person) => boolean; effect: string };
 
 const NEED_THRESHOLDS: readonly NeedThreshold[] = [
-  { need: 'hunger', at: 51, effect: 'travaille moitié moins' },
-  { need: 'hunger', at: 100, effect: 'perd de la santé chaque jour' },
-  { need: 'thirst', at: 51, effect: 'travaille moitié moins' },
-  { need: 'thirst', at: 100, effect: 'perd de la santé chaque jour' },
-  { need: 'cold', at: 51, effect: 'perd de la santé chaque jour' },
+  { need: 'hunger', reached: hungerSlows, effect: 'travaille moitié moins' },
+  { need: 'hunger', reached: hungerHurts, effect: 'perd de la santé chaque jour' },
+  { need: 'thirst', reached: thirstSlows, effect: 'travaille moitié moins' },
+  { need: 'thirst', reached: thirstHurts, effect: 'perd de la santé chaque jour' },
+  { need: 'cold', reached: coldHurts, effect: 'perd de la santé chaque jour' },
 ];
 
 const HEALTH_THRESHOLDS = [50, 25] as const;
+
+/** Au-delà, les ordres et les alertes s’effacent ; les bilans, les faits et les morts restent. */
+const KEPT_DAYS = 30;
+const SHORT_LIVED: readonly JournalKind[] = ['order', 'refused', 'warning'];
 
 /** Avec un état enregistré, le journal reprend où il s’était arrêté. */
 export function createJournal(colony: Colony, saved?: JournalState): Journal {
@@ -118,6 +123,10 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
 
   const add = (at: Colony, kind: JournalKind, text: string, details: string[] = []): void => {
     entries.push({ day: at.day, hour: at.hour, kind, text, details });
+  };
+  const forget = (today: number): void => {
+    const kept = entries.filter((entry) => today - entry.day <= KEPT_DAYS || !SHORT_LIVED.includes(entry.kind));
+    if (kept.length < entries.length) entries.splice(0, entries.length, ...kept);
   };
   const addNews = (at: Colony, kind: JournalKind, { title, lines }: News): void => add(at, kind, title, lines);
 
@@ -204,6 +213,7 @@ export function createJournal(colony: Colony, saved?: JournalState): Journal {
           settled.push(closed);
           days.push(dayFlows(closed));
           tally = openTally(after);
+          forget(event.day);
           const year = yearOf(event.day);
           if (yearOf(event.day + 1) !== year) {
             entries.push({ day: event.day, hour: 24, kind: 'info', text: valleyLine(after, year), details: [] });
@@ -320,8 +330,8 @@ function warningsBetween(before: Colony, after: Colony): string[] {
   after.people.forEach((person, index) => {
     const previous = before.people[index];
     if (!previous || !person.alive || previous === person) return;
-    for (const { need, at, effect } of NEED_THRESHOLDS) {
-      if (previous[need] < at && person[need] >= at) {
+    for (const { need, reached, effect } of NEED_THRESHOLDS) {
+      if (!reached(previous) && reached(person)) {
         warnings.push(`${person.name} : ${CAUSE_LABELS[need]} ${Math.round(person[need])}, ${effect}`);
       }
     }
@@ -338,16 +348,24 @@ function warningsBetween(before: Colony, after: Colony): string[] {
   return warnings;
 }
 
+/** Ce que le stock plein n’a pas pu reprendre d’un chantier annulé. */
+function lostRefund(site: StructureInstance, before: Colony, after: Colony): string {
+  const refund = siteRefund(site);
+  const [had, has] = [stocksOf(before), stocksOf(after)];
+  const lost = RESOURCE_IDS.map((id) => ({ id, amount: (refund[id] ?? 0) - (has[id] - had[id]) })).filter(({ amount }) => amount >= 0.05);
+  return lost.length > 0 ? `. Stock plein, perdu : ${lost.map(({ id, amount }) => `${qty(amount)} ${RESOURCE_LABELS[id]}`).join(', ')}` : '';
+}
+
 function commandLine(
   command: GameCommand,
   before: Colony,
   after: Colony
 ): { kind: 'order' | 'refused'; text: string } | null {
   switch (command.type) {
+    // Le rythme du joueur n’apprend rien sur la saison.
     case 'speed':
     case 'togglePause':
-      if (before.paused === after.paused && before.speed === after.speed) return null;
-      return { kind: 'order', text: after.paused ? 'Pause' : `Vitesse x${after.speed}` };
+      return null;
     case 'assign': {
       const from = before.assignments[command.job];
       const to = after.assignments[command.job];
@@ -369,7 +387,7 @@ function commandLine(
     }
     case 'cancelSite': {
       const site = before.structures.find((structure) => !after.structures.some((kept) => kept.id === structure.id));
-      return site ? { kind: 'order', text: `Chantier annulé : ${structureLabel(site.kind).name}` } : null;
+      return site ? { kind: 'order', text: `Chantier annulé : ${structureLabel(site.kind).name}${lostRefund(site, before, after)}` } : null;
     }
     case 'prioritizeNode':
       return { kind: 'order', text: `Gisement prioritaire : ${command.nodeId ?? 'aucun'}` };

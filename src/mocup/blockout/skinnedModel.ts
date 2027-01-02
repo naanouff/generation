@@ -18,9 +18,9 @@ import { attachHairTail } from './hairTail';
 import { markStubble } from './hairdresser';
 import { markIrises } from './irises';
 import { skinnedPropMaterial } from './materials';
-import { fetchModelBuffer } from './modelPrefetch';
+import { fetchModelBuffer, releaseModelBuffer } from './modelPrefetch';
 import { parseSkinnedGlb, type SkinnedGlbClip, type SkinnedGlbMesh } from './skinnedGlb';
-import { uploadGlbTexture } from './uploadGlbTexture';
+import { UPLOADED_IMAGE, uploadGlbTexture } from './uploadGlbTexture';
 
 export type SkinnedModel = { parsed: SkinnedGlbMesh; mesh: Mesh; texture: GPUTexture };
 
@@ -46,7 +46,8 @@ export async function loadSkinnedModel(
   const parsed = markStubble(model.id, markIrises(model.id, reshape(model.id, parseSkinnedGlb(await fetchModelBuffer(model.url)))));
   const mesh = skinnedMesh(resourceManager, model.id, parsed);
   const texture = await uploadGlbTexture(device, parsed.textureImage);
-  return { parsed, mesh, texture };
+  releaseModelBuffer(model.url);
+  return { parsed: { ...parsed, textureImage: UPLOADED_IMAGE }, mesh, texture };
 }
 
 export function skinnedMesh(

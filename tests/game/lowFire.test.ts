@@ -8,7 +8,7 @@ import { resolveModifiers } from '../../src/game/kernel/modifiers';
 import { stepGame } from '../../src/game/kernel/runner';
 import { constructionObstacle } from '../../src/game/systems/buildings';
 import { announceDueEvents, offeredChoices, pendingDilemma } from '../../src/game/systems/events';
-import { bankTrees, COMMON_HUT, coldSnapEnd, isHuddled, lowFireOf } from '../../src/game/systems/lowFire';
+import { bankTrees, COMMON_HUT, coldSnapEnd, isHuddled, lowFireOf, coldSnapOf } from '../../src/game/systems/lowFire';
 import { feltTempC } from '../../src/game/systems/thermal';
 import { valleyYear } from '../../src/game/systems/valleyTally';
 import { growVegetation } from '../../src/game/systems/vegetation';
@@ -22,7 +22,7 @@ function coldMorning(year: number, wood: number, offset = 0): Colony {
   const startDay = seasonStart(year, 'winter')! + 2;
   const colony = createSettledGame(3);
   return withStocks(
-    { ...colony, day: startDay + offset, hour: 8, paused: false, coldSnap: { startDay, announced: false, choice: null }, events: {} },
+    { ...colony, day: startDay + offset, hour: 8, paused: false, events: { coldSnap: { startDay, announced: false, choice: null } } },
     { ...FULL, wood }
   );
 }
@@ -79,12 +79,12 @@ describe('the low fire', () => {
     const asked = announceDueEvents({ ...coldMorning(3, 2), day: firstDayOfYear(4) }, () => undefined);
     expect(pendingDilemma(asked)?.id).toBe('lowFire');
     const over = { ...answerDilemma(asked, 'huddle'), day: coldSnapEnd(asked) };
-    expect(announceDueEvents(over, () => undefined).coldSnap.startDay).toBeGreaterThan(seasonStart(4, 'winter')!);
+    expect(coldSnapOf(announceDueEvents(over, () => undefined)).startDay).toBeGreaterThan(seasonStart(4, 'winter')!);
   });
 
   it('burns winter wood even when that cold runs into spring', () => {
     const spring = { ...coldMorning(3, 100), day: firstDayOfYear(4) };
-    const late = { ...spring, coldSnap: { ...spring.coldSnap, startDay: spring.day } };
+    const late = { ...spring, events: { ...spring.events, coldSnap: { ...coldSnapOf(spring), startDay: spring.day } } };
     expect(seasonForDay(late.day)).toBe('spring');
     expect(resolveModifiers(late).fireWoodFactor * BALANCE.fireWoodSpring).toBe(BALANCE.fireWoodWinter * BALANCE.coldSnapFireFactor);
   });

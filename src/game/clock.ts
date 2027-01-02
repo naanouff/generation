@@ -4,7 +4,8 @@ export const GAME_DAY_SECONDS = BALANCE.gameDaySeconds;
 
 export type Season = 'lateSummer' | 'autumn' | 'winter' | 'spring';
 export type SeasonSpan = { year: number; season: Season; firstDay: number; days: number };
-export type GameSpeed = 0 | 1 | 2 | 4;
+/** L’arrêt n’est pas une vitesse : seul `paused` le dit, et la vitesse attend la reprise. */
+export type GameSpeed = 1 | 2 | 4;
 
 export type GameClock = {
   day: number;
@@ -96,11 +97,11 @@ export function setClockPaused(clock: GameClock, paused: boolean): GameClock {
 }
 
 export function setClockSpeed(clock: GameClock, speed: GameSpeed): GameClock {
-  return { ...clock, speed, paused: speed === 0 ? true : clock.paused };
+  return { ...clock, speed };
 }
 
 export function tickClock(clock: GameClock, deltaSeconds: number): GameClock {
-  if (clock.paused || clock.speed === 0 || deltaSeconds <= 0) return clock;
+  if (clock.paused || deltaSeconds <= 0) return clock;
 
   const hoursPerSecond = 24 / GAME_DAY_SECONDS;
   let hour = clock.hour + deltaSeconds * clock.speed * hoursPerSecond;

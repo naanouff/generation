@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
 import { createColony, housingPlacesOf, withDryerBuilt } from '../../src/game/colony';
 import { mergeModifiers, resolveModifiers } from '../../src/game/kernel/modifiers';
+import { coldSnapOf } from '../../src/game/systems/lowFire';
 
 describe('colony modifiers', () => {
   it('starts with housing from standing huts, drying locked, and no event offsets', () => {
@@ -50,11 +51,11 @@ describe('colony modifiers', () => {
 
   it('reads cold-snap and dryer contributions without a caller naming those systems', () => {
     const colony = createColony(3);
-    const startDay = colony.coldSnap.startDay;
+    const startDay = coldSnapOf(colony).startDay;
     const during = resolveModifiers({
       ...withDryerBuilt(colony),
       day: startDay,
-      coldSnap: { ...colony.coldSnap, announced: true, choice: 'ration' },
+      events: { ...colony.events, coldSnap: { ...coldSnapOf(colony), announced: true, choice: 'ration' } },
     });
 
     expect(during.outdoorTempOffsetC).toBe(-BALANCE.coldSnapDropC);

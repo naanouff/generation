@@ -7,6 +7,7 @@ import { nodeIsHarvestable, type ResourceNodeInstance } from '../model/resourceN
 import { structureDef } from '../model/structures';
 import { VALLEY } from '../model/valley';
 import { issueStructureId } from './buildings';
+import type { EventRuntime } from './events';
 import { fellPlant, stumpOf } from './clearing';
 import { freePose } from './gifts';
 
@@ -22,9 +23,16 @@ export function lowFireOf({ events }: Colony): { day: number; choice: LowFireCho
   return crisis?.announced ? { day: crisis.startDay, choice: crisis.choice as LowFireChoice | null } : null;
 }
 
+const NO_COLD_SNAP: EventRuntime = { startDay: 0, announced: false, choice: null };
+
+/** Le coup de froid de l’année : son premier jour, et la réponse donnée. */
+export function coldSnapOf({ events }: Pick<Colony, 'events'>): EventRuntime {
+  return events.coldSnap ?? NO_COLD_SNAP;
+}
+
 /** Le premier jour sans coup de froid. À l’an 3, celui qui attend la crise dure jusqu’à elle. */
 export function coldSnapEnd(colony: Colony): number {
-  const { startDay } = colony.coldSnap;
+  const { startDay } = coldSnapOf(colony);
   const planned = startDay + BALANCE.coldSnapDays;
   const crisis = lowFireOf(colony);
   if (crisis && crisis.day >= startDay) return Math.max(planned, crisis.day + BALANCE.lowFireColdDays);
@@ -32,12 +40,12 @@ export function coldSnapEnd(colony: Colony): number {
 }
 
 export function coldSnapIsOn(colony: Colony): boolean {
-  return colony.day >= colony.coldSnap.startDay && colony.day < coldSnapEnd(colony);
+  return colony.day >= coldSnapOf(colony).startDay && colony.day < coldSnapEnd(colony);
 }
 
 /** Le feu brûle double par grand froid, et chaque jour un peu plus quand ce froid ne finit pas. Le printemps n’y change rien. */
 export function coldFireFactor(colony: Colony): number {
-  const overdue = lowFireOf(colony) ? 0 : Math.max(0, colony.day - colony.coldSnap.startDay - BALANCE.coldSnapDays + 1);
+  const overdue = lowFireOf(colony) ? 0 : Math.max(0, colony.day - coldSnapOf(colony).startDay - BALANCE.coldSnapDays + 1);
   const fuel = structureDef('campfire')!.heatSource!.dailyFuelBySeason;
   return (BALANCE.coldSnapFireFactor + overdue) * (fuel.winter / fuel[seasonForDay(colony.day)]);
 }
@@ -53,7 +61,7 @@ export function woodToHold(colony: Colony): number {
 /** La question du froid se pose la veille, sauf l’hiver où la crise la remplace. */
 export function asksAboutCold(colony: Colony): boolean {
   if (!mayCome(colony)) return true;
-  if (yearOf(colony.coldSnap.startDay) >= BALANCE.lowFireLastYear) return false;
+  if (yearOf(coldSnapOf(colony).startDay) >= BALANCE.lowFireLastYear) return false;
   const eve = BALANCE.fireWoodWinter;
   return stocksOf(colony).wood - eve >= coldSnapWood();
 }
@@ -64,7 +72,7 @@ export function coldSnapWood(): number {
 }
 
 export function lowFireDue(colony: Colony): boolean {
-  return mayCome(colony) && !colony.coldSnap.announced && coldSnapIsOn(colony) && stocksOf(colony).wood + 1e-9 < woodToHold(colony);
+  return mayCome(colony) && !coldSnapOf(colony).announced && coldSnapIsOn(colony) && stocksOf(colony).wood + 1e-9 < woodToHold(colony);
 }
 
 /** Tous dans la même hutte, jour et nuit, tant que dure le froid. */
@@ -138,11 +146,11 @@ function raiseCommonHut(colony: Colony, emit: EventSink['emit']): Colony {
 
 /** Une seule fois par partie, dès l’an 2, et seulement s’il y a un feu à garder. */
 function mayCome(colony: Colony): boolean {
-  return !lowFireOf(colony) && yearOf(colony.coldSnap.startDay) >= BALANCE.lowFireFirstYear && fireOf(colony) !== undefined;
+  return !lowFireOf(colony) && yearOf(coldSnapOf(colony).startDay) >= BALANCE.lowFireFirstYear && fireOf(colony) !== undefined;
 }
 
 function coldHolds(colony: Colony): boolean {
-  return mayCome(colony) && !colony.coldSnap.announced && yearOf(colony.coldSnap.startDay) >= BALANCE.lowFireLastYear;
+  return mayCome(colony) && !coldSnapOf(colony).announced && yearOf(coldSnapOf(colony).startDay) >= BALANCE.lowFireLastYear;
 }
 
 function onTheBank({ farBank, position }: Pick<ResourceNodeInstance, 'farBank' | 'position'>): boolean {

@@ -49,13 +49,15 @@ export class PoseMixer implements AnimationSource {
   private held: readonly HeldLayer[] | null = null;
   /** Première image de l’attente : la pose des os qu’un clip n’anime pas (doigts, bassin des pivots). */
   private readonly rest: PoseSample;
-  private readonly clips: ReadonlyMap<string, { clip: GltfAnimationClip; duration: number }>;
+  private readonly clips: ReadonlyMap<string, GltfAnimationClip>;
+  /** Mesurée au premier emploi : la lire calcule le clip (`lazyClip`). */
+  private readonly durations = new Map<string, number>();
 
   public constructor(
     clips: readonly GltfAnimationClip[],
     private readonly strideShare: StrideReader = inhabitantStrides
   ) {
-    this.clips = new Map(clips.map((clip) => [clip.name, { clip, duration: clipDuration(clip) }]));
+    this.clips = new Map(clips.map((clip) => [clip.name, clip]));
     this.rest = clips[0] ? sampleTracks(clips[0], 0) : { translation: new Map(), rotation: new Map() };
   }
 
@@ -67,7 +69,7 @@ export class PoseMixer implements AnimationSource {
   /** Le clip qui mène la pose, et où il en est. */
   public get playing(): { clip: string; time: number; duration: number } | null {
     const clip = this.held ? undefined : this.pose?.layers[0]?.clip;
-    return clip === undefined ? null : { clip, time: this.time, duration: this.clips.get(clip)?.duration ?? 0 };
+    return clip === undefined ? null : { clip, time: this.time, duration: this.durationOf(clip) };
   }
 
   /** Vrai une seule fois par tour de clip. */
@@ -98,7 +100,7 @@ export class PoseMixer implements AnimationSource {
     this.transitionTime += dt;
     this.strides += dt * this.pose.strideRate;
     this.time += dt * this.pose.rate;
-    const duration = this.clips.get(this.pose.layers[0]?.clip ?? '')?.duration ?? 0;
+    const duration = this.durationOf(this.pose.layers[0]?.clip ?? '');
     if (duration > 0 && this.time >= duration - 1e-3) {
       this.ended = true;
       this.time %= duration;
@@ -122,6 +124,15 @@ export class PoseMixer implements AnimationSource {
     this.show(params, target);
   }
 
+  private durationOf(name: string): number {
+    const known = this.durations.get(name);
+    if (known !== undefined) return known;
+    const clip = this.clips.get(name);
+    const duration = clip ? clipDuration(clip) : 0;
+    this.durations.set(name, duration);
+    return duration;
+  }
+
   private show(params: AnimationPoseTarget, target: PoseSample): void {
     this.shown = target;
     for (const [node, value] of target.translation) params.setTranslation(node, value);
@@ -141,9 +152,9 @@ export class PoseMixer implements AnimationSource {
   }
 
   private sampleClip(name: string, time: number, strides: number): PoseSample {
-    const entry = this.clips.get(name);
-    if (!entry) throw new Error(`Le clip ${name} est absent du personnage.`);
-    const { clip, duration } = entry;
+    const clip = this.clips.get(name);
+    if (!clip) throw new Error(`Le clip ${name} est absent du personnage.`);
+    const duration = this.durationOf(name);
     const share = this.strideShare(name, strides);
     const sample = sampleTracks(clip, share === null ? time % Math.max(duration, 1e-4) : share * duration);
     for (const [node, value] of this.rest.translation) {

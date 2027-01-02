@@ -5,8 +5,8 @@ import { spawnDraftHelper, type DraftHelperHandle } from '../blockout/draftHelpe
 import { type GrassLodHandle } from '../blockout/grassField';
 import { bakeGroundFields } from '../blockout/groundFields';
 import { buildInhabitants, type InhabitantBodies } from '../blockout/inhabitants';
+import type { InhabitantBody } from '../layout';
 import { spawnMeadowScatter, type MeadowScatterHandle } from '../blockout/meadowScatter';
-import { prefetchCampModels } from '../blockout/modelPrefetch';
 import { spawnRainPuddles, type RainPuddleHandle } from '../blockout/rainPuddles';
 import { spawnRiverBankPlants } from '../blockout/riverBankPlants';
 import { spawnRiverEnds } from '../blockout/riverEnds';
@@ -63,10 +63,11 @@ export type ValleySceneHandles = {
 export async function buildValleyWorld(
   params: ProjectLoadParams,
   particleGraph: ShaderGraph,
+  /** Les corps à avoir dès la première image. */
+  firstBodies: readonly InhabitantBody[],
   /** À quoi la vallée est accrochée. La météo, elle, reste à la scène. */
   valley: Scene = params.scene
 ): Promise<ValleySceneHandles> {
-  const modelsReady = prefetchCampModels();
   const land = buildValley(
     valley,
     params.world,
@@ -76,7 +77,6 @@ export async function buildValleyWorld(
   await bakeGroundFields(params.resourceManager, params.engine.webGPUContext.device);
   const field = land.field;
   bindValleyPlacementTerrain(field);
-  await modelsReady;
   const navRuntime = createValleyNavRuntime(field);
   spawnCampNavSurface(params.world, field, navRuntime);
   const resourceNodes = await spawnResourceNodes(
@@ -141,14 +141,15 @@ export async function buildValleyWorld(
   );
   const sownField = await spawnSownField(valley, params.world, params.resourceManager, params.engine.webGPUContext.device, field);
   const seedSack = await spawnSeedSack(valley, params.world, params.resourceManager, params.engine.webGPUContext.device, field);
-  const campGhost = await spawnCampGhosts(valley, params.world, params.resourceManager, field);
+  const campGhost = spawnCampGhosts(valley, params.world, params.resourceManager, field);
   const draftHelper = spawnDraftHelper(valley, params.world, params.resourceManager, field);
   const inhabitantBodies = await buildInhabitants(
     valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
-    field
+    field,
+    firstBodies
   );
   const wildlife = await spawnWildlife(
     valley,

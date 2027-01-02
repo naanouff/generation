@@ -79,12 +79,13 @@ export function dispatchCommand(colony: Colony, command: GameCommand): StepResul
   if (colony.outcome !== 'playing') return { colony, events: [] };
   if (command.type === 'speed') {
     if (pendingDilemma(colony)) return { colony, events: [] };
+    if (command.speed === 0) return { colony: { ...colony, paused: true }, events: [] };
     return {
       colony: {
         ...colony,
         ...setClockSpeed(clockOf(colony), command.speed),
-        paused: command.speed === 0,
-        pauseReason: command.speed === 0 ? colony.pauseReason : null,
+        paused: false,
+        pauseReason: null,
       },
       events: [],
     };
@@ -127,6 +128,8 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
 
   const before = clockOf(colony);
   const after = tickClock(before, deltaSeconds);
+  // À l’arrêt, la même colonie : tout ce qui la suit sait qu’il n’y a rien à refaire.
+  if (after === before) return { colony, events: queue.events };
   const hours = (after.day - before.day) * 24 + (after.hour - before.hour);
   const welcomed = moveStocks(colony, (current) => settleVisitors(current, queue.emit), 'share', queue.emit);
   const settled = moveStocks(welcomed, (current) => settleLowFire(current, queue.emit), 'harvest', queue.emit);
