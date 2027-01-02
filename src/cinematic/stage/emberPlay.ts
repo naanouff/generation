@@ -21,7 +21,7 @@ const FEED: readonly (readonly [time: number, reach: number])[] = [
   [0, OFFERED], [1.9, OFFERED], [2.3, 1], [2.6, 1], [3.05, 0], [3.2, 0], [3.6, OFFERED], [3.8, OFFERED], [4.1, 1], [4.3, 1], [4.7, 0], [4.8, 0], [5.2, OFFERED], [6.4, OFFERED], [7.3, 0.35],
 ];
 /** La brindille est lâchée dans le panier, puis la main en reprend une au fagot. */
-const DROPPED = [{ from: 2.45, to: 3.12 }, { from: 4.2, to: 4.75 }] as const;
+export const DROPPED = [{ from: 2.45, to: 3.12 }, { from: 4.2, to: 4.75 }] as const;
 /** En mètres : la brindille devant la main, et le recul de la main qui attend. */
 const TWIG = { ahead: 0.24, back: 0.05, waits: 0.16 };
 /** Le creux d’une main fermée, depuis le poignet, en mètres. Le fagot est plus épais qu’une brindille : il tient plus bas sous la paume. */
