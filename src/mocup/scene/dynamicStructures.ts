@@ -38,13 +38,17 @@ type StructureNode = {
 
 export type DynamicStructureHandle = {
   nodes: Map<string, StructureNode>;
-  inFlight: Map<string, Promise<StructureNode>>;
+  inFlight: Map<string, Promise<unknown>>;
+  /** La dernière demande : un chargement qui finit tard la relit, au lieu de poser un camp périmé. */
+  latest: Colony | null;
+  /** Les ouvrages à l’écran, une fois tout chargé et posé. */
+  shown: Colony['structures'] | null;
   applied: Map<string, number>;
   reveal: GiftReveal;
 };
 
 export function createDynamicStructures(): DynamicStructureHandle {
-  return { nodes: new Map(), inFlight: new Map(), applied: new Map(), reveal: createGiftReveal() };
+  return { nodes: new Map(), inFlight: new Map(), latest: null, shown: null, applied: new Map(), reveal: createGiftReveal() };
 }
 
 export async function syncDynamicStructures(
@@ -56,6 +60,26 @@ export async function syncDynamicStructures(
   field: ValleyHeightfield,
   colony: Colony
 ): Promise<void> {
+  handle.latest = colony;
+  if (handle.shown === colony.structures) return;
+  const loads = showStructures(handle, scene, world, resourceManager, device, field, colony);
+  if (loads.length === 0) return;
+  await Promise.all(loads);
+  await syncDynamicStructures(handle, scene, world, resourceManager, device, field, handle.latest);
+}
+
+/** Pose d’un trait tout ce qui est chargé, et rend les chargements qui manquent. */
+function showStructures(
+  handle: DynamicStructureHandle,
+  scene: Scene,
+  world: World,
+  resourceManager: ResourceManager,
+  device: GPUDevice,
+  field: ValleyHeightfield,
+  colony: Colony
+): Array<Promise<unknown>> {
+  const now = performance.now();
+  const loads: Array<Promise<unknown>> = [];
   const soil = bareSoilOf(colony.structures);
   setBareSoil(soil);
   setGrassFreeSpots([
@@ -75,14 +99,21 @@ export async function syncDynamicStructures(
     if (!known) continue;
     const model = stockedModel(known, stocks);
     keep.add(structure.id);
-    let entry = handle.nodes.get(structure.id);
+    const entry = handle.nodes.get(structure.id);
     if (!entry) {
-      entry = await ensureStructure(handle, scene, world, resourceManager, device, field, structure, model);
+      loads.push(
+        loadOnce(handle, structure.id, async () => {
+          handle.nodes.set(structure.id, await spawnStructure(scene, world, resourceManager, device, field, structure, model));
+        })
+      );
+      continue;
     }
-    if (entry.url !== model.url) await showModel(world, resourceManager, device, entry, model);
+    if (entry.url !== model.url) {
+      loads.push(loadOnce(handle, `${structure.id}>${model.url}`, () => showModel(world, resourceManager, device, entry, model)));
+    }
     applyStructurePose(world, field, structure, model, entry);
     const standing = structure.state === 'standing';
-    const share = standing ? handle.reveal.share(structure.id, structure.kind, performance.now()) : 0;
+    const share = standing ? handle.reveal.share(structure.id, structure.kind, now) : 0;
     applyStructureScale(handle, world, structure.id, entry, entry.scale * share, standing);
   }
   for (const [id, entry] of handle.nodes) {
@@ -90,33 +121,18 @@ export async function syncDynamicStructures(
     handle.reveal.forget(id);
     applyStructureScale(handle, world, id, entry, 0, false);
   }
+  if (loads.length > 0) return loads;
   handle.reveal.settle();
+  handle.shown = handle.reveal.rising(now) ? null : colony.structures;
+  return loads;
 }
 
-async function ensureStructure(
-  handle: DynamicStructureHandle,
-  scene: Scene,
-  world: World,
-  resourceManager: ResourceManager,
-  device: GPUDevice,
-  field: ValleyHeightfield,
-  structure: Colony['structures'][number],
-  model: StructureModel
-): Promise<StructureNode> {
-  const existing = handle.nodes.get(structure.id);
-  if (existing) return existing;
-  const pending = handle.inFlight.get(structure.id);
+function loadOnce(handle: DynamicStructureHandle, key: string, load: () => Promise<void>): Promise<unknown> {
+  const pending = handle.inFlight.get(key);
   if (pending) return pending;
-  const task = spawnStructure(scene, world, resourceManager, device, field, structure, model).then((entry) => {
-    handle.nodes.set(structure.id, entry);
-    return entry;
-  });
-  handle.inFlight.set(structure.id, task);
-  try {
-    return await task;
-  } finally {
-    handle.inFlight.delete(structure.id);
-  }
+  const task = load().finally(() => handle.inFlight.delete(key));
+  handle.inFlight.set(key, task);
+  return task;
 }
 
 async function spawnStructure(

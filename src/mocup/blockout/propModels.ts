@@ -2,8 +2,8 @@ import { Mesh, type ResourceManager } from '@naanouff/w3dts-core';
 import { isClosed } from './closedMesh';
 import { parsePropGlb, type HutGlbMesh } from './hutGlb';
 import { foliageMaterial, lilyMaterial, outdoorMaterial, propMaterial, type FoliageKind } from './materials';
-import { fetchModelBuffer } from './modelPrefetch';
-import { uploadGlbTexture } from './uploadGlbTexture';
+import { fetchModelBuffer, releaseModelBuffer } from './modelPrefetch';
+import { UPLOADED_IMAGE, uploadGlbTexture } from './uploadGlbTexture';
 
 export const PROP_GROUND_SINK = 0.04;
 
@@ -98,7 +98,16 @@ async function uploadProp(
         : surface === 'sheltered'
           ? propMaterial(resourceManager, model.id, texture, doubleSided)
           : outdoorMaterial(resourceManager, model.id, texture, doubleSided);
-  return { parsed, mesh, material };
+  releaseModelBuffer(model.url);
+  return { parsed: { ...parsed, textureImage: UPLOADED_IMAGE }, mesh, material };
+}
+
+/** La forme seule d’un modèle, sans sa texture. Celle d’un modèle déjà au GPU ne se relit pas. */
+export async function loadPropShape(resourceManager: ResourceManager, url: string): Promise<HutGlbMesh> {
+  for (const [key, uploaded] of propsOf(resourceManager)) {
+    if (key.startsWith(`${url}|`)) return (await uploaded).parsed;
+  }
+  return loadPropModel(url);
 }
 
 async function loadPropModel(url: string): Promise<HutGlbMesh> {

@@ -3,6 +3,7 @@ import { assignJob, withDryerBuilt, withStocks } from '../../src/game/colony';
 import { buildTip } from '../../src/hud/buildBar';
 import { selectHudView } from '../../src/hud/hudView';
 import { createSettledColony, createSettledGame } from '../support/settledCamp';
+import { coldSnapOf } from '../../src/game/systems/lowFire';
 
 describe('hud view projection', () => {
   it('projects clock, temperatures, stocks, DRY job gain estimates, inhabitant gauges, build eligibility, and generic dilemma choices without a DOM', () => {
@@ -95,8 +96,8 @@ describe('hud view projection', () => {
       ...withDryerBuilt(colony),
       paused: true,
       pauseReason: 'event',
-      day: colony.coldSnap.startDay - 1,
-      coldSnap: { ...colony.coldSnap, announced: true, choice: null },
+      day: coldSnapOf(colony).startDay - 1,
+      events: { ...colony.events, coldSnap: { ...coldSnapOf(colony), announced: true, choice: null } },
     });
 
     expect(announced.jobs.find((job) => job.job === 'drying')?.job).toBe('drying');

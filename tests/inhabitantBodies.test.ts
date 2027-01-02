@@ -29,6 +29,7 @@ const child = (of: Colony): Person => ({
   sex: 'man',
   age: 'child',
   parents: { mother: 'awa', father: 'tor' },
+
 });
 
 describe('the bodies of the camp', () => {
@@ -110,5 +111,34 @@ describe('the bodies of the camp', () => {
     expect(bodies.entities).toHaveLength(2);
     expect(restingBodies(bodies)).toHaveLength(4);
     expect(spawned).toHaveLength(6);
+  });
+
+  it('loads a late model on demand when the game asks for it early', () => {
+    const world = new World();
+    const ready = new Set<InhabitantBody>(['corps-awa', 'corps-tor']);
+    const asked = new Set<InhabitantBody>();
+    const bodies = createInhabitantBodies((body) => {
+      if (!ready.has(body)) {
+        asked.add(body);
+        return undefined;
+      }
+      const entity = world.createEntity();
+      world.addComponent(entity, new TransformComponent());
+      return entity;
+    });
+    const colony = createColony(1);
+    const grown = withPeople(colony, [{ ...colony.people[0]!, age: 'elder' }, colony.people[1]!, child(colony)]);
+    syncInhabitantBodies(world, bodies, colony.people, 1);
+    const awa = bodies.entities[0];
+
+    syncInhabitantBodies(world, bodies, grown.people, 1);
+    expect([...asked]).toEqual(['corps-f-ancienne', 'corps-h-enfant']);
+    expect(bodies.entities[0]).toBe(awa);
+    expect(bodies.entities[2]).toBeUndefined();
+
+    ready.add('corps-f-ancienne').add('corps-h-enfant');
+    syncInhabitantBodies(world, bodies, grown.people, 1);
+    expect(bodies.entities[0]).not.toBe(awa);
+    expect(bodies.entities[2]).toBeDefined();
   });
 });

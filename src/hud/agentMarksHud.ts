@@ -83,7 +83,9 @@ export function paintAgentMarks(
       node.style.background = '';
       node.innerHTML = `<div class="flex items-center gap-1.5 font-medium">${
         paint.icon ? iconMarkup(paint.icon) : ''
-      }<span>${paint.name}</span></div><div class="text-ink/80">${paint.action} · ${paint.detail}</div>`;
+      }<span data-name></span></div><div data-action class="text-ink/80"></div>`;
+      node.querySelector('[data-name]')!.textContent = paint.name;
+      node.querySelector('[data-action]')!.textContent = `${paint.action} · ${paint.detail}`;
     } else {
       node.style.background = paint.tint;
       node.innerHTML = paint.icon ? iconMarkup(paint.icon, 'size-4 shrink-0 text-ink') : '';

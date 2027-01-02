@@ -3890,6 +3890,15 @@ Demande : analyser w3dts et Tison, chercher les problèmes, proposer des correct
 - **Décisions de l’auteur.** Compte Meshy Pro : rien à citer dans les crédits. Le fichier Mixamo d’origine reste dans le dépôt public.
 - Détail : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-6-poids-droits-mise-en-ligne).
 
+## 2027-01-02 — Le sprint de corrections
+
+- `COR-0` à `COR-8` sont codés, à juger par l’auteur. Détail et écarts : [sprint-corrections.md](sprint-corrections.md#ce-qui-a-été-livré).
+- **Démarrage.** Le jeu n’attend plus que les modèles de sa partie : 11,9 Mo au lieu de 20,8. Les autres arrivent en fond.
+- **Sauvegarde au format 17** : le coup de froid n’y est plus deux fois. Une partie au format 16 se reprend.
+- **Journal.** Ordres et alertes de plus de 30 jours s’effacent ; les bilans et les moments forts restent.
+- À trancher par l’auteur : le surplus d’un chantier annulé dans un stock plein (aujourd’hui perdu, et dit), et les gros plans en 2048².
+- Non mesuré : le gain en images par seconde.
+
 ## État après ces échanges
 
 Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. La santé complète, les départs et la crise de l’ère sont livrés. L’auteur les juge en jouant. Le nouvel écran d’accueil et le raccord de l’intro avec le jeu sont livrés, avec les volumes et les sous-titres ; les finitions de l’ère aussi. La version 0.4.0 est prête ; restent la partie d’essai de l’auteur et la mise en ligne. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`. L’intro est montée en entier dans le studio, avec ses sons et son titre, et s’exporte en film 4K. Une nouvelle partie la joue avant de s’ouvrir.

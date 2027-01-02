@@ -248,6 +248,7 @@ Les idées neuves arrivent ici, dans les mots de l’auteur, sans priorité ni �
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
 | P0 | Remplacer le blocking par les assets de la DA validée | plus tard |
+| P2 | Reprendre la partie après une perte du GPU, sans recharger la page | plus tard — demande de refaire toute la scène ; aujourd’hui la partie est gardée et un bouton recharge, [sprint-corrections.md](sprint-corrections.md) |
 | P1 | Textures en KTX2 et géométrie compressée, avec un lecteur de GLB qui les lit | plus tard — [analyse-moteur-jeu.md](analyse-moteur-jeu.md#chargement-et-poids) |
 | P1 | Habitants GLB : six corps types skinnés, même squelette, vêtements d’ère par-dessus, métier lisible, budget web | plus tard — proposition ouverte ; test homme adulte reçu, hors maquette, [mocup/models/README.md](mocup/models/README.md) |
 | P1 | UI qui vieillit avec la civilisation | plus tard |

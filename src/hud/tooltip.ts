@@ -9,6 +9,11 @@ export function setTip(node: HTMLElement, text: string): void {
   node.setAttribute('aria-label', text);
 }
 
+/** N’écrit dans la page que si le texte change. */
+export function writeTip(node: HTMLElement | null, text: string): void {
+  if (node && node.dataset.tip !== text) node.dataset.tip = text;
+}
+
 /** Above the target when there is room, below otherwise, never outside the window. */
 export function tooltipPosition(
   target: TipBox,

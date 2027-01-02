@@ -186,6 +186,11 @@ export function applyAmbientSky(world: World): void {
   world.addComponent(world.createEntity(), new SkyEnvironmentComponent(AMBIENT_SKY));
 }
 
+/** Ce dont dépendent le soleil, le ciel et l’eau. Le feu, lui, scintille à chaque image. */
+export function skyParts(env: ValleyEnvironment): readonly unknown[] {
+  return [env.clock.hour, env.weather.shown, env.settings];
+}
+
 export function applyReadableSun(env: ValleyEnvironment): void {
   if (!env.engine || env.sunEntity === null) return;
   const transform = env.engine.ecsWorld.getComponent(env.sunEntity, TransformComponent);

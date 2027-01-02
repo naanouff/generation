@@ -6,6 +6,8 @@ const SPRING = 1.9;
 
 /** Un atelier offert surgit du sol. Ceux d’une partie qu’on rouvre sont déjà debout. */
 export type GiftReveal = {
+  /** Un ouvrage est encore en train de surgir. */
+  rising: (now: number) => boolean;
   share: (id: string, kind: string, now: number) => number;
   /** L’ouvrage n’est plus là : une nouvelle partie pourra le revoir surgir. */
   forget: (id: string) => void;
@@ -16,6 +18,7 @@ export function createGiftReveal(): GiftReveal {
   const seen = new Map<string, number>();
   let settled = false;
   return {
+    rising: (now) => [...seen.values()].some((since) => now - since < RISE_MS),
     share(id, kind, now) {
       const contract = structureDef(kind)?.constructible;
       if (!contract?.gift && !contract?.fromChoice) return 1;

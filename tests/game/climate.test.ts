@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../../src/game/step';
 import { outdoorTempC } from '../../src/game/climate';
+import { coldSnapOf } from '../../src/game/systems/lowFire';
 
 describe('outdoor temperature', () => {
   it('is warmer in late summer than in winter at the same hour', () => {
@@ -21,13 +22,13 @@ describe('outdoor temperature', () => {
 
   it('drops during the cold snap', () => {
     const colony = createGame(3);
-    const startDay = colony.coldSnap.startDay;
+    const startDay = coldSnapOf(colony).startDay;
     const before = outdoorTempC({ ...colony, day: startDay - 1, hour: 12 });
     const during = outdoorTempC({
       ...colony,
       day: startDay,
       hour: 12,
-      coldSnap: { ...colony.coldSnap, announced: true, choice: 'hold' },
+      events: { ...colony.events, coldSnap: { ...coldSnapOf(colony), announced: true, choice: 'hold' } },
     });
 
     expect(during).toBeLessThan(before);

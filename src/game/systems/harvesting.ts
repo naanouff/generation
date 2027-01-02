@@ -23,15 +23,18 @@ export function selectHarvestTarget(
   job: Job,
   season: Season
 ): ResourceNodeInstance | null {
-  const valid = colony.resourceNodes.filter(
-    (node) => resourceNodeDef(node.kind).job === job && nodeIsHarvestable(node, season)
-  );
-  if (valid.length === 0) return null;
-  if (colony.priorityNodeId) {
-    const priority = valid.find((node) => node.id === colony.priorityNodeId);
-    if (priority) return priority;
+  // Un seul passage, sans tri : le plus proche reste la cible jusqu’à ce qu’il soit vide.
+  let nearest: ResourceNodeInstance | null = null;
+  let shortest = Infinity;
+  for (const node of colony.resourceNodes) {
+    if (resourceNodeDef(node.kind).job !== job || !nodeIsHarvestable(node, season)) continue;
+    if (node.id === colony.priorityNodeId) return node;
+    const trip = tripLength(node);
+    if (trip >= shortest) continue;
+    nearest = node;
+    shortest = trip;
   }
-  return [...valid].sort((left, right) => tripLength(left) - tripLength(right))[0] ?? null;
+  return nearest;
 }
 
 export function harvestNode(colony: Colony, nodeId: string, amount: number): Colony {

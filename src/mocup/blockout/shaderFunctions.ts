@@ -34,9 +34,11 @@ export const VALLEY_SHADER_FUNCTIONS: Readonly<Record<string, readonly string[]>
 export const VALLEY_SITE_MODULES = ['valley_ground_functions', 'valley_water_functions'];
 
 export async function registerValleyShaderFunctions(engine: Engine): Promise<void> {
-  for (const [name, functions] of Object.entries(VALLEY_SHADER_FUNCTIONS)) {
-    const url = `/shaders/shared/${name}.wgsl`;
-    const source = VALLEY_SITE_MODULES.includes(name) ? { code: await loadValleyShader(url) } : { url };
-    await engine.pipelineManager.registerShaderFunctions({ name, ...source, functions: [...functions] });
-  }
+  await Promise.all(
+    Object.entries(VALLEY_SHADER_FUNCTIONS).map(async ([name, functions]) => {
+      const url = `/shaders/shared/${name}.wgsl`;
+      const source = VALLEY_SITE_MODULES.includes(name) ? { code: await loadValleyShader(url) } : { url };
+      await engine.pipelineManager.registerShaderFunctions({ name, ...source, functions: [...functions] });
+    })
+  );
 }

@@ -154,7 +154,8 @@ describe('3D construction draft helper', () => {
     const world = new World();
     const scene = new Scene(world);
     const field = bakeValley();
-    const ghosts = await spawnCampGhosts(scene, world, fakeResources(), field);
+    const ghosts = spawnCampGhosts(scene, world, fakeResources(), field);
+    await ghosts.loadAll();
 
     ghosts.setSites([{ id: 'hut:0', kind: 'hut', progress: 0.2, x: 4, z: 4, yaw: 0 }]);
     ghosts.setDraft({ kind: 'hut', x: 8, z: 8, yaw: 0.4, valid: true }, field);
@@ -172,7 +173,8 @@ describe('3D construction draft helper', () => {
     const world = new World();
     const scene = new Scene(world);
     const field = bakeValley();
-    const ghosts = await spawnCampGhosts(scene, world, fakeResources(), field);
+    const ghosts = spawnCampGhosts(scene, world, fakeResources(), field);
+    await ghosts.loadAll();
 
     ghosts.setSites([
       { id: 'hut:0', kind: 'hut', progress: 0.2, x: 4, z: 4, yaw: 0 },
@@ -192,7 +194,8 @@ describe('3D construction draft helper', () => {
     const world = new World();
     const scene = new Scene(world);
     const field = bakeValley();
-    const ghosts = await spawnCampGhosts(scene, world, fakeResources(), field);
+    const ghosts = spawnCampGhosts(scene, world, fakeResources(), field);
+    await ghosts.loadAll();
 
     ghosts.setSites([
       { id: 'dryer:0', kind: 'dryer', progress: 0.1, x: 3, z: 3, yaw: 0 },

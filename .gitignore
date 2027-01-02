@@ -8,3 +8,5 @@ public/sounds/banque-*
 # Les films et les photos du studio.
 exports/
 vite.config.ts.timestamp-*
+# Les worktrees git ouverts dans le dépôt.
+zz-wt/

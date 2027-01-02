@@ -14,6 +14,7 @@ import { applyInhabitantLocomotion } from './blockout/inhabitantPose';
 import { grassTramplers } from './blockout/grassTrample';
 import { setValleyGrassTramplers } from './blockout/materials';
 import { walkHeight } from './blockout/riverIce';
+import { createChangeGate } from '../changeGate';
 import { isHiddenDrive } from './navCrowdStep';
 import { navAnimDelta } from './navPace';
 import type { ValleyNavRuntime } from './navRuntime';
@@ -22,6 +23,7 @@ export function createGrassTrampleSystem(
   runtime: ValleyNavRuntime,
   resourceManager: ResourceManager | null
 ): System {
+  const gate = createChangeGate();
   return (world) => {
     if (!resourceManager) return;
     const people: Array<{ x: number; z: number }> = [];
@@ -33,7 +35,8 @@ export function createGrassTrampleSystem(
       if (isHiddenDrive(runtime, entity)) continue;
       people.push({ x: transform.position[0], z: transform.position[2] });
     }
-    setValleyGrassTramplers(resourceManager, grassTramplers(people, runtime.wildlife, runtime.cameraPlace));
+    const tramplers = grassTramplers(people, runtime.wildlife, runtime.cameraPlace);
+    if (gate.changed(...tramplers.flat())) setValleyGrassTramplers(resourceManager, tramplers);
   };
 }
 

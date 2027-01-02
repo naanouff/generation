@@ -1,13 +1,13 @@
 # Sprint — Corrections après l’analyse (`COR`)
 
-**Statut :** proposé, rien n’est commencé  
+**Statut :** `COR-0` à `COR-8` codés, à juger par l’auteur ; `COR-W` à ouvrir  
 **Date :** 2027-01-01  
-**Branche :** à ouvrir, `fix/corrections-analyse`  
+**Branche :** `fix/corrections-analyse`  
 **Étape :** 4 — correctif du blocking, il ne relance pas la chaîne
 
 Constats et preuves : [analyse-moteur-jeu.md](analyse-moteur-jeu.md). Les renvois `B1`, `J2`, `M1`… désignent ses lignes.
 
-Tout ce sprint est une **proposition** : l’auteur n’a encore rien tranché. Aucune règle de jeu ne change, aucun rendu ne change.
+Aucune règle de jeu ne change. Les choix faits en codant, et les écarts au plan, sont réunis dans [Ce qui a été livré](#ce-qui-a-été-livré).
 
 ## Pourquoi maintenant
 
@@ -23,30 +23,30 @@ Le lot 3 allonge les parties. Trois constats touchent d’abord une longue parti
 
 ## Mesure de départ
 
-À relever avant `COR-4`, sur la machine de l’auteur, avec `pnpm dev`. L’analyse n’a rien chronométré : sans ces chiffres, aucun gain ne se prouve.
+Les images par seconde n’ont pas été relevées avant `COR-4`. Le gain de `COR-4` à `COR-6` n’est donc pas mesuré. Pour le mesurer, comparer avec le commit `b59a9a1`.
 
 | Mesure | Comment | Avant | Après |
 | ------ | ------- | ----- | ----- |
 | Images par seconde, jeu lancé, camp de l’an 2 | compteur du jeu | à relever | |
 | Images par seconde, en pause | compteur du jeu | à relever | |
 | Images par seconde, accueil affiché | compteur du navigateur | à relever | |
-| Temps du chargement à l’accueil, cache vide | onglet Réseau | à relever | |
-| Poids téléchargé avant la première image | onglet Réseau | 20 Mo de modèles compressés, scripts en plus | |
+| Temps jusqu’à « La vallée est prête », jeu publié servi en local, médiane de 3 | `performance.now()` | 7,0 s | 5,8 s |
+| Modèles attendus avant la première image, compressés | onglet Réseau | 85 fichiers, 20,8 Mo | 53 fichiers, 11,9 Mo |
 | Taille de `tison.save` et des deux journaux, après 2 ans de jeu | onglet Application | à relever | |
 
 ## Paliers
 
 | Palier | Contenu | Constats | Taille | État |
 | ------ | ------- | -------- | ------ | ---- |
-| `COR-0` Filet | Typage et tests dans l’intégration continue ; `dist/` vidé ; `zz-wt/` ignoré | O1, O3, O4 | Petit | À faire |
-| `COR-1` Pause juste | La pause ne touche plus à la vitesse | B1 | Petit | À faire |
-| `COR-2` Journal léger | Écriture en fin de journée et à la fermeture ; plafond ; pause et vitesse hors du journal | R1 | Moyen | À faire |
-| `COR-3` Une panne se voit | Reprise après perte du GPU ; erreurs du worker de chemins écoutées ; stockage bloqué toléré ; noms écrits en texte | B3, R5, R6, R7 | Moyen | À faire |
-| `COR-4` Rien ne change, rien ne se refait | `stepGame` rend la même colonie à l’arrêt ; scène, ciel et herbe foulée suivent les changements | J1, J2, J3, J7, R4 | Moyen | À faire |
-| `COR-5` HUD sur changement | Une ligne par habitant, gardée par clé ; vue du HUD refaite quand la colonie change | J4 | Moyen | À faire |
-| `COR-6` Simulation sans recherche répétée | Table des logements une fois par pas ; cible de récolte gardée | J5, J6 | Moyen | À faire |
-| `COR-7` Démarrage | Chargements en parallèle ; modèles tardifs chargés plus tard ; clés d’animation allégées ; textures de gros plan plafonnées | C1, C2, C3, C4, C6 | Moyen | À faire |
-| `COR-8` Une seule source | Seuils de besoin lus dans la simulation ; vague de froid stockée une fois ; remboursement qui ne se perd plus | O7, R8 | Petit | À faire |
+| `COR-0` Filet | Typage et tests dans l’intégration continue ; `dist/` vidé ; `zz-wt/` ignoré | O1, O3, O4 | Petit | À juger |
+| `COR-1` Pause juste | La pause ne touche plus à la vitesse | B1 | Petit | À juger |
+| `COR-2` Journal léger | Écriture en fin de journée et à la fermeture ; plafond ; pause et vitesse hors du journal | R1 | Moyen | À juger |
+| `COR-3` Une panne se voit | Reprise après perte du GPU ; erreurs du worker de chemins écoutées ; stockage bloqué toléré ; noms écrits en texte | B3, R5, R6, R7 | Moyen | À juger |
+| `COR-4` Rien ne change, rien ne se refait | `stepGame` rend la même colonie à l’arrêt ; scène, ciel et herbe foulée suivent les changements | J1, J2, J3, J7, R4 | Moyen | À juger |
+| `COR-5` HUD sur changement | Une ligne par habitant, gardée par clé ; vue du HUD refaite quand la colonie change | J4 | Moyen | À juger |
+| `COR-6` Simulation sans recherche répétée | Table des logements une fois par pas ; cible de récolte gardée | J5, J6 | Moyen | À juger |
+| `COR-7` Démarrage | Chargements en parallèle ; modèles tardifs chargés plus tard ; clés d’animation allégées ; textures de gros plan plafonnées | C1, C2, C3, C4, C6 | Moyen | À juger |
+| `COR-8` Une seule source | Seuils de besoin lus dans la simulation ; vague de froid stockée une fois ; remboursement qui ne se perd plus | O7, R8 | Petit | À juger |
 | `COR-W` Moteur | Onze demandes pour le dépôt de w3dts | B2, B3, B4, R2, R3, M1 à M6, A1, A2, A4 | — | À ouvrir |
 
 ```mermaid
@@ -62,6 +62,20 @@ flowchart LR
 ```
 
 `COR-1` précède `COR-4` : les deux touchent l’horloge dans [runner.ts](../src/game/kernel/runner.ts). `COR-2` précède `COR-8` : les deux touchent la sauvegarde.
+
+## Ce qui a été livré
+
+| Ticket | Écart au plan, ou choix fait |
+| ------ | ---------------------------- |
+| `COR-0` | `dist/` se vide déjà : un fichier témoin disparaît au build. Rien à corriger. Le workflow n’a pas encore tourné sur GitHub |
+| `COR-2` | Plafond du journal à 30 jours, comme proposé |
+| `COR-3` | Après une perte du GPU, la partie est gardée et un bouton recharge le jeu. Reprendre sans recharger demande de refaire toute la scène : noté dans les [idées](idees.md) |
+| `COR-6` | Pas de cible gardée : la recherche se fait en un passage, sans tri, avec le même résultat |
+| `COR-7` | La banque de clips est **déjà** à 30 clés par seconde. Son poids venait de pistes que le jeu jette : elles sont retirées, sans changer un geste. 7,0 Mo → 2,8 Mo en mémoire, 2,3 → 2,1 Mo à télécharger |
+| `COR-7` | Les tenues de voyage d’Awa et Tor arrivent avec leur corps, pas plus tard |
+| `COR-7` | Les gros plans passent de 4096² à 2048² à l’envoi au GPU. Les fichiers ne changent pas. **À juger par l’auteur** ; une constante dans [uploadGlbTexture.ts](../src/mocup/blockout/uploadGlbTexture.ts) |
+| `COR-7` | Le chargement de fond fait deux accrocs de 300 à 420 ms, derrière l’accueil |
+| `COR-8` | Le journal dit ce qu’un stock plein perd à l’annulation d’un chantier. Un tas au sol serait une mécanique nouvelle. **À trancher par l’auteur** |
 
 ## `COR-0` Filet
 
@@ -192,7 +206,7 @@ Les résultats ne changent pas : les tests existants de [needs](../tests/game/ne
 | Modèles attendus avant le moteur | Ceux du départ : Awa, Tor, leur camp, la vallée. Les anciens, les enfants, les tenues de voyage et les bâtiments tardifs se chargent en fond, après la première image |
 | Modèle demandé avant son arrivée | Le jeu l’attend, comme aujourd’hui |
 | Clips recalés | Au premier emploi, par squelette |
-| `anim-banque.glb` | Clés rééchantillonnées à 30 par seconde dans [extract-anim-banque.mjs](../scripts/extract-anim-banque.mjs) |
+| `anim-banque.glb` | Pistes inutiles retirées dans [extract-anim-banque.mjs](../scripts/extract-anim-banque.mjs) |
 | Textures de gros plan | 2048² au plus |
 | Cache des modèles | Un tampon se libère une fois son modèle envoyé au GPU |
 
@@ -205,7 +219,7 @@ Les résultats ne changent pas : les tests existants de [needs](../tests/game/ne
 - `waits only for the models of the first morning before starting`
 - `loads a late model on demand when the game asks for it early`
 - `retargets a clip once, on first use`
-- `keeps the hand and foot contacts after resampling the clip bank`, sur les clips de marche et de travail
+- `keeps the hand and foot contacts after trimming the clip bank`, sur les clips de marche et de travail
 
 ## `COR-8` Une seule source
 
@@ -221,7 +235,7 @@ Les résultats ne changent pas : les tests existants de [needs](../tests/game/ne
 
 - `warns in the journal at the same hunger level that halves the work`
 - `reads a format 16 save and keeps its cold snap`
-- `does not lose the refund when the storage is full`
+- `says what a cancelled site loses when the storage is full`
 
 ## `COR-W` Demandes au moteur
 

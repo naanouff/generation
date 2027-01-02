@@ -6,7 +6,9 @@ import {
   fetchModelBuffer,
   keepModelsSince,
   prefetchCampModels,
+  releaseModelBuffer,
   resetModelCache,
+  RETRY_MS,
   unpacked,
 } from '../src/mocup/blockout/modelPrefetch';
 
@@ -109,5 +111,26 @@ describe('camp model prefetch', () => {
 
     expect(fetches).toBe(85);
     expect(first).toBe(second);
+  });
+
+
+  it('asks again later for a model the network refused, and reads a released one anew', async () => {
+    vi.useFakeTimers();
+    let fetches = 0;
+    vi.stubGlobal('fetch', async () => {
+      fetches += 1;
+      return { ok: fetches > 1, arrayBuffer: async () => new ArrayBuffer(4) };
+    });
+    await expect(fetchModelBuffer('/models/hut.glb')).rejects.toThrow('introuvable');
+    await expect(fetchModelBuffer('/models/hut.glb')).rejects.toThrow('introuvable');
+    expect(fetches).toBe(1);
+    vi.advanceTimersByTime(RETRY_MS);
+    await fetchModelBuffer('/models/hut.glb');
+    await fetchModelBuffer('/models/hut.glb');
+    expect(fetches).toBe(2);
+    releaseModelBuffer('/models/hut.glb');
+    await fetchModelBuffer('/models/hut.glb');
+    expect(fetches).toBe(3);
+    vi.useRealTimers();
   });
 });

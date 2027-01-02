@@ -19,7 +19,7 @@ import { createSettledGame } from '../support/settledCamp';
 function posed(): Colony {
   const startDay = seasonStart(2, 'winter')! + 2;
   const coldSnap = { startDay, announced: false, choice: null };
-  const colony = { ...createSettledGame(3), day: startDay, hour: 10, coldSnap, events: { coldSnap } };
+  const colony = { ...createSettledGame(3), day: startDay, hour: 10, events: { coldSnap } };
   return announceDueEvents(withStocks(colony, { dried: 30, water: 12, wood: 3 }), () => undefined);
 }
 

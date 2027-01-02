@@ -59,6 +59,8 @@ export type ResourceNodeSceneHandle = {
   appliedSignature: string;
   syncSeq: number;
   pendingSyncs: number;
+  /** Ce qui est à l’écran : rien à grouper tant que ces trois-là n’ont pas bougé. */
+  shown: { nodes: readonly NodeEntry[]; season: Season; leaves: number } | null;
 };
 
 const NODE_MODELS: Record<ResourceNodeKind, VisualSpec> = {
@@ -179,6 +181,7 @@ export async function spawnResourceNodes(
     appliedSignature: '',
     syncSeq: 0,
     pendingSyncs: 0,
+    shown: null,
   };
   await applyResourceNodeBatches(
     handle,
@@ -228,9 +231,16 @@ async function applyResourceNodeBatches(
   season: Season,
   look: SeasonLook
 ): Promise<void> {
+  const { shown } = handle;
+  const idle = handle.pendingSyncs === 0;
+  if (idle && shown?.nodes === nodes && shown.season === season && shown.leaves === look.leaves) return;
+  const asked = { nodes, season, leaves: look.leaves };
   const desired = groupNodesByVisual(nodes, season, look);
   const signature = sceneSignature(desired);
-  if (signature === handle.appliedSignature && handle.pendingSyncs === 0) return;
+  if (signature === handle.appliedSignature && idle) {
+    handle.shown = asked;
+    return;
+  }
 
   const seq = ++handle.syncSeq;
   handle.pendingSyncs += 1;
@@ -255,6 +265,7 @@ async function applyResourceNodeBatches(
       updateBatchInstances(device, field, batch, instances);
     }
     handle.appliedSignature = signature;
+    handle.shown = asked;
   } finally {
     handle.pendingSyncs -= 1;
   }

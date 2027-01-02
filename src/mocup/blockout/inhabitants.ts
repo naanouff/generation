@@ -11,17 +11,18 @@ import { bodyForms } from '../../avatar/stage/bodyForms';
 import type { Person } from '../../game/colony';
 import { sleepSpot } from '../../gameView/hutStay';
 import { bodyOf } from '../../gameView/inhabitantBody';
-import { CAMP, INHABITANT_BODIES, type InhabitantBody } from '../layout';
+import { CAMP, type InhabitantBody } from '../layout';
 import { attachInhabitantAgents } from '../navRuntime';
 import { dyeCloths, wearAvatar } from './avatarBody';
 import { InhabitantIkComponent } from './inhabitantIk';
-import { loadCharacterSpawner } from './inhabitantModels';
+import { openCharacterCrowd } from './inhabitantModels';
 import { wearBuild, wearHairdo } from './inhabitantOutfit';
 import { showInhabitantTool } from './inhabitantTools';
 import type { ValleyHeightfield } from './valleyHeight';
 
 type Place = { x: number; z: number; yaw: number };
-type SpawnBody = (body: InhabitantBody, place: Place) => number;
+/** Rend `undefined` tant que le corps n’est pas chargé : il se redemande à l’image suivante. */
+type SpawnBody = (body: InhabitantBody, place: Place) => number | undefined;
 type Held = { body: InhabitantBody; entity: number };
 
 /** `entities` suit l’ordre des habitants ; un mort n’a plus de corps. */
@@ -30,6 +31,8 @@ export type InhabitantBodies = {
   readonly held: Map<string, Held>;
   readonly resting: Held[];
   readonly spawn: SpawnBody;
+  /** Charge un corps avant qu’on en ait besoin. */
+  readonly prepare: (body: InhabitantBody) => Promise<void>;
   /** La partie dont viennent les avatars portés : une autre partie en tire d’autres. */
   seed: number | null;
 };
@@ -39,19 +42,25 @@ export async function buildInhabitants(
   world: World,
   resourceManager: ResourceManager,
   device: GPUDevice,
-  field: ValleyHeightfield
+  field: ValleyHeightfield,
+  /** Les corps à avoir dès la première image. Les autres se chargent quand on les demande. */
+  first: readonly InhabitantBody[]
 ): Promise<InhabitantBodies> {
-  // Les six corps se préparent au chargement : une naissance ne fige pas l’image.
-  const spawnCharacter = await loadCharacterSpawner(scene, world, resourceManager, device, field, INHABITANT_BODIES, { forms: bodyForms, tailored: true });
+  const crowd = await openCharacterCrowd(scene, world, resourceManager, device, field, { forms: bodyForms, tailored: true });
+  for (const body of first) await crowd.prepare(body);
   return createInhabitantBodies((body, place) => {
-    const entity = spawnCharacter(body, place);
+    if (!crowd.ready(body)) {
+      crowd.prepare(body).catch(() => undefined);
+      return undefined;
+    }
+    const entity = crowd.spawn(body, place);
     attachInhabitantAgents(world, [entity]);
     return entity;
-  });
+  }, crowd.prepare);
 }
 
-export function createInhabitantBodies(spawn: SpawnBody): InhabitantBodies {
-  return { entities: [], held: new Map(), resting: [], spawn, seed: null };
+export function createInhabitantBodies(spawn: SpawnBody, prepare: InhabitantBodies['prepare'] = async () => undefined): InhabitantBodies {
+  return { entities: [], held: new Map(), resting: [], spawn, prepare, seed: null };
 }
 
 /** `startOf` place un nouveau venu ailleurs qu’au feu. Chacun porte le corps de son âge. Qui grandit en change sur place, qui meurt rend le sien. */
@@ -83,7 +92,7 @@ export function restingBodies(bodies: InhabitantBodies): number[] {
   return bodies.resting.map(({ entity }) => entity);
 }
 
-function bodyFor(world: World, bodies: InhabitantBodies, person: Person, index: number, start?: { x: number; z: number }): number {
+function bodyFor(world: World, bodies: InhabitantBodies, person: Person, index: number, start?: { x: number; z: number }): number | undefined {
   const body = bodyOf(person);
   const held = bodies.held.get(person.id);
   if (held?.body === body) return held.entity;
@@ -91,6 +100,8 @@ function bodyFor(world: World, bodies: InhabitantBodies, person: Person, index: 
   const place = start ? { ...start, yaw: 0 } : startPlace(index);
   const waiting = bodies.resting.findIndex((entry) => entry.body === body);
   const entity = waiting >= 0 ? bodies.resting.splice(waiting, 1)[0]!.entity : bodies.spawn(body, place);
+  // Son nouveau corps arrive encore : il garde l’ancien en attendant.
+  if (entity === undefined) return held?.entity;
   if (from) standWhere(world, entity, from.entity);
   else if (waiting >= 0) standAt(world, entity, place);
   bodies.held.set(person.id, { body, entity });

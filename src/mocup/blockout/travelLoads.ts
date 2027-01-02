@@ -35,11 +35,22 @@ export class TravelLoadComponent {
   ) {}
 }
 
+const LOAD_URLS: Record<keyof TravelLoadModels, string> = {
+  basket: '/models/r8-o12-hotte.glb',
+  bag: '/models/r8-o14-sac-voyage.glb',
+  staff: '/models/r8-o13-baton.glb',
+};
+
+/** Les fichiers des charges d’un corps. Vide pour qui ne porte rien. */
+export function travelLoadUrls(body: InhabitantBody): string[] {
+  return PACKS[body] ? Object.values(LOAD_URLS) : [];
+}
+
 export async function loadTravelLoads(resourceManager: ResourceManager, device: GPUDevice): Promise<TravelLoadModels> {
   const [basket, bag, staff] = await Promise.all([
-    loadPropModel(resourceManager, device, 'travel-basket', '/models/r8-o12-hotte.glb'),
-    loadPropModel(resourceManager, device, 'travel-bag', '/models/r8-o14-sac-voyage.glb'),
-    loadPropModel(resourceManager, device, 'travel-staff', '/models/r8-o13-baton.glb'),
+    loadPropModel(resourceManager, device, 'travel-basket', LOAD_URLS.basket),
+    loadPropModel(resourceManager, device, 'travel-bag', LOAD_URLS.bag),
+    loadPropModel(resourceManager, device, 'travel-staff', LOAD_URLS.staff),
   ]);
   return { basket, bag, staff };
 }

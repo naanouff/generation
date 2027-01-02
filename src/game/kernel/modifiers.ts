@@ -2,6 +2,7 @@ import type { Colony, Job } from '../colony';
 import { contributeBuildingModifiers } from '../systems/buildings';
 import { contributeEventModifiers } from '../systems/events';
 import { contributeIllnessModifiers } from '../systems/illness';
+import { perColony } from './perColony';
 
 export type WeatherOverride = 'clear' | 'rain' | 'fog' | 'snow';
 
@@ -59,12 +60,16 @@ export function mergeModifiers(
 }
 
 export function resolveModifiers(colony: Colony): ColonyModifiers {
+  return modifiersOf(colony);
+}
+
+const modifiersOf = perColony((colony): ColonyModifiers => {
   const merged = emptyModifiers();
   applyPartial(merged, contributeBuildingModifiers(colony));
   applyPartial(merged, contributeEventModifiers(colony));
   applyPartial(merged, contributeIllnessModifiers(colony));
   return merged;
-}
+});
 
 function applyPartial(target: ColonyModifiers, extra: PartialColonyModifiers): void {
   if (extra.outdoorTempOffsetC !== undefined) target.outdoorTempOffsetC += extra.outdoorTempOffsetC;

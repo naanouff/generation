@@ -8,6 +8,7 @@ import {
   startColdSnapDay,
 } from '../../src/game/coldSnap';
 import { dailyRationNeed } from '../../src/game/needs';
+import { coldSnapOf } from '../../src/game/systems/lowFire';
 
 describe('cold snap', () => {
   it('is announced one day ahead, lasts 3 days in the first year, and rationing cuts intake to 0.6 while hunger rises', () => {
@@ -17,12 +18,12 @@ describe('cold snap', () => {
     expect(startDay).toBeLessThanOrEqual(23);
 
     const announced = announceColdSnap({ ...colony, day: startDay - 1 });
-    expect(announced.coldSnap.announced).toBe(true);
+    expect(coldSnapOf(announced).announced).toBe(true);
     expect(announced.paused).toBe(true);
     expect(announced.pauseReason).toBe('event');
 
     const chosen = applyColdSnapChoice(announced, 'ration');
-    expect(chosen.coldSnap.choice).toBe('ration');
+    expect(coldSnapOf(chosen).choice).toBe('ration');
     expect(dailyRationNeed(chosen.people[0]!, chosen)).toBe(BALANCE.rationedIntake);
 
     const active = { ...chosen, day: startDay };

@@ -25,15 +25,18 @@ import {
 import { registerValleyShaderFunctions } from '../blockout/shaderFunctions';
 
 export async function loadValleyShaderGraphs(engine: Engine): Promise<ShaderGraph> {
-  await registerValleyShaderFunctions(engine);
-  setPbrGraph(await loadPbrGraph());
-  setUnlitGraph(await loadUnlitGraph());
-  setConstructionGhostGraph(await loadConstructionGhostGraph());
-  setValleyGroundGraph(await loadValleyGroundGraph());
-  setValleyGrassGraph(await loadValleyGrassGraph());
-  setValleyFoliageGraph(await loadValleyFoliageGraph());
-  setValleyWaterGraph(await loadValleyWaterGraph());
-  setValleyLilyGraph(await loadValleyLilyGraph());
-  setValleyPuddleGraph(await loadValleyPuddleGraph());
-  return loadParticleGraph();
+  const [particles] = await Promise.all([
+    loadParticleGraph(),
+    registerValleyShaderFunctions(engine),
+    loadPbrGraph().then(setPbrGraph),
+    loadUnlitGraph().then(setUnlitGraph),
+    loadConstructionGhostGraph().then(setConstructionGhostGraph),
+    loadValleyGroundGraph().then(setValleyGroundGraph),
+    loadValleyGrassGraph().then(setValleyGrassGraph),
+    loadValleyFoliageGraph().then(setValleyFoliageGraph),
+    loadValleyWaterGraph().then(setValleyWaterGraph),
+    loadValleyLilyGraph().then(setValleyLilyGraph),
+    loadValleyPuddleGraph().then(setValleyPuddleGraph),
+  ]);
+  return particles;
 }

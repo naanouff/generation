@@ -11,6 +11,7 @@ import {
   coldFireFactor,
   coldSnapEnd,
   coldSnapIsOn,
+  coldSnapOf,
   isHuddled,
   lowFireDue,
   lowFireNotes,
@@ -56,9 +57,9 @@ export const coldSnapEvent: EventDef = {
     { id: 'ration', label: 'Rationner' },
     { id: 'hold', label: 'Tenir' },
   ],
-  startDay: (colony) => colony.coldSnap.startDay,
-  announceDay: (colony) => colony.coldSnap.startDay - 1,
-  due: (colony) => colony.day === colony.coldSnap.startDay - 1 && asksAboutCold(colony),
+  startDay: (colony) => coldSnapOf(colony).startDay,
+  announceDay: (colony) => coldSnapOf(colony).startDay - 1,
+  due: (colony) => colony.day === coldSnapOf(colony).startDay - 1 && asksAboutCold(colony),
   isActive: (colony) => coldSnapIsOn(colony),
   contributeModifiers: (colony) => {
     if (!coldSnapEvent.isActive(colony)) {
@@ -141,28 +142,11 @@ export function resetEventDefs(): void {
 }
 
 export function eventRuntime(colony: Colony, eventId: string): EventRuntime {
-  if (eventId === 'coldSnap') {
-    return {
-      startDay: colony.coldSnap.startDay,
-      announced: colony.coldSnap.announced,
-      choice: colony.coldSnap.choice,
-    };
-  }
   return colony.events[eventId] ?? { startDay: 0, announced: false, choice: null };
 }
 
 export function withEventRuntime(colony: Colony, eventId: string, runtime: EventRuntime): Colony {
-  const events = { ...colony.events, [eventId]: runtime };
-  if (eventId !== 'coldSnap') return { ...colony, events };
-  return {
-    ...colony,
-    events,
-    coldSnap: {
-      startDay: runtime.startDay,
-      announced: runtime.announced,
-      choice: runtime.choice === 'ration' || runtime.choice === 'hold' ? runtime.choice : null,
-    },
-  };
+  return { ...colony, events: { ...colony.events, [eventId]: runtime } };
 }
 
 export function scheduleEvents(colony: Colony): Colony {
@@ -193,7 +177,7 @@ export function announceDueEvents(
   emit: EventSink['emit']
 ): Colony {
   let next = rollWinter(colony);
-  if (colony.day === colony.coldSnap.startDay - 1 && !colony.coldSnap.announced && !asksAboutCold(colony)) {
+  if (colony.day === coldSnapOf(colony).startDay - 1 && !coldSnapOf(colony).announced && !asksAboutCold(colony)) {
     emit({ type: 'coldComing', day: colony.day });
   }
   for (const def of EVENT_DEFS) next = announce(next, def, emit);
@@ -279,18 +263,18 @@ export function openYear(colony: Colony): Colony {
 /** Tire le coup de froid de l’année. Un froid qui déborde sur le printemps se finit d’abord. */
 function rollWinter(colony: Colony): Colony {
   const year = yearOf(colony.day);
-  if (yearOf(colony.coldSnap.startDay) >= year || coldSnapIsOn(colony)) return colony;
+  if (yearOf(coldSnapOf(colony).startDay) >= year || coldSnapIsOn(colony)) return colony;
   const { laterColdSnapFirstOffset: first, laterColdSnapLastOffset: last } = BALANCE;
   const offset = first + Math.floor(rollFor(colony.seed, `coldSnap:${year}`) * (last - first + 1));
   return withEventRuntime(colony, 'coldSnap', { startDay: seasonStart(year, 'winter')! + offset, announced: false, choice: null });
 }
 
-function isFirstWinter({ coldSnap }: Colony): boolean {
-  return yearOf(coldSnap.startDay) === 1;
+function isFirstWinter(colony: Colony): boolean {
+  return yearOf(coldSnapOf(colony).startDay) === 1;
 }
 
 function rationContribution(colony: Colony): PartialColonyModifiers {
-  if (colony.coldSnap.choice !== 'ration' || !colony.coldSnap.announced) return {};
+  if (coldSnapOf(colony).choice !== 'ration' || !coldSnapOf(colony).announced) return {};
   if (colony.day >= coldSnapEnd(colony)) return {};
   return {
     rationPlan: { intake: BALANCE.rationedIntake, hungerRise: BALANCE.rationHungerRise },

@@ -11,6 +11,7 @@ import {
   targetId,
 } from '../../src/gameView/selection';
 import { createSettledColony } from '../support/settledCamp';
+import { coldSnapOf } from '../../src/game/systems/lowFire';
 
 const hutPose = { x: -7.5, z: -8.5, yaw: 0 };
 
@@ -226,11 +227,10 @@ describe('inspect view projection', () => {
     const colony = createSettledColony(4);
     const blockedColony = {
       ...colony,
-      day: colony.coldSnap.startDay,
-      coldSnap: { ...colony.coldSnap, announced: true, choice: 'hold' as const },
+      day: coldSnapOf(colony).startDay,
       events: {
         coldSnap: {
-          startDay: colony.coldSnap.startDay,
+          startDay: coldSnapOf(colony).startDay,
           announced: true,
           choice: 'hold' as const,
         },

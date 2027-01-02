@@ -11,6 +11,7 @@ import { startConstruction } from '../../src/game/construction';
 import { setPlacementTerrain } from '../../src/game/systems/placement';
 import { colonyView } from '../../src/gameView/colonyView';
 import { createSettledColony } from '../support/settledCamp';
+import { coldSnapOf } from '../../src/game/systems/lowFire';
 
 describe('colony view mapping', () => {
   it('sends an assigned worker to the job post by day, and a housed inhabitant to their hut at night', () => {
@@ -100,8 +101,8 @@ describe('colony view mapping', () => {
     expect(
       colonyView({
         ...colony,
-        day: colony.coldSnap.startDay,
-        coldSnap: { ...colony.coldSnap, announced: true, choice: 'hold' },
+        day: coldSnapOf(colony).startDay,
+        events: { ...colony.events, coldSnap: { ...coldSnapOf(colony), announced: true, choice: 'hold' } },
       }).weather
     ).toBe('snow');
   });

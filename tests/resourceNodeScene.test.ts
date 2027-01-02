@@ -35,6 +35,40 @@ const loadGate = vi.hoisted(() => {
       return pending;
     },
   };
+
+  it('does not rebuild the resource nodes when the colony keeps the same nodes', async () => {
+    const { scene, world, resourceManager, device, field } = sceneRuntime();
+    const handle = await spawnResourceNodes(scene, world, resourceManager, device, field);
+    const colony = createColony(1);
+    const read = vi.spyOn(colony.resourceNodes as unknown as { [Symbol.iterator]: () => Iterator<unknown> }, Symbol.iterator);
+    await syncResourceNodes(handle, scene, world, resourceManager, device, field, colony);
+    expect(read).toHaveBeenCalledTimes(1);
+    await syncResourceNodes(handle, scene, world, resourceManager, device, field, { ...colony, hour: colony.hour + 0.5 });
+    expect(read).toHaveBeenCalledTimes(1);
+    await syncResourceNodes(handle, scene, world, resourceManager, device, field, { ...colony, day: 300 });
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows a structure built while an earlier sync was still loading', async () => {
+    const { scene, world, resourceManager, device, field } = sceneRuntime();
+    const handle = createDynamicStructures();
+    const base = createColony(1);
+    const hut = (id: string, x: number) => ({ id, kind: 'hut', position: { x, z: 6 }, yaw: 0, state: 'standing' as const });
+    const before = { ...base, structures: [hut('hut:8', 6)] };
+    const after = { ...base, structures: [hut('hut:8', 6), hut('hut:9', -6)] };
+
+    loadGate.hold();
+    const early = syncDynamicStructures(handle, scene, world, resourceManager, device, field, before);
+    const late = syncDynamicStructures(handle, scene, world, resourceManager, device, field, after);
+    loadGate.release();
+    await Promise.all([early, late]);
+
+    for (const id of ['hut:8', 'hut:9']) {
+      const entry = handle.nodes.get(id)!;
+      expect(world.getComponent(entry.node.entityId, RenderableComponent)?.visible).toBe(true);
+    }
+    expect(handle.shown).toBe(after.structures);
+  });
 });
 
 vi.mock('../src/mocup/blockout/propModels', async () => {

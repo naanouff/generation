@@ -74,12 +74,6 @@ export type ConstructionSite = {
   required: number;
 };
 
-export type ColdSnapState = {
-  startDay: number;
-  announced: boolean;
-  choice: ColdSnapChoice | null;
-};
-
 export type Colony = {
   seed: number;
   rng: Rng;
@@ -106,7 +100,6 @@ export type Colony = {
   /** Les aliments mangés chaque soir, sur les derniers jours, le plus récent à la fin. */
   meals: ResourceId[][];
   assignments: Assignments;
-  coldSnap: ColdSnapState;
   events: Record<string, EventRuntime>;
   outcome: Outcome;
 };
@@ -140,18 +133,12 @@ export function createColony(seed: number): Colony {
     usedOutfits: [],
     meals: [],
     assignments: emptyAssignments(),
-    coldSnap: {
-      startDay: 0,
-      announced: false,
-      choice: null,
-    },
     events: {},
     outcome: 'playing',
   };
   const startDay = startColdSnapDay(colony);
   return {
     ...colony,
-    coldSnap: { ...colony.coldSnap, startDay },
     events: {
       coldSnap: { startDay, announced: false, choice: null },
     },
