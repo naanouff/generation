@@ -26,21 +26,21 @@ Le néolithique et le village sont détaillés : l’étape 4 commence par eux. 
 
 | Ère | Lignes | Existe | Partiel | À faire | Pièces à faire ou à finir | Sans référence 2D |
 | --- | ------ | ------ | ------- | ------- | -------------------------- | ----------------- |
-| Néolithique | 35 | 8 | 7 | 20 | 78 | 17 |
-| Village agricole | 37 | 0 | 2 | 35 | 93 | 29 |
-| Âge des métaux | 21 | 0 | 1 | 20 | 48 | 18 |
-| Âge du fer | 17 | 0 | 1 | 16 | 43 | 13 |
-| Cité antique | 22 | 0 | 0 | 22 | 49 | 19 |
-| Moyen Âge | 20 | 0 | 0 | 20 | 53 | 17 |
+| Néolithique | 36 | 19 | 15 | 2 | 47 | 0 |
+| Village agricole | 37 | 0 | 3 | 34 | 93 | 29 |
+| Âge des métaux | 21 | 0 | 1 | 20 | 48 | 17 |
+| Âge du fer | 17 | 0 | 1 | 16 | 43 | 12 |
+| Cité antique | 22 | 0 | 1 | 21 | 49 | 18 |
+| Moyen Âge | 20 | 0 | 1 | 19 | 53 | 17 |
 | Époque moderne | 18 | 0 | 0 | 18 | 47 | 14 |
 | Âge industriel | 17 | 0 | 0 | 17 | 48 | 14 |
-| Âge spatial | 18 | 0 | 0 | 18 | 44 | 16 |
+| Âge spatial | 18 | 0 | 0 | 18 | 44 | 15 |
 | Voie : vapeur | 7 | 0 | 0 | 7 | 12 | 6 |
 | Voie : pétrole | 7 | 0 | 0 | 7 | 14 | 6 |
 | Voie : plasma | 7 | 0 | 0 | 7 | 13 | 6 |
 | Voie : atome | 7 | 0 | 0 | 7 | 13 | 6 |
 | Ruines | 7 | 0 | 0 | 7 | 16 | 0 |
-| **Total** | **240** | **8** | **11** | **221** | **571** | **181** |
+| **Total** | **241** | **19** | **22** | **200** | **540** | **160** |
 
 Les nombres de pièces sont des estimations. Une partie ne montre qu’une voie sur quatre.
 
@@ -50,7 +50,7 @@ L’interface, le son et la nature déjà en place restent dans l’[annexe](ann
 
 **Proposition.** Trois lots, dans cet ordre :
 
-1. **Finir le néolithique** : les 17 lignes de priorité 1 encore à faire ou à finir, soit 55 pièces.
+1. **Finir le néolithique** : les 14 lignes de priorité 1 encore à faire ou à finir, soit 49 pièces.
 2. **Ouvrir le village** : ses 20 lignes de priorité 1, soit 57 pièces. Les bêtes viennent après, avec le bonus.
 3. **Éprouver une ère lointaine** en volumes gris, avant tout modèle fini.
 
@@ -65,40 +65,41 @@ Vue d’ensemble : [14-nuit-automne.jpg](../mocup/ingame/14-nuit-automne.jpg). L
 | N° | Asset | Sert à | Type | Pièces | Mouvement | Référence 2D | Priorité | État |
 | -- | ----- | ------ | ---- | ------- | --------- | ------------ | -------- | ---- |
 | `N-01` | Foyer de pierres | Feu | Bâtiment | 1 | Flammes, fumée | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
-| `N-02` | Hache de pierre, pic, maillet | Hache de pierre | Objet | 3 | En main | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
-| `N-03` | Arc et flèches | Chasse à l’arc | Objet | 1 | En main | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
-| `N-04` | Panier et réserve de nourriture | Cueillette | Objet | 4 | En main | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Partiel** |
-| `N-05` | Jarres d’eau | Eau portée, Poterie à la main | Objet | 1 | En main | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
-| `N-06` | Puits du camp | Eau portée | Bâtiment | 1 | — | [`ref-puits`](references-assets/ref-puits.jpg) à adapter | 1 | **Existe** |
+| `N-02` | Hache de pierre, pic, maillet | Hache de pierre | Objet | 3 | En main | [`ref-hache-pierre`](references-assets/ref-hache-pierre.jpg), [`ref-pic`](references-assets/ref-pic.jpg), [`ref-maillet`](references-assets/ref-maillet.jpg) | 1 | **Existe** |
+| `N-03` | Arc et flèches | Chasse à l’arc | Objet | 1 | En main | [`ref-arc`](references-assets/ref-arc.jpg) | 1 | **Existe** |
+| `N-04` | Panier et réserve de nourriture | Cueillette | Objet | 4 | En main | [`ref-panier`](references-assets/ref-panier.jpg), [`ref-baies`](references-assets/ref-baies.jpg), [`ref-viande`](references-assets/ref-viande.jpg), [`ref-nourriture-sechee`](references-assets/ref-nourriture-sechee.jpg) | 1 | **Existe** |
+| `N-05` | Jarres d’eau | Eau portée, Poterie à la main | Objet | 1 | En main | [`ref-jarre-eau`](references-assets/ref-jarre-eau.jpg) | 1 | **Existe** |
+| `N-06` | Puits du camp | Eau portée | Bâtiment | 1 | — | [`ref-puits-camp`](references-assets/ref-puits-camp.jpg) | 1 | **Existe** |
 | `N-07` | Hutte familiale | Hutte | Bâtiment | 3 | — | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Partiel** |
 | `N-08` | Séchoir | Séchage | Bâtiment | 1 | — | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
-| `N-09` | Tas de bois et de pierre | Hache de pierre | Objet | 2 | Pièce par pièce | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 1 | **Existe** |
+| `N-09` | Tas de bois et de pierre | Hache de pierre | Objet | 2 | Pièce par pièce | [`ref-buche`](references-assets/ref-buche.jpg), [`ref-pierre-taillee`](references-assets/ref-pierre-taillee.jpg) | 1 | **Existe** |
 | `N-10` | Entrepôt primitif | Stockage | Bâtiment | 1 | — | [Fiche r8](../mocup/illustrations/assets-r8/README.md) | 2 | **Partiel** |
-| `N-11` | Lièvre, canard mâle, biche, sanglier | Chasse à l’arc | Animal | 4 | Marche, fuite, mort | [`ref-lievre`](references-assets/ref-lievre.jpg), [`ref-canard`](references-assets/ref-canard.jpg), [`ref-biche`](references-assets/ref-biche.jpg), [`ref-sanglier`](references-assets/ref-sanglier.jpg) | 1 | **Existe** |
+| `N-11` | Lièvre, canard mâle, biche, sanglier | Chasse à l’arc | Animal | 4 | Marche, fuite, mort | [`ref-lievre`](references-assets/ref-lievre.jpg), [`ref-canard`](references-assets/ref-canard.jpg), [`ref-biche-adulte`](references-assets/ref-biche-adulte.jpg), [`ref-sanglier`](references-assets/ref-sanglier.jpg) | 1 | **Existe** |
 | `N-12` | Corps d’adultes, d’adolescents et d’enfants | Tous les métiers, naissances | Habitant | 6 | Banque commune | [Corps types](../mocup/illustrations/corps-types/README.md) | 1 | **Partiel** |
-| `N-13` | Anciens, homme et femme | Vieillesse, mémoire | Habitant | 2 | Marche lente | Manque | 1 | **À faire** |
-| `N-14` | Visages et coiffures | Reconnaître la lignée | Habitant | 8 | — | Manque | 2 | **À faire** |
-| `N-15` | Hache polie et polissoir | Pierre polie | Objet | 2 | En main | Manque | 1 | **À faire** |
-| `N-16` | Cadre à peaux | Peaux | Bâtiment | 2 | — | Manque | 1 | **À faire** |
-| `N-17` | Tas de peaux et d’os | Peaux, Pêche | Objet | 2 | Pièce par pièce | Manque | 1 | **À faire** |
-| `N-18` | Aiguille d’os et grattoir | Peaux | Objet | 2 | En main | Manque | 2 | **À faire** |
-| `N-19` | Tenues de peau, été et hiver | Peaux | Habitant | 12 | Suit le corps | Manque | 1 | **À faire** |
-| `N-20` | Poste de pêche sur la berge | Pêche | Bâtiment | 1 | — | Manque | 1 | **À faire** |
-| `N-21` | Hameçon, ligne et nasse | Pêche | Objet | 3 | En main | Manque | 1 | **À faire** |
-| `N-22` | Poisson, vivant et pêché | Pêche | Animal | 2 | Nage | [`ref-poisson`](references-assets/ref-poisson.jpg) à adapter | 1 | **Partiel** |
+| `N-13` | Anciens, homme et femme | Vieillesse, mémoire | Habitant | 2 | Marche lente | [`ref-ancien`](references-assets/ref-ancien.jpg), [`ref-ancienne`](references-assets/ref-ancienne.jpg) | 1 | **Partiel** |
+| `N-14` | Visages et coiffures | Reconnaître la lignée | Habitant | 8 | — | [`ref-tetes-adultes`](references-assets/ref-tetes-adultes.jpg), [`ref-tetes-enfants`](references-assets/ref-tetes-enfants.jpg). De face : [`ref-tete-femme-1`](references-assets/ref-tete-femme-1.jpg), [`ref-tete-homme-1`](references-assets/ref-tete-homme-1.jpg), [`ref-tete-femme-2`](references-assets/ref-tete-femme-2.jpg), [`ref-tete-homme-2`](references-assets/ref-tete-homme-2.jpg), [`ref-tete-fille`](references-assets/ref-tete-fille.jpg), [`ref-tete-garcon`](references-assets/ref-tete-garcon.jpg), [`ref-tete-adolescente`](references-assets/ref-tete-adolescente.jpg), [`ref-tete-adolescent`](references-assets/ref-tete-adolescent.jpg) | 2 | **À faire** |
+| `N-15` | Hache polie et polissoir | Pierre polie | Objet | 2 | En main | [`ref-hache-polie`](references-assets/ref-hache-polie.jpg), [`ref-polissoir`](references-assets/ref-polissoir.jpg) | 1 | **Existe** |
+| `N-16` | Cadre à peaux et atelier de couture | Peaux | Bâtiment | 3 | — | [`ref-cadre-peaux`](references-assets/ref-cadre-peaux.jpg), [`ref-cadre-peaux-vide`](references-assets/ref-cadre-peaux-vide.jpg), [`ref-atelier-couture`](references-assets/ref-atelier-couture.jpg) | 1 | **Existe** |
+| `N-17` | Tas de peaux et d’os | Peaux, Pêche | Objet | 2 | Pièce par pièce | [`ref-tas-peaux`](references-assets/ref-tas-peaux.jpg), [`ref-tas-os`](references-assets/ref-tas-os.jpg), [`ref-peau-brute`](references-assets/ref-peau-brute.jpg), [`ref-peau-grattee`](references-assets/ref-peau-grattee.jpg), [`ref-tenue-pliee`](references-assets/ref-tenue-pliee.jpg) | 1 | **Partiel** |
+| `N-18` | Aiguille d’os et grattoir | Peaux | Objet | 2 | En main | [`ref-aiguille-os`](references-assets/ref-aiguille-os.jpg), [`ref-grattoir`](references-assets/ref-grattoir.jpg) | 2 | **Existe** |
+| `N-19` | Tenues de peau, été et hiver | Peaux | Habitant | 12 | Suit le corps | [`ref-tenue-peau-ete-femme`](references-assets/ref-tenue-peau-ete-femme.jpg), [`ref-tenue-peau-ete-homme`](references-assets/ref-tenue-peau-ete-homme.jpg), [`ref-tenue-peau-hiver-femme`](references-assets/ref-tenue-peau-hiver-femme.jpg), [`ref-tenue-peau-hiver-homme`](references-assets/ref-tenue-peau-hiver-homme.jpg), [`ref-tenue-peau-enfant`](references-assets/ref-tenue-peau-enfant.jpg) | 1 | **Existe** |
+| `N-20` | Poste de pêche sur la berge | Pêche | Bâtiment | 1 | — | [`ref-poste-peche`](references-assets/ref-poste-peche.jpg) | 1 | **Existe** |
+| `N-21` | Hameçon, ligne et nasse | Pêche | Objet | 3 | En main | [`ref-hamecon-ligne`](references-assets/ref-hamecon-ligne.jpg), [`ref-canne-peche`](references-assets/ref-canne-peche.jpg), [`ref-nasse`](references-assets/ref-nasse.jpg) | 1 | **Existe** |
+| `N-22` | Poisson, vivant et pêché | Pêche | Animal | 2 | Nage | [`ref-truite`](references-assets/ref-truite.jpg) | 1 | **Existe** |
 | `N-23` | Loup | Chien, menace | Animal | 2 | Marche, course, attaque | [`ref-loup`](references-assets/ref-loup.jpg) | 2 | **Partiel** |
-| `N-24` | Chien et chiots | Chien | Animal | 2 | Marche, course, garde | [`ref-chien`](references-assets/ref-chien.jpg) | 2 | **À faire** |
-| `N-25` | Couche du chien | Chien | Objet | 1 | — | Manque | 3 | **À faire** |
-| `N-26` | Terre défrichée et champ labouré à la houe | Champ et grenier | Terrain | 2 | — | Manque | 1 | **À faire** |
-| `N-27` | Grenier sur poteaux | Champ et grenier | Bâtiment | 1 | — | Manque | 1 | **À faire** |
-| `N-28` | Sac et jarre de graines | Champ et grenier | Objet | 2 | En main | Manque | 1 | **À faire** |
-| `N-29` | Gens de passage | Accueil, premières graines | Habitant | 4 | Marche chargée | Manque | 1 | **À faire** |
-| `N-30` | Tombe isolée | Morts du camp | Terrain | 1 | — | Manque | 2 | **À faire** |
-| `N-31` | Souches et jeunes arbres | Coupe, trace de la crise : berge nue | Terrain | 4 | — | Manque | 1 | **Partiel** |
-| `N-32` | Grande hutte commune | Trace de la crise | Bâtiment | 1 | — | Manque | 2 | **À faire** |
-| `N-33` | Pêcher, gratter une peau, coudre | Peaux, Pêche | Geste | 3 | — | — | 1 | **À faire** |
+| `N-24` | Chien et chiots | Chien | Animal | 2 | Marche, course, garde | [`ref-chien`](references-assets/ref-chien.jpg), [`ref-chiot`](references-assets/ref-chiot.jpg) | 2 | **Partiel** |
+| `N-25` | Couche du chien | Chien | Objet | 1 | — | [`ref-couche-chien`](references-assets/ref-couche-chien.jpg) | 3 | **Partiel** |
+| `N-26` | Terre défrichée et champ labouré à la houe | Champ et grenier | Terrain | 2 | — | [`ref-sol-laboure`](references-assets/ref-sol-laboure.jpg) | 1 | **Existe** |
+| `N-27` | Grenier sur poteaux | Champ et grenier | Bâtiment | 1 | — | [`ref-grenier-poteaux`](references-assets/ref-grenier-poteaux.jpg) | 1 | **Existe** |
+| `N-28` | Sac et jarre de graines | Champ et grenier | Objet | 2 | En main | [`ref-sac-graines`](references-assets/ref-sac-graines.jpg), [`ref-jarre-graines`](references-assets/ref-jarre-graines.jpg) | 1 | **Partiel** |
+| `N-29` | Gens de passage | Accueil, premières graines | Habitant | 4 | Marche chargée | [`ref-passant-homme-face`](references-assets/ref-passant-homme-face.jpg), [`ref-passante-femme-face`](references-assets/ref-passante-femme-face.jpg). Charges : [`ref-hotte`](references-assets/ref-hotte.jpg), [`ref-baton-marche`](references-assets/ref-baton-marche.jpg), [`ref-sac-voyage`](references-assets/ref-sac-voyage.jpg) | 1 | **Partiel** |
+| `N-30` | Tombe isolée | Morts du camp | Terrain | 1 | — | [`ref-tombe-isolee`](references-assets/ref-tombe-isolee.jpg) | 2 | **Partiel** |
+| `N-31` | Souches et jeunes arbres | Coupe, trace de la crise : berge nue | Terrain | 4 | — | [`ref-souche`](references-assets/ref-souche.jpg), [`ref-jeune-arbre`](references-assets/ref-jeune-arbre.jpg), [`ref-pousse`](references-assets/ref-pousse.jpg) | 1 | **Partiel** |
+| `N-32` | Grande hutte commune | Trace de la crise | Bâtiment | 1 | — | [`ref-grande-hutte`](references-assets/ref-grande-hutte.jpg) | 2 | **Partiel** |
+| `N-33` | Pêcher, gratter une peau, coudre | Peaux, Pêche | Geste | 3 | — | — | 1 | **Partiel** |
 | `N-34` | Approcher, nourrir et dresser une bête | Chien | Geste | 3 | — | — | 2 | **À faire** |
-| `N-35` | Canard femelle et faon | Vie de la vallée | Animal | 2 | Marche, fuite | [`ref-biche`](references-assets/ref-biche.jpg) à adapter | 3 | **À faire** |
+| `N-35` | Canard femelle et faon | Vie de la vallée | Animal | 2 | Marche, fuite | [`ref-canard-femelle`](references-assets/ref-canard-femelle.jpg), [`ref-biche`](references-assets/ref-biche.jpg) pour le faon | 3 | **Partiel** |
+| `N-36` | Bois de chauffage, poutre et planche grossières | Feu, chantiers | Objet | 3 | Pièce par pièce | [`ref-bois-chauffage`](references-assets/ref-bois-chauffage.jpg), [`ref-poutre`](references-assets/ref-poutre.jpg), [`ref-planche`](references-assets/ref-planche.jpg) | 2 | **Existe** |
 
 ## 2. Village agricole
 
@@ -128,7 +129,7 @@ Vue d’ensemble : [10-village.jpg](illustrations/10-village.jpg). Première èr
 | `V-20` | Clôture de branches tressées, portillon | Champs, Élevage | Bâtiment | 3 | Portillon | Manque | 1 | **À faire** |
 | `V-21` | Enclos couvert, abreuvoir, foin | Élevage | Bâtiment | 3 | — | Manque | 2 | **À faire** |
 | `V-22` | Mouton à poil court et agneau | Élevage | Animal | 2 | Marche, broute | Manque | 2 | **À faire** |
-| `V-23` | Chèvre et chevreau | Élevage | Animal | 2 | Marche, broute | [`ref-chevre`](references-assets/ref-chevre.jpg) | 2 | **À faire** |
+| `V-23` | Chèvre et chevreau | Élevage | Animal | 2 | Marche, broute | [`ref-chevre`](references-assets/ref-chevre.jpg) | 2 | **Partiel** |
 | `V-24` | Aurochs | Élevage, gibier | Animal | 1 | Marche, charge | [`ref-aurochs`](references-assets/ref-aurochs.jpg) | 2 | **Partiel** |
 | `V-25` | Vache, bœuf et veau | Élevage | Animal | 3 | Marche, broute | [`ref-vache`](references-assets/ref-vache.jpg) à adapter | 2 | **Partiel** |
 | `V-26` | Porc et porcelet | Élevage | Animal | 2 | Marche, fouille | Manque | 2 | **À faire** |
@@ -168,7 +169,7 @@ Vue d’ensemble : [11-metaux.jpg](illustrations/11-metaux.jpg). Le métal est r
 | `M-16` | Tenues de laine | Laine | Habitant | 6 | Suit le corps | Manque | 2 | **À faire** |
 | `M-17` | Bas fourneau et scories | Bas fourneau | Bâtiment | 2 | Feu, fumée | Manque | 1 | **À faire** |
 | `M-18` | Tertre et enclos des morts | Lieu des morts agrandi | Terrain | 2 | — | Manque | 2 | **À faire** |
-| `M-19` | Terre noircie autour du four | Trace de la crise : fumées | Terrain | 1 | — | Manque | 2 | **À faire** |
+| `M-19` | Terre noircie autour du four | Trace de la crise : fumées | Terrain | 1 | — | [`ref-sol-noirci`](references-assets/ref-sol-noirci.jpg) à adapter | 2 | **À faire** |
 | `M-20` | Extraire, fondre, couler, marteler | Outils de cuivre, Bronze | Geste | 4 | — | — | 1 | **À faire** |
 | `M-21` | Atteler et conduire | Cheval | Geste | 2 | — | — | 2 | **À faire** |
 
@@ -185,7 +186,7 @@ Vue d’ensemble : [12-fer.jpg](illustrations/12-fer.jpg). Peu d’objets, mais 
 | `F-05` | Mur de pierre et de bois : droit, angle, porte | Enceinte | Bâtiment | 4 | Porte | Manque | 1 | **À faire** |
 | `F-06` | Fossé et talus | Enceinte | Terrain | 2 | — | Manque | 1 | **À faire** |
 | `F-07` | Digue | Trace de la crise : crue | Bâtiment | 2 | — | Manque | 2 | **À faire** |
-| `F-08` | Prairie humide | Trace de la crise : crue | Terrain | 1 | — | Manque | 2 | **À faire** |
+| `F-08` | Prairie humide | Trace de la crise : crue | Terrain | 1 | — | [`ref-sol-prairie-humide`](references-assets/ref-sol-prairie-humide.jpg) à adapter | 2 | **À faire** |
 | `F-09` | Crue : eau brune et haute | Crise | Effet | 1 | Eau | — | 2 | **À faire** |
 | `F-10` | Grande maison de bois | Logement | Bâtiment | 2 | — | Manque | 1 | **À faire** |
 | `F-11` | Salle commune et place | Ouvrage civique | Bâtiment | 2 | — | Manque | 1 | **À faire** |
@@ -202,7 +203,7 @@ Vue d’ensemble : [13-cite.jpg](illustrations/13-cite.jpg). La pierre taillée,
 
 | N° | Asset | Sert à | Type | Pièces | Mouvement | Référence 2D | Priorité | État |
 | -- | ----- | ------ | ---- | ------- | --------- | ------------ | -------- | ---- |
-| `C-01` | Route pavée : droite, courbe, croisement | Voie | Terrain | 4 | — | Manque | 1 | **À faire** |
+| `C-01` | Route pavée : droite, courbe, croisement | Voie | Terrain | 4 | — | [`ref-sol-pave`](references-assets/ref-sol-pave.jpg) | 1 | **À faire** |
 | `C-02` | Pont de pierre | Voie | Bâtiment | 1 | — | Manque | 1 | **À faire** |
 | `C-03` | Borne et porte sur la route | Voie, trace de la crise : marchand | Bâtiment | 2 | Porte | Manque | 2 | **À faire** |
 | `C-04` | Marchand et son escorte | Contact | Habitant | 3 | Marche | Manque | 1 | **À faire** |
@@ -214,7 +215,7 @@ Vue d’ensemble : [13-cite.jpg](illustrations/13-cite.jpg). La pierre taillée,
 | `C-10` | Pièces de monnaie | Commerce | Objet | 1 | — | Manque | 3 | **À faire** |
 | `C-11` | Canal maçonné et aqueduc simple | Eau amenée | Bâtiment | 3 | Eau | Manque | 1 | **À faire** |
 | `C-12` | Puits collectif et fontaine | Eau amenée | Bâtiment | 2 | Eau | [`ref-puits`](references-assets/ref-puits.jpg) | 1 | **À faire** |
-| `C-13` | Chat et chatons | Chat | Animal | 2 | Marche, chasse, sommeil | [`ref-chat`](references-assets/ref-chat.jpg) à adapter | 2 | **À faire** |
+| `C-13` | Chat et chatons | Chat | Animal | 2 | Marche, chasse, sommeil | [`ref-chat`](references-assets/ref-chat.jpg) à adapter | 2 | **Partiel** |
 | `C-14` | Rat | Pertes au grenier, peste | Animal | 1 | Course | Manque | 3 | **À faire** |
 | `C-15` | Moulin à eau, bief et vanne | Moulin | Bâtiment | 2 | Roue | Manque | 1 | **À faire** |
 | `C-16` | Maison de pierre et de tuile | Logement | Bâtiment | 3 | — | Manque | 1 | **À faire** |
@@ -237,7 +238,7 @@ Vue d’ensemble : [14-moyen-age.jpg](illustrations/14-moyen-age.jpg). Le bourg 
 | `B-04` | Ateliers du charron, du charpentier et du tisserand | Outillage de fer courant | Bâtiment | 3 | — | Manque | 1 | **À faire** |
 | `B-05` | Outils courants et brouette | Outillage de fer courant | Objet | 5 | En main | Manque | 1 | **À faire** |
 | `B-06` | Planches, cuir et scierie à bras | Outillage de fer courant | Objet | 3 | — | Manque | 2 | **À faire** |
-| `B-07` | Cheval de trait, collier et charrue | Champs, transport | Animal | 3 | Marche, attelé | [`ref-cheval`](references-assets/ref-cheval.jpg) | 2 | **À faire** |
+| `B-07` | Cheval de trait, collier et charrue | Champs, transport | Animal | 3 | Marche, attelé | [`ref-cheval`](references-assets/ref-cheval.jpg) | 2 | **Partiel** |
 | `B-08` | Église | Église | Bâtiment | 1 | — | Manque | 1 | **À faire** |
 | `B-09` | Cimetière clos | Église, trace de la crise : peste | Terrain | 2 | — | Manque | 1 | **À faire** |
 | `B-10` | Fosse de coulée et moule | Cloche | Bâtiment | 1 | Métal liquide | Manque | 2 | **À faire** |
@@ -314,7 +315,7 @@ Vue d’ensemble : [50-colonie-lunaire.jpg](illustrations/50-colonie-lunaire.jpg
 | `S-05` | Salle de contrôle et antenne | Satellite | Bâtiment | 2 | Antenne | Manque | 1 | **À faire** |
 | `S-06` | Quartier moderne | Logement | Bâtiment | 3 | — | Manque | 2 | **À faire** |
 | `S-07` | Premier foyer restauré, charbon et boîte de verre | Le tison | Objet | 3 | — | Manque | 2 | **À faire** |
-| `S-08` | Surface de la Lune, cratères et rochers | Colonie lunaire | Terrain | 4 | — | Manque | 1 | **À faire** |
+| `S-08` | Surface de la Lune, cratères et rochers | Colonie lunaire | Terrain | 4 | — | [`ref-sol-lune`](references-assets/ref-sol-lune.jpg) | 1 | **À faire** |
 | `S-09` | Terre vue de la Lune | Colonie lunaire | Terrain | 1 | Rotation lente | Manque | 1 | **À faire** |
 | `S-10` | Modules d’habitat et sas | Colonie lunaire | Bâtiment | 4 | Porte | Manque | 1 | **À faire** |
 | `S-11` | Serre lunaire : pois, chou, tomate | Colonie lunaire | Bâtiment | 1 | Lumière | Manque | 1 | **À faire** |

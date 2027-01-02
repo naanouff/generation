@@ -3,19 +3,21 @@ import {
   createDecalSystem,
   LitAbstractProject,
   type DecalSystemOutput,
+  Scene,
   type Engine,
   type ProjectLoadParams,
   type System,
 } from '@naanouff/w3dts-core';
-import { initializeParticleEmitters } from '@naanouff/w3dts-particles';
-import { clearGroundWear, resetGroundWear } from './blockout/groundWear';
+import { prepareParticleEmitters } from './blockout/particleEmitters';
+import { clearGroundWear, groundWearText, resetGroundWear, restoreGroundWear } from './blockout/groundWear';
 import { resetValleyPathMask } from './blockout/groundWearGpu';
 import { resetMaterialCache } from './blockout/materials';
 import { resetUploadedPropCache } from './blockout/propModels';
 import type { GrassLodHandle } from './blockout/grassField';
 import type { CameraPreset } from './camera';
+import { createChangeGate } from '../changeGate';
 import type { Colony } from '../game/colony';
-import { colonyView } from '../gameView/colonyView';
+import { colonyView, type ColonyView } from '../gameView/colonyView';
 import { heatZoneOf } from '../gameView/heatZone';
 import type { SelectionTarget } from '../gameView/selection';
 import {
@@ -54,12 +56,21 @@ import {
   raycastValleyTerrain,
   type ScreenPoint,
 } from './scene/valleyPick';
+import { landRingOf } from '../gameView/landRing';
+import { syncLandStakes } from './scene/landStakes';
+import { createRoadFolk } from '../gameView/roadFolk';
+import { syncSeedSack } from './scene/seedSack';
+import { syncSownField } from './scene/sownField';
 import { draftHelperGroundY } from './blockout/draftHelper';
 import { sampleValleyHeight } from './blockout/valleyHeight';
 import { loadValleyShaderGraphs } from './scene/shaderGraphs';
 import {
-  clampValleyCamera,
+  bindCameraKeys,
   configureValleyCamera,
+  createCameraGuide,
+  aimValleyCamera,
+  guideValleyCamera,
+  shownCameraDistance,
   setValleyCameraOrbitLocked,
   syncValleyGrassLod,
 } from './scene/valleyCamera';
@@ -79,6 +90,7 @@ import {
   syncOptionalPasses,
   setValleyEnvironmentWeather,
   settleValleyWeather,
+  skyParts,
   setValleyLightMode,
   setValleySkyHour,
   spawnValleyLights,
@@ -86,29 +98,70 @@ import {
   valleyTimeOfDay,
   type ValleyEnvironment,
 } from './scene/valleyEnvironment';
+import { createValleyLens, syncValleyLens } from './scene/valleyLens';
+import { prefetchModels } from './blockout/modelPrefetch';
+import { INHABITANT_BODIES, type InhabitantBody } from './layout';
 import { buildValleyWorld, type ValleySceneHandles } from './scene/valleyWorldBuilder';
+
+/** Ce qui s’installe un temps dans la vallée, comme une cut scene : prévenu après chaque image préparée. */
+export type ValleyGuest = { update: () => void };
+
+/** Ce qu’un invité de la vallée peut toucher. */
+export type ValleyGrounds = {
+  params: ProjectLoadParams;
+  engine: Engine;
+  env: ValleyEnvironment;
+  handles: ValleySceneHandles;
+};
 
 export class ValleyProject extends LitAbstractProject {
   public readonly skipDefaultEditorLight = true;
   public readonly skipDefaultGameCamera = true;
 
   private settings: MockupSettings = { ...DEFAULT_MOCKUP_SETTINGS };
-  private env: ValleyEnvironment = createValleyEnvironment(this.settings);
+  protected env: ValleyEnvironment = createValleyEnvironment(this.settings);
+  private cameraGuided = true;
   private cameraParams: ProjectLoadParams | null = null;
-  private grassLod: GrassLodHandle | null = null;
+  private cameraGuide = createCameraGuide();
+  private readonly lens = createValleyLens();
+  private readonly cameraKeys = typeof window === 'undefined' ? null : bindCameraKeys(window);
+  protected grassLod: GrassLodHandle | null = null;
+  private guest: ValleyGuest | null = null;
   private navRuntime: ValleyNavRuntime | null = null;
-  private scene: ValleySceneHandles | null = null;
+  protected scene: ValleySceneHandles | null = null;
   private indoor = new Map<string, boolean>();
+  private readonly roadFolk = createRoadFolk();
   private selected: SelectionTarget | null = null;
   private hovered: SelectionTarget | null = null;
   private presentedVisible: boolean[] = [];
   private draft: (BuildDraft & { valid: boolean }) | null = null;
   private decalOutput: DecalSystemOutput | null = null;
   private season = createSeasonScene();
+  private readonly skyGate = createChangeGate();
+  private followed: { colony: Colony; view: ColonyView } | null = null;
   private readonly heatZone = createHeatZoneOverlay();
+
+  private firstBodies: readonly InhabitantBody[] = INHABITANT_BODIES;
 
   constructor() {
     super('ValleyProject');
+  }
+
+  /** À dire avant le démarrage : les corps de la partie. Les autres arrivent avec `loadLate`. */
+  public expectBodies(bodies: readonly InhabitantBody[]): void {
+    this.firstBodies = bodies;
+  }
+
+  /** Une fois la partie à l’écran, prépare en fond ce qu’elle montrera plus tard : une naissance ou un chantier n’attend plus. */
+  public async loadLate(urls: readonly string[], rest: () => Promise<void>): Promise<void> {
+    if (!this.scene) return;
+    await prefetchModels(urls);
+    for (const body of INHABITANT_BODIES) {
+      await rest();
+      await this.scene.inhabitantBodies.prepare(body);
+    }
+    await rest();
+    await this.scene.campGhost.loadAll();
   }
 
   public applyMockupSettings(settings: MockupSettings): void {
@@ -194,6 +247,16 @@ export class ValleyProject extends LitAbstractProject {
     applyValleyRenderSettings(this.env);
   }
 
+  public setDepthOfField(enabled: boolean): void {
+    this.settings = { ...this.settings, depthOfField: enabled };
+    this.env.settings = this.settings;
+  }
+
+  public setMotionBlur(enabled: boolean): void {
+    this.settings = { ...this.settings, motionBlur: enabled };
+    this.env.settings = this.settings;
+  }
+
   public setWeather(weather: WeatherMode): void {
     setValleyEnvironmentWeather(this.env, weather);
     this.settings = this.env.settings;
@@ -201,8 +264,9 @@ export class ValleyProject extends LitAbstractProject {
   }
 
   public applyCameraPreset(preset: CameraPreset): void {
+    this.cameraGuide = createCameraGuide();
     configureValleyCamera(this.cameraParams, preset);
-    syncValleyGrassLod(this.env.engine, this.grassLod);
+    syncValleyGrassLod(this.env.engine, this.grassLod, this.cameraGuide);
   }
 
   public createNavSystems(engine: Engine): System[] {
@@ -213,6 +277,11 @@ export class ValleyProject extends LitAbstractProject {
     });
   }
 
+  /** La scène ne reviendra pas : son calcul des chemins s’arrête avec elle. */
+  public stopNav(): void {
+    this.navRuntime?.planner?.stop?.();
+  }
+
   /** Vrai quand tout ce que la colonie demande est chargé et posé. */
   public isSceneSettled(): boolean {
     if (!this.scene) return false;
@@ -220,10 +289,23 @@ export class ValleyProject extends LitAbstractProject {
     return resourceNodes.appliedSignature !== '' && resourceNodes.pendingSyncs === 0 && dynamicStructures.inFlight.size === 0;
   }
 
+  /** Les chemins tracés par les pas, à ranger avec la partie. */
+  public groundTrails(): string {
+    return groundWearText();
+  }
+
+  public restoreGroundTrails(trails: string): void {
+    restoreGroundWear(trails);
+  }
+
   /** Une nouvelle partie commence dans l’herbe : les chemins et les flaques de la précédente s’effacent. */
   public freshenGround(): void {
     clearGroundWear();
     this.scene?.rainPuddles.dry();
+  }
+
+  public lookAt(place: { x: number; z: number }): void {
+    aimValleyCamera(this.cameraParams, this.cameraGuide, place);
   }
 
   public isColonyPaused(): boolean {
@@ -241,12 +323,56 @@ export class ValleyProject extends LitAbstractProject {
   }
 
   public override update(deltaTime: number, _totalTime: number): void {
-    clampValleyCamera(this.cameraParams);
+    if (this.scene && this.cameraGuided) {
+      guideValleyCamera(this.cameraParams, this.cameraGuide, this.scene.field, {
+        deltaTime,
+        zooming: this.env.engine?.inputManager.getAxis('cameraZoom') !== 0,
+        keys: this.cameraKeys?.(),
+      });
+    }
     this.followCameraPlace();
-    syncValleyGrassLod(this.env.engine, this.grassLod);
+    syncValleyLens(this.env.engine, this.lens, {
+      distance: shownCameraDistance(this.cameraParams),
+      deltaTime,
+      depthOfField: this.settings.depthOfField,
+      motionBlur: this.settings.motionBlur,
+    });
+    syncValleyGrassLod(this.env.engine, this.grassLod, this.cameraGuide);
     tickValleyEnvironment(this.env, deltaTime, this.colonyPace(), this.isColonyPaused());
-    if (this.env.engine) this.updateTime(this.env.clock.hour);
-    else applyReadableSun(this.env);
+    // Une cut scene règle elle-même le soleil : elle doit le retrouver juste à chaque image.
+    if (this.skyGate.changed(...skyParts(this.env)) || this.guest) {
+      if (this.env.engine) this.updateTime(this.env.clock.hour);
+      else applyReadableSun(this.env);
+    }
+    this.guest?.update();
+  }
+
+  private readonly drawn = new Set<() => void>();
+
+  public afterFrameSubmit(): void {
+    for (const listener of [...this.drawn]) listener();
+  }
+
+  /** Prévient à chaque image dessinée, tant que le canvas peut encore se copier. */
+  public readonly onDrawn = (listener: () => void): (() => void) => {
+    this.drawn.add(listener);
+    return () => this.drawn.delete(listener);
+  };
+
+  public receive(guest: ValleyGuest | null): void {
+    this.guest = guest;
+    this.skyGate.forget();
+    if (this.scene) this.scene.dynamicStructures.shown = null;
+  }
+
+  public hasGuest(): boolean {
+    return this.guest !== null;
+  }
+
+  public grounds(): ValleyGrounds {
+    const { engine } = this.env;
+    if (!this.cameraParams || !engine || !this.scene) throw new Error('La vallée n’est pas encore chargée.');
+    return { params: this.cameraParams, engine, env: this.env, handles: this.scene };
   }
 
   public followColony(colony: Colony): void {
@@ -260,11 +386,12 @@ export class ValleyProject extends LitAbstractProject {
       this.presentedVisible = [];
       return;
     }
-    const view = colonyView(colony);
+    if (this.followed?.colony !== colony) this.followed = { colony, view: colonyView(colony) };
+    const { view } = this.followed;
     this.scene.campFire.follow(view.fire);
     followFireLight(this.env, this.scene.field, view.fire);
     if (this.settings.weather !== view.weather) this.setWeather(view.weather);
-    const seasonLook = syncSeasonScene(this.season, colony, performance.now(), {
+    const seasonLook = syncSeasonScene(this.season, colony, {
       resourceManager: this.env.resourceManager,
       meadow: this.scene.meadowScatter,
       river: this.scene.riverLife,
@@ -274,11 +401,12 @@ export class ValleyProject extends LitAbstractProject {
         {
           world: this.scene.world,
           field: this.scene.field,
-          inhabitantEntities: this.scene.inhabitantEntities,
+          inhabitantBodies: this.scene.inhabitantBodies,
           stockPiles: this.scene.stockPiles,
           ghost: this.scene.campGhost,
           draftHelper: this.scene.draftHelper,
           indoor: this.indoor,
+          roadFolk: this.roadFolk,
           navRuntime: this.navRuntime,
           resourceManager: this.env.resourceManager,
           weatherPrecip: this.scene.weatherPrecip,
@@ -286,6 +414,7 @@ export class ValleyProject extends LitAbstractProject {
           seasonLook,
           dynamicStructures: this.scene.dynamicStructures,
           wildlife: this.scene.wildlife,
+          riverFish: this.scene.riverFish,
           scene: this.scene.scene,
           device: this.env.engine!.webGPUContext.device,
           draft: this.draft,
@@ -295,6 +424,15 @@ export class ValleyProject extends LitAbstractProject {
       );
       this.presentedVisible = followed.visible;
     }
+    syncSownField(this.scene.sownField, this.scene.world, this.env.resourceManager, this.scene.field, colony);
+    syncSeedSack(this.scene.seedSack, this.scene.world, colony);
+    syncLandStakes(
+      this.scene.landStakes,
+      this.scene.world,
+      this.env.resourceManager,
+      this.scene.field,
+      landRingOf(colony, this.draft, this.selected)
+    );
     syncHeatZoneOverlay(
       this.env.resourceManager,
       this.heatZone,
@@ -305,7 +443,7 @@ export class ValleyProject extends LitAbstractProject {
       this.scene.world,
       this.scene.selectionOutlines,
       colony,
-      colony.people.map((person) => person.id),
+      this.scene.inhabitantBodies.held,
       this.selected,
       this.hovered
     );
@@ -323,6 +461,11 @@ export class ValleyProject extends LitAbstractProject {
 
   public setBuildDraft(draft: (BuildDraft & { valid: boolean }) | null): void {
     this.draft = draft;
+  }
+
+  /** Sans guide, la caméra n’est plus reposée sur le terrain ni retenue dans la vallée. */
+  public setCameraGuided(guided: boolean): void {
+    this.cameraGuided = guided;
   }
 
   public setCameraOrbitLocked(locked: boolean): void {
@@ -364,7 +507,7 @@ export class ValleyProject extends LitAbstractProject {
       canvas,
       this.scene.world,
       colony.people,
-      this.scene.inhabitantEntities,
+      this.scene.inhabitantBodies.entities,
       this.presentedVisible
     );
   }
@@ -394,7 +537,7 @@ export class ValleyProject extends LitAbstractProject {
       {
         world: this.scene.world,
         field: this.scene.field,
-        inhabitantEntities: this.scene.inhabitantEntities,
+        inhabitantEntities: this.scene.inhabitantBodies.entities,
         animals: this.scene.wildlife.bodies,
       },
       colony,
@@ -437,27 +580,30 @@ export class ValleyProject extends LitAbstractProject {
     this.env.engine = params.engine as Engine;
     this.env.resourceManager = params.resourceManager;
     const particleGraph = await loadValleyShaderGraphs(this.env.engine);
-    this.scene = await buildValleyWorld(params, particleGraph);
+    this.scene = await buildValleyWorld(params, particleGraph, this.firstBodies, this.valleyRoot(params));
     this.grassLod = this.scene.grassLod;
     this.navRuntime = this.scene.navRuntime;
     this.env.weatherPrecip = this.scene.weatherPrecip;
     this.env.rainPuddles = this.scene.rainPuddles;
     this.season = createSeasonScene();
+    this.skyGate.forget();
     spawnValleyLights(this.env, params);
     applyAmbientSky(params.engine.ecsWorld);
     this.cameraParams = params;
     configureValleyCamera(this.cameraParams, 'management');
-    syncValleyGrassLod(this.env.engine, this.grassLod);
+    syncValleyGrassLod(this.env.engine, this.grassLod, this.cameraGuide);
     this.applyMockupSettings(this.settings);
   }
 
+  /** À quoi la vallée est accrochée : une racine à part, pour qu’une cut scene puisse la cacher. */
+  protected valleyRoot({ scene, world }: ProjectLoadParams): Scene {
+    const root = new Scene(world);
+    scene.add(root);
+    return root;
+  }
+
   public async postLoadGpuInit(params: ProjectLoadParams): Promise<void> {
-    await initializeParticleEmitters(
-      params.world,
-      params.engine.webGPUContext,
-      params.resourceManager,
-      params.logger
-    );
+    await prepareParticleEmitters(params);
     this.ensureDecalSystem(params);
   }
 

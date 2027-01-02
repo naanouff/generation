@@ -35,6 +35,12 @@ export function strideClipShare(clip: string, strides: number): number {
   return share - Math.floor(share);
 }
 
+/** Foulées faites après tant de mètres : les pieds restent au sol, quelle que soit l’allure. */
+export function stridesOver(clip: string, meters: number): number {
+  const length = STRIDE_CLIPS[clip]?.length;
+  return length ? meters / length : 0;
+}
+
 /** Foulées par seconde de jeu pour que les pieds suivent le sol. */
 export function strideRate(input: {
   groundSpeed: number;

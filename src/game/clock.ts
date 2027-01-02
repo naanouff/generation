@@ -1,10 +1,11 @@
 import { BALANCE } from './balance';
 
 export const GAME_DAY_SECONDS = BALANCE.gameDaySeconds;
-export const SPRING_DAY = BALANCE.springDay;
 
 export type Season = 'lateSummer' | 'autumn' | 'winter' | 'spring';
-export type GameSpeed = 0 | 1 | 2 | 4;
+export type SeasonSpan = { year: number; season: Season; firstDay: number; days: number };
+/** L’arrêt n’est pas une vitesse : seul `paused` le dit, et la vitesse attend la reprise. */
+export type GameSpeed = 1 | 2 | 4;
 
 export type GameClock = {
   day: number;
@@ -22,11 +23,69 @@ export function createClock(): GameClock {
   };
 }
 
+type SeasonLength = { season: Season; days: number };
+
+/** La partie s’ouvre en fin d’été : sa première année n’a pas de printemps. */
+const FIRST_YEAR: readonly SeasonLength[] = [
+  { season: 'lateSummer', days: BALANCE.lateSummerDays },
+  { season: 'autumn', days: BALANCE.autumnDays },
+  { season: 'winter', days: BALANCE.winterDays },
+];
+const LATER_YEAR: readonly SeasonLength[] = (['spring', 'lateSummer', 'autumn', 'winter'] as const).map((season) => ({
+  season,
+  days: BALANCE.seasonDays,
+}));
+export const YEAR_DAYS = lengthOf(LATER_YEAR);
+
+export const FIRST_SPRING_DAY = 1 + lengthOf(FIRST_YEAR);
+
+/** Le seul endroit qui traduit un jour en année et en saison, pour les règles comme pour l’image. */
+export function seasonSpan(day: number): SeasonSpan {
+  const year = yearOf(day);
+  const seasons = seasonsOf(year);
+  return seasons.find((span) => day < span.firstDay + span.days) ?? seasons[seasons.length - 1]!;
+}
+
 export function seasonForDay(day: number): Season {
-  if (day <= BALANCE.lateSummerDays) return 'lateSummer';
-  if (day <= BALANCE.lateSummerDays + BALANCE.autumnDays) return 'autumn';
-  if (day < BALANCE.springDay) return 'winter';
-  return 'spring';
+  return seasonSpan(day).season;
+}
+
+/** Une année s’ouvre au printemps, sauf la première. */
+export function yearOf(day: number): number {
+  return day < FIRST_SPRING_DAY ? 1 : 2 + Math.floor((day - FIRST_SPRING_DAY) / YEAR_DAYS);
+}
+
+export function firstDayOfYear(year: number): number {
+  return year <= 1 ? 1 : FIRST_SPRING_DAY + (year - 2) * YEAR_DAYS;
+}
+
+/** Où l’on en est de l’année, de 0 à 1, et où chaque saison y commence. */
+export function yearProgress(day: number, hour: number): { done: number; seasonStarts: number[] } {
+  const year = yearOf(day);
+  const firstDay = firstDayOfYear(year);
+  const days = firstDayOfYear(year + 1) - firstDay;
+  return {
+    done: (day - firstDay + hour / 24) / days,
+    seasonStarts: seasonsOf(year).map((span) => (span.firstDay - firstDay) / days),
+  };
+}
+
+/** Le premier jour d’une saison, ou null si l’année ne l’a pas. */
+export function seasonStart(year: number, season: Season): number | null {
+  return seasonsOf(year).find((span) => span.season === season)?.firstDay ?? null;
+}
+
+function seasonsOf(year: number): SeasonSpan[] {
+  let firstDay = firstDayOfYear(year);
+  return (year <= 1 ? FIRST_YEAR : LATER_YEAR).map(({ season, days }) => {
+    const span = { year, season, firstDay, days };
+    firstDay += days;
+    return span;
+  });
+}
+
+function lengthOf(seasons: readonly SeasonLength[]): number {
+  return seasons.reduce((sum, { days }) => sum + days, 0);
 }
 
 export function isWorkHour(hour: number): boolean {
@@ -38,11 +97,11 @@ export function setClockPaused(clock: GameClock, paused: boolean): GameClock {
 }
 
 export function setClockSpeed(clock: GameClock, speed: GameSpeed): GameClock {
-  return { ...clock, speed, paused: speed === 0 ? true : clock.paused };
+  return { ...clock, speed };
 }
 
 export function tickClock(clock: GameClock, deltaSeconds: number): GameClock {
-  if (clock.paused || clock.speed === 0 || deltaSeconds <= 0) return clock;
+  if (clock.paused || deltaSeconds <= 0) return clock;
 
   const hoursPerSecond = 24 / GAME_DAY_SECONDS;
   let hour = clock.hour + deltaSeconds * clock.speed * hoursPerSecond;

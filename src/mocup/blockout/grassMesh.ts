@@ -58,7 +58,7 @@ export function createGrassTuftMesh(): Mesh {
   return new Mesh(vertices, indices, 'valley-grass-tuft');
 }
 
-function writeVertex(
+export function writeVertex(
   vertices: Float32Array,
   cursor: number,
   x: number,

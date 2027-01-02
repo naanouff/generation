@@ -26,7 +26,7 @@ export function projectColonyAgentMarks(
   canvas: HTMLCanvasElement,
   world: World,
   people: readonly { id: string }[],
-  entities: readonly number[],
+  entities: readonly (number | undefined)[],
   shown: readonly boolean[]
 ): Map<string, ScreenPoint | null> {
   const anchors = new Map<string, ScreenPoint | null>();

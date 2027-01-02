@@ -3,4 +3,10 @@ dist/
 .vercel/
 .vite/
 *.local
+# Les sons de la banque achetée : le dépôt est public. `scripts/prepare-sounds.py` les refait.
+public/sounds/banque-*
+# Les films et les photos du studio.
+exports/
 vite.config.ts.timestamp-*
+# Les worktrees git ouverts dans le dépôt.
+zz-wt/

@@ -1,7 +1,7 @@
 # Cadrage — Tison
 
 **Titre :** Tison  
-**Statut :** définition macro validée, maquette DA d’étape 1 validée, étape 2 validée, étape 3 close  
+**Statut :** définition macro validée, maquette DA d’étape 1 validée, étape 2 validée, étape 3 close, étape 4 ouverte  
 **Moteur :** [w3dts](https://github.com/naanouff/w3dts)
 
 Ce document fige le jeu à l’échelle macro : identité, cap personnel, piliers, boucle, progression, inspirations, direction artistique et contrainte moteur.

@@ -4,34 +4,145 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
-    <title>Tison — maquette gameplay</title>
+    <title>Tison</title>
+    <!-- Lue avant tout affichage : importée par le code, elle n’arriverait qu’après lui. -->
+    <style>
+      html {
+        background: #0d0907;
+      }
+    </style>
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body class="bg-sky text-ink">
     <canvas id="viewport"></canvas>
-    <div id="loading" class="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-6 bg-parchment p-6 text-ink">
-      <img src="/brand/tison-mark.svg" alt="" width="112" class="w-28" />
-      <p class="m-0 text-3xl font-bold">Tison</p>
-      <div
-        class="h-1.5 w-[min(17.5rem,70vw)] overflow-hidden rounded-full bg-ink/15"
-        role="progressbar"
-        aria-label="Chargement"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow="0"
-      >
-        <div id="loading-bar" class="h-full rounded-full bg-use transition-[width] duration-300" style="width: 0%"></div>
+    <div id="loading">
+      <div id="loading-ember" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <svg viewBox="0 0 70 44" aria-hidden="true">
+          <defs>
+            <radialGradient id="ember-heat" cx="46%" cy="52%" r="58%">
+              <stop offset="0" stop-color="#ff9a33" />
+              <stop offset="0.45" stop-color="#e35619" />
+              <stop offset="1" stop-color="#7d1f0c" />
+            </radialGradient>
+            <radialGradient id="ember-core">
+              <stop offset="0" stop-color="#ffe6a3" />
+              <stop offset="0.5" stop-color="#ffb13d" stop-opacity="0.75" />
+              <stop offset="1" stop-color="#f27219" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <path fill="#2a1c15" d="M4 27 9 17 17 13 22 6 33 8 41 3 52 8 57 15 66 20 64 30 55 34 50 41 38 39 29 43 19 37 11 37Z" />
+          <path class="ember-heat" fill="url(#ember-heat)" d="M4 27 9 17 17 13 22 6 33 8 41 3 52 8 57 15 66 20 64 30 55 34 50 41 38 39 29 43 19 37 11 37Z" />
+          <path fill="none" stroke="#2a1410" stroke-width="1.3" stroke-linejoin="round" d="M9 17 16 21 15 28 11 37M16 21 24 18 22 6M24 18 29 23 27 31 15 28M27 31 29 43M29 23 38 20 41 3M38 20 45 25 42 33 27 31M42 33 50 41M45 25 54 22 57 15M54 22 55 34" />
+          <ellipse class="ember-core" cx="32" cy="23" rx="24" ry="14" fill="url(#ember-core)" />
+        </svg>
       </div>
-      <p class="m-0 text-sm">La vallée se prépare…</p>
-      <p data-version class="absolute bottom-4 m-0 text-xs tabular-nums opacity-70"></p>
+      <div class="loading-words">
+        <p><span id="loading-text">La vallée se prépare…</span> <span id="loading-percent" class="tabular-nums">0 %</span></p>
+        <button id="loading-breath" type="button" hidden>Souffler sur la braise</button>
+        <button id="loading-skip" type="button" hidden>Passer l’intro</button>
+      </div>
+      <p data-version class="tabular-nums"></p>
+    </div>
+    <div id="home" hidden data-state="open">
+      <div class="home-painting" role="img" aria-label="Awa et Tor arrivent dans la vallée, avec la braise"></div>
+      <canvas id="home-title" hidden aria-hidden="true"></canvas>
+      <div class="home-blocks">
+        <header class="home-panel home-top">
+          <img id="home-logo" src="/brand/tison-logo.svg" alt="Tison" width="600" height="300" />
+          <nav aria-label="Menu principal">
+            <button type="button" data-home-tab="play" aria-current="page">Jouer</button>
+            <button type="button" data-home-tab="settings">Réglages</button>
+            <button type="button" data-home-tab="credits">Crédits</button>
+          </nav>
+        </header>
+        <main class="home-play" data-home-page="play">
+          <div class="home-modes">
+            <section class="home-panel home-mode" style="--view: url('/home/solo.jpg')">
+              <h2>Solo</h2>
+              <p id="home-run" aria-live="polite"></p>
+              <div class="home-row">
+                <button id="home-first" type="button" class="home-go"></button>
+                <button id="home-second" type="button" class="home-other"></button>
+              </div>
+            </section>
+            <section id="home-multiplayer" class="home-panel home-mode" aria-disabled="true" style="--view: url('/home/multijoueur.jpg')">
+              <h2>Multijoueur</h2>
+              <p>Pas encore disponible</p>
+            </section>
+          </div>
+          <section id="home-events" class="home-panel">
+            <div class="home-head"><h3>Derniers événements</h3><span class="home-quiet">Votre camp</span></div>
+            <ul id="home-events-list" class="hud-scroll" tabindex="0" aria-label="Derniers événements"></ul>
+            <p id="home-events-none" hidden>Rien de marquant encore. Les naissances, les arrivées, les savoirs et les ouvrages de votre camp se liront ici.</p>
+          </section>
+          <section id="home-news" class="home-panel">
+            <div class="home-head"><h3>Nouveautés</h3><span id="home-news-version" class="home-quiet"></span></div>
+            <div class="home-body" aria-live="polite">
+              <h2 id="home-news-title"></h2>
+              <ul id="home-news-lines"></ul>
+              <div><button id="home-news-more" type="button" class="home-other">Lire la suite</button></div>
+              <div class="home-pages">
+                <button id="home-news-newer" type="button" class="home-icon" aria-label="Version plus récente"><i data-lucide="chevron-left" class="size-full"></i></button>
+                <span id="home-news-dots" aria-hidden="true"></span>
+                <button id="home-news-older" type="button" class="home-icon" aria-label="Version plus ancienne"><i data-lucide="chevron-right" class="size-full"></i></button>
+              </div>
+            </div>
+          </section>
+        </main>
+        <main class="home-panel home-page hud-scroll" data-home-page="settings" hidden>
+          <div class="home-head"><h2>Réglages</h2></div>
+          <div class="home-body">
+            <div id="home-audio"></div>
+            <label class="home-switch">Plein écran<input id="home-fullscreen-check" type="checkbox" class="hud-check" /></label>
+            <p class="home-quiet">La caméra, l’ambiance et les graphismes se règlent pendant la partie, avec la touche H.</p>
+          </div>
+        </main>
+        <main class="home-panel home-page hud-scroll" data-home-page="credits" hidden>
+          <div class="home-head"><h2>Crédits</h2></div>
+          <div class="home-body">
+            <div><h3>La chanson</h3>
+              <p lang="en">Vocal: CHiAKi (DiffSinger)</p>
+              <p lang="en">Guide Vocal: CHiAKi (DiffSinger)</p></div>
+            <div><h3>La voix de Tor</h3>
+              <p>wik_wav, Lem singing corpus, CC BY 4.0, voix modifiée</p></div>
+            <div><h3>Les instruments</h3>
+              <p>VCSL et VSCO 2 CE, Versilian Studios, CC0</p></div>
+            <div><h3>Les bruits</h3><p>Universal Sound FX, Imphenzia</p></div>
+            <div><h3>Les icônes</h3><p>Lucide, licence ISC</p></div>
+          </div>
+        </main>
+        <footer class="home-foot">
+          <span data-version class="home-panel home-quiet tabular-nums"></span>
+          <span class="home-panel home-row">
+            <button id="home-sound" type="button" class="home-icon" aria-label="Couper le son"></button>
+            <button id="home-fullscreen" type="button" class="home-icon" aria-label="Plein écran"><i data-lucide="maximize" class="size-full"></i></button>
+          </span>
+        </footer>
+      </div>
+      <dialog id="home-note" class="home-panel" aria-labelledby="home-note-title">
+        <div class="home-head"><h2 id="home-note-title"></h2><span id="home-note-version" class="home-quiet"></span></div>
+        <div id="home-note-body" class="home-body"></div>
+        <div class="home-body"><div><button id="home-note-close" type="button" class="home-go">Fermer</button></div></div>
+      </dialog>
     </div>
     <div id="game-hud" hidden class="pointer-events-none fixed inset-0 z-10 flex flex-col gap-3 p-4">
+      <!-- Sous tous les panneaux : ces pastilles suivent les habitants dans la vallée. -->
+      <div
+        id="hud-agent-marks"
+        class="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      ></div>
       <header
         id="hud-top"
-        class="pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-parchment/95 px-3 py-2 shadow-lg"
+        class="pointer-events-auto flex flex-wrap items-center gap-x-2 gap-y-2 rounded-2xl bg-parchment/95 px-3 py-2 shadow-lg"
       >
-        <span id="hud-season" class="inline-flex items-center gap-1.5 text-sm" data-tip="Saison">
-          <i data-lucide="sun" class="size-4 shrink-0" aria-hidden="true"></i>
-          <span id="hud-season-label">Fin d’été</span>
+        <span class="flex w-32 flex-col gap-1" data-tip="Saison et avancée de l’année">
+          <span id="hud-season" class="inline-flex items-center gap-1.5 text-sm">
+            <i data-lucide="sun" class="size-4 shrink-0" aria-hidden="true"></i>
+            <span id="hud-season-label">Fin d’été, an 1</span>
+          </span>
+          <span id="hud-year" class="relative block h-1.5 overflow-hidden rounded-full bg-ink/15" aria-hidden="true">
+            <span id="hud-year-done" class="block h-full bg-use" style="width: 0%"></span>
+          </span>
         </span>
         <span id="hud-day" class="inline-flex items-center gap-1.5 text-sm" data-tip="Jour"><span class="sr-only">Jour</span>
           <i data-lucide="calendar-days" class="size-4 shrink-0" aria-hidden="true"></i>
@@ -45,12 +156,12 @@
           <i data-lucide="thermometer" class="size-4 shrink-0" aria-hidden="true"></i>
           <span id="hud-temp-label">18°</span>
         </span>
-        <span id="hud-stocks" class="inline-flex items-center gap-2 text-sm">
+        <span id="hud-stocks" class="inline-flex items-center gap-1.5 text-sm">
           <span class="inline-flex items-center gap-1" data-tip="Garde-manger"><span class="sr-only">Garde-manger</span>
             <i data-lucide="utensils" class="size-4 shrink-0" aria-hidden="true"></i>
             <span id="hud-pantry">20 / 35</span>
           </span>
-          <span class="inline-flex items-center gap-2 rounded-full bg-ink/5 px-2 py-0.5 text-xs">
+          <span id="hud-foods" class="inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-1.5 py-0.5 text-xs">
           <span class="inline-flex items-center gap-1" data-tip="Fruits"><span class="sr-only">Fruits</span>
             <i data-lucide="apple" class="size-4 shrink-0" aria-hidden="true"></i>
             <span id="hud-fruit">0</span>
@@ -66,6 +177,10 @@
           <span class="inline-flex items-center gap-1" data-tip="Viande"><span class="sr-only">Viande</span>
             <i data-lucide="beef" class="size-4 shrink-0" aria-hidden="true"></i>
             <span id="hud-meat">0</span>
+          </span>
+          <span class="inline-flex items-center gap-1" data-tip="Poisson"><span class="sr-only">Poisson</span>
+            <i data-lucide="fish" class="size-4 shrink-0" aria-hidden="true"></i>
+            <span id="hud-fish">0</span>
           </span>
           <span class="inline-flex items-center gap-1" data-tip="Séché"><span class="sr-only">Séché</span>
             <i data-lucide="wheat" class="size-4 shrink-0" aria-hidden="true"></i>
@@ -83,6 +198,23 @@
           <span class="inline-flex items-center gap-1" data-tip="Pierre"><span class="sr-only">Pierre</span>
             <i data-lucide="mountain" class="size-4 shrink-0" aria-hidden="true"></i>
             <span id="hud-stone">0</span>
+          </span>
+          <span id="hud-hides" hidden class="inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-1.5 py-0.5 text-xs">
+          <span class="inline-flex items-center gap-1" data-tip="Peaux brutes, rapportées par la chasse"><span class="sr-only">Peaux brutes, rapportées par la chasse</span>
+            <i data-lucide="paw-print" class="size-4 shrink-0" aria-hidden="true"></i>
+            <span id="hud-hide">0</span>
+          </span>
+          <span class="inline-flex items-center gap-1" data-tip="Peaux grattées, prêtes à coudre"><span class="sr-only">Peaux grattées, prêtes à coudre</span>
+            <i data-lucide="layers" class="size-4 shrink-0" aria-hidden="true"></i>
+            <span id="hud-scrapedHide">0</span>
+          </span>
+          <span class="inline-flex items-center gap-1" data-tip="Tenues finies"><span class="sr-only">Tenues finies</span>
+            <i data-lucide="shirt" class="size-4 shrink-0" aria-hidden="true"></i>
+            <span id="hud-outfit">0</span>
+          </span>
+          </span>
+          <span id="hud-seeds" hidden class="inline-flex items-center" data-tip="Un sac de graines : il se sème au printemps ou en automne, sur une terre défrichée"><span class="sr-only">Un sac de graines</span>
+            <i data-lucide="sprout" class="size-4 shrink-0" aria-hidden="true"></i>
           </span>
         </span>
         <div class="hud-speeds ml-auto flex items-center gap-1">
@@ -110,6 +242,9 @@
             <i data-lucide="pickaxe" class="size-4" aria-hidden="true"></i>
             <span id="hud-jobs-badge" hidden class="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-use text-[0.625rem] font-bold text-white"></span>
           </button>
+          <button id="hud-knowledge-toggle" type="button" class="hud-btn" data-tip="Objectif et savoirs (K)" aria-label="Objectif et savoirs" aria-expanded="true" aria-controls="hud-knowledge-panel">
+            <i data-lucide="flame-kindling" class="size-4" aria-hidden="true"></i>
+          </button>
           <button id="hud-stats-toggle" type="button" class="hud-btn" data-tip="Statistiques (T)" aria-label="Statistiques" aria-expanded="false" aria-controls="hud-stats">
             <i data-lucide="chart-column" class="size-4" aria-hidden="true"></i>
           </button>
@@ -123,7 +258,7 @@
       </header>
       <div class="flex min-h-0 flex-1 items-start justify-between gap-3">
         <div class="flex max-h-full w-60 flex-col gap-2">
-          <aside id="hud-side" class="pointer-events-auto min-h-0 overflow-auto rounded-2xl bg-parchment/95 shadow-lg p-3">
+          <aside id="hud-side" class="pointer-events-auto min-h-0 hud-scroll rounded-2xl bg-parchment/95 shadow-lg p-3">
             <h2 class="hud-title"><i data-lucide="users" class="size-4 shrink-0" aria-hidden="true"></i>Habitants</h2>
             <ul id="hud-people" class="m-0 list-none space-y-2 p-0 text-xs"></ul>
           </aside>
@@ -135,10 +270,24 @@
               </button>
             </header>
             <p id="hud-jobs-free" class="m-0 mb-2 text-xs text-ink/75"></p>
+            <p id="hud-jobs-rest" class="m-0 mb-2 text-xs font-medium" hidden></p>
             <ul id="hud-jobs" class="m-0 list-none space-y-1 p-0 text-xs"></ul>
           </aside>
         </div>
         <div class="flex max-h-full w-80 flex-col gap-3">
+          <aside id="hud-knowledge-panel" class="pointer-events-auto w-60 min-h-0 hud-scroll self-end rounded-2xl bg-parchment/95 shadow-lg p-3">
+            <header class="mb-1 flex items-center justify-between gap-2">
+              <h2 class="hud-title mb-0"><i data-lucide="flame-kindling" class="size-4 shrink-0" aria-hidden="true"></i>Objectif</h2>
+              <button id="hud-knowledge-close" type="button" class="hud-btn" data-tip="Fermer" aria-label="Fermer l’objectif et les savoirs">
+                <i data-lucide="x" class="size-4" aria-hidden="true"></i>
+              </button>
+            </header>
+            <div id="hud-milestone" class="mb-2 space-y-2 rounded-xl bg-ink/5 px-2 py-1.5 text-xs"></div>
+            <h3 class="m-0 text-sm font-medium">Savoirs</h3>
+            <p class="m-0 mb-1 text-xs text-ink/75">Un savoir s’ouvre tout seul quand le camp a assez travaillé.</p>
+            <ul id="hud-knowledge" class="m-0 list-none space-y-1.5 p-0 text-xs"></ul>
+            <p id="hud-knowledge-more" hidden class="m-0 mt-2 text-xs text-ink/75">Vous avez tous les savoirs de cette version. La suite viendra avec le village.</p>
+          </aside>
           <aside id="hud-inspect" hidden class="pointer-events-auto shrink-0 rounded-2xl bg-parchment/95 shadow-lg p-3">
             <div class="mb-2 flex items-center justify-between gap-2">
               <h2 id="hud-inspect-title" class="m-0 flex items-center gap-1.5 text-sm font-medium"></h2>
@@ -149,9 +298,12 @@
             <div id="hud-inspect-body" class="text-xs"></div>
             <div id="hud-inspect-actions" class="mt-2 flex flex-wrap gap-1.5"></div>
           </aside>
-          <aside id="atelier-panel" hidden class="pointer-events-auto min-h-0 overflow-auto rounded-2xl bg-parchment/95 shadow-lg p-3">
+          <aside id="atelier-panel" hidden class="pointer-events-auto min-h-0 hud-scroll rounded-2xl bg-parchment/95 shadow-lg p-3">
             <header class="mb-1 flex items-center justify-between gap-2">
               <h2 class="hud-title mb-0"><i data-lucide="settings" class="size-4" aria-hidden="true"></i>Réglages</h2>
+              <button id="atelier-home" type="button" class="hud-btn ml-auto gap-1.5 px-3 text-xs">
+                <i data-lucide="house" class="size-4" aria-hidden="true"></i>Retour à l’accueil
+              </button>
               <button id="atelier-hide" type="button" class="hud-btn" data-tip="Fermer" aria-label="Fermer les réglages">
                 <i data-lucide="x" class="size-4" aria-hidden="true"></i>
               </button>
@@ -211,6 +363,13 @@
             </div>
           </details>
             <details name="settings" class="hud-section">
+            <summary><i data-lucide="volume-2" class="size-4 shrink-0" aria-hidden="true"></i>Son</summary>
+            <div class="flex flex-col gap-2 pb-3 text-xs">
+              <div id="atelier-audio"></div>
+              <p class="text-ink/80">La partie est encore muette : ces réglages valent pour l’accueil et l’introduction.</p>
+            </div>
+          </details>
+            <details name="settings" class="hud-section">
             <summary><i data-lucide="leaf" class="size-4 shrink-0" aria-hidden="true"></i>Graphismes</summary>
             <div class="flex flex-col gap-2 pb-3 text-xs">
             <label class="flex items-center justify-between gap-2">
@@ -238,6 +397,14 @@
             <label class="flex items-center justify-between gap-2">
               <span class="inline-flex items-center gap-1.5"><i data-lucide="eye" class="size-4 shrink-0" aria-hidden="true"></i>Ombres de contact (HBAO)</span>
               <input id="render-hbao" type="checkbox" class="hud-check" />
+            </label>
+            <label class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="camera" class="size-4 shrink-0" aria-hidden="true"></i>Flou du lointain en vue proche</span>
+              <input id="render-depth-of-field" type="checkbox" class="hud-check" />
+            </label>
+            <label class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="wind" class="size-4 shrink-0" aria-hidden="true"></i>Flou de mouvement de la caméra</span>
+              <input id="render-motion-blur" type="checkbox" class="hud-check" />
             </label>
             </div>
           </details>
@@ -275,7 +442,7 @@
                 <i data-lucide="x" class="size-4" aria-hidden="true"></i>
               </button>
             </header>
-            <div id="hud-stats-body" class="min-h-0 flex-1 overflow-auto text-xs"></div>
+            <div id="hud-stats-body" class="min-h-0 flex-1 hud-scroll pr-1.5 text-xs"></div>
           </aside>
           <aside id="hud-journal" hidden class="pointer-events-auto flex min-h-0 flex-col rounded-2xl bg-parchment/95 shadow-lg p-3">
             <header class="mb-2 flex items-center justify-between gap-2">
@@ -295,7 +462,7 @@
               </button>
             </div>
             <p id="hud-journal-status" class="m-0 text-xs text-ink/70" role="status"></p>
-            <ol id="hud-journal-list" class="m-0 min-h-0 flex-1 list-none space-y-1.5 overflow-auto p-0 text-xs"></ol>
+            <ol id="hud-journal-list" class="m-0 min-h-0 flex-1 list-none space-y-1.5 hud-scroll p-0 pr-1.5 text-xs"></ol>
           </aside>
         </div>
       </div>
@@ -319,6 +486,20 @@
         En pause · Espace pour lancer le temps
       </button>
       <div
+        id="hud-news"
+        hidden
+        role="status"
+        aria-labelledby="hud-news-title"
+        class="pointer-events-auto fixed top-32 left-1/2 z-20 flex w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 flex-col gap-2 rounded-2xl bg-parchment/95 p-4 shadow-lg"
+      >
+        <h2 id="hud-news-title" class="m-0 flex items-center gap-2 text-base font-medium"></h2>
+        <div id="hud-news-text" class="text-sm"></div>
+        <div class="flex gap-2">
+          <button id="hud-news-see" type="button" hidden class="hud-btn px-3 text-sm">Aller voir</button>
+          <button id="hud-news-close" type="button" class="hud-btn px-3 text-sm">Continuer</button>
+        </div>
+      </div>
+      <div
         id="hud-event"
         hidden
         class="pointer-events-auto fixed top-1/2 left-1/2 z-30 flex w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-2xl bg-parchment/95 p-4 shadow-lg"
@@ -327,23 +508,24 @@
           <i data-lucide="snowflake" class="size-4 shrink-0" aria-hidden="true"></i>
           <span id="hud-event-text">Un coup de froid arrive.</span>
         </p>
-        <div id="hud-event-choices" class="flex gap-2"></div>
+        <div id="hud-event-choices" class="flex flex-wrap gap-2"></div>
       </div>
-      <div
-        id="hud-agent-marks"
-        class="pointer-events-none fixed inset-0 z-[5] overflow-hidden"
-      ></div>
       <div
         id="hud-draft-actions"
         hidden
-        class="pointer-events-auto fixed z-20 flex -translate-x-1/2 -translate-y-full gap-1.5 rounded-2xl bg-parchment/95 p-1.5 shadow-lg"
+        class="pointer-events-auto fixed z-20 flex max-w-64 -translate-x-1/2 -translate-y-full flex-wrap justify-center gap-1.5 rounded-2xl bg-parchment/95 p-1.5 shadow-lg"
       ></div>
-      <div id="hud-report" hidden class="pointer-events-auto fixed top-1/2 left-1/2 z-30 flex w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-2xl bg-parchment/95 shadow-lg p-4">
-        <p class="m-0 text-sm"></p>
+      <div id="hud-report" hidden role="dialog" aria-labelledby="hud-report-title" class="pointer-events-auto fixed top-1/2 left-1/2 z-30 flex w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-2xl bg-parchment/95 shadow-lg p-4">
+        <h2 id="hud-report-title" class="m-0 text-base font-medium"></h2>
+        <div id="hud-report-text" class="text-sm"></div>
         <div class="flex flex-wrap gap-2">
           <button id="hud-replay" type="button" class="hud-btn gap-1.5 px-3">
             <i data-lucide="rotate-ccw" class="size-4" aria-hidden="true"></i>
             Rejouer
+          </button>
+          <button id="hud-report-home" type="button" class="hud-btn gap-1.5 px-3">
+            <i data-lucide="house" class="size-4" aria-hidden="true"></i>
+            Accueil
           </button>
           <button id="hud-report-journal" type="button" class="hud-btn gap-1.5 px-3">
             <i data-lucide="scroll-text" class="size-4" aria-hidden="true"></i>

@@ -9,7 +9,7 @@ export type PlantLife = {
   readonly ripeAt: number;
   /** Une annuelle gèle au premier jour d’hiver. */
   readonly annual: boolean;
-  /** Part des adultes qui meurent de vieillesse pendant la partie. */
+  /** Part des adultes qui meurent de vieillesse chaque année. */
   readonly deathChance: number;
   /** Jours où la plante morte reste debout. */
   readonly standsDeadDays: number;
@@ -53,6 +53,10 @@ export function plantLife(kind: ResourceNodeKind): PlantLife | null {
   return PLANTS[kind] ?? null;
 }
 
+export function isTree(kind: ResourceNodeKind): boolean {
+  return plantLife(kind) === TREE;
+}
+
 export function growthRate(season: Season): number {
   if (season === 'lateSummer') return BALANCE.growthSummer;
   if (season === 'autumn') return BALANCE.growthAutumn;
@@ -71,5 +75,5 @@ export function plantStage(node: Pick<ResourceNodeInstance, 'kind' | 'growth' | 
 /** Une jeune pousse se contourne sans détour : elle ne barre pas le passage. */
 export function blocksTheWay(node: ResourceNodeInstance): boolean {
   if (node.kind.includes('stone')) return true;
-  return node.kind.includes('tree') && plantStage(node) !== 'shoot';
+  return isTree(node.kind) && plantStage(node) !== 'shoot';
 }

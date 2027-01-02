@@ -75,8 +75,9 @@ flowchart TB
 | `adult` | `1` | `1` | oui | oui |
 | `adolescent` | `0.75` | `1` | oui | non |
 | `child` | `0` | `0.6` | non | non |
+| `elder` | `0.75` | `1` | oui | non |
 
-Chaque `Person` dans `Colony.people` garde ses données pures : `id`, `name`, `age`, `alive`, `health`, `hunger`, `cold`, `clothingWarmthC`, `job`.
+Chaque `Person` dans `Colony.people` garde ses données pures : `id`, `name`, `sex`, `age`, `bornYear`, `parents`, `alive`, `health`, `hunger`, `cold`, `outfit` (matière et jours portés, ou `null`), `job`.
 
 ### 3. Contrats de structures (`src/game/model/structures.ts`)
 

@@ -1,4 +1,5 @@
 import type { WorldPoint } from './structures';
+import { VALLEY } from './valley';
 
 export type AnimalKind = 'rabbit' | 'duck' | 'deer' | 'boar';
 
@@ -7,6 +8,12 @@ export type AnimalDef = {
   readonly label: string;
   /** Unités de viande que donne une prise. */
   readonly meat: number;
+  /** Peaux gardées d’une prise. Un oiseau n’en donne pas. */
+  readonly hides: number;
+  /** Les os assez gros pour en tailler un hameçon. */
+  readonly bones: number;
+  /** Une bête de la berge : la guetter fait connaître la rivière. */
+  readonly atBank?: boolean;
   /** Journées de chasse d’un adulte pour arriver à portée de tir. */
   readonly trackDays: number;
   /** Chances que le tir touche ; sinon la bête fuit. */
@@ -23,6 +30,8 @@ export const ANIMAL_DEFS: Record<AnimalKind, AnimalDef> = {
     kind: 'rabbit',
     label: 'Lièvre',
     meat: 1,
+    hides: 1,
+    bones: 1,
     trackDays: 0.35,
     hitChance: 0.7,
     returnDays: 3,
@@ -33,6 +42,9 @@ export const ANIMAL_DEFS: Record<AnimalKind, AnimalDef> = {
     kind: 'duck',
     label: 'Canard',
     meat: 1,
+    hides: 0,
+    bones: 0,
+    atBank: true,
     trackDays: 0.4,
     hitChance: 0.6,
     returnDays: 4,
@@ -43,6 +55,8 @@ export const ANIMAL_DEFS: Record<AnimalKind, AnimalDef> = {
     kind: 'deer',
     label: 'Biche',
     meat: 4,
+    hides: 1,
+    bones: 1,
     trackDays: 1.2,
     hitChance: 0.75,
     returnDays: 8,
@@ -53,6 +67,8 @@ export const ANIMAL_DEFS: Record<AnimalKind, AnimalDef> = {
     kind: 'boar',
     label: 'Sanglier',
     meat: 6,
+    hides: 1,
+    bones: 1,
     trackDays: 1.8,
     hitChance: 0.8,
     returnDays: 12,
@@ -71,24 +87,8 @@ export type AnimalInstance = {
   readonly downed: { readonly x: number; readonly z: number; readonly day: number; readonly hour: number } | null;
 };
 
-const CAMP_BANK_GAME: ReadonlyArray<readonly [AnimalKind, number, number]> = [
-  ['rabbit', 3, 15.5],
-  ['rabbit', -1, -12.5],
-  ['rabbit', -5, -18],
-  ['rabbit', 6.5, -20.5],
-  ['deer', 3, 21.5],
-  ['deer', -2, -23.5],
-  ['deer', 9, 20.5],
-  ['boar', 12, -22],
-  ['boar', 14, 21.5],
-  // Au bord de l’eau : tantôt sur la berge, tantôt sur la rivière.
-  ['duck', -8.6, 8],
-  ['duck', -9.2, 11.5],
-  ['duck', -10.6, -13],
-];
-
 export function createValleyAnimals(): AnimalInstance[] {
-  return CAMP_BANK_GAME.map(([kind, x, z], index) => ({
+  return VALLEY.game.map(({ kind, x, z }, index) => ({
     id: `animal:${kind}:${index}`,
     kind,
     home: { x, z },

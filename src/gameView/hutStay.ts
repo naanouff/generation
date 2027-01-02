@@ -1,3 +1,4 @@
+import { BALANCE } from '../game/balance';
 import { isWorkHour } from '../game/clock';
 import { CAMP } from '../mocup/layout';
 import { nearestCampNavPoint } from '../mocup/blockout/valleyNavMesh';
@@ -63,15 +64,20 @@ export function nightStay(input: {
   x: number;
   z: number;
   indoor: boolean;
+  /** Il reste à l’abri, même en plein jour. */
+  sheltered?: boolean;
   home?: { x: number; z: number; yaw: number };
 }): NightStay {
   const outside = { visible: true, indoor: false, destination: null, crossing: false, emerge: null };
   if (input.hutIndex === null) return outside;
   const home = input.home ?? CAMP.shelters[input.hutIndex] ?? CAMP.shelters[0]!;
-  if (isWorkHour(input.hour)) {
+  if (isWorkHour(input.hour) && !input.sheltered) {
     return input.indoor ? { ...outside, emerge: hutDoorFromHome(home, input.hutSlot, input.hutIndex) } : outside;
   }
-  if (input.indoor || Math.hypot(input.x - home.x, input.z - home.z) <= INSIDE_RADIUS) {
+  // La règle du jeu les tient au chaud chez eux toute la nuit : passé minuit, l’image la rejoint,
+  // même pour un retardataire ou une partie rouverte en pleine nuit.
+  const afterMidnight = input.hour < BALANCE.workStartHour;
+  if (input.indoor || afterMidnight || Math.hypot(input.x - home.x, input.z - home.z) <= INSIDE_RADIUS) {
     return { ...outside, visible: false, indoor: true };
   }
   const door = hutDoorFromHome(home, DOOR_SLOT, input.hutIndex);

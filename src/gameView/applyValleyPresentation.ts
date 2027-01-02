@@ -1,21 +1,26 @@
 import { TransformComponent, type World } from '@naanouff/w3dts-core';
-import type { ColonyView } from './colonyView';
+import type { ColonyView, PersonIntent } from './colonyView';
 import type { GroundPoint } from './jobPosts';
 import { nightStay, sleepSpot } from './hutStay';
 import { campWorkSpot } from '../mocup/blockout/valleyNavMesh';
 import type { InhabitantDrive } from '../mocup/navRuntime';
-import { CAMP } from '../mocup/layout';
-import { characterScaleForModel } from '../mocup/blockout/inhabitantModels';
+import { characterSize } from '../mocup/blockout/inhabitantModels';
 import { sampleValleyHeight, type ValleyHeightfield } from '../mocup/blockout/valleyHeight';
+import { fisherSpot, waterFacing } from './fisherStance';
 import { archerFacing, hunterSpot } from './hunterStance';
-import { AIM_CLIP, workClipFor } from './inhabitantClip';
+import { AIM_CLIP, FISH_CLIP, workClipFor } from './inhabitantClip';
 import { InhabitantIkComponent } from '../mocup/blockout/inhabitantIk';
+import { wearOutfit } from '../mocup/blockout/inhabitantOutfit';
+import { carryTravelLoad } from '../mocup/blockout/travelLoads';
 import { showInhabitantTool, toolFor } from '../mocup/blockout/inhabitantTools';
+
+/** À cette distance du bord, on ne le voit plus. */
+const EDGE_REACH = 1.5;
 
 export type ValleyPresentationHandles = {
   world: World;
   field: ValleyHeightfield;
-  inhabitantEntities: readonly number[];
+  inhabitantEntities: readonly (number | undefined)[];
   ghost: {
     setSites: (sites: ColonyView['sites']) => void;
     setDraft: (
@@ -42,15 +47,16 @@ export function applyValleyPresentation(
   view.people.forEach((person, index) => {
     const entity = handles.inhabitantEntities[index];
     if (entity === undefined) {
+      handles.indoor.delete(person.id);
       visible.push(false);
       return;
     }
-    const scale = characterScaleForModel(CAMP.inhabitants[index]!.body);
-    if (!person.visible) {
+    const scale = characterSize(handles.world, entity, person.body);
+    if (!person.visible || reachedTheEdge(handles.world, entity, person.intent)) {
       handles.indoor.delete(person.id);
       setEntityVisible(handles.world, entity, false, scale);
-      drives.set(entity, hiddenDrive(person, index));
-      showDriveTool(handles.world, entity, hiddenDrive(person, index));
+      drives.set(entity, hiddenDrive(person));
+      showDriveTool(handles.world, entity, hiddenDrive(person), view.polishedTools);
       visible.push(false);
       return;
     }
@@ -60,6 +66,7 @@ export function applyValleyPresentation(
     const home = homeIndex !== null ? view.homes[homeIndex] : undefined;
     const stay = nightStay({
       hour: view.hour,
+      sheltered: view.huddled,
       hutIndex: homeIndex,
       hutSlot: person.hutSlot,
       x: transform?.position[0] ?? 0,
@@ -85,17 +92,19 @@ export function applyValleyPresentation(
         ? stay.visible
         : true;
     setEntityVisible(handles.world, entity, shown, scale);
+    wearOutfit(handles.world, entity, person.dress);
+    carryTravelLoad(handles.world, entity, person.loaded);
     visible.push(shown);
     if (!shown) {
-      const hidden = hiddenDrive(person, index);
+      const hidden = hiddenDrive(person);
       drives.set(entity, hidden);
-      showDriveTool(handles.world, entity, hidden);
+      showDriveTool(handles.world, entity, hidden, view.polishedTools);
       return;
     }
     if (person.intent.kind === 'wander') {
-      const drive = liveDrive(handles, person, index, null, true);
+      const drive = liveDrive(handles, person, null, true);
       drives.set(entity, drive);
-      showDriveTool(handles.world, entity, drive);
+      showDriveTool(handles.world, entity, drive, view.polishedTools);
       return;
     }
     const place = stay.destination ? null : workPlace(handles, view, person.intent);
@@ -103,19 +112,27 @@ export function applyValleyPresentation(
     const drive = liveDrive(
       handles,
       person,
-      index,
       [point.x, sampleValleyHeight(handles.field, point.x, point.z), point.z],
       false
     );
     drive.crossing = stay.crossing;
-    if (place) drive.lookAt = drive.workClip === AIM_CLIP ? archerFacing(point, place) : place;
+    // Sa couche est dans la hutte : devant la porte, on ne se couche pas, on entre.
+    if (stay.destination) drive.workClip = null;
+    if (place) drive.lookAt = facingFor(drive.workClip, point, place);
     drives.set(entity, drive);
-    showDriveTool(handles.world, entity, drive);
+    showDriveTool(handles.world, entity, drive, view.polishedTools);
   });
   return { drives, visible };
 }
 
-function showDriveTool(world: World, entity: number, drive: InhabitantDrive): void {
+/** Au bout du chemin, qui s’en va sort de la vallée. */
+function reachedTheEdge(world: World, entity: number, intent: PersonIntent): boolean {
+  if (intent.kind !== 'road' || !intent.leaving) return false;
+  const at = world.getComponent(entity, TransformComponent)?.position;
+  return at !== undefined && Math.hypot(at[0] - intent.place.x, at[2] - intent.place.z) < EDGE_REACH;
+}
+
+function showDriveTool(world: World, entity: number, drive: InhabitantDrive, polished: boolean): void {
   const ik = world.getComponent(entity, InhabitantIkComponent);
   if (!ik) return;
   showInhabitantTool(
@@ -126,13 +143,13 @@ function showDriveTool(world: World, entity: number, drive: InhabitantDrive): vo
       body: drive.body ?? 'corps-h-adulte',
       activity: drive.activity ?? 'idle',
       visible: drive.visible,
+      polished,
     })
   );
 }
 
 function hiddenDrive(
-  person: ColonyView['people'][number],
-  index: number
+  person: ColonyView['people'][number]
 ): InhabitantDrive {
   return {
     visible: false,
@@ -140,7 +157,7 @@ function hiddenDrive(
     wander: false,
     workClip: null,
     health: person.health,
-    body: CAMP.inhabitants[index]?.body,
+    body: person.body,
     job: person.job,
     activity: person.activity,
   };
@@ -149,7 +166,6 @@ function hiddenDrive(
 function liveDrive(
   handles: ValleyPresentationHandles,
   person: ColonyView['people'][number],
-  index: number,
   destination: [number, number, number] | null,
   wander: boolean
 ): InhabitantDrive {
@@ -166,7 +182,7 @@ function liveDrive(
       onSite: person.intent.kind === 'site',
     }),
     health: person.health,
-    body: CAMP.inhabitants[index]?.body,
+    body: person.body,
     job: person.job,
     activity: person.activity,
   };
@@ -179,12 +195,18 @@ function workPlace(
 ): GroundPoint {
   if (intent.kind === 'node') return handles.nodePoint?.(intent.id) ?? view.rally;
   if (intent.kind === 'site' && view.site) return { x: view.site.x, z: view.site.z };
-  if (intent.kind === 'post' || intent.kind === 'prey') return intent.place;
+  if (intent.kind === 'post' || intent.kind === 'prey' || intent.kind === 'road') return intent.place;
   return view.rally;
 }
 
+function facingFor(workClip: string | null | undefined, spot: GroundPoint, place: GroundPoint): GroundPoint {
+  if (workClip === AIM_CLIP) return archerFacing(spot, place);
+  return workClip === FISH_CLIP ? waterFacing(spot) : place;
+}
+
 function spotRuleFor(person: ColonyView['people'][number]): typeof campWorkSpot {
-  if (person.activity === 'sleep') return sleepSpot;
+  if (person.activity === 'sleep' || person.activity === 'ill') return sleepSpot;
+  if (person.activity === 'fishing') return fisherSpot;
   return person.intent.kind === 'prey' ? hunterSpot : campWorkSpot;
 }
 

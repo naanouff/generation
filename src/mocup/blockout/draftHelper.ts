@@ -8,6 +8,7 @@ import {
   type World,
 } from '@naanouff/w3dts-core';
 import { draftHelperRadius, type BuildDraft } from '../../gameView/buildPlacement';
+import { landRadius } from '../../gameView/landRing';
 import { matteMaterial } from './materials';
 import { applyMeshVisibility } from './meshVisibility';
 import { applyPose, spawnMesh } from './spawn';
@@ -52,7 +53,7 @@ export function syncDraftHelper(
   const key = helperKey(draft);
   if (handle.lastKey === key) return;
   handle.lastKey = key;
-  if (!draft?.pinned) {
+  if (!draft || key === 'hidden') {
     hideHelper(world, handle.node);
     return;
   }
@@ -81,8 +82,9 @@ export function paintDraftHelperTint(
   renderable.material = matteMaterial(resourceManager, name, color, color, HELPER_MAT);
 }
 
+/** Une terre n’a pas de sens : ses piquets suffisent. */
 function helperKey(draft: (BuildDraft & { valid: boolean }) | null): string {
-  if (!draft?.pinned) return 'hidden';
+  if (!draft?.pinned || landRadius(draft.kind)) return 'hidden';
   return `${draft.kind}:${draft.x}:${draft.z}:${draft.yaw}:${draft.valid}`;
 }
 

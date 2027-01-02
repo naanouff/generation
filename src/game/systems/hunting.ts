@@ -5,7 +5,9 @@ import type { DomainEvent } from '../kernel/events';
 import { resolveModifiers } from '../kernel/modifiers';
 import { ANIMAL_DEFS, type AnimalDef, type AnimalInstance } from '../model/animals';
 import { nextRng } from '../rng';
+import { countCraft } from './knowledge';
 import { workYield } from './needs';
+import { countInValley } from './valleyTally';
 import { animalStop } from './wildlife';
 
 /** La piste suivie par tous les chasseurs : avancement de 0 à 1 vers le tir. */
@@ -42,6 +44,7 @@ export function stepHunting(
     const done = next.hunt?.animalId === prey.id ? next.hunt.progress : 0;
     const spent = Math.min(effort, (1 - done) * needed);
     effort -= spent;
+    if (def.atBank) next = countCraft(next, 'bankDays', spent);
     const progress = done + spent / needed;
     next = progress < 1 - 1e-9 ? { ...next, hunt: { animalId: prey.id, progress } } : shoot(next, prey, emit);
   }
@@ -50,13 +53,15 @@ export function stepHunting(
 
 /** Une autre bête reprend la place laissée, et les fuites s’oublient. */
 export function returnAnimals(colony: Colony): Colony {
+  let returned = 0;
   const animals = colony.animals.map((animal) => {
     if (animal.downed && colony.day - animal.downed.day >= ANIMAL_DEFS[animal.kind].returnDays) {
+      returned += 1;
       return { ...animal, downed: null, escapes: 0 };
     }
     return animal;
   });
-  return { ...colony, animals };
+  return countInValley({ ...colony, animals }, 'gameReturned', returned);
 }
 
 /** Viande attendue pour une journée d’un chasseur valide, sur la bête suivie. */
@@ -79,7 +84,9 @@ function shoot(colony: Colony, prey: AnimalInstance, emit: (event: DomainEvent) 
   });
   emit({ type: 'huntEnded', animal: prey.kind, hit, meat: hit ? def.meat : 0, day, hour });
   const next = { ...colony, rng: rolled.rng, hunt: null, animals };
-  return hit ? addStock(next, 'meat', def.meat) : next;
+  if (!hit) return next;
+  const stocked = addStock(addStock(next, 'meat', def.meat), 'hide', def.hides);
+  return countCraft(countCraft(countInValley(stocked, 'gameKilled'), 'hides', def.hides), 'bones', def.bones);
 }
 
 function trackDaysOf(def: AnimalDef, day: number): number {

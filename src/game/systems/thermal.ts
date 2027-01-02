@@ -13,6 +13,8 @@ import {
 import { CAMP_POINTS } from '../model/campPreset';
 import { structureDef } from '../model/structures';
 import { outdoorTempC } from './climate';
+import { withOutfitWarmth } from './clothing';
+import { isHuddled } from './lowFire';
 
 const FIRE_RALLY_OFFSET = { x: 1.35, z: 1.45 };
 const CAMP_IDLE = { x: 1.2, z: 1.1 };
@@ -30,11 +32,11 @@ export function fireWarmthC(distanceM: number, fireLit: boolean): number {
 export function feltTempC(colony: Colony, person: Person): number {
   const home = homeAssignmentOf(colony, person.id);
   const night = !isWorkHour(colony.hour);
-  const indoors = Boolean(home) && night;
+  const indoors = Boolean(home) && (night || isHuddled(colony));
   const housing = home ? (structureDef(home.kind)?.housing?.heatBonusC ?? 0) : 0;
   const hut = indoors ? housing : 0;
   const fire = fireWarmthAt(colony, person, fireWarms(colony, indoors));
-  return outdoorTempC(colony) + person.clothingWarmthC + hut + fire;
+  return withOutfitWarmth(outdoorTempC(colony) + hut + fire, person);
 }
 
 function fireWarms(colony: Colony, indoors: boolean): boolean {
@@ -69,6 +71,7 @@ function fireWarmthFrom(
 }
 
 function personPoint(colony: Colony, person: Person): { x: number; z: number } {
+  if (person.illness || isHuddled(colony)) return rallyPoint(colony);
   if (isWorkHour(colony.hour) && person.job) return jobPlace(colony, person.job);
   if (isWorkHour(colony.hour)) return CAMP_IDLE;
   return rallyPoint(colony);
@@ -90,7 +93,7 @@ export function hutIndexOf(colony: Colony, person: Person): number | null {
 export function hutSlotOf(colony: Colony, person: Person): number {
   const home = homeAssignmentOf(colony, person.id);
   if (!home) return 0;
-  const capacity = structureDef(home.kind)?.housing?.capacity ?? BALANCE.hutPlaces;
+  const capacity = structureDef(home.kind)?.housing?.capacity || BALANCE.hutPlaces;
   let occupied = 0;
   for (const other of colony.people) {
     if (!other.alive) continue;
@@ -103,6 +106,8 @@ export function hutSlotOf(colony: Colony, person: Person): number {
 }
 
 export function jobPlace(colony: Colony, job: Job): { x: number; z: number } {
+  // Les malades restent près du feu : on les soigne là.
+  if (job === 'care') return rallyPoint(colony);
   const workshop = colony.structures.find((structure) => {
     const contract = structureDef(structure.kind)?.workshop;
     return structure.state === 'standing' && contract?.requiresStanding && contract.job === job;

@@ -1,4 +1,4 @@
-export const WEATHER_MODES = ['clear', 'rain', 'fog', 'snow'] as const;
+export const WEATHER_MODES = ['clear', 'rain', 'fog', 'snow', 'rainstorm', 'snowstorm'] as const;
 
 export type WeatherMode = (typeof WEATHER_MODES)[number];
 
@@ -21,6 +21,8 @@ export type WeatherLook = {
   /** Densité de ce qui tombe, de 0 à 1. */
   rain: number;
   snowfall: number;
+  /** Force du vent dans ce qui tombe : 0, une averse calme ; 1, une tempête. */
+  gale: number;
   sunScale: number;
   skyMute: number;
   /** Reflets du soleil au fond de l’eau, de 0 à 1. */
@@ -33,6 +35,31 @@ export function isWeatherMode(value: unknown): value is WeatherMode {
 }
 
 export function weatherLook(mode: WeatherMode): WeatherLook {
+  if (mode === 'rainstorm') {
+    return {
+      ...weatherLook('rain'),
+      fogDensity: 0.018,
+      wetness: 1,
+      gale: 1,
+      sunScale: 0.24,
+      skyMute: 0.85,
+      clouds: { density: 1, scale: 2.8, speed: 0.09, brightness: 0.24 },
+    };
+  }
+
+  if (mode === 'snowstorm') {
+    return {
+      ...weatherLook('snow'),
+      fogDensity: 0.04,
+      fogHeight: 6,
+      fogScattering: 0.6,
+      gale: 1,
+      sunScale: 0.36,
+      skyMute: 0.8,
+      clouds: { density: 1, scale: 2.2, speed: 0.07, brightness: 0.5 },
+    };
+  }
+
   if (mode === 'rain') {
     return {
       fogDensity: 0.008,
@@ -43,6 +70,7 @@ export function weatherLook(mode: WeatherMode): WeatherLook {
       precip: 'rain',
       rain: 1,
       snowfall: 0,
+      gale: 0,
       sunScale: 0.52,
       skyMute: 0.45,
       caustics: 0,
@@ -60,6 +88,7 @@ export function weatherLook(mode: WeatherMode): WeatherLook {
       precip: 'none',
       rain: 0,
       snowfall: 0,
+      gale: 0,
       sunScale: 0.68,
       skyMute: 0.55,
       caustics: 0,
@@ -77,6 +106,7 @@ export function weatherLook(mode: WeatherMode): WeatherLook {
       precip: 'snow',
       rain: 0,
       snowfall: 1,
+      gale: 0,
       sunScale: 0.62,
       skyMute: 0.5,
       caustics: 0,
@@ -93,6 +123,7 @@ export function weatherLook(mode: WeatherMode): WeatherLook {
     precip: 'none',
     rain: 0,
     snowfall: 0,
+    gale: 0,
     sunScale: 1,
     skyMute: 0,
     caustics: 1,

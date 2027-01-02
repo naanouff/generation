@@ -1,10 +1,9 @@
 import { RIVER_FORD, RIVER_SPLINE } from '../layout';
 import type { Rgb } from '../palette';
-import { collectRiverBendStones } from './riverStones';
-import { bakeValley } from './valleyHeight';
+import { riverBends } from './riverCourse';
 import { sampleRiverHit, sampleRiverWaterHeight, sampleValleyElevation } from './valleyElevation';
 
-const BEND_STONES = collectRiverBendStones(bakeValley()).map((stone) => ({ ...stone, flow: flowAt(stone) }));
+const BEND_STONES = riverBends(RIVER_SPLINE);
 
 export function sampleValleyWaterFoam(
   uv: readonly [number, number],
@@ -22,19 +21,6 @@ export function sampleValleyWaterFoam(
   const broken = smoothstep(0.18, 0.7, n * 0.58 + n2 * 0.42);
   const bank = clamp(contact * (0.5 + 0.5 * broken), 0, 1);
   return Math.max(bank, stoneFoam(world, time), riffleFoam(uv, time, world), fallFoam(uv, time, steepness));
-}
-
-/** Sens du courant au coude le plus proche. */
-function flowAt({ x, z }: { x: number; z: number }): { x: number; z: number } {
-  let bend = 1;
-  for (let index = 2; index < RIVER_SPLINE.length - 1; index += 1) {
-    const [near, best] = [RIVER_SPLINE[index]!, RIVER_SPLINE[bend]!];
-    if (Math.hypot(near.x - x, near.z - z) < Math.hypot(best.x - x, best.z - z)) bend = index;
-  }
-  const dx = RIVER_SPLINE[bend + 1]!.x - RIVER_SPLINE[bend - 1]!.x;
-  const dz = RIVER_SPLINE[bend + 1]!.z - RIVER_SPLINE[bend - 1]!.z;
-  const length = Math.hypot(dx, dz) || 1;
-  return { x: dx / length, z: dz / length };
 }
 
 function fallFoam(uv: readonly [number, number], time: number, steepness: number): number {

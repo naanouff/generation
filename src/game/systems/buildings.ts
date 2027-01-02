@@ -1,4 +1,5 @@
 import { BALANCE } from '../balance';
+import { seasonForDay } from '../clock';
 import {
   addStock,
   replaceStructure,
@@ -12,7 +13,8 @@ import {
   unlockedWorkshopJobs,
 } from '../colonyState';
 import type { PartialColonyModifiers } from '../kernel/modifiers';
-import type { ResourceId } from '../model/resources';
+import type { StructureInstance } from '../model/campPreset';
+import { FOOD_IDS, rationsIn, type ResourceAmounts, type ResourceId } from '../model/resources';
 import {
   isConstructibleArchetype,
   registerStructureDef,
@@ -21,7 +23,11 @@ import {
   structureDef,
   type StructureArchetype,
 } from '../model/structures';
-import { placementTerrain, validateStructurePlacement } from './placement';
+import { clearPlants, pullStumps } from './clearing';
+import { knows } from './knowledge';
+import { takeRations } from './needs';
+import { groundWork, placementTerrain, validateStructurePlacement } from './placement';
+import { hasSeeds } from './seeds';
 
 export type BuildingDef = {
   kind: string;
@@ -55,27 +61,41 @@ export function contributeBuildingModifiers(colony: Colony): PartialColonyModifi
   };
 }
 
-export function canStartConstruction(colony: Colony, kind: string): boolean {
+/** Ce qui empêche d’ouvrir un chantier, la première raison à lever d’abord. */
+export type ConstructionObstacle = 'closed' | 'knowledge' | 'built' | 'land' | 'field' | 'seeds' | 'season' | 'cost';
+
+export function constructionObstacle(colony: Colony, kind: string): ConstructionObstacle | null {
   const def = structureDef(kind);
-  if (!def || !isConstructibleArchetype(def) || colony.outcome !== 'playing') return false;
-  const { maxCount, locked } = def.constructible;
-  if (locked) return false;
-  if (maxCount !== null && colony.structures.filter((structure) => structure.kind === kind).length >= maxCount) {
-    return false;
-  }
-  return canAfford(colony, def.constructible.cost);
+  if (!def || !isConstructibleArchetype(def) || colony.outcome !== 'playing') return 'closed';
+  const { cost, rations = 0, maxCount, knowledge, gift, fromChoice, on, after, sows, seasons } = def.constructible;
+  if (gift || fromChoice) return 'closed';
+  if (knowledge && !knows(colony, knowledge)) return 'knowledge';
+  if (maxCount !== null && colony.structures.filter((structure) => structure.kind === kind).length >= maxCount) return 'built';
+  if (on && !groundWork(colony, on)) return 'land';
+  if (after && !groundWork(colony, after)) return 'field';
+  if (sows && !hasSeeds(colony)) return 'seeds';
+  if (seasons && !seasons.includes(seasonForDay(colony.day))) return 'season';
+  return canAfford(colony, cost) && rationsIn(stocksOf(colony)) + 1e-9 >= rations ? null : 'cost';
+}
+
+export function canStartConstruction(colony: Colony, kind: string): boolean {
+  return constructionObstacle(colony, kind) === null;
 }
 
 export function startConstruction(
   colony: Colony,
   kind: string,
-  pose?: { x: number; z: number; yaw: number }
+  chosen?: { x: number; z: number; yaw: number }
 ): Colony {
-  if (!canStartConstruction(colony, kind) || !pose) return colony;
+  if (!canStartConstruction(colony, kind)) return colony;
+  const { on, rations } = structureDef(kind)!.constructible!;
+  const pose = on ? groundWork(colony, on) : chosen;
+  if (!pose) return colony;
   const check = validateStructurePlacement(colony, placementTerrain(), kind, pose);
   if (!check.ok) return colony;
   const def = structureDef(kind)!;
-  const paid = payCost(colony, def.constructible!.cost);
+  const supplied = takeRations(colony, rations ?? 0);
+  const paid = payCost(supplied, def.constructible!.cost);
   const issued = issueStructureId(paid, kind);
   return {
     ...issued.colony,
@@ -88,9 +108,15 @@ export function startConstruction(
         yaw: pose.yaw,
         state: 'site',
         buildPoints: 0,
+        ...(rations && { fed: foodTaken(colony, supplied) }),
       },
     ],
   };
+}
+
+function foodTaken(before: Colony, after: Colony): Partial<ResourceAmounts> {
+  const [had, has] = [stocksOf(before), stocksOf(after)];
+  return Object.fromEntries(FOOD_IDS.filter((id) => had[id] > has[id]).map((id) => [id, had[id] - has[id]]));
 }
 
 export function cancelConstruction(colony: Colony, siteId?: string): Colony {
@@ -105,13 +131,26 @@ export function cancelConstruction(colony: Colony, siteId?: string): Colony {
     ...colony,
     structures: colony.structures.filter((structure) => structure.id !== site.id),
   };
-  for (const [resource, amount] of Object.entries(def.constructible.cost) as Array<[ResourceId, number]>) {
+  for (const [resource, amount] of Object.entries(siteRefund(site)) as Array<[ResourceId, number]>) {
     next = addStock(next, resource, amount);
   }
   return next;
 }
 
-function issueStructureId(
+/** Ce qu’un chantier annulé rend au camp. Le surplus d’un stock plein se perd : le journal le dit. */
+export function siteRefund(site: StructureInstance): Partial<Record<ResourceId, number>> {
+  const contract = structureDef(site.kind)?.constructible;
+  if (!contract) return {};
+  const refund: Partial<Record<ResourceId, number>> = { ...contract.cost };
+  // Le chantier mange à mesure qu’il avance : le reste revient au camp.
+  const uneaten = 1 - (site.buildPoints ?? 0) / contract.buildPoints;
+  for (const [resource, amount] of Object.entries(site.fed ?? {}) as Array<[ResourceId, number]>) {
+    refund[resource] = (refund[resource] ?? 0) + amount * uneaten;
+  }
+  return refund;
+}
+
+export function issueStructureId(
   colony: Colony,
   kind: string
 ): { id: string; colony: Colony } {
@@ -142,15 +181,20 @@ export function advanceConstruction(colony: Colony, dayFraction = 1, yieldSum = 
   if (!site || dayFraction <= 0) return colony;
   const def = structureDef(site.kind);
   const required = def?.constructible?.buildPoints ?? 0;
-  const points = (site.buildPoints ?? 0) + yieldSum * BALANCE.buildPointPerYield * dayFraction;
+  const before = site.buildPoints ?? 0;
+  const points = before + yieldSum * BALANCE.buildPointPerYield * dayFraction;
+  const cleared = def?.constructible?.clearsGround ? clearPlants(colony, site, before, points, required) : colony;
+  const ground = def?.constructible?.sows && points > 0 ? pullStumps(cleared) : cleared;
   if (points + 1e-9 < required) {
-    return replaceStructure(colony, { ...site, buildPoints: points });
+    return replaceStructure(ground, { ...site, buildPoints: points });
   }
-  return replaceStructure(colony, {
-    ...site,
+  const { fed: _eaten, ...built } = site;
+  return replaceStructure(ground, {
+    ...built,
     state: 'standing',
     buildPoints: undefined,
     ...(def?.heatSource ? { lit: true } : {}),
+    ...(def?.constructible?.sows ? { sownOn: colony.day } : {}),
   });
 }
 

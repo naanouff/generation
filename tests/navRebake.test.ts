@@ -41,6 +41,20 @@ describe('camp nav rebake from the worker', () => {
     expect(walkable(runtime.mesh!, target)).toBe(true);
   });
 
+  it('walks around the buildings of a resumed game, though its ground was baked without them', () => {
+    const world = new World();
+    const runtime: ValleyNavRuntime = createValleyNavRuntime(field);
+    spawnCampNavSurface(world, field, runtime);
+    const planner = createDeferredPlanner();
+    runtime.planner = planner;
+
+    rebakeValleyNav(world, field, runtime, withFirst);
+    planner.deliver(withFirst, firstBake);
+    rebakeValleyNav(world, field, runtime, withFirst);
+
+    expect(walkable(runtime.mesh!, FIRST_SITE)).toBe(false);
+  });
+
   it('keeps the latest obstacles when a second site opens before the first bake returns', () => {
     const { world, runtime, planner } = openCamp();
 

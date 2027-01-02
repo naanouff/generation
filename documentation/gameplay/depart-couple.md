@@ -51,10 +51,10 @@ Limites : une seule recette active par métier ; cueillette, chasse, bois et pie
 
 ## Modèle du puits
 
-`r8-s9-puits.glb` est un modèle d’auteur, préparé par [`scripts/prepare-author-models.py`](../../scripts/prepare-author-models.py) : couleur 2048 en source, 1024 en jeu. Il mesure 2,2 m de haut.
+`r8-s34-puits-camp.glb` est un modèle d’auteur, préparé par [`scripts/prepare-author-models.py`](../../scripts/prepare-author-models.py) : couleur 2048 en source, 1024 en jeu. Il mesure 2,3 m de haut. Le modèle arrive sans fond : le script y pose une nappe d’eau.
 
 ## Conséquences à connaître
 
 - `VAB` protégeait `hut:0` et `hut:1`. Ces abris de départ n’existent plus : l’exception est à retirer de [variete-abris.md](variete-abris.md) avant son code.
-- La terre nue de l’ancien camp a disparu le 29 déc. 2026, et l’entrepôt est verrouillé : [finition-etape-2.md](finition-etape-2.md).
-- La naissance n’arrive qu’au bilan de printemps : le camp reste à deux pendant toute la saison. Choix confirmé par l’auteur le 28 déc. 2026.
+- La terre nue de l’ancien camp a disparu le 29 déc. 2026, et l’entrepôt a été verrouillé, puis rendu au joueur : [finition-etape-2.md](finition-etape-2.md).
+- La naissance n’arrive qu’au bilan de printemps : le camp reste à deux pendant toute la saison. Choix confirmé par l’auteur le 28 déc. 2026. Depuis l’étape 4, elle arrive au premier jour de chaque printemps.

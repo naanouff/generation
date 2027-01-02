@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/game/balance';
-import { stocksOf, withStocks, type Colony } from '../../src/game/colony';
+import { emptyToll, stocksOf, withStocks, type Colony } from '../../src/game/colony';
 import { applyNeeds, dailyRationNeed, eatRations } from '../../src/game/needs';
-import { mainHealthCause } from '../../src/game/systems/needs';
+import { deathCause, mainHealthCause } from '../../src/game/systems/needs';
 import { fireWoodCost } from '../../src/game/production';
 import { resolveDay } from '../../src/game/step';
 import { createSettledColony } from '../support/settledCamp';
@@ -52,9 +52,38 @@ describe('colony needs', () => {
       thirst: 0,
       cold: BALANCE.coldHealthLoss,
       heat: 0,
+      fever: 0,
+      stomach: 0,
+      languor: 0,
     });
     expect(mainHealthCause(starving.people[0]!)).toBe('hunger');
     expect(mainHealthCause(colony.people[0]!)).toBeNull();
+  });
+
+  it('names what killed, not the small hunger healed day after day', () => {
+    const dayWith = (colony: Colony, water: number) =>
+      resolveDay(withStocks(colony, { vegetable: 30, dried: 0, wood: 40, water }));
+    let colony = createSettledColony(1);
+    for (let day = 0; day < 60; day += 1) colony = dayWith(colony, 12);
+    const [healthy] = colony.people;
+    expect(healthy!.toll.hunger).toBeGreaterThan(100);
+    expect(healthy!.wounds.hunger).toBeLessThan(5);
+    for (let day = 0; day < 10; day += 1) colony = dayWith(colony, 0);
+    const [dead] = colony.people;
+    expect(dead!.alive).toBe(false);
+    expect(dead!.toll.hunger).toBeGreaterThan(dead!.toll.thirst);
+    expect(deathCause(dead!)).toBe('thirst');
+  });
+
+  it('keeps the wound that hurt as the cause while small hungers come and go', () => {
+    const [person] = createSettledColony(1).people;
+    let colony: Colony = {
+      ...createSettledColony(1),
+      people: [{ ...person!, health: 65, wounds: { ...emptyToll(), thirst: 35 } }],
+    };
+    for (let day = 0; day < 5; day += 1) colony = resolveDay(withStocks(colony, { vegetable: 30, dried: 0, wood: 40, water: 12 }));
+    expect(colony.people[0]!.health).toBeLessThan(100);
+    expect(mainHealthCause(colony.people[0]!)).toBe('thirst');
   });
 
   it('halves work yield when hunger is above 50, and drops health when hunger or cold stays high', () => {

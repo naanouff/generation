@@ -21,6 +21,15 @@ let field: ReturnType<typeof bakeValley> | null = null;
 
 self.addEventListener('message', (event: MessageEvent<CampNavWorkerRequest>) => {
   const message = event.data;
+  try {
+    answer(message);
+  } catch (error) {
+    const requestId = message.type === 'plan' ? message.requestId : null;
+    self.postMessage({ type: 'error', requestId, message: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+function answer(message: CampNavWorkerRequest): void {
   if (message.type === 'init') {
     mesh = createCampNavMesh(message.vertices, message.indices);
     return;
@@ -42,4 +51,4 @@ self.addEventListener('message', (event: MessageEvent<CampNavWorkerRequest>) => 
     destination: planned.destination,
     path: planned.path,
   });
-});
+}

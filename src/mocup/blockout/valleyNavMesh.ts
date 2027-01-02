@@ -4,6 +4,7 @@ import { blocksTheWay } from '../../game/model/plants';
 import { RESOURCE_NODE_DEFS } from '../../game/model/resourceNodes';
 import { createValleyResourceNodes } from '../../game/model/valleyNodesPreset';
 import { structureDef } from '../../game/model/structures';
+import { VALLEY } from '../../game/model/valley';
 import { CAMP, RIVER, RIVER_FORD } from '../layout';
 import { isRiverFrozen } from './riverIce';
 import {
@@ -16,7 +17,7 @@ import { sampleRiverHit } from './valleyElevation';
 import { bakeValley, sampleValleyHeight, type ValleyHeightfield } from './valleyHeight';
 
 export const CAMP_NAV_MESH_KEY = 'valley-camp';
-export const CAMP_NAV_RADIUS = 30;
+export const CAMP_NAV_RADIUS = VALLEY.walkRadius;
 export const CAMP_NAV_STEP = 0.25;
 export const CAMP_AGENT_RADIUS = 0.49;
 
@@ -154,7 +155,12 @@ export function adoptCampNavBake(bake: CampNavMeshBake, colony: Colony): void {
   adoptBake(bake);
 }
 
+let lastKey: { nodes: Colony['resourceNodes']; structures: Colony['structures']; frozen: boolean; key: string } | null = null;
+
 export function navObstacleKey(colony: Colony): string {
+  const { resourceNodes, structures } = colony;
+  const frozen = isRiverFrozen(colony);
+  if (lastKey?.nodes === resourceNodes && lastKey.structures === structures && lastKey.frozen === frozen) return lastKey.key;
   const nodes = colony.resourceNodes
     .filter(blocksTheWay)
     .map((node) => node.id)
@@ -163,7 +169,9 @@ export function navObstacleKey(colony: Colony): string {
     .filter((structure) => structure.state === 'standing' || structure.state === 'site')
     .map((structure) => structure.id)
     .join(',');
-  return `${nodes}|${builds}|${isRiverFrozen(colony) ? 'ice' : 'water'}`;
+  const key = `${nodes}|${builds}|${frozen ? 'ice' : 'water'}`;
+  lastKey = { nodes: resourceNodes, structures, frozen, key };
+  return key;
 }
 
 function activateObstacles(colony?: Colony): void {
@@ -211,6 +219,12 @@ function defaultHarvestObstacles(): CampObstacle[] {
     }));
 }
 
+/** Une terre défrichée ou un champ : on marche dessus. */
+function isOpenGround(kind: string): boolean {
+  const contract = structureDef(kind)?.constructible;
+  return Boolean(contract?.clearsGround || contract?.on);
+}
+
 function obstaclesFromColony(colony: Colony): CampObstacle[] {
   const nodes = colony.resourceNodes
     .filter(blocksTheWay)
@@ -223,14 +237,19 @@ function obstaclesFromColony(colony: Colony): CampObstacle[] {
     .filter(
       (structure) =>
         (structure.state === 'standing' || structure.state === 'site') &&
-        structureDef(structure.kind)?.constructible
+        structureDef(structure.kind)?.constructible &&
+        !isOpenGround(structure.kind)
     )
     .map((structure) => ({
       x: structure.position.x,
       z: structure.position.z,
       radius: structureDef(structure.kind)!.constructible!.footprintRadius + CAMP_AGENT_RADIUS,
     }));
-  return [...nodes, ...builds];
+  // La réserve de peaux n’a pas de place fixe : une ancienne partie la pose là où il y en a.
+  const hides = colony.structures
+    .filter(({ kind }) => kind === 'hide_pile')
+    .map(({ position }) => ({ ...position, radius: STOCK_PILE_RADIUS.hide_pile + CAMP_AGENT_RADIUS }));
+  return [...nodes, ...builds, ...hides];
 }
 
 function largestConnectedArea(indices: readonly number[], vertexCount: number): number[] {

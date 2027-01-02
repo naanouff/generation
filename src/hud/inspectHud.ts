@@ -1,16 +1,14 @@
 import type { GameCommand } from '../game/step';
+import { careLabel } from '../gameView/illnessLabels';
+import { fatigueLines } from '../gameView/fatigueLabels';
 import { JOB_LABELS } from '../gameView/jobLabels';
 import { freeWorkersLabel, type JobStaffing } from '../gameView/jobStaffing';
+import { ageLabel, outfitLines } from '../gameView/peopleLabels';
 import type { InspectView, SelectionTarget } from '../gameView/selection';
+import { resourceTitle } from '../gameView/resourceLabels';
 import { structureLabel } from '../gameView/structureLabels';
 import { iconMarkup } from './icons';
 import { siteCancelCommand } from './draftHud';
-
-const AGE_LABELS = {
-  adult: 'adulte',
-  adolescent: 'adolescent',
-  child: 'enfant',
-} as const;
 
 const GAIT_LABELS = {
   graze: 'Broute',
@@ -47,6 +45,7 @@ export function inspectStructureKey(view: InspectView): string {
 export function inspectTitleText(view: InspectView): string {
   if (view.kind === 'agent') return view.name;
   if (view.kind === 'animal') return view.label;
+  if (view.kind === 'hut' && view.sharedIn !== null) return 'Grande hutte';
   if (view.kind === 'hut') return view.standing ? `Hutte ${view.index + 1}` : 'Emplacement de hutte';
   if (view.kind === 'building') return structureLabel(view.building).name;
   if (view.kind === 'site') return `Chantier · ${structureLabel(view.building).name}`;
@@ -56,15 +55,25 @@ export function inspectTitleText(view: InspectView): string {
 
 export function inspectLines(view: InspectView): string[] {
   if (view.kind === 'agent') {
-    const job = view.job ? JOB_LABELS[view.job] : 'camp';
+    const job = view.illness.length > 0 ? 'malade' : view.job ? JOB_LABELS[view.job] : 'camp';
     return [
-      `${AGE_LABELS[view.age]} · ${job}`,
+      `${ageLabel(view)} · ${job}`,
       `Faim ${Math.round(view.hunger)} · Soif ${Math.round(view.thirst)} · Froid ${Math.round(view.cold)} · Santé ${Math.round(view.health)}`,
       `Ressenti ${Math.round(view.feltTempC)} °C`,
+      ...view.departure,
+      ...view.illness,
+      ...(view.diet ? [view.diet] : []),
+      ...fatigueLines(view),
+      ...outfitLines(view.outfit),
+      ...view.family,
     ];
   }
   if (view.kind === 'animal') return animalLines(view);
   if (view.kind === 'hut') {
+    if (view.sharedIn !== null) {
+      const sheltered = view.occupants.length > 0 ? [`À l’abri du froid : ${view.occupants.join(', ')}`] : [];
+      return [`Tout le camp s’y est serré l’hiver de l’an ${view.sharedIn}`, ...sheltered, 'Le reste du temps, chacun dort dans sa hutte'];
+    }
     if (!view.standing) return [`${view.woodCost} bois · ${view.points} pts`];
     return [
       `${view.occupants.length} / ${view.places} places`,
@@ -74,19 +83,23 @@ export function inspectLines(view: InspectView): string[] {
   }
   if (view.kind === 'building') return buildingLines(view);
   if (view.kind === 'site') {
-    const reserved = [`Avancement ${Math.round(view.progress * 100)} %`, `${view.woodReserved} bois réservés`];
+    const reserved = [`Avancement ${Math.round(view.progress * 100)} %`];
+    if (view.woodReserved > 0) reserved.push(`${view.woodReserved} bois réservés`);
     if (view.stoneReserved > 0) reserved.push(`${view.stoneReserved} pierre réservée`);
+    if (view.rationsReserved > 0) reserved.push(`${view.rationsReserved} rations pour nourrir le chantier`);
     return reserved;
   }
   if (view.kind === 'node') {
+    if (view.maxAmount === 0) return [view.hint];
     return [`${formatQty(view.remaining)} / ${view.maxAmount} · ${view.label}`, view.hint];
   }
+  if (view.job === 'care') return [peopleCount(view.assigned), careLabel(view) || 'aucun malade'];
   const state = view.locked ? 'fermé' : view.blocked ? 'bloqué' : 'ouvert';
   return [`${peopleCount(view.assigned)} · ${state}`, `Gain estimé ${formatQty(view.estimatedGain)}`];
 }
 
 function animalLines(view: Extract<InspectView, { kind: 'animal' }>): string[] {
-  const lines = [GAIT_LABELS[view.gait], `Donne ${view.meat} de viande`];
+  const lines = [GAIT_LABELS[view.gait], `Donne ${view.meat} de viande${view.hides > 0 ? ' et une peau' : ''}`];
   if (view.gait === 'down') return lines;
   if (view.trackedShare !== null) lines.push(`Suivi par la chasse, approche ${Math.round(view.trackedShare * 100)} %`);
   if (view.escapes > 0) lines.push(`A fui ${view.escapes} fois`);
@@ -94,7 +107,7 @@ function animalLines(view: Extract<InspectView, { kind: 'animal' }>): string[] {
 }
 
 function buildingLines(view: Extract<InspectView, { kind: 'building' }>): string[] {
-  const lines: string[] = [];
+  const lines: string[] = view.land ? [view.building === 'cleared_land' ? 'Plus rien n’y repousse' : 'Une terre semée', view.land] : [];
   if (view.heat) {
     lines.push(
       view.heat.lit ? 'Allumé' : 'Éteint',
@@ -109,7 +122,13 @@ function buildingLines(view: Extract<InspectView, { kind: 'building' }>): string
     else if (assigned > 0) lines.push(`Gain estimé ${formatQty(estimatedGain)} / jour`);
     lines.push(freeWorkersLabel(freeWorkers));
   }
-  if (view.storageCapacity !== null) lines.push(`Capacité ${view.storageCapacity}`);
+  if (view.storage) {
+    const { capacity, kept } = view.storage;
+    const total = formatQty(kept.reduce((sum, { amount }) => sum + amount, 0));
+    lines.push(capacity === null ? `Garde ${total}` : `Garde ${total} / ${capacity}`);
+    if (kept.length === 0) lines.push('Vide');
+    for (const { resource, amount } of kept) lines.push(`${resourceTitle(resource)} : ${formatQty(amount)}`);
+  }
   return lines;
 }
 

@@ -4,12 +4,12 @@ import { CAMP_POINTS, type StructureInstance } from '../../src/game/model/campPr
 import { createGame } from '../../src/game/step';
 
 const SETTLED_PEOPLE = [
-  { id: 'awa', name: 'Awa', age: 'adult' },
-  { id: 'lio', name: 'Lio', age: 'adolescent' },
-  { id: 'nia', name: 'Nia', age: 'adolescent' },
-  { id: 'tor', name: 'Tor', age: 'adult' },
-  { id: 'sami', name: 'Sami', age: 'child' },
-  { id: 'lina', name: 'Lina', age: 'child' },
+  { id: 'awa', name: 'Awa', sex: 'woman', age: 'adult', bornYear: -2 },
+  { id: 'lio', name: 'Lio', sex: 'man', age: 'adolescent', bornYear: -1 },
+  { id: 'nia', name: 'Nia', sex: 'woman', age: 'adolescent', bornYear: -1 },
+  { id: 'tor', name: 'Tor', sex: 'man', age: 'adult', bornYear: -2 },
+  { id: 'sami', name: 'Sami', sex: 'man', age: 'child', bornYear: 0 },
+  { id: 'lina', name: 'Lina', sex: 'woman', age: 'child', bornYear: 0 },
 ] as const;
 
 /** Six people, two huts and a lit fire: the camp a couple may grow into. */

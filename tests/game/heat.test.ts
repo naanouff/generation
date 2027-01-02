@@ -13,7 +13,7 @@ describe('heat bonuses', () => {
 
   it('adds no clothing warmth while the inhabitants wear only a slip', () => {
     const colony = createSettledGame(5);
-    expect(colony.people.every((person) => person.clothingWarmthC === 0)).toBe(true);
+    expect(colony.people.every((person) => person.outfit === null)).toBe(true);
   });
 
   it('warms a hut by 10 degrees above outdoor temperature', () => {

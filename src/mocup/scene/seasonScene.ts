@@ -1,7 +1,6 @@
 import type { ResourceManager } from '@naanouff/w3dts-core';
 import type { Colony } from '../../game/colony';
-import { seasonForDay } from '../../game/clock';
-import { seasonLookAt, shownDay, type SeasonLook } from '../../gameView/seasonLook';
+import { seasonLookAt, type SeasonLook } from '../../gameView/seasonLook';
 import { setValleyWaterIce } from '../blockout/materials';
 import type { MeadowScatterHandle } from '../blockout/meadowScatter';
 import type { RiverLifeHandle } from '../blockout/riverIce';
@@ -12,24 +11,19 @@ const STEPS = 24;
 
 export type SeasonScene = {
   look: SeasonLook;
-  springSince: number | null;
   applied: { ice: number; bloom: number; frozen: boolean };
 };
 
 export function createSeasonScene(): SeasonScene {
-  return { look: seasonLookAt(1, 0), springSince: null, applied: { ice: 0, bloom: 1, frozen: false } };
+  return { look: seasonLookAt(1, 0), applied: { ice: 0, bloom: 1, frozen: false } };
 }
 
 export function syncSeasonScene(
   season: SeasonScene,
   colony: Pick<Colony, 'day' | 'hour'>,
-  now: number,
   targets: { resourceManager: ResourceManager; meadow: MeadowScatterHandle; river: RiverLifeHandle }
 ): SeasonLook {
-  const spring = seasonForDay(colony.day) === 'spring';
-  season.springSince = spring ? (season.springSince ?? now) : null;
-  const elapsed = season.springSince === null ? 0 : (now - season.springSince) / 1000;
-  const look = seasonLookAt(shownDay(colony.day, elapsed), colony.hour);
+  const look = seasonLookAt(colony.day, colony.hour);
   season.look = look;
 
   setSeasonOnMaterials(targets.resourceManager, look);

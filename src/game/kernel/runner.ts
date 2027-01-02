@@ -1,8 +1,18 @@
-import { daysCrossed, seasonForDay, setClockPaused, setClockSpeed, tickClock, workDayHours, workHoursBetween } from '../clock';
+import {
+  daysCrossed,
+  seasonForDay,
+  setClockPaused,
+  setClockSpeed,
+  tickClock,
+  workDayHours,
+  workHoursBetween,
+  yearOf,
+} from '../clock';
 import {
   changeAssignment,
   createColony,
   livingPeople,
+  rotateJobs,
   stocksOf,
   syncJobs,
   type Colony,
@@ -10,19 +20,29 @@ import {
 import { advanceConstruction, cancelConstruction, startConstruction } from '../systems/buildings';
 import { refreshSeasonalNodes, regrowNodes, stepHarvesting } from '../systems/harvesting';
 import { returnAnimals, stepHunting } from '../systems/hunting';
-import { announceDueEvents, applyEventChoice, pendingDilemma } from '../systems/events';
+import { announceDueEvents, announceHourlyEvents, applyEventChoice, openYear, pendingDilemma } from '../systems/events';
 import { applyCold, applyNeedsForHours, drinkWater, tickHealth } from '../systems/needs';
+import { restOvernight, tireFromWork } from '../systems/fatigue';
+import { careFromWork, fallIll, keepPosts, runIllness } from '../systems/illness';
+import { stepDepartures } from '../systems/departures';
+import { returnOutfits, wearDownOutfits, wearOutfits } from '../systems/clothing';
+import { isHuddled, settleLowFire } from '../systems/lowFire';
+import { giveWorkshops } from '../systems/gifts';
+import { openKnowledge } from '../systems/knowledge';
+import { announceEraEnd } from '../systems/era';
+import { announceMilestone } from '../systems/milestone';
 import { growVegetation } from '../systems/vegetation';
-import { springBirth, tickOutcome } from '../systems/outcome';
+import { settleVisitors } from '../systems/visitors';
+import { turnOfYear } from '../systems/lineage';
+import { tickOutcome } from '../systems/outcome';
 import {
   burnFire,
   consumeFood,
-  carryRiverWater,
-  runWorkshops,
   spoilFood,
+  stepWorkshops,
 } from '../systems/production';
 import { assignedYield } from '../systems/production';
-import { RESOURCE_IDS } from '../model/resources';
+import { rationsIn, RESOURCE_IDS } from '../model/resources';
 import { createEventQueue, type DomainEvent, type StockReason } from './events';
 import { resolveModifiers } from './modifiers';
 import type { GameCommand } from './system';
@@ -59,12 +79,13 @@ export function dispatchCommand(colony: Colony, command: GameCommand): StepResul
   if (colony.outcome !== 'playing') return { colony, events: [] };
   if (command.type === 'speed') {
     if (pendingDilemma(colony)) return { colony, events: [] };
+    if (command.speed === 0) return { colony: { ...colony, paused: true }, events: [] };
     return {
       colony: {
         ...colony,
         ...setClockSpeed(clockOf(colony), command.speed),
-        paused: command.speed === 0,
-        pauseReason: command.speed === 0 ? colony.pauseReason : null,
+        paused: false,
+        pauseReason: null,
       },
       events: [],
     };
@@ -107,25 +128,42 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
 
   const before = clockOf(colony);
   const after = tickClock(before, deltaSeconds);
+  // À l’arrêt, la même colonie : tout ce qui la suit sait qu’il n’y a rien à refaire.
+  if (after === before) return { colony, events: queue.events };
   const hours = (after.day - before.day) * 24 + (after.hour - before.hour);
-  let next = applyNeedsForHours(colony, hours);
-  next = advanceConstruction(
-    next,
-    workHoursBetween(before, after) / workDayHours(),
-    assignedYield(next, 'building')
-  );
+  const welcomed = moveStocks(colony, (current) => settleVisitors(current, queue.emit), 'share', queue.emit);
+  const settled = moveStocks(welcomed, (current) => settleLowFire(current, queue.emit), 'harvest', queue.emit);
+  const workDays = workHoursBetween(before, after) / workDayHours();
+  // Serrés dans la hutte, seuls ceux qui soignent ont à faire.
+  const outdoorDays = isHuddled(settled) ? 0 : workDays;
+  let next = applyNeedsForHours(settled, hours);
   next = moveStocks(
     next,
-    (current) => stepHarvesting(current, workHoursBetween(before, after) / workDayHours()),
+    (current) =>
+      advanceConstruction(current, outdoorDays, assignedYield(current, 'building')),
     'harvest',
     queue.emit
   );
   next = moveStocks(
     next,
-    (current) => stepHunting(current, workHoursBetween(before, after) / workDayHours(), queue.emit),
+    (current) => stepHarvesting(current, outdoorDays),
+    'harvest',
+    queue.emit
+  );
+  next = moveStocks(
+    next,
+    (current) => stepHunting(current, outdoorDays, queue.emit),
     'hunt',
     queue.emit
   );
+  next = moveStocks(
+    next,
+    (current) => stepWorkshops(current, outdoorDays),
+    'workshop',
+    queue.emit
+  );
+  next = careFromWork(tireFromWork(next, outdoorDays), workDays);
+  next = giveWorkshops(openKnowledge(next, queue.emit), queue.emit);
   emitDeaths(colony, next, queue.emit);
   for (const site of colony.structures.filter((structure) => structure.state === 'site')) {
     const after = next.structures.find((structure) => structure.id === site.id);
@@ -151,16 +189,24 @@ export function stepGame(colony: Colony, deltaSeconds: number): StepResult {
     next = returnAnimals(regrowNodes({ ...next, day: before.day + step + 1 }));
     const season = seasonForDay(next.day);
     if (season !== previousSeason) next = refreshSeasonalNodes(next, season);
+    if (yearOf(next.day) !== yearOf(before.day + step)) {
+      const eve = next;
+      next = pauseOnDeath(eve, turnOfYear(openYear(eve), queue.emit));
+      emitDeaths(eve, next, queue.emit);
+    }
     next = growVegetation(next, queue.emit);
     next = tickOutcome(next);
     next = announceDueEvents(next, queue.emit);
     if (next.outcome !== 'playing') break;
   }
+  if (next.outcome === 'playing') next = announceHourlyEvents(next, queue.emit);
+  announceMilestone(colony, next, queue.emit);
+  announceEraEnd(colony, next, queue.emit);
   return { colony: next, events: queue.events };
 }
 
 export function resolveDay(colony: Colony): Colony {
-  return finishDay(stepHunting(stepHarvesting(applyNeedsForHours(colony, 24), 1), 1));
+  return finishDay(careFromWork(tireFromWork(stepWorkshops(stepHunting(stepHarvesting(applyNeedsForHours(colony, 24), 1), 1), 1), 1), 1));
 }
 
 export function createPlayedColony(seed: number): Colony {
@@ -168,7 +214,7 @@ export function createPlayedColony(seed: number): Colony {
   return refreshSeasonalNodes(announceDueEvents(createColony(seed), queue.emit), 'lateSummer');
 }
 
-export { springBirth, tickOutcome };
+export { tickOutcome };
 
 type Emit = (event: DomainEvent) => void;
 
@@ -189,12 +235,14 @@ function finishDay(colony: Colony, emit: Emit = () => undefined): Colony {
   if (colony.outcome !== 'playing') return colony;
   const modifiers = resolveModifiers(colony);
   let next = syncJobs(colony);
-  next = moveStocks(next, (current) => runWorkshops(carryRiverWater(current)), 'workshop', emit);
+  next = wearDownOutfits(next, emit);
+  next = moveStocks(next, (current) => returnOutfits(current, emit), 'return', emit);
+  next = moveStocks(next, (current) => wearOutfits(current, emit), 'wear', emit);
   let fireLit = false;
   next = moveStocks(
     next,
     (current) => {
-      const burned = burnFire(current, modifiers.fireWoodFactor);
+      const burned = burnFire(current, modifiers.fireWoodFactor, modifiers.fireKept);
       fireLit = burned.fireLit;
       return burned.colony;
     },
@@ -203,11 +251,16 @@ function finishDay(colony: Colony, emit: Emit = () => undefined): Colony {
   );
   next = moveStocks(next, consumeFood, 'meal', emit);
   next = moveStocks(next, drinkWater, 'drink', emit);
+  const stored = rationsIn(stocksOf(next));
   next = moveStocks(next, spoilFood, 'spoil', emit);
+  const spoiled = (stored - rationsIn(stocksOf(next))) / Math.max(1, livingPeople(next).length);
   next = applyCold(next, fireLit);
-  next = tickHealth(next);
+  next = runIllness(restOvernight(tickHealth(next)), emit);
+  const evening = next;
+  next = fallIll(next, spoiled, emit);
   const died = livingPeople(colony).length > livingPeople(next).length;
-  next = syncJobs(next);
+  next = stepDepartures(next, emit);
+  next = keepPosts(evening, rotateJobs(next));
   if (died && next.outcome === 'playing') {
     next = { ...next, paused: true, pauseReason: 'death' };
   }
@@ -224,7 +277,7 @@ function pauseOnDeath(before: Colony, next: Colony): Colony {
 function emitDeaths(before: Colony, after: Colony, emit: Emit): void {
   for (const person of after.people) {
     const previous = before.people.find((entry) => entry.id === person.id);
-    if (previous?.alive && !person.alive) {
+    if (previous?.alive && !person.alive && person.leftOn === null) {
       emit({ type: 'personDied', personId: person.id, day: after.day, hour: after.hour });
     }
   }

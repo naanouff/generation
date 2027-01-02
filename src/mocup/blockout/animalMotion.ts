@@ -48,7 +48,7 @@ export const ANIMAL_BODIES: Record<AnimalKind, AnimalBody> = {
     tread: { grassRadius: 0.5, grassPress: 0.6, trail: { radius: 0.4, perMeter: 0.24, ceiling: 0.14 } },
   },
   deer: {
-    scale: 0.66, foot: 0.951, halfWidth: 0.26, halfLength: 0.6, walkStride: 0.47, runStride: 1.16, walkTop: 0.65, topSpeed: 2.6, mealSeconds: 4,
+    scale: 1.55, foot: 0.5, halfWidth: 0.15, halfLength: 0.33, walkStride: 0.235, runStride: 0.66, walkTop: 0.75, topSpeed: 2.6, mealSeconds: 4,
     sight: { range: 9, halfFovDeg: 80 },
     tread: { grassRadius: 0.95, grassPress: 0.8, trail: { radius: 0.5, perMeter: 0.32, ceiling: 0.2 } },
   },

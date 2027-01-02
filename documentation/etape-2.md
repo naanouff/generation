@@ -21,7 +21,7 @@ La maquette DA de l’étape 1 est validée. Cette spécification dit quelles r�
 
 ![Maquette w3dts : zoom camp](mocup/ingame/03-camp-jour.jpg)
 
-La partie se joue dans cette vallée. Captures de l’étape 1 : [mocup/ingame/](mocup/ingame/README.md).
+La partie se joue dans cette vallée. Captures, refaites en janv. 2027 : [mocup/ingame/](mocup/ingame/README.md).
 
 ## Objectif
 

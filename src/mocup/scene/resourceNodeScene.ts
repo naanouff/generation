@@ -59,6 +59,8 @@ export type ResourceNodeSceneHandle = {
   appliedSignature: string;
   syncSeq: number;
   pendingSyncs: number;
+  /** Ce qui est à l’écran : rien à grouper tant que ces trois-là n’ont pas bougé. */
+  shown: { nodes: readonly NodeEntry[]; season: Season; leaves: number } | null;
 };
 
 const NODE_MODELS: Record<ResourceNodeKind, VisualSpec> = {
@@ -110,10 +112,36 @@ const NODE_MODELS: Record<ResourceNodeKind, VisualSpec> = {
   nest: {
     url: '/models/r8-v13-nid.glb',
     id: 'r8-v13',
-    height: 0.26,
+    height: 0.2,
     castShadow: false,
   },
+  stump: {
+    url: '/models/r8-v15-souche.glb',
+    id: 'r8-v15',
+    height: 0.45,
+    castShadow: true,
+  },
 };
+
+/** Tant qu’il grandit, un feuillu a la silhouette grêle d’un jeune arbre. */
+const YOUNG_TREE: VisualSpec = {
+  url: '/models/r8-v16-jeune-arbre.glb',
+  id: 'r8-v16',
+  height: 3.2,
+  castShadow: true,
+  foliage: 'tree',
+};
+
+/** À peine sorti de terre, il n’a qu’une tige et quelques feuilles. */
+const TREE_SHOOT: VisualSpec = {
+  url: '/models/r8-v17-pousse.glb',
+  id: 'r8-v17',
+  height: 1.7,
+  castShadow: true,
+  foliage: 'bush',
+};
+/** Croissance à partir de laquelle la pousse devient un jeune arbre. */
+const SHOOT_UNTIL = 0.25;
 
 const EMPTY_NEST: VisualSpec = {
   url: '/models/r8-v14-nid-vide.glb',
@@ -153,6 +181,7 @@ export async function spawnResourceNodes(
     appliedSignature: '',
     syncSeq: 0,
     pendingSyncs: 0,
+    shown: null,
   };
   await applyResourceNodeBatches(
     handle,
@@ -202,9 +231,16 @@ async function applyResourceNodeBatches(
   season: Season,
   look: SeasonLook
 ): Promise<void> {
+  const { shown } = handle;
+  const idle = handle.pendingSyncs === 0;
+  if (idle && shown?.nodes === nodes && shown.season === season && shown.leaves === look.leaves) return;
+  const asked = { nodes, season, leaves: look.leaves };
   const desired = groupNodesByVisual(nodes, season, look);
   const signature = sceneSignature(desired);
-  if (signature === handle.appliedSignature && handle.pendingSyncs === 0) return;
+  if (signature === handle.appliedSignature && idle) {
+    handle.shown = asked;
+    return;
+  }
 
   const seq = ++handle.syncSeq;
   handle.pendingSyncs += 1;
@@ -229,6 +265,7 @@ async function applyResourceNodeBatches(
       updateBatchInstances(device, field, batch, instances);
     }
     handle.appliedSignature = signature;
+    handle.shown = asked;
   } finally {
     handle.pendingSyncs -= 1;
   }
@@ -413,7 +450,7 @@ function visualsOf(node: NodeEntry, season: Season, look: SeasonLook): Array<{ s
     const leaves = dead ? 0 : stepped(ownShare(look.leaves, own));
     const bare = { spec: WINTER_TREE, color: [dead ? 0 : 1, 0, own] as const };
     if (leaves <= 0) return [bare];
-    const leafy = { spec: NODE_MODELS[kind], color: [1, leaves, own] as const };
+    const leafy = { spec: broadleafSpec(node.growth), color: [1, leaves, own] as const };
     return leaves >= 1 ? [leafy] : [leafy, bare];
   }
   if (kind === 'fir_tree') return [{ spec: NODE_MODELS[kind], color: dead ? DEAD_LIFE : HEALTHY }];
@@ -421,8 +458,13 @@ function visualsOf(node: NodeEntry, season: Season, look: SeasonLook): Array<{ s
   if (kind === 'berry_bush') {
     return [{ spec: remaining <= 0 || resting ? EMPTY_BUSH : NODE_MODELS[kind], color: [1, 1, own] }];
   }
-  if (kind === 'nest' && (remaining < 1 || resting)) return [{ spec: EMPTY_NEST, color: HEALTHY }];
+  if (kind === 'nest' && (remaining < 1 || season === 'winter')) return [{ spec: EMPTY_NEST, color: HEALTHY }];
   return [{ spec: NODE_MODELS[kind], color: dead ? WITHERED : HEALTHY }];
+}
+
+function broadleafSpec(growth: number): VisualSpec {
+  if (growth >= 1) return NODE_MODELS.broadleaf_tree;
+  return growth < SHOOT_UNTIL ? TREE_SHOOT : YOUNG_TREE;
 }
 
 function sizeOf(node: NodeEntry): number {
@@ -438,7 +480,7 @@ function ownHue(node: NodeEntry): number {
 function nodeVisible(node: NodeEntry, season: Season): boolean {
   const { kind, remaining } = node;
   if (kind === 'mushroom_patch') return remaining > 0 && (season === 'autumn' || node.diedOn !== null);
-  if (kind === 'berry_bush') return true;
+  if (kind === 'berry_bush' || kind === 'stump') return true;
   return remaining > 0;
 }
 

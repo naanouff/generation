@@ -30,15 +30,41 @@ const PLAYED_CLIPS = [
 
 const WORK_CLIPS = ['coupe_arbre_hache', 'Heavy_Hammer_Swing', 'Sleep_Normally'];
 
-extractBank('friendly-3d-character-animate.glb', PLAYED_CLIPS, 'anim-banque.glb');
-extractBank('caveman_adult_male.glb', WORK_CLIPS, 'anim-metiers.glb');
+/** Gestes des cut scenes. Sans doigts ni échelles : trois fois plus léger, et rien n’y change. */
+const SCENE_CLIPS = ['CrouchLookAroundBow', 'Female_Crouch_Pick_Fruit_Basket_Stand', 'Sit_Cross_Legged_on_Floor'];
+const FINGER = /Hand(Thumb|Index|Middle|Ring|Pinky)/;
 
-function extractBank(sourceName, clipNames, runtimeName) {
+extractBank('friendly-3d-character-animate.glb', PLAYED_CLIPS, 'anim-banque.glb', playedOnly);
+extractBank('caveman_adult_male.glb', WORK_CLIPS, 'anim-metiers.glb', playedOnly);
+extractBank('anim-scenes-source.glb', SCENE_CLIPS, 'anim-scenes.glb', bodyOnly);
+// Gestes Mixamo, déjà posés sur le même squelette par `retarget-mixamo.py`.
+extractBank('anim-mixamo-source.glb', ['Sitting_Idle', 'Kneeling'], 'anim-mixamo.glb');
+
+/** Ce que le jeu garde d’un clip en le recalant (`retargetClip`) : les rotations et le déplacement du bassin. */
+function playedOnly(clip, nodes) {
+  return keepChannels(clip, ({ target }) => target.path === 'rotation' || (target.path === 'translation' && nodes[target.node].name === 'Hips'));
+}
+
+/** La même chose, sans les doigts. */
+function bodyOnly(clip, nodes) {
+  return keepChannels(playedOnly(clip, nodes), ({ target }) => !FINGER.test(nodes[target.node].name));
+}
+
+function keepChannels(clip, keeps) {
+  const kept = clip.channels.filter(keeps);
+  return {
+    name: clip.name,
+    samplers: kept.map(({ sampler }) => clip.samplers[sampler]),
+    channels: kept.map(({ target }, sampler) => ({ sampler, target })),
+  };
+}
+
+function extractBank(sourceName, clipNames, runtimeName, trim = (clip) => clip) {
   const source = splitGlb(readFileSync(join(SOURCES, sourceName)));
   const animations = clipNames.map((name) => {
     const clip = (source.json.animations ?? []).find((entry) => entry.name === name);
     if (!clip) throw new Error(`Missing clip ${name}`);
-    return clip;
+    return trim(clip, source.json.nodes);
   });
 
   const accessorIds = new Set();

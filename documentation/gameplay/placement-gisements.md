@@ -80,7 +80,7 @@ Les végétaux sauvages récoltés alimentent `fresh`. Les repas et le séchoir 
 
 ### Contrats de gisements
 
-`ResourceNodeArchetype` vit dans `src/game/model/resourceNodes.ts`. `ResourceNodeInstance` porte `id`, `kind`, `position`, `yaw`, `scale`, `remaining`, `active`. Le preset déterministe de la rive du camp vit dans `src/game/model/valleyNodesPreset.ts`.
+`ResourceNodeArchetype` vit dans `src/game/model/resourceNodes.ts`. `ResourceNodeInstance` porte `id`, `kind`, `position`, `yaw`, `scale`, `remaining`, `active`. Les emplacements vivent dans `src/game/model/valley.ts`, avec le reste de la vallée.
 
 | `kind` | Ressource | Métier | `maxAmount` | Repousse | Quand `remaining === 0` |
 | ------ | --------- | ------ | ----------- | -------- | ----------------------- |

@@ -6,6 +6,7 @@ import {
   type Colony,
 } from '../../game/colony';
 import { draftAnchorHeight, draftFootprintRadius } from '../../gameView/buildPlacement';
+import { landRadius } from '../../gameView/landRing';
 import { resourceNodeDef } from '../../game/model/resourceNodes';
 import { resourceNodeWorldPoint } from './resourceNodeScene';
 import {
@@ -42,7 +43,7 @@ export type ProjectedTarget = ScreenPoint & {
 export type PickScene = {
   world: World;
   field: ValleyHeightfield;
-  inhabitantEntities: readonly number[];
+  inhabitantEntities: readonly (number | undefined)[];
   /** Les bêtes là où on les voit : elles suivent de près leur position de jeu. */
   animals?: readonly PickableAnimal[];
 };
@@ -196,7 +197,13 @@ function buildingPickVolume(
   if (target.kind === 'hut') {
     const hut = standingHousing(colony)[target.index];
     if (!hut) return null;
-    return { x: hut.position.x, z: hut.position.z, half: HUT_PICK_HALF, height: HUT_PICK_HEIGHT };
+    const big = hut.kind !== 'hut';
+    return {
+      x: hut.position.x,
+      z: hut.position.z,
+      half: big ? draftFootprintRadius(hut.kind) * 0.8 : HUT_PICK_HALF,
+      height: big ? draftAnchorHeight(hut.kind) : HUT_PICK_HEIGHT,
+    };
   }
   if (target.kind === 'site') {
     const site = structureById(colony, target.id);
@@ -214,7 +221,7 @@ function buildingPickVolume(
     return {
       x: building.position.x,
       z: building.position.z,
-      half: Math.min(HUT_PICK_HALF, draftFootprintRadius(building.kind)),
+      half: landRadius(building.kind) * 0.7 || Math.min(HUT_PICK_HALF, draftFootprintRadius(building.kind)),
       height: draftAnchorHeight(building.kind),
     };
   }
@@ -274,6 +281,16 @@ export function raycastValleyTerrain(
   field: ValleyHeightfield,
   click: ScreenPoint
 ): { x: number; z: number } | null {
+  return raycastGroundHeight(engine, canvas, (x, z) => sampleValleyHeight(field, x, z), click);
+}
+
+/** Le point du sol sous le clic, pour n’importe quel relief donné par sa hauteur. */
+export function raycastGroundHeight(
+  engine: Engine,
+  canvas: HTMLCanvasElement,
+  ground: (x: number, z: number) => number,
+  click: ScreenPoint
+): { x: number; z: number } | null {
   const ray = cameraWorldRay(engine, canvas, click);
   if (!ray) return null;
   const { origin, dir } = ray;
@@ -287,17 +304,17 @@ export function raycastValleyTerrain(
     const x = origin[0] + ux * dist;
     const y = origin[1] + uy * dist;
     const z = origin[2] + uz * dist;
-    const delta = y - sampleValleyHeight(field, x, z);
+    const delta = y - ground(x, z);
     if (!best || Math.abs(delta) < Math.abs(best.delta)) best = { x, z, delta };
     if (delta <= 0) {
-      return bisectTerrainRay(field, origin, dir, prevDist, dist);
+      return bisectTerrainRay(ground, origin, dir, prevDist, dist);
     }
     prevDist = dist;
   }
   return best ? { x: best.x, z: best.z } : null;
 }
 
-function cameraWorldRay(
+export function cameraWorldRay(
   engine: Engine,
   canvas: HTMLCanvasElement,
   click: ScreenPoint
@@ -322,7 +339,7 @@ function cameraWorldRay(
 }
 
 function bisectTerrainRay(
-  field: ValleyHeightfield,
+  ground: (x: number, z: number) => number,
   origin: readonly [number, number, number],
   dir: readonly [number, number, number],
   lowDist: number,
@@ -335,7 +352,7 @@ function bisectTerrainRay(
     const x = origin[0] + dir[0] * mid;
     const y = origin[1] + dir[1] * mid;
     const z = origin[2] + dir[2] * mid;
-    if (y - sampleValleyHeight(field, x, z) > 0) lo = mid;
+    if (y - ground(x, z) > 0) lo = mid;
     else hi = mid;
   }
   const hit = (lo + hi) * 0.5;
@@ -389,7 +406,7 @@ function groundPoint(
   return [x, sampleValleyHeight(field, x, z) + lift, z];
 }
 
-export function canvasClickPoint(canvas: HTMLCanvasElement, event: PointerEvent): ScreenPoint {
+export function canvasClickPoint(canvas: HTMLCanvasElement, event: MouseEvent): ScreenPoint {
   const bounds = canvas.getBoundingClientRect();
   return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
 }

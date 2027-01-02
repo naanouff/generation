@@ -29,12 +29,14 @@ Ce qu’on voit au sol est ce qu’il reste, pièce par pièce.
 | ------- | ------- |
 | Bois | Une bûche par bois, en pile triangulaire. |
 | Pierre | Un bloc par pierre, en étages. |
+| Feu | Un morceau fendu pour trois bois du camp, douze au plus. |
+| Chantier | Poutres et planches, de moins en moins à mesure qu’il avance. |
 | Eau | Une jarre pour deux d’eau. |
 | Nourriture | Un panier par aliment, jusqu’à dix pièces dedans, puis un autre panier. |
 
 Les quantités sont arrondies vers le haut. Le stock d’un entrepôt ou d’un puits ne s’ajoute pas à ces tas.
 
-Les pièces sont dans `r8-s10-reserves.glb`, produit par [`scripts/build-stock-models.py`](../../scripts/build-stock-models.py). Bûche, bloc, panier, jarre et carotte sont découpés dans les modèles de l’auteur. Fruits, œuf, viande et viande séchée sont des formes provisoires.
+Les pièces sont dans `r8-s10-reserves.glb`, produit par [`scripts/build-stock-models.py`](../../scripts/build-stock-models.py). Bois, pierre, baies, viande, viande séchée, truite, peaux et tenue pliée sont des modèles de l’auteur ; panier, jarre et carotte sont découpés dans les siens. L’œuf est une forme faite par script.
 
 La réserve d’eau s’est écartée de la nourriture, pour qu’on passe entre les deux.
 
@@ -43,7 +45,7 @@ La réserve d’eau s’est écartée de la nourriture, pour qu’on passe entre
 - Plus de terre nue héritée de l’ancien camp : l’herbe couvre tout, puis les chemins apparaissent avec les pas.
 - Restent la nature (arbres, buissons, rochers, fleurs, cailloux, plantes de berge) et les quatre réserves de départ.
 - L’herbe s’arrête sous chaque ouvrage et chaque réserve.
-- Le menu propose feu de camp, hutte, puits et séchoir. L’entrepôt est verrouillé par `locked` dans `structures.ts` ; retirer ce mot le rend au joueur.
+- Le menu propose feu de camp, hutte, puits et séchoir. L’entrepôt était verrouillé ; il est au menu depuis [la partie de l’auteur](../blocking/sprint-partie-qui-dure.md#partie-de-lauteur).
 - Les flaques suivent les chemins du moment : la nappe est refaite quand la pluie commence.
 - Rejouer efface chemins et flaques de la partie précédente.
 

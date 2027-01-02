@@ -19,8 +19,8 @@ describe('game version', () => {
     expect(formatVersion('0.2.0', '')).toBe('Version 0.2.0');
   });
 
-  it('shows while loading and in the settings', () => {
+  it('shows while loading, on the home screen and in the settings', () => {
     const page = readFileSync('index.html', 'utf8');
-    expect(page.match(/data-version/g)).toHaveLength(2);
+    expect(page.match(/data-version/g)).toHaveLength(3);
   });
 });

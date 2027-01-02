@@ -13,7 +13,8 @@ export type ResourceNodeKind =
   | 'berry_bush'
   | 'mushroom_patch'
   | 'wild_carrot'
-  | 'nest';
+  | 'nest'
+  | 'stump';
 
 export type NodeRegrowth =
   | 'none'
@@ -123,11 +124,21 @@ export const RESOURCE_NODE_DEFS: Record<ResourceNodeKind, ResourceNodeArchetype>
     maxAmount: BALANCE.nestAmount,
     footprintRadius: 0.45,
     regrowth: {
-      activeSeasons: ['lateSummer', 'autumn'],
-      refillOnSeason: 'lateSummer',
+      activeSeasons: ['spring', 'lateSummer', 'autumn'],
+      refillOnSeason: 'spring',
       hideWhenEmpty: false,
       perDay: BALANCE.nestLaysPerDay,
     },
+  },
+  /** La trace d’un arbre abattu sur la berge. Elle ne donne rien, et reste. */
+  stump: {
+    kind: 'stump',
+    label: 'Souche',
+    resource: 'wood',
+    job: 'wood',
+    maxAmount: 0,
+    footprintRadius: 0.5,
+    regrowth: 'none',
   },
 };
 

@@ -1,0 +1,715 @@
+/* Les composants de w3dts-editor-ui portent des classes Tailwind : c’est l’hôte qui les génère. */
+@import "tailwindcss" source(none);
+@source "../../node_modules/@naanouff/w3dts-editor-ui/dist";
+@source "./**/*.tsx";
+
+html,
+body,
+#studio-root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-background-page, #111);
+  color: var(--color-text-primary, #ddd);
+  font: 12px/1.4 system-ui, sans-serif;
+}
+
+#studio-root {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Le design system donne les couleurs, l’hôte les applique : la barre `ui-scrollbar` de w3dts studio, partout. */
+#studio-root,
+#studio-root * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+}
+
+.studio-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--theme-border-color, #333);
+}
+
+.studio-status {
+  margin-left: auto;
+  opacity: 0.75;
+}
+
+.studio-panel {
+  height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 8px;
+}
+
+.studio-header button,
+.studio-panel button,
+.studio-overlay button {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid var(--theme-border-color, #444);
+  border-radius: 4px;
+  background: var(--theme-bg-color, #222);
+  color: inherit;
+  cursor: pointer;
+}
+
+.studio-header button:disabled,
+.studio-panel button:disabled,
+.studio-overlay button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.studio-header button.is-on,
+.studio-panel button.is-on,
+.studio-overlay button.is-on {
+  border-color: var(--theme-accent-color, #e8a33d);
+  color: var(--theme-accent-color, #e8a33d);
+}
+
+/* Vue */
+
+.studio-viewport {
+  position: relative;
+  display: flex;
+  height: 100%;
+  container-type: size;
+  background: #000;
+}
+
+.studio-frame {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* En vue du plan, le canvas prend le cadre de la cinématique : ce qu’on voit est ce que le joueur verra. */
+.studio-frame[data-mode='shot'] {
+  flex: none;
+  align-self: center;
+  aspect-ratio: 16 / 9;
+  width: min(100cqw, 100cqh * 16 / 9);
+  margin: auto;
+  outline: 1px dashed var(--theme-accent-color, #e8a33d);
+}
+
+/* En incrustation, la vue tient un quart de l’écran, dans un coin. */
+.studio-frame-pip[data-mode='shot'] {
+  width: min(50cqw, 50cqh * 16 / 9);
+  margin: auto 8px 8px auto;
+  align-self: flex-end;
+}
+
+.studio-frame canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.studio-overlay {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.studio-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+
+/* Timeline */
+
+.studio-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.studio-transport {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.studio-time {
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-spacer {
+  flex: 1;
+}
+
+.studio-panel button.is-dirty {
+  border-color: var(--theme-accent-color, #e8a33d);
+}
+
+.studio-tracks {
+  display: flex;
+  gap: 6px;
+}
+
+.studio-labels {
+  display: flex;
+  flex-direction: column;
+  width: 76px;
+}
+
+.studio-labels span,
+.studio-row {
+  height: 26px;
+  line-height: 26px;
+}
+
+.studio-lane {
+  position: relative;
+  flex: 1;
+  cursor: text;
+  user-select: none;
+}
+
+.studio-row {
+  position: relative;
+  border-bottom: 1px solid var(--theme-border-color, #333);
+}
+
+.studio-panel .studio-shot {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 2px;
+}
+
+.studio-panel .studio-key {
+  position: absolute;
+  top: 7px;
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border-radius: 1px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--color-text-primary, #ddd);
+}
+
+.studio-panel .studio-key.is-on {
+  background: var(--theme-accent-color, #e8a33d);
+}
+
+.studio-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--theme-accent-color, #e8a33d);
+  pointer-events: none;
+}
+
+/* Agrandie, la timeline défile sous ses étiquettes. */
+.studio-scroller {
+  flex: 1;
+  min-width: 0;
+  overflow: auto hidden;
+  /* La moitié d’un losange, à chaque bout. */
+  padding: 0 8px;
+}
+
+.studio-slider {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.studio-slider input {
+  width: 80px;
+  accent-color: var(--theme-accent-color, #e8a33d);
+}
+
+/* Sons */
+
+.studio-labels .studio-sound-label {
+  display: flex;
+  justify-content: space-between;
+}
+
+.studio-panel .studio-sound-label button {
+  align-self: flex-start;
+  margin-top: 3px;
+  padding: 3px;
+  border-color: transparent;
+  background: none;
+}
+
+.studio-panel .studio-clip {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  display: block;
+  overflow: hidden;
+  box-sizing: border-box;
+  min-width: 4px;
+  padding: 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--clip) 22%, transparent);
+  border-color: var(--clip);
+  cursor: grab;
+  touch-action: none;
+}
+
+.studio-clip.is-voice {
+  --clip: #e8a33d;
+}
+
+.studio-clip.is-music {
+  --clip: #b48ae0;
+}
+
+.studio-clip.is-ambience {
+  --clip: #5fae8b;
+}
+
+.studio-clip.is-sfx {
+  --clip: #6aa5dc;
+}
+
+.studio-panel .studio-clip.is-missing {
+  --clip: #e06c5a;
+
+  border-style: dashed;
+}
+
+.studio-panel .studio-clip.is-on {
+  border-color: var(--theme-accent-color, #e8a33d);
+}
+
+.studio-clip svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: color-mix(in srgb, var(--clip) 70%, transparent);
+}
+
+.studio-clip-name {
+  position: absolute;
+  inset: 0 6px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 20px;
+  text-align: left;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.studio-clip-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(7px, 25%);
+  cursor: ew-resize;
+}
+
+.studio-clip-edge.is-start {
+  left: 0;
+}
+
+.studio-clip-edge.is-end {
+  right: 0;
+}
+
+.studio-volume {
+  grid-template-columns: 110px 1fr 44px;
+}
+
+.studio-sounds {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.studio-sound {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  cursor: grab;
+}
+
+/* Inspecteur */
+
+.studio-inspector section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.studio-inspector h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.studio-field {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 6px;
+  align-items: center;
+}
+
+.studio-field textarea {
+  resize: vertical;
+  font: inherit;
+  color: inherit;
+  background: var(--theme-bg-color, #222);
+  border: 1px solid var(--theme-border-color, #444);
+}
+
+.studio-vector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.studio-hint {
+  opacity: 0.7;
+}
+
+.studio-panel .studio-danger {
+  align-self: flex-start;
+  color: #e06c5a;
+}
+
+/* Pendant qu’on filme, le studio ne répond plus. */
+.studio-shooting {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 60%);
+}
+
+.studio-shooting > div {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  min-width: 340px;
+  padding: 18px;
+  color: #fff;
+  background: #1b222c;
+  border-radius: 8px;
+}
+
+.studio-shooting button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.studio-shooting progress {
+  width: 100%;
+  accent-color: var(--theme-accent-color, #e8a33d);
+}
+
+/* Directeur photo */
+
+.studio-row-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.studio-photo p {
+  margin: 0;
+}
+
+.studio-dial {
+  display: grid;
+  grid-template-columns: 80px 1fr 40px 22px;
+  gap: 6px;
+  align-items: center;
+}
+
+.studio-dial input {
+  width: 100%;
+  accent-color: var(--theme-accent-color, #e8a33d);
+}
+
+.studio-dial input[type='color'] {
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--theme-border-color, #444);
+  background: none;
+}
+
+.studio-dial output {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  opacity: 0.8;
+}
+
+.studio-panel .studio-dial button {
+  padding: 3px;
+}
+
+/* En vue libre, la vue montre la hauteur du plan : son cadre 16:9 est centré dedans. */
+.studio-guides {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: grid;
+  align-items: center;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.studio-guides svg {
+  width: 100%;
+  outline: 1px solid rgb(255 255 255 / 35%);
+}
+
+.studio-guides path {
+  fill: none;
+  stroke: rgb(255 255 255 / 65%);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Croquis */
+
+.studio-board img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--theme-border-color, #333);
+}
+
+/* Décor */
+
+.studio-decor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.studio-decor h3,
+.studio-decor h4,
+.studio-decor p,
+.studio-library p {
+  margin: 0;
+}
+
+.studio-tree-bar {
+  display: flex;
+  gap: 4px;
+}
+
+.studio-tree-bar input {
+  flex: 1;
+  min-width: 0;
+}
+
+.studio-tree-bar input,
+.studio-library-bar input[type='search'] {
+  padding: 4px 6px;
+  color: inherit;
+  background: var(--theme-bg-color, #222);
+  border: 1px solid var(--theme-border-color, #444);
+  border-radius: 4px;
+}
+
+.studio-tree {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.studio-tree-row {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+.studio-tree-row:hover {
+  background: var(--color-surface-hover, #2a2a2a);
+}
+
+.studio-tree-row.is-on {
+  border-color: var(--theme-accent-color, #e8a33d);
+}
+
+.studio-tree-row.is-item {
+  padding-left: 28px;
+}
+
+.studio-tree-row.is-away .studio-tree-name {
+  opacity: 0.45;
+}
+
+.studio-panel .studio-tree-row button {
+  padding: 2px 4px;
+  background: none;
+  border: none;
+}
+
+.studio-panel .studio-tree-row button:disabled {
+  opacity: 1;
+}
+
+.studio-panel .studio-tree-row .studio-tree-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.studio-tree-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-tree-name small,
+.studio-decor h3 small {
+  opacity: 0.6;
+}
+
+/* Ressources */
+
+.studio-library {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.studio-library.is-dropping {
+  outline: 2px dashed var(--theme-accent-color, #e8a33d);
+  outline-offset: -4px;
+}
+
+.studio-library-bar {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.studio-library-bar input[type='search'] {
+  width: 220px;
+}
+
+.studio-library-bar input[type='range'] {
+  width: 70px;
+}
+
+.studio-library-body {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-height: 0;
+}
+
+.studio-library-groups {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  width: 130px;
+  overflow: auto;
+}
+
+.studio-panel .studio-library-groups button {
+  justify-content: space-between;
+  border-color: transparent;
+}
+
+.studio-panel .studio-library-groups button.is-on {
+  border-color: var(--theme-accent-color, #e8a33d);
+}
+
+.studio-library-items {
+  flex: 1;
+  overflow: auto;
+}
+
+.studio-library-items.is-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr));
+  gap: 4px;
+  align-content: start;
+}
+
+.studio-library-items.is-size-1 {
+  --tile: 64px;
+}
+
+.studio-library-items.is-size-2 {
+  --tile: 92px;
+}
+
+.studio-library-items.is-size-3 {
+  --tile: 140px;
+}
+
+.studio-panel .studio-library-items button {
+  cursor: grab;
+}
+
+.studio-library-items.is-tiles button {
+  flex-direction: column;
+  min-width: 0;
+  padding: 4px;
+}
+
+.studio-thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  aspect-ratio: 1;
+}
+
+.is-tiles .studio-thumb {
+  width: 100%;
+}
+
+.studio-thumb img {
+  width: 100%;
+}
+
+.studio-library-name {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-library-items.is-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.studio-library-items.is-list button {
+  display: grid;
+  flex: none;
+  grid-template-columns: 28px 1fr 110px 50px;
+  text-align: left;
+}

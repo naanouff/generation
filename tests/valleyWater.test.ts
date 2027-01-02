@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { ShaderGraph } from '@naanouff/w3dts-core';
 import valleyWaterGraph from '../public/shader-graphs/ValleyWaterPBR.json';
+import pbrMaster from '../public/shaders/graph_templates/pbr_master_node.wgsl?raw';
 import { createRiverMesh, RIVER_MESH_COLUMNS } from '../src/mocup/blockout/heightMesh';
 import {
   createValleySourceWaterMaterialOptions,
@@ -80,6 +81,12 @@ describe('valley river water', () => {
     expect(graph.connections.some((edge) => edge.toNodeId === 'master' && edge.toSocketId === 'transmissionFactor')).toBe(
       true
     );
+  });
+
+  it('never lays the straight riverbed over the bent one', () => {
+    expect(pbrMaster).not.toContain('nestedAlignAmt');
+    expect(pbrMaster).toContain('T_view.xy - T_calm.xy');
+    expect(pbrMaster).toContain('final_color = mix(bgParallax, final_color, final_alpha);');
   });
 
   it('draws clear-weather caustics on the river look', () => {

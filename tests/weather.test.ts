@@ -9,6 +9,7 @@ import { blendWeatherLook, weatherLook } from '../src/mocup/weather';
 import { DEFAULT_MOCKUP_SETTINGS, clampMockupSettings } from '../src/mocup/mockupSettings';
 import { VALLEY_WORLD_SIZE } from '../src/mocup/blockout/valleyGraph';
 import {
+  fallShares,
   weatherPrecipGraphs,
   weatherPrecipPlaying,
 } from '../src/mocup/blockout/weatherPrecip';
@@ -68,8 +69,7 @@ describe('valley weather tests', () => {
   });
 
   it('keeps rain and snow falling evenly over the whole valley, never born or dying in waves', () => {
-    const { rain, snow } = weatherPrecipGraphs();
-    for (const graph of [rain, snow]) {
+    for (const graph of Object.values(weatherPrecipGraphs())) {
       const fall = graph.nodes.find((node) => node.type === PRECIPITATION_NODE);
       expect(emitNumber(fall?.properties, 'spread')).toBeGreaterThanOrEqual(VALLEY_WORLD_SIZE / 2);
       expect(graph.nodes.some((node) => node.type === 'EmitPoint' || node.type === 'KillByAge')).toBe(false);
@@ -86,6 +86,24 @@ describe('valley weather tests', () => {
     expect(of(snow, 'length')).toBe(of(snow, 'width'));
     expect(of(snow, 'speed')).toBeLessThan(of(rain, 'speed') / 5);
     expect(of(snow, 'sway')).toBeGreaterThan(0);
+  });
+
+  it('makes a storm darker, thicker and windier than the same weather when calm', () => {
+    for (const [calm, storm] of [['rain', 'rainstorm'], ['snow', 'snowstorm']] as const) {
+      const [before, after] = [weatherLook(calm), weatherLook(storm)];
+      expect(after.precip).toBe(before.precip);
+      expect(after.sunScale).toBeLessThan(before.sunScale);
+      expect(after.fogDensity).toBeGreaterThan(before.fogDensity);
+      expect(after.clouds.speed).toBeGreaterThan(before.clouds.speed);
+      const graphs = weatherPrecipGraphs();
+      const wind = (kind: typeof calm | typeof storm) => emitNumber(graphs[kind].nodes[0]!.properties, 'wind');
+      expect(wind(storm)).toBeGreaterThan(wind(calm));
+    }
+  });
+
+  it('hands the fall over from the calm shower to the storm', () => {
+    expect(fallShares(1, 0, 0)).toEqual({ rain: 1, snow: 0, rainstorm: 0, snowstorm: 0, snowdrift: 0 });
+    expect(fallShares(0, 1, 1)).toEqual({ rain: 0, snow: 0, rainstorm: 0, snowstorm: 1, snowdrift: 1 });
   });
 
   it('stops rain and snow while the colony is paused', () => {

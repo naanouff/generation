@@ -26,12 +26,12 @@ describe('heat zone', () => {
       x: 3,
       z: -2,
       radiusM: BALANCE.fireWarmthRadiusM,
+      lit: true,
     });
   });
 
-  it('stays hidden without selection, on a cold fire, a site, or a building that gives no heat', () => {
+  it('stays hidden without selection, on a site, or a building that gives no heat', () => {
     expect(heatZoneOf(colonyWithFire(true), null)).toBeNull();
-    expect(heatZoneOf(colonyWithFire(false), FIRE)).toBeNull();
     expect(heatZoneOf(colonyWithFire(true, 'site'), FIRE)).toBeNull();
     expect(heatZoneOf(colonyWithFire(true), { kind: 'building', id: 'storage:wood' })).toBeNull();
   });
@@ -47,8 +47,9 @@ describe('heat zone', () => {
   });
 
   it('packs the zone for the ground shader at its true radius once shown', () => {
-    const zone = { x: 3, z: -2, radiusM: 20 };
+    const zone = { x: 3, z: -2, radiusM: 20, lit: true };
     expect(heatZoneUniform(zone, 1)).toEqual([3, -2, 20, 1]);
+    expect(heatZoneUniform({ ...zone, lit: false }, 1)).toEqual([3, -2, -20, 1]);
     expect(heatZoneUniform(zone, 0)).toEqual([0, 0, 0, 0]);
     expect(heatZoneUniform(null, 1)).toEqual([0, 0, 0, 0]);
   });

@@ -57,6 +57,16 @@ describe('hut stay', () => {
     expect(beside.crossing).toBe(false);
   });
 
+  it('has every housed inhabitant in bed after midnight, however far they still are', () => {
+    const late = { hutIndex: 0, x: -18, z: 17, indoor: false };
+
+    expect(nightStay({ ...late, hour: 23.9 }).visible).toBe(true);
+    for (const hour of [0, 1.17, 6.9]) {
+      expect(nightStay({ ...late, hour })).toMatchObject({ visible: false, indoor: true });
+    }
+    expect(nightStay({ ...late, hour: 1, hutIndex: null }).visible).toBe(true);
+  });
+
   it('puts a housed inhabitant back at the hut door when morning work starts', () => {
     const door = hutDoorPoint(1);
     const morning = nightStay({

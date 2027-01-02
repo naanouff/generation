@@ -1,3 +1,4 @@
+import { perColony } from './kernel/perColony';
 import type { Colony, ConstructionSite } from './colony';
 import { createCampStructures, type StructureInstance } from './model/campPreset';
 import {
@@ -6,6 +7,7 @@ import {
   isWorkshopArchetype,
   structureDef,
 } from './model/structures';
+import { COMMON_HUT, isHuddled } from './systems/lowFire';
 import { emptyStocks, RESOURCE_IDS, type ResourceId, type Stocks } from './model/resources';
 
 export function stocksOf(colony: Colony): Stocks {
@@ -238,18 +240,22 @@ export function withConstructionSite(
 }
 
 export function homeAssignmentOf(colony: Colony, personId: string): StructureInstance | null {
-  const homes = standingHousing(colony);
-  let remaining = homes.map((home) => structureDef(home.kind)?.housing?.capacity ?? 0);
-  for (const person of colony.people) {
-    if (!person.alive) continue;
-    const homeIndex = remaining.findIndex((places) => places > 0);
-    if (person.id === personId) {
-      return homeIndex >= 0 ? homes[homeIndex]! : null;
-    }
-    if (homeIndex >= 0) remaining[homeIndex]! -= 1;
-  }
-  return null;
+  return homesByPerson(colony).get(personId) ?? null;
 }
+
+/** Chacun prend la première place libre, dans l’ordre du camp. */
+const homesByPerson = perColony((colony): ReadonlyMap<string, StructureInstance> => {
+  const homes = standingHousing(colony);
+  const shared = isHuddled(colony) ? homes.find(({ kind }) => kind === COMMON_HUT) : undefined;
+  if (shared) return new Map(colony.people.map(({ id }) => [id, shared]));
+  const assigned = new Map<string, StructureInstance>();
+  const places = homes.flatMap((home) => Array.from({ length: structureDef(home.kind)?.housing?.capacity ?? 0 }, () => home));
+  colony.people.filter(({ alive }) => alive).forEach(({ id }, index) => {
+    const home = places[index];
+    if (home) assigned.set(id, home);
+  });
+  return assigned;
+});
 
 export function housingPlacesOf(colony: Colony): number {
   return standingHousing(colony).reduce(
@@ -259,17 +265,22 @@ export function housingPlacesOf(colony: Colony): number {
 }
 
 export function standingHousing(colony: Colony): StructureInstance[] {
-  return standingStructures(colony).filter((structure) => {
+  const homes = standingStructures(colony).filter((structure) => {
     const def = structureDef(structure.kind);
     return def ? isHousingArchetype(def) : false;
   });
+  // La grande hutte passe après : les huttes gardent leur numéro.
+  return [...homes.filter(({ kind }) => kind !== COMMON_HUT), ...homes.filter(({ kind }) => kind === COMMON_HUT)];
 }
 
 export function unlockedWorkshopJobs(colony: Colony): string[] {
   const jobs: string[] = [];
   for (const structure of standingStructures(colony)) {
     const def = structureDef(structure.kind);
-    if (!def || !isWorkshopArchetype(def) || !def.workshop.requiresStanding) continue;
+    if (!def || !isWorkshopArchetype(def)) continue;
+    const { requiresStanding, knowledge } = def.workshop;
+    const open = requiresStanding || (knowledge !== undefined && colony.knowledge.opened[knowledge] !== undefined);
+    if (!open) continue;
     if (!jobs.includes(def.workshop.job)) jobs.push(def.workshop.job);
   }
   return jobs;

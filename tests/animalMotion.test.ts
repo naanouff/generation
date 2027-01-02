@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { archerFacing, hunterSpot } from '../src/gameView/hunterStance';
 import type { AnimalKind } from '../src/game/model/animals';
-import { ANIMAL_URLS } from '../src/mocup/blockout/animalModels';
+import { animalLook, ANIMAL_URLS, DUCK_HEN_URL } from '../src/mocup/blockout/animalModels';
 import {
   animalBodyState,
   ANIMAL_BODIES,
@@ -95,7 +95,12 @@ describe('animal motion', () => {
     expect(swimmerRipple(resting, 'duck', 1, false)[2]).toBe(0);
   });
 
-  it.each(Object.entries(ANIMAL_URLS))('reads the %s with its four clips, its feet where the scene expects them', (kind, url) => {
+  it('swims a hen among the drakes, built and moved like them', () => {
+    expect([0, 1, 2].map((rank) => animalLook('duck', rank))).toEqual(['duck', 'duckHen', 'duck']);
+    expect(animalLook('deer', 1)).toBe('deer');
+  });
+
+  it.each([...Object.entries(ANIMAL_URLS), ['duck', DUCK_HEN_URL]])('reads the %s with its four clips, its feet where the scene expects them', (kind, url) => {
     const bytes = readFileSync(`public${url}`);
     const parsed = parseSkinnedGlb(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
     expect(parsed.clips.map((clip) => clip.name).sort()).toEqual(['Court', 'Dort', 'Mange', 'Marche']);

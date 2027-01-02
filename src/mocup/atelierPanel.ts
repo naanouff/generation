@@ -1,3 +1,4 @@
+import { onGameKey } from '../typing';
 import { iconMarkup, paintIcons } from '../hud/icons';
 import { setTip } from '../hud/tooltip';
 import { formatSkyHour, type LightMode } from './lighting';
@@ -47,6 +48,8 @@ export function mountAtelierPanel(
   const grassWind = required<HTMLInputElement>('#grass-wind');
   const shadows = required<HTMLInputElement>('#render-shadows');
   const hbao = required<HTMLInputElement>('#render-hbao');
+  const depthOfField = required<HTMLInputElement>('#render-depth-of-field');
+  const motionBlur = required<HTMLInputElement>('#render-motion-blur');
   const debugVisible = required<HTMLInputElement>('#debug-visible');
   const debugNavmesh = required<HTMLInputElement>('#debug-navmesh');
   const debugVision = required<HTMLInputElement>('#debug-vision');
@@ -94,6 +97,8 @@ export function mountAtelierPanel(
   grassWind.addEventListener('change', () => emit({ grassWind: grassWind.checked }));
   shadows.addEventListener('change', () => emit({ shadows: shadows.checked }));
   hbao.addEventListener('change', () => emit({ hbao: hbao.checked }));
+  depthOfField.addEventListener('change', () => emit({ depthOfField: depthOfField.checked }));
+  motionBlur.addEventListener('change', () => emit({ motionBlur: motionBlur.checked }));
   debugVisible.addEventListener('change', () => emit({ performanceVisible: debugVisible.checked }));
   debugNavmesh.addEventListener('change', () => emit({ navMeshVisible: debugNavmesh.checked }));
   debugVision.addEventListener('change', () => emit({ agentVisionVisible: debugVision.checked }));
@@ -128,9 +133,8 @@ export function mountAtelierPanel(
     handlers.onCamera('management');
   });
 
-  window.addEventListener('keydown', (event) => {
+  onGameKey((event) => {
     if (event.key !== 'h' && event.key !== 'H') return;
-    if (event.target instanceof HTMLInputElement) return;
     emit({ panelOpen: panel.hidden });
   });
 
@@ -191,6 +195,8 @@ export function mountAtelierPanel(
       }
       shadows.checked = settings.shadows;
       hbao.checked = settings.hbao;
+      depthOfField.checked = settings.depthOfField;
+      motionBlur.checked = settings.motionBlur;
       debugVisible.checked = settings.performanceVisible;
       debugNavmesh.checked = settings.navMeshVisible;
       debugVision.checked = settings.agentVisionVisible;

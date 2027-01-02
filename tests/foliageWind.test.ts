@@ -5,12 +5,15 @@ import {
   FOLIAGE_WIND,
   createFoliageMaskGraph,
   createFoliageMaterialOptions,
+  createTuftGraph,
   foliageMaskMaterial,
   foliageWindStrength,
   resetMaterialCache,
+  setFoliageGale,
   setFoliageWind,
   setValleyFoliageGraph,
 } from '../src/mocup/blockout/materials';
+import pbrGraph from '../public/shader-graphs/PBRGraph.json';
 import { meadowScatterSways } from '../src/mocup/blockout/meadowScatter';
 
 describe('valley foliage wind', () => {
@@ -98,5 +101,27 @@ describe('valley foliage wind', () => {
     setFoliageWind(resourceManager, false);
     expect(mat.properties.get('windStrength')).toBe(0);
     expect(updateMaterialUniforms).toHaveBeenCalledWith(mat);
+  });
+});
+
+describe('a storm in the leaves', () => {
+  it('reaches every swaying material at once, and only when it changes', () => {
+    resetMaterialCache();
+    const updateMaterialUniforms = vi.fn();
+    const resourceManager = { uploadMaterial() {}, updateMaterialUniforms } as unknown as ResourceManager;
+    setValleyFoliageGraph(valleyFoliageGraph as unknown as ShaderGraph);
+    const tree = foliageMaskMaterial(resourceManager, 'StormTree', 'hover', 'tree', 0, 1);
+    setFoliageGale(resourceManager, 1);
+    setFoliageGale(resourceManager, 1);
+    expect(tree.properties.get('gale')).toBe(1);
+    expect(updateMaterialUniforms).toHaveBeenCalledTimes(1);
+    resetMaterialCache();
+  });
+
+  it('bends the tall grass of a set without touching its look', () => {
+    const graph = createTuftGraph(pbrGraph as unknown as ShaderGraph);
+    expect(validateShaderGraphShape(graph).valid).toBe(true);
+    expect(graph.connections).toEqual(expect.arrayContaining([expect.objectContaining({ fromNodeId: 'tuft_fn', toNodeId: 'v_master' })]));
+    expect(graph.nodes.length).toBe(pbrGraph.nodes.length + 7);
   });
 });

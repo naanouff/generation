@@ -1,4 +1,5 @@
 import { RenderableComponent, TransformComponent, type SceneNode, type World } from '@naanouff/w3dts-core';
+import type { PackedInstancePose } from '../blockout/meadowScatter';
 import type { RainSurface } from '../blockout/rainSplashes';
 import type { DynamicStructureHandle } from './dynamicStructures';
 import type { ResourceNodeSceneHandle } from './resourceNodeScene';
@@ -18,14 +19,31 @@ const STOCK_STEP = 6;
 export function rainSurfaceSignature(on: RainedOn): string {
   const built = [...on.dynamicStructures.applied].map(([id, scale]) => `${id}:${scale}`).join(',');
   const stocks = piledUp(on.stockPiles).map(({ poses }) => Math.ceil(poses.length / STOCK_STEP)).join(',');
-  return `${on.resourceNodes.appliedSignature}#${built}#${stocks}`;
+  return `${plantsUnderRain(on.resourceNodes)}#${built}#${stocks}`;
+}
+
+const plantSignatures = new WeakMap<ResourceNodeSceneHandle, { applied: string; plants: string }>();
+
+/** Une feuille de moins ne déplace aucun impact : seuls comptent la place, la taille et l’arbre devenu nu. */
+function plantsUnderRain(nodes: ResourceNodeSceneHandle): string {
+  const known = plantSignatures.get(nodes);
+  if (known?.applied === nodes.appliedSignature) return known.plants;
+  const plants = [...nodes.batches]
+    .map(([url, { poses }]) => `${url}[${rainedPlants(poses).map(({ x, z, scale }) => `${x},${z},${scale}`).join(';')}]`)
+    .join('|');
+  plantSignatures.set(nodes, { applied: nodes.appliedSignature, plants });
+  return plants;
+}
+
+/** Une goutte ne s’écrase pas sur des feuilles déjà tombées. */
+function rainedPlants(poses: readonly PackedInstancePose[]): PackedInstancePose[] {
+  return poses.filter(({ color }) => (color?.[1] ?? 1) > 0.6);
 }
 
 export function collectRainSurfaces(on: RainedOn): RainSurface[] {
   const plants = [...on.resourceNodes.batches.values()].map(({ loaded, poses }) => ({
     mesh: loaded.mesh,
-    // Une goutte ne s’écrase pas sur des feuilles déjà tombées.
-    poses: poses.filter(({ color }) => (color?.[1] ?? 1) > 0.6),
+    poses: rainedPlants(poses),
     shelters: false,
   }));
   const objects = [...on.dynamicStructures.nodes.values()].flatMap(({ node }) => {

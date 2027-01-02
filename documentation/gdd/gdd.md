@@ -11,6 +11,8 @@ Légende : **Figé** = déjà joué ou décidé. **Proposition** = à trancher e
 
 Annexe : [assets et systèmes nécessaires](annexe-assets-systemes.md), avec ce qui existe dans la maquette.
 
+Scénario : [un chapitre par ère](scenario.md), plan consigné.
+
 Images : captures de la maquette pour le néolithique, illustrations générées pour le reste. Une illustration donne l’ambiance, pas la règle : en cas d’écart, le texte fait foi. Provenance et retouches : [images reçues](prompts-illustrations.md#images-reçues).
 
 Le lore n’est pas un roman. Chaque élément sert une décision, un lieu visible, ou une crise.
@@ -54,7 +56,7 @@ flowchart LR
 
 **Figé.** Une partie complète vise une dizaine d’heures. Une ère se sent comme un chapitre.
 
-**Figé.** Après le premier printemps, les années sont compressées : quatre saisons courtes, comme la maquette. Les paliers d’ère restent jouables dans la dizaine d’heures. Le nombre exact de jours par saison après ce premier printemps est une **proposition** d’équilibrage, étape 6.
+**Figé.** Après le premier printemps, les années sont compressées : quatre saisons courtes, comme la maquette. Les paliers d’ère restent jouables dans la dizaine d’heures. Après ce premier printemps, une année dure 24 jours, 6 par saison. L’étape 6 peut encore l’ajuster.
 
 **Figé.** Chaque passage d’ère saute plusieurs générations. Une ère se joue en années ; les siècles passent entre deux ères. Le joueur retrouve le même lieu, les ruines, et les descendants de la lignée. Détail : [section 10](#10-objectifs-et-achievements).
 
@@ -64,7 +66,7 @@ flowchart LR
 
 **Figé.** Fin solo : la première colonie lunaire. L’intergalactique complet reste hors des premières étapes.
 
-**Figé.** La partie complète est sauvegardable. La maquette ne l’est pas encore.
+**Figé.** La partie complète est sauvegardable.
 
 ---
 
@@ -123,7 +125,7 @@ La graine change le lieu, pas l’histoire. Awa et Tor, l’arbre, les ères et 
 
 **Figé.** Awa et Tor sont la première lignée jouable.
 
-**Figé.** Ils ont quitté un groupe plus large après un hiver dur. Ils portent un tison du foyer d’avant. Le titre dit ce geste : garder le feu d’un camp à l’autre, puis d’une ère à l’autre. Un descendant de cette lignée voit, des générations plus tard, la première fusée.
+**Figé.** Ils sont les seuls survivants d’un groupe d’une vallée de montagne, après un hiver trop rude. Ils trouvent la Combe par hasard. Ils portent un tison du foyer d’avant. Détail : [scénario](scenario.md#situation). Le titre dit ce geste : garder le feu d’un camp à l’autre, puis d’une ère à l’autre. Un descendant de cette lignée voit, des générations plus tard, la première fusée.
 
 Awa et Tor ne portent pas un destin écrit. Leurs noms restent ceux de la maquette. Leur métier de départ est le travail du camp, pas un titre.
 
@@ -152,6 +154,8 @@ L’accueil existe avant le commerce. Ce n’est pas encore un marché. Les gens
 **Figé.** Un seul arbre, de fond, du feu jusqu’au voyage lunaire. Pas d’arbre de culture.
 
 **Figé.** Un nœud s’ouvre par le travail ou l’ouvrage tenu. On débloque en faisant. Un nœud rend possible un geste, un ouvrage, une recette ou un stock. Il ne remplace ni le palier de population, ni la durée de tenue.
+
+**Figé.** Un savoir acquis offre ses ateliers. Ils surgissent tout seuls au camp, sans coût ni chantier : le joueur est surpris et récompensé. Les autres ouvrages se bâtissent, l’ouvrage d’ouverture aussi.
 
 **Figé.** Chaque nœud respecte l’époque. Prérequis déjà ouverts, ère en cours ou déjà passée.
 
@@ -1209,7 +1213,7 @@ Notes courtes. Une affirmation sans source attend.
 
 **Figé.** Crises de survie, puis de santé et de prospérité, puis d’environnement, une crise majeure par ère avec ses deux options, affectation par personne puis famille puis quartier, lignée suivie par son nom, couple de départ, maquette néolithique, neuf ères, paliers de départ, arbre par le travail, anachronies interdites jusqu’à l’époque moderne comprise, uchronie possible dès l’âge industriel, quatre voies vers la Lune (vapeur, pétrole, plasma, atome), achievement protecteur de la nature à deux rangs, Europe tempérée, dizaine d’heures, années compressées, saut de plusieurs générations à chaque passage d’ère, premier printemps qui continue, naissances et accueil, commerce et écriture par contact à la cité, domestication optionnelle en bonus d’ère, bonus des quatre dernières ères (cloche, registre du ciel, rivière vivante, tison), spirituel progressif, bien-être au Moyen Âge, menaces hors guerre, institutions par lieux et événements, chat sans immunité, colonie lunaire, mode à deux nommé sans détail, nœuds de l’arbre, modalités du saut de générations, étapes et effets du bonus de domestication, voie loup, la Combe et l’origine d’Awa et Tor, troc puis monnaie, santé complète, crises plus courtes, vallée tirée d’une graine avec ses quatre règles, potager et cultures par ère.
 
-**À trancher en jouant.** Jours par saison après le premier printemps, chiffres de la santé et des maladies, tolérance du registre du ciel, paliers et durées, équilibre des quatre voies, écart permis entre deux vallées, rendements du potager.
+**À trancher en jouant.** Chiffres de la santé et des maladies, tolérance du registre du ciel, paliers et durées, équilibre des quatre voies, écart permis entre deux vallées, rendements du potager.
 
 ---
 

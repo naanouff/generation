@@ -2645,6 +2645,1260 @@ L’auteur termine l’étape 3. Livrés : GDD illustré, annexe, listes des ass
 
 Restent des propositions : tailles, priorités et nombres de pièces des deux listes, et les cinq premiers lots de l’étape 4. La branche `feature/etape-3-lore` part en pull request vers `develop`.
 
+## 2026-12-29 — Étape 4 ouverte
+
+La PR 12 est fusionnée dans `develop`. L’étape 4 s’ouvre sur `feature/etape-4-blocking`. Spécification : [etape-4.md](etape-4.md). Premier sprint : [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md).
+
+**Propositions**, à trancher par l’auteur : néolithique complet et premier saut, en cinq lots ; année de 24 jours après le premier printemps ; enfance de 2 années jouées, adolescence de 1, âge adulte de 7.
+
+Constat : à deux, les enfants du camp sont frères et sœurs. L’accueil de gens de passage n’est pas un confort, il ouvre la deuxième génération.
+
+## 2026-12-29 — Périmètre de l’étape 4 retenu, sauvegarde livrée
+
+L’auteur retient les trois propositions : néolithique complet et premier saut ; année de 24 jours ; 2 années d’enfance, 1 d’adolescence, 7 d’âge adulte.
+
+`PQD-0` : la partie s’enregistre à chaque fin de jour et à la fermeture, journal compris. Au retour, on reprend ou on recommence, avec une confirmation avant d’effacer. Une sauvegarde abîmée ou d’un autre format est refusée sans bloquer le jeu.
+
+## 2026-12-29 — Les années continuent
+
+`PQD-1` et `PQD-2` : le printemps n’arrête plus la partie. Il ouvre l’année suivante, nourrit le camp, et chaque hiver a son coup de froid. La première année n’a pas changé.
+
+Constat de simulation : à deux, les hivers suivants sont plus doux que le premier. Un automne perdu tue encore. Les chiffres se rejugent après l’arrivée des enfants.
+
+## 2026-12-29 — Des enfants naissent et grandissent
+
+`PQD-3` et `PQD-4` : au printemps, un enfant naît au camp, grandit, prend un poste, vieillit et meurt. Son corps change avec son âge. Une ancienne sauvegarde est convertie.
+
+Constat de simulation, 20 graines : première naissance entre l’an 4 et l’an 6, un à quatre enfants, lignée éteinte entre l’an 11 et l’an 19 tant que personne ne vient de dehors. Les hivers restent doux. Rien n’est changé aux chiffres avant la partie de l’auteur.
+
+Il manque un corps d’ancien : il garde le corps adulte.
+
+## 2026-12-29 — La fiche dit la famille
+
+`PQD-5` : la fiche d’un habitant nomme ses parents, ses enfants, et dit s’il descend d’Awa et Tor. Un enfant mort reste nommé.
+
+## 2026-12-29 — La vallée tient ses comptes
+
+`PQD-6` : arbres coupés, pousses, arbres morts, bêtes tuées et revenues, comptés par année depuis le premier jour. Une ligne au journal en fin d’année, rien à l’écran. Le compte se garde avec la partie.
+
+Constat de simulation : un petit camp n’use pas la vallée. Reste à fixer ce qu’elle peut absorber, puis à compter le sol et l’eau.
+
+## 2026-12-29 — La fin est racontée
+
+`PQD-7` : quand le camp s’arrête, un court texte dit combien de temps il a duré, qui y est né, qui est mort et de quoi, et qui reste. Le dernier survivant part avec une braise du foyer.
+
+**Proposition** : les phrases, à relire par l’auteur. Le code du lot 1 est complet, sauf l’essai de foule (`PQD-F`). Reste la partie de l’auteur, `PQD-8`.
+
+## 2026-12-29 — L’auteur a joué cinq années
+
+`PQD-8` : environ une heure de jeu, personne n’est mort. La gestion des activités plaît beaucoup. Il manque de la récompense pour garder l’envie de continuer.
+
+Décisions :
+
+- L’entrepôt est rendu au joueur. Il attendait un déblocage qui n’existait pas.
+- Les hivers suivants mordent : 3 jours de coup de froid à −12 °C.
+- Le jeu dit pourquoi aucun enfant n’est né, et quand le séchoir n’a rien à sécher.
+- Le lot 2 s’ouvre par la récompense : le travail ouvre Pierre polie et Peaux, et chaque printemps dresse le bilan de l’année.
+
+**Propositions**, à juger en jouant : les seuils et les effets des deux savoirs.
+
+Détail : [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md#partie-de-lauteur), [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md).
+
+## 2026-12-29 — L’objectif de l’ère se suit à l’écran
+
+`ARB-2` : 4 habitants tenus une année, avec leurs jauges. Sous 4, le compte repart de zéro. Une partie en cours garde les jours déjà tenus.
+
+L’auteur demande une barre qui montre où l’on en est de l’année : elle est sous la saison, avec un trait à chaque saison.
+
+Constat de simulation : une mort de soif pouvait être annoncée comme une mort de faim. Corrigé : la cause est ce qui explique la santé qui manque au moment de la mort.
+
+## 2026-12-29 — Des gens de passage peuvent rester
+
+L’auteur a joué jusqu’en l’an 9. L’hiver à −12 °C lui convient. Mais le quatrième habitant était hors d’atteinte, et les savoirs ne disaient pas comment ils s’ouvrent.
+
+`ARB-5` : à sa demande, l’accueil est avancé du lot 3. Chaque été, à partir de l’an 2, une ou deux personnes demandent à rester. Il faut une place en hutte et 5 rations par personne. L’objectif dit ce qui manque maintenant, et chaque savoir dit quel travail l’ouvre.
+
+Les chemins tracés par les pas se gardent avec la partie.
+
+**Propositions**, à juger en jouant : le rythme des venues et les 5 rations.
+
+## 2026-12-30 — Les peaux deviennent des tenues
+
+`ARB-3` : première recette en plusieurs étapes. On chasse, on gratte au cadre à peaux, on coud, et chaque tenue finie va à la personne qui a le plus froid. Le savoir Peaux ne réchauffe donc plus tout le camp à lui seul : il ouvre ce travail.
+
+Dans une partie en cours où Peaux était ouvert, chacun porte déjà une tenue.
+
+L’auteur demande une barre de défilement propre à l’interface. Tous les panneaux qui défilent partagent la même.
+
+**Propositions**, à juger en jouant : 3 peaux par tenue, 8 °C au froid.
+
+Détail : [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md#recettes--ce-qui-est-livré).
+
+## 2026-12-30 — La vallée est décrite à un seul endroit
+
+`ARB-4` : relief, rivière, gué, gisements, gibier et camp se lisent dans un seul fichier. Les shaders reçoivent cette description au chargement au lieu d’en garder une copie. Rien ne change à l’écran ni dans les parties enregistrées.
+
+C’est ce qui permettra de tirer une vallée d’une graine (`SO-23`). Le lot 2 est livré.
+
+Détail : [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md#description-de-la-vallée--ce-qui-est-livré).
+
+## 2026-12-30 — Le sprint du lot 3 est proposé
+
+« La fin du néolithique » (`NEO`), en six paliers : pêche, graines et terre défrichée, champ et grenier, tenues, santé, départs. Rien n’est codé.
+
+**Propositions**, à trancher par l’auteur : le grenier avant la santé, des graines contre un repas partagé, le plus fatigué qui se repose d’abord, des départs qui ne terminent jamais la partie.
+
+Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md).
+
+## 2026-12-30 — La pêche, premier palier du lot 3
+
+L’auteur retient les quatre choix du sprint : le grenier avant la santé, des graines contre un repas partagé, le plus fatigué qui se repose d’abord, des départs qui ne terminent jamais la partie.
+
+`NEO-1` : le savoir Pêche s’ouvre avec 8 os gardés et 6 journées à la berge. Il donne un métier et un sixième aliment, qui se gâte vite et se sèche. La barre du haut ne montre plus que les aliments et les peaux présents.
+
+**Propositions**, à juger en jouant : les seuils et la prise par saison.
+
+Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-1-pêche).
+
+## 2026-12-30 — L’auteur a joué sept années
+
+Jour 155, 12 habitants. Son journal montre qu’une journée pouvait compter double, que la soif arrivait sans alerte, et que deux messages donnaient une fausse cause. Les trois sont corrigés.
+
+À sa demande : l’entrepôt est refermé, la Couture a son atelier à bâtir, on pêche à la canne avec un geste, et les tenues de peau se voient sur les corps.
+
+Dans une partie en cours, il faut bâtir l’atelier pour coudre de nouveau.
+
+**Proposition**, à juger en jouant : l’atelier à 10 bois et 3 journées.
+
+Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#corrections-après-la-partie-de-lauteur).
+
+## 2026-12-30 — Seconde passe sur la partie de l’auteur
+
+À sa demande : l’entrepôt montre son stock contre ses murs et le détaille dans sa fiche, des poissons nagent dans la rivière, la caméra ne passe plus sous le sol et se conduit au clavier. La pluie ne fait plus d’à-coups. Le trou au front de l’adolescente est refermé.
+
+Des habitants dormaient dehors, arrêtés contre leur hutte : ils entrent.
+
+Essai de foule fait jusqu’à 100 habitants, environ 25 images par seconde en 4K. Les ouvrages posés coûtent peu, les habitants coûtent cher.
+
+Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#seconde-passe).
+
+## 2026-12-30 — Illustrations du GDD, plus aucun montage
+
+L’auteur régénère huit images. Elles remplacent tous les montages : `11`, `31`, `32`, `35`, `36`, `42`, `50`, `51`. La Terre de `50` montre enfin l’Europe et l’Afrique.
+
+Petits défauts connus, gardés : cheminée de pierre dans `11`, femme au livre absente de `42`. Détail : [gdd/prompts-illustrations.md](gdd/prompts-illustrations.md).
+
+## 2026-12-30 — Chien, chat, cheval et chèvre
+
+L’auteur livre quatre bêtes, chacune avec un squelette et quatre clips. Préparées par `scripts/prepare-author-models.py`, prêtes mais hors scène : le jeu n’a pas encore de domestication.
+
+Les pattes arrière de la chèvre, du cheval et du chat se pliaient mal : une pointe au jarret, nette dans la course ou le sommeil. La correction de la vache et de l’aurochs s’étend à elles. Le chien n’en a pas besoin.
+
+Restent à faire : chiots, chevreau, chatons, le petit cheval trapu de l’âge des métaux et le cheval attelé. Le chat est roux ; le tigré brun reste plus juste pour la cité.
+
+## 2026-12-30 — Des graines et une terre, deuxième palier du lot 3
+
+`NEO-2` : en été, un camp aux huttes pleines peut partager un repas de 5 rations contre un sac de graines. Ceux qu’on accueille en apportent aussi. Avec la Pierre polie, on ouvre une terre de 4 m de rayon en 6 journées. Les plantes dessous disparaissent pour de bon.
+
+La simulation montre que l’endroit compte plus que le travail : défricher sur les buissons et les carottes proches du foyer coûte des vies. Le jeu dit donc ce qui va disparaître avant de valider. Il explique aussi tout refus d’emplacement.
+
+**Propositions**, à juger en jouant : une seule terre par camp, à 26 m du foyer au plus.
+
+Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-2-graines-et-terre-défrichée).
+
+## 2026-12-30 — Références 2D du néolithique
+
+L’auteur génère 34 des 39 images de référence du néolithique, terre labourée comprise : outils, peaux, pêche, grenier, graines, tenues, gens de passage. Rangées dans [gdd/references-assets/](gdd/references-assets/README.md#néolithique).
+
+Le grenier et le poste de pêche montraient du métal : l’auteur les a corrigés. À reprendre avant la 3D : huit habitants n’ont pas les bras écartés. La consigne se contredisait : trois quarts dans le socle, de face dans le complément. Prompts réécrits en entier dans [gdd/prompts-neolithique.md](gdd/prompts-neolithique.md).
+
+Cinq sols reçus aussi : labour, terre noircie, prairie humide, pavage, Lune. Ils se répètent sans couture visible.
+
+Manquent : truite, puits du camp, biche adulte, canard femelle, chiot.
+
+## 2026-12-30 — Passage en 3D du néolithique
+
+Décision de l’auteur : plus de crédits 2D, on passe en 3D les images validées de ce qui manque au jeu. Quinze modèles pour Meshy, le grenier et le sac de graines d’abord. Les sujets trop fins se font par script. Les personnages attendent leur nouvelle pose.
+
+Grenier et sac de graines reçus, lissés et allégés : 660 et 105 Ko pour le jeu. Ils sont prêts, hors scène : le grenier attend `NEO-3`.
+
+Lot 2 reçu : six modèles. L’atelier de couture remplace la forme provisoire, dont le script est retiré. Il passe de 2,20 à 2,60 m : les têtes traversaient le toit. Les cinq autres sont prêts, hors scène.
+
+Décision de l’auteur : un savoir acquis fait apparaître ses ateliers. C’est une récompense, le joueur est surpris. Pêche offre le poste de pêche, Peaux offre le cadre et l’atelier de couture. Ils ne coûtent plus rien et quittent le menu de construction.
+
+- L’ouvrage se pose au premier endroit libre près de son coin du camp, et surgit avec un petit rebond.
+- La carte du savoir nomme le cadeau. « Aller voir » y mène la caméra.
+- Une partie en cours reçoit ses ateliers à la reprise. Un chantier déjà commencé se termine.
+- Règle : [`gifts.ts`](../src/game/systems/gifts.ts).
+
+Lots 3 et 4 reçus : sept modèles, les quinze sont là. Pierre polie offre le polissoir et met la hache polie dans la main des bûcherons. Le grattage a son grattoir. Un feuillu qui grandit a sa silhouette de jeune arbre. La grande hutte, la tombe et la couche du chien sont prêtes, hors scène : leur système n’existe pas encore.
+
+Détail : [gdd/modeles-3d-neolithique.md](gdd/modeles-3d-neolithique.md).
+
+## 2026-12-30 — Deux flous de caméra, et les pastilles sous l’interface
+
+Remarques de l’auteur en jouant. En vue proche, ce qui est loin du point visé se floute ; dès 13 m de recul, tout reste net. Quand la caméra bouge, l’image laisse une courte traînée, la même à 30 et à 120 images par seconde. Les deux effets s’éteignent dans les réglages, et ne coûtent rien quand ils ne montrent rien.
+
+Les pastilles des habitants passent sous tous les panneaux.
+
+Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#troisième-passe).
+
+## 2026-12-30 — Nuit dans la hutte, brume et écran d’accueil
+
+Remarques de l’auteur en jouant. À minuit, qui a une place dans une hutte y dort, même s’il s’est attardé au travail. Une partie rouverte en pleine nuit ne pose plus personne dehors. Le blocage d’origine n’a pas été reproduit : la règle le couvre, sa cause reste à trouver.
+
+La brume de nuit ne vire plus à l’orange. L’écran d’accueil a ses couleurs dès l’ouverture.
+
+Détail : [blocking/sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#quatrième-passe).
+
+## 2026-12-30 — Portée du feu, même éteint
+
+L’auteur ne voit plus la zone du feu choisi. Seul un feu éteint reproduit le défaut : la règle du 28 décembre le voulait ainsi. Elle change : un feu éteint montre sa portée en bleu gris.
+
+À la demande de l’auteur, un test de non-régression suit toute la chaîne, du clic à la couleur du sol : [heatZoneSelection.test.ts](../tests/heatZoneSelection.test.ts).
+
+## 2026-12-30 — Poste de pêche dans la rivière
+
+Le poste de pêche se dressait dans l’herbe, à quelques mètres de l’eau. Il se tient maintenant dans la rivière, au bord de la rive du camp. L’eau y a 32 cm de fond : le plateau reste au-dessus, même gelée. Les anciennes parties le voient se déplacer à la reprise.
+
+## 2026-12-30 — Contour de la terre défrichée
+
+La terre défrichée n’avait ni survol ni contour : elle n’a pas de modèle, et le contour suivait un modèle. Il suit maintenant le rond de sol de la parcelle. Des tests couvrent le survol, le choix, le chantier et la terre finie.
+
+## 2026-12-30 — L’atelier de couture se bâtit
+
+Équilibrage de l’auteur : le savoir Peaux offre le cadre à peaux, mais plus l’atelier de couture. Celui-ci passe dans les constructions, pour 10 bois et 3 journées, comme avant les cadeaux. Les parties qui l’ont déjà reçu le gardent.
+
+Un ouvrage qui demande un savoir n’est plus montré grisé : il reste caché jusqu’à ce savoir, pour garder la surprise. La terre défrichée suit la même règle. Le panneau des savoirs dit comment ouvrir un savoir et où l’on en est, mais ne dit ce qu’il apporte qu’une fois ouvert.
+
+## 2026-12-30 — Cadre à peaux et canne de l’auteur
+
+Le lot 5 remplace deux formes provisoires. Le cadre à peaux a maintenant deux aspects : plein tant qu’il reste une peau brute au camp, vide sinon. On voit d’un coup d’œil s’il y a de quoi gratter. La canne garde la branche et l’hameçon de l’auteur ; sa ligne est refaite pour atteindre la rivière.
+
+Restent provisoires les tenues de peau et les petits objets listés dans [modeles-3d-neolithique.md](gdd/modeles-3d-neolithique.md).
+
+## 2026-12-30 — Images des formes provisoires
+
+Treize images de l’auteur : hache de pierre, pic, maillet, arc, panier, jarre d’eau, baies, viande, nourriture séchée, peau brute, peau grattée, tenue pliée et nid. Toutes sont retenues. Elles forment les lots 7 à 9 du [passage en 3D](gdd/modeles-3d-neolithique.md). Restent treize images à générer : huit personnages et cinq images manquantes.
+
+## 2026-12-30 — Outils et tenue d’hiver de l’auteur
+
+Le lot 7 remplace les six derniers outils faits par script : hache, pic, maillet, arc, panier et jarre. La jarre sert aussi dans les réserves. `r8-o1-outils.glb` et son script disparaissent.
+
+L’essai de tenue est réussi. La femme adulte porte en jeu la tenue d’hiver de l’auteur : manteau, pantalon et bottes suivent ses os sans se traverser. Elle garde son visage du jeu, et non la tête livrée avec la tenue. Les cinq autres corps gardent leur tenue provisoire.
+
+Cinq images reçues : truite, puits du camp, biche adulte, canard femelle et chiot. Elles forment les lots 10 et 11 du [passage en 3D](gdd/modeles-3d-neolithique.md). Restent huit images à générer, toutes des personnages.
+
+## 2026-12-30 — Bûche, pierre et bois travaillé
+
+L’auteur juge faibles la bûche et la pierre des réserves. Deux images les remplacent et rejoignent le lot 8. Trois ajouts forment le lot 12 : bois de chauffage, poutre et planche grossières. L’auteur garde une seule ressource, le bois : ces pièces se voient près du feu et sur les chantiers, sans changer l’équilibrage. Détail : [passage en 3D](gdd/modeles-3d-neolithique.md).
+
+Les cinq modèles arrivent, fidèles et légers. La bûche et la pierre remplacent les anciennes, la pierre passée au gris des rochers. Le bois fendu se pose derrière le feu et baisse avec la réserve. Les chantiers montrent poutres et planches, qui partent à mesure qu’ils avancent. L’herbe ne pousse pas au travers.
+
+## 2026-12-30 — Vivres, peaux, nid et puits du camp
+
+Huit modèles de l’auteur remplacent des formes provisoires : baies, cuissot, viande séchée, peau brute, peau grattée, tenue pliée, nid et puits du camp. Le puits à manivelle quitte le jeu. Dans les réserves, l’œuf reste fabriqué par script.
+
+L’essai a montré un défaut plus ancien : à la reprise d’une partie, aucun ouvrage ne faisait obstacle avant le chantier suivant, et l’on puisait debout dans le puits. Corrigé : les ouvrages comptent dès la reprise. Détail : [passage en 3D](gdd/modeles-3d-neolithique.md).
+
+## 2026-12-30 — Biche adulte, cane, truite et chiot
+
+Quatre bêtes animées de l’auteur. La biche adulte prend la place du faon qui servait de biche ; le faon est gardé, hors scène. Une cane nage parmi les canards. La truite remplace le poisson aux couleurs tropicales, dans la rivière et dans le panier de pêche. Le chiot attend le système du chien. Tous les modèles dont l’image est prête sont reçus : restent les tenues de cinq corps, dont l’image est à refaire. Détail : [passage en 3D](gdd/modeles-3d-neolithique.md).
+
+## 2026-12-30 — Huit personnages de face
+
+Huit images de l’auteur, toutes retenues : femme et homme en été, homme en hiver, enfant, ancien, ancienne, voyageur et voyageuse. Bras écartés, mains vides, fond blanc. Les anciennes images des voyageurs restent, pour la hotte, le bâton et le sac. Plus aucune image ne manque au néolithique. Les lots 13 à 16 sont prêts : [passage en 3D](gdd/modeles-3d-neolithique.md).
+
+## 2026-12-30 — Tenue d’hiver de l’homme et petits objets
+
+Cinq modèles de l’auteur, tous en jeu. L’homme porte sa tenue d’hiver, avec son bonnet. Les adolescents reçoivent les tenues des adultes, resserrées sur leurs corps, sans crédit. Seuls les deux enfants gardent une tenue provisoire.
+
+L’aiguille passe en main à la couture, la bobine se pose à l’atelier, la nasse au poste de pêche. Un feuillu commence par une pousse avant de devenir un jeune arbre. Trois défauts des modèles sont corrigés : un trou dans la nasse, la cuisse qui perçait le manteau, les cheveux qui dépassaient du bonnet. Restent sept personnages à passer en 3D : [passage en 3D](gdd/modeles-3d-neolithique.md).
+
+## 2026-12-30 — Tenues d’hiver des enfants
+
+L’auteur livre deux tenues, une pour le garçon et une pour la fille, déjà calées sur les corps du jeu. Elles entrent en scène sans retouche. Les six corps portent une tenue de l’auteur : les formes provisoires et leur script disparaissent. Restent six personnages à passer en 3D : ancien, ancienne, voyageur, voyageuse et deux tenues d’été.
+
+## 2026-12-30 — Anciens et gens de passage
+
+Quatre modèles de l’auteur, tous en jeu. L’ancien et l’ancienne ont leur corps : on voit enfin quelqu’un vieillir. Les adultes accueillis au camp gardent leurs habits de voyage jusqu’à recevoir une tenue de peau. Un essai en jeu montre les anciens et les voyageurs en marche. Restent à passer en 3D les deux tenues d’été, et plus tard la hotte, le bâton et le sac : [passage en 3D](gdd/modeles-3d-neolithique.md).
+
+## 2026-12-30 — Tenues d’été
+
+Les deux dernières tenues de l’auteur sont en jeu. Qui a une tenue de peau porte la tunique et les sandales en fin d’été, puis le manteau dès l’automne. Les adolescents et les anciens en profitent aussi ; les enfants gardent leur tunique toute l’année. La chaleur gagnée ne change pas. Tous les lots du [passage en 3D](gdd/modeles-3d-neolithique.md) sont reçus.
+
+## 2026-12-30 — Prompts des dernières pièces
+
+Pour finir le néolithique, il manque les charges des voyageurs, huit têtes et sept gestes. Les images existantes ne suffisent pas pour la 3D : les charges sont portées, les têtes sont à quatre par planche. Onze prompts d’images, les limites de triangles et sept descriptions de gestes sont dans [prompts-neolithique.md](gdd/prompts-neolithique.md).
+
+Les images de la hotte, du bâton et du sac arrivent aussitôt, toutes retenues. Restent les huit têtes à générer.
+
+## 2026-12-30 — Charges des voyageurs et quatre têtes
+
+La hotte, le bâton et le sac de l’auteur sont en jeu, avec des bretelles et une bandoulière faites par script. Une personne accueillie les garde le jour de son arrivée, puis les pose dès qu’elle a un métier ou que la nuit tombe. Essai en jeu réussi, en marche et au travail.
+
+Quatre images de têtes d’adultes arrivent, toutes retenues. Une seule passe d’abord en 3D, pour essayer le raccord au cou. Restent quatre têtes d’enfants et d’adolescents à générer : [prompts](gdd/prompts-neolithique.md).
+
+## 2026-12-30 — Champ et grenier
+
+L’auteur met les têtes de côté et ouvre `NEO-3`. On sème la terre défrichée avec le sac de graines, puis on bâtit le grenier sur poteaux. L’ère finit quand l’année à 4 habitants et le grenier sont faits, dans l’ordre que l’on veut. Une carte dit les années, les gens et les ouvrages, et la partie continue. Le jeu dit que le champ ne donne pas encore de récolte.
+
+L’auteur voit des trous dans le plancher du grenier : des planches manquaient au modèle. Un script les ajoute et ferme aussi le pignon ouvert.
+
+La simulation finit l’ère en l’an 4 dans 21 parties sur 24, plus tôt que le repère de l’an 5 à l’an 8. À juger en jouant : [détail](blocking/sprint-fin-neolithique.md#neo-3-champ-et-grenier).
+
+## 2026-12-30 — Boîte à idées
+
+L’auteur veut une boîte à idées pour ne rien perdre. Elle ouvre le [backlog](idees.md#boîte-à-idées), avec quatre premières idées : la déformation dans l’eau, un compositeur d’avatar, un studio de cut scenes sur le moteur du jeu, des langages inventés. Rien n’est encore trié. Pour l’eau, l’auteur précise : la déformation du fond, livrée le 2026-12-26, ne se voit pas. C’est un défaut à corriger.
+
+## 2026-12-30 — Usure des tenues
+
+`NEO-4` est livré. Une tenue de peau se porte 3 ans, puis il faut en coudre une autre. Une saison avant, la chemise passe au rouge et le journal prévient. La fiche dit combien de jours il reste. La tenue d’un mort revient au tas avec son usure et sert à quelqu’un d’autre.
+
+La simulation compte environ 5 journées de travail en plus par an, sans mort ni habitant en moins. Détail : [`NEO-4`](blocking/sprint-fin-neolithique.md#neo-4-tenues-qui-se-voient-et-susent).
+
+## 2026-12-30 — Le fond de la rivière ondule
+
+La déformation livrée le 2026-12-26 ne se voyait pas, pour deux raisons. Le moteur glissait toute l’image d’un bloc et remettait 75 % d’image droite par-dessus. La transparence de l’eau laissait en plus voir le fond net derrière.
+
+Seules les rides déplacent maintenant l’image, et plus aucune copie droite ne la couvre. Les galets se tordent de près et bougent à peine en vue de gestion. L’écart avec le moteur est signalé par « Tison » dans `pbr_master_node.wgsl`. Un léger reflet peut rester autour des plantes posées au bord de l’eau. À relire par l’auteur.
+
+## 2026-12-30 — Scénario, un chapitre par ère
+
+L’auteur dépose une idée : écrire le lore, l’histoire et le scénario du jeu. Il la développe aussitôt, elle ne reste pas dans la boîte. Il y aura un chapitre de scénario par ère, au service du jeu : situation, personnages, fil, crise, fin, récit du saut, scènes à montrer. Le scénario complète le GDD validé, sans rouvrir l’étape 3 ni toucher au code de l’étape 4.
+
+Première passe retenue : le squelette des neuf chapitres, puis le néolithique en entier. Le plan est consigné dans [gdd/scenario.md](gdd/scenario.md).
+
+L’auteur demande ensuite d’expliquer la situation et les personnages de départ. Le chapitre néolithique les propose : le groupe d’avant qui se partage après l’hiver, le tison porté par Awa, la Combe aperçue par Tor en chassant, les gens de passage, les enfants. L’auteur tranche aussitôt les quatre points ouverts :
+
+- Awa et Tor sont les seuls survivants, jeunes adultes, d’un groupe d’une vallée de montagne, après un hiver trop rude. La section 5 du GDD est corrigée.
+- Ils arrivent en tuniques, comme sur l’illustration, mais si usées qu’au début de la partie elles ont disparu. Le slip du départ reste.
+- Tor ne connaissait pas la Combe : ils la trouvent par hasard.
+- Les gens de passage ne viennent jamais du groupe d’avant.
+
+L’auteur développe ensuite l’idée des langages inventés, qui quitte la boîte. Les personnages parlent une langue étrangère inventée pour le jeu. Elle évolue au fil des ères. On l’entend dans les cinématiques, on la lit en jeu avec sa traduction. Comme l’écriture n’arrive qu’à la cité antique, le texte d’avant est une transcription pour le joueur. Proposition : une langue mère, celle de la montagne, qui change à chaque saut, et quelques mots qui traversent toutes les ères. Chaque chapitre dira l’état de la langue. Détail : [gdd/scenario.md](gdd/scenario.md#la-langue).
+
+L’intro étant posée, l’auteur demande le déroulé de la partie néolithique. Le chapitre 1 est écrit, en proposition. Il suit trois envies : survivre, ne pas rester seuls, rester. Le déroulé a six temps : le premier feu, le premier hiver, les années à deux, les inconnus de l’été, le feu qui baisse, le champ et le grenier. Le chapitre contient aussi la fin, le récit du saut avec ses deux variantes, la langue et huit scènes à montrer. Il s’appuie sur les règles déjà jouées, `PQD`, `ARB` et `NEO`, et n’en change aucune.
+
+L’auteur demande de scénariser les savoirs et les objectifs. Proposition dans le chapitre 1 : les savoirs du départ sont la mémoire du groupe de la montagne. Les savoirs à ouvrir sont ce que la Combe enseigne, ou ce qu’il faut réapprendre : les Peaux étaient le savoir des anciens morts. Chaque carte de savoir et d’objectif reçoit une ligne de récit, dite dans la langue et traduite, avant son texte de règle. Rien n’est codé.
+
+L’auteur garde le fond, mais pas la forme des textes : trop de poésie. Nouvelle règle : qui fait quoi, pourquoi, ce que cela change, en phrases simples. Son exemple : « Après avoir cassé sa dernière hache, Tor décide de créer une nouvelle hache, plus robuste, plus légère et plus efficace. » Les lignes de récit des savoirs et des objectifs, la crise et le récit du saut sont réécrits dans ce style.
+
+L’auteur fixe le thème du chapitre néolithique : le passage du nomadisme à la sédentarité. Chaque chapitre aura désormais une rubrique Thème.
+
+L’auteur confirme que l’intro sera une cut scene faite avec le moteur du jeu. Il propose aussi de petites scènes pour certains savoirs ou achievements, qui montrent comment on les découvre : la pêche, la culture des graines, la domestication. Le chapitre 1 propose cinq scènes : Pierre polie, Peaux, Pêche, Champ et grenier, Chien. Le choix final reste à l’auteur. Le studio de cut scenes reste dans la boîte à idées, avec ces premiers besoins.
+
+L’auteur garde les scènes, mais trouve leurs descriptions convenues et niaises. Elles sont réécrites. Chaque découverte coûte quelque chose : la peau qui pourrit, les hameçons perdus, le loup qui vole le séchoir, les semis mal compris parce que l’inconnu ne parle pas la même langue. Chaque scène finit sur un résultat simple. La règle entre dans le style des textes.
+
+L’auteur précise : la fabrication compte peu, c’est le pourquoi qui intéresse. L’événement déclencheur reste, mais ces savoirs sont des étapes de l’histoire humaine. Chaque scène dit maintenant ce que le pas change. Polir une hache prend des jours : on ne le fait que si on reste. Le vêtement cousu permet de vivre dans le froid. Le poisson revient chaque année, quand le gibier s’épuise. Le champ ne se déplace pas. Le chien est la première alliance avec un animal. Ensemble, les cinq scènes racontent le passage du nomadisme à la sédentarité.
+
+## 2026-12-30 — Storyboard de l’intro
+
+L’auteur veut écrire et illustrer le storyboard de chaque plan des séquences. J’écris les prompts, il génère les images avec Gemini. Il choisit de commencer par l’intro, en croquis au crayon noir et blanc.
+
+Livré : [gdd/storyboard.md](gdd/storyboard.md). L’intro, « La descente », dure environ 70 secondes en dix plans : le camp de la montagne, le dernier foyer, partir, la descente, nourrir la braise, les tuniques usées, la Combe, « on s’arrête ici », l’arrivée, ce qu’il leur reste. Chaque plan dit ce qu’il raconte, et son prompt suit le socle croquis. La braise est la seule couleur. Le slip n’est pas montré : le dernier plan pose les tuniques déchirées au sol, sans les corps. Les autres séquences attendent que l’intro soit validée.
+
+L’auteur fixe deux formats. L’intro est en plein écran et doit impressionner. Toutes les autres scènes passent dans une petite fenêtre incrustée sur le jeu, pour ne pas casser le gameplay. Proposition pour elles : trois à cinq plans, quinze secondes au plus, des cadrages serrés lisibles en petit.
+
+L’auteur fait remarquer qu’un vrai storyboard demande les intentions de caméra, les déplacements et le jeu d’acteur. L’intro est reprise plan par plan, avec le cadrage, le mouvement de caméra, les déplacements, les didascalies, le son, la transition et l’intention. Le ton de jeu est retenu : personne ne pleure ni ne crie. Pendant toute la descente, ils vont de droite à gauche. Les croquis peuvent maintenant porter une ou deux flèches de mouvement. L’ordre de la fin change : les affaires posées au sol viennent en plan 9, et le plan 10 est une grue continue jusqu’à la vue de gestion, sans coupe.
+
+L’auteur envoie dix croquis Gemini. Neuf sont retenus et rangés dans [gdd/storyboard/](gdd/storyboard/). `intro-01` est à refaire : il montre Awa et Tor, alors que le camp doit être vu sans personne. Sur toutes les images, Awa paraît bien plus jeune que Tor ; la cinématique devra montrer deux adultes du même âge.
+
+`intro-01` refait sans personne, retenu. Les dix plans de l’intro ont leur croquis.
+
+## 2026-12-30 — Studio de cut scenes
+
+L’auteur ouvre le studio de cut scenes, une idée de la boîte. C’est un outil local, commité dans le dépôt, mais jamais publié avec le jeu. Il s’appuie sur les paquets editor de w3dts.
+
+Plan consigné : [studio.md](studio.md). Le studio vit dans une seconde page, `studio.html`, hors du build. Son interface est en React, avec `w3dts-editor-ui`, et React n’entre pas dans le jeu. `w3dts-editor` apporte les gizmos, le picking et le frustum caméra. Le modèle de séquence est pur et testé, et le jeu pourra le lire plus tard. Les séquences sont des fichiers JSON dans `cinematics/`, écrits par le studio en dev.
+
+L’auteur choisit de valider le studio sur l’intro entière, avec la caméra, Awa et Tor. La montagne n’existe pas dans le moteur : le plan ajoute cinq décors de l’intro en blocking. Le lecteur dans le jeu, les sous-titres, le son et l’export vidéo sont consignés pour plus tard. Rien n’est codé.
+
+## 2026-12-30 — Studio de cut scenes, premier sprint
+
+L’auteur demande de préparer le sprint et de l’implémenter sur la branche courante, `feature/etape-4-blocking`. Sprint : [sprint-studio.md](sprint-studio.md), tickets `STU`.
+
+`STU-1` à `STU-6` sont livrés. `pnpm studio` ouvre le studio. L’intro s’y joue en entier, ses dix plans et ses 73 secondes, avec la vallée et cinq îlots de montagne posés loin d’elle, dans le même monde. On bascule entre la vue du plan et la vue libre. On pose une clé de caméra depuis la vue libre, on place Awa et Tor d’un clic au sol, on règle chaque clé à l’inspecteur. On annule, et on enregistre dans `cinematics/`. L’heure, la météo et la saison changent à chaque coupe. Les clés de l’intro sont un premier jet, à reprendre contre les croquis.
+
+Deux choix de mise en œuvre. Chaque plan porte ses propres clés, pour que la coupe reste franche par construction. La vallée est peuplée d’une colonie vide et figée : la saison se voit, sans simulation.
+
+Ce qui manque est consigné dans le sprint : les gizmos (`STU-7`), la neige sur les îlots, la profondeur de champ et l’eau du torrent.
+
+## 2026-12-31 — Studio, commit demandé
+
+L’auteur demande de committer le studio et de mettre la documentation à jour. Le plan dans [studio.md](studio.md) décrit maintenant ce qui est livré : le lancement, les raccourcis, le format des séquences, les limites. Les gizmos restent `STU-7`. L’index, le README racine, le scénario et le storyboard pointent vers le studio.
+
+## 2026-12-31 — Analyse du studio
+
+L’auteur demande un rapport des forces et faiblesses du studio : [studio-analyse.md](studio-analyse.md). La base est solide. Trois manques bloquent le tournage : la pose en pause peut être fausse, on ne peut pas ajouter de plan, et les clés ne se glissent pas dans la timeline. Quatre plans de l’intro sont à refaire. Les priorités proposées restent à trancher.
+
+## 2026-12-31 — Composer la scène dans le studio
+
+L’auteur veut composer la scène : déplacer, supprimer et ajouter des modèles 3D. C’est `STU-8`, passé avant les gizmos. Un panneau « Décor » propose les modèles du jeu et ceux déposés dans `public/models/`. On pose d’un clic, on déplace en glissant, on supprime avec Suppr. Les modèles s’enregistrent dans la séquence, par décor, et un modèle peut n’apparaître que dans un plan.
+
+Trois défauts du rapport sont corrigés au passage : la pose en pause ne dépend plus de ce qui a été joué avant, changer le temps d’une clé garde la bonne sélection, et quitter sans enregistrer demande confirmation. L’intro elle-même n’est pas retouchée.
+
+## 2026-12-31 — Trident et bibliothèque du studio
+
+L’auteur demande le trident pour déplacer un modèle dans la vue, avec un mode qui suit la surface du terrain. Il renvoie à w3dts studio pour deux panneaux : Ressources pour la bibliothèque, Hierarchy pour le décor. C’est `STU-9`, livré.
+
+« Suivre le terrain » est allumé au départ : le modèle garde sa hauteur au-dessus du sol. Éteint, il garde son altitude. La bibliothèque montre des vignettes, se cherche, et ses modèles se glissent dans la vue. Un `.glb` s’importe depuis le panneau. Le panneau Décor devient un arbre par catégorie, où l’on cadre et masque les modèles. L’auteur signale aussi que la barre de défilement n’est pas celle du design system : corrigé dans tout le studio. Le trident ne sert pas encore aux clés de caméra et d’acteur (`STU-7`).
+
+## 2026-12-31 — Studio d’avatar
+
+L’auteur sort de la boîte à idées le compositeur d’avatar, pour deux besoins : ne plus avoir de clones dans le jeu, et montrer des émotions dans les cut scenes. Il demande un studio d’avatar, comme celui des cut scenes, pour composer les personnages importants et tester leur visage. Il rappelle que les enfants ne peuvent pas avoir la taille des adolescents ni des adultes.
+
+Terrain préparé : [avatar.md](avatar.md). En jeu, chaque habitant a sa peau, ses cheveux et sa taille, calculés depuis la colonie, sans toucher à la sauvegarde. L’écart de taille est de 5 % au plus, donc les âges ne se croisent jamais. `pnpm avatar` ouvre le studio.
+
+Choix de mise en œuvre : le visage joue avec huit formes et deux os d’yeux, pas avec une IK stricte. Les têtes actuelles ont la bouche peinte. Un visage d’essai calculé permet de régler les expressions, mais une tête détaillée d’Awa reste à faire avant de tourner. La demande des têtes `N-14` le précise maintenant. Les cut scenes n’ont pas encore de clés d’expression.
+
+## 2026-12-31 — Directeur photo du studio
+
+L’auteur demande un panneau « Directeur photo » pour contrôler les effets, la colorimétrie de l’image finale, la composition des plans et la profondeur. C’est `STU-10`, livré : [studio.md](studio.md).
+
+Chaque plan a son image : lumière, couleur, effets, flou, format. La mise au point des clés sert enfin : ce qui est loin d’elle est flou. Un acteur se cadre en deux clics, du gros plan à l’ensemble, au centre ou sur un tiers. L’image du jeu ne change pas. L’intro n’est pas étalonnée : ses plans restent neutres. Au passage, on a vu que le plan 2 démarre avec la caméra hors de la hutte, à reprendre avec le reste du plan.
+
+## 2026-12-31 — Inventaire de l’intro
+
+L’auteur demande l’inventaire des assets qui manquent pour la première cinématique : [assets-intro.md](gdd/assets-intro.md). Il manque onze modèles, sept effets du moteur, dix gestes et tout le son. Le panier du tison passe en premier : il est dans huit plans sur dix. Deux points restent à trancher : la coiffure d’Awa et la tenue au plan 10. L’auteur garde pour plus tard les avatars détaillés, leurs expressions, leurs IK et la synchronisation des lèvres.
+
+## 2026-12-31 — Deux résolutions et des pièces à combiner
+
+L’auteur veut deux résolutions pour les avatars : très détaillée pour les cut scenes, simple pour le jeu. Il accepte de regénérer visages et corps. Il ajoute deux demandes : des coupes de cheveux, des formes de visage, des barbes et des cicatrices, pour composer une infinité d’avatars ; et une bouche découpée, avec dents et langue, dans la version détaillée.
+
+Choix : une seule base par personnage, dont sortent les deux versions, pour qu’elles se ressemblent. La base est un crâne nu, et cheveux et barbes se posent dessus. Les studios savent déjà charger un gros plan et le comparer à la version du jeu ; le jeu ne le télécharge jamais. Aucun modèle n’existe encore, et les pièces ne sont pas codées. Commande et prompts : [gdd/bases-gros-plan.md](gdd/bases-gros-plan.md). On commence par le crâne d’Awa seul, qui est la pièce risquée.
+
+Les huit têtes `N-14`, d’un seul bloc, sont mises en pause avant leur passage en 3D : leurs images serviront de modèles de coupes et de barbes, si l’auteur est d’accord.
+
+## 2026-12-31 — Prompts des modèles de l’intro
+
+Pour les modèles de l’intro, l’auteur veut la même chose que pour le jeu : le prompt de l’illustration, puis le nombre de triangles à ne pas dépasser. C’est [prompts-intro.md](gdd/prompts-intro.md) : neuf modèles et onze images, de 3 000 triangles pour ce qui reste loin à 10 000 pour les tenues vues de près. Les têtes ont déjà leur commande, avec les bases détaillées, et la queue basse d’Awa y est retenue. On commence par le panier du tison.
+
+## 2026-12-31 — Images de l’intro reçues
+
+L’auteur a généré les onze images de l’intro. Elles sont rangées avec les autres [références](gdd/references-assets/README.md#intro). Le panier, le fagot, l’intérieur de hutte et la tunique d’Awa au sol peuvent passer en 3D. Quatre images de vêtements montrent de la peau là où il faut du cuir : une retouche suffit. La hutte effondrée tient trop debout et la falaise ressemble à des gradins : à refaire. Les textes à coller sont dans [prompts-intro.md](gdd/prompts-intro.md#images-reçues).
+
+## 2026-12-31 — Images de l’intro corrigées
+
+L’auteur a refait la hutte et la falaise avec des prompts réécrits, et retouché quatre vêtements. Les six images sont retenues : les neuf modèles hors têtes peuvent passer en 3D. La hutte est plus haute que prévu, 2,60 m pour 4 m de large. On commence par le panier du tison.
+
+## 2026-12-31 — Sept modèles de l’intro posés
+
+L’auteur a livré sept modèles : panier du tison, fagot, deux tuniques au sol, hutte effondrée, intérieur de hutte, falaise. Tous respectent leur limite de triangles. La tunique de Tor était gonflée : elle est aplatie. Ils sont dans la bibliothèque du studio et dans les décors de l’intro.
+
+Trois défauts de tournage sont corrigés au passage : la caméra du plan 2 démarrait hors de la hutte, celles des plans 8, 9 et 10 étaient sous le sol, et Awa était prise dans le rocher au plan 5. Un test garde maintenant les caméras au-dessus du sol. Il manque encore la hache au plan 9, qui doit être couchée : le studio ne sait que tourner un modèle sur lui-même.
+
+## 2026-12-31 — Awa et Tor en tenue usée
+
+L’auteur a livré Awa et Tor habillés, en un seul bloc et sans squelette : 8 766 et 8 236 triangles, sous la limite de 10 000. Ils sont posés sur les os du jeu et jouent toute l’intro, à la place des corps en sous-vêtements. Tête et mains sont gardées, car elles ressemblent à l’illustration. Leurs visages ne bougent pas encore. Le jeu ne charge pas ces modèles.
+
+Les plans 2 à 4, dans la neige, montrent aussi la tenue usée : la tenue d’hiver par plan reste à faire.
+
+## 2026-12-31 — Morphologie et tenue dans le studio d’avatar
+
+L’auteur propose de s’inspirer de son éditeur d’avatar w3dts, encore inachevé, pour les corps et les vêtements. Trois idées sont reprises maintenant : des formes nommées de −1 à 1, des vêtements qui suivent la morphologie, et des tenues proposées selon le corps. Le studio règle quatre formes du corps à tous les âges, quatre formes du visage pour les adultes, et la tenue de chacun. Rien n’est repris de ses modèles, qui viennent d’Adobe Fuse.
+
+Deux idées attendent les nouvelles bases et sont ajoutées à leur commande : un emplacement par sorte de pièce, et un masque peint pour la peau cachée. Les bases devront donc partager le même dépliage. Le jeu et les cut scenes ne lisent pas encore ces réglages : [avatar.md](avatar.md#morphologie-et-tenue).
+
+## 2026-12-31 — Heure et météo dans le studio
+
+L’auteur demande des sapins à la place des feuillus au plan 1, des ombres de falaise correctes, et un panneau pour l’heure et la météo, avec des tempêtes.
+
+- **Sapins.** Le camp de la montagne n’a plus que des sapins. Le plan 3 partage ce décor.
+- **Ombres.** Le dos ouvert des falaises laissait passer le soleil : il est fermé. Dans les cut scenes, les ombres vont à 220 m au lieu de 104. Le jeu ne change pas.
+- **Panneau « Heure et météo ».** Heure, météo et saison quittent l’inspecteur. Deux météos s’ajoutent : tempête de pluie et tempête de neige.
+- **Deux défauts corrigés.** La pluie et la neige ne tombaient que dans la vallée, donc jamais aux plans 1 à 6. Le temps glissait en 7 s après une coupe et la brume avait un changement de retard ; tout est posé dès la première image.
+
+## 2026-12-31 — Images des têtes détaillées reçues
+
+L’auteur a livré douze images : les corps d’Awa et de Tor, de face et de dos, leurs crânes nus, de face et de profil, la queue basse d’Awa, les cheveux et la barbe de Tor. Toutes sont retenues. Le crâne d’Awa passe seul en 3D, pour essayer la méthode avant de payer les autres pièces. Sur les corps, les mains sont vues par la tranche : une main se génère à part, pour tous les adultes : [bases-gros-plan.md](gdd/bases-gros-plan.md#images-reçues).
+
+## 2026-12-31 — Expressions et regards dans les cut scenes
+
+`AVA-2` est livré. Dans le studio, un panneau « Jeu » règle l’expression et le regard d’Awa et de Tor, plan par plan. Un acteur regarde droit devant, la caméra, l’autre ou un point du décor, et sa tête accompagne ses yeux : [studio.md](studio.md#faire-jouer-les-acteurs---jeu-).
+
+- **Le passage finit sur la clé.** Au premier essai il commençait à la clé : on réglait une expression sans la voir.
+- **Les costumes gardent leur visage peint.** Seule leur tête tourne. Des têtes d’essai, en tenue d’hiver, montrent les expressions en attendant les têtes détaillées.
+- **L’intro a un premier jeu.** Il suit les didascalies du storyboard, à tous les plans où l’on voit Awa et Tor, sauf le plan des pieds. À corriger par l’auteur.
+- **Point ouvert, `intro-08`.** Tor se retourne vers Awa pour sa réplique, mais la caméra a déjà tourné vers la forêt : Awa est hors cadre et Tor de dos.
+
+## 2026-12-31 — Les décors de l’intro suivent les croquis
+
+L’auteur demande des environnements aussi proches que possible du storyboard. Les dix plans sont repris, décor et cadre ensemble.
+
+- **Montagne.** Une vraie vallée en V, des contreforts de roche, des cimes au fond, une seule fumée. La hutte est fermée, des fourrures sont au sol, la braise éclaire Awa. Le torrent descend par chutes et le sentier le longe.
+- **Forêt et chemin.** Un soleil couchant derrière le rocher, un grand arbre au premier plan. Une piste de terre sèche entre deux bandes d’herbe jaune.
+- **Combe.** La vallée ne finit plus dans le vide : des bois et une colline l’entourent dans le studio seulement. Tor s’accroupit sur une grève de galets. La hache couchée rejoint les objets du plan 9.
+- **Acteurs.** Awa et Tor sont assis ou accroupis là où le croquis le montre, avec les gestes déjà là. Les gestes propres à l’intro restent à faire.
+
+Reste à trancher : au plan 10, Awa et Tor portent les tuniques qui sont aussi posées au sol. [Inventaire](gdd/assets-intro.md#à-trancher).
+
+## 2026-12-31 — Awa et Tor détaillés avant les cut scenes
+
+L’auteur juge dommage d’avancer dans la cut scene tant qu’Awa et Tor n’ont pas leur version détaillée. Le travail revient donc au studio d’avatar. Les étapes et les modèles à produire sont dans une [liste à cocher](gdd/todo-awa-tor-gros-plan.md). Le jeu de l’intro sera repris avec les vraies têtes.
+
+## 2026-12-31 — Plan 1 : roche nette, plateforme et sapins
+
+L’auteur voit des traces grises aux bords pixélisés sur les pentes. Il manque aussi la plateforme du premier plan, et les sapins ne sont pas placés comme sur le croquis.
+
+- **Roche.** Les traces étaient de la roche peinte sur le sol, dont la grille est trop large pour un bord net. Le sol de la montagne n’est plus que neige. La roche vient des modèles de falaise, dont le pied est toujours enterré.
+- **Plateforme.** Un replat enneigé à bord rocheux occupe le bas à gauche, avec un grand sapin et deux pierres.
+- **Sapins.** Trois sapins en file derrière la plateforme, une pente de sapins à droite, le camp dégagé au milieu.
+- **Cadre.** La grue descend tout droit, avec un champ un peu plus large.
+
+## 2026-12-31 — Awa en gros plan
+
+L’auteur livre la tête, le corps et les cheveux d’Awa, en quads. La méthode marche du premier coup : tête et corps ont le même cou, les lèvres et les paupières ont de vraies boucles. Awa joue les dix expressions dans le studio d’avatar, avec de vrais yeux, des dents et une langue.
+
+- **Tout est refait par script.** Une nouvelle livraison de l’auteur repasse par la même commande : [avatar.md](avatar.md#fabriquer-un-gros-plan).
+- **Les tenues du jeu lui vont.** Ses épaules descendent de 1,8 cm pour ne pas percer les manteaux.
+- **Restent pour Awa :** l’avis de l’auteur, la main détaillée, la version du jeu tirée de la même base. Le jeu garde donc encore l’ancienne Awa, aux cheveux courts.
+
+## 2026-12-31 — Awa : dents, paupières, reflet et mains
+
+L’auteur regarde Awa de près. Il veut des dents en 3D, un contour des yeux plus propre, et un reflet donné par la lumière plutôt que peint. Il livre aussi la main, puis une deuxième version à la paume mieux peinte.
+
+- **Le PBR brillant est pour les yeux seuls.** Tout le reste garde la direction artistique mate du jeu.
+- **Une lumière d’œil, comme au cinéma.** À contre-jour, le soleil ne se reflète pas dans l’œil et le regard s’éteint. Le reflet vient donc du soleil ramené du côté de la caméra.
+- **Paupières.** La ligne de coupe est lissée, et le blanc qui restait peint sur les paupières prend la couleur de la peau ou des cils voisins.
+- **Mains.** Une seule main sert aux deux côtés. Les doigts suivent les os du jeu.
+- **Restent pour Awa :** l’avis de l’auteur et la version du jeu tirée de la même base.
+
+## 2026-12-31 — Awa : coin de l’œil et queue de cheval
+
+L’auteur trouve le coin de l’œil et les cheveux à reprendre, et veut une queue de cheval animée, nouée d’une lanière de cuir.
+
+- **Œil.** Le bourrelet des cils se décollait de l’œil côté nez et montrait un creux noir de profil. Il est plaqué sur l’œil, et le trait des cils s’affine vers le coin.
+- **Cheveux.** Le côté droit du modèle était déchiré : le gauche sert pour les deux. L’oreille est dégagée, une mèche tombe juste devant. Les points noirs venaient du vide de la texture entre ses morceaux.
+- **Queue de cheval.** Elle suit la tête avec du retard et se balance un peu au repos. Trois tours de cuir la nouent, et leurs deux bouts bougent avec elle.
+- **Les cut scenes l’attendent encore.** Les costumes de l’intro gardent leur tête peinte jusqu’à l’étape 4 de la liste.
+
+## 2026-12-31 — L’intro en noir et blanc, sauf le tison
+
+En attendant les personnages détaillés, l’auteur fixe l’image de l’intro : tout est en noir et blanc, sauf le tison, qui est la couleur et la lumière. Au dernier plan, sa lumière se propage et colore tout l’écran.
+
+- **Une vraie lumière, pas un cache.** La couleur se mesure depuis la braise, dans le décor : elle prend sur les mains, le visage et le sol proches, à toutes les distances de caméra.
+- **Le panier porté luit.** Sans cela, les plans du voyage n’auraient aucune couleur. C’est encore le panier de cueillette, en attendant le geste à deux mains.
+- **Le plan 10 rend la couleur.** Un bord de lumière dorée part du panier et avance de plus en plus vite. L’image finit aux couleurs du jeu, sans coupe.
+- **Deux réglages au directeur photo :** la portée du tison et la durée de la propagation.
+
+## 2026-12-31 — Tor en gros plan, et la nuque du manteau
+
+L’auteur livre la tête, le corps, les cheveux et la barbe de Tor. Il signale aussi une déchirure à la nuque du manteau d’hiver d’Awa.
+
+- **Tor passe par la même commande qu’Awa.** Ce qui change d’un visage à l’autre est un réglage : sourcils, menton, oreilles, bouche.
+- **Barbe.** Elle suit la peau de la mâchoire et des joues, et laisse les lèvres libres.
+- **Arrière des cheveux.** Le modèle était creux derrière. Des rangs de mèches le ferment jusqu’à la nuque.
+- **Corps.** Ses jambes étaient trop en avant et ses bras trop hauts pour les tenues : ils prennent la place de ceux du jeu.
+- **Manteau d’hiver des femmes.** À la nuque, le bourrelet de fourrure se traversait lui-même. L’ancienne coupe courte le cachait. `repair-winter-collar.py` le remet en rond.
+- **Restent :** l’avis de l’auteur sur Tor, et les deux versions du jeu.
+
+## 2026-12-31 — Le manteau de Tor, et l’IK comme prochaine étape
+
+- **Poitrine.** Le manteau d’hiver donnait des seins à Tor. Ils étaient peints : deux ronds clairs entourés de plis, au-dessus d’une taille serrée. `repair-winter-chest.py` égalise la lumière du cuir et élargit la taille. L’adolescent avait le même défaut, il est corrigé aussi.
+- **Deux versions trop différentes.** L’auteur le relève : en jeu, Awa et Tor portent encore les anciens corps, communs à tous les adultes. Proposition : leur donner leurs propres corps de jeu.
+- **Studio d’avatar.** Il n’emploie pas les paquets `w3dts-editor` et `w3dts-editor-ui`, contrairement au studio de cut scenes. À corriger avant l’IK, qui a besoin de leurs poignées : `AVA-6`.
+- **Prochaine grosse étape, décidée par l’auteur :** l’IK du regard, des mains et des jambes, `AVA-7` dans [avatar.md](avatar.md#lik-prochaine-étape).
+
+## 2026-12-31 — Plans 1 à 4 : sols, tempête, vent et vallée
+
+L’auteur relit les quatre premiers plans. Il manque des peaux et du grain au plan 2, du relief au plan 3. Au plan 4, la vue diffère du croquis, le chemin ne se lit pas, la cascade manque de vie et rien ne montre que les montagnes s’éloignent. Il demande ensuite une tempête de neige aux plans 1 et 3, une végétation animée, des empreintes de pas, et livre deux gestes Mixamo.
+
+- **Plan 2.** Trois peaux à poils, terre battue, graviers. Awa a un genou à terre. La caméra finit un peu plus haut, pour garder son visage.
+- **Plan 3.** Congères, pistes tassées, empreintes, herbe morte. Tor a la pose du croquis, un genou relevé.
+- **Plan 4.** La caméra regarde vers l’amont et vers la vallée. Un sentier clair y descend jusqu’à un col. Les crêtes pâlissent avec la distance. Des embruns montent au pied des chutes.
+- **Pourquoi l’horizon manquait.** La caméra coupait tout ce qui était à plus d’une centaine de mètres. Le studio voit maintenant jusqu’à 900 m.
+- **Tempête.** Plus de flocons, couchés et rapides, et des voiles de neige au ras du sol. Au plan 1, la neige s’arrêtait plus bas que la caméra : on en voyait la limite. Elle commence maintenant au-dessus.
+- **Vent.** Les arbres et l’herbe des décors bougent, et la tempête les secoue.
+
+Restent au plan 2, sur le croquis : le panier tenu contre soi et le bâton dans le foyer. Ils attendent le geste à deux mains, `GES-01`.
+
+## 2026-12-31 — Awa et Tor ont leur corps en jeu
+
+L’auteur valide la proposition : Awa et Tor quittent les corps communs à tous les adultes.
+
+- **Deux corps de plus,** `corps-awa` et `corps-tor`, à 4 000 triangles comme les autres. La même commande sort le gros plan et la version du jeu.
+- **Qui les porte.** Awa et Tor adultes, d’après leur fiche du studio. Les autres adultes gardent les corps communs. Anciens, Awa et Tor prennent encore le corps commun des anciens.
+- **Tenues.** Hiver, été et voyage leur vont sans retouche.
+- **Dans la vallée.** Entre 50 et 53 images par seconde avec les deux.
+
+## 2026-12-31 — Plan 4 : le tison faiblit
+
+L’auteur veut voir au plan 4 que le tison perd en intensité : c’est ce qui explique la halte du plan 5.
+
+- **Le tison a une force dans le temps.** Une piste « Tison » dans la timeline, un curseur au directeur photo. La lumière, la lueur et la couleur autour de lui baissent ensemble.
+- **Plan 4.** Il brûle bien au départ, puis faiblit pendant la descente. De loin, le panier est trop petit pour que cela se lise. Awa s’arrête donc, la caméra s’approche, Tor se retourne. Le croquis les faisait sortir du cadre.
+- **Plan 5.** Il commence aussi faible que le plan 4 finit. Deux souffles le font rougir sans résultat, le troisième le ranime.
+
+## 2026-12-31 — Plan 2 : la hutte est habitée
+
+L’auteur veut couvrir le sol de peaux et donner de la vie au fond : jarres, os, bois de chauffage près du feu.
+
+- **Déjà posés, avec les modèles du jeu :** trois jarres, un tas d’os, trois fagots près du foyer, une hotte, une pile de peaux.
+- **Sol.** Huit peaux faites par script au lieu de trois. La terre battue ne reste nue qu’autour du feu.
+- **À générer :** trois peaux de sol, aurochs, cerf et mouton. Images et modèles sont arrivés le même jour : les huit peaux du sol sont maintenant ces modèles, aplatis, et le code des peaux par script est retiré. [Prompts et triangles](gdd/prompts-intro.md#peaux-du-sol-de-la-hutte).
+
+## 2026-12-31 — Le feu brûle, le tison scintille
+
+- **Foyer du plan 2 :** des flammes basses, un filet de fumée et quelques étincelles.
+- **Tison :** sa lumière varie sans rythme régulier sur tous les plans. Plus il est faible, plus il vacille. La baisse du plan 4 et la reprise du plan 5 restent.
+
+## 2026-12-31 — Le studio d’avatar entre dans la hutte
+
+L’auteur trouve les proportions de Tor fausses. Il demande aussi une hutte à la place du plein air, avec un flou de portrait qui suit le cadrage.
+
+- **Tor.** Son corps avait été affiné pour entrer dans les vêtements : épaules étroites, bras maigres, grosse tête. Il a maintenant des épaules et un torse plus larges, une taille plus fine, des bras et un cou plus forts. Ses tenues lui vont toujours.
+- **Interface.** Le studio emploie les paquets de l’éditeur w3dts, comme le studio de cut scenes.
+- **Regard.** Une cible se tire dans la vue : les yeux, la tête et le cou la suivent. C’est la première partie de l’IK. Suivent les mains et les jambes.
+- **Hutte et flou.** Le décor est celui des cut scenes. Le fond est très flou sur un visage, plus léger en pied.
+
+## 2026-12-31 — Les mains vont vers une cible
+
+Deuxième partie de l’IK, dans le studio d’avatar.
+
+- **Une cible par main,** à tirer dans la vue. La force passe du geste joué à la cible sans saut.
+- **Coude et poignet.** Le coude tombe de lui-même et s’écarte à la demande. Le poignet plie, penche et tourne ; l’avant-bras prend la moitié du tour.
+- **Limites.** Une cible trop loin tend le bras sans l’allonger. Les doigts gardent la pose du geste. Rien n’empêche encore une main de traverser le corps.
+- **Suite.** Les jambes, puis les clés des cut scenes.
+
+## 2026-12-31 — Plan 3 : seule Awa laisse des traces
+
+- **Empreintes.** Elles couvraient tout le camp d’avance. Elles naissent maintenant sous les pas d’Awa, de la porte de la hutte jusqu’à Tor. Le plan 1 n’en montre plus : personne n’y marche.
+- **Awa** part de la porte de la hutte, et non plus d’un mètre devant.
+- **Tor** reste assis et ne marche pas, comme dans le storyboard. Il ne laisse aucune trace.
+- **Sapins.** Aucun ne pousse plus dans une falaise, ni n’y passe ses branches. La règle vaut aussi pour le plan 4.
+
+## 2026-12-31 — Les épaules de Tor et son manteau d’hiver
+
+L’auteur trouve les épaules de Tor cassées, et sa tenue d’hiver toujours étrange : on dirait qu’il a des seins.
+
+- **Épaules.** Elles avaient été creusées pour passer sous les bretelles de la tunique d’été. Bras baissés, ce creux se voyait. Elles sont rondes maintenant, l’aisselle aussi. La peau suit les os plus en douceur à l’épaule et au coude.
+- **Tunique d’été.** La peau recouverte par une bretelle ne se dessine plus. Cela vaut pour tous les corps.
+- **Triangles.** Le corps de Tor en gros plan en reçoit 3 000 de plus, soit 33 400 en tout. La version du jeu reste à 4 000.
+- **Manteau.** Le cuir bombait de chaque côté, au-dessus d’une taille serrée, et les plis peints tournaient autour. `repair-winter-chest.py` repart du manteau d’origine : taille plus large, torse droit, cuir presque uni. L’adolescent suit. Aucun modèle n’est à refaire.
+
+## 2026-12-31 — Plan 2 : le froid autour du feu
+
+- **Brume.** Un air froid traîne au sol de la hutte et dérive. Le feu le repousse : il ne chauffe qu’un petit cercle.
+- **Rayon de jour.** Il tombe du trou à fumée sur les peaux vides, à gauche. Le storyboard n’en parle pas : il y veut la braise pour seule lumière.
+- **Chaleur.** L’image tremble au-dessus des flammes. Un feu qui faiblit fait moins trembler.
+- **Réglages.** Deux curseurs dans le directeur photo, « Brume froide » et « Chaleur du feu », plan par plan.
+
+## 2026-12-31 — Plan 3 : Tor bouge, Awa tient le panier à deux mains
+
+L’auteur voit Tor figé, et Awa avec le mauvais panier dans une seule main.
+
+- **Tor.** Son geste assis ne bougeait presque pas. Il respire, se frotte les mains, se penche, puis frissonne. À la fin du plan, il lève les yeux vers Awa.
+- **Panier.** Awa porte le vrai panier du tison, contre elle, à deux mains. Les bras se plient par IK. Cela vaut pour tous les plans où elle le porte.
+- **Lumière.** La braise éclaire d’un peu plus loin devant : elle ne brûle plus la poitrine d’Awa et on voit son visage.
+- **Porte.** Awa traversait un montant de la hutte. Elle sort maintenant par le milieu, et ses traces la suivent.
+- **Reste.** Le storyboard veut que Tor se lève à la fin. Il manque l’animation : passer d’assis au sol à debout.
+
+## 2026-12-31 — La tête de Tor en version du jeu
+
+L’auteur demande de corriger la version du jeu de Tor.
+
+- **Oreilles.** Elles étaient taillées en facettes et portaient des traits sombres : la peinture prenait la couleur du crâne derrière elles. Elles gardent plus de triangles, et leur peau est repeinte (`clean_ears`).
+- **Paupières.** Le tour des yeux garde plus de points, il est plus régulier.
+- **Triangles.** Le total ne bouge pas : 4 000. Ils sont pris sous la barbe, où rien ne se voit.
+
+## 2026-12-31 — Plan 3 : la brume à la place de la tempête
+
+L’auteur revient sur sa demande : pas de tempête au plan 3. Il choisit la brume. Plus aucun flocon ne tombe, comme sur le croquis. Le plan 1 garde sa tempête.
+
+## 2026-12-31 — Tor reprend la carrure de son modèle
+
+L’auteur a donné ses os au corps de Tor et le trouve moins musclé : `Tor-corps-rigge` remplace `Tor-corps-quad`.
+
+- **Carrure.** La forme est la même que celle du premier modèle. Les muscles venaient du script, qui élargissait le torse, les bras et le cou : ce réglage est retiré.
+- **Os.** Le modèle a les 56 os du jeu, avec les mêmes noms. La peau suit les poids de l’auteur, sauf aux mains, qui sont un autre modèle. Le squelette du jeu reste : les gestes et les tenues en dépendent.
+- **Tunique d’été.** Sous la bretelle, la peau suit le tissu pour ne pas le percer. Près du bord, il se cache un peu moins de peau, pour tous les corps.
+
+## 2026-12-31 — Les jambes dans le studio d’avatar
+
+Troisième étape de `AVA-7`, après le regard et les mains.
+
+- **Une cible par pied**, dans l’onglet « Jambes ». Elle se tire dans la vue, comme celle des mains.
+- **Réglages.** La force, le genou, la pointe et le sens du pied. Pointe baissée au sol, la cheville monte : le personnage se met sur la pointe.
+- **Sol.** Le pied ne passe pas dessous et suit sa pente. Plus haut, il garde le sens que lui donne le geste.
+- **Bassin.** Il descend quand la jambe est trop courte. L’autre pied reste où le geste l’a posé.
+- **Limites.** Le bassin descend tout droit, il n’avance pas vers le pied. Les poses ne sont pas enregistrées.
+- **Suite.** Les clés des cut scenes.
+
+## 2026-12-31 — Awa et Tor en gros plan dans les cut scenes
+
+L’auteur veut les versions gros plan par défaut.
+
+- **Par défaut.** Les dix plans montrent Awa et Tor détaillés, avec leurs expressions et leurs yeux. Le teint, la morphologie et la tenue viennent du studio d’avatar.
+- **Tenue.** Leur fiche n’en a pas encore : ils portent celle d’hiver.
+- **Tenues usées.** Leur visage est peint. Elles restent dans le panneau « Jeu », pour comparer. L’usure est à refaire sur les nouvelles tenues.
+- **Taches sur les visages.** Les décors sont loin du centre du monde, et la carte graphique y arrondit trop. Le shader calcule maintenant depuis la caméra. Le jeu en profite aussi.
+
+## 2026-12-31 — Plan 4 : passer le ruisseau à deux
+
+L’auteur trouve le décor trop loin du croquis. Il manque aussi le moment où Tor aide Awa à passer de pierre en pierre.
+
+- **Décor.** Le sentier descend en S. Le torrent tombe par paliers entre des rochers. La neige est épaisse, avec un bord net. Au fond, chaque crête est plus pâle que la précédente et la dernière se perd dans la brume.
+- **Traversée.** Tor passe le premier et tend la main. Awa glisse sur la dernière pierre : il la soutient par l’avant-bras. Elle garde les deux mains sur le panier.
+- **Durée.** Le plan passe de 7 à 12 s, l’intro de 73 à 78 s.
+- **Rochers.** Beaucoup flottaient au bord des chutes. Une pierre s’enfonce maintenant dans le sol, ou d’autres s’empilent dessous. Un test le vérifie.
+- **Barbe et capuche.** La joue de Tor perçait sa barbe, et la queue de cheval d’Awa entrait dans sa capuche. La peau rentre sous la barbe ; les cheveux passent par-dessus le manteau.
+- **Mains.** La main gauche d’Awa tenait le panier à l’envers. Celle de Tor se ferme maintenant sur la hache, et il porte le fagot sur le dos, comme sur le croquis.
+- **Tête de Tor.** Il fixait une pierre et marchait dessus : sa tête basculait d’un coup. Une cible qui passe sous les pieds ou dans le dos est maintenant lâchée en douceur, dans tous les plans.
+- **Reste.** Les sangles du fagot, visibles sur le croquis, n’ont pas de modèle.
+
+## 2026-12-31 — Tous les décors en 0, 0, 0
+
+L’auteur préfère une racine par décor, affichée ou cachée, à des îlots posés à des centaines de mètres.
+
+- **Racines.** Chaque décor des cut scenes a son nœud, au centre du monde. Seul celui du plan se montre. La vallée du jeu a le sien : elle ne se voit que dans la combe.
+- **Clés.** La caméra, les acteurs et les points regardés de l’intro sont décalés une fois. Les dix plans donnent la même image qu’avant.
+- **Studio d’avatar.** Sa hutte est aussi au centre, et la vallée y est cachée.
+
+## 2026-12-31 — Plan 3 : Tor se réchauffe les mains
+
+L’auteur voit la tête de Tor trembler vers 5,5 s, et trouve le frottement des mains à améliorer.
+
+- **Tête.** Le frisson secouait tout le dos, et la tête au bout. Il ne reste que dans les épaules, plus lent.
+- **Mains.** Elles se séparaient sans avoir fini de frotter. Tor souffle maintenant dans ses mains, les frotte, les descend jointes, puis les sépare.
+
+## 2026-12-31 — Préparer la parole
+
+L’auteur demande de préparer le lipsync, sans coder. Les personnages parlent une langue qui n’existe pas et qui change au fil de la partie.
+
+- **Principe proposé.** La bouche, la voix et le sous-titre sortent de la même phrase, écrite en sons. Quand un mot change, tout suit, et les scènes ne bougent pas.
+- **Bouche.** Un os de mâchoire et un os de langue, plus une bouche ronde à la place de `mouthOpen`.
+- **Voix.** L’auteur choisit une banque de syllabes, dites par une vraie personne et assemblées par le jeu. Un essai doit le confirmer.
+- **À trancher.** La façon dont la langue évolue, sa couleur, et si deux parties peuvent avoir deux langues. Détail et tickets `PAR` : [lipsync.md](lipsync.md).
+
+## 2026-12-31 — Plan 5 : nourrir la braise, et la pluie du plan 4
+
+L’auteur trouve le plan 5 encore différent du croquis, avec de mauvais gestes. Il veut un peu de la couleur du soleil, et de la pluie au plan 4 pour expliquer que le tison faiblit.
+
+- **Awa.** À genoux, le panier sur les cuisses. Elle souffle trois fois ; le dernier souffle ranime la braise.
+- **Tor.** Un genou à terre, un fagot de brindilles dans une main. Il les donne une à une de l’autre.
+- **Décor.** Le rocher est derrière Awa, le grand arbre à gauche, le couchant derrière Tor, la hache au premier plan. La caméra est plus près.
+- **Soleil.** Un nouveau réglage, « Couleur du soleil », garde un peu d’or autour de lui.
+- **Tenue.** Dans les plans d’été, 5 à 10, les manteaux et le bonnet font place aux tenues de voyage.
+- **Pluie.** Le plan 4 est sous la pluie, un peu plus sombre.
+- **Reste.** Les joues d’Awa ne se gonflent pas : le visage n’a pas cette forme.
+
+## 2026-12-31 — Le panier tourné entre les mains d’Awa
+
+L’auteur voit la main d’Awa traverser le panier du tison au plan 4.
+
+- **Cause.** Le rabat de peau du panier pendait sur un flanc, là où la main se pose.
+- **Panier.** Il est tourné d’un quart de tour, dans tous les plans où Awa le porte. Le rabat pend contre son ventre, et les mains tiennent l’osier.
+
+## 2026-12-31 — Awa et Tor parlent, sans voix
+
+L’auteur demande l’alphabet et le vocabulaire du néolithique, un traducteur depuis le français, un convertisseur en syllabes, et un panneau du studio d’avatar pour jouer le lipsync.
+
+- **Langue.** Quatorze lettres, une petite grammaire, 381 lignes de vocabulaire : [gdd/langue.md](gdd/langue.md). Premier jet, à relire.
+- **Mot absent.** Il est plié aux sons de la langue, et le studio le signale.
+- **Bouche.** Awa et Tor ont un os de mâchoire et un os de langue. `mouthOpen` laisse sa place à `mouthRound`. Les expressions des cut scenes passent par l’os.
+- **Studio d’avatar.** Panneau « Parole », sous la vue. Pas encore de voix, ni de piste dans les cut scenes.
+
+## 2026-12-31 — Les mains de Tor
+
+Au plan 5, l’auteur trouve la main de Tor mal attachée au bras, et ses doigts en saucisses.
+
+- **Cause.** L’avant-bras de Tor était 3,5 cm trop en arrière de ses os. La main sortait de travers de la manche, et chaque doigt pliait avec l’os du voisin.
+- **Modèle.** Le bras est recalé et chaque doigt suit ses propres os (`closeup_hands.py`). La prochaine fabrication du corps le refera.
+- **Poing.** Les doigts se resserrent et le pouce se rabat. Tous les plans où une main se ferme en profitent.
+- **Manche.** Dans les cut scenes, la peau du poignet continue dans la manche. On n’y voit plus un trou.
+- **Brindilles.** Le fagot tient sous la paume.
+
+## 2026-12-31 — Plan 6 : le chemin
+
+L’auteur trouve que le chemin manque de détails, que la coupure avec les champs n’est pas nette, et que le point de vue n’est pas celui du croquis. Il veut une petite contre-plongée.
+
+- **Bord.** Un petit talus de terre sombre sépare le chemin du champ. Une herbe courte et serrée pousse jusqu’au bord. La terre du champ est plus foncée : en noir et blanc, elle se confondait avec la poussière.
+- **Sol.** Le chemin a un grain, des graviers et des pierres, plus serrés au pied du talus. Comme sur le croquis, il s’ouvre à gauche et l’herbe revient au premier plan à droite.
+- **Caméra.** Elle est à 14 cm du sol, plus près, et regarde un peu vers le haut et vers la droite. Tor passe devant, Awa derrière lui, plus loin. Ils marchent deux fois moins vite, et le chemin reste vide à la fin.
+- **Plan 5.** Le sol de la halte avait un mauvais réglage de maillage, corrigé au passage.
+- **Reste.** La poussière sous les pas et les tuniques usées du croquis (`EFF-07`, tenues usées).
+
+## 2026-12-31 — Plan 6 : les plantes et les cailloux
+
+L’auteur veut des plantes plus variées au bord de la route, et des cailloux en relief.
+
+- **Cailloux.** Ce sont de vrais modèles, de tailles et de clartés variées, en petits groupes. Avant, le moteur enfonçait chaque modèle de 4 cm : les petits cailloux étaient sous la terre. Ils sortent maintenant aux trois quarts, et portent une ombre. Le gravier peint est plus discret.
+- **Plantes.** Des herbes en épi dépassent de l’herbe, comme sur le croquis. Des fleurs, des carottes sauvages et de jeunes pousses forment des bouquets près du talus, là où l’herbe s’écarte. Tout bouge au vent.
+- **Fond.** L’auteur ne veut pas d’arbres : ils ne sont pas dans le storyboard. Les arbres, les buissons et la colline du fond sont partis. Derrière le chemin, il reste l’herbe et le ciel.
+- **Écarté.** Le buisson, réduit à la taille d’une herbe, ressemblait à une pomme de pin.
+
+## 2026-12-31 — La sonorité de la langue est validée
+
+L’auteur valide la sonorité de la langue de la montagne. La suite est l’essai de voix : la [feuille d’enregistrement](essai-voix.md) est prête.
+
+## 2026-12-31 — Une voix de synthèse à l’essai
+
+L’auteur accepte d’essayer Piper avant d’enregistrer.
+
+- **Studio d’avatar.** Le panneau « Parole » a une voix, sa hauteur et sa vitesse. Deux voix d’homme sont installées sur le poste, hors du dépôt.
+- **Bouche.** Piper donne le moment de chaque son : les lèvres suivent la vraie voix.
+- **Voix de Tor.** L’auteur garde « Homme 1 », hauteur 0,93, vitesse 0,80. Il y entend des toilettes : l’écho est retiré. Sur trois versions, il garde la plus sèche. Détail : [voix.md](voix.md).
+
+## 2026-12-31 — Plan 7 : la plaine vue d’en haut
+
+L’auteur précise l’idée du plan : Awa et Tor découvrent une plaine habitable depuis un point de vue en hauteur.
+
+- **Avant.** Le plan était filmé dans la vallée du jeu, qui est plate. Awa et Tor étaient debout dans le pré, au niveau de la rivière, et sortaient du cadre à la fin.
+- **Décor.** Le plan a son propre décor, `overlook` : une crête, 18 m au-dessus d’une grande plaine. Il reprend le croquis : la rivière et le gué, la source qui tombe des rochers à droite, la forêt sur l’autre rive, une colline au fond. Le pré, de ce côté de l’eau, reste ouvert : c’est là qu’on peut vivre.
+- **Caméra.** Elle part derrière eux, à hauteur de tête. La crête cache encore le pied de la pente. Puis la grue monte et la plaine s’ouvre. Awa et Tor restent dans le cadre jusqu’au bout.
+- **Jeu.** Tor s’arrête le premier. Awa fait un pas de plus. Tor montre la plaine du bras gauche : c’est un nouveau geste du studio, `Pointing_Ahead`. Awa se tourne vers lui, et l’on voit le tison.
+- **Limite.** Ce décor ressemble à la vallée du jeu, mais ce n’est pas elle. Les plans 8 à 10 gardent la vraie vallée.
+
+## 2026-12-31 — La voix d’Awa
+
+L’auteur compare deux voix de femme et garde « Femme 1 », hauteur 1,05, vitesse 0,98, écho retiré au maximum. Awa parle donc plus vite que Tor. Au studio, chaque personnage a maintenant sa voix. Cette voix oblige à citer sa source au générique : [voix.md](voix.md).
+
+## 2026-12-31 — Plan 7 : le chemin de la plaine
+
+L’auteur trace le chemin sur l’image : il descend de la crête, passe la rivière et entre dans la forêt.
+
+- **Bord.** Peint sur le sol, le chemin faisait des dents : les mailles y font plus d’un mètre. Il a maintenant son propre ruban, aux mailles fines : `roads` dans un décor.
+- **Terre.** Comme au plan 6 : deux ornières, de l’herbe au milieu, un fossé, de l’herbe serrée et des pierres au bord. Le fossé s’efface par endroits, car un bord régulier faisait trottoir.
+- **Gué.** Des pierres de gué ne suivaient pas le croquis. C’est un remblai de cailloux, un peu au-dessus de l’eau, avec de gros rochers des deux côtés. L’auteur le trouve trop chargé : il y a deux tiers de petites pierres en moins, et moins de rochers.
+- **Autre rive.** Elle a de l’herbe, et l’ombre des sous-bois s’éteint en douceur.
+
+## 2026-12-31 — Plan 8 : la grève aux galets
+
+L’auteur trouve le plan trop loin du croquis. L’idée : Tor découvre ce que donne la rivière, des galets à tailler et des poissons, qu’il n’avait jamais vus en montagne.
+
+- **Décor.** Le plan quitte la vallée du jeu pour un décor à lui, `riverbank`. Le bois est à gauche, la rivière s’enfonce au milieu, les sapins et l’arbre tombé sont en face. L’eau est claire : on voit les galets et sept truites.
+- **Jeu.** Tor frappe deux fois, lève le galet et le regarde. Une truite saute, il l’oublie. La caméra glisse vers l’eau, une deuxième saute, puis elle revient. Le plan passe de 8 à 11 s, et l’intro de 78 à 81 s.
+- **Geste.** L’auteur voit un bras cassé. La main restait à plat alors que le poignet montait près de l’épaule. L’avant-bras pivote maintenant autour du coude.
+- **Reflet.** L’auteur propose le SSR. Le moteur n’en a que pour un sol verni, et il ignore l’eau transparente. Le studio a donc sa propre passe : voir [studio.md](studio.md).
+- **Limite.** Tor ne boit plus dans sa main, comme le voulait le premier découpage.
+
+## 2026-12-31 — Des habitants qui ne se ressemblent plus
+
+L’auteur demande s’il y a de quoi composer une infinité d’avatars dans le jeu. Non : seuls la peau, les cheveux et la taille changeaient, et tous portaient la même tunique. Il ajoute la couleur des yeux.
+
+- **Carrures.** Dix carrures avec leur visage, partagées entre tous. Une forme par personne aurait rempli la mémoire. Un enfant tient souvent d’un parent.
+- **Tenues.** Elles suivent la carrure, dans huit teintes de peau de bête. Un premier essai bleuissait la fourrure blanche : le bleu ne passe plus devant.
+- **Yeux.** De brun noir à bleu, hérités des parents. Le studio d’avatar a son réglage « Yeux ».
+- **Mesure.** À 100 habitants, la vitesse ne change pas, et la carte garde 44 Mo de plus.
+- **Reste.** Coiffures et barbes : il faut des modèles de l’auteur.
+
+## 2026-12-31 — La commande des coiffures et des barbes
+
+L’auteur demande la liste des pièces à produire. Elle est dans [todo-coiffures-barbes.md](gdd/todo-coiffures-barbes.md), à valider.
+
+- **Contenu.** Six coupes et deux barbes, en plus des trois pièces d’Awa et de Tor. Le crâne rasé et la barbe de trois jours se peignent ici.
+- **Ordre.** Un essai d’abord avec les pièces déjà reçues, sans rien payer. Puis une seule pièce neuve, puis les autres.
+- **À trancher.** Les autres adultes prendraient la tête d’Awa et de Tor, avec un visage un peu différent.
+
+## 2026-12-31 — Plan 9 : ce qu’il leur reste
+
+L’auteur demande une plongée 3/4 haute centrée sur le tison, de voir les bras qui posent, et des échelles justes. Puis de l’herbe plus basse, des fleurs, et de vrais gestes de mains. Puis des têtes hors cadre et des bras qui ne se tordent pas.
+
+- **Cadre.** La caméra est à 63 cm du sol. Le tison est au centre, la hache et le fagot en haut, les tuniques dans les coins du bas, comme sur le croquis. Le plan passe de 6 à 8 s.
+- **Échelles.** Le panier posé mesurait 54 cm, et 28 dans les bras d’Awa. Il fait 28 cm partout. La hache mesure 60 cm.
+- **Gestes.** `Laying_Load` pour Tor, `Laying_Basket` pour Awa. Une chose arrive penchée, touche par un bout, puis se couche. Le poignet garde presque le même angle, et les doigts s’ouvrent l’un après l’autre.
+- **Bras seuls.** À genoux, les mains s’arrêtaient 15 à 20 cm au-dessus des objets : le corps suit maintenant ses bras. Tor est à quatre pattes, pour que ses genoux et sa jupe restent hors cadre. La vue du plan cache les têtes.
+- **Herbe.** Rase partout, avec des pâquerettes, des pissenlits et des graviers. Une découpe sous les objets était laide : l’herbe y est couchée. Rien ne pousse à travers eux, un test le vérifie.
+
+## 2026-12-31 — Plan 10 : le rond d’herbe rase
+
+L’herbe rase du plan 9 dessinait un disque dans la prairie quand la caméra du plan 10 reculait.
+
+- **Bord.** L’herbe rase et ses pâquerettes se raréfient peu à peu entre les hautes herbes, sur deux mètres de plus.
+- **Distance.** Les petites plantes s’en vont quand la caméra s’éloigne (`closeUp` du décor). Tout est là jusqu’à 1,2 m, il n’en reste rien à 6 m. Celles du bord partent d’abord, un peu au hasard.
+
+## 2026-12-31 — Essai : une coiffure pour chacun
+
+L’auteur lance l’essai avec les pièces déjà reçues. Rien n’est à payer.
+
+- **Fait.** En jeu, les adultes prennent le corps d’Awa ou de Tor au crâne nu. La graine tire leur coupe et leur barbe : queue, bataille, rasé, barbe, barbe de trois jours. Awa et Tor ne changent pas.
+- **Appris.** Une coupe s’ajuste au crâne de l’autre sexe. Chaque pièce à venir sert donc deux fois.
+- **Mesure.** À 100 habitants : 65 images par seconde au lieu de 68, et 18 Mo de plus sur la carte.
+- **À trancher.** L’auteur doit dire si ces têtes remplacent les anciennes pour de bon.
+
+## 2026-12-31 — L’intro à 60 images par seconde en 4K
+
+L’auteur trouve l’intro conforme et demande une passe d’optimisation : 60 images par seconde au minimum sur sa machine (RTX 3070 Ti), en 4K. L’image ne doit pas changer.
+
+- **Mesure.** Avant, en 2560×1440 et à l’arrêt sur une image, les plans 4 et 7 tombaient à 41 et 47. En lecture, le plan 4 tombait à 29. Après, en 3840×2160, le moment le plus lourd tient 69, et la lecture ne descend pas sous 70 de moyenne par plan.
+- **Sol.** La neige, la terre et les pierres se calculaient trois fois par point, pour la pente. Tout se calcule maintenant d’un coup, et seulement pour ce qui se voit. Le sol se dessine après le reste : ce qui est caché ne coûte plus rien.
+- **Faces cachées.** Les arbres, les buissons et les gros rochers sont des volumes fermés, mais leur fichier demandait de dessiner aussi l’intérieur. Le chargeur le voit et ne le fait plus. Le jeu y gagne aussi. Les modèles ouverts, comme les huttes, gardent leurs deux faces.
+- **Forêts.** Seuls les arbres du cadre sont dessinés, les plus proches d’abord. Les petits ont moitié moins de triangles. Les points de couture restent en place : sans eux, un trait noir apparaissait sur les feuillages.
+- **Brume.** Celle de la hutte se calcule à la moitié de la résolution, comme le brouillard du jeu. Elle a aussi moins de grain.
+- **Lecture.** Le studio redessinait tous ses panneaux à chaque image. Seuls le chrono et le curseur suivent maintenant la lecture. Les panneaux se mettent à l’heure au changement de plan, à l’arrêt et avant chaque geste.
+- **Gel.** L’image se figeait près de 0,3 s à l’entrée du plan 4 : la vallée recalculait les chemins de ses habitants, alors que le studio n’en a pas.
+- **Limite.** À 70 images par seconde sur un écran à 100 Hz, une image reste affichée tantôt 10 ms, tantôt 20 ms. Il reste de rares à-coups isolés, de 40 à 55 ms.
+
+## 2027-01-01 — Les nouvelles têtes remplacent les anciennes
+
+L’auteur garde les têtes de l’essai pour de bon.
+
+- **Fait.** Le studio d’avatar montre aussi les corps au crâne nu, avec une coiffure. Elle suit la morphologie réglée. Les cinématiques ne changent pas : elles ne filment qu’Awa et Tor.
+- **Anciens corps adultes.** Plus personne ne les montre. Les fichiers restent : celui de l’homme donne l’attente qui respire, celui de la femme sert aux scripts et aux tests.
+- **Ensuite, à la demande de l’auteur.** Le studio propose une liste « Coupe » et, pour les hommes, une liste « Barbe ». Le choix s’enregistre dans la fiche du personnage. Les pièces à venir s’y ajouteront.
+
+## 2027-01-01 — Des chargements plus courts
+
+L’auteur demande si les temps de chargement peuvent baisser. Mesures sur sa machine : environ 30 s pour le studio, 7 à 8 s pour le jeu publié, 14,6 s avec une connexion à 40 Mbit/s. L’image ne doit pas changer.
+
+- **Sols des décors.** Ils se calculaient un par un, sur un seul cœur, pendant 17 s. Ils se calculent maintenant par bandes, sur six cœurs au plus, pendant que le moteur et les modèles se chargent (`groundCrew`, `groundWorker`). Les calculs répétés au même point ne se font plus qu’une fois (`remembered`).
+- **Herbe de la vallée.** La couleur du sol se calculait quatre fois par brin. Une seule suffit : le semis prend 0,8 s au lieu de 2,8 s au banc d’essai. Un autre cœur n’est pas utile.
+- **Modèles.** Le jeu publié les sert compressés, sans perte : 20 Mo à télécharger au lieu de 33. Le jeu les déplie à l’arrivée, quel que soit l’hébergeur (`packedModels`). Le serveur de dev les sert tels quels.
+- **Résultat.** Le studio s’ouvre en 11 à 13 s. Le jeu publié s’ouvre en 4 à 6 s, et en 11,6 s à 40 Mbit/s.
+- **Contrôle.** L’empreinte de chaque sol et de l’herbe est la même avant et après, au bit près.
+
+## 2027-01-01 — Particules : recenser avant d’ouvrir le chantier
+
+L’auteur veut des particules pour rendre les contacts avec le décor plus organiques : on ne sent ni la hache sur l’arbre, ni les pierres que Tor taille dans l’intro.
+
+- **Recensement.** Les moments du jeu et les plans de l’intro sont classés par priorité dans [particules-impacts.md](gameplay/particules-impacts.md), avec une piste technique et un ordre de travail.
+- **Décision.** On documente, rien n’est codé. Le chantier s’ouvrira le moment venu.
+- **Tranché ensuite par l’auteur.** L’arbre tremble à chaque coup de hache, dès le premier lot. Un arbre épuisé tombe vraiment. Le pic garde ses étincelles.
+
+## 2027-01-01 — Préparer le son
+
+L’auteur ouvre la préparation du son, pour le jeu et les cinématiques. Il a les droits de deux banques, et aimerait un thème original.
+
+- **Analyse.** 10 101 bruitages et 505 fichiers de musique. Très bons pour les pas, les outils et les ères suivantes, bons pour la météo. Il manque le souffle, le cuir, le feuillage, le cerf et une longue rivière.
+- **Thème, en proposition.** Le tison devient deux notes, une quinte qui monte. Le même air change d’instruments à chaque ère. Une esquisse suit les plans 7 à 10 de l’intro.
+- **Droits.** Le dépôt est public : les fichiers des banques n’y entrent pas.
+- **Rien n’est branché.** Détail et lots `SON` : [son.md](son.md).
+
+## 2027-01-01 — La photographie de l’intro
+
+L’auteur ouvre une passe sur la qualité des plans : photographie, cadrage, jeu d’acteur. Les dix plans sont relus à côté de leur croquis. Première étape : la photographie. Ni les cadres, ni les gestes, ni les décors ne changent.
+
+- **Le tison.** En plein jour, il teintait Awa presque de la tête aux pieds. Sa couleur reste maintenant autour du panier et des mains. Elle garde sa force au plan 2, dans la hutte, et au plan 5, quand le feu repart.
+- **Les noirs.** Les plans trop pâles ont moins de lumière et plus de contraste. Le plan 1 devient une vraie tempête.
+- **La mise au point.** Le flou, jusque-là éteint, sépare les personnages du fond, des plans 2 à 8. Il suit Awa aux plans 2 à 5. Il reste léger au plan 7 : un paysage trop flou ressemble à une maquette. Aucun flou aux plans 1, 9 et 10.
+- **Le plan 10.** L’anneau de couleur ne brûle plus l’image au départ. Le contraste s’en va avec le gris : la fin retrouve l’image du jeu.
+- **Le coût.** Le flou prenait 2 à 4 ms en 4K et faisait passer plusieurs plans sous 60 images par seconde. Il lit maintenant une petite image, préparée une fois : environ 1 ms. Mesuré sur trente instants, le plus lourd tient 63. Le jeu se sert du même flou.
+- **Reste à faire.** Le cadrage (plans 1, 3, 7 et 10), le jeu (plans 2, 3 et 8), puis les finitions (plans 6 et 9).
+
+## 2027-01-01 — Un thème qui traverse les ères
+
+L’auteur a écouté l’esquisse : la mélodie va bien avec le vent, le feu et la survie.
+
+- **Écran titre, décidé.** L’air commence avec les seuls instruments du néolithique. Chaque ère ajoute les siens, jusqu’à l’espace.
+- **Intro, décidé.** La même mélodie illustre chaque plan, avec les seuls instruments du néolithique. Cela remplace le silence prévu avant le plan 7.
+- **En jeu, décidé.** Même idée, avec les instruments de l’ère en cours. Les détails viendront plus tard.
+- **Fait.** Deux maquettes, montées sur les dessins du projet : `ecran-titre` (3 min 02) et `intro` (1 min 39). À juger par l’auteur : [son.md](son.md).
+
+## 2027-01-01 — Des adultes plus propres, de près comme de loin
+
+L’auteur a montré des taches sur les oreilles des crânes rasés, et demandé des personnages de qualité production.
+
+- **Oreilles et crâne.** Les cheveux ras étaient peints avant la réduction du modèle : le crâne déteignait sur l’oreille. Ils se peignent maintenant en dernier, et font le tour de l’oreille. Le crâne est rond, la ligne des cheveux est douce.
+- **Gros plan pour tous les adultes.** Seuls Awa et Tor en avaient un. Les deux crânes nus ont maintenant le leur, avec un visage qui joue, des dents et une langue. Les coiffures et la barbe aussi. La barbe suit la mâchoire et le sourire.
+- **En jeu.** La coupe en bataille et la barbe ont plus de triangles. Leurs trous noirs et leurs points blancs sont partis.
+- **Vêtements.** Par l’emmanchure de la tunique d’été, on voyait au travers. L’intérieur se voit maintenant.
+- **Reste à faire.** Les enfants, les adolescents et les anciens gardent leur tête d’un seul bloc. Les anciens sont plus réalistes que les autres, et l’adolescent a un œil laiteux. Il faut de nouveaux modèles de l’auteur.
+
+## 2027-01-01 — Awa reste, Tor est à refaire
+
+- **Décidé par l’auteur.** Awa est parfaite. Tor manque de charisme : il faut le refaire.
+- **Pourquoi.** À côté d’Awa, il a de petits yeux et des traits presque réalistes. Il a aussi perdu la carrure et la barbe épaisse de la première illustration.
+- **Prompts prêts** pour le nouveau Tor, puis les anciens, les adolescents et les enfants : [références des personnages](gdd/references-personnages.md). Une planche de quatre Tor vient d’abord, pour choisir avant de payer la 3D.
+- **Proposé.** Le crâne actuel de Tor reste la base des autres hommes. Les anciens sont Awa et Tor âgés.
+
+## 2027-01-01 — Le cadrage de l’intro
+
+Deuxième étape de la passe de qualité : les cadres des plans 1, 3, 7 et 10. L’auteur demande que la lumière du feu sorte par la porte de la hutte au plan 1.
+
+- **Plan 1.** La porte de la hutte d’Awa luit, et c’est la seule couleur du plan. Le décor le dit avec `doorways` : un feu caché, pour un seul plan. Au plan 3, Awa a pris la braise, la porte est noire. La caméra finit plus serrée, entre le rocher et les sapins. Trois sapins cachaient la hutte, ils sont écartés. La fumée est plus épaisse et plus sombre que la neige.
+- **Plan 3.** La caméra part sur les huttes éteintes. Awa part du fond de sa hutte et passe la porte au moment où la caméra arrive. La hutte est un peu plus haute, car le linteau coupait sa tête.
+- **Plan 7.** La caméra part à 40 cm du sol : la crête cache la plaine. On suit Awa et Tor contre le ciel, puis la caméra monte et la plaine se dévoile.
+- **Plan 10.** Awa et Tor sont derrière le panier, au centre. Ils entrent par le haut du cadre, et ne sont plus coupés par son bord droit.
+- **Reste à faire.** Le jeu (plans 2, 3 et 8), puis les finitions (plans 6 et 9).
+
+## 2027-01-01 — De vrais instruments pour l’écran titre
+
+- **Validé.** La musique de l’intro est parfaite : on n’y touche pas.
+- **Demandé.** L’écran titre est magnifique, mais le son reste trop numérique. L’auteur veut des instruments plus purs, plus bruts.
+- **Fait.** 838 enregistrements libres (CC0) téléchargés avec l’accord de l’auteur. L’écran titre est rejoué avec eux : même air, même ordre, même durée. Seul l’espace garde des synthétiseurs. L’ancienne version reste à côté, pour comparer : [son.md](son.md#les-fichiers).
+- **Validé par l’auteur.** Ce son d’instruments est le bon pour l’écran titre.
+
+## 2027-01-01 — Awa et Tor chantent
+
+- **Idée de l’auteur, à l’essai.** Sur l’écran titre, Awa et Tor chantent à deux voix, dans leur langue : leur histoire, leur descendance, leur héritage.
+- **Fait.** Un premier texte, une strophe par ère, calé sur la mélodie : [chanson.md](gdd/chanson.md). À relire par l’auteur.
+- **Essai chanté.** Les voix du studio sont accordées syllabe par syllabe sur la mélodie. Le résultat sert à juger les mots, pas les voix. L’écran titre validé ne change pas.
+- **Retenu par l’auteur.** « Ça fonctionne. » Voix voulues : Tor très basse, presque sauvage, style Geoff Castellucci. Awa dans le style de Louane. Ce sont des repères pour choisir des chanteurs.
+
+## 2027-01-01 — Le jeu d’acteur de l’intro
+
+Troisième étape de la passe de qualité : Awa et Tor racontent quelque chose dans les plans 2, 3 et 8. Aucun geste filmé ne convenait : le studio les joue lui-même, comme aux plans 5 et 9.
+
+- **Plan 2.** Le panier est froid au début. Awa remue les braises, s’arrête pour regarder les peaux vides, puis sort une braise et la fait tomber dans le panier, qui s’allume. Le geste s’appelle `Gathering_Ember`. La caméra finit plus bas, sur le panier.
+- **Plan 3.** Awa s’arrête et serre le panier contre elle (`Holding_Close`) : c’est son accord. Alors Tor se lève (`Standing_Up`), en poussant sur ses genoux. Ses pieds restent plantés dans la neige.
+- **Plan 8.** Le pied de Tor était à 10 cm du sol. Il a maintenant un vrai genou à terre. Awa s’approche quand la truite saute, et finit en souriant, le panier contre elle. Tor regarde la rivière : tourné vers Awa, il cachait son visage.
+- **Outil.** `legPlay.ts` pose le bassin et les pieds où l’on veut, par-dessus n’importe quel geste filmé.
+- **Pas fait.** Au plan 2, Awa ne rabat pas la peau sur le panier : elle fait partie du modèle et ne bouge pas.
+- **Reste à faire.** Les finitions (plans 6 et 9).
+
+## 2027-01-01 — Les finitions de l’intro
+
+Dernière étape de la passe de qualité : les plans 6 et 9.
+
+- **Plan 6.** La caméra cadre plus bas : on voit surtout les bottes et le bas des habits. La semelle droite de Tor se décolle : elle pend quand le pied se lève, et le sol la referme (`solePlay.ts`). Chaque pas lève un peu de poussière, qui retombe dans le cadre vide (`dust.ts`). Le décor le demande avec `wornWay`.
+- **Plan 9.** La main de Tor arrive avec la hache dès les premiers instants. Vue de tout près, la braise a moins de lueur : on voit les charbons au fond du panier. Sa lueur revient quand la caméra s’éloigne, au plan 10.
+- **4K.** Le plan 8 était à la limite des 60 images par seconde. Le reflet dans l’eau se calcule en 32 pas au lieu de 56 : 0,7 ms de gagnées, sans différence visible.
+- **Passe terminée.** Photographie, cadrage, jeu et finitions sont faits.
+
+## 2027-01-01 — Une vraie voix de chant, gratuite
+
+- **Demandé.** Des voix claires et naturelles, sans rien payer.
+- **Écarté.** L’essai gratuit de Synthesizer V : il n’exporte pas le chant, et interdit l’usage commercial.
+- **Fait.** CHiAKi, une voix de chant gratuite qui accepte les jeux vendus si on la cite. Elle chante Awa, et Tor après transformation : [chanson.md](gdd/chanson.md#lessai-chanté).
+- **Jugé par l’auteur.** Awa est parfaite. Tor est trop nasillard.
+- **Refait.** Tor prend le timbre d’une voix d’homme libre, celle de wik_wav (CC BY 4.0). On ne copie pas la voix d’un artiste sans son accord. L’auteur valide ce Tor.
+
+## 2027-01-01 — La vie dans les plans 3, 4, 7 et 8
+
+- **Plan 3.** La hutte d’Awa a un vrai sol : terre battue, gravier, peaux, un tas de peaux au fond, et un foyer qui meurt. La neige s’arrête au seuil. Le décor dit où est cette pièce (`room`) : ce qu’elle contient ne prend pas la neige, et les pas n’y marquent pas.
+- **Plan 4.** Les gouttes éclatent sur le sol, l’eau et les pierres, avec l’effet de la vallée (`rained`). Elles suivent la météo du plan.
+- **Plan 7.** Six aurochs, quatre chevaux sauvages, deux biches et un faon dans la plaine.
+- **Plan 8.** Deux canards sur l’eau, au fond, et un lièvre à gauche, qui fait un bond.
+- **Les bêtes.** Une liste par décor (`beasts`), lue dans le temps du plan : en pause ou en reculant, l’image reste la même.
+- **4K.** Toute l’intro reste au-dessus de 60 images par seconde, carte libre : 63 au plus bas, au plan 8.
+
+## 2027-01-01 — Le nouveau Tor est monté
+
+L’auteur a livré les quatre pièces du Tor de son choix : tête, cheveux, barbe et corps riggé. Elles forment maintenant le Tor du jeu, du studio et de l’intro.
+
+- **Retouches :** yeux un peu plus grands, oreille gauche dégagée, même brun pour la barbe et les cheveux.
+- **Vérifié :** les tenues d’hiver, d’été et de voyage, la joie, la colère, une main et un pied levés, et les plans 3, 4, 7, 8 et 9 de l’intro.
+- **L’ancien Tor** reste la base des autres hommes de la vallée, sous le nom `homme`.
+- **Décidé ici :** Tor passe de 4 000 à 5 600 triangles dans le jeu. C’est le prix de ses cheveux épais et de sa barbe, et ce que porte déjà un homme du camp avec les mêmes pièces.
+
+## 2027-01-01 — Le son dans le studio
+
+- **Panneau « Sons ».** Importer, écouter et poser les fichiers de `public/sounds/`. La musique de l’intro y est, posée dès la première image.
+- **Timeline.** Trois pistes : Musique, Ambiance, Bruitages. Un son se glisse, se raccourcit par ses bords et montre sa force. La timeline s’agrandit, pour caler un bruit.
+- **Fichier.** Chaque plan peut avoir une liste `sounds`. Un son peut déborder sur les plans suivants.
+- **Lecture.** Le son ne se coupe pas aux changements de plan : après une saccade, l’image le rattrape.
+- **À surveiller.** Le dépôt est public : vérifier la licence d’un son de banque avant de le commiter.
+
+## 2027-01-01 — La tenue de Tor
+
+- **Le défaut.** Aux plans 3 et 4, Tor portait le manteau d’hiver et un bonnet, puis changeait d’habit au plan 5. Le studio choisissait la tenue selon la saison.
+- **Plans 3 et 4.** Tor a sa tenue de voyage, tête nue, comme sur les croquis et dans la suite.
+- **Studio.** La tenue se choisit par plan et par acteur, dans le panneau « Jeu ».
+
+## 2027-01-01 — Les visages des anciens
+
+L’auteur a livré les images des deux anciens. Les têtes, face et profil, sont prêtes pour la 3D ; le sourcil et l’œil du fond ont été effacés des profils.
+
+Les cheveux et la barbe ont suivi, en pièces seules sur le mannequin gris. La tresse de l’ancienne est retouchée pour que la face et le dos s’accordent.
+
+Les pièces 3D sont arrivées ensuite. L’ancienne et l’ancien sont montés comme le nouveau Tor, en gros plan et en version du jeu, sur les corps d’Awa et de Tor.
+
+- Ils ont les émotions, la mâchoire et les yeux d’Awa et de Tor. La tresse se balance.
+- Leurs cheveux, peints en brun, deviennent gris dans le script. Ce gris est un peu chaud : la lumière froide du jour rendait un gris pur tout bleu.
+- Ils sont plus légers qu’avant dans le jeu : 4 369 et 5 599 triangles au lieu de 7 548 et 7 380.
+- Au studio, une femme prend au départ la voix d’Awa, un homme celle de Tor.
+
+Restent les adolescents et les enfants.
+
+## 2027-01-01 — Les bruits, les voix et le mixage de l’intro
+
+L’auteur demande les bruitages et les ambiances, puis le mixage, et se souvient de dialogues. Il y en a deux, dits par Tor, aux plans 3 et 8.
+
+- **Voix.** Les deux phrases sont posées, avec la voix de synthèse déjà choisie. Nouvelle piste « Voix » : les lèvres et le sous-titre suivent la réplique. Au plan 3, Tor parle de 17 à 19 s, avant de se lever : la fin de sa phrase tombe dans le silence de la musique. Au plan 8, il parle après la deuxième truite, et finit quand la caméra revient sur lui.
+- **Ambiances.** Une douzaine de fonds, de la tempête à la rivière. Les cigales se taisent net quand Tor s’arrête, au plan 7.
+- **Bruitages.** Ils tombent sur les gestes : les instants viennent du code des animations. Pas, glissade, souffles sur la braise, semelle, galets, truites, objets posés.
+- **Mixage.** La musique mène, sauf quand on parle : elle et l’ambiance baissent alors de moitié. Mesuré sur toute l’intro : −3,1 dB au plus fort, rien ne sature. 112 sons, joués à leur place dans Chrome.
+- **Droits.** Les sons de la banque restent hors de Git. `scripts/prepare-sounds.py` les refait depuis `J:`.
+
+**À juger à l’oreille par l’auteur :** le choix des prises et les volumes. Ils ont été réglés par la mesure, pas écoutés. Les souffles et les cigales sont calculés, donc provisoires. Le cuir et l’osier du plan 9 sont remplacés par de l’étoffe.
+
+## 2027-01-01 — Le titre, les transitions et la voix de Tor
+
+L’auteur trouve le reste du son parfait, et demande cinq choses. Il donne aussi une animation du logo, faite à part.
+
+- **Galets du plan 8.** Ils duraient moins d’un dixième de seconde et tombaient sur une note. Chaque coup est maintenant fait de trois prises de pierre superposées. Mesuré : au moins 6 dB au-dessus du reste dans les graves et les médiums.
+- **Voix de Tor.** Ses deux phrases ont la voix qui chante l’écran titre, quatre demi-tons plus bas. Le rythme ne change pas.
+- **Sous-titres.** Ils restent 1,6 s après la voix. Celui du plan 8 déborde sur le plan 9.
+- **Plan 10.** Il passe de 8 à 16 s, et l’intro de 83 à 91 s. C’est la fin du thème : la musique n’est plus coupée au milieu. Les couleurs gagnent l’image en 10 s, et le titre commence à 8 s.
+- **Titre.** L’animation de l’auteur est reprise : pierres en cascade, feu qui prend, lettres tracées puis remplies, reflet, braises. Elle se joue sur les formes du logo officiel, avec des lettres crème. D’abord faite en SVG animé, elle divisait par deux les images par seconde en 4K. Elle se dessine maintenant avec des morceaux préparés d’avance, et ne coûte plus rien de mesurable.
+- **Transitions.** Ouverture au noir ; noir bref avant le départ (plan 3) ; fondu enchaîné vers les plans 4, 5 et 8, où du temps passe ; blanc vers la crête (plan 7). Les autres restent des coupes, comme au storyboard.
+
+**À juger par l’auteur :** les galets à l’oreille, la durée des passages et la place du titre.
+
+## 2027-01-01 — L’export en film et en photo
+
+L’auteur demande un studio photo et vidéo, pour sortir la séquence avec son audio, en 4K à 60 images par seconde au plus.
+
+- **Panneau « Exporter ».** Film de toute la séquence ou du plan courant, photo de l’image courante, en 4K ou en Full HD, avec ou sans le titre et les sous-titres.
+- **Image par image.** Rien n’est filmé à l’écran. Le moteur avance d’un soixantième de seconde, l’image est composée, puis encodée. Une machine lente ne saute donc aucune image.
+- **MP4 seulement.** La carte graphique encode le H.264. Le WebM passerait par le processeur, trois à quatre fois plus lentement, sans rien apporter. Le fichier MP4 est écrit par le studio, sans paquet de plus.
+- **Mesuré.** L’intro entière : 91 s, 5 460 images en 4K 60, 644 Mo, fabriquée en 4 min 38 s. Le fichier se relit sans erreur, le son tombe à l’échantillon près, à −17,4 LUFS et −1 dB au plus fort. Quand d’autres programmes occupent la carte graphique, c’est plus long : jusqu’à quatre fois sur un essai.
+
+## 2027-01-01 — La documentation remise à jour
+
+L’auteur demande de mettre à jour toutes les documentations. Les documents vivants ont été relus et comparés au code. Les sprints clos des étapes 1 et 2, le détail du GDD et les listes de prompts n’ont eu qu’un contrôle des liens et une recherche de mots périmés.
+
+- **Ce qui avait vieilli.** Le son, la parole, les têtes et les effets de l’intro étaient encore notés « à faire » à plusieurs endroits. Les lots 2 et 3 de l’étape 4 étaient en retard dans la roadmap et l’index.
+- **Ce qui reste pour l’intro** est maintenant réuni en tête de son [inventaire](gdd/assets-intro.md) : la buée, de vraies prises de souffle, et les éclats de pierre.
+- **Nouveau au backlog.** Ajouter et déplacer des plans dans le studio : le manque relevé par l’[analyse](studio-analyse.md) est toujours là, et il bloque les scènes de découverte.
+- **Liens.** Tous les liens internes sont contrôlés.
+
+## 2027-01-01 — Le prochain chantier
+
+L’auteur demande de préparer la fin du néolithique, l’entrée de l’intro dans le jeu et la refonte de l’accueil. Le plan est écrit, rien n’est codé : [blocking/sprint-ouverture.md](blocking/sprint-ouverture.md) (`OUV`), et `NEO-5` à `NEO-8` dans le [sprint du néolithique](blocking/sprint-fin-neolithique.md).
+
+- **D’abord un essai.** Changer de projet vide le moteur, et la vallée met 5 s à revenir. L’intro doit donc se monter dans la vallée du jeu, puis s’en aller.
+- **Le raccord manque.** L’intro finit un soir, le jeu commence un matin, avec une autre caméra. Proposition : une nuit défile entre les deux.
+- **Décidé par l’auteur.** L’intro ne se joue que sur une nouvelle partie, jamais sur une reprise.
+- **Accueil proposé.** Une braise à allumer d’un clic, le titre, la chanson, puis le menu.
+- **Menu principal.** L’auteur veut la structure de celui d’Age of Empires IV, dans la DA de Tison : Multijoueur en gris, pas de défi du jour, les nouveautés deviennent les notes de version. Structure validée sur maquette : [menu-principal.html](mocup/accueil/menu-principal.html).
+- **Fond du menu.** L’auteur préfère un artwork du néolithique, qui ne dévoile rien de la suite, à la vallée en direct. Image validée : [fond-menu.jpg](mocup/accueil/fond-menu.jpg), tirée de `01-awa-et-tor`.
+- **Défaut trouvé dans le plan de la santé.** La fatigue telle qu’écrite aurait coupé de moitié le travail d’Awa et Tor dès le premier automne. Corrigé en proposition.
+- **À régler par l’auteur.** La licence de la banque de sons, avant de mettre l’intro en ligne.
+
+## 2027-01-01 — L’intro et les captures dans le README
+
+Demande : inclure la vidéo dans le README, et refaire les captures ingame, trop anciennes.
+
+- **La vidéo.** GitHub retire les lecteurs YouTube des README. Un extrait animé de 16 secondes, sans son, le remplace : il bouge tout seul, et un clic ouvre le film.
+- **Les captures.** Les quinze vues sont refaites en 1600 × 900, sous les mêmes noms, et une seizième montre l’interface. Le village est composé par un script, pas joué : [mocup/ingame/](mocup/ingame/README.md).
+
+## 2027-01-01 — Deux petites mélodies : savoir et objectif
+
+L’auteur demande, à partir du thème, une petite mélodie pour un savoir débloqué et une autre pour un objectif accompli.
+
+- **Savoir.** Les deux notes du tison, puis le début de l’air, qui reste ouvert sur le sol.
+- **Objectif.** Le même départ, puis l’air monte et rentre sur le la, avec tout le camp.
+- **Instruments.** Ceux du néolithique, enregistrés, comme sur l’écran titre. Le jeu ne les joue pas encore.
+
+**Validées par l’auteur** à l’écoute. Détails : [son.md](son.md#deux-signatures--savoir-et-objectif).
+
+## 2027-01-01 — L’intro se monte dans le jeu, et s’en va
+
+L’auteur lance le chantier. Premier pas, l’essai technique `OUV-0` : **réussi**, donc un seul projet, sans coupe entre l’intro et la partie.
+
+- **Mesuré en 4K.** Les dix plans dépassent 60 images par seconde en moyenne. Après l’intro, la mémoire graphique revient à 1,2 % près.
+- **Contrainte trouvée.** Le montage bloque l’image une seconde : il se fera derrière l’écran de chargement.
+- **Défaut du moteur, à corriger dans w3dts.** Il garde une trace de toute forme déjà dessinée. Contourné ici.
+
+Chiffres et détails : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-0-essai-technique).
+
+## 2027-01-01 — La fatigue, premier temps de la santé
+
+- **Livré.** À partir de l’an 2, travailler fatigue. Chaque nuit, le jeu fait tourner : ceux qui restent sans métier sont les plus fatigués.
+- **Chiffres baissés.** Simulés, ceux du plan perdaient les 24 parties d’un joueur qui ignore la fatigue. Une journée coûte + 5 au lieu de + 6, et l’épuisé rend un tiers de moins au lieu de la moitié.
+- **À surveiller.** Un joueur simulé qui envoie peu de gens à la nourriture perd quatre fois plus d’habitants qu’avant. L’auteur juge en jouant.
+
+Chiffres et détails : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-5-santé-complète).
+
+## 2027-01-01 — Particules : le plan suit les dernières livraisons
+
+L’auteur demande de mettre à jour le plan des [particules](gameplay/particules-impacts.md). Toujours rien de codé.
+
+- **Intro dans le jeu.** Ses éclats se branchent dans la scène que le studio et le jeu partagent, et s’en vont avec elle. Le plan 4 a très peu de marge : ses effets se mesurent avant d’être gardés.
+- **Chute de l’arbre.** Trois règles retirent un arbre, pas une : la récolte, le défrichage et la vieillesse. La même chute sert aux trois.
+- **Plan 9.** Les instants de contact sont corrigés d’après le code.
+- **Fatigue.** Sans effet sur le plan : le geste garde sa vitesse.
+
+## 2027-01-01 — Les repas variés, deuxième temps de la santé
+
+- **Livré.** À partir de l’an 2, le camp qui mange trois aliments en 6 jours guérit plus vite. Avec un seul, la santé ne remonte plus.
+- **Un seul aliment ne tue pas.** Il compense juste la faim de la journée. Sans cela, un joueur simulé qui ne rapporte qu’un aliment perdait 252 habitants sur 24 parties, contre 10.
+
+Chiffres et détails : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-5-santé-complète).
+
+## 2027-01-01 — Les maladies et le soin, troisième temps de la santé
+
+- **Livré.** Fièvre, mal de ventre et langueur, à partir de l’an 2. Un malade reste couché près du feu. Le métier Soin s’ouvre au premier malade.
+- **Le poste n’est pas perdu.** Si personne ne peut le reprendre, le malade le retrouve guéri.
+- **Mesuré.** Un joueur ordinaire perd 1 partie sur 24. Un camp bien tenu n’y perd presque rien.
+
+`NEO-5` est codé en entier. L’auteur le juge en jouant. Chiffres et détails : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-5-santé-complète).
+
+## 2027-01-01 — Les départs
+
+- **Livré.** Un adulte dont la santé reste sous 40 pendant 6 jours pense à partir, et s’en va 3 jours plus tard. Jamais Awa, Tor, ni le parent d’un enfant.
+- **Règle corrigée.** Un jour où la santé remonte ne compte pas. Telle qu’écrite, la règle faisait partir des gens déjà en train de guérir, quoi que fasse le joueur.
+- **Mesuré.** Aucun départ dans un camp bien tenu, et aucune partie perdue de plus.
+
+`NEO-5` et `NEO-6` attendent que l’auteur joue. Détails : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-6-départs).
+
+## 2027-01-01 — L’intro se joue dans le jeu
+
+- `OUV-1` est livré : le lecteur de séquence sort du studio, qui relit le même. Détail et mesures : [sprint-ouverture.md](blocking/sprint-ouverture.md).
+- Le jeu ne lance pas encore l’intro de lui-même. Elle s’essaie avec `?intro` à la fin de l’adresse.
+- Une scène interrompue rend au joueur la vue et le ciel qu’il avait.
+
+## 2027-01-01 — L’accueil, l’intro et la partie s’enchaînent
+
+- `OUV-2` est livré. Le jeu s’ouvre toujours sur l’accueil. Une nouvelle partie joue l’intro, une reprise jamais. `?intro` n’existe plus.
+- L’ancienne partie ne s’efface qu’à l’ouverture de la nouvelle.
+- « Passer » est avancé d’`OUV-4`, car un téléchargement bloqué retenait le joueur.
+- L’accueil garde son ancien aspect : sa refonte est `OUV-3`. Détail : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-2-enchaînement).
+
+## 2027-01-01 — Le nouvel accueil
+
+- `OUV-3` est livré, à juger par l’auteur. Une braise rougit pendant le chargement, le joueur souffle, le titre s’allume et la chanson commence. Le menu paraît sur l’image d’Awa et Tor.
+- La chanson chantée se joue une fois par visite, puis le feu et le vent. C’est un choix par défaut, l’auteur peut préférer la version sans voix.
+- La sauvegarde garde les moments forts : format 16. Une ancienne partie se reprend, son récit part de la reprise.
+- Les touches de la partie se taisent derrière l’accueil et l’intro. Détail : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-3-écran-daccueil).
+
+## 2027-01-01 — Une nuit passe entre l’intro et la partie
+
+- `OUV-4` est livré, à juger par l’auteur. Le soir tombe, « Jour 1 » s’écrit dans le noir, l’aube se lève sur la vue du jeu.
+- L’intro se prépare pendant que le joueur est au menu, sauf s’il a une partie enregistrée.
+- Passer l’intro pendant la tempête ne laisse plus la neige tomber sur la partie. Détail : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-4-lintro-au-début-dune-partie).
+
+## 2027-01-01 — Les volumes et les sous-titres
+
+- `OUV-5` est livré : son, quatre volumes et sous-titres, les mêmes commandes sur l’accueil et dans la partie. Détail : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-5-réglages-et-crédits).
+- À régler dans `OUV-6` : les bruits achetés sont hors du dépôt, donc absents d’une copie neuve du projet.
+
+## 2027-01-01 — Analyse du moteur et du jeu, sprint de correction
+
+Demande : analyser w3dts et Tison, chercher les problèmes, proposer des corrections et des optimisations ; puis consigner l’analyse et préparer un sprint.
+
+- L’analyse est écrite : [analyse-moteur-jeu.md](analyse-moteur-jeu.md). Lecture du code seulement, rien n’a été chronométré. Chaque constat dit s’il a été relu.
+- Base saine : typage propre, 1 750 tests verts.
+- Quatre bugs : la pause qui gèle après le bouton puis Espace, le `Logger` du moteur muet sur les erreurs fatales, le rendu arrêté par une seule exception, les particules au pas fixe de 1/60 s.
+- Un risque pour les longues parties : le journal entier se réécrit dans le stockage à chaque entrée, sans plafond.
+- Le coût par image vient surtout de travail refait sans changement : un compteur global de transformations dans le moteur, la scène et le HUD recalculés à chaque image dans le jeu.
+- Le sprint `COR` est proposé, pas commencé : [sprint-corrections.md](sprint-corrections.md). Neuf tickets dans le jeu, onze demandes pour le dépôt de w3dts.
+- À trancher par l’auteur : ouvrir le sprint, le plafond du journal à 30 jours, le sort d’un remboursement dans un stock plein, les gros plans en 2048², l’ouverture des demandes au moteur.
+- Reporté, dans les [idées](idees.md) : renommer `src/mocup`, pas de temps fixe, KTX2 et géométrie compressée, lint.
+
+## 2027-01-01 — La crise de l’ère : le feu qui baisse
+
+- `NEO-7` est livré, à juger par l’auteur. Une fois par partie, en plein coup de froid, le bois manque : abattre la berge, ou se serrer dans une seule hutte. Le prix s’affiche avant le choix, la trace reste.
+- **Réglage.** Abattre la berge coûte 15 de froid et 20 de fatigue par personne. À 25 de froid, le choix tuait dans les jours suivants.
+- **Ajout à la spécification.** Dans la hutte, l’eau baisse aussi, pas seulement les vivres : la question le dit.
+- La partie garde la crise, le choix et le jour. Aucun nouveau format de sauvegarde. Détail : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-7-le-feu-qui-baisse).
+
+## 2027-01-01 — Les finitions du Néolithique
+
+- `NEO-8` est livré, à juger par l’auteur : tiges du champ au fil des saisons, sac de graines au camp, souches sur la terre défrichée, gens de passage qui arrivent et repartent à pied, lignes de récit sur les cartes.
+- **Changement de règle.** La question des visiteurs se pose à midi, quand ils sont au feu, et non plus à minuit.
+- **Écart au plan.** Aucun modèle de céréale n’était reçu : les tiges sont une forme provisoire, à remplacer par `V-01`.
+- Aucun nouveau format de sauvegarde. Détail : [sprint-fin-neolithique.md](blocking/sprint-fin-neolithique.md#neo-8-finitions-de-lère).
+
+## 2027-01-01 — Poids, droits et version 0.4.0
+
+- `OUV-6` est livré. Le jeu est prêt en 0.4.0, pas encore en ligne.
+- **Une reprise ne télécharge rien de l’intro** : 22,4 Mo, contre 37 pour une nouvelle partie.
+- **Droits des bruits.** L’auteur a acheté la banque dans un lot Unity de Humble Bundle. Le contrat permet un jeu, pas des fichiers à prendre un par un. Les bruits voyagent donc groupés dans le jeu publié.
+- **Décisions de l’auteur.** Compte Meshy Pro : rien à citer dans les crédits. Le fichier Mixamo d’origine reste dans le dépôt public.
+- Détail : [sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-6-poids-droits-mise-en-ligne).
+
+## 2027-01-02 — Le sprint de corrections
+
+- `COR-0` à `COR-8` sont codés, à juger par l’auteur. Détail et écarts : [sprint-corrections.md](sprint-corrections.md#ce-qui-a-été-livré).
+- **Démarrage.** Le jeu n’attend plus que les modèles de sa partie : 11,9 Mo au lieu de 20,8. Les autres arrivent en fond.
+- **Sauvegarde au format 17** : le coup de froid n’y est plus deux fois. Une partie au format 16 se reprend.
+- **Journal.** Ordres et alertes de plus de 30 jours s’effacent ; les bilans et les moments forts restent.
+- À trancher par l’auteur : le surplus d’un chantier annulé dans un stock plein (aujourd’hui perdu, et dit), et les gros plans en 2048².
+- Non mesuré : le gain en images par seconde.
+
 ## État après ces échanges
 
-Étapes 1, 2 et 3 validées. L’étape 4 n’est pas ouverte. La vallée s’ouvre avec `pnpm dev`.
+Étapes 1, 2 et 3 validées. Étape 4 ouverte. Lot 1 joué par l’auteur, essai de foule fait jusqu’à 100 habitants. Lot 2 livré : savoirs ouverts par le travail, bilan de l’année, palier de 4 habitants, accueil de gens de passage, peaux cousues en tenues. La vallée est décrite à un seul endroit. Lot 3 ouvert : la pêche, les graines, la terre défrichée, le champ et le grenier sont livrés, les tenues se voient et s’usent. L’ère a une fin. La santé complète, les départs et la crise de l’ère sont livrés. L’auteur les juge en jouant. Le nouvel écran d’accueil et le raccord de l’intro avec le jeu sont livrés, avec les volumes et les sous-titres ; les finitions de l’ère aussi. La version 0.4.0 est prête ; restent la partie d’essai de l’auteur et la mise en ligne. La vallée s’ouvre avec `pnpm dev`, le studio de cut scenes avec `pnpm studio`, le studio d’avatar avec `pnpm avatar`. L’intro est montée en entier dans le studio, avec ses sons et son titre, et s’exporte en film 4K. Une nouvelle partie la joue avant de s’ouvrir.

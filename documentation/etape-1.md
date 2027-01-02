@@ -10,7 +10,7 @@ La définition macro est figée. Cette spécification dit ce que la maquette DA 
 
 ![Maquette w3dts : vue de gestion, jour](mocup/ingame/01-gestion-jour.jpg)
 
-Cible peinte, puis capture de la scène validée. Catalogue ingame : [mocup/ingame/](mocup/ingame/README.md).
+Cible peinte, puis le jeu tel qu’il est en janv. 2027 : les captures de cette page ont été refaites depuis la validation de l’étape. Catalogue ingame : [mocup/ingame/](mocup/ingame/README.md).
 
 ## Objectif
 

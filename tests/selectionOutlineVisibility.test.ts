@@ -18,7 +18,9 @@ import {
   setUnlitGraph,
   setValleyFoliageGraph,
 } from '../src/mocup/blockout/materials';
-import { bakeValley } from '../src/mocup/blockout/valleyHeight';
+import { landRadius } from '../src/gameView/landRing';
+import { bakeValley, sampleValleyHeight } from '../src/mocup/blockout/valleyHeight';
+import { createGiftReveal } from '../src/mocup/scene/giftReveal';
 import { spawnResourceNodes, syncResourceNodes } from '../src/mocup/scene/resourceNodeScene';
 import {
   setOutlineProxyVisible,
@@ -71,19 +73,19 @@ describe('selection outline proxy visibility', () => {
 
   it('leaves world.generation unchanged when called repeatedly with the same selected and hovered targets', () => {
     const world = new World();
-    const agent = outlinePair(world, 'agent-index:0');
+    const agent = outlinePair(world, 'agent-entity:7');
     const handle = {
-      proxies: new Map([['agent-index:0', agent]]),
+      proxies: new Map([['agent-entity:7', agent]]),
       activeSelectionKey: null as string | null,
       activeHoverKey: null as string | null,
     };
     const colony = { ...createSettledColony(1), hour: 10 };
     const selected = { kind: 'agent', id: 'awa' } as const;
 
-    syncSelectionOutlines(world, handle, colony, ['awa'], selected, null);
+    syncSelectionOutlines(world, handle, colony, new Map([['awa', { entity: 7 }]]), selected, null);
     const generation = world.generation;
-    syncSelectionOutlines(world, handle, colony, ['awa'], selected, null);
-    syncSelectionOutlines(world, handle, colony, ['awa'], selected, null);
+    syncSelectionOutlines(world, handle, colony, new Map([['awa', { entity: 7 }]]), selected, null);
+    syncSelectionOutlines(world, handle, colony, new Map([['awa', { entity: 7 }]]), selected, null);
 
     expect(world.generation).toBe(generation);
   });
@@ -113,7 +115,6 @@ describe('selection outline proxy visibility', () => {
       resourceManager,
       device,
       field,
-      inhabitants: [],
       resourceNodes,
     });
 
@@ -130,7 +131,7 @@ describe('selection outline proxy visibility', () => {
       world,
       handle,
       colony,
-      [],
+      new Map(),
       { kind: 'node', id: carrot.id },
       { kind: 'node', id: tree.id }
     );
@@ -159,7 +160,7 @@ describe('selection outline proxy visibility', () => {
       ),
     };
     await syncResourceNodes(resourceNodes, scene, world, resourceManager, device, field, depleted);
-    syncSelectionOutlines(world, handle, depleted, [], { kind: 'node', id: bush.id }, null);
+    syncSelectionOutlines(world, handle, depleted, new Map(), { kind: 'node', id: bush.id }, null);
 
     expect(
       (world.getComponent(handle.nodeSelection!.entityId, RenderableComponent)?.mesh as unknown as { name: string })
@@ -168,9 +169,56 @@ describe('selection outline proxy visibility', () => {
     expect(world.getComponent(handle.nodeHover!.entityId, RenderableComponent)?.visible).toBe(false);
     expect(world.hasComponent(handle.nodeHover!.entityId, HiddenComponent)).toBe(true);
 
-    syncSelectionOutlines(world, handle, depleted, [], null, null);
+    syncSelectionOutlines(world, handle, depleted, new Map(), null, null);
     expect(world.getComponent(handle.nodeSelection!.entityId, RenderableComponent)?.visible).toBe(false);
     expect(world.hasComponent(handle.nodeSelection!.entityId, HiddenComponent)).toBe(true);
+  });
+
+  it.each(['site', 'standing'] as const)('outlines a cleared land on the ground, under the pointer and once chosen (%s)', (state) => {
+    resetMaterialCache();
+    setUnlitGraph({ id: 'Unlit', nodes: [], connections: [] } as unknown as ShaderGraph);
+    const world = new World();
+    const field = bakeValley();
+    const handle = spawnSelectionOutlines({
+      scene: new Scene(world),
+      world,
+      resourceManager: { uploadMesh() {}, uploadMaterial() {}, updateMaterialUniforms() {} } as unknown as ResourceManager,
+      device: {} as GPUDevice,
+      field,
+      ghosts: { siteGhosts: new Map() },
+      dynamicStructures: { nodes: new Map(), inFlight: new Map(),
+      latest: null,
+      shown: null, applied: new Map(), reveal: createGiftReveal() },
+    });
+    const base = { ...createSettledColony(1), hour: 10 };
+    const position = { x: 9, z: 6 };
+    const colony = {
+      ...base,
+      structures: [...base.structures, { id: 'cleared_land:0', kind: 'cleared_land', position, yaw: 0, state, buildPoints: 1 }],
+    };
+    const land = { kind: state === 'site' ? 'site' : 'building', id: 'cleared_land:0' } as const;
+    const shown = (pass: 'hover' | 'selection') =>
+      [...handle.proxies.values()].map((proxy) => world.getComponent(proxy[pass].entityId, RenderableComponent)!).filter(({ visible }) => visible);
+
+    syncSelectionOutlines(world, handle, colony, new Map(), null, land);
+    expect(shown('hover')).toHaveLength(1);
+    expect(shown('selection')).toHaveLength(0);
+    syncSelectionOutlines(world, handle, colony, new Map(), land, land);
+    expect(shown('hover')).toHaveLength(0);
+    expect(shown('selection')).toHaveLength(1);
+
+    const { vertices } = shown('selection')[0]!.mesh;
+    let reach = 0;
+    for (let at = 0; at < vertices.length; at += 20) {
+      const [x, y, z] = [vertices[at]!, vertices[at + 1]!, vertices[at + 2]!];
+      reach = Math.max(reach, Math.hypot(x - position.x, z - position.z));
+      // Above the grass, or every blade would cut the outline.
+      expect(y).toBeGreaterThan(sampleValleyHeight(field, x, z) + 0.4);
+    }
+    expect(reach).toBeCloseTo(landRadius('cleared_land'), 3);
+
+    syncSelectionOutlines(world, handle, colony, new Map(), null, null);
+    expect(shown('selection')).toHaveLength(0);
   });
 
   it.each([
@@ -186,7 +234,7 @@ describe('selection outline proxy visibility', () => {
     const ghost = dummy('site-ghost');
     const finished = dummy('finished');
     const siteGhosts = new Map([[id as string, ghost]]);
-    const dynamicNodes = new Map([[id as string, { node: finished, scale: 1, minY: 0, maxY: 1 }]]);
+    const dynamicNodes = new Map([[id as string, { node: finished, props: [], scale: 1, minY: 0, maxY: 1, url: '' }]]);
     const handle = spawnSelectionOutlines({
       scene,
       world,
@@ -198,8 +246,9 @@ describe('selection outline proxy visibility', () => {
       device: {} as GPUDevice,
       field: bakeValley(),
       ghosts: { siteGhosts },
-      dynamicStructures: { nodes: dynamicNodes, inFlight: new Map(), applied: new Map() },
-      inhabitants: [],
+      dynamicStructures: { nodes: dynamicNodes, inFlight: new Map(),
+      latest: null,
+      shown: null, applied: new Map(), reveal: createGiftReveal() },
     });
     const base = { ...createSettledColony(1), hour: 10 };
     const colonyWith = (state: 'site' | 'standing') => ({
@@ -210,11 +259,11 @@ describe('selection outline proxy visibility', () => {
       ],
     });
 
-    syncSelectionOutlines(world, handle, colonyWith('site'), [], { kind: 'site', id }, null);
+    syncSelectionOutlines(world, handle, colonyWith('site'), new Map(), { kind: 'site', id }, null);
     expect(outlinedChildren(world, ghost)).toBe(1);
     expect(outlinedChildren(world, finished)).toBe(0);
 
-    syncSelectionOutlines(world, handle, colonyWith('standing'), [], built, null);
+    syncSelectionOutlines(world, handle, colonyWith('standing'), new Map(), built, null);
     expect(outlinedChildren(world, ghost)).toBe(0);
     expect(outlinedChildren(world, finished)).toBe(1);
   });

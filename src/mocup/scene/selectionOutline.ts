@@ -11,9 +11,12 @@ import {
 } from '@naanouff/w3dts-core';
 import type { Colony } from '../../game/colony';
 import { standingHousing } from '../../game/colony';
+import { landRadius } from '../../gameView/landRing';
 import { outlinePasses, type OutlineSubject } from '../../gameView/selectionOutline';
 import type { SelectionTarget } from '../../gameView/selection';
+import { outfitSilhouette } from '../blockout/inhabitantOutfit';
 import { foliageMaskMaterial, maskMaterial } from '../blockout/materials';
+import { groundDiscMesh } from '../blockout/groundDisc';
 import { applyPose } from '../blockout/spawn';
 import type { ValleyHeightfield } from '../blockout/valleyHeight';
 import type { CampGhostHandle } from '../blockout/campGhost';
@@ -51,7 +54,6 @@ export type OutlineSpawn = {
   field: ValleyHeightfield;
   ghosts?: Pick<CampGhostHandle, 'siteGhosts'>;
   dynamicStructures?: DynamicStructureHandle;
-  inhabitants: readonly number[];
   /** Racine du squelette de chaque bête. */
   animals?: ReadonlyMap<string, number>;
   resourceNodes?: ResourceNodeSceneHandle;
@@ -59,10 +61,6 @@ export type OutlineSpawn = {
 
 export function spawnSelectionOutlines(spawn: OutlineSpawn): SelectionOutlineHandle {
   const proxies = new Map<string, OutlineProxy>();
-  spawn.inhabitants.forEach((entity, index) => {
-    attachSkinnedProxy(spawn, proxies, `agent-index:${index}`, entity);
-  });
-
   const placeholderMesh = new Mesh(new Float32Array(0), new Uint32Array(0), 'NodeOutlineEmpty');
   const nodeHover = spawnReusableNodeProxy(spawn, placeholderMesh, 'Hover-resource-node', 'hover');
   const nodeSelection = spawnReusableNodeProxy(
@@ -91,7 +89,7 @@ export function syncSelectionOutlines(
   world: World,
   handle: SelectionOutlineHandle,
   colony: Colony,
-  inhabitantIds: readonly string[],
+  bodies: ReadonlyMap<string, { entity: number }>,
   selected: SelectionTarget | null,
   hovered: SelectionTarget | null
 ): void {
@@ -105,13 +103,13 @@ export function syncSelectionOutlines(
     passes.selection?.kind === 'node'
       ? selectionNode?.key ?? null
       : passes.selection
-        ? subjectKey(handle, colony, passes.selection, inhabitantIds)
+        ? subjectKey(handle, colony, passes.selection, bodies)
         : null;
   const hoverKey =
     passes.hover?.kind === 'node'
       ? hoverNode?.key ?? null
       : passes.hover
-        ? subjectKey(handle, colony, passes.hover, inhabitantIds)
+        ? subjectKey(handle, colony, passes.hover, bodies)
         : null;
 
   if (handle.activeSelectionKey === selectionKey && handle.activeHoverKey === hoverKey) return;
@@ -325,24 +323,28 @@ function subjectKey(
   handle: SelectionOutlineHandle,
   colony: Colony,
   subject: OutlineSubject,
-  inhabitantIds: readonly string[]
+  bodies: ReadonlyMap<string, { entity: number }>
 ): string | null {
   if (subject.kind === 'agent') {
-    const index = inhabitantIds.indexOf(subject.id);
-    return index >= 0 ? `agent-index:${index}` : null;
+    const entity = bodies.get(subject.id)?.entity;
+    if (entity === undefined || !handle.spawn) return null;
+    const key = skinnedProxyKey(handle, `agent-entity:${entity}`, entity);
+    if (key) showMesh(handle.spawn.world, handle.proxies.get(key), outfitSilhouette(handle.spawn.world, entity));
+    return key;
   }
-  if (subject.kind === 'animal') return animalProxyKey(handle, subject.id);
+  if (subject.kind === 'animal') return skinnedProxyKey(handle, subject.id, handle.spawn?.animals?.get(subject.id));
   if (subject.kind === 'hut' || subject.kind === 'ghost' || subject.kind === 'building') {
-    return structureProxyKey(handle, structureNode(handle, colony, subject));
+    return landProxyKey(handle, colony, subject) ?? structureProxyKey(handle, structureNode(handle, colony, subject));
   }
   return subject.id;
 }
 
-function animalProxyKey(handle: SelectionOutlineHandle, id: string): string | null {
-  const root = handle.spawn?.animals?.get(id);
+/** Le contour d’un corps animé naît la première fois qu’on le montre. */
+function skinnedProxyKey(handle: SelectionOutlineHandle, key: string, root: number | undefined): string | null {
+  if (handle.proxies.has(key)) return key;
   if (!handle.spawn || root === undefined) return null;
-  if (!handle.proxies.has(id)) attachSkinnedProxy(handle.spawn, handle.proxies, id, root);
-  return handle.proxies.has(id) ? id : null;
+  attachSkinnedProxy(handle.spawn, handle.proxies, key, root);
+  return handle.proxies.has(key) ? key : null;
 }
 
 type StructureSubject = Extract<OutlineSubject, { kind: 'hut' | 'ghost' | 'building' }>;
@@ -353,15 +355,56 @@ function structureNode(
   subject: StructureSubject
 ): SceneNode | undefined {
   if (subject.kind === 'ghost') return handle.ghosts?.siteGhosts.get(subject.id);
-  const id = subject.kind === 'hut' ? standingHousing(colony)[subject.index]?.id : subject.id;
+  const id = structureIdOf(colony, subject);
   return id ? handle.dynamicStructures?.nodes.get(id)?.node : undefined;
+}
+
+function structureIdOf(colony: Colony, subject: StructureSubject): string | undefined {
+  return subject.kind === 'hut' ? standingHousing(colony)[subject.index]?.id : subject.id;
+}
+
+/** Une terre défrichée n’a pas de modèle : son contour est le rond de sol qu’elle occupe. */
+function landProxyKey(handle: SelectionOutlineHandle, colony: Colony, subject: StructureSubject): string | null {
+  const land = colony.structures.find(({ id }) => id === structureIdOf(colony, subject));
+  const radius = land ? landRadius(land.kind) : 0;
+  if (!land || !radius || !handle.spawn) return null;
+  const { x, z } = land.position;
+  const key = `land:${x},${z},${radius}`;
+  if (!handle.proxies.has(key)) {
+    const { scene, world, resourceManager, field } = handle.spawn;
+    const mesh = groundDiscMesh(field, { x, z, radius });
+    resourceManager.uploadMesh(mesh);
+    const proxy = (tag: 'hover' | 'selection'): SceneNode => {
+      const name = `${tag}-${key}`;
+      const node = new SceneNode(name, world, mesh, maskMaterial(resourceManager, name, tag));
+      scene.add(node);
+      hideNode(world, node);
+      return node;
+    };
+    handle.proxies.set(key, { hover: proxy('hover'), selection: proxy('selection') });
+  }
+  return key;
 }
 
 function structureProxyKey(handle: SelectionOutlineHandle, node: SceneNode | undefined): string | null {
   if (!handle.spawn || !node) return null;
   const key = `structure-entity:${node.entityId}`;
   if (!handle.proxies.has(key)) attachMeshProxy(handle.spawn, handle.proxies, key, node.entityId);
+  followMesh(handle.spawn.world, handle.proxies.get(key), node);
   return key;
+}
+
+/** Un cadre à peaux change de modèle quand il se vide : son contour suit. */
+function followMesh(world: World, proxy: OutlineProxy | undefined, node: SceneNode): void {
+  showMesh(world, proxy, world.getComponent(node.entityId, RenderableComponent)?.mesh);
+}
+
+function showMesh(world: World, proxy: OutlineProxy | undefined, mesh: Mesh | null | undefined): void {
+  if (!proxy || !mesh) return;
+  for (const outline of [proxy.hover, proxy.selection]) {
+    const renderable = world.getComponent(outline.entityId, RenderableComponent);
+    if (renderable) renderable.mesh = mesh;
+  }
 }
 
 function hideAll(world: World, proxies: Map<string, OutlineProxy>): void {

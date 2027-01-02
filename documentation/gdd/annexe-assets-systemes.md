@@ -23,14 +23,14 @@ Ce que le jeu entier demande, du camp à la Lune, et ce que la maquette contient
 
 | Partie | Existe | Partiel | À faire |
 | ------ | ------ | ------- | ------- |
-| Systèmes | 24 | 11 | 33 |
-| Assets communs | 14 | 7 | 24 |
-| Bâtiments et ouvrages | 6 | 2 | 52 |
+| Systèmes | 25 | 12 | 31 |
+| Assets communs | 16 | 9 | 20 |
+| Bâtiments et ouvrages | 6 | 4 | 50 |
 | Quatre voies | 0 | 0 | 4 |
-| Ressources | 1 | 0 | 9 |
+| Ressources | 1 | 1 | 8 |
 | Interface | 8 | 1 | 12 |
 | Son | 0 | 0 | 8 |
-| **Total** | **53** | **21** | **142** |
+| **Total** | **56** | **27** | **133** |
 
 Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. Ce tableau dit la couverture, pas la charge de travail.
 
@@ -45,10 +45,10 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Noyau de simulation | Pas de temps, ordre des systèmes, modificateurs | **Existe** | [`src/game/kernel/`](../../src/game/kernel/) |
 | Hasard à graine | Rejouer une même partie | **Existe** | [`rng.ts`](../../src/game/rng.ts) |
 | Horloge | Heure, jour, pause, x1, x2, x4 | **Existe** | [`clock.ts`](../../src/game/clock.ts) |
-| Saisons | Quatre saisons qui tournent | **Partiel** | Fin d’été, automne, hiver. La partie s’arrête au premier jour du printemps |
+| Saisons | Quatre saisons qui tournent | **Existe** | Première année de la maquette, puis quatre saisons de 6 jours chaque année |
 | Années compressées | Enchaîner les années d’une ère | **À faire** | — |
-| Fin de partie | Victoire, échec, bilan | **Partiel** | Bilan de printemps, échec sous deux survivants. Pas de fin lunaire |
-| Sauvegarde | Reprendre une partie de dix heures | **À faire** | Seuls les réglages et le journal sont gardés dans le navigateur |
+| Fin de partie | Victoire, échec, bilan | **Partiel** | Échec sous deux survivants, raconté. Pas d’exode ni de fin lunaire |
+| Sauvegarde | Reprendre une partie de dix heures | **Existe** | Une partie gardée dans le navigateur, journal compris |
 | Journal de partie | Raconter et exporter la partie | **Existe** | [`journal.ts`](../../src/gameView/journal.ts) |
 | Statistiques | Lire l’évolution des stocks et des gens | **Existe** | [`stats.ts`](../../src/gameView/stats.ts) |
 | Version affichée | Relier un retour à une version | **Existe** | [`version.ts`](../../src/version.ts) |
@@ -61,14 +61,14 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Affectation par personne | Un nombre de gens par poste | **Existe** | Sept postes : cueillette, chasse, bois, pierre, eau, séchage, construction |
 | Faim, soif, froid, chaleur | Besoins de survie | **Existe** | [`needs.ts`](../../src/game/systems/needs.ts), [`thermal.ts`](../../src/game/systems/thermal.ts) |
 | Santé complète | Travail excessif, avarié, diversité, maladies, soin | **Partiel** | La santé suit faim, soif, froid et chaleur. Aucune maladie, aucun soin |
-| Naissances | Faire grandir la lignée | **Partiel** | Une ligne du bilan de printemps. Aucun enfant n’entre dans la partie |
-| Âges de la vie | Grandir, vieillir, mourir de vieillesse | **Partiel** | Trois classes d’âge et leurs rations. Personne ne change de classe |
-| Accueil de gens de passage | Grandir autrement, recevoir graines et bêtes | **À faire** | — |
+| Naissances | Faire grandir la lignée | **Existe** | Au printemps, si un couple, 15 rations et une place libre |
+| Âges de la vie | Grandir, vieillir, mourir de vieillesse | **Existe** | Quatre âges. Mort de vieillesse après 2 à 4 ans d’ancien |
+| Accueil de gens de passage | Grandir autrement, recevoir graines et bêtes | **Partiel** | [`visitors.ts`](../../src/game/systems/visitors.ts). Une venue chaque été : accueillir, partager un repas ou laisser partir. Des graines, pas de bêtes. Habits de voyage de l’auteur, `tenue-voyage-*.glb`, portés une fois accueillis. Hotte, bâton et sac gardés le jour de l’arrivée |
 | Départs | Perdre des gens quand la vie est trop dure | **À faire** | — |
-| Lignée | Filiation, descendants mis en avant | **À faire** | — |
+| Lignée | Filiation, descendants mis en avant | **Partiel** | Parents, premiers ancêtres et enfants sur la fiche. Pas de descendants mis en avant |
 | Affectation par famille | Gérer de 40 à 300 habitants | **À faire** | — |
 | Affectation par quartier | Gérer 300 habitants et plus | **À faire** | — |
-| Vêtements et chaleur | Bonus selon la matière | **Partiel** | Le bonus existe dans le calcul, à zéro. Aucun vêtement |
+| Vêtements et chaleur | Bonus selon la matière | **Partiel** | Une tenue de peau par personne, 8 °C au froid. Elle se voit sur le corps, légère en fin d’été, chaude le reste de l’année. Une seule matière |
 | Bien-être | À partir du Moyen Âge | **À faire** | — |
 | Métiers et savoir-faire | Meilleur rendement avec l’expérience | **À faire** | — |
 
@@ -86,16 +86,16 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Équilibre du gibier | Bêtes qui se reproduisent ou disparaissent | **À faire** | — |
 | Aliments distincts et avarie | Rations et pertes par aliment | **Existe** | [`resources.ts`](../../src/game/model/resources.ts) |
 | Séchage | Conserver avant le grain | **Existe** | [`production.ts`](../../src/game/systems/production.ts) |
-| Chaînes de production | Transformer en plusieurs étapes | **Partiel** | Une seule transformation, le séchage |
-| Stockage | Capacité par type de bâtiment | **Partiel** | Réserves de départ et puits. L’entrepôt est codé mais verrouillé au menu |
+| Chaînes de production | Transformer en plusieurs étapes | **Existe** | Séchage en une étape, peaux en deux : grattage puis couture |
+| Stockage | Capacité par type de bâtiment | **Existe** | Réserves de départ, puits et entrepôt primitif, dont le stock se voit |
 | Agriculture | Semis, moisson, jachère, rendement, potager | **À faire** | — |
-| Pêche | Poisson, nasse, filet | **À faire** | — |
+| Pêche | Poisson, nasse, filet | **Partiel** | Un métier sur la berge, une prise par saison. La nasse n’est qu’un décor. Pas de filet |
 | Élevage | Troupeau, enclos, fourrage | **À faire** | — |
 | Domestication | Obtenir, garder, faire naître | **À faire** | — |
 | Énergie | Eau, charbon, vapeur, réseau | **À faire** | — |
 | Portage réel | Ce que chacun transporte | **À faire** | Les stocks arrivent sans transport compté |
 | Transport et routes | Voie, rails, distances | **Partiel** | Les chemins s’usent sous les pas, sans effet sur la vitesse |
-| Vallée tirée d’une graine | Une région par partie, décrite dès le départ | **Partiel** | Relief calculé, mais ses graines sont fixes. Rivière, gué, gisements et camp sont placés à la main, et le tracé de la rivière est recopié dans les shaders |
+| Vallée tirée d’une graine | Une région par partie, décrite dès le départ | **Partiel** | Une seule description, [`valley.ts`](../../src/game/model/valley.ts), lue par le jeu et les shaders. Elle est écrite à la main : aucune graine ne la remplit encore |
 | Contrôle des vallées | Écarter une vallée injouable, essayer beaucoup de graines | **À faire** | — |
 | Carte qui grandit | Révéler une partie de la région à chaque ère | **À faire** | Une seule vallée de 80 m de côté |
 
@@ -103,8 +103,8 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 
 | Système | Rôle | État | Dans la maquette |
 | ------- | ---- | ---- | ---------------- |
-| Arbre des technologies | Ouvrir par le travail | **À faire** | Tous les gestes de la maquette sont connus au départ |
-| Passage d’ère | Palier, durée, ouvrage d’ouverture | **À faire** | — |
+| Arbre des technologies | Ouvrir par le travail | **Partiel** | Pierre polie et Peaux s’ouvrent par le travail. Les autres gestes sont connus au départ |
+| Passage d’ère | Palier, durée, ouvrage d’ouverture | **Partiel** | Palier et durée du néolithique suivis à l’écran. Ni ouvrage ni passage |
 | Saut de générations | Traverser les siècles | **À faire** | — |
 | Moteur de crises | Annonce, pause, deux options | **Partiel** | [`events.ts`](../../src/game/systems/events.ts) accepte plusieurs événements. Un seul existe, le coup de froid |
 | Traces des crises | Un choix pèse plus tard | **À faire** | — |
@@ -120,10 +120,10 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 
 | Système | Rôle | État | Dans la maquette |
 | ------- | ---- | ---- | ---------------- |
-| Caméra de gestion | Vue 3/4, zoom, orbite limitée | **Existe** | [`camera.ts`](../../src/mocup/camera.ts) |
+| Caméra de gestion | Vue 3/4, zoom, orbite limitée, déplacement au clavier | **Existe** | [`camera.ts`](../../src/mocup/camera.ts) |
 | Sélection et contour | Habitant, bête, bâtiment, poste, gisement | **Existe** | [`selection.ts`](../../src/gameView/selection.ts) |
 | Déplacements | Chemins, évitement, gué, rivière gelée | **Existe** | [`navRuntime.ts`](../../src/mocup/navRuntime.ts), calcul hors du fil principal |
-| Foule nombreuse | Montrer un échantillon juste | **À faire** | Construite pour six habitants. Rien n’est mesuré au-delà |
+| Foule nombreuse | Montrer un échantillon juste | **À faire** | Mesurée jusqu’à 100 habitants, environ 25 images par seconde en 4K. Pas encore d’échantillon |
 | Locomotion et outils en main | Marche, course, gestes, prises | **Existe** | [`inhabitantLocomotion.ts`](../../src/mocup/blockout/inhabitantLocomotion.ts), [`inhabitantIk.ts`](../../src/mocup/blockout/inhabitantIk.ts) |
 | Météo | Clair, pluie, brouillard, neige | **Existe** | [`weather.ts`](../../src/mocup/weather.ts) |
 | Jour, nuit, saisons | Lumière, ciel, feuillage, neige au sol | **Existe** | [`lighting.ts`](../../src/mocup/lighting.ts), [`seasonScene.ts`](../../src/mocup/scene/seasonScene.ts) |
@@ -140,10 +140,10 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 | Asset | Sert à | État | Dans la maquette |
 | ----- | ------ | ---- | ---------------- |
 | Homme et femme adultes | Tous les métiers | **Existe** | `corps-h-adulte.glb`, `corps-f-adulte.glb` |
-| Adolescents, enfants | Famille, naissances | **Partiel** | Quatre corps chargés. Aucun n’apparaît dans une partie à deux |
-| Anciens | Vieillesse, mémoire | **À faire** | — |
+| Adolescents, enfants | Famille, naissances | **Existe** | Quatre corps. Chacun change avec l’âge |
+| Anciens | Vieillesse, mémoire | **Partiel** | `corps-h-ancien.glb`, `corps-f-ancienne.glb`, de l’auteur, refaits le 1er janv. 2027, en jeu et en gros plan. Même pas que les adultes |
 | Visages et coiffures variés | Reconnaître la lignée | **À faire** | — |
-| Vêtements d’ère | Neuf garde-robes, tenues de métier | **À faire** | Corps en slip |
+| Vêtements d’ère | Neuf garde-robes, tenues de métier | **Partiel** | Tenues de peau d’hiver et d’été, toutes de l’auteur. Les enfants en ont une seule. Rien pour les autres ères |
 | Marche, course, virage, attente, sommeil | Vie du camp | **Existe** | `anim-banque.glb`, `anim-metiers.glb` |
 | Gestes des métiers actuels | Bois, pierre, cueillette, construction, tir | **Existe** | [Catalogue des animations](../gameplay/catalogue-animations.md) |
 | Gestes agricoles | Semer, moissonner, moudre, traire | **À faire** | — |
@@ -155,8 +155,8 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 
 | Asset | Sert à | État | Dans la maquette |
 | ----- | ------ | ---- | ---------------- |
-| Hache de pierre, pic, maillet, panier, jarre, arc | Métiers du camp | **Existe** | `r8-o1-outils.glb` |
-| Hache polie, hameçon, nasse, aiguille d’os | Fin du néolithique | **À faire** | — |
+| Hache de pierre, pic, maillet, panier, jarre, arc, canne à pêche | Métiers du camp | **Existe** | De l’auteur : `r8-o5-hache-pierre.glb`, `r8-o6-pic.glb`, `r8-o7-maillet.glb`, `r8-o8-arc.glb`, `r8-o9-panier.glb`, `r8-o10-jarre-eau.glb`, `r8-o4-canne-peche.glb` |
+| Hache polie, grattoir, hameçon, nasse, aiguille d’os | Fin du néolithique | **Partiel** | `r8-o2-hache-polie.glb`, `r8-o3-grattoir.glb` et `r8-o11-aiguille-os.glb`, en main. `r8-s35-nasse.glb` au poste de pêche |
 | Faucille, houe, araire, meule à main | Village agricole | **À faire** | — |
 | Outils de cuivre, de bronze, de fer | Trois niveaux de métal | **À faire** | — |
 | Outils d’atelier et de mesure | Du Moyen Âge à l’époque moderne | **À faire** | — |
@@ -166,16 +166,16 @@ Une ligne compte pour un, qu’elle porte un petit objet ou un grand système. C
 
 | Asset | Sert à | État | Dans la maquette |
 | ----- | ------ | ---- | ---------------- |
-| Lièvre, canard, biche, sanglier | Gibier | **Existe** | Quatre GLB animés `animal-*.glb` |
+| Lièvre, canard et cane, biche, sanglier | Gibier | **Existe** | Cinq GLB animés `animal-*.glb`. `animal-faon.glb` prêt, hors scène |
 | Loup, aurochs, cheval sauvage | Domestication, menace | **Partiel** | `animal-loup.glb` et `animal-aurochs.glb` prêts, hors scène |
-| Chien | Bonus du néolithique | **À faire** | — |
-| Mouton, chèvre, bœuf, porc | Bonus du village | **Partiel** | `animal-vache.glb` prêt, hors scène. `animal-mouton.glb` aussi, mais à toison : il vaut pour l’âge des métaux |
-| Cheval attelé et de bât | Bonus des métaux | **À faire** | — |
+| Chien | Bonus du néolithique | **Partiel** | `animal-chien.glb` prêt, hors scène |
+| Mouton, chèvre, bœuf, porc | Bonus du village | **Partiel** | `animal-vache.glb` et `animal-chevre.glb` prêts, hors scène. `animal-mouton.glb` aussi, mais à toison : il vaut pour l’âge des métaux |
+| Cheval attelé et de bât | Bonus des métaux | **Partiel** | `animal-cheval.glb` prêt, hors scène. Cheval de trait : il vaut pour le Moyen Âge |
 | Poule, poussins | Bonus du fer | **Partiel** | `animal-poule.glb` prêt, hors scène |
-| Chat, rat, souris | Bonus de la cité, greniers | **À faire** | — |
-| Poissons | Pêche, rivière vivante | **Partiel** | `animal-poisson.glb` prêt, hors scène |
+| Chat, rat, souris | Bonus de la cité, greniers | **Partiel** | `animal-chat.glb` prêt, hors scène |
+| Poissons | Pêche, rivière vivante | **Existe** | `animal-truite.glb`, huit dans la rivière, cachés sous la glace |
 
-Références 2D reçues : loup, aurochs, chien, mouton, chèvre, vache, cheval de trait, poule, chat, poisson. Loup, aurochs, vache, mouton, poule et poisson ont leur modèle, les autres restent à modéliser. S’y ajoutent lièvre, canard, biche et sanglier, dont les modèles existent. Voir [references-assets/](references-assets/README.md).
+Références 2D reçues : loup, aurochs, chien, mouton, chèvre, vache, cheval de trait, poule, chat, poisson. Toutes ont leur modèle. S’y ajoutent lièvre, canard, biche et sanglier, dont les modèles existent. Voir [references-assets/](references-assets/README.md).
 
 ### 2.4 Nature et lieu
 
@@ -185,10 +185,10 @@ Références 2D reçues : loup, aurochs, chien, mouton, chèvre, vache, cheval d
 | Source et grotte | Début et fin de la rivière | **Existe** | `r8-l4-source-jardin.glb`, `r8-l5-fin-grotte.glb` |
 | Feuillu, sapin, feuillu d’hiver | Forêt aux quatre saisons | **Existe** | `r8-v1-arbre.glb`, `r8-v8-sapin.glb`, `r8-v12-arbre-hiver.glb` |
 | Buissons à baies, champignons, carottes | Cueillette | **Existe** | `r8-v9-buisson-baies.glb`, `r8-v2-buisson.glb`, `r8-v10-champignons.glb`, `r8-v11-carotte-sauvage.glb` |
-| Nids | Œufs sauvages | **Partiel** | `r8-v13-nid.glb`, `r8-v14-nid-vide.glb`, assemblages provisoires |
+| Nids | Œufs sauvages | **Existe** | `r8-v13-nid.glb`, `r8-v14-nid-vide.glb`, de l’auteur |
 | Herbe, fleurs, iris, joncs, nénuphars | Vie de la prairie et des berges | **Existe** | Herbe calculée, `r8-v4-fleurs.glb`, `r8-v5-iris-berge.glb`, `r8-v7-jonc-berge.glb`, `r8-v6-nenuphar.glb` |
 | Blocs, rochers, cailloux | Pierre à extraire, décor | **Existe** | `r8-r1-gros-bloc.glb`, `r8-l3-rocher-rive.glb`, `r8-r2-cailloux.glb` |
-| Souches, jeunes arbres, forêt morte | Coupe, reboisement, pollution | **Partiel** | Les arbres grandissent par l’échelle. Pas de souche ni de forêt morte |
+| Souches, jeunes arbres, forêt morte | Coupe, reboisement, pollution | **Partiel** | Un feuillu grandit sous la forme de `r8-v16-jeune-arbre.glb`. Un sapin grandit par l’échelle. `r8-v15-souche.glb` prêt, hors scène. Pas de forêt morte |
 | Potager et cultures : pois, lentille, choux, tomate, avoine, maïs | [Cultures par ère](gdd.md#potager-et-cultures) | **À faire** | — |
 | Argile, cuivre, étain, fer, charbon | Gisements des ères | **À faire** | — |
 | Pétrole, minerai de l’atome | Deux voies d’énergie | **À faire** | — |
@@ -220,16 +220,16 @@ La première colonne reprend les nœuds de l’[arbre](gdd.md#7-arbre-des-techno
 | Feu | Foyer | **Existe** | `r8-f1-foyer.glb` |
 | Hutte | Trois modèles d’abri | **Partiel** | Seul `r8-h2-hutte-fond.glb` s’affiche. `r8-h1-hutte-gauche.glb` et `r8-h3-hutte-droite.glb` attendent `VAB` |
 | Séchage | Séchoir | **Existe** | `r8-s5-sechoir.glb` |
-| Eau portée | Réserve de jarres, puits | **Existe** | `r8-s10-reserves.glb`, `r8-s9-puits.glb` |
-| Hache de pierre | Outil, tas de bois et de pierre | **Existe** | `r8-o1-outils.glb`, `r8-s10-reserves.glb` |
-| Chasse à l’arc | Arc et geste de tir | **Existe** | `r8-o1-outils.glb` |
-| Cueillette | Panier, réserve de nourriture | **Partiel** | Fruits, œufs, viande et séché ont des formes provisoires |
+| Eau portée | Réserve de jarres, puits | **Existe** | `r8-s10-reserves.glb`, `r8-s34-puits-camp.glb` |
+| Hache de pierre | Outil, tas de bois et de pierre | **Existe** | `r8-o5-hache-pierre.glb`, `r8-s10-reserves.glb` |
+| Chasse à l’arc | Arc et geste de tir | **Existe** | `r8-o8-arc.glb` |
+| Cueillette | Panier, réserve de nourriture | **Existe** | `r8-o9-panier.glb`, `r8-s10-reserves.glb` |
 | Poterie à la main | Petites jarres | **Existe** | `r8-s10-reserves.glb` |
-| Pierre polie | Polissoir, hache polie | **À faire** | — |
-| Peaux | Cadre à peaux, tenues de peau | **À faire** | — |
-| Pêche | Poste de berge, nasse, poisson | **À faire** | — |
+| Pierre polie | Polissoir, hache polie | **Existe** | `r8-s19-polissoir.glb`, offert par le savoir. `r8-o2-hache-polie.glb`, en main des bûcherons |
+| Peaux | Cadre à peaux, atelier de couture, tenues de peau | **Partiel** | `r8-s12-atelier-couture.glb` et cadre plein ou vide, `r8-s11-cadre-peaux.glb` et `r8-s22-cadre-peaux-vide.glb`, de l’auteur, en jeu. Bobine `r8-s36-bobine.glb` à l’atelier. Six `tenue-peau-*.glb` de l’auteur, en jeu ; quatre `tenue-ete-*.glb` pour la fin d’été. Les anciens portent celles des adultes. Tas de peaux de l’auteur, en jeu, dans `r8-s10-reserves.glb`. `r8-s17-tas-peaux.glb` prêt, hors scène |
+| Pêche | Poste de berge, canne, nasse, poisson | **Partiel** | Canne de l’auteur `r8-o4-canne-peche.glb`. Truite pêchée dans `r8-s10-reserves.glb`. `r8-s16-poste-peche.glb` en jeu, offert par le savoir. Nasse `r8-s35-nasse.glb` posée dessus. `r8-s18-tas-os.glb` prêt, hors scène |
 | Chien | Loup, chien, niche | **À faire** | — |
-| Champ et grenier | Champ labouré, grenier sur poteaux | **À faire** | Un entrepôt primitif existe, `r8-s8-entrepot.glb`, verrouillé |
+| Champ et grenier | Champ labouré, grenier sur poteaux | **Partiel** | `r8-s13-grenier.glb`, `r8-s14-sac-graines.glb` et champ labouré en jeu, tiges provisoires. `r8-s15-jarre-graines.glb` prêt, hors scène |
 
 ### 3.2 Village agricole
 
@@ -361,7 +361,7 @@ Chaque voie habille les deux dernières ères. Une seule peut être finie d’ab
 | Ère | Ressources | État | Dans la maquette |
 | --- | ---------- | ---- | ---------------- |
 | Néolithique, camp | Bois, pierre, eau, viande, fruits, légumes, œufs, séché | **Existe** | Huit stocks, tas pièce par pièce |
-| Néolithique, suite | Peaux, os, poisson, graines | **À faire** | — |
+| Néolithique, suite | Peaux, os, poisson, graines | **Partiel** | Peaux brutes, peaux grattées et tenues, sur leur tas |
 | Village agricole | Grain, farine, pain, lin, étoffe, argile, jarres, lait | **À faire** | — |
 | Âge des métaux | Cuivre, étain, bronze, charbon de bois, laine | **À faire** | — |
 | Âge du fer | Minerai de fer, fer, outils | **À faire** | — |
@@ -397,7 +397,7 @@ Chaque voie habille les deux dernières ères. Une seule peut être finie d’ab
 | Choix de la voie d’énergie | Prévenir avant d’engager | **À faire** | — |
 | Bonus et achievements | Suivre sans écran séparé | **À faire** | — |
 | Habillage par ère | Interface qui vieillit | **À faire** | — |
-| Écran de fin | Dernier regard depuis la Lune, autre fin du tison | **À faire** | Seul le bilan de printemps existe |
+| Écran de fin | Dernier regard depuis la Lune, autre fin du tison | **À faire** | Seul l’écran d’échec existe |
 
 ---
 

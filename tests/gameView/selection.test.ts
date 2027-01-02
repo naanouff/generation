@@ -11,6 +11,7 @@ import {
   targetId,
 } from '../../src/gameView/selection';
 import { createSettledColony } from '../support/settledCamp';
+import { coldSnapOf } from '../../src/game/systems/lowFire';
 
 const hutPose = { x: -7.5, z: -8.5, yaw: 0 };
 
@@ -226,11 +227,10 @@ describe('inspect view projection', () => {
     const colony = createSettledColony(4);
     const blockedColony = {
       ...colony,
-      day: colony.coldSnap.startDay,
-      coldSnap: { ...colony.coldSnap, announced: true, choice: 'hold' as const },
+      day: coldSnapOf(colony).startDay,
       events: {
         coldSnap: {
-          startDay: colony.coldSnap.startDay,
+          startDay: coldSnapOf(colony).startDay,
           announced: true,
           choice: 'hold' as const,
         },
@@ -245,6 +245,19 @@ describe('inspect view projection', () => {
 
     const dryer = selectInspectView(withDryerBuilt(createSettledColony(3)), { kind: 'building', id: 'dryer' });
     expect(dryer).toMatchObject({ kind: 'building', building: 'dryer', staffing: { job: 'drying', assigned: 0, canIncrement: true, canDecrement: false } });
+  });
+
+  it('reads what a warehouse keeps, the largest stock first', () => {
+    const colony = createSettledColony(3);
+    const stored = { wood: 12, stone: 30, meat: 0.01, vegetable: 4 };
+    const warehouse = { id: 'warehouse:0', kind: 'warehouse', position: { x: 9, z: 0 }, state: 'standing' as const, stored };
+    const view = selectInspectView({ ...colony, structures: [...colony.structures, warehouse] }, { kind: 'building', id: 'warehouse:0' });
+    expect(view).toMatchObject({
+      storage: {
+        capacity: BALANCE.warehouseCapacity,
+        kept: [{ resource: 'stone', amount: 30 }, { resource: 'wood', amount: 12 }, { resource: 'vegetable', amount: 4 }],
+      },
+    });
   });
 
   it('selects an animal until its remains are gone, and tells what it does, what it gives and whether it is hunted', () => {
@@ -264,7 +277,7 @@ describe('inspect view projection', () => {
       ),
     };
     const remains = selectInspectView(downed, target);
-    expect(remains && inspectLines(remains)).toEqual(['Abattu', 'Donne 4 de viande']);
+    expect(remains && inspectLines(remains)).toEqual(['Abattu', 'Donne 4 de viande et une peau']);
     expect(isTargetSelectable({ ...downed, hour: 18 }, target)).toBe(false);
   });
 });

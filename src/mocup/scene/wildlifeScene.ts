@@ -14,7 +14,7 @@ import {
   type AnimalBodyState,
   type AnimalMotion,
 } from '../blockout/animalMotion';
-import { loadAnimalModel } from '../blockout/animalModels';
+import { animalLook, loadAnimalModel, type AnimalLook } from '../blockout/animalModels';
 import { setValleyWaterFloaters, WATER_LILY_SLOTS, type WaterFloater } from '../blockout/materials';
 import { applyMeshVisibility } from '../blockout/meshVisibility';
 import { PoseMixer } from '../blockout/poseMixer';
@@ -48,11 +48,15 @@ export async function spawnWildlife(
   resourceManager: ResourceManager,
   device: GPUDevice
 ): Promise<WildlifeHandle> {
-  const models = new Map<AnimalKind, SkinnedModel>();
+  const models = new Map<AnimalLook, SkinnedModel>();
+  const ranks = new Map<AnimalKind, number>();
   const animals = new Map<string, Animal>();
   for (const [index, { id, kind }] of createValleyAnimals().entries()) {
-    const model = models.get(kind) ?? (await loadAnimalModel(resourceManager, device, kind));
-    models.set(kind, model);
+    const rank = ranks.get(kind) ?? 0;
+    ranks.set(kind, rank + 1);
+    const look = animalLook(kind, rank);
+    const model = models.get(look) ?? (await loadAnimalModel(resourceManager, device, look));
+    models.set(look, model);
     const body = spawnSkinnedModel({ scene, world, resourceManager, device }, id, model, model.parsed.clips);
     const mixer = new PoseMixer(body.player.clips, animalStrides);
     body.player.source = mixer;

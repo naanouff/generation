@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { assignJob, withDryerBuilt } from '../../src/game/colony';
+import { assignJob, withDryerBuilt, withStocks } from '../../src/game/colony';
 import { buildTip } from '../../src/hud/buildBar';
 import { selectHudView } from '../../src/hud/hudView';
 import { createSettledColony, createSettledGame } from '../support/settledCamp';
+import { coldSnapOf } from '../../src/game/systems/lowFire';
 
 describe('hud view projection', () => {
   it('projects clock, temperatures, stocks, DRY job gain estimates, inhabitant gauges, build eligibility, and generic dilemma choices without a DOM', () => {
@@ -12,7 +13,7 @@ describe('hud view projection', () => {
 
     expect(view.day).toBe(1);
     expect(view.hourLabel).toBe('07:00');
-    expect(view.seasonLabel).toBe('Fin d’été');
+    expect(view.seasonLabel).toBe('Fin d’été, an 1');
     expect(view.outdoorTempC).toBeGreaterThan(0);
     expect(view.stocks.vegetable).toBe(20);
     expect(view.stocks.stone).toBe(4);
@@ -35,7 +36,26 @@ describe('hud view projection', () => {
     expect(kindsIn('storage')).toEqual(['warehouse']);
     expect(view.freeWorkers).toBe(colony.people.filter((person) => person.age !== 'child').length - 1);
     expect(view.activeDilemma).toBeNull();
-    expect(view.report).toBeNull();
+    expect(view.ending).toBeNull();
+  });
+
+  it('turns the water red when it will not last the evening', () => {
+    const colony = createSettledColony(5);
+    const need = 4 + 2 * 0.6;
+    expect(selectHudView(withStocks(colony, { water: need })).waterShort).toBe(false);
+    expect(selectHudView(withStocks(colony, { water: need - 0.5 })).waterShort).toBe(true);
+  });
+
+  it('shows what each knowledge still asks for', () => {
+    const colony = createSettledColony(5);
+    const worked = { ...colony, knowledge: { work: { wood: 30.7, stone: 99, hides: 0, bones: 0, bankDays: 0 }, opened: { hides: 3 } } };
+    const [stone, , hides] = selectHudView(worked).knowledge;
+    expect(stone).toMatchObject({ name: 'Pierre polie', openedOn: null });
+    expect(stone!.steps).toEqual([
+      { label: 'Bois coupé', done: 30, needed: 120 },
+      { label: 'Pierre taillée', done: 20, needed: 20 },
+    ]);
+    expect(hides).toMatchObject({ name: 'Peaux', openedOn: 3 });
   });
 
   it('tells why a building cannot be placed', () => {
@@ -43,10 +63,31 @@ describe('hud view projection', () => {
     const obstacles = Object.fromEntries(
       selectHudView(colony).buildings.map((building) => [building.kind, building.obstacle])
     );
-    expect(obstacles).toMatchObject({ warehouse: 'locked', campfire: 'built', well: 'cost', hut: null });
+    expect(obstacles).toMatchObject({ warehouse: 'cost', campfire: 'built', well: 'cost', hut: null });
     const well = selectHudView(colony).buildings.find((building) => building.kind === 'well')!;
     expect([well.lacksWood, well.lacksStone]).toEqual([false, true]);
     expect(buildTip(well)).toContain('réserves insuffisantes');
+  });
+
+  it('tells what a knowledge brings only once it is open', () => {
+    const colony = createSettledColony(5);
+    const hidesOf = (known: typeof colony) => selectHudView(known).knowledge.find(({ id }) => id === 'hides')!;
+    expect(hidesOf(colony).gain).toBeNull();
+    expect(hidesOf(colony).how).toContain('Chasse');
+    expect(hidesOf(colony).steps.length).toBeGreaterThan(0);
+    const opened = { ...colony.knowledge.opened, hides: 1 };
+    expect(hidesOf({ ...colony, knowledge: { ...colony.knowledge, opened } }).gain).toContain('atelier de couture');
+  });
+
+  it.each([
+    ['sewing_shelter', 'hides'],
+    ['cleared_land', 'polishedStone'],
+  ] as const)('keeps %s a surprise until its knowledge opens', (kind, knowledge) => {
+    const colony = createSettledColony(5);
+    const offered = (known: typeof colony) => selectHudView(known).buildings.map((building) => building.kind);
+    expect(offered(colony)).not.toContain(kind);
+    const opened = { ...colony.knowledge.opened, [knowledge]: 1 };
+    expect(offered({ ...colony, knowledge: { ...colony.knowledge, opened } })).toContain(kind);
   });
 
   it('shows the dryer job after the dryer exists, and a generic dilemma with choices when an event is announced', () => {
@@ -55,8 +96,8 @@ describe('hud view projection', () => {
       ...withDryerBuilt(colony),
       paused: true,
       pauseReason: 'event',
-      day: colony.coldSnap.startDay - 1,
-      coldSnap: { ...colony.coldSnap, announced: true, choice: null },
+      day: coldSnapOf(colony).startDay - 1,
+      events: { ...colony.events, coldSnap: { ...coldSnapOf(colony), announced: true, choice: null } },
     });
 
     expect(announced.jobs.find((job) => job.job === 'drying')?.job).toBe('drying');

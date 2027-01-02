@@ -1,4 +1,4 @@
-import { TransformComponent, World, type Engine } from '@naanouff/w3dts-core';
+import { GltfAnimationPlayerComponent, TransformComponent, World, type Engine } from '@naanouff/w3dts-core';
 import { describe, expect, it } from 'vitest';
 import { GAME_DAY_SECONDS } from '../../src/game/clock';
 import { createGame } from '../../src/game/step';
@@ -20,6 +20,7 @@ import {
 const STEP = 1 / 60;
 const HUT = { x: 0.7, z: -7.6 };
 const FAR_WORK = { x: 24, z: -16 };
+const BESIDE_THE_DOOR = { x: 1.25, z: -4.7 };
 
 describe('evening return', () => {
   for (const speed of [1, 4]) {
@@ -30,9 +31,13 @@ describe('evening return', () => {
       expect(evening.z).toBeGreaterThan(HUT.z);
     });
   }
+
+  it('takes home someone who already stands beside the door, instead of lying down outside', () => {
+    expect(walkHome(1, BESIDE_THE_DOOR).hiddenAt).toBeLessThan(20);
+  });
 });
 
-function walkHome(speed: number): { hiddenAt: number; x: number; z: number } {
+function walkHome(speed: number, from = FAR_WORK): { hiddenAt: number; x: number; z: number } {
   const field = bakeValley();
   const game = createGame(3);
   const colony = {
@@ -46,11 +51,12 @@ function walkHome(speed: number): { hiddenAt: number; x: number; z: number } {
   const runtime = createValleyNavRuntime(field);
   const world = new World();
   spawnCampNavSurface(world, field, runtime, colony);
-  const start = nearestCampNavPoint(FAR_WORK.x, FAR_WORK.z);
+  const start = nearestCampNavPoint(from.x, from.z);
   const walker = world.createEntity();
   const transform = new TransformComponent();
   [transform.position[0], transform.position[1], transform.position[2]] = [start.x, sampleValleyHeight(field, start.x, start.z), start.z];
   world.addComponent(walker, transform);
+  world.addComponent(walker, new GltfAnimationPlayerComponent([]));
   attachInhabitantAgents(world, [walker]);
   const systems = createValleyNavSystems(runtime, null as unknown as Engine);
   setValleyPace(runtime, speed);

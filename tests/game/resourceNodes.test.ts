@@ -56,6 +56,16 @@ describe('resource node contracts', () => {
     expect(stocksOf(colony).stone).toBe(BALANCE.startStone);
     expect(stocksOf(colony).wood).toBe(BALANCE.startWood);
   });
+
+  it('keeps the harvest target until the node is empty', () => {
+    let colony: Colony = createSettledColony(1);
+    const first = selectHarvestTarget(colony, 'wood', 'autumn')!;
+    while (colony.resourceNodes.some(({ id }) => id === first.id)) {
+      expect(selectHarvestTarget(colony, 'wood', 'autumn')!.id).toBe(first.id);
+      colony = withStocks(harvestNode(colony, first.id, 2), { wood: 0 });
+    }
+    expect(selectHarvestTarget(colony, 'wood', 'autumn')!.id).not.toBe(first.id);
+  });
 });
 
 describe('spatial harvesting', () => {

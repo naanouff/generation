@@ -12,6 +12,7 @@ describe('what each food is worth', () => {
     ['vegetable', 40],
     ['egg', 52],
     ['meat', 72],
+    ['fish', 48],
   ] as Array<[ResourceId, number]>)('takes %s for %i hunger points a unit', (food, relief) => {
     const half = 0.5;
     const fed = eatRations(hungry({ [food]: half }));

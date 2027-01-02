@@ -6,7 +6,6 @@ import { CAMP } from '../src/mocup/layout';
 import {
   ADULT_GROUND_SINK,
   assembleCharacterClips,
-  characterIdleClipForRole,
   characterModelForPerson,
   characterPlacement,
   characterScaleForModel,
@@ -59,15 +58,7 @@ describe('inhabitant body models', () => {
     expect(adult.yaw).toBe(0.8);
   });
 
-  it('plays the male breathe clip on every character role', () => {
-    expect(characterIdleClipForRole('woodcarrier')).toBe('Short_Breathe_and_Look_Around');
-    expect(characterIdleClipForRole('hunter')).toBe('Short_Breathe_and_Look_Around');
-    expect(characterIdleClipForRole('gatherer')).toBe('Short_Breathe_and_Look_Around');
-    expect(characterIdleClipForRole('firekeeper')).toBe('Short_Breathe_and_Look_Around');
-    expect(characterIdleClipForRole('child')).toBe('Short_Breathe_and_Look_Around');
-  });
-
-  it('keeps Walking and the retargeted idle on a body other than the adult male', () => {
+  it('keeps Walking and the retargeted idle on every body', () => {
     const idle = {
       name: 'Short_Breathe_and_Look_Around',
       channels: [],
@@ -78,7 +69,7 @@ describe('inhabitant body models', () => {
       channels: [],
       samplers: [],
     };
-    const clips = assembleCharacterClips('corps-f-adulte', [walk, { name: 'Running', channels: [], samplers: [] }], idle);
+    const clips = assembleCharacterClips([walk, { name: 'Running', channels: [], samplers: [] }], idle);
 
     expect(clips.map((clip) => clip.name)).toEqual(['Short_Breathe_and_Look_Around', 'Walking']);
   });
@@ -126,7 +117,7 @@ describe('inhabitant body models', () => {
     const idle = { name: 'Short_Breathe_and_Look_Around', channels: [], samplers: [] };
     const walk = { name: 'Walking', channels: [], samplers: [] };
     const attack = { name: 'Attack', channels: [], samplers: [] };
-    const clips = assembleCharacterClips('corps-h-enfant', [walk], idle, [idle, attack]);
+    const clips = assembleCharacterClips([walk], idle, [idle, attack]);
 
     expect(clips.map((clip) => clip.name)).toEqual(['Short_Breathe_and_Look_Around', 'Walking', 'Attack']);
   });

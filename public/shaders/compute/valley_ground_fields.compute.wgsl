@@ -1,6 +1,7 @@
 // Bakes the noise of the valley ground once, so ground and grass read it instead of computing it per pixel.
 // Channels are described in shared/valley_ground_functions.wgsl.
 
+#include "../shared/valley_river.wgsl"
 #include "../shared/valley_ground_noise.wgsl"
 #include "../shared/valley_ground_fields.wgsl"
 

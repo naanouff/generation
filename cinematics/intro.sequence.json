@@ -1,0 +1,3361 @@
+{
+  "version": 1,
+  "id": "intro",
+  "format": "fullscreen",
+  "shots": [
+    {
+      "id": "intro-01",
+      "duration": 6,
+      "set": "mountain-camp",
+      "ambiance": {
+        "hour": 9,
+        "weather": "snowstorm",
+        "season": "winter"
+      },
+      "board": "/documentation/gdd/storyboard/intro-01.jpg",
+      "note": "Le camp de la montagne. Grue descendante lente, des crêtes au camp. Une seule fumée.",
+      "entry": {
+        "kind": "black",
+        "duration": 3
+      },
+      "look": {
+        "exposure": -0.8,
+        "contrast": 0.95,
+        "saturation": -1,
+        "vignette": 0.3,
+        "ember": 2.6
+      },
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            -4,
+            29,
+            55
+          ],
+          "target": [
+            -3.8,
+            12,
+            -8
+          ],
+          "fov": 43,
+          "focus": 60,
+          "ease": "smooth"
+        },
+        {
+          "t": 6,
+          "eye": [
+            -2.5,
+            17.5,
+            42
+          ],
+          "target": [
+            1,
+            4.6,
+            3
+          ],
+          "fov": 36,
+          "focus": 38,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [],
+        "tor": []
+      },
+      "sounds": [
+        {
+          "id": "s-1",
+          "file": "intro.opus",
+          "track": "music",
+          "t": 0,
+          "offset": 0,
+          "length": 99,
+          "volume": 1,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-2",
+          "file": "banque-tempete.opus",
+          "track": "ambience",
+          "t": 0,
+          "offset": 0,
+          "length": 6.15,
+          "volume": 1.334,
+          "fadeIn": 1.5,
+          "fadeOut": 0.3,
+          "loop": true
+        },
+        {
+          "id": "s-3",
+          "file": "banque-tempete-hurle.opus",
+          "track": "ambience",
+          "t": 0,
+          "offset": 0,
+          "length": 6.15,
+          "volume": 0.891,
+          "fadeIn": 2.5,
+          "fadeOut": 0.3,
+          "loop": true
+        },
+        {
+          "id": "s-4",
+          "file": "banque-tempete-etouffee.opus",
+          "track": "ambience",
+          "t": 5.85,
+          "offset": 0,
+          "length": 8.3,
+          "volume": 0.251,
+          "fadeIn": 0.3,
+          "fadeOut": 0.3,
+          "loop": true
+        },
+        {
+          "id": "s-5",
+          "file": "banque-foyer.opus",
+          "track": "ambience",
+          "t": 5.85,
+          "offset": 0,
+          "length": 8.25,
+          "volume": 0.398,
+          "fadeIn": 0.3,
+          "fadeOut": 0.2,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "intro-02",
+      "duration": 8,
+      "set": "hut-interior",
+      "ambiance": {
+        "hour": 5,
+        "weather": "clear",
+        "season": "winter"
+      },
+      "board": "/documentation/gdd/storyboard/intro-02.jpg",
+      "note": "Le dernier foyer. Travelling avant très lent jusqu’aux mains d’Awa.",
+      "look": {
+        "exposure": -0.45,
+        "contrast": 0.25,
+        "saturation": -1,
+        "vignette": 0.45,
+        "mist": 0.6,
+        "heat": 0.6,
+        "blur": 0.45,
+        "ember": 1.2,
+        "focusOn": "awa"
+      },
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            0.35,
+            1,
+            2.35
+          ],
+          "target": [
+            0.2,
+            0.5,
+            0
+          ],
+          "fov": 40,
+          "focus": 2.4,
+          "ease": "smooth"
+        },
+        {
+          "t": 8,
+          "eye": [
+            0.42,
+            0.92,
+            2
+          ],
+          "target": [
+            0.5,
+            0.47,
+            0.15
+          ],
+          "fov": 40,
+          "focus": 1.8,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 0,
+            "x": 0.95,
+            "z": 0.05,
+            "yaw": -1.4,
+            "clip": "Gathering_Ember",
+            "carry": "none",
+            "ease": "linear"
+          }
+        ],
+        "tor": []
+      },
+      "sounds": [
+        {
+          "id": "s-69",
+          "file": "souffle-calme.opus",
+          "track": "sfx",
+          "t": 0.3,
+          "offset": 0,
+          "length": 3,
+          "volume": 0.178,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-71",
+          "file": "banque-brindille.opus",
+          "track": "sfx",
+          "t": 0.9,
+          "offset": 0,
+          "length": 0.205,
+          "volume": 0.224,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-72",
+          "file": "banque-brindille.opus",
+          "track": "sfx",
+          "t": 1.9,
+          "offset": 0,
+          "length": 0.205,
+          "volume": 0.178,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-70",
+          "file": "souffle-calme.opus",
+          "track": "sfx",
+          "t": 2.9,
+          "offset": 0,
+          "length": 3,
+          "volume": 0.224,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-73",
+          "file": "banque-brindille.opus",
+          "track": "sfx",
+          "t": 6.2,
+          "offset": 0,
+          "length": 0.205,
+          "volume": 0.355,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-74",
+          "file": "banque-baton.opus",
+          "track": "sfx",
+          "t": 7.28,
+          "offset": 0,
+          "length": 0.72,
+          "volume": 0.398,
+          "fadeIn": 0,
+          "fadeOut": 0.2,
+          "loop": false
+        },
+        {
+          "id": "s-6",
+          "file": "banque-vent-lointain.opus",
+          "track": "ambience",
+          "t": 7.85,
+          "offset": 0,
+          "length": 7.45,
+          "volume": 0.316,
+          "fadeIn": 0.3,
+          "fadeOut": 0.5,
+          "loop": true
+        }
+      ],
+      "faces": {
+        "awa": [
+          {
+            "t": 0,
+            "expression": "weary",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              0.13,
+              0.13,
+              0.13
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 2.5,
+            "expression": "sad",
+            "strength": 0.8,
+            "gaze": "point",
+            "point": [
+              -1.45,
+              0.1,
+              -0.7
+            ],
+            "fade": 0.8
+          },
+          {
+            "t": 4.1,
+            "expression": "attentive",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              0.13,
+              0.15,
+              0.13
+            ],
+            "fade": 0.6
+          },
+          {
+            "t": 5.2,
+            "expression": "attentive",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              0.42,
+              0.2,
+              0.42
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 6.8,
+            "expression": "relieved",
+            "strength": 0.35,
+            "gaze": "point",
+            "point": [
+              0.42,
+              0.15,
+              0.42
+            ],
+            "fade": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "id": "intro-03",
+      "duration": 7,
+      "set": "mountain-camp",
+      "ambiance": {
+        "hour": 10,
+        "weather": "fog",
+        "season": "winter"
+      },
+      "board": "/documentation/gdd/storyboard/intro-03.jpg",
+      "note": "Partir. Caméra basse, panoramique sur les huttes éteintes, retour sur Tor quand Awa sort.",
+      "entry": {
+        "kind": "black",
+        "duration": 1.2
+      },
+      "look": {
+        "exposure": -0.35,
+        "contrast": 0.35,
+        "saturation": -1,
+        "vignette": 0.2,
+        "blur": 0.35,
+        "ember": 0.45,
+        "focusOn": "awa"
+      },
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            1.2,
+            1.2,
+            14.6
+          ],
+          "target": [
+            -4.6,
+            1.5,
+            2
+          ],
+          "fov": 42,
+          "focus": 8,
+          "ease": "smooth"
+        },
+        {
+          "t": 4,
+          "eye": [
+            1.2,
+            1.2,
+            14.6
+          ],
+          "target": [
+            2,
+            1.2,
+            4
+          ],
+          "fov": 42,
+          "focus": 4.5,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 0.9,
+            "x": 5,
+            "z": 5.8,
+            "yaw": -0.45,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 2.6,
+            "x": 3.6,
+            "z": 7.3,
+            "yaw": -0.45,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 5.1,
+            "x": 2.1,
+            "z": 10.4,
+            "yaw": -0.67,
+            "clip": "Holding_Close",
+            "carry": "basket",
+            "ease": "linear"
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "x": 0.35,
+            "z": 11,
+            "yaw": 2.5,
+            "clip": "Sitting_Cold",
+            "carry": "none",
+            "ease": "linear"
+          },
+          {
+            "t": 5.3,
+            "x": 0.35,
+            "z": 11,
+            "yaw": 2.5,
+            "clip": "Standing_Up",
+            "carry": "none",
+            "ease": "linear"
+          }
+        ]
+      },
+      "outfits": {
+        "tor": "travel"
+      },
+      "sounds": [
+        {
+          "id": "s-75",
+          "file": "souffle-calme.opus",
+          "track": "sfx",
+          "t": 0,
+          "offset": 0.35,
+          "length": 2.65,
+          "volume": 0.158,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-15",
+          "file": "banque-pas-neige-1.opus",
+          "track": "sfx",
+          "t": 1.204,
+          "offset": 0,
+          "length": 0.289,
+          "volume": 0.447,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-16",
+          "file": "banque-pas-neige-2.opus",
+          "track": "sfx",
+          "t": 1.767,
+          "offset": 0,
+          "length": 0.391,
+          "volume": 0.355,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-17",
+          "file": "banque-pas-neige-3.opus",
+          "track": "sfx",
+          "t": 2.325,
+          "offset": 0,
+          "length": 0.505,
+          "volume": 0.412,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-18",
+          "file": "banque-pas-neige-4.opus",
+          "track": "sfx",
+          "t": 2.85,
+          "offset": 0,
+          "length": 0.226,
+          "volume": 0.324,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-111",
+          "file": "tor-un-autre-hiver.opus",
+          "track": "voice",
+          "t": 2.95,
+          "offset": 0,
+          "length": 2.205,
+          "volume": 1.45,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-19",
+          "file": "banque-pas-neige-5.opus",
+          "track": "sfx",
+          "t": 3.342,
+          "offset": 0,
+          "length": 0.471,
+          "volume": 0.389,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-20",
+          "file": "banque-pas-neige-6.opus",
+          "track": "sfx",
+          "t": 3.833,
+          "offset": 0,
+          "length": 0.399,
+          "volume": 0.447,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-21",
+          "file": "banque-pas-neige-1.opus",
+          "track": "sfx",
+          "t": 4.325,
+          "offset": 0,
+          "length": 0.289,
+          "volume": 0.355,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-22",
+          "file": "banque-pas-neige-2.opus",
+          "track": "sfx",
+          "t": 4.817,
+          "offset": 0,
+          "length": 0.391,
+          "volume": 0.412,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-76",
+          "file": "banque-etoffe-1.opus",
+          "track": "sfx",
+          "t": 5.15,
+          "offset": 0,
+          "length": 0.694,
+          "volume": 0.2,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-77",
+          "file": "banque-etoffe-longue.opus",
+          "track": "sfx",
+          "t": 5.35,
+          "offset": 0,
+          "length": 2.017,
+          "volume": 0.224,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-78",
+          "file": "banque-pas-neige-3.opus",
+          "track": "sfx",
+          "t": 5.75,
+          "offset": 0,
+          "length": 0.505,
+          "volume": 0.562,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-79",
+          "file": "banque-pas-neige-5.opus",
+          "track": "sfx",
+          "t": 6.3,
+          "offset": 0,
+          "length": 0.471,
+          "volume": 0.501,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-7",
+          "file": "banque-torrent.opus",
+          "track": "ambience",
+          "t": 6.8,
+          "offset": 0,
+          "length": 12.3,
+          "volume": 1.059,
+          "fadeIn": 0.4,
+          "fadeOut": 0.3,
+          "loop": true
+        },
+        {
+          "id": "s-8",
+          "file": "banque-pluie.opus",
+          "track": "ambience",
+          "t": 6.8,
+          "offset": 0,
+          "length": 12.3,
+          "volume": 0.447,
+          "fadeIn": 0.4,
+          "fadeOut": 0.3,
+          "loop": true
+        }
+      ],
+      "faces": {
+        "awa": [
+          {
+            "t": 1.5,
+            "expression": "worried",
+            "strength": 0.5,
+            "gaze": "partner",
+            "fade": 0.5
+          },
+          {
+            "t": 4.6,
+            "expression": "sad",
+            "strength": 0.6,
+            "gaze": "partner",
+            "fade": 1
+          },
+          {
+            "t": 5.6,
+            "expression": "determined",
+            "strength": 0.4,
+            "gaze": "point",
+            "point": [
+              1.9,
+              1,
+              10.7
+            ],
+            "fade": 0.7
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "expression": "weary",
+            "strength": 0.8,
+            "gaze": "point",
+            "point": [
+              1.2,
+              1,
+              -8.5
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 3,
+            "expression": "sad",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              9.6,
+              1,
+              -5.2
+            ],
+            "fade": 1.6
+          },
+          {
+            "t": 4.9,
+            "expression": "determined",
+            "strength": 0.5,
+            "gaze": "partner",
+            "fade": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "intro-04",
+      "duration": 12,
+      "set": "torrent-slope",
+      "ambiance": {
+        "hour": 11,
+        "weather": "rain",
+        "season": "spring"
+      },
+      "board": "/documentation/gdd/storyboard/intro-04.jpg",
+      "note": "La descente, sous la pluie. Le sentier serpente jusqu’au gué. Tor passe de pierre en pierre, se retourne et tend la main. Awa glisse : il lui soutient le bras, elle garde les deux mains sur le panier. Puis le tison faiblit, la caméra s’approche.",
+      "entry": {
+        "kind": "dissolve",
+        "duration": 1.8
+      },
+      "look": {
+        "exposure": -0.3,
+        "contrast": 0.2,
+        "saturation": -1,
+        "vignette": 0.15,
+        "blur": 0.35,
+        "ember": 0.55,
+        "focusOn": "awa"
+      },
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            -4.9,
+            4.6,
+            12.7
+          ],
+          "target": [
+            1.4,
+            2.6,
+            6.6
+          ],
+          "fov": 45,
+          "focus": 8.994,
+          "ease": "smooth"
+        },
+        {
+          "t": 4,
+          "eye": [
+            -3.9,
+            3.7,
+            12.3
+          ],
+          "target": [
+            0,
+            2.25,
+            7.3
+          ],
+          "fov": 45,
+          "focus": 6.505,
+          "ease": "smooth"
+        },
+        {
+          "t": 6.4,
+          "eye": [
+            -1.5,
+            2.35,
+            11.7
+          ],
+          "target": [
+            -0.75,
+            1.42,
+            7.6
+          ],
+          "fov": 45,
+          "focus": 4.271,
+          "ease": "smooth"
+        },
+        {
+          "t": 8.4,
+          "eye": [
+            -1.4,
+            2.2,
+            11.3
+          ],
+          "target": [
+            -1,
+            1.4,
+            7.6
+          ],
+          "fov": 43,
+          "focus": 3.807,
+          "ease": "smooth"
+        },
+        {
+          "t": 10.8,
+          "eye": [
+            -4.3,
+            1.849,
+            8
+          ],
+          "target": [
+            -1.95,
+            1.419,
+            7.3
+          ],
+          "fov": 38,
+          "focus": 2.489,
+          "ease": "smooth"
+        },
+        {
+          "t": 12,
+          "eye": [
+            -3.9,
+            1.799,
+            7.9
+          ],
+          "target": [
+            -2.05,
+            1.379,
+            7.28
+          ],
+          "fov": 38,
+          "focus": 1.996,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 0,
+            "x": 7.6,
+            "z": 8.188,
+            "yaw": -1.294,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 1.7,
+            "x": 5,
+            "z": 8.451,
+            "yaw": -1.739,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 3.6,
+            "x": 2.35,
+            "z": 7.792,
+            "yaw": -1.726,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 4.1,
+            "x": 2.35,
+            "z": 7.792,
+            "yaw": -1.726,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 4.8,
+            "x": 1.15,
+            "z": 7.664,
+            "yaw": -1.647,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 5.2,
+            "x": 1.15,
+            "z": 7.664,
+            "yaw": -1.647,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 5.9,
+            "x": 0.2,
+            "z": 7.6,
+            "yaw": -1.64,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 6.3,
+            "x": 0.2,
+            "z": 7.6,
+            "yaw": -1.64,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 7,
+            "x": -0.75,
+            "z": 7.53,
+            "yaw": -1.637,
+            "clip": "Losing_Balance",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 8.3,
+            "x": -0.75,
+            "z": 7.53,
+            "yaw": -1.637,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 9.2,
+            "x": -1.95,
+            "z": 7.164,
+            "yaw": -1.35,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 9.8,
+            "x": -1.95,
+            "z": 7.164,
+            "yaw": -0.95,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "x": 4.9,
+            "z": 8.432,
+            "yaw": -1.757,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe-faggot",
+            "ease": "linear"
+          },
+          {
+            "t": 1.2,
+            "x": 3,
+            "z": 7.925,
+            "yaw": -1.815,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe-faggot",
+            "ease": "linear"
+          },
+          {
+            "t": 2.4,
+            "x": 1.15,
+            "z": 7.664,
+            "yaw": -1.647,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe-faggot",
+            "ease": "linear"
+          },
+          {
+            "t": 3.6,
+            "x": -1.1,
+            "z": 7.51,
+            "yaw": -1.619,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe-faggot",
+            "ease": "linear"
+          },
+          {
+            "t": 4,
+            "x": -1.65,
+            "z": 7.914,
+            "yaw": -1.573,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe-faggot",
+            "ease": "linear"
+          },
+          {
+            "t": 5,
+            "x": -1.65,
+            "z": 7.914,
+            "yaw": -4.41,
+            "clip": "Lending_Hand",
+            "carry": "axe-faggot",
+            "ease": "linear"
+          },
+          {
+            "t": 8.3,
+            "x": -1.65,
+            "z": 7.914,
+            "yaw": -4.41,
+            "clip": "Lending_Hand",
+            "carry": "axe-faggot",
+            "ease": "linear"
+          },
+          {
+            "t": 9.2,
+            "x": -1.65,
+            "z": 7.914,
+            "yaw": -2.792,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe-faggot",
+            "ease": "linear"
+          }
+        ]
+      },
+      "outfits": {
+        "tor": "travel"
+      },
+      "fire": [
+        {
+          "t": 0,
+          "strength": 1
+        },
+        {
+          "t": 5,
+          "strength": 0.9
+        },
+        {
+          "t": 8.4,
+          "strength": 0.65
+        },
+        {
+          "t": 11.4,
+          "strength": 0.12
+        }
+      ],
+      "sounds": [
+        {
+          "id": "s-23",
+          "file": "banque-pas-roche-1.opus",
+          "track": "sfx",
+          "t": 0.225,
+          "offset": 0,
+          "length": 0.374,
+          "volume": 0.708,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-33",
+          "file": "banque-pas-roche-5.opus",
+          "track": "sfx",
+          "t": 0.242,
+          "offset": 0,
+          "length": 0.307,
+          "volume": 0.562,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-24",
+          "file": "banque-pas-roche-2.opus",
+          "track": "sfx",
+          "t": 0.637,
+          "offset": 0,
+          "length": 0.345,
+          "volume": 0.562,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-34",
+          "file": "banque-pas-roche-6.opus",
+          "track": "sfx",
+          "t": 0.679,
+          "offset": 0,
+          "length": 0.3,
+          "volume": 0.447,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-25",
+          "file": "banque-pas-roche-3.opus",
+          "track": "sfx",
+          "t": 1.05,
+          "offset": 0,
+          "length": 0.285,
+          "volume": 0.653,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-35",
+          "file": "banque-pas-roche-1.opus",
+          "track": "sfx",
+          "t": 1.121,
+          "offset": 0,
+          "length": 0.374,
+          "volume": 0.519,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-26",
+          "file": "banque-pas-roche-4.opus",
+          "track": "sfx",
+          "t": 1.479,
+          "offset": 0,
+          "length": 0.39,
+          "volume": 0.513,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-36",
+          "file": "banque-pas-roche-2.opus",
+          "track": "sfx",
+          "t": 1.558,
+          "offset": 0,
+          "length": 0.345,
+          "volume": 0.407,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-27",
+          "file": "banque-pas-roche-5.opus",
+          "track": "sfx",
+          "t": 1.912,
+          "offset": 0,
+          "length": 0.307,
+          "volume": 0.617,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-37",
+          "file": "banque-pas-roche-3.opus",
+          "track": "sfx",
+          "t": 2.021,
+          "offset": 0,
+          "length": 0.285,
+          "volume": 0.49,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-28",
+          "file": "banque-pas-roche-6.opus",
+          "track": "sfx",
+          "t": 2.346,
+          "offset": 0,
+          "length": 0.3,
+          "volume": 0.708,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-38",
+          "file": "banque-pas-roche-4.opus",
+          "track": "sfx",
+          "t": 2.492,
+          "offset": 0,
+          "length": 0.39,
+          "volume": 0.562,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-29",
+          "file": "banque-pas-roche-1.opus",
+          "track": "sfx",
+          "t": 2.717,
+          "offset": 0,
+          "length": 0.374,
+          "volume": 0.562,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-39",
+          "file": "banque-pas-roche-5.opus",
+          "track": "sfx",
+          "t": 2.963,
+          "offset": 0,
+          "length": 0.307,
+          "volume": 0.447,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-30",
+          "file": "banque-pas-roche-2.opus",
+          "track": "sfx",
+          "t": 3.075,
+          "offset": 0,
+          "length": 0.345,
+          "volume": 0.653,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-40",
+          "file": "banque-pas-roche-6.opus",
+          "track": "sfx",
+          "t": 3.433,
+          "offset": 0,
+          "length": 0.3,
+          "volume": 0.519,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-31",
+          "file": "banque-pas-roche-3.opus",
+          "track": "sfx",
+          "t": 3.438,
+          "offset": 0,
+          "length": 0.285,
+          "volume": 0.513,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-80",
+          "file": "banque-pierres-bougent.opus",
+          "track": "sfx",
+          "t": 3.6,
+          "offset": 0,
+          "length": 0.381,
+          "volume": 0.562,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-32",
+          "file": "banque-pas-roche-4.opus",
+          "track": "sfx",
+          "t": 3.817,
+          "offset": 0,
+          "length": 0.39,
+          "volume": 0.617,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-41",
+          "file": "banque-pas-roche-1.opus",
+          "track": "sfx",
+          "t": 4.354,
+          "offset": 0,
+          "length": 0.374,
+          "volume": 0.407,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-42",
+          "file": "banque-pas-roche-2.opus",
+          "track": "sfx",
+          "t": 4.746,
+          "offset": 0,
+          "length": 0.345,
+          "volume": 0.49,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-43",
+          "file": "banque-pas-roche-3.opus",
+          "track": "sfx",
+          "t": 5.629,
+          "offset": 0,
+          "length": 0.285,
+          "volume": 0.562,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-44",
+          "file": "banque-pas-roche-4.opus",
+          "track": "sfx",
+          "t": 6.525,
+          "offset": 0,
+          "length": 0.39,
+          "volume": 0.447,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-81",
+          "file": "banque-pierres-roulent.opus",
+          "track": "sfx",
+          "t": 7.02,
+          "offset": 0,
+          "length": 1.382,
+          "volume": 1.259,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-82",
+          "file": "banque-eau-glissade.opus",
+          "track": "sfx",
+          "t": 7.18,
+          "offset": 0,
+          "length": 1.27,
+          "volume": 1.259,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-83",
+          "file": "banque-etoffe-2.opus",
+          "track": "sfx",
+          "t": 7.2,
+          "offset": 0,
+          "length": 0.833,
+          "volume": 0.794,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-45",
+          "file": "banque-pas-roche-5.opus",
+          "track": "sfx",
+          "t": 8.321,
+          "offset": 0,
+          "length": 0.307,
+          "volume": 0.519,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-46",
+          "file": "banque-pas-roche-6.opus",
+          "track": "sfx",
+          "t": 8.808,
+          "offset": 0,
+          "length": 0.3,
+          "volume": 0.407,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-9",
+          "file": "banque-grillons.opus",
+          "track": "ambience",
+          "t": 11.9,
+          "offset": 0,
+          "length": 8.2,
+          "volume": 0.141,
+          "fadeIn": 0.6,
+          "fadeOut": 0.3,
+          "loop": true
+        }
+      ],
+      "faces": {
+        "awa": [
+          {
+            "t": 0,
+            "expression": "worried",
+            "strength": 0.5,
+            "gaze": "partner",
+            "fade": 0.5
+          },
+          {
+            "t": 3.4,
+            "expression": "worried",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              0.2,
+              0.4,
+              7.6
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 5.6,
+            "expression": "attentive",
+            "strength": 0.8,
+            "gaze": "partner",
+            "fade": 0.5
+          },
+          {
+            "t": 7.2,
+            "expression": "surprised",
+            "strength": 0.7,
+            "gaze": "partner",
+            "fade": 0.2
+          },
+          {
+            "t": 8.2,
+            "expression": "relieved",
+            "strength": 0.8,
+            "gaze": "partner",
+            "fade": 0.6
+          },
+          {
+            "t": 9.6,
+            "expression": "relieved",
+            "strength": 0.3,
+            "gaze": "point",
+            "point": [
+              -2.35,
+              1.1,
+              7.364
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 11,
+            "expression": "worried",
+            "strength": 1,
+            "gaze": "point",
+            "point": [
+              -2.35,
+              1.1,
+              7.364
+            ],
+            "fade": 0.8
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "expression": "determined",
+            "strength": 0.5,
+            "gaze": "point",
+            "point": [
+              -4.5,
+              0,
+              7.6
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 3.2,
+            "expression": "determined",
+            "strength": 0.5,
+            "gaze": "point",
+            "point": [
+              -4.5,
+              0,
+              7.6
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 5.1,
+            "expression": "attentive",
+            "strength": 0.7,
+            "gaze": "partner",
+            "fade": 0.5
+          },
+          {
+            "t": 7.2,
+            "expression": "worried",
+            "strength": 0.8,
+            "gaze": "partner",
+            "fade": 0.2
+          },
+          {
+            "t": 8.2,
+            "expression": "relieved",
+            "strength": 0.8,
+            "gaze": "partner",
+            "fade": 0.6
+          },
+          {
+            "t": 10.4,
+            "expression": "worried",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              -2.35,
+              1.1,
+              7.364
+            ],
+            "fade": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "id": "intro-05",
+      "duration": 8,
+      "set": "forest-dusk",
+      "ambiance": {
+        "hour": 17.3,
+        "weather": "clear",
+        "season": "summer"
+      },
+      "board": "/documentation/gdd/storyboard/intro-05.jpg",
+      "note": "Nourrir la braise. Au ras du sol, contre-jour du couchant, travelling avant lent vers le panier. Awa souffle trois fois, Tor donne les brindilles une à une.",
+      "entry": {
+        "kind": "dissolve",
+        "duration": 1
+      },
+      "look": {
+        "contrast": 0.1,
+        "saturation": -1,
+        "glow": 0.35,
+        "vignette": 0.25,
+        "blur": 0.4,
+        "ember": 1.2,
+        "sunset": 0.75,
+        "focusOn": "awa"
+      },
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            2.435,
+            0.8,
+            -0.91
+          ],
+          "target": [
+            -0.06,
+            0.6,
+            -0.17
+          ],
+          "fov": 40,
+          "focus": 2.6,
+          "ease": "smooth"
+        },
+        {
+          "t": 8,
+          "eye": [
+            1.657,
+            0.8,
+            -0.562
+          ],
+          "target": [
+            -0.033,
+            0.58,
+            -0.094
+          ],
+          "fov": 40,
+          "focus": 1.6,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 0,
+            "x": 0.059,
+            "z": 0.318,
+            "yaw": 2.716,
+            "clip": "Blowing_Ember",
+            "carry": "basket",
+            "ease": "linear"
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "x": -0.32,
+            "z": -0.608,
+            "yaw": 0.982,
+            "clip": "Feeding_Ember",
+            "carry": "none",
+            "ease": "linear"
+          }
+        ]
+      },
+      "fire": [
+        {
+          "t": 0,
+          "strength": 0.12
+        },
+        {
+          "t": 1.2,
+          "strength": 0.1
+        },
+        {
+          "t": 1.7,
+          "strength": 0.26
+        },
+        {
+          "t": 2.5,
+          "strength": 0.08
+        },
+        {
+          "t": 3.1,
+          "strength": 0.22
+        },
+        {
+          "t": 3.9,
+          "strength": 0.05
+        },
+        {
+          "t": 4.7,
+          "strength": 0.08
+        },
+        {
+          "t": 5.5,
+          "strength": 0.55
+        },
+        {
+          "t": 6.6,
+          "strength": 1
+        }
+      ],
+      "sounds": [
+        {
+          "id": "s-84",
+          "file": "souffle-braise-court.opus",
+          "track": "sfx",
+          "t": 0.5,
+          "offset": 0,
+          "length": 1.85,
+          "volume": 0.282,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-85",
+          "file": "souffle-braise-faible.opus",
+          "track": "sfx",
+          "t": 1.9,
+          "offset": 0,
+          "length": 1.85,
+          "volume": 0.316,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-87",
+          "file": "banque-brindille.opus",
+          "track": "sfx",
+          "t": 2.58,
+          "offset": 0,
+          "length": 0.205,
+          "volume": 0.251,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-86",
+          "file": "souffle-braise-long.opus",
+          "track": "sfx",
+          "t": 4,
+          "offset": 0,
+          "length": 2.35,
+          "volume": 0.355,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-88",
+          "file": "banque-brindille.opus",
+          "track": "sfx",
+          "t": 4.33,
+          "offset": 0,
+          "length": 0.205,
+          "volume": 0.251,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-10",
+          "file": "banque-braise.opus",
+          "track": "ambience",
+          "t": 4.9,
+          "offset": 0,
+          "length": 3.2,
+          "volume": 0.398,
+          "fadeIn": 2,
+          "fadeOut": 0.2,
+          "loop": true
+        },
+        {
+          "id": "s-89",
+          "file": "souffle-soupir.opus",
+          "track": "sfx",
+          "t": 6.1,
+          "offset": 0,
+          "length": 2,
+          "volume": 0.2,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-11",
+          "file": "cigales.opus",
+          "track": "ambience",
+          "t": 7.9,
+          "offset": 0,
+          "length": 7.35,
+          "volume": 0.2,
+          "fadeIn": 0.3,
+          "fadeOut": 0.12,
+          "loop": true
+        }
+      ],
+      "faces": {
+        "awa": [
+          {
+            "t": 0,
+            "expression": "worried",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              0.287,
+              0.42,
+              0.153
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 0.9,
+            "expression": "blowing",
+            "strength": 0.9,
+            "gaze": "point",
+            "point": [
+              0.287,
+              0.42,
+              0.153
+            ],
+            "fade": 0.3
+          },
+          {
+            "t": 2,
+            "expression": "worried",
+            "strength": 0.8,
+            "gaze": "point",
+            "point": [
+              0.287,
+              0.42,
+              0.153
+            ],
+            "fade": 0.3
+          },
+          {
+            "t": 2.4,
+            "expression": "blowing",
+            "strength": 0.9,
+            "gaze": "point",
+            "point": [
+              0.287,
+              0.42,
+              0.153
+            ],
+            "fade": 0.25
+          },
+          {
+            "t": 3.4,
+            "expression": "worried",
+            "strength": 1,
+            "gaze": "point",
+            "point": [
+              0.287,
+              0.42,
+              0.153
+            ],
+            "fade": 0.4
+          },
+          {
+            "t": 4.4,
+            "expression": "blowing",
+            "strength": 1,
+            "gaze": "point",
+            "point": [
+              0.287,
+              0.42,
+              0.153
+            ],
+            "fade": 0.3
+          },
+          {
+            "t": 6.1,
+            "expression": "relieved",
+            "strength": 0.5,
+            "gaze": "point",
+            "point": [
+              0.287,
+              0.42,
+              0.153
+            ],
+            "fade": 0.7
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "expression": "worried",
+            "strength": 0.8,
+            "gaze": "point",
+            "point": [
+              0.287,
+              0.42,
+              0.153
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 2.7,
+            "expression": "worried",
+            "strength": 1,
+            "gaze": "partner",
+            "fade": 0.4
+          },
+          {
+            "t": 3.6,
+            "expression": "worried",
+            "strength": 1,
+            "gaze": "point",
+            "point": [
+              0.287,
+              0.42,
+              0.153
+            ],
+            "fade": 0.4
+          },
+          {
+            "t": 6.4,
+            "expression": "relieved",
+            "strength": 0.5,
+            "gaze": "point",
+            "point": [
+              0.287,
+              0.42,
+              0.153
+            ],
+            "fade": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "id": "intro-06",
+      "duration": 5,
+      "set": "path",
+      "ambiance": {
+        "hour": 15,
+        "weather": "clear",
+        "season": "summer"
+      },
+      "board": "/documentation/gdd/storyboard/intro-06.jpg",
+      "note": "Les tuniques usées. Gros plan au ras du sol, en légère contre-plongée, caméra posée au bord du chemin. Les pieds passent.",
+      "look": {
+        "exposure": -0.25,
+        "contrast": 0.15,
+        "saturation": -1,
+        "vignette": 0.15,
+        "blur": 0.4,
+        "ember": 0.35
+      },
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            -0.6,
+            0.14,
+            1.55
+          ],
+          "target": [
+            0.245,
+            0.25,
+            -0.263
+          ],
+          "fov": 30,
+          "focus": 1.6,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 0,
+            "x": 3,
+            "z": -0.35,
+            "yaw": -1.57,
+            "clip": "Walking",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 5,
+            "x": -2,
+            "z": -0.35,
+            "yaw": -1.57,
+            "clip": "Walking",
+            "carry": "basket",
+            "ease": "linear"
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "x": 1.7,
+            "z": 0.1,
+            "yaw": -1.57,
+            "clip": "Walking",
+            "carry": "axe",
+            "ease": "linear"
+          },
+          {
+            "t": 5,
+            "x": -3.3,
+            "z": 0.1,
+            "yaw": -1.57,
+            "clip": "Walking",
+            "carry": "axe",
+            "ease": "linear"
+          }
+        ]
+      },
+      "sounds": [
+        {
+          "id": "s-47",
+          "file": "banque-pas-terre-1.opus",
+          "track": "sfx",
+          "t": 0.425,
+          "offset": 0,
+          "length": 0.255,
+          "volume": 0.501,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-53",
+          "file": "banque-pas-terre-1.opus",
+          "track": "sfx",
+          "t": 0.425,
+          "offset": 0,
+          "length": 0.255,
+          "volume": 0.316,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-48",
+          "file": "banque-pas-terre-2.opus",
+          "track": "sfx",
+          "t": 1.208,
+          "offset": 0,
+          "length": 0.26,
+          "volume": 0.398,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-54",
+          "file": "banque-pas-terre-2.opus",
+          "track": "sfx",
+          "t": 1.208,
+          "offset": 0,
+          "length": 0.26,
+          "volume": 0.251,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-90",
+          "file": "banque-semelle.opus",
+          "track": "sfx",
+          "t": 1.228,
+          "offset": 0,
+          "length": 0.558,
+          "volume": 0.251,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-49",
+          "file": "banque-pas-terre-3.opus",
+          "track": "sfx",
+          "t": 1.992,
+          "offset": 0,
+          "length": 0.286,
+          "volume": 0.462,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-55",
+          "file": "banque-pas-terre-3.opus",
+          "track": "sfx",
+          "t": 1.992,
+          "offset": 0,
+          "length": 0.286,
+          "volume": 0.292,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-50",
+          "file": "banque-pas-terre-4.opus",
+          "track": "sfx",
+          "t": 2.779,
+          "offset": 0,
+          "length": 0.302,
+          "volume": 0.363,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-56",
+          "file": "banque-pas-terre-4.opus",
+          "track": "sfx",
+          "t": 2.779,
+          "offset": 0,
+          "length": 0.302,
+          "volume": 0.229,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-91",
+          "file": "banque-semelle.opus",
+          "track": "sfx",
+          "t": 2.799,
+          "offset": 0,
+          "length": 0.558,
+          "volume": 0.251,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-51",
+          "file": "banque-pas-terre-5.opus",
+          "track": "sfx",
+          "t": 3.563,
+          "offset": 0,
+          "length": 0.271,
+          "volume": 0.437,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-57",
+          "file": "banque-pas-terre-5.opus",
+          "track": "sfx",
+          "t": 3.563,
+          "offset": 0,
+          "length": 0.271,
+          "volume": 0.275,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-52",
+          "file": "banque-pas-terre-6.opus",
+          "track": "sfx",
+          "t": 4.346,
+          "offset": 0,
+          "length": 0.282,
+          "volume": 0.501,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-58",
+          "file": "banque-pas-terre-6.opus",
+          "track": "sfx",
+          "t": 4.346,
+          "offset": 0,
+          "length": 0.282,
+          "volume": 0.316,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-92",
+          "file": "banque-semelle.opus",
+          "track": "sfx",
+          "t": 4.366,
+          "offset": 0,
+          "length": 0.558,
+          "volume": 0.251,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "id": "intro-07",
+      "duration": 10,
+      "set": "overlook",
+      "ambiance": {
+        "hour": 16.5,
+        "weather": "clear",
+        "season": "summer"
+      },
+      "board": "/documentation/gdd/storyboard/intro-07.jpg",
+      "note": "La Combe. Awa et Tor sortent sur une crête et s’arrêtent net : une grande plaine habitable s’ouvre en contrebas. La grue monte derrière eux.",
+      "entry": {
+        "kind": "white",
+        "duration": 1.4
+      },
+      "look": {
+        "exposure": -0.25,
+        "contrast": 0.35,
+        "saturation": -1,
+        "vignette": 0.25,
+        "blur": 0.15,
+        "ember": 0.35
+      },
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            0.4,
+            18.62,
+            6.6
+          ],
+          "target": [
+            -0.1,
+            21.2,
+            -10
+          ],
+          "fov": 45,
+          "focus": 4,
+          "ease": "smooth"
+        },
+        {
+          "t": 2.2,
+          "eye": [
+            0.4,
+            18.66,
+            6.6
+          ],
+          "target": [
+            -0.15,
+            20.9,
+            -10
+          ],
+          "fov": 45,
+          "focus": 6.5,
+          "ease": "smooth"
+        },
+        {
+          "t": 8.5,
+          "eye": [
+            0.6,
+            22.7,
+            7.2
+          ],
+          "target": [
+            -1.6,
+            12.4,
+            -22
+          ],
+          "fov": 45,
+          "focus": 40,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 0,
+            "x": -0.85,
+            "z": 3.1,
+            "yaw": 3.14,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 2.7,
+            "x": -0.8,
+            "z": 0.1,
+            "yaw": 3.14,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 4.6,
+            "x": -0.8,
+            "z": 0.1,
+            "yaw": 3.14,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 5.4,
+            "x": -0.75,
+            "z": -0.45,
+            "yaw": 3.14,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 6.6,
+            "x": -0.74,
+            "z": -0.45,
+            "yaw": 2.45,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "x": 0.75,
+            "z": 2.7,
+            "yaw": 3.14,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe",
+            "ease": "linear"
+          },
+          {
+            "t": 2.3,
+            "x": 0.8,
+            "z": 0.1,
+            "yaw": 3.14,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "axe",
+            "ease": "linear"
+          },
+          {
+            "t": 5.6,
+            "x": 0.8,
+            "z": 0.1,
+            "yaw": 3.14,
+            "clip": "Pointing_Ahead",
+            "carry": "axe",
+            "ease": "linear"
+          }
+        ]
+      },
+      "sounds": [
+        {
+          "id": "s-59",
+          "file": "banque-pas-terre-1.opus",
+          "track": "sfx",
+          "t": 0.325,
+          "offset": 0,
+          "length": 0.255,
+          "volume": 0.398,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-63",
+          "file": "banque-pas-terre-5.opus",
+          "track": "sfx",
+          "t": 0.329,
+          "offset": 0,
+          "length": 0.271,
+          "volume": 0.282,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-60",
+          "file": "banque-pas-terre-2.opus",
+          "track": "sfx",
+          "t": 0.925,
+          "offset": 0,
+          "length": 0.26,
+          "volume": 0.316,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-64",
+          "file": "banque-pas-terre-6.opus",
+          "track": "sfx",
+          "t": 0.938,
+          "offset": 0,
+          "length": 0.282,
+          "volume": 0.224,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-61",
+          "file": "banque-pas-terre-3.opus",
+          "track": "sfx",
+          "t": 1.521,
+          "offset": 0,
+          "length": 0.286,
+          "volume": 0.367,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-65",
+          "file": "banque-pas-terre-1.opus",
+          "track": "sfx",
+          "t": 1.55,
+          "offset": 0,
+          "length": 0.255,
+          "volume": 0.26,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-12",
+          "file": "banque-vent-doux.opus",
+          "track": "ambience",
+          "t": 2.1,
+          "offset": 0,
+          "length": 42.9,
+          "volume": 0.224,
+          "fadeIn": 2,
+          "fadeOut": 4,
+          "loop": true
+        },
+        {
+          "id": "s-62",
+          "file": "banque-pas-terre-4.opus",
+          "track": "sfx",
+          "t": 2.121,
+          "offset": 0,
+          "length": 0.302,
+          "volume": 0.288,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-66",
+          "file": "banque-pas-terre-2.opus",
+          "track": "sfx",
+          "t": 2.158,
+          "offset": 0,
+          "length": 0.26,
+          "volume": 0.204,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-67",
+          "file": "banque-pas-terre-3.opus",
+          "track": "sfx",
+          "t": 4.704,
+          "offset": 0,
+          "length": 0.286,
+          "volume": 0.245,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-13",
+          "file": "banque-riviere.opus",
+          "track": "ambience",
+          "t": 9.85,
+          "offset": 0,
+          "length": 11.3,
+          "volume": 0.282,
+          "fadeIn": 0.3,
+          "fadeOut": 0.3,
+          "loop": true
+        }
+      ],
+      "faces": {
+        "awa": [
+          {
+            "t": 0,
+            "expression": "weary",
+            "strength": 0.8,
+            "gaze": "ahead",
+            "fade": 0.5
+          },
+          {
+            "t": 2.6,
+            "expression": "surprised",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              -25,
+              1,
+              -66
+            ],
+            "fade": 0.6
+          },
+          {
+            "t": 6.4,
+            "expression": "attentive",
+            "strength": 0.8,
+            "gaze": "point",
+            "point": [
+              44,
+              8,
+              -106
+            ],
+            "fade": 1.2
+          },
+          {
+            "t": 8.6,
+            "expression": "relieved",
+            "strength": 0.7,
+            "gaze": "partner",
+            "fade": 0.8
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "expression": "weary",
+            "strength": 0.8,
+            "gaze": "ahead",
+            "fade": 0.5
+          },
+          {
+            "t": 2.2,
+            "expression": "surprised",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              -25,
+              1,
+              -66
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 4.2,
+            "expression": "attentive",
+            "strength": 0.8,
+            "gaze": "point",
+            "point": [
+              44,
+              8,
+              -106
+            ],
+            "fade": 1.2
+          },
+          {
+            "t": 5.6,
+            "expression": "relieved",
+            "strength": 0.4,
+            "gaze": "point",
+            "point": [
+              -60,
+              8,
+              -110
+            ],
+            "fade": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "intro-08",
+      "duration": 11,
+      "set": "riverbank",
+      "ambiance": {
+        "hour": 17.5,
+        "weather": "clear",
+        "season": "summer"
+      },
+      "board": "/documentation/gdd/storyboard/intro-08.jpg",
+      "note": "On s’arrête ici. Tor découvre ce qu’apporte la rivière : des galets à tailler, et des poissons, qu’il n’avait jamais vus en montagne.",
+      "entry": {
+        "kind": "dissolve",
+        "duration": 1.2
+      },
+      "look": {
+        "exposure": -0.25,
+        "contrast": 0.3,
+        "saturation": -1,
+        "vignette": 0.25,
+        "blur": 0.4,
+        "ember": 0.35
+      },
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            0.05,
+            1.5,
+            3.55
+          ],
+          "target": [
+            0.15,
+            0.9,
+            0
+          ],
+          "fov": 42,
+          "focus": 3.4,
+          "ease": "linear"
+        },
+        {
+          "t": 4.8,
+          "eye": [
+            0.05,
+            1.5,
+            3.55
+          ],
+          "target": [
+            0.15,
+            0.9,
+            0
+          ],
+          "fov": 42,
+          "focus": 3.4,
+          "ease": "smooth"
+        },
+        {
+          "t": 6.4,
+          "eye": [
+            0.35,
+            1.65,
+            3
+          ],
+          "target": [
+            1.3,
+            0.25,
+            -0.6
+          ],
+          "fov": 42,
+          "focus": 3.6,
+          "ease": "linear"
+        },
+        {
+          "t": 8.1,
+          "eye": [
+            0.4,
+            1.65,
+            2.95
+          ],
+          "target": [
+            1.4,
+            0.25,
+            -0.65
+          ],
+          "fov": 42,
+          "focus": 3.6,
+          "ease": "smooth"
+        },
+        {
+          "t": 9.7,
+          "eye": [
+            0.05,
+            1.5,
+            3.55
+          ],
+          "target": [
+            0.15,
+            0.9,
+            0
+          ],
+          "fov": 42,
+          "focus": 3.4,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 0,
+            "x": -1.5,
+            "z": -0.9,
+            "yaw": 0.75,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 5.5,
+            "x": -1.5,
+            "z": -0.9,
+            "yaw": 0.75,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 7.3,
+            "x": -1.08,
+            "z": -0.5,
+            "yaw": 0.95,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "basket",
+            "ease": "linear"
+          },
+          {
+            "t": 8.9,
+            "x": -1.08,
+            "z": -0.5,
+            "yaw": 0.95,
+            "clip": "Holding_Close",
+            "carry": "basket",
+            "ease": "linear"
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "x": -0.35,
+            "z": 0.2,
+            "yaw": 1.35,
+            "clip": "Shaping_Stone",
+            "carry": "none",
+            "ease": "linear"
+          }
+        ]
+      },
+      "sounds": [
+        {
+          "id": "s-93",
+          "file": "banque-galet-1.opus",
+          "track": "sfx",
+          "t": 1.15,
+          "offset": 0,
+          "length": 0.31,
+          "volume": 1.5,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-94",
+          "file": "banque-galet-2.opus",
+          "track": "sfx",
+          "t": 1.95,
+          "offset": 0,
+          "length": 0.31,
+          "volume": 1.5,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-99",
+          "file": "banque-pas-herbe-4.opus",
+          "track": "sfx",
+          "t": 3.05,
+          "offset": 0,
+          "length": 0.546,
+          "volume": 0.178,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-95",
+          "file": "banque-truite-sort.opus",
+          "track": "sfx",
+          "t": 4.25,
+          "offset": 0,
+          "length": 1.016,
+          "volume": 0.316,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-96",
+          "file": "banque-truite-retombe.opus",
+          "track": "sfx",
+          "t": 4.97,
+          "offset": 0,
+          "length": 1.199,
+          "volume": 0.501,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-100",
+          "file": "banque-canard.opus",
+          "track": "sfx",
+          "t": 5.9,
+          "offset": 0,
+          "length": 0.429,
+          "volume": 0.112,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-68",
+          "file": "banque-pas-galets-1.opus",
+          "track": "sfx",
+          "t": 6.637,
+          "offset": 0,
+          "length": 0.38,
+          "volume": 0.282,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-97",
+          "file": "banque-truite-sort.opus",
+          "track": "sfx",
+          "t": 7.05,
+          "offset": 0,
+          "length": 1.016,
+          "volume": 0.224,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-112",
+          "file": "tor-on-s-arrete-ici.opus",
+          "track": "voice",
+          "t": 7.75,
+          "offset": 0,
+          "length": 3.192,
+          "volume": 1.25,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-98",
+          "file": "banque-truite-retombe.opus",
+          "track": "sfx",
+          "t": 7.77,
+          "offset": 0,
+          "length": 1.199,
+          "volume": 0.355,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-101",
+          "file": "banque-etoffe-1.opus",
+          "track": "sfx",
+          "t": 8.95,
+          "offset": 0,
+          "length": 0.694,
+          "volume": 0.158,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-14",
+          "file": "banque-riviere.opus",
+          "track": "ambience",
+          "t": 10.85,
+          "offset": 0,
+          "length": 24.15,
+          "volume": 0.112,
+          "fadeIn": 0.3,
+          "fadeOut": 4,
+          "loop": true
+        }
+      ],
+      "faces": {
+        "awa": [
+          {
+            "t": 0,
+            "expression": "weary",
+            "strength": 0.5,
+            "gaze": "partner",
+            "fade": 0.5
+          },
+          {
+            "t": 4.6,
+            "expression": "surprised",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              2.6,
+              0.3,
+              -1.9
+            ],
+            "fade": 0.4
+          },
+          {
+            "t": 8.6,
+            "expression": "relieved",
+            "strength": 0.8,
+            "gaze": "partner",
+            "fade": 0.6
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "expression": "attentive",
+            "strength": 0.8,
+            "gaze": "point",
+            "point": [
+              0.2,
+              0.75,
+              0.28
+            ],
+            "fade": 0.4
+          },
+          {
+            "t": 2.7,
+            "expression": "attentive",
+            "strength": 0.9,
+            "gaze": "point",
+            "point": [
+              0.2,
+              1,
+              0.2
+            ],
+            "fade": 0.4
+          },
+          {
+            "t": 4.4,
+            "expression": "surprised",
+            "strength": 0.9,
+            "gaze": "point",
+            "point": [
+              2.6,
+              0.3,
+              -1.9
+            ],
+            "fade": 0.25
+          },
+          {
+            "t": 6,
+            "expression": "surprised",
+            "strength": 0.6,
+            "gaze": "point",
+            "point": [
+              1.9,
+              0,
+              -0.9
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 8.7,
+            "expression": "relieved",
+            "strength": 0.8,
+            "gaze": "point",
+            "point": [
+              3,
+              1.1,
+              1.4
+            ],
+            "fade": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "id": "intro-09",
+      "duration": 8,
+      "set": "combe",
+      "ambiance": {
+        "hour": 18,
+        "weather": "clear",
+        "season": "summer"
+      },
+      "board": "/documentation/gdd/storyboard/intro-09.jpg",
+      "note": "Ce qu’il leur reste. Les mains de Tor posent la hache, puis le fagot. Awa pose le tison en dernier. On ne voit d’eux que leurs bras.",
+      "look": {
+        "contrast": 0.25,
+        "saturation": -1,
+        "ember": 0.6
+      },
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            2.05,
+            3.65,
+            6.2
+          ],
+          "target": [
+            2.05,
+            3.06,
+            5.72
+          ],
+          "fov": 56,
+          "focus": 0.76,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 0,
+            "x": 2.22,
+            "z": 6.66,
+            "yaw": 3.33,
+            "clip": "Laying_Basket",
+            "carry": "none",
+            "ease": "linear"
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "x": 2.05,
+            "z": 4.4,
+            "yaw": 0,
+            "clip": "Laying_Load",
+            "carry": "none",
+            "ease": "linear"
+          }
+        ]
+      },
+      "sounds": [
+        {
+          "id": "s-102",
+          "file": "banque-etoffe-longue.opus",
+          "track": "sfx",
+          "t": 0,
+          "offset": 0,
+          "length": 1.2,
+          "volume": 0.2,
+          "fadeIn": 0,
+          "fadeOut": 0.5,
+          "loop": false
+        },
+        {
+          "id": "s-103",
+          "file": "banque-pas-herbe-1.opus",
+          "track": "sfx",
+          "t": 0.75,
+          "offset": 0,
+          "length": 0.567,
+          "volume": 0.316,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-104",
+          "file": "banque-brindille.opus",
+          "track": "sfx",
+          "t": 1.1,
+          "offset": 0,
+          "length": 0.205,
+          "volume": 0.282,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-105",
+          "file": "banque-fagot.opus",
+          "track": "sfx",
+          "t": 2.3,
+          "offset": 0,
+          "length": 1.448,
+          "volume": 0.501,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-106",
+          "file": "banque-pas-herbe-3.opus",
+          "track": "sfx",
+          "t": 2.6,
+          "offset": 0,
+          "length": 0.521,
+          "volume": 0.251,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-107",
+          "file": "banque-etoffe-2.opus",
+          "track": "sfx",
+          "t": 3.1,
+          "offset": 0,
+          "length": 0.833,
+          "volume": 0.2,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-108",
+          "file": "banque-pas-herbe-2.opus",
+          "track": "sfx",
+          "t": 4.35,
+          "offset": 0,
+          "length": 0.598,
+          "volume": 0.224,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-109",
+          "file": "banque-pas-herbe-5.opus",
+          "track": "sfx",
+          "t": 4.65,
+          "offset": 0,
+          "length": 0.577,
+          "volume": 0.178,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        },
+        {
+          "id": "s-110",
+          "file": "banque-etoffe-1.opus",
+          "track": "sfx",
+          "t": 6,
+          "offset": 0,
+          "length": 0.694,
+          "volume": 0.158,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "loop": false
+        }
+      ],
+      "faces": {
+        "awa": [
+          {
+            "t": 0,
+            "expression": "weary",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              2.05,
+              3.1,
+              5.78
+            ],
+            "fade": 0.5
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "expression": "weary",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              2.05,
+              3.1,
+              5.78
+            ],
+            "fade": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "intro-10",
+      "duration": 16,
+      "set": "combe",
+      "ambiance": {
+        "hour": 18.5,
+        "weather": "clear",
+        "season": "summer"
+      },
+      "board": "/documentation/gdd/storyboard/intro-10.jpg",
+      "note": "La vue de gestion. Grue continue jusqu’à la vue du jeu, sans coupe.",
+      "title": 8,
+      "look": {
+        "contrast": 0.25,
+        "saturation": -1,
+        "ember": 0.6,
+        "spread": 10
+      },
+      "camera": [
+        {
+          "t": 0,
+          "eye": [
+            2.05,
+            3.65,
+            6.2
+          ],
+          "target": [
+            2.05,
+            3.06,
+            5.72
+          ],
+          "fov": 56,
+          "focus": 0.76,
+          "ease": "smooth"
+        },
+        {
+          "t": 10,
+          "eye": [
+            0,
+            21,
+            17
+          ],
+          "target": [
+            0,
+            5,
+            0
+          ],
+          "fov": 54,
+          "focus": 24,
+          "ease": "linear"
+        }
+      ],
+      "actors": {
+        "awa": [
+          {
+            "t": 0,
+            "x": 1.35,
+            "z": 4.3,
+            "yaw": 0.4,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "none",
+            "ease": "linear"
+          }
+        ],
+        "tor": [
+          {
+            "t": 0,
+            "x": 2.8,
+            "z": 4.2,
+            "yaw": -0.35,
+            "clip": "Short_Breathe_and_Look_Around",
+            "carry": "none",
+            "ease": "linear"
+          }
+        ]
+      },
+      "faces": {
+        "awa": [
+          {
+            "t": 0.0,
+            "expression": "weary",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              2.05,
+              3.1,
+              5.7
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 3.75,
+            "expression": "attentive",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              -5,
+              5,
+              -15
+            ],
+            "fade": 1.2
+          },
+          {
+            "t": 8.0,
+            "expression": "relieved",
+            "strength": 0.6,
+            "gaze": "partner",
+            "fade": 0.8
+          }
+        ],
+        "tor": [
+          {
+            "t": 0.0,
+            "expression": "weary",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              2.05,
+              3.1,
+              5.7
+            ],
+            "fade": 0.5
+          },
+          {
+            "t": 3.0,
+            "expression": "attentive",
+            "strength": 0.7,
+            "gaze": "point",
+            "point": [
+              -8,
+              3,
+              9
+            ],
+            "fade": 1.2
+          },
+          {
+            "t": 7.25,
+            "expression": "determined",
+            "strength": 0.5,
+            "gaze": "partner",
+            "fade": 0.8
+          }
+        ]
+      }
+    }
+  ],
+  "sets": {
+    "combe": [
+      {
+        "id": "panier-9",
+        "model": "r8-o15-panier-tison",
+        "x": 2.05,
+        "z": 5.78,
+        "yaw": 0.4,
+        "height": 0.155,
+        "lift": 0.04,
+        "shot": "intro-09"
+      },
+      {
+        "id": "hache-9",
+        "model": "r8-o5-hache-pierre",
+        "x": 1.56,
+        "z": 5.44,
+        "yaw": -2.42,
+        "height": 0.6,
+        "lift": 0.045,
+        "tilt": 1.571,
+        "shot": "intro-09"
+      },
+      {
+        "id": "fagot-9",
+        "model": "r8-o16-fagot",
+        "x": 2.53,
+        "z": 5.42,
+        "yaw": -0.65,
+        "height": 0.17,
+        "lift": 0.04,
+        "shot": "intro-09"
+      },
+      {
+        "id": "tunique-awa-9",
+        "model": "r8-o17-tunique-sol-femme",
+        "x": 1.43,
+        "z": 6.2,
+        "yaw": 0.3,
+        "height": 0.155,
+        "lift": 0.05,
+        "shot": "intro-09"
+      },
+      {
+        "id": "tunique-tor-9",
+        "model": "r8-o18-tunique-sol-homme",
+        "x": 2.6,
+        "z": 6.2,
+        "yaw": -0.5,
+        "height": 0.155,
+        "lift": 0.05,
+        "shot": "intro-09"
+      },
+      {
+        "id": "panier-10",
+        "model": "r8-o15-panier-tison",
+        "x": 2.05,
+        "z": 5.78,
+        "yaw": 0.4,
+        "height": 0.155,
+        "lift": 0.04,
+        "shot": "intro-10"
+      },
+      {
+        "id": "hache-10",
+        "model": "r8-o5-hache-pierre",
+        "x": 1.56,
+        "z": 5.44,
+        "yaw": -2.42,
+        "height": 0.6,
+        "lift": 0.045,
+        "tilt": 1.571,
+        "shot": "intro-10"
+      },
+      {
+        "id": "fagot-10",
+        "model": "r8-o16-fagot",
+        "x": 2.53,
+        "z": 5.42,
+        "yaw": -0.65,
+        "height": 0.17,
+        "lift": 0.04,
+        "shot": "intro-10"
+      },
+      {
+        "id": "tunique-awa-10",
+        "model": "r8-o17-tunique-sol-femme",
+        "x": 1.43,
+        "z": 6.2,
+        "yaw": 0.3,
+        "height": 0.155,
+        "lift": 0.05,
+        "shot": "intro-10"
+      },
+      {
+        "id": "tunique-tor-10",
+        "model": "r8-o18-tunique-sol-homme",
+        "x": 2.6,
+        "z": 6.2,
+        "yaw": -0.5,
+        "height": 0.155,
+        "lift": 0.05,
+        "shot": "intro-10"
+      }
+    ]
+  }
+}

@@ -4,9 +4,9 @@ import { spawnCampGhosts, type CampGhostHandle } from '../blockout/campGhost';
 import { spawnDraftHelper, type DraftHelperHandle } from '../blockout/draftHelper';
 import { type GrassLodHandle } from '../blockout/grassField';
 import { bakeGroundFields } from '../blockout/groundFields';
-import { buildInhabitants } from '../blockout/inhabitants';
+import { buildInhabitants, type InhabitantBodies } from '../blockout/inhabitants';
+import type { InhabitantBody } from '../layout';
 import { spawnMeadowScatter, type MeadowScatterHandle } from '../blockout/meadowScatter';
-import { prefetchCampModels } from '../blockout/modelPrefetch';
 import { spawnRainPuddles, type RainPuddleHandle } from '../blockout/rainPuddles';
 import { spawnRiverBankPlants } from '../blockout/riverBankPlants';
 import { spawnRiverEnds } from '../blockout/riverEnds';
@@ -15,11 +15,16 @@ import { spawnRiverLilies } from '../blockout/riverLilies';
 import { spawnRiverStones } from '../blockout/riverStones';
 import { buildValley } from '../blockout/valley';
 import type { ValleyHeightfield } from '../blockout/valleyHeight';
+import { prepareParticleEmitters } from '../blockout/particleEmitters';
 import { spawnWeatherPrecip, type WeatherPrecipHandle } from '../blockout/weatherPrecip';
 import { spawnSelectionOutlines, type SelectionOutlineHandle } from './selectionOutline';
 import { spawnResourceNodes, type ResourceNodeSceneHandle } from './resourceNodeScene';
 import { createDynamicStructures, type DynamicStructureHandle } from './dynamicStructures';
 import { spawnStockPiles, type StockPileHandle } from './stockPiles';
+import { spawnSeedSack, type SeedSackHandle } from './seedSack';
+import { spawnSownField, type SownFieldHandle } from './sownField';
+import { spawnLandStakes, type LandStakesHandle } from './landStakes';
+import { spawnRiverFish, type RiverFishHandle } from './riverFishScene';
 import { animalRoots, spawnWildlife, type WildlifeHandle } from './wildlifeScene';
 import { bindValleyPlacementTerrain } from './valleyPlacement';
 import {
@@ -39,124 +44,135 @@ export type ValleySceneHandles = {
   rainPuddles: RainPuddleHandle;
   riverLife: RiverLifeHandle;
   stockPiles: StockPileHandle;
+  sownField: SownFieldHandle;
+  seedSack: SeedSackHandle;
   campGhost: CampGhostHandle;
   draftHelper: DraftHelperHandle;
   selectionOutlines: SelectionOutlineHandle;
-  inhabitantEntities: number[];
+  inhabitantBodies: InhabitantBodies;
   campFire: CampFireHandle;
   resourceNodes: ResourceNodeSceneHandle;
   dynamicStructures: DynamicStructureHandle;
   wildlife: WildlifeHandle;
+  riverFish: RiverFishHandle;
+  landStakes: LandStakesHandle;
 };
 
 export async function buildValleyWorld(
   params: ProjectLoadParams,
-  particleGraph: ShaderGraph
+  particleGraph: ShaderGraph,
+  /** Les corps à avoir dès la première image. */
+  firstBodies: readonly InhabitantBody[],
+  /** À quoi la vallée est accrochée. La météo, elle, reste à la scène. */
+  valley: Scene = params.scene
 ): Promise<ValleySceneHandles> {
-  const modelsReady = prefetchCampModels();
-  const valley = buildValley(
-    params.scene,
+  const land = buildValley(
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device
   );
   await bakeGroundFields(params.resourceManager, params.engine.webGPUContext.device);
-  const field = valley.field;
+  const field = land.field;
   bindValleyPlacementTerrain(field);
-  await modelsReady;
   const navRuntime = createValleyNavRuntime(field);
   spawnCampNavSurface(params.world, field, navRuntime);
   const resourceNodes = await spawnResourceNodes(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
     field
   );
   const meadowScatter = await spawnMeadowScatter(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
     field
   );
   await spawnRiverStones(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
     field
   );
   const lilies = await spawnRiverLilies(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
     field
   );
   await spawnRiverBankPlants(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
     field
   );
   const riverEnds = await spawnRiverEnds(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
     field,
     particleGraph
   );
-  const campFire = spawnCampFire(params.scene, params.world, params.resourceManager, field);
+  const campFire = spawnCampFire(valley, params.world, params.resourceManager, field);
   const weatherPrecip = spawnWeatherPrecip(
     params.scene,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
-    field
+    field,
+    () => void prepareParticleEmitters(params),
+    valley
   );
-  const rainPuddles = spawnRainPuddles(params.scene, params.world, params.resourceManager, field);
+  const rainPuddles = spawnRainPuddles(valley, params.world, params.resourceManager, field);
   const stockPiles = await spawnStockPiles(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device
   );
-  const campGhost = await spawnCampGhosts(params.scene, params.world, params.resourceManager, field);
-  const draftHelper = spawnDraftHelper(params.scene, params.world, params.resourceManager, field);
-  const inhabitantEntities = await buildInhabitants(
-    params.scene,
+  const sownField = await spawnSownField(valley, params.world, params.resourceManager, params.engine.webGPUContext.device, field);
+  const seedSack = await spawnSeedSack(valley, params.world, params.resourceManager, params.engine.webGPUContext.device, field);
+  const campGhost = spawnCampGhosts(valley, params.world, params.resourceManager, field);
+  const draftHelper = spawnDraftHelper(valley, params.world, params.resourceManager, field);
+  const inhabitantBodies = await buildInhabitants(
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device,
-    field
+    field,
+    firstBodies
   );
   const wildlife = await spawnWildlife(
-    params.scene,
+    valley,
     params.world,
     params.resourceManager,
     params.engine.webGPUContext.device
   );
+  const riverFish = await spawnRiverFish(valley, params.world, params.resourceManager, params.engine.webGPUContext.device);
   const dynamicStructures = createDynamicStructures();
   const selectionOutlines = spawnSelectionOutlines({
-    scene: params.scene,
+    scene: valley,
     world: params.world,
     resourceManager: params.resourceManager,
     device: params.engine.webGPUContext.device,
     field,
     ghosts: campGhost,
     dynamicStructures,
-    inhabitants: inhabitantEntities,
     animals: animalRoots(wildlife),
     resourceNodes,
   });
   return {
-    scene: params.scene,
+    scene: valley,
     world: params.world,
     field,
-    grassLod: valley.grass,
+    grassLod: land.grass,
     meadowScatter,
     navRuntime,
     weatherPrecip,
@@ -168,13 +184,17 @@ export async function buildValleyWorld(
       },
     },
     stockPiles,
+    sownField,
+    seedSack,
     campGhost,
     draftHelper,
     selectionOutlines,
-    inhabitantEntities,
+    inhabitantBodies,
     campFire,
     resourceNodes,
     dynamicStructures,
     wildlife,
+    riverFish,
+    landStakes: spawnLandStakes(valley, params.world, params.resourceManager),
   };
 }

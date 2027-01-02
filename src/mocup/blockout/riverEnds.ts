@@ -90,6 +90,8 @@ export async function spawnRiverEnds(
   let spray: ReturnType<typeof spawnRiverSourceSpray> = [];
   for (const end of collectRiverEnds(field)) {
     const model = riverEndModel(end.kind);
+    // Lu avant l’envoi au GPU, qui lâche le fichier : l’eau de la source est dedans.
+    const file = await fetchModelBuffer(model.url);
     const loaded = await loadUploadedProp(resourceManager, device, model);
     const meshWidth = Math.max(
       loaded.parsed.max[0] - loaded.parsed.min[0],
@@ -108,7 +110,7 @@ export async function spawnRiverEnds(
 
     if (end.kind !== 'source') continue;
 
-    const source = parseRiverSourceGlb(await fetchModelBuffer(model.url));
+    const source = parseRiverSourceGlb(file);
     spawnMesh(
       scene,
       world,

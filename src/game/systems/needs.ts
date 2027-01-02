@@ -12,6 +12,8 @@ import { livingPeople } from '../colony';
 import { resolveModifiers } from '../kernel/modifiers';
 import { AGE_CLASS_DEFS } from '../model/inhabitants';
 import { FOOD_IDS, rationsIn, RESOURCE_DEFS } from '../model/resources';
+import { dailyHealing, noteMeal } from './diet';
+import { isAtEase, isExhausted } from './fatigue';
 import { feltTempC } from './thermal';
 
 export function dailyRationNeed(person: Person, colony?: Colony): number {
@@ -21,13 +23,36 @@ export function dailyRationNeed(person: Person, colony?: Colony): number {
   return AGE_CLASS_DEFS[person.age].dailyRation;
 }
 
+type Needs = Pick<Person, 'hunger' | 'thirst' | 'cold'>;
+
+/** À partir d’ici, la faim coupe le travail en deux. */
+export function hungerSlows({ hunger }: Pick<Needs, 'hunger'>): boolean {
+  return hunger > BALANCE.hungerYieldThreshold;
+}
+
+export function thirstSlows({ thirst }: Pick<Needs, 'thirst'>): boolean {
+  return thirst > BALANCE.thirstYieldThreshold;
+}
+
+/** À partir d’ici, la faim prend de la santé chaque jour. */
+export function hungerHurts({ hunger }: Pick<Needs, 'hunger'>): boolean {
+  return hunger >= BALANCE.hungerHealthThreshold;
+}
+
+export function thirstHurts({ thirst }: Pick<Needs, 'thirst'>): boolean {
+  return thirst >= BALANCE.thirstHealthThreshold;
+}
+
+export function coldHurts({ cold }: Pick<Needs, 'cold'>): boolean {
+  return cold > BALANCE.coldHealthThreshold;
+}
+
 export function workYield(person: Person): number {
   if (!person.alive) return 0;
   const age = AGE_CLASS_DEFS[person.age];
-  if (!age.canWork) return 0;
-  const weakened =
-    person.hunger > BALANCE.hungerYieldThreshold || person.thirst > BALANCE.thirstYieldThreshold;
-  return weakened ? age.workYield / 2 : age.workYield;
+  if (!age.canWork || person.illness) return 0;
+  if (hungerSlows(person) || thirstSlows(person)) return age.workYield / 2;
+  return isExhausted(person) ? age.workYield * BALANCE.fatigueYieldFactor : age.workYield;
 }
 
 export function applyNeedsForHours(colony: Colony, hours: number): Colony {
@@ -68,10 +93,10 @@ function applyNeedsStep(colony: Colony, hours: number): Colony['people'] {
         ? clampNeed(person.cold + deficit * BALANCE.coldPerDegree * dayFraction)
         : clampNeed(person.cold - BALANCE.coldRecover * dayFraction);
     const hunger = person.hunger;
-    const lethal = hunger >= BALANCE.hungerHealthThreshold || cold > BALANCE.coldHealthThreshold;
+    const lethal = hungerHurts(person) || coldHurts({ cold });
     const wearPerPoint = lethal ? 0 : (BALANCE.healthRecover / BALANCE.hungerWhenStarving) * dayFraction;
     const heat = Math.max(0, felt - BALANCE.heatStressC) * BALANCE.heatHealthPerDegree * dayFraction;
-    return hurt({ ...person, hunger, cold }, { hunger: hunger * wearPerPoint, cold: cold * wearPerPoint, heat });
+    return hurt({ ...person, hunger, cold }, { hunger: hunger * wearPerPoint, cold: cold * wearPerPoint, heat }, colony.day);
   });
 }
 
@@ -96,7 +121,19 @@ export function eatRations(colony: Colony, _days = 1): Colony {
     return { ...person, hunger };
   });
 
-  return FOOD_IDS.reduce((next, food) => takeStock(next, food, before[food] - left[food]), { ...colony, people });
+  const eaten = FOOD_IDS.map((food) => [food, before[food] - left[food]] as const);
+  return eaten.reduce((next, [food, amount]) => takeStock(next, food, amount), noteMeal({ ...colony, people }, eaten));
+}
+
+/** Prend `rations` dans la réserve, l’aliment qui se gâte le plus vite d’abord. */
+export function takeRations(colony: Colony, rations: number): Colony {
+  let missing = rations;
+  return FOOD_IDS.reduce((next, food) => {
+    const { rationValue } = RESOURCE_DEFS[food];
+    const taken = Math.min(stocksOf(next)[food], missing / rationValue);
+    missing -= taken * rationValue;
+    return takeStock(next, food, taken);
+  }, colony);
 }
 
 export function drinkWater(colony: Colony): Colony {
@@ -119,18 +156,17 @@ export function drinkWater(colony: Colony): Colony {
 }
 
 export function tickHealth(colony: Colony): Colony {
+  const healing = dailyHealing(colony);
   return {
     ...colony,
     people: colony.people.map((person) => {
       if (!person.alive) return person;
-      if (Math.max(person.hunger, person.thirst, person.cold) < BALANCE.recoverNeedCeiling) {
-        return { ...person, health: clampNeed(person.health + BALANCE.healthRecover) };
-      }
+      if (isAtEase(person)) return healed(person, person.illness ? Math.min(healing, BALANCE.healthRecoverSingle) : healing);
       return hurt(person, {
-        hunger: person.hunger >= BALANCE.hungerHealthThreshold ? BALANCE.hungerHealthLoss : 0,
-        thirst: person.thirst >= BALANCE.thirstHealthThreshold ? BALANCE.thirstHealthLoss : 0,
-        cold: person.cold > BALANCE.coldHealthThreshold ? BALANCE.coldHealthLoss : 0,
-      });
+        hunger: hungerHurts(person) ? BALANCE.hungerHealthLoss : 0,
+        thirst: thirstHurts(person) ? BALANCE.thirstHealthLoss : 0,
+        cold: coldHurts(person) ? BALANCE.coldHealthLoss : 0,
+      }, colony.day);
     }),
   };
 }
@@ -139,12 +175,18 @@ export function applyCold(colony: Colony, fireLit: boolean): Colony {
   return withFireLit(colony, fireLit);
 }
 
-/** What took the most health from this person since the start, or null if nothing did. */
+/** Ce qui explique le plus la santé qui lui manque, ou null si rien ne lui manque. */
 export function mainHealthCause(person: Person): HealthCause | null {
-  const [worst] = (Object.entries(person.toll) as Array<[HealthCause, number]>).sort(
+  const [worst] = (Object.entries(person.wounds) as Array<[HealthCause, number]>).sort(
     (left, right) => right[1] - left[1]
   );
   return worst && worst[1] > 0 ? worst[0] : null;
+}
+
+/** La vieillesse emporte quelqu’un qui avait encore de la santé ; tout le reste passe par elle. Qui est parti n’est pas mort. */
+export function deathCause(person: Person): HealthCause | 'age' | null {
+  if (person.leftOn !== null) return null;
+  return !person.alive && person.health > 0 ? 'age' : mainHealthCause(person);
 }
 
 export const applyNeeds = {
@@ -152,19 +194,52 @@ export const applyNeeds = {
   tickHealth,
 };
 
-function hurt(person: Person, losses: Partial<HealthToll>): Person {
+/** La plus légère guérit d’abord : la faim de chaque jour s’efface, et ce qui a vraiment blessé reste la cause. */
+function healed(person: Person, amount: number): Person {
+  const health = clampNeed(person.health + amount);
+  const wounds = { ...person.wounds };
+  let healing = health - person.health;
+  for (const cause of (Object.keys(wounds) as HealthCause[]).sort((left, right) => wounds[left] - wounds[right])) {
+    const closed = Math.min(wounds[cause], healing);
+    wounds[cause] -= closed;
+    healing -= closed;
+  }
+  return { ...person, health, wounds: health >= 100 ? woundsFor(health, wounds) : wounds };
+}
+
+/** Répartit la santé qui manque entre les causes, dans les proportions données. */
+export function woundsFor(health: number, causes: HealthToll): HealthToll {
+  const total = Object.values(causes).reduce((sum, amount) => sum + amount, 0);
+  const share = total > 0 ? (100 - health) / total : 0;
+  return Object.fromEntries(Object.entries(causes).map(([cause, amount]) => [cause, amount * share])) as HealthToll;
+}
+
+export function hurt(person: Person, losses: Partial<HealthToll>, day: number): Person {
   const toll = { ...person.toll };
+  const wounds = { ...person.wounds };
   let health = person.health;
   for (const [cause, loss] of Object.entries(losses) as Array<[HealthCause, number]>) {
     toll[cause] += loss;
+    wounds[cause] += loss;
     health -= loss;
   }
   health = clampNeed(health);
-  return { ...person, toll, health, alive: health > 0 };
+  const alive = health > 0;
+  return { ...person, toll, wounds, health, alive, diedOn: alive ? null : day };
 }
 
 function clampNeed(value: number): number {
   return Math.max(0, Math.min(100, value));
+}
+
+/** Ce que le camp boira au prochain soir. */
+export function dailyWaterNeed(colony: Colony): number {
+  return livingPeople(colony).reduce((sum, person) => sum + AGE_CLASS_DEFS[person.age].dailyWater, 0);
+}
+
+/** Vrai quand la réserve ne donnera pas à boire à tous ce soir. */
+export function lacksWater(colony: Colony): boolean {
+  return stocksOf(colony).water < dailyWaterNeed(colony) - 1e-6;
 }
 
 export function totalRations(colony: Colony): number {

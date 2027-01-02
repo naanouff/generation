@@ -18,13 +18,19 @@ Le GDD dit le jeu entier : du couple néolithique jusqu’à la colonie lunaire.
 ## Contenu
 
 - [gdd.md](gdd.md) — vision, départ, lore, ères, objectifs, arbre, événements, sources, mode à deux nommé sans détail.
+- [scenario.md](scenario.md) — un chapitre de scénario par ère ; le néolithique est écrit.
+- [storyboard.md](storyboard.md) — découpage plan par plan des séquences, prompts des croquis ; l’intro d’abord, [à voir sur YouTube](https://www.youtube.com/watch?v=HPQYHcGASlA). Montage : [studio.md](../studio.md).
+- [assets-intro.md](assets-intro.md) — inventaire de ce qui manque pour tourner l’intro.
+- [prompts-intro.md](prompts-intro.md) — prompts des illustrations et triangles des modèles de l’intro.
 
 - [annexe-assets-systemes.md](annexe-assets-systemes.md) — assets et systèmes nécessaires, avec ce qui existe dans la maquette.
 - [assets-par-ere.md](assets-par-ere.md) — liste de production : quoi fabriquer pour chaque ère, avec priorité et référence.
 - [systemes-par-ere.md](systemes-par-ere.md) — liste de développement : quels systèmes coder pour chaque ère, dépendances et premiers lots.
+- [modeles-3d-neolithique.md](modeles-3d-neolithique.md) — modèles reçus, lots à venir, réglages, et ce qui se fait par script.
+- [prompts-neolithique.md](prompts-neolithique.md) — têtes à passer en 3D, limites de triangles et gestes manquants, méthode gardée pour les personnages suivants.
 - [prompts-references-assets.md](prompts-references-assets.md) — prompts des références 2D manquantes, première étape vers les références 3D.
-- [prompts-illustrations.md](prompts-illustrations.md) — prompts des images du GDD, images reçues, retouches et montages.
-- [references-assets/](references-assets/README.md) — vingt et une références 2D : animaux, plantes, puits.
+- [prompts-illustrations.md](prompts-illustrations.md) — prompts des images du GDD, images reçues et retouches.
+- [references-assets/](references-assets/README.md) — quatre-vingt-onze références 2D : animaux, plantes, puits, sols, et presque tout le néolithique.
 - [illustrations/](illustrations/) — vallée de référence et 30 illustrations : lignée, ères, quatre voies, crises, bonus, fin.
 
 ## Hors GDD

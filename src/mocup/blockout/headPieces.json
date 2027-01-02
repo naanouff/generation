@@ -1,0 +1,20 @@
+{
+  "coiffures-f-adulte": {
+    "cheveux-queue": {"vertices": [0, 1120], "indices": [0, 2790]},
+    "cheveux-bataille": {"vertices": [1120, 2479], "indices": [2790, 5097]}
+  },
+  "coiffures-h-adulte": {
+    "cheveux-queue": {"vertices": [0, 1120], "indices": [0, 2790]},
+    "cheveux-bataille": {"vertices": [1120, 2479], "indices": [2790, 5097]},
+    "barbe-courte": {"vertices": [3599, 853], "indices": [7887, 2400]}
+  },
+  "coiffures-f-adulte-gros-plan": {
+    "cheveux-queue": {"vertices": [0, 5156], "indices": [0, 17757]},
+    "cheveux-bataille": {"vertices": [5156, 6371], "indices": [17757, 18138]}
+  },
+  "coiffures-h-adulte-gros-plan": {
+    "cheveux-queue": {"vertices": [0, 5156], "indices": [0, 17757]},
+    "cheveux-bataille": {"vertices": [5156, 6371], "indices": [17757, 18138]},
+    "barbe-courte": {"vertices": [11527, 1723], "indices": [35895, 5850]}
+  }
+}

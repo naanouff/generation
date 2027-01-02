@@ -3,6 +3,7 @@
 // The noise under them never changes: it is read from two textures baked once at load
 // (compute/valley_ground_fields.compute.wgsl). Thresholds stay here, so edges keep their sharpness.
 
+#include "./valley_river.wgsl"
 #include "./valley_ground_fields.wgsl"
 
 struct ValleyGroundMasks {
@@ -19,10 +20,6 @@ fn valley_smoothstep(edge0: f32, edge1: f32, x: f32) -> f32 {
 
 fn valley_tache(value: f32, threshold: f32, softness: f32) -> f32 {
     return valley_smoothstep(threshold, threshold + softness, value);
-}
-
-fn valley_river_water_height(p: vec2<f32>) -> f32 {
-    return mix(2.28, 1.92, (clamp(p.y, -36.0, 36.0) + 36.0) / 72.0);
 }
 
 fn valley_wear_uv(world_pos: vec3<f32>) -> vec2<f32> {

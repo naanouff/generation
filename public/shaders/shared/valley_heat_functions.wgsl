@@ -1,5 +1,5 @@
 // Heat reach of the selected fire, painted by the ground and the grass so it hugs the relief.
-// zone: xy = fire position on the ground plane, z = radius in metres, w = reveal 0..1 (0 when nothing is selected).
+// zone: xy = fire position on the ground plane, z = radius in metres (negative when the fire is out), w = reveal 0..1 (0 when nothing is selected).
 
 fn valley_heat_line(value: f32, target_value: f32, width: f32) -> f32 {
     return 1.0 - smoothstep(width * 0.5, width, abs(value - target_value));
@@ -17,7 +17,8 @@ fn valley_heat_ramp(t: f32) -> vec3<f32> {
 
 // rgb = tint, a = coverage.
 fn valley_heat_paint(pos: vec3<f32>, zone: vec4<f32>, time: f32) -> vec4<f32> {
-    let radius = max(zone.z, 0.001);
+    let cold = zone.z < 0.0;
+    let radius = max(abs(zone.z), 0.001);
     let dist = length(pos.xz - zone.xy);
     let t = dist / radius;
     let inside = 1.0 - smoothstep(radius - 0.12, radius, dist);
@@ -35,6 +36,11 @@ fn valley_heat_paint(pos: vec3<f32>, zone: vec4<f32>, time: f32) -> vec4<f32> {
     var color = valley_heat_ramp(clamp(t, 0.0, 1.0));
     color = mix(color, vec3<f32>(1.0, 0.62, 0.28), clamp(inner_ring * 0.45 + border * 0.9, 0.0, 1.0));
     cover = max(cover, border * 0.9);
+    if (cold) {
+        // No warmth to grade: an even ash veil, with the same rings and border.
+        color = mix(vec3<f32>(0.42, 0.5, 0.62), vec3<f32>(0.82, 0.88, 0.96), clamp(inner_ring * 0.45 + border * 0.9, 0.0, 1.0));
+        cover = max(0.4 + inner_ring * 0.2, border * 0.9);
+    }
     return vec4<f32>(color, clamp(cover, 0.0, 0.92) * inside * zone.w);
 }
 

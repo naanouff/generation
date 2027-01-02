@@ -169,6 +169,11 @@
       "type": "f32",
       "defaultValue": 0,
       "name": "Snow Canopy"
+    },
+    "gale": {
+      "type": "f32",
+      "defaultValue": 0,
+      "name": "Gale"
     }
   },
   "nodes": [
@@ -1813,6 +1818,67 @@
           "dataType": "vec4f"
         }
       ]
+    },
+    {
+      "id": "gale_prop",
+      "type": "Property",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "stage": "common",
+      "data": {
+        "propertyName": "gale"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
+    },
+    {
+      "id": "gust_fn",
+      "type": "CustomFunction",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "stage": "vertex",
+      "data": {
+        "functionName": "wind_gust"
+      },
+      "inputs": [
+        {
+          "id": "calm",
+          "name": "calm",
+          "dataType": "f32"
+        },
+        {
+          "id": "inst",
+          "name": "inst",
+          "dataType": "vec3f"
+        },
+        {
+          "id": "time",
+          "name": "time",
+          "dataType": "f32"
+        },
+        {
+          "id": "gale",
+          "name": "gale",
+          "dataType": "f32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out",
+          "name": "Out",
+          "dataType": "f32"
+        }
+      ]
     }
   ],
   "connections": [
@@ -2009,7 +2075,7 @@
       "toSocketId": "b"
     },
     {
-      "fromNodeId": "add_sway",
+      "fromNodeId": "gust_fn",
       "fromSocketId": "out",
       "toNodeId": "mul_tip",
       "toSocketId": "a"
@@ -2331,6 +2397,30 @@
       "fromSocketId": "out",
       "toNodeId": "master",
       "toSocketId": "albedo"
+    },
+    {
+      "fromNodeId": "add_sway",
+      "fromSocketId": "out",
+      "toNodeId": "gust_fn",
+      "toSocketId": "calm"
+    },
+    {
+      "fromNodeId": "get_inst_pos",
+      "fromSocketId": "out",
+      "toNodeId": "gust_fn",
+      "toSocketId": "inst"
+    },
+    {
+      "fromNodeId": "time",
+      "fromSocketId": "out",
+      "toNodeId": "gust_fn",
+      "toSocketId": "time"
+    },
+    {
+      "fromNodeId": "gale_prop",
+      "fromSocketId": "out",
+      "toNodeId": "gust_fn",
+      "toSocketId": "gale"
     }
   ]
 }

@@ -1,7 +1,7 @@
 import {
   ENGINE_SYSTEMS,
+  GltfAnimationPlayerComponent,
   TransformComponent,
-  createTransformSystem,
   type Scheduler,
   type World,
 } from '@naanouff/w3dts-core';
@@ -10,6 +10,8 @@ import { quat } from 'gl-matrix';
 import { lookAheadPoint, wrapAngle } from './navPath';
 import { yawToward } from './inhabitantWander';
 import { applyInhabitantIk } from './inhabitantIk';
+import { steadyStaffs } from './travelLoads';
+import { PoseMixer } from './poseMixer';
 
 export const NECK_YAW_MAX = 0.55;
 export const HEAD_YAW_MAX = 0.7;
@@ -49,22 +51,32 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-const refreshWorldTransforms = createTransformSystem();
-
 export function installInhabitantLook(
   scheduler: Scheduler,
   isPaused: () => boolean = () => false,
-  pace: () => number = () => 1
+  pace: () => number = () => 1,
+  /** Une cut scene se joue : la partie est en pause, mais ses acteurs bougent, et leur regard ne vient que d’elle. */
+  staged: () => boolean = () => false
 ): void {
   scheduler.wrapSystem(ENGINE_SYSTEMS.animation, (animation) => (world, deltaTime, totalTime) => {
-    if (isPaused()) return;
-    const animDelta = deltaTime * Math.max(1, pace());
+    if (staged()) return animation(world, deltaTime, totalTime);
+    const paused = isPaused();
+    if (paused && !someoneAwaitsFirstPose(world)) return;
+    const animDelta = paused ? 0 : deltaTime * Math.max(1, pace());
     animation(world, animDelta, totalTime);
-    refreshWorldTransforms(world);
     applyInhabitantLook(world, animDelta);
-    refreshWorldTransforms(world);
     applyInhabitantIk(world);
+    steadyStaffs(world);
   });
+}
+
+/** Une partie reprise s’ouvre en pause : chacun y prend sa première pose, sans que le temps avance. */
+function someoneAwaitsFirstPose(world: World): boolean {
+  const players = world.query<[GltfAnimationPlayerComponent]>([GltfAnimationPlayerComponent]);
+  for (const [, [player]] of players.iter()) {
+    if (player.source instanceof PoseMixer && player.source.awaitsFirstPose) return true;
+  }
+  return false;
 }
 
 const LOOK_SMOOTHING_SECONDS = 0.18;

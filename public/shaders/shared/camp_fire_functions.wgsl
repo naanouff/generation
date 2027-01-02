@@ -94,3 +94,9 @@ fn camp_smoke_look(uv: vec2<f32>, life: vec4<f32>, time: f32) -> vec4<f32> {
     let fade = smoothstep(0.0, 0.12, life.x) * pow(1.0 - life.x, 1.25);
     return vec4<f32>(color, shape * fade * 0.55);
 }
+
+/** Thick smoke of damp wood: darker than snow, or it would vanish in front of it. */
+fn storm_smoke_look(uv: vec2<f32>, life: vec4<f32>, time: f32) -> vec4<f32> {
+    let puff = camp_smoke_look(uv, life, time);
+    return vec4<f32>(puff.rgb * 0.4, min(1.0, puff.a * 1.5));
+}

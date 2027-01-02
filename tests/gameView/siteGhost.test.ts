@@ -61,7 +61,8 @@ describe('construction ghost', () => {
       updateMaterialUniforms() {},
     } as unknown as ResourceManager;
 
-    const ghosts = await spawnCampGhosts(scene, world, resourceManager, field);
+    const ghosts = spawnCampGhosts(scene, world, resourceManager, field);
+    await ghosts.loadAll();
     const x = 6;
     const z = 6;
     const groundY = sampleValleyHeight(field, x, z);

@@ -78,6 +78,12 @@ fn sampleShadow(
     return textureSampleCompareLevel(shadowMap, shadowSampler, uv, layer, shadowNDC.z - 0.0004);
 }
 
+/** Same falloff as the lit surfaces: a fire glows around itself, not across the whole valley. */
+fn pointFalloff(dist: f32, range: f32) -> f32 {
+    let window = clamp(1.0 - pow(dist / max(range, 1e-3), 4.0), 0.0, 1.0);
+    return window * window / (dist * dist + 1.0);
+}
+
 /** Sum of shadowed directional and point lights. Unshadowed lights stay fully lit. */
 fn scatteredLight(worldPos: vec3<f32>) -> vec3<f32> {
     var lit = vec3<f32>(0.0);
@@ -88,7 +94,11 @@ fn scatteredLight(worldPos: vec3<f32>) -> vec3<f32> {
         if (lightType != 0u && lightType != 1u) { continue; }
         let shadowIndex = i32(raw.params.z);
         let shadow = sampleShadow(lightType, shadowIndex, worldPos, raw.positionAndRange.xyz);
-        lit += raw.colorAndType.rgb * raw.dirAndIntensity.w * shadow;
+        var falloff = 1.0;
+        if (lightType == 1u) {
+            falloff = pointFalloff(distance(worldPos, raw.positionAndRange.xyz), raw.positionAndRange.w);
+        }
+        lit += raw.colorAndType.rgb * raw.dirAndIntensity.w * falloff * shadow;
     }
     return lit;
 }

@@ -1,17 +1,17 @@
 import { Mesh, type ResourceManager } from '@naanouff/w3dts-core';
 import { quat } from 'gl-matrix';
-import { parsePartsGlb } from './hutGlb';
+import { parsePropGlb } from './hutGlb';
 import { propMaterial } from './materials';
-import { fetchModelBuffer } from './modelPrefetch';
+import { fetchModelBuffer, releaseModelBuffer } from './modelPrefetch';
 import { uploadGlbTexture } from './uploadGlbTexture';
 
-export const TOOL_NAMES = ['axe', 'pick', 'mallet', 'basket', 'jar', 'bow'] as const;
+export const TOOL_NAMES = ['axe', 'pick', 'mallet', 'basket', 'jar', 'bow', 'rod', 'polishedAxe', 'scraper', 'needle'] as const;
 
 export type ToolName = (typeof TOOL_NAMES)[number];
 
 export type ToolModels = {
   meshes: Record<ToolName, Mesh>;
-  material: ReturnType<typeof propMaterial>;
+  materials: Record<ToolName, ReturnType<typeof propMaterial>>;
 };
 
 type Vec3 = readonly [number, number, number];
@@ -24,10 +24,22 @@ export type ToolGrip = {
   secondHand?: Vec3;
 };
 
-const TOOLS_URL = '/models/r8-o1-outils.glb';
+/** Les outils modelés par l’auteur, chacun avec sa texture. */
+const TOOL_URLS: Record<ToolName, string> = {
+  axe: '/models/r8-o5-hache-pierre.glb',
+  pick: '/models/r8-o6-pic.glb',
+  mallet: '/models/r8-o7-maillet.glb',
+  bow: '/models/r8-o8-arc.glb',
+  basket: '/models/r8-o9-panier.glb',
+  jar: '/models/r8-o10-jarre-eau.glb',
+  polishedAxe: '/models/r8-o2-hache-polie.glb',
+  scraper: '/models/r8-o3-grattoir.glb',
+  rod: '/models/r8-o4-canne-peche.glb',
+  needle: '/models/r8-o11-aiguille-os.glb',
+};
 
 /** Creux du poing fermé, et axe d’un manche serré dedans, dans le repère de la main droite. */
-const FIST: Vec3 = [-0.012, 0.09, 0.016];
+export const FIST: Vec3 = [-0.012, 0.09, 0.016];
 const HANDLE_AXIS: Vec3 = [0.796, 0.1, 0.597];
 /** Dans les clips de frappe, l’outil avance du côté des doigts. */
 const STRIKE_AXIS: Vec3 = [0, 1, 0];
@@ -41,26 +53,43 @@ const AIMED = quat.normalize(quat.create(), quat.fromValues(0.14, 0.28, 0.7, 0.6
 
 export const TOOL_GRIPS: Record<ToolName, ToolGrip> = {
   axe: { hand: 'right', position: FIST, rotation: HANDLED, secondHand: alongHandle(-0.28) },
+  polishedAxe: { hand: 'right', position: FIST, rotation: HANDLED, secondHand: alongHandle(-0.28) },
   pick: { hand: 'right', position: FIST, rotation: HANDLED, secondHand: alongHandle(-0.45) },
   mallet: { hand: 'right', position: FIST, rotation: HANDLED, secondHand: alongHandle(-0.22) },
   basket: { hand: 'right', position: FIST, rotation: HUNG },
   jar: { hand: 'right', position: FIST, rotation: HUNG },
+  rod: { hand: 'right', position: FIST, rotation: HANDLED },
+  scraper: { hand: 'right', position: FIST, rotation: HANDLED },
+  needle: { hand: 'right', position: FIST, rotation: HANDLED },
   bow: { hand: 'left', position: [0, 0.07, 0], rotation: AIMED },
 };
 
 export async function loadToolModels(resourceManager: ResourceManager, device: GPUDevice): Promise<ToolModels> {
-  const parts = parsePartsGlb(await fetchModelBuffer(TOOLS_URL));
-  const texture = await uploadGlbTexture(device, parts[0]!.mesh.textureImage);
-  const meshes = Object.fromEntries(
-    TOOL_NAMES.map((tool) => {
-      const part = parts.find((entry) => entry.name === tool);
-      if (!part) throw new Error(`L’outil ${tool} manque dans ${TOOLS_URL}.`);
-      const mesh = new Mesh(part.mesh.vertices, part.mesh.indices, `tool-${tool}`);
-      resourceManager.uploadMesh(mesh);
-      return [tool, mesh];
+  const tools = await Promise.all(
+    TOOL_NAMES.map(async (tool) => {
+      const model = await loadPropModel(resourceManager, device, `tool-${tool}`, TOOL_URLS[tool]);
+      return { tool, ...model };
     })
-  ) as Record<ToolName, Mesh>;
-  return { meshes, material: propMaterial(resourceManager, 'inhabitant-tools', texture, false) };
+  );
+  return {
+    meshes: Object.fromEntries(tools.map(({ tool, mesh }) => [tool, mesh])) as ToolModels['meshes'],
+    materials: Object.fromEntries(tools.map(({ tool, material }) => [tool, material])) as ToolModels['materials'],
+  };
+}
+
+/** Un objet porté, avec sa texture. */
+export async function loadPropModel(
+  resourceManager: ResourceManager,
+  device: GPUDevice,
+  name: string,
+  url: string
+): Promise<{ mesh: Mesh; material: ReturnType<typeof propMaterial> }> {
+  const shape = parsePropGlb(await fetchModelBuffer(url));
+  const mesh = new Mesh(shape.vertices, shape.indices, name);
+  resourceManager.uploadMesh(mesh);
+  const texture = await uploadGlbTexture(device, shape.textureImage);
+  releaseModelBuffer(url);
+  return { mesh, material: propMaterial(resourceManager, name, texture, false) };
 }
 
 function alongHandle(distance: number): Vec3 {

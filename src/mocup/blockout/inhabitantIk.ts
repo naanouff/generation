@@ -2,7 +2,6 @@ import { solveTwoBoneIk, type TwoBoneIkResult } from '@naanouff/w3dts-animation'
 import {
   HierarchyComponent,
   TransformComponent,
-  createTransformSystem,
   type World,
 } from '@naanouff/w3dts-core';
 import { mat4, quat, vec3 } from 'gl-matrix';
@@ -45,13 +44,13 @@ export function armIkForTool(tool: InhabitantTool): ArmIkMask {
   return { left: tool !== null && TOOL_GRIPS[tool].secondHand !== undefined, right: false };
 }
 
-const refreshWorldTransforms = createTransformSystem();
-
 export function applyInhabitantIk(world: World): void {
   const holders = world.query<[InhabitantIkComponent]>([InhabitantIkComponent]);
-  for (const [, [ik]] of holders.iter()) {
+  for (const [body, [ik]] of holders.iter()) {
     const grip = ik.tool && ik.gripWeight > 0 ? TOOL_GRIPS[ik.tool].secondHand : undefined;
     if (grip) {
+      // Le moteur replace toute la vallée juste après : ici, seul ce corps doit être à jour.
+      refreshLimb(world, body);
       const free = worldPoint(world, ik.leftHand);
       const held = secondaryGrip(world, ik.rightHand, grip);
       const target = vec3.lerp(vec3.create(), free, held, ik.gripWeight) as [number, number, number];
@@ -72,12 +71,25 @@ function poseArm(
   const end = worldPoint(world, hand);
   const solved = reachHandTarget({ root, mid, end, target });
   rotateToward(world, arm, mid, solved.mid);
-  refreshWorldTransforms(world);
+  refreshLimb(world, arm);
   rotateToward(world, foreArm, worldPoint(world, hand), solved.end);
-  refreshWorldTransforms(world);
+  refreshLimb(world, foreArm);
 }
 
-function rotateToward(
+/** Replace un os et ce qui en dépend, sans repasser sur le reste de la vallée. */
+export function refreshLimb(world: World, bone: number): void {
+  const transform = world.getComponent(bone, TransformComponent);
+  if (!transform) return;
+  const hierarchy = world.getComponent(bone, HierarchyComponent);
+  const parent = hierarchy?.parent;
+  const above = parent === undefined || parent === null ? undefined : world.getComponent(parent, TransformComponent);
+  if (above) mat4.multiply(transform.worldTransform, above.worldTransform, transform.localTransform);
+  else mat4.copy(transform.worldTransform, transform.localTransform);
+  for (const child of hierarchy?.children ?? []) refreshLimb(world, child);
+}
+
+/** Tourne un os pour que son bout passe d’un point à un autre. Ce qui en dépend reste à replacer. */
+export function rotateToward(
   world: World,
   bone: number,
   currentEnd: readonly [number, number, number],

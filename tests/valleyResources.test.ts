@@ -26,7 +26,7 @@ describe('valley resources', () => {
       expect(east, node.id).toBe(!node.farBank);
       expect(Math.hypot(node.position.x, node.position.z), node.id).toBeLessThan(CAMP_NAV_RADIUS);
       if (isTree(node.kind)) {
-        expect(distanceToRiver(node.position.x, node.position.z), node.id).toBeGreaterThan(RIVER.carveWidth);
+        expect(distanceToRiver(node.position.x, node.position.z), node.id).toBeGreaterThan(4.4);
       }
     }
   });

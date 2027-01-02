@@ -101,7 +101,12 @@ struct VertexOutput {
     output.tangent_space_light_dir = normalize(-frame.lightDirection) * tbn;
     output.tangent_space_view_dir = viewDirToCamera(frame.projectionMatrix, frame.viewMatrix, frame.cameraPosition, output.world_position) * tbn;
 
-    output.clip_position = frame.projectionMatrix * frame.viewMatrix * world_pos_4d;
+    // Tison: measured from the camera, not from the centre of the world. A thousand metres away, 32-bit floats round
+    // to a tenth of a millimetre, enough to tear a detailed face. What moved the vertex since (wind, billboard) stays.
+    let still = (modelMatrix * vec4<f32>(local_position, 0.0)).xyz + (modelMatrix[3].xyz - frame.cameraPosition);
+    let moved = world_pos_4d.xyz - frame.cameraPosition;
+    let from_camera = select(still, moved, distance(still, moved) > 0.001);
+    output.clip_position = frame.projectionMatrix * vec4<f32>((frame.viewMatrix * vec4<f32>(from_camera, 0.0)).xyz, 1.0);
     output.shadowPos = frame.lightMatrix * world_pos_4d;
 
     return output;

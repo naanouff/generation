@@ -25,8 +25,8 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 
 | Ère | Lignes | Existe | Partiel | À faire | Moteurs restants | Extensions | Contenus | Gros |
 | --- | ------ | ------ | ------- | ------- | ---------------- | ---------- | -------- | ---- |
-| Socle commun | 24 | 9 | 4 | 11 | 12 | 3 | 0 | 4 |
-| Néolithique | 25 | 8 | 6 | 11 | 2 | 12 | 3 | 1 |
+| Socle commun | 24 | 12 | 5 | 7 | 10 | 2 | 0 | 3 |
+| Néolithique | 25 | 17 | 2 | 6 | 1 | 5 | 2 | 1 |
 | Village agricole | 15 | 0 | 0 | 15 | 5 | 4 | 6 | 3 |
 | Âge des métaux | 13 | 0 | 0 | 13 | 2 | 5 | 6 | 1 |
 | Âge du fer | 10 | 0 | 0 | 10 | 2 | 2 | 6 | 1 |
@@ -39,11 +39,11 @@ Les numéros commencent par `S`, pour ne pas les confondre avec ceux des assets.
 | Voie : pétrole | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : plasma | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | Voie : atome | 3 | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **157** | **17** | **11** | **129** | **37** | **45** | **58** | **19** |
+| **Total** | **157** | **29** | **8** | **120** | **34** | **37** | **57** | **18** |
 
 « Moteurs restants », « Extensions », « Contenus » et « Gros » ne comptent que ce qui n’existe pas encore.
 
-**Ce que le bilan montre.** Le socle et le néolithique demandent à eux deux 14 des 37 moteurs restants. Ensuite, les gros changements viennent par vagues : le village (5 moteurs : terre, troupeau, carte), la cité (6 : familles, foule, commerce, eau) et l’industriel (4 : quartiers, pollution, réseau). Entre ces vagues, le contenu domine : une crise ou un ouvrage d’ouverture se décrit sur un moteur déjà prêt.
+**Ce que le bilan montre.** Le socle et le néolithique demandent à eux deux 11 des 34 moteurs restants. Ensuite, les gros changements viennent par vagues : le village (5 moteurs : terre, troupeau, carte), la cité (6 : familles, foule, commerce, eau) et l’industriel (4 : quartiers, pollution, réseau). Entre ces vagues, le contenu domine : une crise ou un ouvrage d’ouverture se décrit sur un moteur déjà prêt.
 
 L’interface reste dans la [section 6 de l’annexe](annexe-assets-systemes.md#6-interface).
 
@@ -54,13 +54,12 @@ Les systèmes encore incomplets dont le plus de lignes dépendent :
 | Système | Attendu par | État |
 | ------- | ----------- | ---- |
 | `SO-17` Moteur de crises | 15 lignes | **Partiel** |
-| `SO-18` Mémoire des choix | 13 lignes | **À faire** |
-| `SN-20` Recettes et chaînes | 11 lignes | **Partiel** |
-| `SO-15` Passage d’ère | 10 lignes | **À faire** |
+| `SO-18` Mémoire des choix | 13 lignes | **Partiel** |
+| `SN-20` Recettes et chaînes | 11 lignes | **Existe** |
+| `SO-15` Passage d’ère | 10 lignes | **Partiel** |
 | `SI-05` Choix de la voie | 10 lignes | **À faire** |
-| `SO-11` Années qui continuent | 9 lignes | **Partiel** |
 | `SV-01` Agriculture | 8 lignes | **À faire** |
-| `SO-14` Arbre des technologies | 7 lignes | **À faire** |
+| `SO-14` Arbre des technologies | 7 lignes | **Partiel** |
 
 ```mermaid
 flowchart LR
@@ -96,7 +95,7 @@ Le village suit, avec l’agriculture d’abord.
 
 **Trois points à traiter tôt**, même si leur ère est loin :
 
-- **La foule** (`SC-03`) : essayer 40, puis 300 habitants à l’écran dès l’étape 4. Le résultat décide de la cité.
+- **La foule** (`SC-03`) : essayer 40, puis 300 habitants à l’écran dès l’étape 4. Le résultat décide de la cité. Essayé jusqu’à 100 : [mesures](../blocking/sprint-fin-neolithique.md#seconde-passe).
 - **Le compte de la vallée** (`SO-22`), dès le premier lot : « Vallée intacte » se juge depuis le premier feu. Ce qui n’est pas compté dès le début ne se rattrape pas.
 - **La sauvegarde** (`SO-10`) : la faire en premier. Chaque système ajouté ensuite s’y range au fur et à mesure.
 
@@ -117,19 +116,19 @@ Ce qui porte toutes les ères. Rien d’autre ne tient sans les lignes de priori
 | `SO-07` | Météo, lumière et sol vivant | Pluie, neige, jour, nuit, saisons, chemins usés | Toutes les ères | Moteur | `SO-03` | Gros | 1 | **Existe** |
 | `SO-08` | Journal, statistiques, version | Raconter et relire la partie | Toutes les ères | Moteur | `SO-01` | Moyen | 1 | **Existe** |
 | `SO-09` | Mesure des performances | Images par seconde, mémoire | Toutes les ères | Moteur | — | Petit | 1 | **Existe** |
-| `SO-10` | Sauvegarde | Enregistrer et relire toute la partie, avec un numéro de format | Une partie de dix heures | Moteur | `SO-01`, `SO-02` | Moyen | 1 | **À faire** |
-| `SO-11` | Années qui continuent | Le printemps n’arrête plus la partie. Les quatre saisons reviennent, les événements aussi | Durées de tenue | Extension | `SO-03` | Moyen | 1 | **Partiel** |
+| `SO-10` | Sauvegarde | Enregistrer et relire toute la partie, avec un numéro de format | Une partie de dix heures | Moteur | `SO-01`, `SO-02` | Moyen | 1 | **Existe** |
+| `SO-11` | Années qui continuent | Le printemps n’arrête plus la partie. Les quatre saisons reviennent, les événements aussi | Durées de tenue | Extension | `SO-03` | Moyen | 1 | **Existe** |
 | `SO-12` | Échec et fin | Famine, exode, lignée sous le seuil. Fin racontée, jamais sèche | Toutes les ères | Extension | `SO-11` | Petit | 1 | **Partiel** |
-| `SO-13` | Description unique de la vallée | Relief, rivière, gué, gisements et camp lus au même endroit, shaders compris | Lieu, puis graine | Moteur | — | Gros | 1 | **Partiel** |
-| `SO-14` | Arbre des technologies | Nœuds, prérequis, travail compté, ouverture, prévenir le joueur | Les 59 nœuds | Moteur | `SO-01` | Gros | 1 | **À faire** |
-| `SO-15` | Passage d’ère | Palier de population, durée tenue, reprise si le palier retombe, ouvrage d’ouverture | Les huit passages | Moteur | `SO-11`, `SO-14` | Moyen | 1 | **À faire** |
+| `SO-13` | Description unique de la vallée | Relief, rivière, gué, gisements et camp lus au même endroit, shaders compris | Lieu, puis graine | Moteur | — | Gros | 1 | **Existe** |
+| `SO-14` | Arbre des technologies | Nœuds, prérequis, travail compté, ouverture, prévenir le joueur | Les 59 nœuds | Moteur | `SO-01` | Gros | 1 | **Partiel** |
+| `SO-15` | Passage d’ère | Palier de population, durée tenue, reprise si le palier retombe, ouvrage d’ouverture | Les huit passages | Moteur | `SO-11`, `SO-14` | Moyen | 1 | **Partiel** |
 | `SO-16` | Saut de générations | Nouveaux habitants, lignée, ouvrages gardés, réserve de départ, court récit | Les huit passages | Moteur | `SO-15`, `SO-18`, `SO-20`, `SN-12` | Gros | 1 | **À faire** |
 | `SO-17` | Moteur de crises | Annonce, pause, deux options, coût annoncé avant le choix | Les neuf crises | Moteur | `SO-11` | Moyen | 1 | **Partiel** |
-| `SO-18` | Mémoire des choix | Une trace reste, traverse le saut, et change un coût ou un risque plus tard | Les neuf crises | Moteur | `SO-17` | Moyen | 1 | **À faire** |
+| `SO-18` | Mémoire des choix | Une trace reste, traverse le saut, et change un coût ou un risque plus tard | Les neuf crises | Moteur | `SO-17` | Moyen | 1 | **Partiel** |
 | `SO-19` | Bonus d’ère en trois étapes | Avancer, échouer, recommencer dans l’ère, garder l’effet | Les neuf bonus | Moteur | `SO-14` | Moyen | 2 | **À faire** |
 | `SO-20` | Ruines et réemploi | Un ouvrage remplacé reste, se voit et rend une part de sa matière | Toutes les ères | Moteur | `SN-03` | Moyen | 1 | **À faire** |
 | `SO-21` | Paliers de bâtiment | Améliorer sur place : isolation, taille, rendement | Logements et ateliers | Extension | `SN-03`, `SO-14` | Moyen | 2 | **À faire** |
-| `SO-22` | Compte de la vallée | Coupes, gibier, sol et eau, comparés à ce que la vallée peut absorber. Compte dès le premier jour | Vallée intacte, crises | Moteur | `SN-04` | Moyen | 1 | **À faire** |
+| `SO-22` | Compte de la vallée | Coupes, gibier, sol et eau, comparés à ce que la vallée peut absorber. Compte dès le premier jour | Vallée intacte, crises | Moteur | `SN-04` | Moyen | 1 | **Partiel** |
 | `SO-23` | Générateur de vallées | Une graine remplit la description. Une vallée injouable est écartée | Une partie, une vallée | Moteur | `SO-02`, `SO-13` | Gros | 2 | **À faire** |
 | `SO-24` | Son | Ambiances, travail, alertes, musique rare | Toutes les ères | Moteur | — | Moyen | 2 | **À faire** |
 
@@ -147,22 +146,22 @@ La maquette joue déjà la survie. Restent la famille qui grandit, l’arbre, et
 | `SN-06` | Aliments et séchage | Rations et pertes propres à chaque aliment | Séchage | Moteur | `SN-02` | Moyen | 1 | **Existe** |
 | `SN-07` | Feu et chaleur | Brûler du bois, chauffer autour du foyer | Feu | Moteur | `SN-02` | Petit | 1 | **Existe** |
 | `SN-08` | Eau portée | Rivière, puits, jarres, gel | Eau portée, Poterie à la main | Moteur | `SN-02` | Petit | 1 | **Existe** |
-| `SN-09` | Stockage par bâtiment | Capacité, aliments acceptés, avarie ralentie | Champ et grenier | Extension | `SN-03` | Petit | 1 | **Partiel** |
-| `SN-10` | Naissances | Un enfant entre vraiment au camp, si vivres, adultes et places tiennent | Palier de 4 habitants | Extension | `SO-11`, `SN-01` | Petit | 1 | **Partiel** |
-| `SN-11` | Âges de la vie | Grandir, travailler, vieillir, mourir | Toutes les ères | Extension | `SO-11`, `SN-01` | Moyen | 1 | **Partiel** |
-| `SN-12` | Lignée | Parents et enfants connus. Un descendant d’Awa et Tor se reconnaît | Saut, Le tison | Moteur | `SN-10`, `SN-11` | Moyen | 1 | **À faire** |
-| `SN-13` | Accueil de gens de passage | Une venue certaine. Les nourrir et les loger, ou non. Ils laissent des graines ou des bêtes | Champ et grenier | Moteur | `SO-11`, `SN-01` | Moyen | 1 | **À faire** |
-| `SN-14` | Départs | On quitte une vie trop dure | Exode, palier perdu | Extension | `SN-15` | Petit | 1 | **À faire** |
-| `SN-15` | Santé complète | Travail excessif, avarié, diversité, maladies nommées, soin | Toutes les crises de santé | Extension | `SN-02`, `SN-06` | Gros | 1 | **Partiel** |
-| `SN-16` | Vêtements | Une tenue par personne. La chaleur suit la matière | Peaux | Extension | `SN-05`, `SN-20` | Petit | 1 | **Partiel** |
-| `SN-17` | Défrichage | Couper et dessoucher pour ouvrir une terre | Pierre polie, Champ et grenier | Extension | `SN-04`, `SO-14` | Petit | 1 | **À faire** |
-| `SN-18` | Pêche | Un poste sur la berge, un poisson qui varie avec la saison et l’état de l’eau | Pêche | Extension | `SN-05`, `SO-14` | Moyen | 1 | **À faire** |
+| `SN-09` | Stockage par bâtiment | Capacité, aliments acceptés, avarie ralentie | Champ et grenier | Extension | `SN-03` | Petit | 1 | **Existe** |
+| `SN-10` | Naissances | Un enfant entre vraiment au camp, si vivres, adultes et places tiennent | Palier de 4 habitants | Extension | `SO-11`, `SN-01` | Petit | 1 | **Existe** |
+| `SN-11` | Âges de la vie | Grandir, travailler, vieillir, mourir | Toutes les ères | Extension | `SO-11`, `SN-01` | Moyen | 1 | **Existe** |
+| `SN-12` | Lignée | Parents et enfants connus. Un descendant d’Awa et Tor se reconnaît | Saut, Le tison | Moteur | `SN-10`, `SN-11` | Moyen | 1 | **Existe** |
+| `SN-13` | Accueil de gens de passage | Une venue certaine. Les nourrir et les loger, ou non. Ils laissent des graines ou des bêtes | Champ et grenier | Moteur | `SO-11`, `SN-01` | Moyen | 1 | **Partiel** |
+| `SN-14` | Départs | On quitte une vie trop dure | Exode, palier perdu | Extension | `SN-15` | Petit | 1 | **Livré**, à juger en jouant |
+| `SN-15` | Santé complète | Travail excessif, avarié, diversité, maladies nommées, soin | Toutes les crises de santé | Extension | `SN-02`, `SN-06` | Gros | 1 | **Livré**, à juger en jouant |
+| `SN-16` | Vêtements | Une tenue par personne. La chaleur suit la matière. Elle s’use en 3 ans | Peaux | Extension | `SN-05`, `SN-20` | Petit | 1 | **Existe** |
+| `SN-17` | Défrichage | Couper et dessoucher pour ouvrir une terre | Pierre polie, Champ et grenier | Extension | `SN-04`, `SO-14` | Petit | 1 | **Existe** |
+| `SN-18` | Pêche | Un poste sur la berge, un poisson qui varie avec la saison et l’état de l’eau | Pêche | Extension | `SN-05`, `SO-14` | Moyen | 1 | **Existe** |
 | `SN-19` | Équilibre du gibier | Les bêtes naissent, partent ou disparaissent selon la chasse et la forêt | Vallée intacte, Élevage | Extension | `SN-05`, `SO-11` | Moyen | 2 | **À faire** |
-| `SN-20` | Recettes et chaînes | Une matière devient une autre, en plusieurs étapes et par plusieurs postes | Peaux, puis tous les ateliers | Extension | `SN-06`, `SN-09` | Moyen | 1 | **Partiel** |
+| `SN-20` | Recettes et chaînes | Une matière devient une autre, en plusieurs étapes et par plusieurs postes | Peaux, puis tous les ateliers | Extension | `SN-06`, `SN-09` | Moyen | 1 | **Existe** |
 | `SN-21` | Domestication | Obtenir, garder un hiver, faire naître. Chaque étape peut échouer | Chien | Extension | `SO-19`, `SN-05` | Moyen | 2 | **À faire** |
 | `SN-22` | Les morts du camp | Un mort se pose près du camp. Sa tombe garde son nom | Mémoire du lieu | Extension | `SN-12` | Petit | 2 | **À faire** |
-| `SN-23` | Ouvrage : champ et grenier | Une terre défrichée, des graines, le premier grenier | Champ et grenier | Contenu | `SO-15`, `SN-09`, `SN-13`, `SN-17` | Petit | 1 | **À faire** |
-| `SN-24` | Crise : le feu qui baisse | Abattre la berge, ou se serrer dans une hutte | Crise majeure | Contenu | `SO-18`, `SN-07` | Petit | 1 | **À faire** |
+| `SN-23` | Ouvrage : champ et grenier | Une terre défrichée, des graines, le premier grenier | Champ et grenier | Contenu | `SO-15`, `SN-09`, `SN-13`, `SN-17` | Petit | 1 | **Existe** |
+| `SN-24` | Crise : le feu qui baisse | Abattre la berge, ou se serrer dans une hutte | Crise majeure | Contenu | `SO-18`, `SN-07` | Petit | 1 | **Livré**, à juger en jouant |
 | `SN-25` | Crise courte : gibier parti | Une saison sans prises | Tension | Contenu | `SO-17`, `SN-19` | Petit | 3 | **À faire** |
 
 ## 3. Village agricole

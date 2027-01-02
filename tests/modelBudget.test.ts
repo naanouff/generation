@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { campModelUrls } from '../src/mocup/blockout/modelPrefetch';
 import { parseHutGlb } from '../src/mocup/blockout/hutGlb';
 import { parseSkinnedGlb } from '../src/mocup/blockout/skinnedGlb';
 
@@ -16,9 +17,16 @@ const TIER_1024 = [
   'r8-f1-foyer.glb',
   'r8-v1-arbre.glb',
   'r8-v8-sapin.glb',
+  'r8-s5-sechoir.glb',
   'r8-s8-entrepot.glb',
-  'r8-s9-puits.glb',
+  'r8-s34-puits-camp.glb',
   'r8-s10-reserves.glb',
+  'r8-s11-cadre-peaux.glb',
+  'r8-s12-atelier-couture.glb',
+  'r8-s22-cadre-peaux-vide.glb',
+  'r8-s13-grenier.glb',
+  'r8-h4-grande-hutte.glb',
+  'r8-s16-poste-peche.glb',
   'r8-v12-arbre-hiver.glb',
   'r8-l4-source-jardin.glb',
   'r8-l5-fin-grotte.glb',
@@ -28,6 +36,36 @@ const TIER_1024 = [
   'corps-f-adolescente.glb',
   'corps-h-enfant.glb',
   'corps-f-enfant.glb',
+  'corps-h-ancien.glb',
+  'corps-f-ancienne.glb',
+  'corps-awa.glb',
+  'corps-tor.glb',
+  'corps-h-nu.glb',
+  'corps-f-nu.glb',
+  'coiffures-h-adulte.glb',
+  'coiffures-f-adulte.glb',
+  'tenue-peau-f-adulte.glb',
+  'tenue-peau-h-adulte.glb',
+  'tenue-peau-h-adolescent.glb',
+  'tenue-peau-f-adolescente.glb',
+  'tenue-peau-h-enfant.glb',
+  'tenue-peau-f-enfant.glb',
+  'tenue-ete-h-adulte.glb',
+  'tenue-ete-f-adulte.glb',
+  'tenue-ete-h-adolescent.glb',
+  'tenue-ete-f-adolescente.glb',
+  'tenue-voyage-h-adulte.glb',
+  'tenue-voyage-f-adulte.glb',
+  'r8-h5-hutte-effondree.glb',
+  'r8-h6-interieur-hutte.glb',
+  'r8-r3-falaise.glb',
+  'r8-o15-panier-tison.glb',
+  'r8-o16-fagot.glb',
+  'r8-o17-tunique-sol-femme.glb',
+  'r8-o18-tunique-sol-homme.glb',
+  'r8-o19-peau-aurochs.glb',
+  'r8-o20-peau-cerf.glb',
+  'r8-o21-peau-mouton.glb',
 ] as const;
 
 const TIER_512 = [
@@ -47,6 +85,10 @@ const TIER_512 = [
   'animal-lievre.glb',
   'animal-canard.glb',
   'animal-biche.glb',
+  'animal-cane.glb',
+  'animal-faon.glb',
+  'animal-chiot.glb',
+  'animal-truite.glb',
   'animal-sanglier.glb',
   'animal-mouton.glb',
   'animal-loup.glb',
@@ -54,10 +96,41 @@ const TIER_512 = [
   'animal-poule.glb',
   'animal-aurochs.glb',
   'animal-vache.glb',
-  'r8-o1-outils.glb',
+  'animal-chien.glb',
+  'animal-chat.glb',
+  'animal-cheval.glb',
+  'animal-chevre.glb',
+  'r8-s14-sac-graines.glb',
+  'r8-s15-jarre-graines.glb',
+  'r8-s17-tas-peaux.glb',
+  'r8-s18-tas-os.glb',
+  'r8-v15-souche.glb',
+  'r8-v16-jeune-arbre.glb',
+  'r8-v17-pousse.glb',
+  'r8-s35-nasse.glb',
+  'r8-s36-bobine.glb',
+  'r8-o11-aiguille-os.glb',
+  'r8-s19-polissoir.glb',
+  'r8-o2-hache-polie.glb',
+  'r8-o3-grattoir.glb',
+  'r8-o4-canne-peche.glb',
+  'r8-o5-hache-pierre.glb',
+  'r8-o6-pic.glb',
+  'r8-o7-maillet.glb',
+  'r8-o8-arc.glb',
+  'r8-o9-panier.glb',
+  'r8-o10-jarre-eau.glb',
+  'r8-o12-hotte.glb',
+  'r8-o13-baton.glb',
+  'r8-o14-sac-voyage.glb',
+  'r8-s20-tombe.glb',
+  'r8-s21-couche-chien.glb',
 ] as const;
 
-const RUNTIME_MODELS = [...TIER_1024, ...TIER_512];
+/** Réservés aux cut scenes, qui les filment de très près. Le jeu ne les charge jamais. */
+const CLOSE_UP_2048 = ['tenue-usee-f-adulte.glb', 'tenue-usee-h-adulte.glb'] as const;
+
+const RUNTIME_MODELS = [...CLOSE_UP_2048, ...TIER_1024, ...TIER_512];
 const SKINNED_MODELS = RUNTIME_MODELS.filter((name) => name.startsWith('corps-'));
 const ADULT_MALE = 'corps-h-adulte.glb';
 
@@ -71,7 +144,18 @@ function sizeOf({ min, max }: { min: Corner; max: Corner }): Corner {
 }
 
 describe('runtime model budget', () => {
+  it('watches every runtime model, so none slips in with a heavy texture', () => {
+    const shipped = readdirSync(RUNTIME_DIR).filter((name) => name.endsWith('.glb') && !name.startsWith('anim-'));
+    expect(shipped.sort()).toEqual([...RUNTIME_MODELS].sort());
+  });
+
   it('keeps each runtime texture within its tier, as WebP', () => {
+    for (const name of CLOSE_UP_2048) {
+      const texture = readAlbedo(join(RUNTIME_DIR, name));
+      expect(texture.mimeType, name).toBe('image/webp');
+      expect(Math.max(texture.width, texture.height), name).toBeLessThanOrEqual(2048);
+      expect(campModelUrls(), name).not.toContain(`/models/${name}`);
+    }
     for (const name of TIER_1024) {
       const texture = readAlbedo(join(RUNTIME_DIR, name));
       expect(texture.mimeType, name).toBe('image/webp');
@@ -103,7 +187,7 @@ describe('runtime model budget', () => {
     expect(clips).toEqual(expect.arrayContaining(['Walking', 'Short_Breathe_and_Look_Around']));
   });
 
-  it('keeps only Walking on the other five bodies', () => {
+  it('keeps only Walking on the other bodies', () => {
     for (const name of SKINNED_MODELS) {
       if (name === ADULT_MALE) continue;
       expect(clipNames(join(RUNTIME_DIR, name)), name).toEqual(['Walking']);

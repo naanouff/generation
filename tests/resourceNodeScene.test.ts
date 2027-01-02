@@ -11,6 +11,7 @@ import {
 import { describe, expect, it, vi } from 'vitest';
 import { BALANCE } from '../src/game/balance';
 import { createColony } from '../src/game/colony';
+import { addStock } from '../src/game/colonyState';
 import { bakeValley } from '../src/mocup/blockout/valleyHeight';
 import {
   createDynamicStructures,
@@ -34,6 +35,40 @@ const loadGate = vi.hoisted(() => {
       return pending;
     },
   };
+
+  it('does not rebuild the resource nodes when the colony keeps the same nodes', async () => {
+    const { scene, world, resourceManager, device, field } = sceneRuntime();
+    const handle = await spawnResourceNodes(scene, world, resourceManager, device, field);
+    const colony = createColony(1);
+    const read = vi.spyOn(colony.resourceNodes as unknown as { [Symbol.iterator]: () => Iterator<unknown> }, Symbol.iterator);
+    await syncResourceNodes(handle, scene, world, resourceManager, device, field, colony);
+    expect(read).toHaveBeenCalledTimes(1);
+    await syncResourceNodes(handle, scene, world, resourceManager, device, field, { ...colony, hour: colony.hour + 0.5 });
+    expect(read).toHaveBeenCalledTimes(1);
+    await syncResourceNodes(handle, scene, world, resourceManager, device, field, { ...colony, day: 300 });
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows a structure built while an earlier sync was still loading', async () => {
+    const { scene, world, resourceManager, device, field } = sceneRuntime();
+    const handle = createDynamicStructures();
+    const base = createColony(1);
+    const hut = (id: string, x: number) => ({ id, kind: 'hut', position: { x, z: 6 }, yaw: 0, state: 'standing' as const });
+    const before = { ...base, structures: [hut('hut:8', 6)] };
+    const after = { ...base, structures: [hut('hut:8', 6), hut('hut:9', -6)] };
+
+    loadGate.hold();
+    const early = syncDynamicStructures(handle, scene, world, resourceManager, device, field, before);
+    const late = syncDynamicStructures(handle, scene, world, resourceManager, device, field, after);
+    loadGate.release();
+    await Promise.all([early, late]);
+
+    for (const id of ['hut:8', 'hut:9']) {
+      const entry = handle.nodes.get(id)!;
+      expect(world.getComponent(entry.node.entityId, RenderableComponent)?.visible).toBe(true);
+    }
+    expect(handle.shown).toBe(after.structures);
+  });
 });
 
 vi.mock('../src/mocup/blockout/propModels', async () => {
@@ -140,7 +175,13 @@ describe('resource node scene sync', () => {
     expect(mushrooms?.instanced.castShadow).toBe(false);
     expect(carrots?.instanced.instanceCount).toBe(6);
     expect(carrots?.instanced.castShadow).toBe(false);
-    expect(broadleaf?.instanced.instanceCount).toBe(countOf('broadleaf_tree'));
+    const shoots = handle.batches.get('/models/r8-v17-pousse.glb')!.instanced.instanceCount;
+    const grown = colony.resourceNodes.filter((node) => node.kind === 'broadleaf_tree' && node.growth >= 1).length;
+    const young = countOf('broadleaf_tree') - grown;
+    expect(shoots).toBeGreaterThan(0);
+    expect(handle.batches.get('/models/r8-v16-jeune-arbre.glb')!.instanced.instanceCount).toBe(young - shoots);
+    expect(young).toBeGreaterThan(shoots);
+    expect(broadleaf?.instanced.instanceCount).toBe(countOf('broadleaf_tree') - young);
     expect(broadleaf?.instanced.castShadow).toBe(true);
   });
 
@@ -165,7 +206,8 @@ describe('resource node scene sync', () => {
     );
 
     runtime.writeBuffer.mockClear();
-    const tree = colony.resourceNodes.find((node) => node.kind === 'broadleaf_tree')!;
+    const adults = colony.resourceNodes.filter((node) => node.kind === 'broadleaf_tree' && node.growth >= 1);
+    const tree = adults[0]!;
     await syncResourceNodes(
       handle,
       runtime.scene,
@@ -195,7 +237,7 @@ describe('resource node scene sync', () => {
       }
     );
     expect(runtime.writeBuffer).toHaveBeenCalledTimes(1);
-    expect(handle.batches.get('/models/r8-v1-arbre.glb')?.instanced.instanceCount).toBe(countOf('broadleaf_tree') - 1);
+    expect(handle.batches.get('/models/r8-v1-arbre.glb')?.instanced.instanceCount).toBe(adults.length - 1);
 
     const bush = colony.resourceNodes.find((node) => node.kind === 'berry_bush')!;
     await syncResourceNodes(
@@ -378,6 +420,24 @@ describe('resource node scene sync', () => {
 
     expect(handle.nodes.size).toBe(1);
     expect(renderableCount(runtime.world)).toBe(1);
+  });
+
+  it('empties the hide frame once no raw hide is left, and fills it again', async () => {
+    const runtime = sceneRuntime();
+    const base = createColony(1);
+    const handle = createDynamicStructures();
+    const frame = { id: 'hide_frame:0', kind: 'hide_frame', position: { x: 6, z: 6 }, yaw: 0, state: 'standing' as const };
+    const bare = { ...base, structures: [...base.structures, frame] };
+    const shown = async (colony: typeof bare) => {
+      const { scene, world, resourceManager, device, field } = runtime;
+      await syncDynamicStructures(handle, scene, world, resourceManager, device, field, colony);
+      return handle.nodes.get(frame.id)?.url;
+    };
+
+    expect(await shown(bare)).toBe('/models/r8-s22-cadre-peaux-vide.glb');
+    expect(await shown(addStock(bare, 'hide', 2))).toBe('/models/r8-s11-cadre-peaux.glb');
+    expect(await shown(bare)).toBe('/models/r8-s22-cadre-peaux-vide.glb');
+    expect(handle.nodes.size).toBe(1);
   });
 
   it('moves a reused standing structure id to its new position', async () => {

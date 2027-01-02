@@ -5,6 +5,9 @@ export const SLEEP_CLIP = 'Sleep_Normally';
 export const KNEEL_CLIP = 'Kneel';
 export const SIT_CLIP = 'Sit_Ground';
 
+/** Tenir la ligne, puis ferrer : geste fabriqué au chargement des corps. */
+export const FISH_CLIP = 'Fish_Rod';
+
 export const AIM_CLIP = 'Archery_Shot';
 
 const PICK_UP_CLIP = 'Collect_Object';
@@ -17,6 +20,7 @@ export function workClipFor(input: {
 }): string | null {
   switch (input.activity) {
     case 'sleep':
+    case 'ill':
       return SLEEP_CLIP;
     case 'hunting':
       return input.aiming ? AIM_CLIP : null;
@@ -26,8 +30,13 @@ export function workClipFor(input: {
       return input.nodeKind ? 'Heavy_Hammer_Swing' : null;
     case 'building':
       return input.onSite ? 'Attack' : null;
+    case 'fishing':
+      return FISH_CLIP;
     case 'water':
     case 'drying':
+    case 'scraping':
+    case 'sewing':
+    case 'care':
       return PICK_UP_CLIP;
     case 'gathering':
       if (!input.nodeKind) return null;

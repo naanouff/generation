@@ -13,6 +13,7 @@ import {
 } from '@naanouff/w3dts-core';
 import { quat, vec3 } from 'gl-matrix';
 import {
+  setFoliageGale,
   setFoliageWind,
   setValleyWaterCaustics,
   setValleyWaterRain,
@@ -185,6 +186,11 @@ export function applyAmbientSky(world: World): void {
   world.addComponent(world.createEntity(), new SkyEnvironmentComponent(AMBIENT_SKY));
 }
 
+/** Ce dont dépendent le soleil, le ciel et l’eau. Le feu, lui, scintille à chaque image. */
+export function skyParts(env: ValleyEnvironment): readonly unknown[] {
+  return [env.clock.hour, env.weather.shown, env.settings];
+}
+
 export function applyReadableSun(env: ValleyEnvironment): void {
   if (!env.engine || env.sunEntity === null) return;
   const transform = env.engine.ecsWorld.getComponent(env.sunEntity, TransformComponent);
@@ -215,19 +221,21 @@ export function applyValleySkyHour(env: ValleyEnvironment, hour: number): void {
   });
 }
 
-export function applyValleyWeather(env: ValleyEnvironment): void {
+/** `fogLift` : de combien la nappe de brouillard monte, pour une caméra qui filme de haut. */
+export function applyValleyWeather(env: ValleyEnvironment, fogLift = 0): void {
   const look = env.weather.shown;
-  env.weatherPrecip?.setAmounts(look.rain, look.snowfall);
+  env.weatherPrecip?.setAmounts(look.rain, look.snowfall, look.gale);
   env.rainPuddles?.setWeather(look.precip);
   if (env.resourceManager) {
     setValleyWeather(env.resourceManager, look.wetness);
+    setFoliageGale(env.resourceManager, look.gale);
     setValleyWaterCaustics(env.resourceManager, look.caustics);
     setValleyWaterRain(env.resourceManager, look.rain);
   }
   env.engine?.setPassUniform('04e_Fog', 'fogParams', [
     look.fogDensity,
     look.fogHeightFalloff,
-    look.fogHeight,
+    look.fogHeight + fogLift,
     look.fogScattering,
     FOG_STEPS,
   ]);

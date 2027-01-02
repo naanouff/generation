@@ -1,4 +1,6 @@
+import { newOutfit } from '../../src/game/model/clothing';
 import { describe, expect, it } from 'vitest';
+import { seasonStart } from '../../src/game/clock';
 import {
   assignJob,
   withConstructionSite,
@@ -9,6 +11,7 @@ import { startConstruction } from '../../src/game/construction';
 import { setPlacementTerrain } from '../../src/game/systems/placement';
 import { colonyView } from '../../src/gameView/colonyView';
 import { createSettledColony } from '../support/settledCamp';
+import { coldSnapOf } from '../../src/game/systems/lowFire';
 
 describe('colony view mapping', () => {
   it('sends an assigned worker to the job post by day, and a housed inhabitant to their hut at night', () => {
@@ -98,9 +101,34 @@ describe('colony view mapping', () => {
     expect(
       colonyView({
         ...colony,
-        day: colony.coldSnap.startDay,
-        coldSnap: { ...colony.coldSnap, announced: true, choice: 'hold' },
+        day: coldSnapOf(colony).startDay,
+        events: { ...colony.events, coldSnap: { ...coldSnapOf(colony), announced: true, choice: 'hold' } },
       }).weather
     ).toBe('snow');
+  });
+
+  it('dresses in light hides in late summer, in warm ones the rest of the year, and only those who own some', () => {
+    const colony = createSettledColony(1);
+    const [first, ...others] = colony.people;
+    const people = [{ ...first!, outfit: newOutfit() }, ...others.map((person) => ({ ...person, outfit: null }))];
+    const dressOn = (day: number) => colonyView({ ...colony, people, day }).people.map(({ dress }) => dress);
+    expect(dressOn(1)[0]).toBe('summer');
+    for (const season of ['autumn', 'winter'] as const) expect(dressOn(seasonStart(1, season)!)[0]).toBe('winter');
+    expect(dressOn(seasonStart(2, 'spring')!)[0]).toBe('winter');
+    expect(dressOn(seasonStart(2, 'lateSummer')!)[0]).toBe('summer');
+    expect(dressOn(1).slice(1).every((dress) => dress === 'everyday')).toBe(true);
+  });
+
+  it('leaves newcomers their travel load on the day they arrive, until they work, sleep or change clothes', () => {
+    const colony = createSettledColony(1);
+    const newcomer = { ...colony.people[0]!, arrivedOn: 5, job: null, outfit: null };
+    const loadedWith = (change: Partial<(typeof colony.people)[number]>, day = 5, hour = 12) =>
+      colonyView({ ...colony, day, hour, people: [{ ...newcomer, ...change }] }).people[0]!.loaded;
+    expect(loadedWith({})).toBe(true);
+    expect(loadedWith({}, 6)).toBe(false);
+    expect(loadedWith({}, 5, 23)).toBe(false);
+    expect(loadedWith({ job: 'wood' })).toBe(false);
+    expect(loadedWith({ outfit: newOutfit() })).toBe(false);
+    expect(loadedWith({ arrivedOn: undefined })).toBe(false);
   });
 });

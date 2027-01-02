@@ -8,13 +8,10 @@ import struct
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGETS = [ROOT / "public" / "models", ROOT / "documentation" / "mocup" / "models"]
 SIZE = 512
-STRIP = 64  # bottom rows of the atlas: flat swatches for hooves, eyes, horn
-SWATCHES = 8
 
 
 # --- Shapes -----------------------------------------------------------------
@@ -111,52 +108,6 @@ def surface_nets(shapes, blend, cell):
     flip = np.einsum("ij,ij->i", face, normals[tris].sum(1)) < 0
     tris[flip] = tris[flip][:, [0, 2, 1]]
     return points, normals, tris
-
-
-# --- Painting ---------------------------------------------------------------
-
-
-def noise(shape, cells, seed):
-    rng = np.random.default_rng(seed)
-    small = Image.fromarray((rng.random(cells) * 255).astype(np.uint8))
-    return np.asarray(small.resize((shape[1], shape[0]), Image.Resampling.BICUBIC), float) / 255
-
-
-def paint_atlas(bounds, fur, swatches, seed):
-    """Side view painted once, shared by both flanks."""
-    z0, z1, y0, y1 = bounds
-    height = SIZE - STRIP
-    v, u = np.mgrid[0:height, 0:SIZE]
-    z = z0 + (u + 0.5) / SIZE * (z1 - z0)
-    y = y1 - (v + 0.5) / height * (y1 - y0)
-    rgb = fur(z, y)
-    strokes = noise(z.shape, (90, 28), seed) * 0.6 + noise(z.shape, (170, 60), seed + 1) * 0.4
-    rgb = rgb * (0.82 + 0.36 * strokes)[..., None]
-    atlas = np.zeros((SIZE, SIZE, 3))
-    atlas[:height] = rgb
-    width = SIZE // SWATCHES
-    for index, color in enumerate(swatches):
-        atlas[height:, index * width : (index + 1) * width] = color
-    image = Image.fromarray((np.clip(atlas, 0, 1) * 255).astype(np.uint8))
-    soft = image.filter(ImageFilter.GaussianBlur(0.7))
-    soft.paste(image.crop((0, height, SIZE, SIZE)), (0, height))
-    return soft
-
-
-def side_uv(points, bounds):
-    z0, z1, y0, y1 = bounds
-    u = (points[:, 2] - z0) / (z1 - z0)
-    v = (y1 - points[:, 1]) / (y1 - y0) * (SIZE - STRIP) / SIZE
-    return np.stack([np.clip(u, 0.002, 0.998), np.clip(v, 0.002, 0.87)], -1)
-
-
-def swatch_uv(count, index):
-    return np.tile([(index + 0.5) / SWATCHES, 1 - STRIP / SIZE / 2], (count, 1))
-
-
-def blend(a, b, t):
-    t = np.clip(t, 0, 1)[..., None]
-    return np.array(a) * (1 - t) + np.array(b) * t
 
 
 # --- Parts ------------------------------------------------------------------

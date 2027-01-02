@@ -35,12 +35,14 @@ const grassBlocked = new Uint8Array(cells.length);
 export type GrassFreeSpot = { x: number; z: number; radius: number };
 
 let grassFreeSpots: readonly GrassFreeSpot[] = [];
+let bareSoil: readonly GrassFreeSpot[] = [];
 let uploadAge = GROUND_WEAR_UPLOAD_INTERVAL;
 
 export function resetGroundWear(): void {
   cells.fill(0);
   grassBlocked.fill(0);
   grassFreeSpots = [];
+  bareSoil = [];
   dirtyChunks.clear();
   dirty = false;
   active = false;
@@ -57,6 +59,28 @@ export function clearGroundWear(): void {
   }
   dirty = true;
   active = false;
+}
+
+/** L’usure de tout le sol en texte court, un octet par case, pour la sauvegarde. */
+export function groundWearText(): string {
+  return btoa(Array.from(cells, (wear) => String.fromCharCode(Math.round(wear * 255))).join(''));
+}
+
+/** Remet les chemins d’une partie enregistrée. Un texte illisible laisse le sol neuf. */
+export function restoreGroundWear(text: string): void {
+  let bytes: string;
+  try {
+    bytes = atob(text);
+  } catch {
+    return;
+  }
+  if (bytes.length !== cells.length) return;
+  for (let index = 0; index < cells.length; index += 1) {
+    cells[index] = bytes.charCodeAt(index) / 255;
+    if (cells[index]! > 0) active = true;
+    markDirtyCell(index);
+  }
+  dirty = true;
 }
 
 export function sampleGroundWear(x: number, z: number): number {
@@ -118,7 +142,7 @@ export function stepGroundWear(clock: GroundWearClock): boolean {
 export function packGroundWearTexture(): Uint8Array {
   const packed = new Uint8Array(cells.length * 4);
   for (let index = 0; index < cells.length; index += 1) {
-    const value = Math.round(Math.max(0, Math.min(1, cells[index] ?? 0)) * 255);
+    const value = Math.round(Math.max(0, Math.min(1, cells[index] ?? 0), soilShareAt(index)) * 255);
     const offset = index * 4;
     packed[offset] = value;
     packed[offset + 1] = value;
@@ -151,6 +175,25 @@ export function setGrassFreeSpots(spots: readonly GrassFreeSpot[]): void {
     for (const dx of [-radius, radius]) for (const dz of [-radius, radius]) dirtyChunks.add(grassChunkKey(x + dx, z + dz));
   }
   if (changed.length > 0) grassFreeSpots = [...spots];
+}
+
+/** La terre retournée : elle se peint comme un chemin, sans s’effacer ni compter comme de l’usure. */
+export function setBareSoil(spots: readonly GrassFreeSpot[]): void {
+  if (JSON.stringify(spots) === JSON.stringify(bareSoil)) return;
+  bareSoil = [...spots];
+  dirty = true;
+}
+
+/** Le bord n’est pas un cercle parfait : une bêche ne suit pas un compas. */
+function soilShareAt(index: number): number {
+  if (bareSoil.length === 0) return 0;
+  const x = GROUND_WEAR_ORIGIN + (index % GROUND_WEAR_TEXTURE_SIZE) * GROUND_WEAR_CELL;
+  const z = GROUND_WEAR_ORIGIN + Math.floor(index / GROUND_WEAR_TEXTURE_SIZE) * GROUND_WEAR_CELL;
+  return bareSoil.reduce((share, spot) => {
+    const angle = Math.atan2(x - spot.x, z - spot.z);
+    const edge = spot.radius - 0.12 - 0.12 * Math.sin(angle * 5 + spot.x) - 0.08 * Math.sin(angle * 9 + spot.z);
+    return Math.max(share, Math.min(1, Math.max(0, (edge - Math.hypot(x - spot.x, z - spot.z)) / GROUND_WEAR_CELL + 0.5)));
+  }, 0);
 }
 
 export function onGrassFreeSpot(x: number, z: number, margin = 0): boolean {

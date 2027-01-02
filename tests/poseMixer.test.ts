@@ -39,6 +39,20 @@ describe('pose mixer', () => {
     expect(halfway[2]).toBeCloseTo(halfway[0]!, 4);
   });
 
+  it('holds a clip at a given time, whatever was played before', () => {
+    const mixer = new PoseMixer([slide('A', 0, 0), slide('B', 0, 1)]);
+    mixer.setPose(pose('A', 1));
+    read(mixer);
+    const held = [{ clip: 'B', weight: 1, time: 0.25, strides: 0 }];
+    mixer.hold(held);
+    expect(read(mixer).z).toBeCloseTo(0.25, 5);
+    mixer.advance(0.5);
+    mixer.hold([{ ...held[0]!, time: 0.75 }]);
+    read(mixer);
+    mixer.hold(held);
+    expect(read(mixer).z).toBeCloseTo(0.25, 5);
+  });
+
   it('stays continuous when a transition is cut short by another', () => {
     const mixer = new PoseMixer([slide('A', 0, 0), slide('B', 1, 1)]);
     mixer.setPose(pose('A', 1));

@@ -26,6 +26,12 @@ describe('inhabitant tools', () => {
     ).toBe('bow');
   });
 
+  it('hands the polished axe to the woodcutters once the camp can polish stone', () => {
+    const tool = (job: string) => toolFor({ job, body: 'corps-h-adulte', activity: job, visible: true, polished: true });
+    expect(tool('wood')).toBe('polishedAxe');
+    expect(tool('stone')).toBe('pick');
+  });
+
   it('shows no tool for a child, a night sleeper, an idle inhabitant', () => {
     expect(
       toolFor({
@@ -58,6 +64,9 @@ describe('inhabitant tools', () => {
     expect(toolOf('stone')).toBe('pick');
     expect(toolOf('building')).toBe('mallet');
     expect(toolOf('water')).toBe('jar');
+    expect(toolOf('fishing')).toBe('rod');
+    expect(toolOf('scraping')).toBe('scraper');
+    expect(toolOf('sewing')).toBe('needle');
     expect(toolOf('drying')).toBeNull();
   });
 });
@@ -67,7 +76,7 @@ describe('tool grips', () => {
     vec3.transformQuat(vec3.create(), axis, TOOL_GRIPS[tool].rotation);
 
   it('runs a handle across the palm, with its edge on the finger side', () => {
-    for (const tool of ['axe', 'pick', 'mallet'] as const) {
+    for (const tool of ['axe', 'polishedAxe', 'pick', 'mallet', 'rod', 'scraper', 'needle'] as const) {
       const handle = turned(tool, [0, 1, 0]);
       expect(handle[0]).toBeGreaterThan(0.7);
       expect(handle[2]).toBeGreaterThan(0.5);

@@ -9,6 +9,7 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
+    "jsx": "react-jsx",
     "types": ["vite/client", "@webgpu/types"]
   },
   "include": ["src", "tests", "vite.config.ts", "vitest.config.ts"]

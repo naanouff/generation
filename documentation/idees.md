@@ -10,6 +10,15 @@ Priorités dans l’étape courante :
 
 Les idées des étapes suivantes restent visibles, sans passer devant.
 
+## Boîte à idées
+
+Les idées neuves arrivent ici, dans les mots de l’auteur, sans priorité ni étape. Quand une idée est triée, elle passe dans le tableau de son étape et quitte cette boîte.
+
+| Reçue le | Idée | À préciser |
+| -------- | ---- | ---------- |
+| 2026-12-31 | Avatars HQ dans les cinématiques : gestion des expressions, des IK, du lipsync… | Expressions, regard, lipsync et voix livrés dans l’intro — [studio.md](studio.md), [lipsync.md](lipsync.md). Restent les clés d’IK, `AVA-7` — [avatar.md](avatar.md) |
+| 2027-01-01 | Un lexique avec des hyperliens (definition tooltip), pour expliquer des mots comme « langueur » | Les mots à expliquer, et les textes où ils deviennent des liens : cartes, fiches, journal. L’infobulle existe déjà : [`tooltip.ts`](../src/hud/tooltip.ts). À ne pas confondre avec le lexique de la langue inventée |
+
 ## Étape 1 — maquette DA validée
 
 | Priorité | Idée | État |
@@ -172,8 +181,8 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Bonus de vêtement selon la matière et la complexité | plus tard — étape 5, habits encore absents ; slip au départ |
 | P0 | Faire sentir la croissance : plus d’habitants et plus de capacité, comme Banished | dans la spec : naissance au bilan de printemps |
 | P1 | Individus nommés, postes de travail | dans la spec : six habitants nommés, affectation par poste |
-| P1 | Liens familiaux simples | plus tard |
-| P1 | Sauvegarde d’une partie longue | plus tard |
+| P1 | Liens familiaux simples | livrés à l’étape 4, `PQD` |
+| P1 | Sauvegarde d’une partie longue | livrée à l’étape 4, `PQD` |
 | P1 | Territoire local à organiser : champs, bois, pierre, implantation | en partie dans `PLG` — implantation libre, bois, pierre, flore sauvage ; champs et pêche plus tard |
 | P1 | Zone de déboisement ou de récolte dessinée à la main | plus tard — `selectHarvestTarget` prépare le branchement ; hors sprint `PLG` |
 | P2 | Champs dessinés, procéduraux, calés sur le terrain : terre peinte, plants `r8` instanciés | plus tard — sédentarisation ; [gameplay/camp-organique.md](gameplay/camp-organique.md) |
@@ -184,16 +193,16 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P2 | Morphing de volume entre huttes voisines, kit de pièces, outil monuments | hors tranche — kit éventuel en étape 4 ou 5 |
 | P2 | Habitat qui change d’aspect avec la densité ou le rang | hors tranche — hors étape 2 |
 | P2 | Placement libre des bâtiments | livré — `PLG` |
-| P2 | Pêche, peaux, métiers au-delà des postes | plus tard |
+| P2 | Pêche, peaux, métiers au-delà des postes | pêche et peaux livrées à l’étape 4, `NEO` et `ARB` |
 
 ## Étape 3 — GDD
 
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
-| P0 | Game design document du jeu entier, lore compris | premier jet — [gdd/gdd.md](gdd/gdd.md), à relire |
+| P0 | Game design document du jeu entier, lore compris | validé par l’auteur le 29 déc. 2026 — [gdd/gdd.md](gdd/gdd.md) |
 | P0 | Histoire du lieu et de la première lignée | proposition dans le GDD — la Combe, Awa et Tor, tison |
-| P1 | Cadre des ères et des événements au service des parties | premier jet dans le GDD |
-| P1 | Arbre des technologies ouvert par le travail, neuf ères, sources | premier jet dans le GDD |
+| P1 | Cadre des ères et des événements au service des parties | dans le GDD validé |
+| P1 | Arbre des technologies ouvert par le travail, neuf ères, sources | dans le GDD validé ; premiers savoirs en jeu |
 | P2 | Un descendant du camp voit, des générations plus tard, la première fusée | consigné — GDD et [cadrage.md](cadrage.md) |
 | P1 | Quatre voies vers la Lune : vapeur, pétrole, plasma, atome | figé dans le GDD |
 | P1 | Achievement « protecteur de la nature » : pollution maîtrisée, ou jamais au-delà de ce que la vallée absorbe | figé dans le GDD |
@@ -202,29 +211,58 @@ Les idées des étapes suivantes restent visibles, sans passer devant.
 | P1 | Essayer « Le feu qui baisse » dans la maquette, à la place de « Rationner » ou « Tenir » | à décider, hors étape 3 |
 | P0 | Jouer de 2 à 600 habitants : personne, famille, quartier ; lignée suivie par son nom | figé dans le GDD |
 | P2 | Mode à deux : même carte, commerce, migrations, colonie lunaire | nommé dans le GDD, règles plus tard |
+| P1 | Écrire le lore, l’histoire et le scénario du jeu : un chapitre par ère, au service du jeu | plan consigné — [gdd/scenario.md](gdd/scenario.md) ; chapitre néolithique écrit, à relire ; d’abord le squelette des neuf chapitres et le néolithique en entier, les chapitres 2 à 9 ensuite |
+| P1 | Storyboard des séquences, plan par plan, croquis générés par l’auteur avec Gemini | intro écrite et montée dans le studio, 10 croquis sur 10 retenus — [gdd/storyboard.md](gdd/storyboard.md) ; les autres séquences ensuite |
+| P1 | Langue étrangère inventée, qui évolue d’ère en ère : entendue dans les cinématiques, lue en jeu avec sa traduction | figé — [gdd/scenario.md](gdd/scenario.md#la-langue) ; lexique du néolithique et voix livrés, [gdd/langue.md](gdd/langue.md) ; affichage en jeu et évolution plus tard |
 
 ## Étape 4 — blocking
 
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
-| P0 | Greybox jouable des systèmes de base, rendu w3dts | plus tard |
-| P1 | Caméra, timings, UI fonctionnelle | plus tard |
-| P1 | Maladies, dont celles qui déplacent la température corporelle | plus tard — hors maquette d’étape 2 ; fièvre ou refroidissement s’ajoutent aux bonus en degrés |
+| P0 | Greybox jouable des systèmes de base, rendu w3dts | spécifié en cinq lots — [etape-4.md](etape-4.md) |
+| P0 | Années qui continuent, sauvegarde, naissances, âges, lignée | sprint `PQD` joué par l’auteur ; sauvegarde, années, naissances, âges, lignée, compte de la vallée et fin racontée livrés — [blocking/sprint-partie-qui-dure.md](blocking/sprint-partie-qui-dure.md) |
+| P0 | Savoirs ouverts par le travail, bilan de l’année, palier de l’ère | sprint `ARB` livré — [blocking/sprint-arbre-passage.md](blocking/sprint-arbre-passage.md) |
+| P0 | Essai de foule : 40, puis 300 silhouettes | `PQD-F` fait jusqu’à 100 habitants, 300 reste à essayer |
+| P1 | Déformation du fond de la rivière : elle ne se voyait pas | corrigée, à relire par l’auteur — le fond ondule avec les rides, sans copie nette par-dessus |
+| P2 | Exporter une partie dans un fichier | plus tard |
+| P1 | Caméra, timings, UI fonctionnelle | au fil des lots |
+| P1 | Maladies, dont celles qui déplacent la température corporelle | lot 3 — hors maquette d’étape 2 ; fièvre ou refroidissement s’ajoutent aux bonus en degrés |
+| P1 | Studio local de cut scenes en temps réel, sur w3dts-editor et w3dts-editor-ui, commité mais jamais publié | livré, sauf `STU-7`, le trident sur les clés — [studio.md](studio.md), [sprint-studio.md](sprint-studio.md) |
+| P1 | Compositeur d’avatar : habitants tous différents, visages qui jouent des émotions pour les cut scenes | livré pour les adultes et les anciens, avec `pnpm avatar` ; restent les adolescents, les enfants et les pièces à combiner — [avatar.md](avatar.md) |
+| P2 | Studio : gizmos pour déplacer une clé, neige et pluie sur les îlots de montagne, image qui varie pendant un plan, eau du torrent | pluie, neige et torrent faits ; restent `STU-7` et l’image qui varie pendant un plan — [sprint studio](sprint-studio.md#bilan-du-2026-12-30) |
+| P1 | Particules aux impacts et aux contacts avec le décor : hache, pic, maillet, pas, eau, et gestes de l’intro | plus tard — recensement et piste technique consignés, [gameplay/particules-impacts.md](gameplay/particules-impacts.md) |
+| P0 | L’intro jouée dans le jeu, en plein écran, au début d’une partie | proposé, `OUV-0` à `OUV-4` — [blocking/sprint-ouverture.md](blocking/sprint-ouverture.md) |
+| P0 | Refaire l’écran d’accueil : une braise à allumer, le titre chanté, le menu sur une image peinte | proposé, `OUV-3` — [blocking/sprint-ouverture.md](blocking/sprint-ouverture.md#ouv-3-écran-daccueil) |
+| P2 | Les autres cut scenes en petite fenêtre sur le jeu | plus tard — après l’intro, avec le même lecteur |
+| P2 | Sous-titres des cut scenes, dans la langue inventée et en traduction | livrés dans le studio — [studio.md](studio.md#les-répliques) |
+| P2 | Export vidéo d’une séquence depuis le studio | livré : film MP4 en 4K 60 avec le son, et photo — [studio.md](studio.md#sortir-un-film-ou-une-photo---exporter-) |
+| P1 | Studio : ajouter, dupliquer ou déplacer un plan, créer une séquence, glisser les clés dans la timeline | ouvert — nécessaire pour les scènes de découverte, [studio-analyse.md](studio-analyse.md#priorités-proposées) |
+| P1 | Corrections après l’analyse du moteur et du jeu : pause, journal, pannes, travail refait à chaque image, démarrage | proposé, `COR-0` à `COR-8` — [sprint-corrections.md](sprint-corrections.md) |
+| P1 | Demandes au moteur w3dts : erreurs fatales visibles, boucle qui survit à une erreur, pas de temps des particules, ombres hors champ, transformations par entité | à ouvrir dans le dépôt de w3dts, `COR-W1` à `COR-W11` — [sprint-corrections.md](sprint-corrections.md#cor-w-demandes-au-moteur) |
+| P2 | Renommer `src/mocup`, qui est le jeu livré, et découper `materials.ts` | plus tard — [analyse-moteur-jeu.md](analyse-moteur-jeu.md#outillage-et-architecture) |
+| P2 | Un outil de lint, que les règles du dépôt supposent déjà | plus tard — le choix de l’outil reste à faire |
+| P2 | Chemins calculés par `findPath` du moteur, à la place de la recherche du jeu | plus tard — après `COR-W10`, et la preuve que les chemins restent les mêmes |
 
 ## Étape 5 — assets
 
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
 | P0 | Remplacer le blocking par les assets de la DA validée | plus tard |
+| P2 | Reprendre la partie après une perte du GPU, sans recharger la page | plus tard — demande de refaire toute la scène ; aujourd’hui la partie est gardée et un bouton recharge, [sprint-corrections.md](sprint-corrections.md) |
+| P1 | Textures en KTX2 et géométrie compressée, avec un lecteur de GLB qui les lit | plus tard — [analyse-moteur-jeu.md](analyse-moteur-jeu.md#chargement-et-poids) |
 | P1 | Habitants GLB : six corps types skinnés, même squelette, vêtements d’ère par-dessus, métier lisible, budget web | plus tard — proposition ouverte ; test homme adulte reçu, hors maquette, [mocup/models/README.md](mocup/models/README.md) |
 | P1 | UI qui vieillit avec la civilisation | plus tard |
-| P2 | Intention sonore : vent, feu, travail, puis machines | plus tard |
+| P2 | Intention sonore : vent, feu, travail, puis machines | écran titre et musique de l’intro validés, intro sonorisée ; le jeu reste à faire, `SON-4` à `SON-6` — [son.md](son.md) |
+| P2 | Awa et Tor chantent l’écran titre à deux voix, dans leur langue | chanson et voix validées — [gdd/chanson.md](gdd/chanson.md) |
+| P2 | Petites mélodies tirées du thème : savoir débloqué, objectif accompli | validées, à brancher dans le jeu avec `SON-6` — [son.md](son.md#deux-signatures--savoir-et-objectif) |
+| P2 | Son et voix des cut scenes | livré pour l’intro ; restent de vraies prises de souffle, de cuir et de cigales, `SON-3` — [son.md](son.md) |
 
 ## Étape 6 — équilibrage
 
 | Priorité | Idée | État |
 | -------- | ---- | ---- |
 | P0 | Sessions réelles, rythme, difficulté, plaisir | plus tard |
+| P1 | Pas de temps fixe pour la simulation : une journée donne le même résultat à 30 et à 144 images par seconde | plus tard — change les résultats, à faire avec l’équilibrage |
 
 ## Horizon, hors étapes proches
 

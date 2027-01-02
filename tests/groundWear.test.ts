@@ -9,6 +9,8 @@ import {
   consumeGroundWearUpload,
   groundWearBlocksGrass,
   groundWearDirty,
+  groundWearText,
+  restoreGroundWear,
   packGroundWearTexture,
   resetGroundWear,
   setGrassFreeSpots,
@@ -26,6 +28,25 @@ const PAUSED = { ...RUN, paused: true };
 describe('valley ground wear', () => {
   beforeEach(() => {
     resetGroundWear();
+  });
+
+  it('finds its paths again after a reload, bare of grass', () => {
+    for (let pass = 0; pass < 14; pass += 1) stampGroundWearSegment(10, 8, 14, 8, RUN);
+    const worn = sampleGroundWear(12, 8);
+    const text = groundWearText();
+    expect(text.length).toBeLessThan(25_000);
+    resetGroundWear();
+    restoreGroundWear(text);
+    expect(sampleGroundWear(12, 8)).toBeCloseTo(worn, 2);
+    expect(sampleGroundWear(-12, -8)).toBe(0);
+    expect(groundWearBlocksGrass(12, 8)).toBe(true);
+    expect(groundWearDirty()).toBe(true);
+    expect(takeDirtyGrassChunks().length).toBeGreaterThan(0);
+  });
+
+  it('leaves the ground fresh when the stored paths cannot be read', () => {
+    for (const text of ['', 'AAA=', '§']) restoreGroundWear(text);
+    expect(sampleGroundWear(12, 8)).toBe(0);
   });
 
   it('forgets every path at once when a new game starts', () => {

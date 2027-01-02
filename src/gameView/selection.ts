@@ -1,22 +1,31 @@
 import { BALANCE } from '../game/balance';
-import { isWorkHour, seasonForDay, type Season } from '../game/clock';
+import { isWorkHour, seasonForDay, yearOf, type Season } from '../game/clock';
 import {
   JOBS,
   standingHousing,
   structureById,
   type Colony,
   type Job,
+  type Sex,
 } from '../game/colony';
 import { feltTempC, hutIndexOf } from '../game/heat';
 import { resolveModifiers } from '../game/kernel/modifiers';
 import { ANIMAL_DEFS } from '../game/model/animals';
 import { plantStage, type PlantStage } from '../game/model/plants';
+import { RESOURCE_IDS, type ResourceAmounts, type ResourceId } from '../game/model/resources';
 import { nodeIsHarvestable, resourceNodeDef, type ResourceNodeInstance } from '../game/model/resourceNodes';
 import { structureDef } from '../game/model/structures';
 import { fireWoodCost } from '../game/production';
+import { COMMON_HUT, isHuddled, lowFireOf } from '../game/systems/lowFire';
 import { animalPose, type AnimalPose } from '../game/systems/wildlife';
+import { dietLine } from './dietLabels';
 import { colonyView } from './colonyView';
+import { departureLines } from './departureLabels';
+import { illnessLines } from './illnessLabels';
 import { jobStaffing, type JobStaffing } from './jobStaffing';
+import { landRadius } from './landRing';
+import { familyLines } from './peopleLabels';
+import { fieldHint } from './seedLabels';
 
 export type SelectionTarget =
   | { kind: 'agent'; id: string }
@@ -32,15 +41,25 @@ export type InspectView =
       kind: 'agent';
       id: string;
       name: string;
+      sex: Sex;
       age: Colony['people'][number]['age'];
       hunger: number;
       thirst: number;
       cold: number;
       health: number;
+      fatigue: number;
+      /** Son mal, sa cause et qui le soigne. Vide s’il va bien. */
+      illness: string[];
+      /** Dans combien de jours il part, s’il y pense. */
+      departure: string[];
+      /** Ce que les repas du camp font à sa santé, ou null. */
+      diet: string | null;
       feltTempC: number;
+      outfit: Colony['people'][number]['outfit'];
       job: Job | null;
       activity: string;
       openPost: Job | null;
+      family: string[];
     }
   | {
       kind: 'animal';
@@ -48,6 +67,7 @@ export type InspectView =
       label: string;
       gait: AnimalPose['gait'];
       meat: number;
+      hides: number;
       escapes: number;
       /** Avancement de la piste, de 0 à 1, si les chasseurs suivent cette bête. */
       trackedShare: number | null;
@@ -55,6 +75,8 @@ export type InspectView =
   | {
       kind: 'hut';
       index: number;
+      /** L’année où l’on s’est serré dans la grande hutte, ou null pour une hutte où l’on dort. */
+      sharedIn: number | null;
       standing: boolean;
       places: number;
       occupants: string[];
@@ -65,9 +87,12 @@ export type InspectView =
     }
   | {
       kind: 'building';
+      /** Sur une terre défrichée : ce qui manque au premier champ. */
+      land?: string;
       id: string;
       building: string;
-      storageCapacity: number | null;
+      /** Ce que l’ouvrage garde, du plus au moins gros, et ce qu’il peut garder. */
+      storage: { capacity: number | null; kept: ReadonlyArray<{ resource: ResourceId; amount: number }> } | null;
       /** Le métier de l’atelier, partagé par tous les ateliers du même genre. */
       staffing: JobStaffing | null;
       heat: {
@@ -85,6 +110,8 @@ export type InspectView =
       progress: number;
       woodReserved: number;
       stoneReserved: number;
+      /** Les rations que le chantier mange à mesure qu’il avance. */
+      rationsReserved: number;
       canCancel: boolean;
     }
   | ({ kind: 'post' } & JobStaffing)
@@ -118,7 +145,7 @@ export function selectableTargets(colony: Colony): SelectionTarget[] {
     if (hutSelectable(colony, index)) targets.push({ kind: 'hut', index, id: hut.id });
   });
   for (const structure of colony.structures) {
-    if (isSelectableBuilding(structure)) targets.push({ kind: 'building', id: structure.id });
+    if (isSelectableBuilding(structure) && !isCovered(colony, structure)) targets.push({ kind: 'building', id: structure.id });
     if (structure.state === 'site') targets.push({ kind: 'site', id: structure.id });
   }
   for (const job of JOBS) targets.push({ kind: 'post', job });
@@ -148,7 +175,7 @@ export function selectInspectView(colony: Colony, target: SelectionTarget): Insp
 function agentSelectable(colony: Colony, id: string): boolean {
   const person = colony.people.find((entry) => entry.id === id);
   if (!person?.alive) return false;
-  if (!isWorkHour(colony.hour) && hutIndexOf(colony, person) !== null) return false;
+  if ((!isWorkHour(colony.hour) || isHuddled(colony)) && hutIndexOf(colony, person) !== null) return false;
   return true;
 }
 
@@ -174,15 +201,22 @@ function inspectAgent(colony: Colony, id: string): InspectView | null {
     kind: 'agent',
     id: person.id,
     name: person.name,
+    sex: person.sex,
     age: person.age,
     hunger: person.hunger,
     thirst: person.thirst,
     cold: person.cold,
     health: person.health,
+    fatigue: person.fatigue,
+    illness: illnessLines(colony, person),
+    departure: departureLines(person),
+    diet: dietLine(colony),
     feltTempC: feltTempC(colony, person),
+    outfit: person.outfit,
     job: person.job,
     activity: view?.activity ?? 'idle',
     openPost: person.job,
+    family: familyLines(colony.people, person),
   };
 }
 
@@ -190,13 +224,14 @@ function inspectAnimal(colony: Colony, id: string): InspectView | null {
   const animal = colony.animals.find((entry) => entry.id === id);
   const pose = animal && animalPose(colony, animal);
   if (!animal || !pose) return null;
-  const { label, meat } = ANIMAL_DEFS[animal.kind];
+  const { label, meat, hides } = ANIMAL_DEFS[animal.kind];
   return {
     kind: 'animal',
     id,
     label,
     gait: pose.gait,
     meat,
+    hides,
     escapes: animal.escapes,
     trackedShare: colony.hunt?.animalId === id ? colony.hunt.progress : null,
   };
@@ -208,6 +243,7 @@ function inspectHut(colony: Colony, index: number): InspectView {
   return {
     kind: 'hut',
     index,
+    sharedIn: hut?.kind === COMMON_HUT ? yearOf(lowFireOf(colony)?.day ?? colony.day) : null,
     standing: true,
     places: def?.housing?.capacity ?? BALANCE.hutPlaces,
     occupants: colony.people
@@ -225,6 +261,11 @@ function isSelectableBuilding(structure: Colony['structures'][number]): boolean 
   return structure.state === 'standing' && Boolean(def?.constructible) && !def?.housing;
 }
 
+/** Une terre sous son champ : on clique sur le champ. */
+function isCovered(colony: Colony, { kind }: Colony['structures'][number]): boolean {
+  return colony.structures.some((other) => structureDef(other.kind)?.constructible?.on === kind);
+}
+
 function inspectBuilding(colony: Colony, id: string): InspectView | null {
   const structure = structureById(colony, id);
   if (!structure || !isSelectableBuilding(structure)) return null;
@@ -234,7 +275,8 @@ function inspectBuilding(colony: Colony, id: string): InspectView | null {
     kind: 'building',
     id,
     building: structure.kind,
-    storageCapacity: def.storage?.capacity ?? null,
+    ...(landRadius(structure.kind) > 0 && { land: fieldHint(colony) }),
+    storage: def.storage ? { capacity: def.storage.capacity, kept: keptIn(structure.stored) } : null,
     staffing: def.workshop ? jobStaffing(colony, def.workshop.job) : null,
     heat: heat
       ? {
@@ -247,6 +289,13 @@ function inspectBuilding(colony: Colony, id: string): InspectView | null {
         }
       : null,
   };
+}
+
+/** Moins d’un dixième ne se lit pas : autant ne rien en dire. */
+function keptIn(stored: Partial<ResourceAmounts> = {}): Array<{ resource: ResourceId; amount: number }> {
+  return RESOURCE_IDS.map((resource) => ({ resource, amount: stored[resource] ?? 0 }))
+    .filter(({ amount }) => amount >= 0.05)
+    .sort((left, right) => right.amount - left.amount);
 }
 
 function inspectSite(colony: Colony, id: string): InspectView | null {
@@ -262,6 +311,7 @@ function inspectSite(colony: Colony, id: string): InspectView | null {
     progress: required > 0 ? points / required : 0,
     woodReserved: def?.constructible?.cost.wood ?? 0,
     stoneReserved: def?.constructible?.cost.stone ?? 0,
+    rationsReserved: def?.constructible?.rations ?? 0,
     canCancel: true,
   };
 }
@@ -279,7 +329,7 @@ function inspectNode(colony: Colony, id: string): InspectView | null {
     maxAmount: Math.round(def.maxAmount * node.growth * 10) / 10,
     resource: def.resource,
     hint: nodeHint(node, season),
-    canPrioritize: plantStage(node) !== 'shoot' || nodeIsHarvestable(node, season),
+    canPrioritize: node.kind !== 'stump' && (plantStage(node) !== 'shoot' || nodeIsHarvestable(node, season)),
   };
 }
 
@@ -303,6 +353,7 @@ function nodeLabel(node: ResourceNodeInstance): string {
 function nodeHint(node: ResourceNodeInstance, season: Season): string {
   const { kind } = node;
   const stage = plantStage(node);
+  if (kind === 'stump') return node.farBank ? 'Abattu l’hiver où le feu baissait. Rien n’y repousse.' : 'Abattu pour ouvrir la terre. Elle s’arrachera en semant.';
   if (stage === 'dead') return kind.includes('tree') ? 'bois sec, tombera bientôt' : 'gelé';
   if (stage === 'shoot' || stage === 'young') {
     const grown = `taille ${Math.round(node.growth * 100)} %`;

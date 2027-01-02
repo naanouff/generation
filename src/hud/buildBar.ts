@@ -1,15 +1,10 @@
 import { BUILD_CATEGORIES } from '../gameView/buildCategories';
+import { OBSTACLE_LABELS } from '../gameView/placementLabels';
 import { structureLabel } from '../gameView/structureLabels';
 import type { HudBuildingView } from './hudView';
 import { iconMarkup, paintIcons } from './icons';
 import { actionButton } from './inspectHud';
 import { setTip } from './tooltip';
-
-const OBSTACLE_LABELS: Record<NonNullable<HudBuildingView['obstacle']>, string> = {
-  locked: 'pas encore disponible',
-  built: 'déjà en place',
-  cost: 'réserves insuffisantes',
-};
 
 /** La barre du bas : un groupe d’icônes par catégorie d’ouvrage. */
 export function paintBuildBar(
@@ -19,7 +14,7 @@ export function paintBuildBar(
   onBuildDraft: (kind: string) => void,
   onCancelDraft: () => void
 ): void {
-  const groups = BUILD_CATEGORIES.map(({ id, label }) => {
+  const groups = BUILD_CATEGORIES.filter(({ id }) => buildings.some(({ category }) => category === id)).map(({ id, label }) => {
     const group = document.createElement('section');
     group.className = 'hud-build-group';
     group.setAttribute('aria-label', label);
@@ -47,8 +42,11 @@ export function paintBuildBar(
 }
 
 export function buildTip(building: HudBuildingView): string {
-  const cost = [`${building.woodCost} bois`];
+  const cost = building.woodCost > 0 ? [`${building.woodCost} bois`] : [];
   if (building.stoneCost > 0) cost.push(`${building.stoneCost} pierre`);
+  if (building.rationCost > 0) cost.push(`${building.rationCost} rations`);
+  if (building.takesSeeds) cost.push('le sac de graines');
+  if (cost.length === 0) cost.push('sans matière');
   const tip = `${structureLabel(building.kind).name} · ${cost.join(' · ')} · ${building.points} points de travail`;
   return building.obstacle ? `${tip} · ${OBSTACLE_LABELS[building.obstacle]}` : tip;
 }
@@ -67,10 +65,9 @@ function buildButton(
   // Pas `disabled` : l’infobulle doit pouvoir dire ce qui manque.
   button.setAttribute('aria-disabled', String(!usable));
   const cost =
-    building.obstacle === 'locked'
-      ? iconMarkup('lock', 'size-3.5')
-      : costMarkup('tree-pine', building.woodCost, building.lacksWood) +
-        costMarkup('mountain', building.stoneCost, building.lacksStone);
+    costMarkup('tree-pine', building.woodCost, building.lacksWood) +
+    costMarkup('mountain', building.stoneCost, building.lacksStone) +
+    costMarkup('utensils', building.rationCost, building.lacksRations) || costMarkup('hammer', building.points, false);
   button.innerHTML = `${iconMarkup(structureLabel(building.kind).icon, 'size-6')}<span class="flex items-center gap-1.5 text-xs">${cost}</span>`;
   button.addEventListener('click', () => {
     if (usable) onBuildDraft(building.kind);
