@@ -1,15 +1,15 @@
 import { mat4 } from 'gl-matrix';
 import { describe, expect, it } from 'vitest';
-import type { Shock } from '../../src/impacts/gestures';
-import { grainsAt, IMPACT_SECONDS, MAX_GRAINS_PER_IMPACT, type Impact } from '../../src/impacts/grains';
+import { grainsAt, IMPACT_SECONDS, MAX_GRAINS_PER_IMPACT, type Burst, type Impact } from '../../src/impacts/grains';
 import { fisherSpot } from '../../src/gameView/fisherStance';
 import { sampleRiverWaterHeight } from '../../src/mocup/blockout/valleyElevation';
 import { bakeValley, sampleValleyHeight } from '../../src/mocup/blockout/valleyHeight';
-import { crownColor, packGrains, waterBefore } from '../../src/mocup/scene/impactScene';
+import { packGrains } from '../../src/mocup/scene/grainPool';
+import { crownColor, waterBefore } from '../../src/mocup/scene/impactScene';
 import { leanAt, leaningInstance } from '../../src/mocup/scene/treeShake';
 
-const GESTURES: Shock[] = ['axe', 'pick', 'mallet', 'pluck', 'uproot', 'draw', 'hook', 'fall', 'crumble'];
-const hit = (gesture: Shock, more: Partial<Impact> = {}): Impact => ({
+const GESTURES: Burst[] = ['axe', 'pick', 'mallet', 'pluck', 'uproot', 'draw', 'hook', 'fall', 'crumble', 'knap', 'breath', 'twig'];
+const hit = (gesture: Burst, more: Partial<Impact> = {}): Impact => ({
   gesture, x: 3, y: 6, z: -2, ground: 5, toward: { x: 1, z: 0 }, strength: 1, seed: 4, ...more,
 });
 const crown = { x: 2, y: 7.5, z: -2, color: [0.3, 0.5, 0.2] as const };
@@ -39,9 +39,9 @@ describe('the grains of an impact', () => {
     expect(chips.reduce((sum, { x }) => sum + x - 3, 0) / chips.length).toBeGreaterThan(0.1);
   });
 
-  it('shine only from stone', () => {
+  it('shine only from the pick and the ember', () => {
     const sparks = GESTURES.filter((gesture) => grainsAt(hit(gesture), 0.05).some(({ look }) => look === 'spark'));
-    expect(sparks).toEqual(['pick']);
+    expect(sparks).toEqual(['pick', 'breath', 'twig']);
   });
 
   it('bring down what the tree still wears', () => {

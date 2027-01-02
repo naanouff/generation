@@ -1,32 +1,27 @@
 import {
   GltfAnimationPlayerComponent,
-  InstancedMeshComponent,
-  Material,
-  PrimitiveFactory,
-  SceneNode,
   TransformComponent,
   type ResourceManager,
   type Scene,
   type World,
 } from '@naanouff/w3dts-core';
-import { vec3, type mat4 } from 'gl-matrix';
+import { mat4, vec3 } from 'gl-matrix';
 import type { Colony } from '../../game/colony';
 import { isTree } from '../../game/model/plants';
 import type { ResourceNodeInstance } from '../../game/model/resourceNodes';
 import { waterFacing } from '../../gameView/fisherStance';
 import { seasonLookAt } from '../../gameView/seasonLook';
-import { contactsBetween, gestureOf, type Gesture, type Playing } from '../../impacts/gestures';
-import { grainsAt, IMPACT_SECONDS, MAX_GRAINS_PER_IMPACT, type Color, type Grain, type GrainLook, type Impact } from '../../impacts/grains';
+import { contactsBetween, gestureOf, type Gesture, type Playing, type Shock } from '../../impacts/gestures';
+import { grainsAt, IMPACT_SECONDS, MAX_GRAINS_PER_IMPACT, type Color, type Impact } from '../../impacts/grains';
 import type { Strike } from '../../impacts/workSounds';
-import { createCampFireParticleMaterialOptions, particleLookGraph } from '../blockout/campFire';
 import { InhabitantIkComponent } from '../blockout/inhabitantIk';
-import { MEADOW_SCATTER_STRIDE } from '../blockout/meadowScatter';
 import { PoseMixer } from '../blockout/poseMixer';
 import { WATER_SURFACE_LIFT } from '../blockout/riverIce';
 import { sampleRiverWaterHeight } from '../blockout/valleyElevation';
 import { sampleValleyHeight, type ValleyHeightfield } from '../blockout/valleyHeight';
 import type { InhabitantDrive } from '../navRuntime';
 import { isRock, type Departed } from './departingNodes';
+import { spawnGrainPool } from './grainPool';
 import { sizeOf, type ResourceNodeSceneHandle } from './resourceNodeScene';
 import { createTreeShakes, writeLeaning } from './treeShake';
 
@@ -44,9 +39,9 @@ const WATER_AHEAD: Partial<Record<Gesture, number>> = { draw: 0.5, hook: 1.7 };
 const WATER_REACH = 3;
 /** La hauteur d’un arbre adulte. */
 const TREE_METERS = 3.2;
-/** Ce que le dessin lit dans la quatrième valeur de l’instance, avec l’opacité. Le moteur la borne à 1 : tout y tient en tiers. */
-const LOOK_CODE: Record<GrainLook, number> = { soft: 0, solid: 1, spark: 2 };
 
+/** Un impact du jeu s’entend ; ceux de l’intro ont leurs sons dans la séquence. */
+type GameImpact = Impact & { gesture: Shock };
 type Worker = { playing: Playing; gesture: Gesture };
 
 export type ImpactFrame = {
@@ -73,14 +68,13 @@ export function spawnImpactScene(
   field: ValleyHeightfield,
   nodes: ResourceNodeSceneHandle
 ): ImpactScene {
-  const { instanced, buffer } = spawnGrains(scene, world, resourceManager, device);
+  const grains = spawnGrainPool({ scene, world, resourceManager, device }, 'ImpactGrains', MAX_GRAINS);
   const shakes = createTreeShakes();
   const workers = new Map<number, Worker>();
-  let live: { impact: Impact; age: number }[] = [];
-  let count = 0;
+  let live: { impact: GameImpact; age: number }[] = [];
 
-  const struckBy = ({ drives, colony, riverFrozen }: ImpactFrame): Impact[] => {
-    const impacts: Impact[] = [];
+  const struckBy = ({ drives, colony, riverFrozen }: ImpactFrame): GameImpact[] => {
+    const impacts: GameImpact[] = [];
     for (const entity of workers.keys()) if (!drives.has(entity)) workers.delete(entity);
     for (const [entity, drive] of drives) {
       const source = drive.visible ? world.getComponent(entity, GltfAnimationPlayerComponent)?.source : null;
@@ -124,69 +118,16 @@ export function spawnImpactScene(
         struck.push(shocks[0]!);
       }
 
-      const grains = live.flatMap(({ impact, age }) => grainsAt(impact, age)).slice(0, MAX_GRAINS);
-      if (grains.length > 0) {
-        const packed = packGrains(grains, frame.view);
-        device.queue.writeBuffer(buffer, 0, packed.buffer as ArrayBuffer, packed.byteOffset, packed.byteLength);
-      }
-      if (grains.length !== count) instanced.instanceCount = count = grains.length;
+      grains.show(live.flatMap(({ impact, age }) => grainsAt(impact, age)), frame.view);
       return struck.map(({ gesture, x, y, z, strength }) => ({ gesture, x, y, z, strength }));
     },
     clear() {
       live = [];
       workers.clear();
       nodes.departures.clear();
-      instanced.instanceCount = count = 0;
+      grains.show([], mat4.create());
     },
   };
-}
-
-/** Chaque grain fait face à la caméra, même vu d’en haut. */
-export function packGrains(grains: readonly Grain[], view: mat4): Float32Array {
-  const packed = new Float32Array(grains.length * MEADOW_SCATTER_STRIDE);
-  const [right, up, front] = [0, 1, 2].map((row) => [view[row]!, view[row + 4]!, view[row + 8]!]) as [number[], number[], number[]];
-  grains.forEach(({ x, y, z, size, roll, color, look, opacity }, index) => {
-    const at = index * MEADOW_SCATTER_STRIDE;
-    const [cos, sin] = [Math.cos(roll), Math.sin(roll)];
-    for (let axis = 0; axis < 3; axis += 1) {
-      const across = right[axis]! * cos + up[axis]! * sin;
-      const along = up[axis]! * cos - right[axis]! * sin;
-      packed[at + axis] = across * size;
-      packed[at + 4 + axis] = along * size;
-      packed[at + 8 + axis] = front[axis]! * size;
-      packed[at + 16 + axis] = across / size;
-      packed[at + 20 + axis] = along / size;
-      packed[at + 24 + axis] = front[axis]! / size;
-    }
-    packed.set([x, y, z, 1], at + 12);
-    packed[at + 31] = 1;
-    packed.set(color, at + 32);
-    packed[at + 35] = (LOOK_CODE[look] + Math.min(0.99, Math.max(0, opacity))) / 3;
-  });
-  return packed;
-}
-
-function spawnGrains(scene: Scene, world: World, resourceManager: ResourceManager, device: GPUDevice) {
-  const mesh = PrimitiveFactory.createQuad();
-  resourceManager.uploadMesh(mesh);
-  const options = createCampFireParticleMaterialOptions(particleLookGraph('impact_look', 0));
-  const material = new Material({
-    ...options,
-    name: 'ImpactGrains',
-    properties: { ...options.properties, amount: 0, cylindricalBillboard: false },
-  });
-  resourceManager.uploadMaterial(material);
-  const buffer = device.createBuffer({
-    label: 'ImpactGrains',
-    size: MAX_GRAINS * MEADOW_SCATTER_STRIDE * 4,
-    usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
-  });
-  const node = new SceneNode('ImpactGrains', world);
-  scene.add(node);
-  const instanced = new InstancedMeshComponent(mesh, material, buffer, 0, Number.POSITIVE_INFINITY, 0, undefined, undefined, false);
-  instanced.castShadow = false;
-  world.addComponent(node.entityId, instanced);
-  return { instanced, buffer };
 }
 
 let strikes = 0;
@@ -198,7 +139,7 @@ function impactOf(
   gesture: Gesture,
   strength: number,
   colony: Colony
-): Impact {
+): GameImpact {
   const body = world.getComponent(entity, TransformComponent)!.position;
   const ahead = WATER_AHEAD[gesture];
   const water = ahead === undefined ? null : waterBefore(field, { x: body[0], z: body[2] }, ahead);
@@ -207,7 +148,7 @@ function impactOf(
   const reach = Math.max(Math.hypot(body[0] - x, body[2] - z), 1e-3);
   const look = seasonLookAt(colony.day, colony.hour);
   strikes = (strikes + 1) % 997;
-  const impact: Impact = {
+  const impact: GameImpact = {
     gesture,
     x,
     y,
@@ -228,7 +169,7 @@ function impactOf(
 }
 
 /** Le nuage du rocher, ou ceux que l’arbre soulève le long de son tronc, le milieu d’abord. */
-export function shocksOf({ node, away }: Departed, field: ValleyHeightfield, colony: Pick<Colony, 'day' | 'hour'>): Impact[] {
+export function shocksOf({ node, away }: Departed, field: ValleyHeightfield, colony: Pick<Colony, 'day' | 'hour'>): GameImpact[] {
   const look = seasonLookAt(colony.day, colony.hour);
   const rock = isRock(node.kind);
   const color = rock ? null : crownColor(node, look);

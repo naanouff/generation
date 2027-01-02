@@ -1,6 +1,6 @@
 # Particules et impacts
 
-**Statut :** réflexion consignée le 1er janv. 2027, plan remis à jour le même jour. Le 2 janv. 2027, les gestes du jeu ont leurs particules et leurs bruits, à juger par l’auteur. L’arbre tombe et le rocher s’effrite. Restent l’intro et les priorités 2 et 3.  
+**Statut :** réflexion consignée le 1er janv. 2027, plan remis à jour le même jour. Le 2 janv. 2027, les gestes du jeu ont leurs particules et leurs bruits, à juger par l’auteur. L’arbre tombe et le rocher s’effrite. La pierre taillée et la braise de l’intro ont aussi leurs particules, à juger par l’auteur. Restent les priorités 2 et 3.  
 **Dossier :** [README.md](README.md)  
 **Liens :** [catalogue des animations](catalogue-animations.md), [storyboard de l’intro](../gdd/storyboard.md), [studio](../studio.md), [chantier en cours](../blocking/sprint-ouverture.md)
 
@@ -23,13 +23,25 @@ Ce recensement vient de la lecture du code, de la séquence et du storyboard. Il
 | Rocher épuisé | Un nuage de poussière et d’éclats le cache | 0,35 s |
 
 - **Un seul signal.** [`gestures.ts`](../../src/impacts/gestures.ts) repère le contact ; les grains et le bruit en partent.
-- **Rien n’est retenu.** [`grains.ts`](../../src/impacts/grains.ts) calcule chaque grain depuis son âge. L’intro pourra s’en servir.
-- **Un seul dessin.** [`impactScene.ts`](../../src/mocup/scene/impactScene.ts) garde 20 impacts au plus, et rien pendant une cut scene.
+- **Rien n’est retenu.** [`grains.ts`](../../src/impacts/grains.ts) calcule chaque grain depuis son âge. Le jeu et l’intro s’en servent.
+- **Un seul dessin.** [`grainPool.ts`](../../src/mocup/scene/grainPool.ts) montre les grains, dans le jeu comme dans l’intro. [`impactScene.ts`](../../src/mocup/scene/impactScene.ts) garde 20 impacts au plus, et rien pendant une cut scene.
 - **Attention au moteur.** Il borne la couleur d’une instance entre 0 et 1 : la sorte du grain et son opacité y sont rangées en tiers. Les couleurs sont linéaires, donc plus claires à l’écran que leurs nombres.
 
 - **La chute ne change pas les règles.** La partie retire l’arbre tout de suite ; [`departingNodes.ts`](../../src/mocup/scene/departingNodes.ts) le garde à l’écran le temps qu’il tombe, du côté opposé au bûcheron. Il compare deux états de la partie : toutes les causes sont donc servies. Rien ne tombe en ouvrant ou en reprenant une partie.
 
 Vus à l’écran : chute d’un feuillu, rocher, hache, pic, maillet, jarre, arrachage. Pas encore vus : les feuilles de la cueillette, la canne, l’hiver, et la terre depuis qu’elle est assombrie. La vitesse d’affichage n’a pas été mesurée.
+
+## Livré dans l’intro
+
+| Plan | Effet |
+| ---- | ----- |
+| `intro-08`, Tor taille la pierre | Éclats et un peu de poussière à chacun des deux chocs, le second plus fort |
+| `intro-05`, la braise | Cendres et étincelles tant que dure chaque souffle, davantage au dernier ; une gerbe à chaque brindille lâchée |
+
+- **Lu dans le temps du plan.** [`shotBursts.ts`](../../src/cinematic/stage/shotBursts.ts) part de `STRIKES`, `BLOWS` et `DROPPED`. En pause ou en reculant, l’image reste la même.
+- **Les étincelles restent claires, pas orange.** L’étalonnage met tout en gris hors de la lueur de la braise. Leur laisser leur couleur a été essayé : les cheveux, les sourcils et les yeux d’Awa devenaient orange aussi.
+
+Vu dans le studio : le plan 8 en images arrêtées, le plan 5 aussi en lecture. Ni la vitesse d’affichage en 4K, ni la mémoire graphique une fois l’intro démontée n’ont été mesurées.
 
 ## Ce qui existait avant
 
@@ -61,9 +73,9 @@ Vus à l’écran : chute d’un feuillu, rocher, hache, pic, maillet, jarre, ar
 
 | Priorité | Plan | Effet proposé | Instant |
 | -------- | ---- | ------------- | ------- |
-| 1 | `intro-08`, Tor taille la pierre | Éclats et poussière aux deux chocs | 1,15 s et 1,95 s : `STRIKES`, dans `stonePlay.ts` |
+| Fait | `intro-08`, Tor taille la pierre | Éclats et poussière aux deux chocs | 1,15 s et 1,95 s : `STRIKES`, dans `stonePlay.ts` |
 | Fait | `intro-06`, les pas | Poussière qui se soulève puis retombe, prévue au storyboard : `src/cinematic/dust.ts` | À chaque pas |
-| 1 | `intro-05`, la braise | Cendres et étincelles aux trois souffles et à chaque brindille lâchée | `BLOWS` et `DROPPED`, dans `emberPlay.ts` |
+| Fait | `intro-05`, la braise | Cendres et étincelles aux trois souffles et à chaque brindille lâchée | `BLOWS` et `DROPPED`, dans `emberPlay.ts` |
 | 2 | `intro-03`, Tor dans la neige | Buée, prévue au storyboard ; neige sous les pas d’Awa | Au fil du plan |
 | 2 | `intro-04`, le gué | Éclaboussures, surtout quand Awa glisse ; vapeur quand la pluie touche le tison | Glissade vers 7 s |
 | 3 | `intro-09`, les affaires posées | Brins d’herbe et poussière au contact du sol | Hache 0,75 s, fagot 2,3 s, panier 4,35 s : `touch` de `LAYS`, dans `layPlay.ts` |
@@ -133,8 +145,8 @@ Un son de choc renforcera encore l’impact. L’intro a déjà les siens ; ceux
 
 Ce chantier ne dépend d’aucun palier de [l’ouverture](../blocking/sprint-ouverture.md#lordre) : il peut passer avant, pendant une pause, ou après.
 
-1. Le système commun, avec la hache et la secousse de l’arbre, le pic et ses étincelles, le maillet : livré. Reste le plan 8. L’auteur juge le rendu avant la suite.
-2. Les autres priorités 1 : chute de l’arbre dans ses trois cas et disparition du rocher, livrées. Reste le plan 5.
+1. Le système commun, avec la hache et la secousse de l’arbre, le pic et ses étincelles, le maillet, le plan 8 : livré. L’auteur juge le rendu avant la suite.
+2. Les autres priorités 1 : chute de l’arbre dans ses trois cas et disparition du rocher, plan 5 : livrées.
 3. Les priorités 2 qui restent (cueillette, carotte, canne et jarre sont livrées), puis les priorités 3 si elles apportent encore quelque chose.
 
 ## Décidé par l’auteur

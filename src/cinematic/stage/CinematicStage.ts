@@ -1,11 +1,13 @@
 import { ENGINE_SYSTEMS, Scene, TransformComponent, type Engine, type World } from '@naanouff/w3dts-core';
-import { quat, vec3 } from 'gl-matrix';
+import { mat4, quat, vec3 } from 'gl-matrix';
 import { setBareSoil, setGrassFreeSpots, takeDirtyGrassChunks } from '../../mocup/blockout/groundWear';
 import { uploadValleyPathMask } from '../../mocup/blockout/groundWearGpu';
 import { keepModelsSince } from '../../mocup/blockout/modelPrefetch';
 import { prepareParticleEmitters } from '../../mocup/blockout/particleEmitters';
 import { CAMP } from '../../mocup/layout';
 import { sampleValleyHeight, type ValleyHeightfield } from '../../mocup/blockout/valleyHeight';
+import { grainsAt } from '../../impacts/grains';
+import { spawnGrainPool, type GrainPool } from '../../mocup/scene/grainPool';
 import { applyValleyShadowCascades } from '../../mocup/renderGraph';
 import { applyValleyWeather, settleValleyWeather, syncOptionalPasses, type ValleyEnvironment } from '../../mocup/scene/valleyEnvironment';
 import type { ValleySceneHandles } from '../../mocup/scene/valleyWorldBuilder';
@@ -39,6 +41,7 @@ import { PropStage } from './propStage';
 import { SetRoots, VALLEY_ROOT } from './setRoots';
 import { SceneryStage, type EmberSpot } from './sceneryStage';
 import { applyShotCamera, freeShotCamera } from './shotCamera';
+import { burstsOf, MOST_GRAINS } from './shotBursts';
 import { StageLedger } from './stageLedger';
 
 export type CameraMode = 'shot' | 'free';
@@ -74,6 +77,9 @@ export class CinematicStage implements ValleyGuest {
   private hotSpots: readonly EmberSpot[] = [];
   private air: AirPlaces = { floor: 0 };
   private shownSet = '';
+  private grains!: GrainPool;
+  /** La caméra du plan, si elle filme. */
+  private shotCamera: CameraPose | null = null;
   /** L’œil du plan, s’il filme : l’acteur qui s’y trouve n’y montre pas sa tête. */
   private shotEye: Vec3 | null = null;
   private readonly engine: Engine;
@@ -161,6 +167,7 @@ export class CinematicStage implements ValleyGuest {
       world.addComponent(entity, new GazeComponent());
       this.actors.set(id, await createCastActor(context, entity, id));
     }
+    this.grains = spawnGrainPool(context, 'CinematicGrains', MOST_GRAINS);
     await prepareParticleEmitters(valley.grounds().params);
     skip?.throwIfAborted();
     // À partir d’ici, tout se fait d’un trait : la scène prend la vallée, ou n’y a rien touché.
@@ -176,6 +183,7 @@ export class CinematicStage implements ValleyGuest {
         animation(world, deltaTime, totalTime);
         for (const actor of this.actors.values()) hideOwnHead(world, actor, this.shotEye);
         this.lightEmbers();
+        this.throwGrains();
       }),
       installHairTails(engine.scheduler)
     );
@@ -242,13 +250,23 @@ export class CinematicStage implements ValleyGuest {
     applyAir(this.engine, this.air, this.picture);
   }
 
+  /** Éclats, cendres et étincelles, lus dans le temps du plan : en pause ou en reculant, l’image reste juste. */
+  private throwGrains(): void {
+    const cast = [...this.actors.values()];
+    const bursts = cast.flatMap((actor) => burstsOf(this.world, actor, cast, this.groundOf(this.shownSet)));
+    const camera = this.shotCamera;
+    const view = camera ? mat4.lookAt(mat4.create(), camera.eye, camera.target, [0, 1, 0]) : this.engine.getEditorCamera()?.component.viewMatrix;
+    this.grains.show(view ? bursts.flatMap(({ impact, age }) => grainsAt(impact, age)) : [], view ?? mat4.create());
+  }
+
   /** Pose l’image voulue. Rend la caméra du plan, mise au point comprise. */
   public showFrame(frame: SequenceFrame, options: StageOptions): CameraPose | null {
     this.applyAmbiance(frame.shot);
     if (options.mode === 'shot' && frame.camera) applyShotCamera(this.engine, frame.camera);
     void this.props.sync(options.sets, frame.shot.id, options.hidden);
     this.shownSet = frame.shot.set;
-    this.shotEye = options.mode === 'shot' ? (frame.camera?.eye ?? null) : null;
+    this.shotCamera = options.mode === 'shot' ? frame.camera : null;
+    this.shotEye = this.shotCamera?.eye ?? null;
     this.layProps(frame);
     this.scenery.tread(frame.shot.set, ACTOR_IDS.flatMap((id, seed) => stepsBehind(frame.shot.actors[id], frame.actors[id]?.distance ?? 0, seed)));
     this.scenery.raiseDust(frame.shot.set, ACTOR_IDS.map((id) => {
