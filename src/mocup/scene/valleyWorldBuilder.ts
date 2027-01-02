@@ -18,6 +18,7 @@ import type { ValleyHeightfield } from '../blockout/valleyHeight';
 import { prepareParticleEmitters } from '../blockout/particleEmitters';
 import { spawnWeatherPrecip, type WeatherPrecipHandle } from '../blockout/weatherPrecip';
 import { spawnSelectionOutlines, type SelectionOutlineHandle } from './selectionOutline';
+import { spawnImpactScene, type ImpactScene } from './impactScene';
 import { spawnResourceNodes, type ResourceNodeSceneHandle } from './resourceNodeScene';
 import { createDynamicStructures, type DynamicStructureHandle } from './dynamicStructures';
 import { spawnStockPiles, type StockPileHandle } from './stockPiles';
@@ -56,6 +57,7 @@ export type ValleySceneHandles = {
   wildlife: WildlifeHandle;
   riverFish: RiverFishHandle;
   landStakes: LandStakesHandle;
+  impacts: ImpactScene;
 };
 
 export async function buildValleyWorld(
@@ -195,5 +197,6 @@ export async function buildValleyWorld(
     wildlife,
     riverFish,
     landStakes: spawnLandStakes(valley, params.world, params.resourceManager),
+    impacts: spawnImpactScene(valley, params.world, params.resourceManager, params.engine.webGPUContext.device, field, resourceNodes),
   };
 }

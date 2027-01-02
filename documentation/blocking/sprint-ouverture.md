@@ -229,7 +229,7 @@ La structure est validée. Les textes de la maquette sont des exemples.
 - Un changement s’entend tout de suite sur l’accueil. L’intro prend les réglages au moment où elle part.
 - Ils se gardent d’une visite à l’autre, à part de la partie : effacer une partie ne les touche pas.
 - La musique de l’intro s’éteint maintenant avec le jour, au lieu d’être coupée.
-- **La partie est encore muette.** Le panneau le dit. Ses sons à venir (`SON-4`) n’auront qu’à suivre les mêmes volumes.
+- **Dans la partie, seuls les gestes du travail s’entendent** (`SON-5`). Le panneau le dit. Son ambiance (`SON-4`) n’aura qu’à suivre les mêmes volumes.
 
 - Volumes : général, musique, bruits, voix. Sous-titres : oui ou non. Gardés d’une visite à l’autre, à côté des réglages actuels.
 - Ces réglages s’ouvrent depuis l’accueil et depuis la partie.

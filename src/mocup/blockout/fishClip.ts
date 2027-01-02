@@ -7,6 +7,8 @@ import { TOOL_GRIPS } from './toolModels';
 /** Inclinaison de la canne au repos. Le fil du modèle tombe droit à cet angle : `ROD_LIFT` de `scripts/prepare-author-models.py`. */
 export const ROD_LIFT_DEGREES = 32;
 const STRIKE_DEGREES = 20;
+/** La part du clip où la canne ferre. */
+export const HOOK_SHARE = 0.62;
 const FRAME_SECONDS = 0.1;
 /** Le poignet, depuis l’épaule : en avant, plus bas, vers le milieu du corps. En longueurs de bras. */
 const WRIST_REACH = vec3.fromValues(0.14, -0.6, 0.56);
@@ -47,7 +49,7 @@ export function fishClip(idle: SkinnedGlbClip, nodes: readonly SkinnedGlbNode[])
 
 /** Part du geste de ferrage, de 0 à 1 : un coup sec, puis la canne redescend. */
 function strikeAt(share: number): number {
-  const since = share - 0.62;
+  const since = share - HOOK_SHARE;
   if (since < 0 || since > 0.24) return 0;
   return since < 0.04 ? since / 0.04 : (1 + Math.cos(((since - 0.04) / 0.2) * Math.PI)) / 2;
 }

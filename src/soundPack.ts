@@ -1,3 +1,5 @@
+import { WORK_SOUNDS } from './impacts/workTakes';
+
 /**
  * Les bruits de la banque achetée. Sa licence les admet dans un jeu, pas comme fichiers à prendre un par un :
  * le jeu publié les sert groupés. Le serveur de dev garde les fichiers, que le studio emploie.
@@ -5,13 +7,14 @@
 const BANK = 'banque-';
 const HOME_BANK: readonly string[] = ['banque-foyer.opus', 'banque-vent-doux.opus'];
 
-export type PackName = 'accueil' | 'scenes';
+export type PackName = 'accueil' | 'travail' | 'scenes';
 type Read = (url: string) => Promise<ArrayBuffer>;
 
-/** Le paquet où voyage un son. Aucun pour ce que le projet a fait lui-même. */
+/** Le paquet où voyage un son. Ceux du travail ont le leur : une partie reprise ne télécharge pas l’intro. Aucun pour ce que le projet a fait lui-même. */
 export function packOf(file: string): PackName | null {
   if (!file.startsWith(BANK)) return null;
-  return HOME_BANK.includes(file) ? 'accueil' : 'scenes';
+  if (HOME_BANK.includes(file)) return 'accueil';
+  return WORK_SOUNDS.includes(file) ? 'travail' : 'scenes';
 }
 
 export const packUrl = (pack: PackName): string => `/sounds/${pack}.sons`;

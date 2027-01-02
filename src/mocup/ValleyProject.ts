@@ -19,6 +19,7 @@ import type { Colony } from '../game/colony';
 import { colonyView } from '../gameView/colonyView';
 import { heatZoneOf } from '../gameView/heatZone';
 import type { SelectionTarget } from '../gameView/selection';
+import type { Ear, Strike } from '../impacts/workSounds';
 import {
   draftAnchorHeight,
   draftHelperRadius,
@@ -129,6 +130,8 @@ export class ValleyProject extends LitAbstractProject {
   private readonly roadFolk = createRoadFolk();
   private selected: SelectionTarget | null = null;
   private hovered: SelectionTarget | null = null;
+  private worked: Colony | null = null;
+  private onStrike: (strike: Strike, ear: Ear) => void = () => undefined;
   private presentedVisible: boolean[] = [];
   private draft: (BuildDraft & { valid: boolean }) | null = null;
   private decalOutput: DecalSystemOutput | null = null;
@@ -312,6 +315,28 @@ export class ValleyProject extends LitAbstractProject {
     if (this.env.engine) this.updateTime(this.env.clock.hour);
     else applyReadableSun(this.env);
     this.guest?.update();
+    this.stepImpacts(deltaTime);
+  }
+
+  /** Prévient quand un outil ou une main touche au but. */
+  public listenToStrikes(listener: (strike: Strike, ear: Ear) => void): void {
+    this.onStrike = listener;
+  }
+
+  private stepImpacts(deltaTime: number): void {
+    const camera = this.env.engine?.getEditorCamera();
+    if (!this.scene || !this.navRuntime || !this.worked || !camera) return;
+    if (this.guest) return this.scene.impacts.clear();
+    const view = camera.component.viewMatrix;
+    const strikes = this.scene.impacts.step({
+      seconds: this.isColonyPaused() ? 0 : deltaTime * this.colonyPace(),
+      colony: this.worked,
+      drives: this.navRuntime.drives,
+      riverFrozen: this.navRuntime.riverFrozen,
+      view,
+    });
+    const [x, y, z] = camera.transform.position;
+    for (const strike of strikes) this.onStrike(strike, { x, y, z, right: { x: view[0], z: view[8] } });
   }
 
   private readonly drawn = new Set<() => void>();
@@ -341,6 +366,7 @@ export class ValleyProject extends LitAbstractProject {
   }
 
   public followColony(colony: Colony): void {
+    this.worked = colony;
     this.env.gameOwnsClock = true;
     const viewHour = colony.hour;
     if (Math.abs(this.env.clock.hour - viewHour) > 0.01) {

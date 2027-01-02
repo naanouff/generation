@@ -26,6 +26,7 @@ export const VALLEY_SHADER_FUNCTIONS: Readonly<Record<string, readonly string[]>
   valley_heat_functions: ['valley_heat_albedo', 'valley_heat_glow'],
   avatar_functions: ['avatar_look', 'avatar_roughness', 'avatar_glint'],
   cinematic_functions: ['torrent_look', 'torrent_normal', 'river_look', 'river_opacity', 'river_normal', 'river_shine', 'spray_look', 'dust_look', 'ember_look', 'set_ground_look', 'set_ground_normal', 'set_ground_haze'],
+  impact_functions: ['impact_look'],
   season_functions: ['season_foliage_look', 'season_snow_look'],
   wind_functions: ['wind_gust', 'wind_tuft'],
 };
