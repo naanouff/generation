@@ -11,6 +11,7 @@ describe('the sounds of the bought bank', () => {
   it('travel in packs, and never the sounds made for the game', () => {
     expect(packOf('banque-foyer.opus')).toBe('accueil');
     expect(packOf('banque-pluie.opus')).toBe('scenes');
+    expect(packOf('banque-galet-1.opus')).toBe('travail');
     expect(packOf('intro.opus')).toBeNull();
   });
 

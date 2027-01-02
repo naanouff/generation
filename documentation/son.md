@@ -1,6 +1,6 @@
 # Le son
 
-**Statut :** 1er janv. 2027, `SON-2` livré. La mélodie plaît à l’auteur. L’écran titre, joué par de vrais instruments, et la musique de l’intro sont validés. L’intro est sonorisée et mixée dans le [studio](studio.md#poser-la-musique-et-les-bruits---sons-). Le jeu est encore muet.  
+**Statut :** 1er janv. 2027, `SON-2` livré. La mélodie plaît à l’auteur. L’écran titre, joué par de vrais instruments, et la musique de l’intro sont validés. L’intro est sonorisée et mixée dans le [studio](studio.md#poser-la-musique-et-les-bruits---sons-). Le 2 janv. 2027, les gestes du travail s’entendent dans le jeu (`SON-5`), à juger par l’auteur. Sa musique et son ambiance restent à faire.  
 **À regarder :** [ecran-titre.mp4](son/ecran-titre.mp4) et [intro.mp4](son/intro.mp4), la musique sur les dessins du projet. Le son seul : [ecran-titre.mp3](son/ecran-titre.mp3), [intro.mp3](son/intro.mp3). L’écran titre d’avant, pour comparer : [ecran-titre-maquette.mp4](son/ecran-titre-maquette.mp4).  
 **À écouter :** [la page d’écoute](son/ecoute.html) avec 105 sons des banques.  
 **Liens :** [storyboard de l’intro](gdd/storyboard.md), [particules et impacts](gameplay/particules-impacts.md), [la voix de synthèse](voix.md), [la chanson d’Awa et de Tor](gdd/chanson.md)
@@ -176,7 +176,7 @@ La licence, lue le 1er janv. 2027, permet un jeu mais pas des fichiers à prendr
 | `SON-2` | Piste de sons dans le studio, montage des dix plans | **Livré le 1er janv. 2027.** L’intro se regarde avec le son |
 | `SON-3` | Prises de souffle, de cuir et de feuillage | Les plans 2, 5 et 9 n’ont plus de son provisoire |
 | `SON-4` | Ambiance du jeu : heure, saison, météo, feu, rivière | On reconnaît l’hiver les yeux fermés |
-| `SON-5` | Gestes du travail, avec les particules d’impact | On entend la hache toucher l’arbre |
+| `SON-5` | Gestes du travail, avec les [particules d’impact](gameplay/particules-impacts.md). Branché : les bruits sont ceux de l’intro, listés dans [`workTakes.ts`](../src/impacts/workTakes.ts) et publiés dans le paquet `travail`. Là où les fichiers de la banque manquent, un bruit calculé les remplace | On entend la hache toucher l’arbre |
 | `SON-6` | Musique dans le jeu, signature, réglages de volume | Une saison se joue sans lassitude |
 
 L’intro passe d’abord : sa durée est fixée, et elle fait entendre tous les choix en 91 secondes.

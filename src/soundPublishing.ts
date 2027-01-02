@@ -3,15 +3,16 @@ import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { HOME_SOUNDS } from './hud/homeSound';
+import { WORK_SOUNDS } from './impacts/workTakes';
 import { packOf, packSounds, packUrl, type PackName } from './soundPack';
 
 /** Ce que deviennent les sons du dossier, et ceux que le jeu attend sans les trouver. */
 export type SoundSorting = { single: string[]; packs: Record<PackName, string[]>; missing: string[] };
 
-/** Les sons que jouent l’accueil et les séquences. Le studio en propose d’autres, qui restent chez l’auteur. */
+/** Les sons que jouent l’accueil, le travail du camp et les séquences. Le studio en propose d’autres, qui restent chez l’auteur. */
 export function playedSounds(sequences: readonly string[]): Set<string> {
   const placed = sequences.flatMap((text) => [...text.matchAll(/"file":\s*"([^"]+\.(?:opus|mp3|ogg|wav))"/g)].map(([, file]) => file!));
-  return new Set([...HOME_SOUNDS, ...placed]);
+  return new Set([...HOME_SOUNDS, ...WORK_SOUNDS, ...placed]);
 }
 
 export function sortSounds(present: readonly string[], played: ReadonlySet<string>): SoundSorting {
@@ -19,7 +20,7 @@ export function sortSounds(present: readonly string[], played: ReadonlySet<strin
   const inPack = (pack: PackName | null): string[] => kept.filter((file) => packOf(file) === pack);
   return {
     single: inPack(null),
-    packs: { accueil: inPack('accueil'), scenes: inPack('scenes') },
+    packs: { accueil: inPack('accueil'), travail: inPack('travail'), scenes: inPack('scenes') },
     missing: [...played].filter((file) => !present.includes(file)).sort(),
   };
 }

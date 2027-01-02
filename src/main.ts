@@ -29,6 +29,7 @@ import { safeStorage } from './safeStorage';
 import { showGpuLost, watchGpuLoss } from './gpuLost';
 import { mountAudioControls } from './hud/audioControls';
 import { mountHomeSound } from './hud/homeSound';
+import { createWorkSounds } from './impacts/workSounds';
 import { mountTooltip } from './hud/tooltip';
 import { paintIcons } from './hud/icons';
 import { prefetchModels } from './mocup/blockout/modelPrefetch';
@@ -243,6 +244,11 @@ async function boot(): Promise<void> {
       journal.warn(colony, 'Le stockage du navigateur est plein : la partie est gardée, mais pas son journal en texte. Téléchargez-le pour le garder');
     }
   };
+  const workSounds = createWorkSounds(audio);
+  // Derrière le rideau ou l’accueil, la scène tourne sans que la partie se joue : personne ne l’entend.
+  project.listenToStrikes((strike, ear) => {
+    if (!warmup && launch.stage === 'game') workSounds.strike(strike, ear);
+  });
   const dispatch = (command: GameCommand): void => {
     if (warmup || launch.stage !== 'game') return;
     const before = colony;
@@ -317,8 +323,10 @@ async function boot(): Promise<void> {
         return void openOnIntro();
       case 'openNewGame':
         eraseGame(storage);
+        workSounds.prepare();
         return loading.hide();
       case 'enterGame':
+        workSounds.prepare();
         return loading.hide();
       case 'showHome':
         homeSound.enter();

@@ -1,6 +1,6 @@
 # Particules et impacts
 
-**Statut :** réflexion consignée le 1er janv. 2027, plan remis à jour le même jour. Chantier pas encore ouvert. Seule la poussière des pas du plan 6 est faite, avec les finitions de l’intro.  
+**Statut :** réflexion consignée le 1er janv. 2027, plan remis à jour le même jour. Le 2 janv. 2027, les gestes du jeu ont leurs particules et leurs bruits, à juger par l’auteur. L’arbre tombe et le rocher s’effrite. Restent l’intro et les priorités 2 et 3.  
 **Dossier :** [README.md](README.md)  
 **Liens :** [catalogue des animations](catalogue-animations.md), [storyboard de l’intro](../gdd/storyboard.md), [studio](../studio.md), [chantier en cours](../blocking/sprint-ouverture.md)
 
@@ -8,14 +8,37 @@ Quand un habitant coupe un arbre, on ne sent pas l’impact de la hache. Même m
 
 Ce recensement vient de la lecture du code, de la séquence et du storyboard. Il n’a pas été vérifié à l’écran.
 
-## Ce qui existe
+## Livré dans le jeu
+
+| Geste | Effet | Instant dans le clip |
+| ----- | ----- | -------------------- |
+| Hache | Copeaux ; feuilles, aiguilles ou neige de la cime ; l’arbre tremble | 0,75 s, 1,95 s et 2,85 s |
+| Pic | Éclats, poussière, étincelles | 1,6 s |
+| Maillet | Éclats de bois, poussière au sol | 1,12 s |
+| Cueillette | Quelques feuilles | 1,2 s et 2,75 s |
+| Arrachage | Mottes et poussière de terre | 2,4 s |
+| Jarre remplie à la rivière | Gouttes, sauf si elle est gelée | 1,2 s |
+| Canne qui ferre | Gouttes, sauf si la rivière est gelée | Quand le poisson sort |
+| Arbre abattu, défriché ou mort | Il tombe, soulève poussière et feuilles, puis s’enfonce dans l’herbe | 4 s en tout |
+| Rocher épuisé | Un nuage de poussière et d’éclats le cache | 0,35 s |
+
+- **Un seul signal.** [`gestures.ts`](../../src/impacts/gestures.ts) repère le contact ; les grains et le bruit en partent.
+- **Rien n’est retenu.** [`grains.ts`](../../src/impacts/grains.ts) calcule chaque grain depuis son âge. L’intro pourra s’en servir.
+- **Un seul dessin.** [`impactScene.ts`](../../src/mocup/scene/impactScene.ts) garde 20 impacts au plus, et rien pendant une cut scene.
+- **Attention au moteur.** Il borne la couleur d’une instance entre 0 et 1 : la sorte du grain et son opacité y sont rangées en tiers. Les couleurs sont linéaires, donc plus claires à l’écran que leurs nombres.
+
+- **La chute ne change pas les règles.** La partie retire l’arbre tout de suite ; [`departingNodes.ts`](../../src/mocup/scene/departingNodes.ts) le garde à l’écran le temps qu’il tombe, du côté opposé au bûcheron. Il compare deux états de la partie : toutes les causes sont donc servies. Rien ne tombe en ouvrant ou en reprenant une partie.
+
+Vus à l’écran : chute d’un feuillu, rocher, hache, pic, maillet, jarre, arrachage. Pas encore vus : les feuilles de la cueillette, la canne, l’hiver, et la terre depuis qu’elle est assombrie. La vitesse d’affichage n’a pas été mesurée.
+
+## Ce qui existait avant
 
 | Où | Effets |
 | -- | ------ |
 | Jeu | Étincelles et fumée du feu de camp, pluie, neige, impacts de pluie, embruns de la source |
 | Intro | Fumées, foyer, embruns des chutes, tempête de neige, pluie et gouttes qui éclatent, gerbes des truites, poussière des pas au plan 6 |
 
-À part cette poussière, aucun geste de personnage ne produit de particules.
+À part cette poussière, aucun geste de personnage ne produisait de particules.
 
 ## Dans le jeu
 
@@ -73,7 +96,7 @@ La poussière du plan 6 sort encore d’un émetteur à état : seuls l’instan
 
 ### Des effets calés sur le geste
 
-Instants estimés d’après la vitesse de la main droite dans les clips, à vérifier à l’image :
+Premières estimations, remplacées par les instants mesurés plus haut :
 
 | Geste | Clip | Impact depuis le début du clip |
 | ----- | ---- | ------------------------------ |
@@ -94,7 +117,7 @@ La fatigue, livrée depuis, ne change pas ces instants : un habitant épuisé re
 
 ### Au-delà des particules
 
-L’arbre tremble légèrement à chaque coup de hache, et tombe quand il est épuisé. Le jeu retire aujourd’hui l’arbre d’un coup : la chute demande de garder son modèle à l’écran le temps qu’il se couche, sans changer les règles. Trois règles le retirent, et une seule chute les sert toutes :
+L’arbre tremble légèrement à chaque coup de hache, et tombe quand il est épuisé. Trois règles le retirent, et une seule chute les sert toutes :
 
 | Cause | Où |
 | ----- | -- |
@@ -110,9 +133,9 @@ Un son de choc renforcera encore l’impact. L’intro a déjà les siens ; ceux
 
 Ce chantier ne dépend d’aucun palier de [l’ouverture](../blocking/sprint-ouverture.md#lordre) : il peut passer avant, pendant une pause, ou après.
 
-1. Le système commun, avec la hache et la secousse de l’arbre, le pic et ses étincelles, le maillet et le plan 8. L’auteur juge le rendu avant la suite.
-2. Les autres priorités 1 : chute de l’arbre dans ses trois cas, disparition du rocher, plan 5.
-3. Les priorités 2, puis les priorités 3 si elles apportent encore quelque chose.
+1. Le système commun, avec la hache et la secousse de l’arbre, le pic et ses étincelles, le maillet : livré. Reste le plan 8. L’auteur juge le rendu avant la suite.
+2. Les autres priorités 1 : chute de l’arbre dans ses trois cas et disparition du rocher, livrées. Reste le plan 5.
+3. Les priorités 2 qui restent (cueillette, carotte, canne et jarre sont livrées), puis les priorités 3 si elles apportent encore quelque chose.
 
 ## Décidé par l’auteur
 

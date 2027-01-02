@@ -66,6 +66,12 @@ export class PoseMixer implements AnimationSource {
     return this.pose !== null && this.shown === null;
   }
 
+  /** Le clip qui mène la pose, et où il en est. */
+  public get playing(): { clip: string; time: number; duration: number } | null {
+    const clip = this.held ? undefined : this.pose?.layers[0]?.clip;
+    return clip === undefined ? null : { clip, time: this.time, duration: this.durationOf(clip) };
+  }
+
   /** Vrai une seule fois par tour de clip. */
   public takeClipEnded(): boolean {
     const ended = this.ended;

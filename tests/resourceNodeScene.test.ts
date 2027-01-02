@@ -224,19 +224,16 @@ describe('resource node scene sync', () => {
     );
     expect(runtime.writeBuffer).not.toHaveBeenCalled();
 
-    await syncResourceNodes(
-      handle,
-      runtime.scene,
-      runtime.world,
-      runtime.resourceManager,
-      runtime.device,
-      runtime.field,
-      {
-        ...colony,
-        resourceNodes: colony.resourceNodes.filter((node) => node.id !== tree.id),
-      }
-    );
+    const felled = { ...colony, resourceNodes: colony.resourceNodes.filter((node) => node.id !== tree.id) };
+    const syncFelled = () =>
+      syncResourceNodes(handle, runtime.scene, runtime.world, runtime.resourceManager, runtime.device, runtime.field, felled);
+    await syncFelled();
+    // Il reste à l’écran le temps de tomber.
     expect(runtime.writeBuffer).toHaveBeenCalledTimes(1);
+    expect(handle.batches.get('/models/r8-v1-arbre.glb')?.instanced.instanceCount).toBe(adults.length);
+    handle.departures.step(10);
+    await syncFelled();
+    expect(runtime.writeBuffer).toHaveBeenCalledTimes(2);
     expect(handle.batches.get('/models/r8-v1-arbre.glb')?.instanced.instanceCount).toBe(adults.length - 1);
 
     const bush = colony.resourceNodes.find((node) => node.kind === 'berry_bush')!;
